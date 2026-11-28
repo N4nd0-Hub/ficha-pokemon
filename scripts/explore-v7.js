@@ -383,7 +383,7 @@
     ui.busy=false;
     if(!foe){ui.ev=null;log("Algo se mexeu no mato, mas sumiu (sem conexão com a PokéAPI).","none");render();return;}
     foe.terrain=t.k;
-    log(`${foe.shiny?"✨ ":""}Um ${foe.name} selvagem (Lv. ${foe.level}) apareceu!`,"poke");
+    log(`${foe.shiny?"✨ ":""}${foe.special?"✦ ":""}Um ${foe.name} selvagem (Lv. ${foe.level}) apareceu!`,"poke");
     sfx("encounter");
     ui.ev={kind:"poke",foe,round:1,tile:t.k};render();
   }
@@ -750,7 +750,7 @@
     return `<div class="ex7-foe">
       <div class="ex7-foeimg t-${esc(foe.terrain||"grass")}"><img src="${esc(foe.img||foe.sprite)}" alt="${esc(foe.name)}">${foe.shiny?`<span class="ex7-shiny">✨ Shiny</span>`:""}</div>
       <div class="ex7-foeinfo"><b>${esc(foe.name)}</b><small>Lv. ${foe.level} · ${foe.types.map(chip).join("")}</small>
-        <span class="ex7-rar r-${esc(foe.rarity)}">${"★".repeat(rar.stars)}${"☆".repeat(4-Math.min(4,rar.stars))} ${esc(rar.label)}</span></div></div>`;
+        <span class="ex7-rar r-${esc(foe.rarity)}">${"★".repeat(rar.stars)}${"☆".repeat(4-Math.min(4,rar.stars))} ${esc(rar.label)}</span>${foe.special?`<span class="ex7-special">✦ ${esc({inicial:"Inicial",pseudo:"Pseudo-lendário",fossil:"Fóssil",especial:"Especial"}[foe.special]||"Especial")}</span>`:""}</div></div>`;
   }
   function evModal(){
     const ev=ui.ev;
