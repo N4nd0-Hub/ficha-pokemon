@@ -152,7 +152,7 @@
 
   /* ---------- Loja de Altamuralha ----------
      Primeira cidade grande da região (loja de meio de jogo): vende boa parte do catálogo,
-     25% mais caro que o preço base. Fora da loja: Master Ball e outras bolas
+     25% mais caro que o preço base (itens baratos seguem uma curva a partir de 1.000₽). Fora da loja: Master Ball e outras bolas
      de captura garantida, itens-chave/de história, itens de eventos,
      doces de nível/EXP, Ability Patch, Bottle Caps, itens de valor (que só
      servem para vender) e materiais de jogos que a ficha não usa. */
@@ -199,10 +199,14 @@
     if(/^Item registrado no PokéAPI/.test(String(it.description||""))&&!/held|mega|z-crystal/.test(String(it.category||"")))return false;
     return true;
   }
+  /* Mínimo de 1.000₽, mas sem achatar os baratos: abaixo de 2.000 de base o preço
+     cresce devagar (1.000 + 75% da base), acima disso vale base +25%. Assim uma
+     Poção nunca custa o mesmo que uma Super Poção. */
+  function altCurve(b){return Math.round(Math.max(b*ALT.mult,1000+b*.75)/50)*50;}
   const priceCache=new Map();
   function altPrice(it){
     if(!it?.apiName)return Number(it?.cost||0);
-    if(!priceCache.has(it.apiName))priceCache.set(it.apiName,altSells(it)?Math.max(1000,Math.round(basePrice(it)*ALT.mult/50)*50):0);
+    if(!priceCache.has(it.apiName))priceCache.set(it.apiName,altSells(it)?altCurve(basePrice(it)):0);
     return priceCache.get(it.apiName);
   }
   let shopCache=null;
