@@ -7,8 +7,9 @@
      estágios) menos a Qualidade da defesa do alvo define a QD:
        gap < 0 → d4 · 0 → d6 · 1 → d8 · 2 → d10 · 3 → d12
        4 → d12+d4 · 5 → d12+d6 · 6+ → d20
-   - Super efetivo: +1 dado e QD +1 passo. Resistido: −1 dado e
-     QD −1 passo. Imune: 0.
+   - Efetividade em passos: ×2 = +1, ×4 = +2, ×½ = −1, ×¼ = −2.
+     Cada passo mexe a QD um degrau e 1 dado; passo que estoura a
+     escala (acima de d20 / abaixo de d4) vira 1 dado a mais/menos.
    - STAB +1 dado da QD (Tera do mesmo tipo ou Adaptability: +2 dados da QD).
    - Dano fixo de nível: ⌊nível ÷ 5⌋.
    - Crítico natural: dados da QD no máximo.
@@ -95,8 +96,8 @@
     const bpDice=powerDice(effectiveBP);
     let count=bpDice,qd=qdFromGap(gap);
     const eff=cfg.effectiveness,index=QDS.indexOf(qd);
-    if(eff>1){count++;qd=QDS[Math.min(7,index+1)];}
-    else if(eff>0&&eff<1){count=Math.max(1,count-1);qd=QDS[Math.max(0,index-1)];}
+    const steps=eff>=4?2:eff>=2?1:eff>0&&eff<=.25?-2:eff>0&&eff<1?-1:0;
+    {let q=index+steps,o=0;if(q>7){o=q-7;q=7;}else if(q<0){o=q;q=0;}qd=QDS[q];count=Math.max(1,count+steps+o);}
     const levelBonus=Math.floor(Number(p.level||1)/5);
     // STAB agora são dados da QD (o mesmo dado do golpe)
     const stab=stabDice(p,m,bpDice);
@@ -130,7 +131,8 @@
   function ladderHtml(pr){
     if(!pr||pr.immune)return "";
     const base=QDS.indexOf(pr.baseQd),fin=QDS.indexOf(pr.qd);
-    const note=fin>base?"▲ super efetivo: sobe 1 degrau e +1 dado":fin<base?"▼ resistido: desce 1 degrau e −1 dado":pr.effectiveness>1?"no topo (d20): só ganha +1 dado":pr.effectiveness>0&&pr.effectiveness<1?"no piso (d4): só perde 1 dado":"";
+    const e=pr.effectiveness,st=e>=4?2:e>=2?1:e>0&&e<=.25?-2:e>0&&e<1?-1:0,moved=Math.abs(fin-base),left=Math.abs(st)-moved;
+    const note=!st?"":st>0?`▲ ${e>=4?"×4":"×2"}: ${moved?`sobe ${moved} degrau${moved>1?"s":""}`:"já no topo (d20)"} e +${st+left} dado${st+left>1?"s":""}`:`▼ ${e<=.25?"×¼":"×½"}: ${moved?`desce ${moved} degrau${moved>1?"s":""}`:"já no piso (d4)"} e −${-st+left} dado${-st+left>1?"s":""}`;
     return `<div class="dm-ladder" aria-label="Escala de QD">
       ${QDS.map((q,i)=>`<span class="${i===fin?"is-final":i===base?"is-base":""}">${q}</span>`).join("")}
     </div>${note?`<small class="dm-ladder-note">${note}</small>`:""}`;
@@ -168,7 +170,7 @@
         </section>
         <section>
           <h5>4 · Efetividade sobe ou desce</h5>
-          <p><b>Super efetivo</b> (×2 ou ×4): +1 dado e a QD <b>sobe um degrau</b>. <b>Resistido</b> (×½ ou ×¼): −1 dado (mínimo 1) e a QD <b>desce um degrau</b>. <b>Imune</b>: nenhum dano. A QD não passa de d20 nem fica abaixo de d4.</p>
+          <p>Cada fraqueza ou resistência é um <b>passo</b>: <b>×2</b> = +1 dado e a QD <b>sobe 1 degrau</b> · <b>×4</b> = +2 dados e <b>sobe 2 degraus</b> · <b>×½</b> = −1 dado e <b>desce 1</b> · <b>×¼</b> = −2 dados e <b>desce 2</b>. Se a QD já está em d20 (ou em d4), o degrau que não cabe vira mais 1 dado ganho (ou perdido). Mínimo 1 dado; <b>imune</b> não toma dano.</p>
         </section>
         <section>
           <h5>5 · O que soma por fora</h5>

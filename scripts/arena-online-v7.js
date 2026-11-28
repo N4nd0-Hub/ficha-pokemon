@@ -65,12 +65,12 @@
       // vários acertos: 2–5 vira 3 fixos (5 no crítico natural), Power somado
       let hits=1;try{const H=window.hhArenaRules?.parseMove?.(move)?.hits;if(H)hits=H.min===H.max?H.max:(H.min===2&&H.max===5)?3:H.max===10?5:Math.round((H.min+H.max)/2);if(H?.perHit)power=Math.round(H.perHit.slice(0,hits).reduce((x,y)=>x+y,0)/hits);}catch(e){}
       let qi=gap<0?0:Math.min(7,gap+1),n=pdiceOf(power);
-      if(mult>1){n++;qi=Math.min(7,qi+1);}else if(mult<1){n=Math.max(1,n-1);qi=Math.max(0,qi-1);}
+      {const st=mult>=4?2:mult>=2?1:mult<=.25?-2:mult<1?-1:0;let q=qi+st,o=0;if(q>7){o=q-7;q=7;}else if(q<0){o=q;q=0;}qi=q;n=Math.max(1,n+st+o);}
       const qd=QD_STEPS[qi];
       const stab=(A.types||[]).map(normalizeTypeName).includes(normalizeTypeName(move.type));
       if(stab)n+=1;// STAB = +1 dado da QD
       const label=qd.split("+").map(x=>`${n}${x}`).join("+")+(hits>1?` ×${hits}`:"");
-      return {label,qd,mult,title:`QD ${qd}: Q${oq} do seu ${phys?"ATK":"SP.ATK"} contra Q${dq} da ${phys?"DEF":"SP.DEF"} do alvo · ${n} dado${n>1?"s":""} de Poder${mult>1?" (super efetivo)":mult<1?" (resistido)":""}${stab?" · STAB +1 dado":""}${hits>1?` · ${hits} acertos, cada um rola o próprio dano (2–5 = 3 fixos, 5 no Crítico Natural)`:""}`};
+      return {label,qd,mult,title:`QD ${qd}: Q${oq} do seu ${phys?"ATK":"SP.ATK"} contra Q${dq} da ${phys?"DEF":"SP.DEF"} do alvo · ${n} dado${n>1?"s":""} de Poder${mult>=4?" (×4: +2 dados e +2 degraus)":mult>1?" (×2: +1 dado e +1 degrau)":mult<=.25?" (×¼: −2 dados e −2 degraus)":mult<1?" (×½: −1 dado e −1 degrau)":""}${stab?" · STAB +1 dado":""}${hits>1?` · ${hits} acertos, cada um rola o próprio dano (2–5 = 3 fixos, 5 no Crítico Natural)`:""}`};
     }catch(e){return null;}
   }
   let people={},chat=[],outgoing=null,incoming=null,myTeamCache=null;
@@ -1024,7 +1024,7 @@
         <label class="ar7-field-label">Sala<span class="ar7-room"><input id="ar7Room" maxlength="24" value="${esc(room)}" autocomplete="off" spellcheck="false"><button type="button" class="ar7-btn" data-ar="room">Entrar</button></span></label>
       </div>
       <p class="ar7-hint">Use uma sala com nome próprio (ex.: <code>mesa-do-nando</code>) para jogar só com seus amigos, e mande o <button type="button" class="ar7-link" data-ar="share">convite 🔗</button>. A batalha não altera a ficha: todos começam com HP cheio.</p>
-      <div class="ar7-dmg-pick"><small>⚔ Dano por Qualidade (QD): o Poder do golpe define quantos dados; a Qualidade do seu ATK/SP.ATK contra a DEF/SP.DEF do alvo define o dado (d4 a d20). Super efetivo +1 dado e +1 degrau; STAB +1d6; nível÷5 fixo. O botão de cada golpe já mostra os dados contra o rival atual.</small></div>
+      <div class="ar7-dmg-pick"><small>⚔ Dano por Qualidade (QD): o Poder do golpe define quantos dados; a Qualidade do seu ATK/SP.ATK contra a DEF/SP.DEF do alvo define o dado (d4 a d20). ×2 dá +1 dado e +1 degrau, ×4 dá +2 e +2 (resistências tiram do mesmo jeito); STAB +1 dado da QD; nível÷5 fixo. O botão de cada golpe já mostra os dados contra o rival atual.</small></div>
       <div class="ar7-scenes-head"><small>Ambiente das suas batalhas:</small><b>${scene==="random"?"Aleatório":esc(sceneLabel(scene))}</b></div>
       <div class="ar7-scenes" role="radiogroup" aria-label="Ambiente da batalha">
         <button type="button" role="radio" aria-checked="${scene==="random"}" class="ar7-scene rnd${scene==="random"?" on":""}" data-ar="scene" data-v="random"><i>🎲</i><b>Aleatório</b></button>

@@ -566,13 +566,22 @@
     /* ---------- Dano experimental (Damage Matrix v0.2 da ficha) ----------
        Poder efetivo (Technician, Tough Claws, Mega Launcher, vários acertos)
        define quantos dados; a Qualidade do ATK/SP.ATK atual menos a da
-       DEF/SP.DEF atual do alvo define o dado (QD d4…d20). Super efetivo
-       +1 dado e QD +1 degrau; resistido −1 dado e QD −1; imune 0.
+       DEF/SP.DEF atual do alvo define o dado (QD d4…d20). Efetividade
+       em passos (×2 = 1, ×4 = 2, ×½ = −1, ×¼ = −2): cada passo mexe a QD
+       um degrau e 1 dado; o que estoura a escala vira dado. Imune 0.
        STAB +1d6 (Adaptability 1+⌈dados/2⌉), + nível÷5 fixo. Crítico
        natural: dados da QD no máximo; crítico aumentado: rola 2 vezes cada
        dado da QD e fica com o maior. Bônus/penalidades em d6 (clima,
        Burn, abilities) somam ou tiram d6 extras. */
     const QDS=["d4","d6","d8","d10","d12","d12+d4","d12+d6","d20"];
+    /* Efetividade em passos: ×2 = 1, ×4 = 2, ×½ = −1, ×¼ = −2. Cada passo mexe
+       a QD um degrau E soma/tira 1 dado. Passo que não cabe na escala (acima
+       de d20 ou abaixo de d4) vira mais 1 dado ganho/perdido. Mínimo 1 dado. */
+    function effShift(qi,n,mult){
+      const steps=mult>=4?2:mult>=2?1:mult>0&&mult<=.25?-2:mult>0&&mult<1?-1:0;
+      let q=qi+steps,over=0;if(q>7){over=q-7;q=7;}else if(q<0){over=q;q=0;}
+      return {qi:q,n:Math.max(1,n+steps+over),steps};
+    }
     const QD_SIDES={d4:[4],d6:[6],d8:[8],d10:[10],d12:[12],"d12+d4":[12,4],"d12+d6":[12,6],d20:[20]};
     const quality=v=>v<=49?0:v<=75?1:v<=100?2:v<=125?3:v<=150?4:v<=175?5:v<=200?6:v<=225?7:8;
     const pdice=p=>p<=0?0:p<=20?1:p<=40?2:p<=60?3:p<=80?4:p<=100?5:6;
@@ -593,8 +602,7 @@
       const offQ=quality(effStat(b,atkSide,physical?"atk":"spa")),defQ=quality(effStat(b,defSide,physical?"def":"spd"));
       const gap=offQ-defQ;
       let qi=gap<0?0:Math.min(7,gap+1),count=bpDice;
-      if(mult>1){count++;qi=Math.min(7,qi+1);}
-      else if(mult<1){count=Math.max(1,count-1);qi=Math.max(0,qi-1);}
+      {const sh=effShift(qi,count,mult);qi=sh.qi;count=sh.n;ev.effSteps=sh.steps;}
       const qd=QDS[qi];
       const sd=stabDice(b,atkSide,mtype);
       // STAB, clima e bônus de abilities/itens: tudo em dados da QD (o mesmo dado do golpe)
