@@ -277,15 +277,18 @@
       const rc=/(?:recebe|sofre|takes?)\s+(\d+)\s*%\s*(?:do dano|of the damage)[^.]*(?:recuo|recoil)?|(?:recuo|recoil)[^.]*?(\d+)\s*%|(\d)\/(\d)\s+do dano[^.]*recuo/i.exec(s);
       if(rc){fx.recoil=rc[3]?Math.round(100*Number(rc[3])/Number(rc[4])):Number(rc[1]||rc[2]);continue;}
       // regras reworkadas: Swords Dance / Iron Defense
-      if(/pr[óo]ximo (?:move|golpe|ataque)[^.]*(?:dobro|2×|2x)|double[sd]? the damage of the next/i.test(s)){fx.nextDouble=/f[íi]sico|physical/i.test(s)?"physical":/especial|special/i.test(s)?"special":"any";continue;}
+      if(/(?:pr[óo]ximo|primeiro) (?:move|golpe|ataque)[^.]*(?:dobro|2×|2x)|double[sd]? the damage of the next/i.test(s)){fx.nextDouble=/f[íi]sico|physical/i.test(s)?"physical":/especial|special/i.test(s)?"special":"any";continue;}
       if(/(?:reduz|corta)[^.]*(?:50\s*%|metade)[^.]*pr[óo]ximo dano|pr[óo]ximo dano[^.]*(?:metade|50\s*%)/i.test(s)){fx.nextHalf=true;continue;}
       // nunca erra
       if(/nunca erra|never misses|n[ãa]o erra/i.test(s))fx.neverMiss=true;
+      // frases condicionais ("se o usuário ficar Incapacitado por Sleep… o efeito é perdido")
+      // descrevem o que quebra o golpe, não um status que ele causa
+      const cond=/se o usu[áa]rio (?:ficar|for|estiver|sofrer)|antes de atacar|efeito [ée] perdido|perde o efeito|o efeito termina/i.test(s);
       // flinch
-      if(/flinch|hesitar|recuar de medo|vacilar/i.test(s)&&!/imune|immune/i.test(s)){fx.flinch=Math.max(fx.flinch,chanceIn(s));}
+      if(!cond&&/flinch|hesitar|recuar de medo|vacilar/i.test(s)&&!/imune|immune/i.test(s)){fx.flinch=Math.max(fx.flinch,chanceIn(s));}
       // status
       const sts=statusKeys(s);
-      if(sts.length&&!/imune|immune|remove|cura |cures?|se o alvo estiver|if the target is|usu[áa]rio estiver|alvo com|enquanto/i.test(s)){
+      if(sts.length&&!cond&&!/imune|immune|remove|cura |cures?|se o alvo estiver|if the target is|usu[áa]rio estiver|alvo com|enquanto/i.test(s)){
         const ch=chanceIn(s);
         const self=/o usu[áa]rio (?:fica|adormece|dorme)|user (?:falls asleep|becomes)/i.test(s);
         sts.forEach(st=>{if(!(st==="psn"&&/toxic/i.test(name)))fx.status.push({who:self?"self":"foe",st,chance:ch});});
