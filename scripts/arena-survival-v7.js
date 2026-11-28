@@ -229,23 +229,41 @@
      até 480 Raro, acima disso Muito Raro. */
   const NO_WILD=new Set([144,145,146,150,151,243,244,245,249,250,251,377,378,379,380,381,382,383,384,385,386,480,481,482,483,484,485,486,487,488,489,490,491,492,493,494,638,639,640,641,642,643,644,645,646,647,648,649,716,717,718,719,720,721,772,773,785,786,787,788,789,790,791,792,800,801,802,807,808,809,888,889,890,891,892,893,894,895,896,897,898,905,1001,1002,1003,1004,1007,1008,1014,1015,1016,1017,1024,1025]);
   function rarityOf(bst){return bst<=330?"common":bst<=420?"uncommon":bst<=480?"rare":"veryrare";}
-  const RAR_W={common:1,uncommon:.6,rare:.28,veryrare:.12};
+  /* Linhas especiais: iniciais, pseudo-lendários, fósseis e alguns muito
+     procurados. Contam como Muito Raro na captura, mas aparecem bem menos. */
+  const R_=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+  const SPECIAL={
+    inicial:[...R_(1,9),...R_(152,160),...R_(252,260),...R_(387,395),...R_(495,503),...R_(650,658),...R_(722,730),...R_(810,818),...R_(906,914)],
+    pseudo:[...R_(147,149),...R_(246,248),...R_(371,376),...R_(443,445),...R_(633,635),...R_(704,706),...R_(782,784),...R_(885,887),...R_(996,998)],
+    fossil:[...R_(138,142),...R_(345,348),...R_(408,411),...R_(564,567),...R_(696,699),...R_(880,883)],
+    especial:[131,132,133,143,446,447,448,359,570,571,175,176,468,113,242,440,636,637,134,135,136,196,197,470,471,700]
+  };
+  const SPECIAL_OF=new Map();Object.entries(SPECIAL).forEach(([k,l])=>l.forEach(id=>SPECIAL_OF.set(id,k)));
+  // na natureza só aparece a primeira forma dessas linhas (sem Charizard, Empoleon, Dragonite…)
+  const SPECIAL_BASE=new Set([1,4,7,152,155,158,252,255,258,387,390,393,495,498,501,650,653,656,722,725,728,810,813,816,906,909,912,
+    147,246,371,374,443,633,704,782,885,996,138,140,142,345,347,408,410,564,566,696,698,880,881,882,883,
+    131,132,133,446,447,359,570,175,440,636]);
+  // chance de aceitar quando sorteado (os especiais quase nunca passam)
+  const RAR_W={common:1,uncommon:.55,rare:.2,veryrare:.07,special:.006};
   async function makeWild({types,level,bstCap=530,bonus=0,prefer=""}){
     const lists=await Promise.all((types||["Normal"]).map(t=>typePool(t).catch(()=>[])));
     let pool=[];const seen=new Set();
-    lists.forEach((l,i)=>l.forEach(x=>{if(seen.has(x.id)||NO_WILD.has(x.id)||/-(gmax|mega|totem|cap|cosplay|rock-star|belle|pop-star|phd|libre)/.test(x.name))return;seen.add(x.id);pool.push({...x,w:prefer&&types[i]===prefer?2:1});}));
+    lists.forEach((l,i)=>l.forEach(x=>{if(seen.has(x.id)||NO_WILD.has(x.id)||(SPECIAL_OF.has(x.id)&&!SPECIAL_BASE.has(x.id))||/-(gmax|mega|totem|cap|cosplay|rock-star|belle|pop-star|phd|libre)/.test(x.name))return;seen.add(x.id);pool.push({...x,w:prefer&&types[i]===prefer?2:1});}));
     if(!pool.length)throw new Error("Sem Pokémon para esta área.");
     const pickW=()=>{const tot=pool.reduce((a,x)=>a+x.w,0);let r=Math.random()*tot;for(const x of pool){r-=x.w;if(r<=0)return x;}return pool[0];};
     let chosen=null,fallback=null;
     for(let t=0;t<14&&!chosen;t++){
       const c=pickW();let p;try{p=await get("pokemon/"+c.id);}catch(e){continue;}
       const bst=p.stats.reduce((a,s)=>a+s.base_stat,0);
-      if(bst>bstCap){if(!fallback||bst<fallback.bst)fallback={p,bst};continue;}
-      const rar=rarityOf(bst);
-      if(Math.random()<=RAR_W[rar]||t>=11)chosen={p,bst,rar};
-      else if(!fallback||fallback.bst>bstCap)fallback={p,bst};
+      const sp=SPECIAL_OF.get(c.id)||SPECIAL_OF.get(p.id);
+      if(bst>bstCap){if(!sp&&(!fallback||bst<fallback.bst))fallback={p,bst};continue;}
+      const rar=sp?"special":rarityOf(bst);
+      if(Math.random()<=RAR_W[rar]||(t>=11&&!sp))chosen={p,bst,rar,sp};
+      else if(!sp&&(!fallback||fallback.bst>bstCap))fallback={p,bst};
     }
     if(!chosen&&fallback)chosen={...fallback,rar:rarityOf(fallback.bst)};
+    // especiais contam como Muito Raro na captura
+    if(chosen&&chosen.rar==="special"){chosen.special=chosen.sp;chosen.rar="veryrare";}
     if(!chosen)throw new Error("Não consegui falar com a PokéAPI.");
     const p=chosen.p;
     const base={};p.stats.forEach(s=>{base[STAT_KEY[s.stat.name]]=s.base_stat;});
@@ -259,7 +277,7 @@
     const sprite=(shiny?sp.front_shiny:sp.front_default)||img;
     const moves=await buildMoves(p,level);
     return {name:cap(p.species?.name||p.name),apiName:p.name,level,types:p.types.map(t=>cap(t.type.name)),stats,maxHp:stats.hp,ability,abilityText:"",img,sprite,moves,
-      build:BUILDS[build].label,dex:p.id,bst:chosen.bst,rarity:chosen.rar,shiny};
+      build:BUILDS[build].label,dex:p.id,bst:chosen.bst,rarity:chosen.rar,special:chosen.special||"",shiny};
   }
 
   /* ---------- IA do oponente ----------

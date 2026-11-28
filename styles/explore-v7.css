@@ -283,3 +283,5 @@ body.ex7-open #hhLocalSaveButton{display:none!important}
 /* sem piscar: a janela só anima ao abrir; caixas só animam quando são novas */
 .ex7.settled .ex7-win{animation:none}
 .ex7.still .ex7-modal,.ex7.still .ex7-card,.ex7.still .ex7-foeimg img,.ex7.still .ex7-pop,.ex7.still .ex7-shake,.ex7.still .ex7-stars{animation:none}
+
+.ex7-special{justify-self:start;padding:2px 8px;border-radius:8px;border:2px solid #181a24;font-weight:800;font-size:11px;background:linear-gradient(90deg,#ffe58a,#f3d2ff);animation:ex7-pop .4s}
