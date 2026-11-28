@@ -127,3 +127,14 @@ test("dano experimental (QD): dados pelo Poder, dado pela diferença de Qualidad
   assert.equal(hit.expr, "7d6 +10");
   assert.equal(hit.qd, "d6");
 });
+
+test("Swords Dance (rework) não faz o usuário dormir nem congelar; só dobra o próximo físico", () => {
+  const sd = mv("Swords Dance", "Normal", "Status", 0, "O usuário entra em Postura Ofensiva até o fim do próximo turno. O primeiro move Físico de dano usado no próximo turno causa o dobro do dano final. Após ativar a dobra, acertando ou errando, o efeito termina. Se o usuário ficar Incapacitado por Sleep, Freeze ou Flinch antes de atacar, o efeito é perdido.", 0);
+  const fx = R.parseMove(sd);
+  assert.deepEqual(fx.status, []); assert.equal(fx.flinch, 0); assert.equal(fx.nextDouble, "physical");
+  const { e, bt } = duel([mon("Scizor", ["Normal"], {}, [sd, tackle])], [mon("Alvo", ["Normal"], { spe: 10 }, [tackle])]);
+  turn(e, bt, { kind: "move", idx: 0 }, { kind: "move", idx: 0 });
+  const me = bt.sides.p1.team[0];
+  assert.equal(me.status, null);
+  assert.equal(me.nextDouble, "physical");
+});

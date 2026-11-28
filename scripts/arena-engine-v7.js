@@ -676,14 +676,14 @@
       if(opt.follow){}
       else if(aS.status==="slp"&&!opt.asleepOK&&(M.sleepTalk||M.snore)&&aS.slp>0){aS.slp--;opt={...opt,asleep:true};}
       else if(aS.status==="slp"&&!opt.asleepOK){
-        if(aS.slp>0){aS.slp--;events.push({k:"cant",side:s,mon:A.name,reason:"slp"});return;}
+        if(aS.slp>0){aS.slp--;aS.nextDouble=null;events.push({k:"cant",side:s,mon:A.name,reason:"slp"});return;}
         aS.status=null;events.push({k:"statusEnd",side:s,mon:A.name,st:"slp"});
       }
       if(aS.status==="frz"&&!opt.follow){
         if(d(6)>=5){aS.status=null;events.push({k:"statusEnd",side:s,mon:A.name,st:"frz"});}
-        else{events.push({k:"cant",side:s,mon:A.name,reason:"frz"});return;}
+        else{aS.nextDouble=null;events.push({k:"cant",side:s,mon:A.name,reason:"frz"});return;}
       }
-      if(aS.flinch&&!opt.follow){aS.flinch=false;events.push({k:"cant",side:s,mon:A.name,reason:"flinch"});return;}
+      if(aS.flinch&&!opt.follow){aS.flinch=false;aS.nextDouble=null;events.push({k:"cant",side:s,mon:A.name,reason:"flinch"});return;}
       if(aS.status==="par"&&!opt.follow&&d(4)===1){events.push({k:"cant",side:s,mon:A.name,reason:"par"});return;}
       if(aS.cnf>0&&!opt.follow){
         aS.cnf--;
