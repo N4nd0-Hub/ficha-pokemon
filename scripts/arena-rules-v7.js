@@ -216,8 +216,17 @@
     "smack down":{grounds:true},"thousand arrows":{grounds:true},"growth":{growth:true}
   };
 
+  /* Nomes vindos do PokéAPI chegam sem apóstrofo e sem hífen ("kings-shield" vira
+     "Kings Shield", "u-turn" vira "U Turn"). canon() devolve a chave das tabelas. */
+  const flat=s=>String(s||"").replace(/['’‘`´]/g,"").replace(/[-\s]+/g," ").trim();
+  let ALIAS=null;
+  function canon(s){
+    const k=key(String(s||"").replace(/[’‘`´]/g,"'"));
+    if(!ALIAS){ALIAS=new Map();for(const t of [PROTECT,POWDER,new Set(Object.keys(PRIORITY)),new Set(Object.keys(KNOWN)),new Set(Object.keys(MULTI)),new Set(Object.keys(MECH)),new Set(Object.keys(WEATHER_MOVES)),...Object.values(SEMI_HIT).map(o=>new Set(Object.keys(o)))])for(const x of t)if(flat(x)!==x)ALIAS.set(flat(x),x);}
+    return ALIAS.get(flat(k))||k;
+  }
   function parseMove(move){
-    const name=key(move?.name);
+    const name=canon(move?.name);
     const text=String(move?.desc||move?.description||"");
     const cat=String(move?.category||"").toLowerCase();
     const fx={stages:[],status:[],flinch:0,drain:0,heal:0,recoil:0,weather:null,hits:null,critStage:0,selfCrit:0,
@@ -489,7 +498,7 @@
     "water veil":a=>{a.immune.status.add("brn");a.immune.status.add("dbrn");}
   };
 
-  const api={parseMove,parseAbility,parseStages,statusKeys,weatherKey,STAT_LABEL,STATUS_LABEL,WEATHER_LABEL,key,SEMI_HIT,MECH};
+  const api={canon,parseMove,parseAbility,parseStages,statusKeys,weatherKey,STAT_LABEL,STATUS_LABEL,WEATHER_LABEL,key,SEMI_HIT,MECH};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;
   else root.hhArenaRules=api;
 })(typeof window!=="undefined"?window:globalThis);

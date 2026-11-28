@@ -138,3 +138,15 @@ test("Swords Dance (rework) não faz o usuário dormir nem congelar; só dobra o
   assert.equal(me.status, null);
   assert.equal(me.nextDouble, "physical");
 });
+
+test("King's Shield com nome do PokéAPI (Kings Shield) bloqueia o dano e pune contato com −1 Attack", () => {
+  const ks = mv("Kings Shield", "Steel", "Status", 0, "Protege o usuário de ataques. Quem fizer contato tem o Attack reduzido em 1 estágio.", 0);
+  const { e, bt } = duel([mon("Aegislash", ["Normal"], { spe: 10 }, [ks])], [mon("Atacante", ["Normal"], { spe: 90 }, [tackle])]);
+  const evs = turn(e, bt, { kind: "move", idx: 0 }, { kind: "move", idx: 0 });
+  assert.equal(bt.sides.p1.team[0].hp, bt.sides.p1.team[0].maxHp);
+  assert.ok(evs.some(x => x.k === "blocked" && x.side === "p1"));
+  const st = bt.sides.p2.team[0].stages.filter(x => x.stat === "atk").reduce((a, x) => a + x.n, 0);
+  assert.equal(st, -1);
+  const own = bt.sides.p1.team[0].stages.filter(x => x.stat === "atk").reduce((a, x) => a + x.n, 0);
+  assert.equal(own, 0);
+});

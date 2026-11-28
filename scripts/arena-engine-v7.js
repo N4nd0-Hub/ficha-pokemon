@@ -38,8 +38,10 @@
 (function(root){
   "use strict";
   const RULES=(typeof module!=="undefined"&&module.exports)?require("./arena-rules-v7.js"):root.hhArenaRules;
+  // mesma chave das tabelas de golpes ("Kings Shield" → "king's shield", "U Turn" → "u-turn")
+  const key=s=>{const k=key0(s);return RULES?.canon?RULES.canon(k):k;};
   const ITEMS=(typeof module!=="undefined"&&module.exports)?require("./item-rules-v7.js"):root.hhItemRules;
-  const key=s=>String(s||"").toLowerCase().replace(/[^a-z0-9' -]/g,"").trim();
+  const key0=s=>String(s||"").toLowerCase().replace(/[^a-z0-9' -]/g,"").trim();
 
   function movePriority(move){
     if(move?.fx)return move.fx.priority||0;
@@ -636,6 +638,16 @@
       if(ms.hp>before)hpEvent(events,"heal",s,b,ms.hp-before,src);
       return ms.hp-before;
     }
+    /* Escudos que punem quem encosta (golpe físico sem Protective Pads) */
+    const SHIELD_HIT={"king's shield":{stat:"atk",n:-1},"obstruct":{stat:"def",n:-2},"silk trap":{stat:"spe",n:-1},"spiky shield":{hurt:1/8},"baneful bunker":{st:"psn"},"burning bulwark":{st:"brn"}};
+    function shieldContact(b,s,tSide,move,events,ctx){
+      const sh=SHIELD_HIT[ctx.shield?.[tSide]];
+      if(!sh||String(move.category||"").toLowerCase()!=="physical"||itemOf(b,s)?.pads||activeState(b,s).fainted)return;
+      const src=activeMon(b,tSide).moves.find(m=>key(m.name)===ctx.shield[tSide])?.name||"Escudo";
+      if(sh.stat)addStage(b,s,sh.stat,sh.n,events,{src,fromFoe:true});
+      if(sh.hurt)hurt(b,s,Math.max(1,Math.floor(activeState(b,s).maxHp*sh.hurt)),events,src);
+      if(sh.st)giveStatus(b,s,sh.st,events,src);
+    }
     function hurt(b,s,amount,events,src){
       const ms=activeState(b,s);if(ms.fainted)return;
       ms.hp=Math.max(0,ms.hp-amount);hpEvent(events,"sdmg",s,b,amount,src);
@@ -734,13 +746,13 @@
       if(fx.firstTurnOnly&&aS.enteredTurn!==b.turn){ev.fail=true;ev.why="só funciona no primeiro turno em campo";aS.lastType=prevType;return;}
       if(fx.protect){
         const ok=prevMove&&A.moves.some(m=>key(m.name)===prevMove&&m.fx.protect)?d(3)===1:true;
-        if(ok){ctx.protected.add(s);ev.protect=true;aS.protectStreak++;}else{ev.fail=true;ev.why="falhou (uso seguido)";}
+        if(ok){ctx.protected.add(s);ctx.shield=ctx.shield||{};ctx.shield[s]=k;ev.protect=true;aS.protectStreak++;}else{ev.fail=true;ev.why="falhou (uso seguido)";}
         return;
       }
       const tS=activeState(b,tSide),T=activeMon(b,tSide);
       const affectsFoe=fx.stages.some(x=>x.who==="foe")||fx.status.some(x=>x.who==="foe")||cat!=="status";
       if(affectsFoe&&ctx.protected.has(tSide)&&M.breakProtect){ctx.protected.delete(tSide);events.push({k:"info",text:`${A.name} quebrou a proteção de ${T.name}!`});}
-      if(affectsFoe&&ctx.protected.has(tSide)&&cat!=="status"){events.push({k:"blocked",side:tSide});return;}
+      if(affectsFoe&&ctx.protected.has(tSide)&&cat!=="status"){events.push({k:"blocked",side:tSide});shieldContact(b,s,tSide,move,events,ctx);return;}
       // alvo no ar, debaixo da terra, na água ou sumido
       let semiMult=1;
       if(tS.semi&&!tS.fainted&&(affectsFoe||M.phaze||M.taunt||M.encore||M.disable||M.leechSeed||M.yawn||M.swapItems)){
@@ -1256,6 +1268,7 @@
     /* Golpes que acertam vários alvos na dupla (dano ×0,75 em cada um) */
     const SPREAD_FOES=new Set(["rock slide","heat wave","blizzard","hyper voice","dazzling gleam","icy wind","snarl","muddy water","eruption","water spout","electroweb","struggle bug","breaking swipe","razor leaf","make it rain","glacial lance","astral barrage","origin pulse","precipice blades","diamond storm","air cutter","bubble","acid","powder snow","twister","swift","leer","growl","tail whip","string shot","sweet scent","cotton spore","poison gas","captivate","venom drench","bleakwind storm","wildbox storm","sandsear storm","springtide storm","matcha gotcha","overdrive","burning jealousy","clanging scales","core enforcer","dragon energy","hyperspace fury","thousand arrows","thousand waves","fiery wrath","mortal spin","relic song","disarming voice","icicle crash"].filter(x=>x!=="icicle crash"));
     const SPREAD_ALL=new Set(["earthquake","surf","discharge","explosion","self-destruct","bulldoze","magnitude","lava plume","sludge wave","boomburst","parabolic charge","petal blizzard","searing shot","mind blown","misty explosion","synchronoise","brutal swing","teeter dance","corrosive gas"]);
+    for(const S of [SPREAD_FOES,SPREAD_ALL])for(const x of [...S])S.add(x.replace(/'/g,"").replace(/-/g," "));
     function targetsOf(b,s,move){
       if(!b.dbl)return null;
       const k=key(move?.name);
