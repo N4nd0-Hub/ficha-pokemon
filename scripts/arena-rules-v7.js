@@ -263,7 +263,8 @@
         else if(hf){const n=Number(hf[1]||hf[2]||hf[3]||hf[4]||hf[5]||(/tr[êe]s|three/i.test(hf[0])?3:2));if(n>=2&&n<=10)fx.hits={min:n,max:n};}
       }
       // primeiro turno
-      if(/primeiro turno|first turn/i.test(s))fx.firstTurnOnly=true;
+      // só quando o texto restringe o uso (Fake Out); "cava no primeiro turno" (Dig) não conta
+      if(/(?:s[óo]|apenas|somente)[^.]{0,40}primeiro turno|primeiro turno (?:em campo|ap[óo]s entrar|depois de entrar)|only (?:works|be used)[^.]{0,30}first turn|first turn (?:out|after)/i.test(s))fx.firstTurnOnly=true;
       // false swipe
       if(/pelo menos 1 de hp|leaves the target with at least 1|n[ãa]o consegue derrotar/i.test(s))fx.falseSwipe=true;
       // counter / mirror coat
@@ -340,7 +341,7 @@
     return {name:String(name||""),onEnter:{stages:[],weather:null,field:null,foeAccFirstTurn:0},onHit:[],onKO:{stages:[],healPct:0,nextPhys:0},
       lowHp:null,weatherSpeed:null,weatherBoost:[],pinch:null,immune:{status:new Set(),flinch:false,powder:false,drain:false,types:new Set(),intimidate:false,statDrop:false},
       absorb:{},onHurtContact:[],dmgTaken:[],tinted:false,maxHits:false,endTurn:{stages:[],healPct:0},sturdy:false,guts:false,
-      critMode:null,aerial:false,keepOnMiss:false,ruin:[],notes:[]};
+      critMode:null,aerial:false,keepOnMiss:false,ruin:[],notes:[],dmgBoost:[],guard:[],autoCrit:[],prio:[],seFlat:0};
   }
   const OFFICIAL={
     "intimidate":a=>a.onEnter.stages.push({who:"foe",stat:"atk",n:-1}),
@@ -376,6 +377,69 @@
       const m=/×\s*(\d+[.,]\d+)/.exec(s);if(m&&/maior atributo|highest stat/i.test(s))a.proto.mult=Number(m[1].replace(",","."));
     }
     return a;
+  }
+  /* Condição de golpe escrita no texto: tipo, categoria, contato, soco, mordida,
+     som, corte, pulso, recoil, super efetivo, HP cheio, invulnerabilidade. */
+  // tipo escrito com inicial maiúscula ("Moves Fire") ou "do tipo fogo"; "dano normal" não é tipo
+  function typesCase(s){
+    const out=new Set();
+    for(const t of TYPES)if(new RegExp("\\b"+t+"\\b").test(s))out.add(t);
+    for(const [pt,t] of Object.entries(TYPE_PT))if(new RegExp("(?:tipo|do tipo|de tipo)\\s+"+pt+"\\b","i").test(s))out.add(t);
+    return [...out];
+  }
+  function moveCond(s){
+    const c={};
+    // "Ice Fang, Fire Punch…" são nomes de golpe, não tipo
+    const ts=typesCase(s.replace(/(?:pok[eé]mon|aliados?|inimigos?|usu[áa]rio)\s+(?:do\s+)?tipo\s+\w+/gi,"").replace(/\b\w+\s+(?:fang|punch|kick|lock|claw|beam|pulse|wave|spinner|blade|hammer|fist|bash)\b/gi,""));if(ts.length)c.types=ts;
+    if(/f[íi]sicos?|physical/i.test(s))c.cat="physical";else if(/especia(?:l|is)|special/i.test(s))c.cat="special";
+    if(/contato|contact/i.test(s))c.contact=true;
+    if(/\bsocos?\b|de punho|punching|punch/i.test(s))c.punch=true;
+    if(/mordida|\bbite|\bfangs?\b|presas/i.test(s))c.bite=true;
+    if(/sonoros?|\bsom\b|sound/i.test(s))c.sound=true;
+    if(/cortantes?|slicing|de corte/i.test(s))c.slice=true;
+    if(/\bpulsos?\b|pulse|aura/i.test(s))c.pulse=true;
+    if(/recoil|recuo|dano ao usu[áa]rio/i.test(s))c.recoil=true;
+    if(/super efetiv|super effective/i.test(s))c.superEff=true;
+    if(/hp cheio|hp m[áa]ximo|full hp/i.test(s))c.fullHp=true;
+    if(/invulner|subterr[âa]ne|debaixo da terra|no ar\b|semi-?invulner/i.test(s))c.semi=true;
+    return c;
+  }
+  // frases que dependem de um gatilho/estado que a Arena não acompanha
+  const STATEFUL=/pr[óo]xim|quando |ao (?!entrar)|ap[óo]s|depois|\bse\b|turnos? em que|acumul|cargas?\b|enquanto (?!o usu[áa]rio (?:estiver|est[áa]) em campo)|durante|por \d+ (?:turnos|rodadas)|primeir|consecutiv|sequ[êe]ncia|uma vez|1 vez|forma |fora de|faixa de hp|amaldi[çc]o|explosiv|\bball\b|\bbomb|\bbalas?\b|peso|weight|vento|\bwind\b|dan[çc]a|dance/i;
+  function parseGeneric(a,s){
+    let hit=false;
+    for(const c of s.split(/,\s*(?:mas|e|enquanto)\s+(?=(?:moves|golpes|ataques)\b)|;\s*/i)){
+      // crítico automático em certos golpes (ex.: golpes com invulnerabilidade)
+      if(/cr[íi]tico autom[áa]tico|sempre (?:[ée]|s[ãa]o|resulta[mr]? em) (?:um )?(?:golpes? )?cr[íi]tico|always (?:land|result)s? (?:in )?(?:a )?critical/i.test(c)){a.autoCrit.push(moveCond(c));hit=true;continue;}
+      const fh=/hp cheio|full hp/i.test(c);
+      // golpes do usuário com +N dados da QD (sem gatilho)
+      let m=/(?:golpes|moves|ataques)\b(.*?)(?:recebem|ganham|causam|t[êe]m)\s*\+\s*(\d)\s*dados?\s+(?:da\s+QD|extras?)/i.exec(c)||/^(.*?)(?:recebem|ganham|causam)\s*\+\s*(\d)\s*dados?\s+da\s+QD/i.exec(c);
+      if(m&&!/contra (?:o usu[áa]rio|ele|ela)/i.test(c)&&!STATEFUL.test(c.replace(/(?:enquanto estiver )?com (?:o )?hp cheio,?/i,""))){
+        const head=c.slice(0,Math.max(0,c.search(/(?:recebem|ganham|causam|t[êe]m)\s*\+/i)));
+        const cond=moveCond(head+(fh?" hp cheio":""));if(/super efetiv/i.test(c))cond.superEff=true;
+        if(/aliados/i.test(c)&&!/usados por ele/i.test(c))continue;
+        // "Moves de contato causam −2 contra o usuário, mas Moves Fire causam +1": o +1 também é contra ele
+        if(/contra (?:o usu[áa]rio|ele|ela)/i.test(s))a.guard.push({dice:-Number(m[2]),cond});
+        else a.dmgBoost.push({dice:Number(m[2]),cond});
+        hit=true;continue;
+      }
+      // golpes contra o usuário com −N dados da QD
+      m=/(?:golpes|moves|ataques)\b(.*?)contra (?:o usu[áa]rio|ele|ela|\w+)\s+(?:sofrem|causam|recebem|t[êe]m)\s*[−\-–]\s*(\d)\s*dados?\s+da\s+QD/i.exec(c)
+        ||/(?:golpes|moves|ataques)\b(.*?)(?:causam|sofrem)\s*[−\-–]\s*(\d)\s*dados?\s+da\s+QD(?:\s+de dano)?\s+contra (?:o usu[áa]rio|ele|ela)/i.exec(c)
+        ||/(?:o usu[áa]rio|\w+) (?:sofre|recebe)\s*[−\-–]\s*(\d)\s*dados?\s+da\s+QD de dano(?: de)?(.*)$/i.exec(c);
+      if(m&&!STATEFUL.test(c.replace(/(?:enquanto estiver )?com (?:o )?hp cheio,?/i,""))){
+        const n=Number(/^\d$/.test(m[1])?m[1]:m[2]);
+        const cond=moveCond(c.replace(/[−\-–]\s*\d\s*dados?\s+da\s+QD(?:\s+de dano)?/i," "));if(/super efetiv/i.test(c))cond.superEff=true;
+        a.guard.push({dice:n,cond});hit=true;continue;
+      }
+      // golpes X ganham prioridade +N
+      m=/(?:golpes|moves|ataques)\b(.*?)(?:ganham|recebem|t[êe]m)\s+prioridade\s*\+\s*(\d)/i.exec(c);
+      if(m&&!STATEFUL.test(c.replace(/(?:enquanto estiver )?com (?:o )?hp cheio,?/i,""))){a.prio.push({n:Number(m[2]),cond:moveCond(m[1]+(fh?" hp cheio":""))});hit=true;continue;}
+      // super efetivo contra o usuário: −N de dano final
+      m=/super efetiv[^.]*?(?:reduz|causam|sofre|recebe)[^.]*?[−\-–]\s*(\d+)\s*(?:de dano|pontos)|super efetiv[^.]*?reduz o dano final em\s*(\d+)/i.exec(c);
+      if(m&&!/pr[óo]xim|ap[óo]s/i.test(c)){a.seFlat=Math.max(a.seFlat,Number(m[1]||m[2]));hit=true;continue;}
+    }
+    return hit;
   }
   function parseAbility(name,text){
     const a=emptyAbility(name);
@@ -474,6 +538,7 @@
       // pouco efetivo vira neutro
       if(/pouco efetivos?[^.]*(neutro|normal)|not very effective[^.]*(normal|neutral)/i.test(s)){a.tinted=true;continue;}
       if(/multi-?hit[^.]*(m[áa]ximo|maximum)/i.test(s)){a.maxHits=true;continue;}
+      if(parseGeneric(a,s))continue;
       a.notes.push(s);
     }
     const off=OFFICIAL[nm];if(off)off(a);
@@ -498,7 +563,7 @@
     "water veil":a=>{a.immune.status.add("brn");a.immune.status.add("dbrn");}
   };
 
-  const api={canon,parseMove,parseAbility,parseStages,statusKeys,weatherKey,STAT_LABEL,STATUS_LABEL,WEATHER_LABEL,key,SEMI_HIT,MECH};
+  const api={canon,moveCond,parseMove,parseAbility,parseStages,statusKeys,weatherKey,STAT_LABEL,STATUS_LABEL,WEATHER_LABEL,key,SEMI_HIT,MECH};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;
   else root.hhArenaRules=api;
 })(typeof window!=="undefined"?window:globalThis);
