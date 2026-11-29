@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="hh-build" content="20261129c1">
+<meta name="hh-build" content="20261129d1">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#e0393e" />
@@ -652,6 +652,28 @@
                   <div class="field">
                     <label>Chance do Efeito (%)</label>
                     <input class="input" id="moveEffectChance" type="number" min="0" max="100" value="0" />
+                  </div>
+                  <div class="field">
+                    <label>Mecânica especial</label>
+                    <select class="input" id="moveMechanic" title="Usada na Arena. Em 'Pelo texto', a Arena tenta entender a descrição.">
+                      <option value="">Pelo texto da descrição</option>
+                      <option value="semi-dig">Some e ataca no turno seguinte · debaixo da terra (como Dig)</option>
+                      <option value="semi-fly">Some e ataca no turno seguinte · no alto (como Fly)</option>
+                      <option value="semi-dive">Some e ataca no turno seguinte · debaixo d'água (como Dive)</option>
+                      <option value="semi-phantom">Some e ataca no turno seguinte · ninguém alcança (como Phantom Force)</option>
+                      <option value="charge">Carrega 1 turno e ataca no seguinte (como Solar Beam)</option>
+                      <option value="recharge">Precisa recarregar depois (como Hyper Beam)</option>
+                      <option value="pivot">Ataca e volta pra Poké Ball (como U-turn)</option>
+                      <option value="first-turn">Só funciona no primeiro turno em campo (como Fake Out)</option>
+                      <option value="foe-attack">Só funciona se o alvo for atacar (como Sucker Punch)</option>
+                      <option value="self-ko">O usuário desmaia ao usar (como Explosion)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label>Prioridade</label>
+                    <select class="input" id="movePriority">
+                      <option value="0">Normal (0)</option><option value="1">+1</option><option value="2">+2</option><option value="3">+3</option><option value="4">+4</option><option value="-1">−1</option><option value="-3">−3</option><option value="-6">−6</option>
+                    </select>
                   </div>
                   <div class="field">
                     <label>Descrição / Efeito do Move</label>
@@ -1826,6 +1848,22 @@
       </div>
       <div class="move-extra-form" style="margin-top:10px">
         <div class="field"><label>Chance do Efeito (%)</label><input class="input" id="editMoveEffectChance" type="number" min="0" max="100" /></div>
+        <div class="field"><label>Mecânica especial</label><select class="input" id="editMoveMechanic" title="Usada na Arena. Em 'Pelo texto', a Arena tenta entender a descrição.">
+                      <option value="">Pelo texto da descrição</option>
+                      <option value="semi-dig">Some e ataca no turno seguinte · debaixo da terra (como Dig)</option>
+                      <option value="semi-fly">Some e ataca no turno seguinte · no alto (como Fly)</option>
+                      <option value="semi-dive">Some e ataca no turno seguinte · debaixo d'água (como Dive)</option>
+                      <option value="semi-phantom">Some e ataca no turno seguinte · ninguém alcança (como Phantom Force)</option>
+                      <option value="charge">Carrega 1 turno e ataca no seguinte (como Solar Beam)</option>
+                      <option value="recharge">Precisa recarregar depois (como Hyper Beam)</option>
+                      <option value="pivot">Ataca e volta pra Poké Ball (como U-turn)</option>
+                      <option value="first-turn">Só funciona no primeiro turno em campo (como Fake Out)</option>
+                      <option value="foe-attack">Só funciona se o alvo for atacar (como Sucker Punch)</option>
+                      <option value="self-ko">O usuário desmaia ao usar (como Explosion)</option>
+                    </select></div>
+        <div class="field"><label>Prioridade</label><select class="input" id="editMovePriority">
+                      <option value="0">Normal (0)</option><option value="1">+1</option><option value="2">+2</option><option value="3">+3</option><option value="4">+4</option><option value="-1">−1</option><option value="-3">−3</option><option value="-6">−6</option>
+                    </select></div>
         <div class="field"><label>Descrição / Efeito</label><textarea class="input" id="editMoveDescription" style="min-height:110px"></textarea></div>
       </div>
       <div class="manual-actions">
@@ -2422,7 +2460,7 @@
 
 <script src="scripts/qd-text-v7.js?v=20261127r1"></script>
 <script src="scripts/item-rules-v7.js?v=20261127q3"></script>
-<script src="scripts/app-core.js?v=20261129b1"></script>
+<script src="scripts/app-core.js?v=20261129d1"></script>
 
   <!-- Catálogo público: Pokédex GM V5.0 -->
   <script src="scripts/pokedex-gm-bridge.js?v=20261127r1" defer></script>
@@ -2432,7 +2470,7 @@
   <script src="scripts/encyclopedia-device-v6.js?v=20261109-archive" defer></script>
   <script src="scripts/classic-ui-v6.js?v=20261114-nav" defer></script>
   <script src="scripts/pc-box-v6.js?v=20261109-pc-slide" defer></script>
-  <script src="scripts/summary-v6.js?v=20261127q3" defer></script>
+  <script src="scripts/summary-v6.js?v=20261129d1" defer></script>
   <script src="scripts/evolution-v7.js?v=20261127z1" defer></script>
   <script src="scripts/ppg-v7.js?v=20261127q3" defer></script>
   <script src="scripts/shiny-v7.js?v=20261126t4" defer></script>
@@ -2459,12 +2497,12 @@
   <script src="scripts/mobile-nav-v6.js?v=20261124" defer></script>
   <script src="scripts/skills-v6.js?v=20261125" defer></script>
   <script src="scripts/themes-v7.js?v=20261126c" defer></script>
-  <script src="scripts/arena-rules-v7.js?v=20261129c1" defer></script>
-  <script src="scripts/arena-engine-v7.js?v=20261129c1" defer></script>
+  <script src="scripts/arena-rules-v7.js?v=20261129d1" defer></script>
+  <script src="scripts/arena-engine-v7.js?v=20261129d1" defer></script>
   <script src="scripts/arena-fx-v7.js?v=20261128a2" defer></script>
   <script src="scripts/arena-pixel-v7.js?v=20261126y" defer></script>
   <script src="scripts/arena-survival-v7.js?v=20261128c1" defer></script>
-  <script src="scripts/arena-online-v7.js?v=20261128e1" defer></script>
+  <script src="scripts/arena-online-v7.js?v=20261129d1" defer></script>
   <script src="scripts/explore-v7.js?v=20261128c1" defer></script>
   <script src="scripts/profiles-v7.js?v=20261126s" defer></script>
   <script src="scripts/dex-library-v7.js?v=20261127z1" defer></script>

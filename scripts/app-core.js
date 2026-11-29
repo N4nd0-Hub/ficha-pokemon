@@ -12066,6 +12066,8 @@ function openMoveEditModal(moveId){
   setVal("editMoveAccuracy",Math.min(90,Number(m.accuracy||90)));
   setVal("editMoveEffectChance",Math.max(0,Math.min(100,Number(m.effectChance||0))));
   setVal("editMoveDescription",translateMoveEffectPt(m.description||""));
+  setVal("editMoveMechanic",m.mechanic||"");
+  setVal("editMovePriority",String(Number(m.priority||0)));
 
   document.getElementById("moveEditModal").classList.add("open");
 }
@@ -12094,6 +12096,8 @@ function saveMoveEdit(){
   m.accuracy=Math.max(0,Math.min(90,Number(document.getElementById("editMoveAccuracy").value||90)));
   m.effectChance=Math.max(0,Math.min(100,Number(document.getElementById("editMoveEffectChance").value||0)));
   m.description=document.getElementById("editMoveDescription").value.trim();
+  {const mm=document.getElementById("editMoveMechanic")?.value||"";if(mm)m.mechanic=mm;else delete m.mechanic;
+   const mp=Number(document.getElementById("editMovePriority")?.value||0);if(mp)m.priority=mp;else delete m.priority;}
 
   document.getElementById("moveEditModal").classList.remove("open");
   renderMoves();
@@ -12116,6 +12120,8 @@ function addMove(){
     alwaysHits:!!meta.alwaysHits,
     effectChance:Math.max(0,Math.min(100,Number(document.getElementById("moveEffectChance").value||0))),
     description:document.getElementById("moveDescription").value.trim(),
+    ...(document.getElementById("moveMechanic")?.value?{mechanic:document.getElementById("moveMechanic").value}:{}),
+    ...(Number(document.getElementById("movePriority")?.value||0)?{priority:Number(document.getElementById("movePriority").value)}:{}),
     source:meta.source||"",
     tags:[...(meta.tags||[])],
     learnableBy:[...(meta.learnableBy||[])],
@@ -12126,6 +12132,7 @@ function addMove(){
   ["moveName","movePower","moveAccuracy"].forEach(id=>document.getElementById(id).value="");document.getElementById("moveType").value="Normal";
   document.getElementById("moveEffectChance").value=0;
   document.getElementById("moveDescription").value="";
+  {const mm=document.getElementById("moveMechanic");if(mm)mm.value="";const mp=document.getElementById("movePriority");if(mp)mp.value="0";}
   renderMoves();debouncedSave();
 }
 function openManualPokemonModal(){

@@ -173,3 +173,19 @@ test("Ability escrita: bônus e redução em dados da QD por condição", () => 
   const j = R.parseAbility("Jaw", "Bite, Crunch, Ice Fang, Thunder Fang, Fire Fang e Jaw Lock recebem +1 dado da QD de dano.");
   assert.deepEqual(j.dmgBoost, [{ dice: 1, cond: { bite: true } }]);
 });
+
+test("Golpe exclusivo com invulnerabilidade pelo texto (Ambush) some no 1º turno e acerta no 2º", () => {
+  const amb = mv("Ambush", "Grass", "Physical", 80, "User digs under a bush, dodging all attacks, and hits next turn.", 100);
+  const { e, bt } = duel([mon("Verkjerk", ["Normal"], { spe: 90 }, [amb])], [mon("Alvo", ["Normal"], { spe: 10 }, [tackle])], () => 0.5);
+  const t1 = turn(e, bt, { kind: "move", idx: 0 }, { kind: "move", idx: 0 });
+  assert.equal(bt.sides.p1.team[0].hp, bt.sides.p1.team[0].maxHp, "ninguém acerta quem está escondido");
+  assert.ok(t1.some(x => x.k === "move" && x.side === "p2" && x.miss));
+  const before = bt.sides.p2.team[0].hp;
+  turn(e, bt, { kind: "move", idx: 0 }, { kind: "move", idx: 0 });
+  assert.ok(bt.sides.p2.team[0].hp < before);
+});
+
+test("Mecânica escolhida no formulário vale mesmo sem texto", () => {
+  const fx = R.parseMove({ name: "Golpe X", category: "Physical", description: "", mechanic: "semi-fly", priority: 1 });
+  assert.equal(fx.mech.semi, "fly"); assert.equal(fx.priority, 1);
+});

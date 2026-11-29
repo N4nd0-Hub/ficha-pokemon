@@ -180,6 +180,10 @@
           return pr?`<span title="${esc(pr.expression)}"><small>DANO 🧪</small><b>${esc(pr.short)}</b></span><span><small>QD</small><b>${esc(pr.qd)}</b></span>`
                    :`<span><small>DADOS</small><b>${dice&&dice!=="—"?dice:"—"}</b></span>`;})()}
         <span><small>PRECISÃO</small><b>${Number(m.accuracy)>0?Number(m.accuracy)+"%":"—"}</b></span>
+        ${(()=>{try{const fx=window.hhArenaRules?.parseMove({...m,desc:m.description});if(!fx)return "";
+          const M=fx.mech||{},lab=M.semi?"Some 1 turno":M.charge?"Carrega 1 turno":M.recharge?"Recarrega":M.pivot?"Troca após":M.firstTurn?"Só 1º turno":M.selfKO?"Sacrifício":M.needFoeAttack?"Se o alvo atacar":"";
+          const tip=M.semi?"Na Arena: some no primeiro turno (quase nada acerta) e ataca no seguinte":M.charge?"Na Arena: carrega no primeiro turno e ataca no seguinte":M.recharge?"Na Arena: perde o turno seguinte recarregando":M.pivot?"Na Arena: volta pra Poké Ball depois de atacar":"";
+          return (lab?`<span title="${esc(tip)}"><small>MECÂNICA</small><b>${esc(lab)}</b></span>`:"")+(fx.priority?`<span><small>PRIORIDADE</small><b>${fx.priority>0?"+":""}${fx.priority}</b></span>`:"");}catch(e){return "";}})()}
         ${bonus&&!window.hhDamageMatrix?.enabled()?`<span><small>BÔNUS</small><b>${esc(bonus)}</b></span>`:""}
       </div>
       <p class="sum-dialog">${esc(desc||"Sem descrição registrada.")}${Number(m.effectChance)>0?` <em>(Efeito ${Number(m.effectChance)}%)</em>`:""}</p>`;
