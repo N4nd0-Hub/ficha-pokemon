@@ -15,15 +15,15 @@
   "use strict";
 
   const STATS=[
-    ["spa",/sp\.?\s*atk|sp\.?\s*attack|special attack|ataque especial|sp\.?\s*atq/i],
-    ["spd",/sp\.?\s*def(?:ense)?|special defense|defesa especial/i],
+    ["spa",/sp\.?\s*atk|sp\.?\s*attack|special attack|ataque especial|(?:especial|special) (?:ataque|attack)|sp\.?\s*atq/i],
+    ["spd",/sp\.?\s*def(?:ense)?|special defense|defesa especial|(?:especial|special) (?:defesa|defense)/i],
     ["atk",/\battack\b|\bataque\b|\batk\b/i],
     ["def",/\bdefense\b|\bdefesa\b|\bdef\b/i],
     ["spe",/\bspeed\b|\bvelocidade\b|\bspe\b/i],
     ["acc",/precis[ãa]o|accuracy|\bacc\b/i],
     ["eva",/evas[ãa]o|evasion|evasiva/i]
   ];
-  const STAT_RE=/sp\.?\s*atk|sp\.?\s*attack|special attack|ataque especial|sp\.?\s*def(?:ense)?|special defense|defesa especial|\battack\b|\bataque\b|\bdefense\b|\bdefesa\b|\bspeed\b|\bvelocidade\b|precis[ãa]o|accuracy|evas[ãa]o|evasion|evasiva|todos os (?:seus )?atributos|all stats/gi;
+  const STAT_RE=/(?:especial|special) (?:ataque|attack|defesa|defense)|sp\.?\s*atk|sp\.?\s*attack|special attack|ataque especial|sp\.?\s*def(?:ense)?|special defense|defesa especial|\battack\b|\bataque\b|\bdefense\b|\bdefesa\b|\bspeed\b|\bvelocidade\b|precis[ãa]o|accuracy|evas[ãa]o|evasion|evasiva|todos os (?:seus )?atributos|all stats/gi;
   const STAT_LABEL={atk:"Attack",def:"Defense",spa:"Sp.Atk",spd:"Sp.Def",spe:"Speed",acc:"Precisão",eva:"Evasão"};
   function statKey(s){
     if(/todos os|all stats/i.test(s))return "all";
