@@ -225,6 +225,32 @@
     if(!ALIAS){ALIAS=new Map();for(const t of [PROTECT,POWDER,new Set(Object.keys(PRIORITY)),new Set(Object.keys(KNOWN)),new Set(Object.keys(MULTI)),new Set(Object.keys(MECH)),new Set(Object.keys(WEATHER_MOVES)),...Object.values(SEMI_HIT).map(o=>new Set(Object.keys(o)))])for(const x of t)if(flat(x)!==x)ALIAS.set(flat(x),x);}
     return ALIAS.get(flat(k))||k;
   }
+  /* Golpe exclusivo: mecânica escolhida no formulário (move.mechanic) ou escrita
+     no texto ("cava e ataca no próximo turno", "fica invulnerável", "precisa
+     recarregar", "volta para a Poké Ball depois de atacar"). */
+  const MECHANICS={
+    "semi-dig":{semi:"dig",say:"se escondeu debaixo da terra!"},"semi-fly":{semi:"fly",say:"subiu bem alto!"},
+    "semi-dive":{semi:"dive",say:"mergulhou fundo!"},"semi-phantom":{semi:"phantom",say:"sumiu de vista!"},
+    "charge":{charge:true,say:"está se preparando!"},"recharge":{recharge:true},"pivot":{pivot:true},
+    "first-turn":{firstTurn:true},"self-ko":{selfKO:true},"foe-attack":{needFoeAttack:true}
+  };
+  function mechFromMove(move,text,cat){
+    const pick=String(move?.mechanic||"");
+    if(pick&&MECHANICS[pick])return {...MECHANICS[pick],custom:true};
+    const T=String(text||"");if(!T)return null;
+    const later=/pr[óo]xim[oa] (?:turno|rodada)|turno seguinte|segundo turno|next turn|second turn|following turn|ataca(?:r)? depois|hits? (?:on the )?next/i.test(T);
+    const hide=/invulner|dodg\w* all|evita todos|esquiva\w*[^.]*(?:todos|qualquer)|n[ãa]o pode ser (?:atingid|alvo)|fora de alcance|desaparece|some de vista|vanish|disappear|\bdigs?\b|\bcava\b|burrow|enterra|esconde|hides?\b|flies up|voa (?:bem )?alto|sobe aos c[ée]us|mergulha|dives? (?:under|deep)/i.test(T);
+    if(cat!=="status"&&later&&hide){
+      const k=/\bdigs?\b|\bcava\b|burrow|enterra|underground|subterr|terra|ch[ãa]o|under(?:neath)? a|debaixo d[oa] (?:arbusto|ch[ãa]o|terra)|bush|arbust/i.test(T)?"dig"
+        :/flies|voa|c[ée]u|\bsky\b|\bar\b|altura|high up/i.test(T)?"fly"
+        :/mergulh|dives?|underwater|debaixo d'[áa]gua|submers/i.test(T)?"dive":"phantom";
+      return {...MECHANICS["semi-"+k],custom:true};
+    }
+    if(cat!=="status"&&later&&/carrega|concentra|acumula energia|prepara|absorve|charges?|gathers?|builds? up|primeiro turno|first turn/i.test(T)&&/ataca|dispara|libera|attacks?|strikes?|unleash|hits?/i.test(T))return {...MECHANICS.charge,custom:true};
+    if(/(?:precisa|deve|tem que|must)\s+(?:descansar|recarregar|recharge|rest)|n[ãa]o pode agir no (?:pr[óo]ximo|turno seguinte)|perde o pr[óo]ximo turno|cannot move next turn/i.test(T))return {...MECHANICS.recharge,custom:true};
+    if(/(?:volta|retorna|recua) para a pok[eé] ?ball|(?:troca|switch(?:es)? out)[^.]*(?:ap[óo]s|depois de|after) (?:atacar|attacking|o ataque)|(?:ap[óo]s|depois de|after) (?:atacar|attacking)[^.]*(?:troca|switch)/i.test(T))return {...MECHANICS.pivot,custom:true};
+    return null;
+  }
   function parseMove(move){
     const name=canon(move?.name);
     const text=String(move?.desc||move?.description||"");
@@ -323,7 +349,8 @@
     // tabela oficial manda sobre o texto
     if(MULTI[name]){const [a,b2,per]=MULTI[name];fx.hits={min:a,max:b2,...(per?{perHit:per}:{})};}
     if(cat==="status")fx.hits=null;
-    fx.mech=MECH[name]||null;
+    fx.mech=MECH[name]||mechFromMove(move,text,cat)||null;
+    if(Number.isFinite(Number(move?.priority))&&Number(move?.priority)!==0)fx.priority=Number(move.priority);
     if(fx.mech){
       const M=fx.mech;
       if(M.firstTurn)fx.firstTurnOnly=true;
@@ -563,7 +590,7 @@
     "water veil":a=>{a.immune.status.add("brn");a.immune.status.add("dbrn");}
   };
 
-  const api={canon,moveCond,parseMove,parseAbility,parseStages,statusKeys,weatherKey,STAT_LABEL,STATUS_LABEL,WEATHER_LABEL,key,SEMI_HIT,MECH};
+  const api={canon,moveCond,MECHANICS,parseMove,parseAbility,parseStages,statusKeys,weatherKey,STAT_LABEL,STATUS_LABEL,WEATHER_LABEL,key,SEMI_HIT,MECH};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;
   else root.hhArenaRules=api;
 })(typeof window!=="undefined"?window:globalThis);
