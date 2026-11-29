@@ -3241,7 +3241,8 @@ function moveStatLabelPt(value){
 }
 
 function moveDescriptionLooksPortuguese(value){
-  return /\b(usuário|alvo|golpe|dano|turno|rodada|poder|precisão|aumenta|reduz|causa|recupera|chance|estágio)\b/i
+  // "chance" e "turno" sozinhos não bastam: texto em inglês também tem "chance"
+  return /(usuário|\balvo\b|\bgolpe\b|\bdano\b|\brodada\b|precisão|\baumenta\b|\breduz\b|\bcausa\b|\brecupera\b|estágio)/i
     .test(String(value||""));
 }
 
@@ -3259,6 +3260,8 @@ function translateMoveEffectPt(value){
 
   if(moveDescriptionLooksPortuguese(text)){
     return text
+      .replace(/\b(?:Special|Especial) (?:Defense|Defesa)\b|\bSp\. ?Def(?:ense)?\b/g,"Defesa Especial")
+      .replace(/\b(?:Special|Especial) (?:Attack|Ataque)\b|\bSp\. ?Atk\b/g,"Ataque Especial")
       .replace(/\bMoves?\b/g,"Moves")
       .replace(/\bPower\b/g,"Poder")
       .replace(/\bAccuracy\b/g,"Precisão")
@@ -3272,25 +3275,25 @@ function translateMoveEffectPt(value){
   let match=text.match(/^Has a (\d+)% chance to make the target flinch\.?$/i);
   if(match)return `Tem ${match[1]}% de chance de causar Flinch no alvo.`;
 
-  match=text.match(/^Has a (\d+)% chance to lower the target'?s (.+?) by (one|two|three) stages?\.?$/i);
+  match=text.match(/^Has a (\d+)% chance to lower the target['’]?s (.+?) by (one|two|three) stages?\.?$/i);
   if(match){
     const amount={one:1,two:2,three:3}[match[3].toLowerCase()]||1;
     return `Tem ${match[1]}% de chance de reduzir ${moveStatLabelPt(match[2])} do alvo em ${amount} estágio${amount===1?"":"s"}.`;
   }
 
-  match=text.match(/^Has a (\d+)% chance to raise the user'?s (.+?) by (one|two|three) stages?\.?$/i);
+  match=text.match(/^Has a (\d+)% chance to raise the user['’]?s (.+?) by (one|two|three) stages?\.?$/i);
   if(match){
     const amount={one:1,two:2,three:3}[match[3].toLowerCase()]||1;
     return `Tem ${match[1]}% de chance de aumentar ${moveStatLabelPt(match[2])} do usuário em ${amount} estágio${amount===1?"":"s"}.`;
   }
 
-  match=text.match(/^Lowers the target'?s (.+?) by (one|two|three) stages?\.?$/i);
+  match=text.match(/^Lowers the target['’]?s (.+?) by (one|two|three) stages?\.?$/i);
   if(match){
     const amount={one:1,two:2,three:3}[match[2].toLowerCase()]||1;
     return `Reduz ${moveStatLabelPt(match[1])} do alvo em ${amount} estágio${amount===1?"":"s"}.`;
   }
 
-  match=text.match(/^Raises the user'?s (.+?) by (one|two|three) stages?\.?$/i);
+  match=text.match(/^Raises the user['’]?s (.+?) by (one|two|three) stages?\.?$/i);
   if(match){
     const amount={one:1,two:2,three:3}[match[2].toLowerCase()]||1;
     return `Aumenta ${moveStatLabelPt(match[1])} do usuário em ${amount} estágio${amount===1?"":"s"}.`;
@@ -3315,16 +3318,20 @@ function translateMoveEffectPt(value){
     [/\bInflicts regular damage\b/gi,"Causa dano normal"],
     [/\bwith no additional effect\b/gi,"sem efeito adicional"],
     [/\bThis move\b/gi,"Este Move"],
+    [/\bthe target['’]s\b/gi,"do alvo"],
+    [/\bthe user['’]s\b/gi,"do usuário"],
     [/\bthe user\b/gi,"o usuário"],
     [/\bthe target\b/gi,"o alvo"],
     [/\bthe opponent\b/gi,"o oponente"],
-    [/\bthe target's\b/gi,"do alvo"],
-    [/\bthe user's\b/gi,"do usuário"],
+    [/\bthe target['’]s\b/gi,"do alvo"],
+    [/\bthe user['’]s\b/gi,"do usuário"],
     [/\bhas a\b/gi,"tem"],
     [/\bchance to\b/gi,"chance de"],
     [/\bpower\b/gi,"Poder"],
     [/\bdamage\b/gi,"dano"],
     [/\baccuracy\b/gi,"Precisão"],
+    [/\bspecial defense\b/gi,"Defesa Especial"],
+    [/\bspecial attack\b/gi,"Ataque Especial"],
     [/\battack\b/gi,"Ataque"],
     [/\bdefense\b/gi,"Defesa"],
     [/\bspeed\b/gi,"Velocidade"],
