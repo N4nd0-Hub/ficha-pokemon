@@ -150,3 +150,26 @@ test("King's Shield com nome do PokéAPI (Kings Shield) bloqueia o dano e pune c
   const own = bt.sides.p1.team[0].stages.filter(x => x.stat === "atk").reduce((a, x) => a + x.n, 0);
   assert.equal(own, 0);
 });
+
+test("Ability escrita: Sneak Bush faz o golpe com invulnerabilidade (Dig) ser crítico automático", () => {
+  const dig = mv("Dig", "Ground", "Physical", 80, "O usuário cava no primeiro turno e ataca no segundo.", 100);
+  const txt = "Quando utiliza moves que causam períodos de invulnerabilidade, o dano causado por esse move é considerado crítico automático.";
+  const { e, bt } = duel([mon("Verkjerk", ["Normal"], { spe: 90 }, [dig, tackle], "Sneak Bush", txt)], [mon("Alvo", ["Normal"], { spe: 10 }, [tackle])], () => 0.5);
+  turn(e, bt, { kind: "move", idx: 0 }, { kind: "move", idx: 0 });
+  const evs = turn(e, bt, { kind: "move", idx: 0 }, { kind: "move", idx: 0 });
+  const hit = evs.find(x => x.k === "move" && x.side === "p1" && x.amount > 0) || evs.find(x => x.side === "p1" && x.crit != null);
+  assert.ok(hit && hit.crit, JSON.stringify(evs.filter(x => x.side === "p1")));
+  // Tackle não é crítico automático
+  const evs2 = turn(e, bt, { kind: "move", idx: 1 }, { kind: "move", idx: 0 });
+  const t = evs2.find(x => x.side === "p1" && x.crit != null);
+  assert.ok(t && !t.crit);
+});
+
+test("Ability escrita: bônus e redução em dados da QD por condição", () => {
+  const a = R.parseAbility("Iron Fist", "Punching Moves causam +2 dados da QD de dano. Golpes físicos contra o usuário sofrem −1 dado da QD de dano. Golpes Flying ganham prioridade +1.");
+  assert.deepEqual(a.dmgBoost, [{ dice: 2, cond: { punch: true } }]);
+  assert.deepEqual(a.guard, [{ dice: 1, cond: { cat: "physical" } }]);
+  assert.equal(a.prio[0].n, 1);
+  const j = R.parseAbility("Jaw", "Bite, Crunch, Ice Fang, Thunder Fang, Fire Fang e Jaw Lock recebem +1 dado da QD de dano.");
+  assert.deepEqual(j.dmgBoost, [{ dice: 1, cond: { bite: true } }]);
+});

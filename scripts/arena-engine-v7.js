@@ -151,6 +151,26 @@
     const grounded=(b,s)=>!typesOf(b,s).includes("Flying")&&key(abil(b,s).name)!=="levitate"&&!itemOf(b,s)?.groundImmune;
     const isSound=move=>!!move?.fx?.sound||SOUND.test(key(move?.name));
     const isPunch=move=>PUNCH.test(key(move?.name));
+    const BITE=/bite|fang|crunch|jaw lock|fishious rend/;
+    const SLICE=/slash|cut|blade|sword|scissor|razor|cutter|ceaseless edge|kowtow cleave|population bomb|stone axe|tachyon|behemoth|aqua cutter|bitter blade|psyblade|mighty cleave/;
+    const PULSE=/pulse|aura sphere|dark pulse|terrain pulse|origin pulse/;
+    /* Condição escrita na ability (ver RULES.moveCond). who = quem tem a ability (HP cheio). */
+    function condOk(c,b,atk,who,move,mtype,physical){
+      if(!c)return true;
+      if(c.types&&!c.types.includes(mtype))return false;
+      if(c.cat&&c.cat!==(physical?"physical":"special"))return false;
+      if(c.contact&&!physical)return false;
+      if(c.punch&&!isPunch(move))return false;
+      if(c.bite&&!BITE.test(key(move?.name)))return false;
+      if(c.sound&&!isSound(move))return false;
+      if(c.slice&&!SLICE.test(key(move?.name)))return false;
+      if(c.pulse&&!PULSE.test(key(move?.name)))return false;
+      if(c.recoil&&!(move?.fx?.recoil||move?.fx?.mech?.selfKO))return false;
+      if(c.semi&&!move?.fx?.mech?.semi)return false;
+      if(c.superEff&&typeMult(b,atk,mtype)<2)return false;
+      if(c.fullHp){const ms=activeState(b,who);if(ms.hp<ms.maxHp)return false;}
+      return true;
+    }
     function heldSay(b,s,events,text){const it=itemOf(b,s);if(it)events.push({k:"held",side:s,mon:activeMon(b,s).name,item:it.name,text});}
 
     /* ---------- Estágios ---------- */
@@ -540,6 +560,9 @@
       {const P=A.abil?.proto;if(aS.protoOn&&P?.boost&&(!P.boost.cat||(P.boost.cat==="physical")===physical)&&(!P.boost.types?.length||P.boost.types.includes(mtype)))q(P.boost.dice,`${A.abil.name} +${P.boost.dice} QD`);}
       {const P=D.abil?.proto;if(P?.firstGuard&&dS.protoGuardTurn===b.turn&&(!P.firstGuard.cat||(P.firstGuard.cat==="physical")===physical))q(-P.firstGuard.dice,`${D.abil.name} −${P.firstGuard.dice} QD`);}
       for(const t of D.abil.dmgTaken)if((!t.type||t.type===mtype)&&(!t.fullHp||dS.hp>=dS.maxHp))q(t.dice,`${D.abil.name} ${t.dice} QD`);
+      // abilities escritas na ficha: "Moves Dark causam +1 dado da QD", "golpes físicos contra o usuário sofrem −1"
+      for(const x of A.abil.dmgBoost||[])if(condOk(x.cond,b,atkSide,atkSide,move,mtype,physical))q(x.dice,`${A.abil.name} +${x.dice} QD`);
+      for(const x of D.abil.guard||[])if(condOk(x.cond,b,atkSide,defSide,move,mtype,physical))q(-x.dice,`${D.abil.name} ${x.dice>0?"−":"+"}${Math.abs(x.dice)} QD`);
       // item segurado do atacante
       let flat=0;const it=itemOf(b,atkSide);
       if(it){
@@ -552,6 +575,7 @@
       }
       // no dano da ficha (clássico) o dado é sempre d6
       if(b.damage!=="matrix"){add+=qa;pen+=qp;qa=0;qp=0;}
+      if(D.abil.seFlat&&typeMult(b,atkSide,mtype)>=2){flat-=D.abil.seFlat;notes.push(`${D.abil.name} −${D.abil.seFlat}`);}
       return {add,pen,notes,qa,qp,flat};
     }
     function finalMods(b,atkSide,cat,physical,total,notes){
@@ -810,8 +834,12 @@
       aS.nextAcc=0;
       ev.roll=r;ev.acc=acc;
       const natural=r<=5;
-      const crit=natural||(r<=critMargin(b,s,move)&&(acc==null||r<=acc));
+      let crit=natural||(r<=critMargin(b,s,move)&&(acc==null||r<=acc));
       ev.crit=crit;ev.critKind=natural?"natural":crit?"boosted":"";
+      // "crítico automático" escrito na ability (ex.: golpes com invulnerabilidade)
+      if(!crit&&(acc==null||r<=acc)&&(A.abil.autoCrit||[]).some(c=>condOk(c,b,s,s,move,normT(move.type)||"Normal",String(move.category||"").toLowerCase()==="physical"))){
+        crit=true;ev.crit=true;ev.critKind="boosted";events.push({k:"ability",side:s,mon:A.name,name:A.abil.name});
+      }
       if(!crit&&acc!=null&&r>acc){
         ev.miss=true;aS.fury=0;if(ctx.evade?.[tSide]&&r<=acc+ctx.evade[tSide])ev.dodged=true;blunder(b,s,events);
         if(A.abil.keepOnMiss&&aS.abilStages.length){aS.stages=aS.stages.filter(x=>!aS.abilStages.includes(x));aS.abilStages=[];events.push({k:"info",text:`${A.name} errou e perdeu o embalo da ${A.abil.name}.`});}
@@ -1327,7 +1355,8 @@
         if(ms.nextFirst){ms.nextFirst=false;events.push({k:"info",text:`${mon.name} agiu primeiro pela Custap Berry.`});}
         else if(quick)heldSay(b,s,events,"agiu primeiro");
         const slow=!quick&&itemOf(b,s)?.slow;
-        return {s,prio:movePriority(mv)+(quick?.5:slow?-.5:0),spe:effSpeed(b,s),tie:ties[s]};
+        const ap=(mon.abil?.prio||[]).filter(x=>condOk(x.cond,b,s,s,mv,normT(mv.type)||"Normal",String(mv.category||"").toLowerCase()==="physical")).reduce((m,x)=>Math.max(m,x.n),0);
+        return {s,prio:movePriority(mv)+ap+(quick?.5:slow?-.5:0),spe:effSpeed(b,s),tie:ties[s]};
       }).sort((x,y)=>y.prio-x.prio||(b.trickRoom>0?x.spe-y.spe:y.spe-x.spe)||y.tie-x.tie);
       for(const o of order){
         if(b.phase==="end")break;
