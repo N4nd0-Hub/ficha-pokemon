@@ -755,8 +755,8 @@
         const herb=!skip&&/power herb/i.test(itemOf(b,s)?.name||"");
         if(M.chargeStage)addStage(b,s,M.chargeStage.stat,M.chargeStage.n,events,{src:move.name});
         if(herb)useUpItem(b,s,events,"fez o golpe sair na hora");
-        else if(!skip){aS.charge={idx,name:move.name};if(M.semi)aS.semi=M.semi;events.push({k:"info",text:`${A.name} ${M.say||"está se preparando!"}`});return;}
-      }else if(aS.charge){aS.charge=null;aS.semi=null;}
+        else if(!skip){aS.charge={idx,name:move.name};if(M.semi){aS.semi=M.semi;ev.semiStart=M.semi;}else ev.chargeStart=true;events.push({k:"info",text:`${A.name} ${M.say||"está se preparando!"}`});return;}
+      }else if(aS.charge){if(aS.semi)ev.fromSemi=aS.semi;else ev.fromCharge=true;aS.charge=null;aS.semi=null;}
       // Focus Punch: perde a concentração se levou dano antes
       if(M.focus&&aS.hurt.any){fail("perdeu a concentração e não atacou");return;}
       // Sucker Punch / Thunderclap / Upper Hand: dependem da ação do alvo

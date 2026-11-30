@@ -1103,3 +1103,27 @@ html[data-theme-skin] .ar7{background:var(--sk-body,var(--bg,#121316))}
   .ar7-field.dbl .ar7-spot.foe.s1 .ar7-hud{top:calc(3% + 62px)}
   .ar7-field.dbl .ar7-spot.me.s0 .ar7-hud{bottom:calc(5% + 64px)}
 }
+
+/* ---------- Golpes de dois turnos: quem sumiu fica sumido entre os turnos ---------- */
+.ar7-mon.semi img,.ar7-mon.semi>i{animation:none!important}
+.ar7-mon.semi-dig img,.ar7-mon.semi-dig>i,.ar7-mon.semi-fly img,.ar7-mon.semi-fly>i,.ar7-mon.semi-dive img,.ar7-mon.semi-dive>i{opacity:0}
+.ar7-mon.semi::after{content:"";position:absolute;left:50%;bottom:2%;translate:-50% 0;pointer-events:none}
+/* terra mexendo onde ele cavou */
+.ar7-mon.semi-dig::after{width:58%;height:14%;border-radius:50% 50% 8px 8px;background:radial-gradient(ellipse at 50% 30%,#d8b77a,#8a6a3a 70%);box-shadow:0 0 10px var(--semi);animation:ar7-mound 1.1s ease-in-out infinite}
+/* sombra no chão de quem está lá em cima */
+.ar7-mon.semi-fly::after{width:46%;height:8%;border-radius:50%;background:rgba(0,0,0,.28);animation:ar7-shadow 1.6s ease-in-out infinite}
+/* ondinhas na água */
+.ar7-mon.semi-dive::after{width:64%;height:12%;border-radius:50%;border:3px solid color-mix(in srgb,var(--semi) 60%,#bfeaff);box-shadow:0 0 10px var(--semi);animation:ar7-ripple 1.4s ease-out infinite}
+/* intangível: um vulto tremulando */
+.ar7-mon.semi-phantom img,.ar7-mon.semi-phantom>i{opacity:.22;filter:blur(1.5px) grayscale(.5) drop-shadow(0 0 10px var(--semi));animation:ar7-phantom 1.8s steps(6,end) infinite!important}
+@keyframes ar7-mound{0%,100%{transform:scaleY(.8)}50%{transform:scaleY(1.1) translateY(-2px)}}
+@keyframes ar7-shadow{0%,100%{transform:scale(.8);opacity:.6}50%{transform:scale(1.05);opacity:1}}
+@keyframes ar7-ripple{0%{transform:scale(.5);opacity:1}100%{transform:scale(1.15);opacity:0}}
+@keyframes ar7-phantom{0%,100%{opacity:.22;translate:0 0}30%{opacity:.08;translate:3px 0}60%{opacity:.3;translate:-2px -2px}}
+.ar7-p.s-mound{border-radius:50% 50% 10px 10px;background:radial-gradient(ellipse at 50% 30%,#e0c48a,#8a6a3a 70%);box-shadow:0 0 12px var(--c);transform-origin:50% 100%}
+.ar7-p.s-ripple{border-radius:50%;border:4px solid var(--c);box-shadow:0 0 10px var(--c)}
+.ar7-p.s-spike{clip-path:polygon(50% 0,100% 100%,0 100%);background:linear-gradient(180deg,var(--c),var(--c2));filter:drop-shadow(0 0 8px var(--c))}
+.ar7-p.s-geyser{border-radius:40% 40% 10px 10px;background:linear-gradient(180deg,#ffffff,var(--c2) 30%,var(--c));filter:drop-shadow(0 0 10px var(--c2))}
+.ar7-p.s-dive{display:grid;place-items:center;filter:drop-shadow(0 0 12px var(--c))}
+.ar7-p.s-dive img{width:100%;height:100%;object-fit:contain}
+@media (prefers-reduced-motion: reduce){.ar7-mon.semi::after,.ar7-mon.semi-phantom img{animation:none!important}}

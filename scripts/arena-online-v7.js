@@ -638,6 +638,7 @@
     const v=B.view;if(!v)return;
     const sd=ev.side?v.sides[ev.side]:null,t=sd?sd.team[sd.active]:null;
     if((ev.k==="hit"||ev.k==="heal"||ev.k==="sdmg")&&t&&ev.hp!=null)t.hp=ev.hp;
+    if(ev.k==="move"&&sd){if(ev.semiStart){sd.semi=ev.semiStart;sd.semiType=ev.type;}else if(ev.fromSemi){sd.semi=null;}}
     if(ev.k==="status"&&!ev.fail&&sd){if(ev.st==="cnf")sd.cnf=true;else if(t)t.status=ev.st;}
     if(ev.k==="statusEnd"&&sd){if(ev.st==="cnf")sd.cnf=false;else if(t)t.status=null;}
     if(ev.k==="stage"&&sd&&ev.applied){sd.stg=sd.stg||{};sd.stg[ev.stat]=ev.total;if(!ev.total)delete sd.stg[ev.stat];}
@@ -1577,7 +1578,7 @@
         ${!isDbl()||String(side).length===2?`<div class="ar7-balls">${s.team.map(x=>`<i class="${x.fainted?"out":""}"></i>`).join("")}</div>`:""}
         <div class="ar7-badges">${hudBadges(s)}</div>
       </div>
-      <div class="ar7-mon ${cls}${st.fainted?" fainted":""}${B.intro?" intro":""}">${m.img?`<img src="${esc(m.img)}" alt="${esc(m.name)}">`:`<i>${esc(m.name.slice(0,1))}</i>`}</div>
+      <div class="ar7-mon ${cls}${st.fainted?" fainted":""}${B.intro?" intro":""}${s.semi&&!st.fainted?` semi semi-${s.semi}`:""}" ${s.semi?`style="--semi:${esc(window.hhArenaFx?.look(s.semiType||m.moves?.[s.forcedIdx]?.type||"Normal")?.glow||"#fff")}"`:""}>${m.img?`<img src="${esc(m.img)}" alt="${esc(m.name)}">`:`<i>${esc(m.name.slice(0,1))}</i>`}</div>
     </div>`;
   }
   const lastHp={};
