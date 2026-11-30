@@ -122,6 +122,9 @@
     const targets=[];
     (ev.nextIds||[]).forEach(x=>{const t=findInt("gm-"+x)||findInt(x);if(t)targets.push(t);});
     if(!targets.length)String(ev.next||"").split(/\s*(?:→|->|;|,|\||\/)\s*/).filter(Boolean).forEach(n=>{const t=findInt(n);if(t)targets.push(t);});
+    // Vínculo só do lado da evolução (a forma anterior foi editada no painel e
+    // ainda não republicada): quem aponta "previousId"/"previous" para esta espécie também conta.
+    childrenOf(sp).forEach(t=>{if(!targets.some(x=>String(x.id)===String(t.id)))targets.push(t);});
     return targets.map(t=>{
       const tev=t.evolution||{};
       // O GM às vezes grava no alvo o requisito para chegar nele, às vezes na
@@ -137,13 +140,27 @@
       return o;
     });
   }
+  const gmIdOf=s=>String(s?.gmId||String(s?.id||"").replace(/^gm-/,""));
+  const nk=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+  // espécies do sistema + catálogo publicado da Pokédex GM (servido pela ponte)
+  function allInt(){let a=[];try{if(Array.isArray(INTEGRATED_CUSTOM_SPECIES))a=a.concat(INTEGRATED_CUSTOM_SPECIES);}catch(e){}try{a=a.concat(window.HH_GM_CATALOG_BRIDGE?.getCatalog?.()||[]);}catch(e){}return a;}
+  function childrenOf(sp){
+    const id=gmIdOf(sp),nm=nk(sp?.name);
+    return allInt().filter(t=>{if(t===sp||String(t.id)===String(sp.id))return false;const e=t.evolution||{};
+      return e.previousId?String(e.previousId)===id:(e.previous&&nk(e.previous)===nm);});
+  }
+  function parentOf(sp){
+    const id=gmIdOf(sp),nm=nk(sp?.name);
+    return allInt().find(t=>{if(t===sp||String(t.id)===String(sp.id))return false;const e=t.evolution||{};
+      return (e.nextIds||[]).map(String).includes(id)||String(e.next||"").split(/\s*(?:→|->|;|,|\||\/)\s*/).some(n=>nk(n)===nm);})||null;
+  }
   /* Linha evolutiva da espécie (para o custo de PPg por nível) */
   function lineOf(p){
     const k=keyOf(p);
     if(!k)return {hasPrev:false,isFinal:true,finalLevel:null,known:true};
     if(k.startsWith("int:")){
       const sp=findInt(k.slice(4));const ev=sp?.evolution||{};
-      const hasPrev=!!(ev.previousId||ev.previous||ev.evolvesFrom);
+      const hasPrev=!!(ev.previousId||ev.previous||ev.evolvesFrom||parentOf(sp));
       const walk=(id,depth)=>{const opts=integratedOptions(id);if(!opts.length||depth>4)return null;let best=null;
         for(const o of opts){const sub=walk(o.species.id,depth+1);const v=sub!=null?sub:o.level;if(v!=null&&(best==null||v>best))best=v;}return best;};
       const opts=integratedOptions(k.slice(4));
