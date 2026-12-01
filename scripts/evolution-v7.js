@@ -42,8 +42,25 @@
     if(p.nextEvolution?.name)return "nx:"+String(p.nextEvolution.name).toLowerCase();
     return "";
   }
-  /* Opções síncronas (do cache ou de bancos locais). null = ainda buscando. */
+  /* Opções síncronas (do cache ou de bancos locais). null = ainda buscando.
+     Pokémon oficial também ganha as evoluções extras criadas na Pokédex GM
+     (Fakemon cujo "Evolui de" aponta para ele, ex.: Zebstrika → Raikirin). */
   function optionsOf(p){
+    const list=baseOptionsOf(p);if(list==null)return list;
+    const k=keyOf(p);if(!k.startsWith("api:"))return list;
+    const extra=gmExtras(k.slice(4)).filter(o=>!list.some(x=>nk(x.name)===nk(o.name)));
+    return extra.length?[...list,...extra]:list;
+  }
+  function gmExtras(name){
+    const n=nk(String(name).replace(/-/g," "));
+    return allInt().filter(t=>{const e=t.evolution||{};return e.previous&&nk(e.previous)===n;}).map(t=>{
+      const e=t.evolution||{},lv=lvOf(e),req=String(e.requirements||"").trim();
+      const textReq=req&&!/^(?:n[ií]vel|lv\.?|level)\s*\d+$/i.test(req)?req:"";
+      const o=intOption(t,lv,textReq||(lv?`Lv. ${lv}`:"Evolução registrada"));
+      if(textReq&&lv==null)o.special=textReq;o.gmExtra=true;return o;
+    });
+  }
+  function baseOptionsOf(p){
     const k=keyOf(p);if(!k)return [];
     if(k.startsWith("int:"))return integratedOptions(k.slice(4));
     if(k.startsWith("loc:"))return localOptions(p);
@@ -171,8 +188,12 @@
       let hasPrev=false;try{hasPrev=(state.speciesBank||[]).some(s=>String(s.nextEvolution?.name||"").toLowerCase()===String(p.name).toLowerCase());}catch(e){}
       return {hasPrev,isFinal:!opts.length,finalLevel:opts.reduce((a,o)=>o.level!=null&&(a==null||o.level>a)?o.level:a,null),known:true};
     }
-    optionsOf(p);
-    return lines.get(k)||null;
+    const opts=optionsOf(p);
+    const line=lines.get(k)||null;
+    if(!line||!k.startsWith("api:"))return line;
+    const extra=gmExtras(k.slice(4));if(!extra.length)return line;
+    const lvMax=extra.reduce((a,o)=>o.level!=null&&(a==null||o.level>a)?o.level:a,line.finalLevel);
+    return {...line,isFinal:false,finalLevel:lvMax};
   }
   function localOptions(p){
     let tpl=null,tgt=null;try{tpl=findLocalSpecies(p.name);tgt=tpl?.nextEvolution?.name?findLocalSpecies(tpl.nextEvolution.name):null;}catch(e){}
@@ -188,7 +209,7 @@
     const lv=Number(p.level||1);
     if(o.level&&lv<o.level){
       const prevLv=Math.max(1,o.level-10);
-      return {ready:false,kind:"level",label:`Falta${o.level-lv>1?"m":""} ${o.level-lv} nível${o.level-lv>1?"s":""}`,pct:Math.max(4,Math.min(100,Math.round(100*(lv-prevLv)/(o.level-prevLv))))};
+      return {ready:false,kind:"level",label:`Falta${o.level-lv>1?"m":""} ${o.level-lv} ${o.level-lv>1?"níveis":"nível"}`,pct:Math.max(4,Math.min(100,Math.round(100*(lv-prevLv)/(o.level-prevLv))))};
     }
     if(o.happiness&&Number(p.happiness||0)<o.happiness)return {ready:false,kind:"happy",label:`Felicidade ${Number(p.happiness||0)}/${o.happiness}`,pct:Math.round(100*Number(p.happiness||0)/o.happiness),soft:true};
     if(o.item&&!bagHas(o.item))return {ready:false,kind:"item",label:`Precisa de ${pretty(o.item)} na Bolsa`,soft:true};
