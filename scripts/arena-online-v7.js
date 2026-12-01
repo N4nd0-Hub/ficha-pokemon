@@ -565,10 +565,17 @@
     if(action.kind==="switch")B.picked=Object.assign(B.picked||{},{[pos]:action.idx});
     // na dupla só espera quando os dois do time já escolheram
     const left=posList(mySide()).filter(p=>!B.done.has(p)&&needsChoice(p));
-    B.chosen=!left.length;B.sel={};B.bagOpen=false;sfx("select");buzz(8);
+    B.chosen=!left.length;B.sel={};B.bagOpen=false;B.reviving=null;sfx("select");buzz(8);
     if(B.host)hostAction(pos,action,B.view.turn);
     else send(battleCh,"action",{side:pos,action,turn:B.view.turn});
     render();
+  }
+  const isRevival=m=>/^revival\s*blessing$/i.test(String(m?.name||"").replace(/[-_]/g," ").trim());
+  /* desmaiados do time que não estão em campo (alvo do Revival Blessing) */
+  function downOf(side){
+    const v=B?.view;const sd=v?.sides?.[side];if(!sd?.team)return [];
+    const on=new Set(posList(side).map(p=>v.sides[p]?.active).filter(x=>x!=null));
+    return sd.team.map((st,i)=>st?.fainted&&!on.has(i)?i:-1).filter(i=>i>=0);
   }
   /* esta posição ainda precisa escolher algo nesta fase? */
   function needsChoice(p){
@@ -601,7 +608,7 @@
         applyEventToView(ev);
         if(ev.k==="switch"){B.view.sides[ev.side].active=s.sides[ev.side].active;}
         if(ev.k==="faint"){B.view.sides[ev.side].team[B.view.sides[ev.side].active].fainted=true;}
-        if(ev.k==="switch"||ev.k==="gimmick"||(ev.k==="item"&&ev.revived))render(true);else patch();
+        if(ev.k==="switch"||ev.k==="gimmick"||ev.k==="revive"||(ev.k==="item"&&ev.revived))render(true);else patch();
         if(ev.k==="gimmick"){const el=root.querySelector(`.ar7-mon.${posCls(ev.side)}`);el?.classList.add("ar9-evolve",ev.kind);sfx("page");buzz([20,30,60]);}
         if(ev.k==="evade"&&!ev.fail){const el=root.querySelector(`.ar7-mon.${posCls(ev.side)}`);el?.classList.remove("ar9-dodge");void el?.offsetWidth;el?.classList.add("ar9-dodge");}
         const wait=animate(ev);
@@ -656,6 +663,8 @@
     if(ev.k==="move"&&ev.z&&sd){sd.gim=sd.gim||{};sd.gim.z=true;}
     if(ev.k==="held"&&sd&&/consumid|comid|estourou|ativou|aguentou com 1 HP|diminuiu|zerou|curou|deu Power|machucou o atacante/.test(ev.text||""))sd.itemGone=true;
     if(ev.k==="switch"&&sd)sd.itemGone=false;
+    if(ev.k==="revive"&&sd){const st=sd.team[ev.idx];if(st){st.fainted=false;st.hp=ev.hp;st.status=null;}
+      const bs=B.view.sides[baseOf(ev.side)];if(bs)bs.revivalUsed=true;if(B.view.sides[baseOf(ev.side)+"b"])B.view.sides[baseOf(ev.side)+"b"].revivalUsed=true;}
     if(ev.k==="item"&&sd&&ev.hp!=null){const st=sd.team[ev.idx];if(st){st.hp=ev.hp;if(ev.revived)st.fainted=false;st.status=ev.status||null;}if(ev.idx===sd.active)sd.cnf=!!ev.cnf;}
   }
   const ST_LABEL={psn:"Envenenado",tox:"gravemente envenenado (Toxic)",brn:"Queimado",dbrn:"com Deep Burn",par:"Paralisado",slp:"Dormindo",frz:"Congelado",cnf:"Confuso"};
@@ -701,6 +710,8 @@
         line=`🎒 <b>${esc(ev.mon)}</b>: <b class="ar9-held">${esc(ev.item)}</b> ${esc(ev.text||"")}.`;cls="heal";
       }else if(ev.k==="item"&&ev.ball){
         line=`◓ ${esc(sideName(ev.side))} lançou a <b>${esc(ev.item)}</b>, mas o Pokémon selvagem escapou!`;cls="weak";
+      }else if(ev.k==="revive"){
+        line=`✨ <b>${esc(ev.src||"Revival Blessing")}</b>: ${esc(ev.mon)} voltou ao time com ${ev.hp}/${ev.maxHp} HP!`;
       }else if(ev.k==="item"){
         line=ev.fail?`${esc(sideName(ev.side))} usou ${esc(ev.item)}, mas não teve efeito.`:`🎒 ${esc(sideName(ev.side))} usou <b>${esc(ev.item)}</b> em ${esc(ev.mon)}${ev.revived?": voltou à luta!":ev.healed?`: +${ev.healed} HP`:""}${ev.cured?" (status curado)":""}.`;cls="heal";
       }else if(ev.k==="heal")line=`${esc(monName(ev.side))} recuperou <b>${ev.amount}</b> HP${ev.src?` <small class="ar7-src">${esc(ev.src)}</small>`:""}.`;
@@ -1614,6 +1625,12 @@
       if(B.playing)panel=`<div class="ar7-waiting ar7-dots">Resolvendo o turno</div>`;
       else if(waitingSwitch)panel=`<div class="ar7-waiting">Esperando ${esc(sideName(foe))} escolher o próximo Pokémon…</div>`;
       else if((s.ready&&!D)||B.chosen||(D&&!cur))panel=`<div class="ar7-waiting">✓ ${D?"Ações escolhidas":"Ação escolhida"}. Esperando ${esc(sideName(foe))}…</div>`;
+      else if(!mustSwitch&&B.reviving&&!s.forced){
+        const down=downOf(mine);
+        panel=`<p class="ar7-ask">✨ <b>Revival Blessing</b>: quem volta com metade do HP? <small>(uma vez por batalha)</small></p>
+          <div class="ar7-party ar9-revive">${down.map(i=>{const m=team[i],st=v.sides[mine].team[i];return `<button type="button" class="ar7-switch" data-ar="revive-pick" data-v="${i}" title="Reviver ${esc(m.name)}">${m.img?`<img src="${esc(m.img)}" alt="" width="34" height="34">`:`<i>${esc(m.name.slice(0,1))}</i>`}<span><b>${esc(m.name)}</b><small class="hp-mid">volta com ${Math.max(1,Math.floor((st?.maxHp||1)/2))} HP</small></span></button>`;}).join("")}</div>
+          <button type="button" class="ar7-btn" data-ar="revive-cancel">← Voltar aos golpes</button>`;
+      }
       else if(!mustSwitch&&B.bagOpen&&s.items)panel=`<p class="ar7-ask">🎒 Usar um item gasta a ação de <b>${esc(team[s.active].name)}</b>.</p>${bagPanel(false)}<button type="button" class="ar7-btn" data-ar="bag-close">← Voltar aos golpes</button>`;
       else{
         const mon=team[s.active];
@@ -1624,7 +1641,8 @@
         panel=`${mustSwitch?`<p class="ar7-ask">${esc(mon.name)} ${s.team?.[s.active]&&!s.team[s.active].fainted?"saiu de campo pelo item!":"desmaiou!"} Escolha o próximo:</p>`:`<p class="ar7-ask">O que <b>${esc(mon.name)}</b> vai fazer? ${step}</p>`}
           ${D&&!mustSwitch&&!s.forced&&foesUp.length>1?`<div class="ar9-targets" role="group" aria-label="Escolha o alvo"><span>🎯 Alvo:</span>${foesUp.map(p=>{const fm=B.teams[foe][v.sides[p].active];return `<button type="button" class="${tgt===p?"on":""}" data-ar="target" data-v="${esc(p)}" aria-pressed="${tgt===p}">${fm?.img?`<img src="${esc(fm.img)}" alt="" width="28" height="28">`:""}${esc(fm?.name||"?")}</button>`;}).join("")}</div>`:""}
           ${!mustSwitch&&s.forced?`<div class="ar9-forced"><p>${s.forced==="recharge"?`<b>${esc(mon.name)}</b> precisa recarregar depois do golpe forte.`:`<b>${esc(mon.name)}</b> continua o <b>${esc(s.forced)}</b>${s.semi?" (ainda invulnerável)":""}.`}</p><button type="button" class="ar7-btn primary" data-ar="move" data-idx="${s.forcedIdx??0}">▶ Continuar</button></div>`:""}
-          ${mustSwitch||s.forced?"":`<div class="ar7-moves">${mon.moves.map((m,i)=>{const zOk=zOn&&g.z&&String(m.category).toLowerCase()!=="status"&&normalizeTypeName(m.type)===g.z;const locked=(s.lock!=null&&s.lock!==i)||(s.encore!=null&&s.encore!==i)||s.disable===i||(s.taunt>0&&String(m.category).toLowerCase()==="status");const zp=zOk?engine.zPower(m.power):0;return `<button type="button" class="ar7-move${zOk?" zmove":""}" data-ar="move" data-idx="${i}" ${(zOn&&!zOk)||locked?"disabled":""} ${locked?`title="Bloqueado (Choice, Encore, Disable ou Taunt)"`:""} style="--t:${typeColor(m.type)};--td:${typeDark(m.type)}" title="${esc(m.desc)}">
+          ${mustSwitch||s.forced?"":`<div class="ar7-moves">${mon.moves.map((m,i)=>{const zOk=zOn&&g.z&&String(m.category).toLowerCase()!=="status"&&normalizeTypeName(m.type)===g.z;const rb=isRevival(m);const rbOff=rb&&(s.revivalUsed||!downOf(mine).length);
+            const locked=(s.lock!=null&&s.lock!==i)||(s.encore!=null&&s.encore!==i)||s.disable===i||(s.taunt>0&&String(m.category).toLowerCase()==="status")||rbOff;const zp=zOk?engine.zPower(m.power):0;return `<button type="button" class="ar7-move${zOk?" zmove":""}" data-ar="move" data-idx="${i}" ${(zOn&&!zOk)||locked?"disabled":""} ${rbOff?`title="${s.revivalUsed?"Revival Blessing já foi usado nesta batalha":"Ninguém do time desmaiou"}"`:locked?`title="Bloqueado (Choice, Encore, Disable ou Taunt)"`:""} style="--t:${typeColor(m.type)};--td:${typeDark(m.type)}" title="${esc(m.desc)}">
             <b>${zOk?"Z-":""}${esc(m.name)}</b>${D&&engine.spreadKind?.(m.name)?`<em class="ar9-spread" title="Acerta ${engine.spreadKind(m.name)==="all"?"todos em volta, até o parceiro":"os dois oponentes"} com ×0,75">${engine.spreadKind(m.name)==="all"?"TODOS":"2 ALVOS"}</em>`:""}<small>${esc(m.type)} · ${m.category==="Physical"?"Físico":m.category==="Special"?"Especial":"Status"}${(()=>{const q=m.power?qdPreview(v,B.cur,m,zOk?zp:Number(m.power),tgt||undefined):null;const dmg=q?` · <em class="ar9-qd${q.mult>1?" se":q.mult<1?" nve":""}" title="${esc(q.title)}">${esc(q.label)}</em>`:"";return zOk?`${dmg} · não erra`:`${dmg}${m.accuracy!=null?` · ${m.accuracy}%`:""}`;})()}</small></button>`;}).join("")}</div>
           <div class="ar9-tactics">
             ${g.mega.length||g.tera||g.z?`<div class="ar9-gims" role="group" aria-label="Gimmicks (uma de cada por batalha)">
@@ -1684,7 +1702,14 @@
     else if(a==="decline")reply(false);
     else if(a==="watch")spectate(b.dataset.id,{p1:b.dataset.p1,p2:b.dataset.p2});
     else if(a==="leave"){if(B&&B.role!=="spec"&&B.view&&B.view.phase!=="end"&&!confirm("Sair agora conta como desistência. Sair?"))return;leaveBattle();render();}
-    else if(a==="move"){const sel=B?.sel||{};act({kind:"move",idx:Number(b.dataset.idx),react:!!sel.react,gimmick:sel.gimmick||"",form:sel.form||0,target:isDbl()?(sel.target||B.defTarget||""):""});}
+    else if(a==="move"){const sel=B?.sel||{};const i=Number(b.dataset.idx);
+      const mv=B?.teams?.[mySide()]?.[B.view?.sides?.[B.cur||mySide()]?.active]?.moves?.[i];
+      if(mv&&isRevival(mv)&&!B.view.sides[B.cur||mySide()]?.forced){const down=downOf(mySide());
+        if(down.length>1){B.reviving={idx:i};render();return;}
+        act({kind:"move",idx:i,react:!!sel.react,gimmick:sel.gimmick||"",form:sel.form||0,target:"",revive:down[0]??-1});return;}
+      act({kind:"move",idx:i,react:!!sel.react,gimmick:sel.gimmick||"",form:sel.form||0,target:isDbl()?(sel.target||B.defTarget||""):""});}
+    else if(a==="revive-pick"&&B?.reviving){const sel=B.sel||{};const i=B.reviving.idx;B.reviving=null;act({kind:"move",idx:i,react:!!sel.react,gimmick:sel.gimmick||"",form:sel.form||0,target:"",revive:Number(b.dataset.v)});}
+    else if(a==="revive-cancel"){B.reviving=null;render();}
     else if(a==="target"){const sel=B.sel=B.sel||{};sel.target=b.dataset.v;sfx("select");render(true);}
     else if(a==="gim"){const sel=B.sel=B.sel||{};const v=b.dataset.v,f=Number(b.dataset.form||0);if(sel.gimmick===v&&(sel.form||0)===f)sel.gimmick="";else{sel.gimmick=v;sel.form=f;}sfx("select");render(true);}
     else if(a==="react"){const sel=B.sel=B.sel||{};sel.react=!sel.react;sfx("select");render(true);}
