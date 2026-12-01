@@ -12867,7 +12867,7 @@ function confirmMultipleLevels(){
   renderAll();
   saveState();
 
-  showToast(`${current.name||"Pokémon"} subiu ${applied} nível${applied===1?"":"is"}!`);
+  showToast(`${current.name||"Pokémon"} subiu ${applied} ${applied===1?"nível":"níveis"}!`);
 }
 
 
