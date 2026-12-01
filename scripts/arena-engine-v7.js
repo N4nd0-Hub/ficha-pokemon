@@ -381,7 +381,8 @@
         const okG=!action.gimmick||(action.gimmick==="mega"&&g.mega.length&&g.mega[Number(action.form)||0])||(action.gimmick==="tera"&&g.tera)
           ||(action.gimmick==="z"&&g.z&&zMoveOk(mon,mon.moves[action.idx],g.z));
         if(!okG)return false;
-        action={kind:"move",idx:action.idx,react:!!action.react,gimmick:action.gimmick||"",form:Number(action.form)||0,target:b.dbl&&b.sides[action.target]?action.target:""};
+        action={kind:"move",idx:action.idx,react:!!action.react,gimmick:action.gimmick||"",form:Number(action.form)||0,target:b.dbl&&b.sides[action.target]?action.target:"",revive:Number.isInteger(action.revive)?action.revive:-1};
+        side.reviveIdx=action.revive;
       }else if(action.kind==="evade"){
         if(b.phase==="switch")return false;
         action={kind:"evade"};
@@ -999,6 +1000,21 @@
       const say=t=>events.push({k:"info",text:t});
       const fail=w=>{ev.fail=true;ev.why=w;return true;};
       const side=b.sides[s],foeSide=b.sides[tSide];
+      /* Revival Blessing: traz de volta um Pokémon desmaiado do time com metade do HP.
+         Uma vez por batalha por treinador (mesmo em duplas, o time é um só). */
+      if(M.revival){
+        const base=String(s).replace(/b$/,"");b.revivalUsed=b.revivalUsed||{};
+        if(b.revivalUsed[base])return fail("só pode ser usado uma vez por batalha");
+        const onField=new Set([b.sides[base]?.active,b.sides[base+"b"]?.active].filter(x=>x!=null));
+        const down=side.team.map((m,i)=>({m,i})).filter(x=>x.m.fainted&&!onField.has(x.i));
+        if(!down.length)return fail("não há Pokémon desmaiado para reviver");
+        const want=Number(side.reviveIdx);
+        const pick=down.find(x=>x.i===want)||down.slice().sort((x,y)=>y.m.maxHp-x.m.maxHp)[0];
+        const ms=pick.m;ms.fainted=false;ms.status=null;ms.slp=0;ms.tox=0;ms.hp=Math.max(1,Math.floor(ms.maxHp/2));
+        b.revivalUsed[base]=true;side.reviveIdx=-1;
+        events.push({k:"revive",side:s,idx:pick.i,mon:b.teams[s][pick.i].name,hp:ms.hp,maxHp:ms.maxHp,src:move.name});
+        return true;
+      }
       if(M.substitute){
         if(aS.sub>0)return fail("já tem um substituto");
         const cost=Math.floor(aS.maxHp/4);if(aS.hp<=cost)return fail("não tem HP para o substituto");
@@ -1417,7 +1433,7 @@
       const stg={};STAT_KEYS.forEach(k=>{const v=stageTotal(ms,k);if(v)stg[k]=v;});
       return {stg,cnf:ms.cnf>0,crit:ms.crit||0,swagger:ms.swagger>0,field:{...side.field},hazards:{...side.hazards},gim:{...side.gim},items:side.items,evadeStreak:ms.evadeStreak||0,lock:itemOf(b,s)?.choiceLock?ms.lock:null,itemGone:!!ms.itemGone,
         semi:ms.semi||null,forced:ms.recharge?"recharge":ms.charge?ms.charge.name:null,forcedIdx:ms.charge?ms.charge.idx:null,sub:ms.sub||0,perish:ms.perish>0?ms.perish:0,
-        cursed:!!ms.cursed,seeded:!!ms.seeded,taunt:ms.taunt||0,encore:ms.encore?ms.encore.idx:null,disable:ms.disable?ms.disable.idx:null,yawn:ms.yawn||0,trick:b.trickRoom||0};
+        cursed:!!ms.cursed,seeded:!!ms.seeded,taunt:ms.taunt||0,encore:ms.encore?ms.encore.idx:null,disable:ms.disable?ms.disable.idx:null,yawn:ms.yawn||0,trick:b.trickRoom||0,revivalUsed:!!b.revivalUsed?.[String(s).replace(/b$/,"")]};
     }
 
     const W=f=>(b,...a)=>{CB=b;return f(b,...a);};

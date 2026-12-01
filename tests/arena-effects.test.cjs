@@ -189,3 +189,26 @@ test("Mecânica escolhida no formulário vale mesmo sem texto", () => {
   const fx = R.parseMove({ name: "Golpe X", category: "Physical", description: "", mechanic: "semi-fly", priority: 1 });
   assert.equal(fx.mech.semi, "fly"); assert.equal(fx.priority, 1);
 });
+
+test("Revival Blessing revive um desmaiado com metade do HP, uma vez por batalha", () => {
+  const rb = mv("Revival Blessing", "Normal", "Status", 0, "Revive um Pokémon desmaiado do time com metade do HP.", null);
+  const big = mv("Big Hit", "Normal", "Physical", 250, "", 100);
+  const { e, bt } = duel(
+    [mon("Rabsca", ["Bug"], { spe: 90, hp: 300 }, [rb, tackle]), mon("Caído", ["Normal"], { hp: 120 }, [tackle]), mon("Outro", ["Normal"], { hp: 200 }, [tackle])],
+    [mon("Alvo", ["Normal"], { spe: 10 }, [tackle])], () => 0.5);
+  const sd = bt.sides.p1;
+  sd.team[1].fainted = true; sd.team[1].hp = 0; sd.team[2].fainted = true; sd.team[2].hp = 0;
+  e.submit(bt, "p1", { kind: "move", idx: 0, revive: 1 }); e.submit(bt, "p2", { kind: "move", idx: 0 });
+  const evs = e.resolve(bt);
+  const ev = evs.find(x => x.k === "revive");
+  assert.ok(ev && ev.idx === 1, JSON.stringify(evs));
+  assert.equal(sd.team[1].fainted, false);
+  assert.equal(sd.team[1].hp, Math.floor(sd.team[1].maxHp / 2));
+  assert.equal(e.view(bt, "p1").revivalUsed, true);
+  // segunda vez falha
+  e.submit(bt, "p1", { kind: "move", idx: 0, revive: 2 }); e.submit(bt, "p2", { kind: "move", idx: 0 });
+  const evs2 = e.resolve(bt);
+  assert.ok(!evs2.some(x => x.k === "revive"));
+  assert.ok(evs2.some(x => x.k === "move" && x.side === "p1" && x.fail));
+  assert.equal(sd.team[2].fainted, true);
+});

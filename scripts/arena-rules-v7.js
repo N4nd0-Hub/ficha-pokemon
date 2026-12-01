@@ -187,6 +187,7 @@
     // custam a própria vida
     "explosion":{selfKO:true},"self-destruct":{selfKO:true},"misty explosion":{selfKO:true},
     "memento":{selfKO:true,foeStages:[{stat:"atk",n:-2},{stat:"spa",n:-2}]},
+    "revival blessing":{revival:true},
     "healing wish":{selfKO:true,healWish:true},"lunar dance":{selfKO:true,healWish:true},
     "final gambit":{selfKO:true,gambit:true},
     "curse":{curse:true},"belly drum":{bellyDrum:true},"substitute":{substitute:true},"destiny bond":{destiny:true},"perish song":{perish:true},
