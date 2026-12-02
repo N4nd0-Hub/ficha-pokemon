@@ -119,3 +119,8 @@
 .evo7-path-st.go{background:#dcf7e3;color:#1f6e3a}.evo7-path-st.soft{background:#fff1cc;color:#7a5a10}
 .evo7-path .evo7-btn{width:100%;margin-top:2px}
 @media (prefers-reduced-motion:reduce){.evo7-path-art img{animation:none}}
+/* evolução antecipada (narrativa) */
+.evo7-acts .evo7-go.story{background:linear-gradient(180deg,#b48cff,#7a4fd6);border-color:#4b2a91;color:#fff}
+.evo7-acts .evo7-go.story.sure{background:linear-gradient(180deg,#ffd36b,#e0a020);border-color:#8a5a00;color:#2a1800;animation:evo7-sure .9s ease-in-out infinite alternate}
+@keyframes evo7-sure{to{filter:brightness(1.12)}}
+.evo7-note.evo7-story{border-left:3px solid #b48cff;padding-left:8px}

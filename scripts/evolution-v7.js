@@ -252,7 +252,7 @@
         <span class="evo7-info"><b>${esc(o.name)}</b><small>${esc(o.detail||"")}</small>
           ${st.kind==="level"&&!st.ready||st.kind==="happy"?`<span class="evo7-bar" title="${esc(st.label)}"><i style="width:${st.pct||0}%"></i></span>`:""}
           <em class="${st.ready?"go":st.soft?"soft":""}">${esc(st.label)}</em></span>
-        <button type="button" class="evo7-btn${st.ready?" go":""}" data-evo="open" data-i="${i}">${st.ready?"EVOLUIR":"VER"}</button>
+        <button type="button" class="evo7-btn${st.ready?" go":""}" data-evo="open" data-i="${i}" ${!st.ready&&st.kind==="level"?`title="Ver a evolução. Também dá para evoluir antes, se acontecer na história."`:""}>${st.ready?"EVOLUIR":"VER"}</button>
       </li>`;}).join("")}</ul>${list.length>1?`<button type="button" class="evo7-btn evo7-cmp${anyReady?" go":""}" data-evo="choose">🧬 Comparar os ${list.length} caminhos</button>`:""}${undo}`;
   }
 
@@ -375,6 +375,7 @@
     const rows=t?STATS.map(([k,l])=>{const nb=Number(t.baseStats[k]||0),ob=Number(oldBase[k]||0),tot=nb+inv(k),now=Number(oldStats[k]||0);const d=tot-now;
       return `<tr><th>${l}</th><td>${ob} ➜ <b>${nb}</b></td><td>+${inv(k)}</td><td><b>${tot}</b> <small class="${d>0?"up":d<0?"down":""}">${d>0?"+":""}${d||""}</small></td></tr>`;}).join(""):"";
     const nick=isNick(p);
+    const early=!st.ready&&st.kind==="level";
     const itemNote=o.item?(bagHas(o.item)?`Gasta 1 ${esc(pretty(o.item))} da Bolsa.`:`Você não tem ${esc(pretty(o.item))} na Bolsa: evolui mesmo assim se o Mestre liberou.`):"";
     modal.innerHTML=box(`
       <div class="evo7-stage"><span>${img?`<img src="${esc(img)}" alt="">`:""}<b>${esc(p.name)}</b><small>${[p.type1,p.type2].filter(Boolean).map(x=>typeBadge(norm(x))).join(" ")}</small></span>
@@ -384,8 +385,9 @@
       ${t.ability&&t.ability!==p.abilityName?`<p class="evo7-note">Ability: <b>${esc(p.abilityName||"—")}</b> ➜ <b>${esc(t.ability)}</b></p>`:""}`:`<p class="evo7-note">Não consegui carregar a prévia dos atributos, mas dá para evoluir assim mesmo.</p>`}
       <ul class="evo7-keep"><li>✓ Pontos investidos mantidos</li><li>✓ Nível, golpes e Nature</li><li>✓ PPg, felicidade e item</li>${nick?`<li>✓ Apelido "${esc(p.name)}"</li>`:""}<li>✓ Dá para desfazer depois</li></ul>
       ${itemNote?`<p class="evo7-note">${itemNote}</p>`:""}
+      ${early?`<p class="evo7-note evo7-story">📖 <b>Evolução pela história.</b> ${esc(p.name)} ainda está no Lv. ${Number(p.level||1)} (a evolução natural é no Lv. ${o.level}). Use quando ela acontecer na narrativa: um momento marcante, um combate decisivo, o Mestre liberou.</p>`:""}
       <div class="evo7-acts">${list.length>1?`<button type="button" class="evo7-btn" data-evo="back">← Outros caminhos</button>`:`<button type="button" class="evo7-btn" data-evo="close">AGORA NÃO</button>`}
-        <button type="button" class="evo7-btn go evo7-go" data-evo="go" ${!st.ready&&st.kind==="level"?"disabled":""}>${!st.ready&&st.kind==="level"?`Requer Lv. ${o.level}`:"🧬 Evoluir!"}</button></div>`);
+        <button type="button" class="evo7-btn go evo7-go${early?" story":""}" data-evo="go">${early?"📖 Evoluir pela história":"🧬 Evoluir!"}</button></div>`);
   }
   function closePreview(){modal?.classList.remove("open");open_=null;}
   /* Apelido: o nome atual não é o nome da espécie */
@@ -402,9 +404,11 @@
     if(busy||!open_)return;
     const p=cur();if(!p||p.id!==open_.pid){closePreview();return;}
     const o=open_.o;const st=statusOf(p,o);
-    if(!st.ready&&st.kind==="level")return;
-    busy=true;
-    const btn=modal.querySelector("[data-evo=go]");if(btn){btn.disabled=true;btn.textContent="Evoluindo…";}
+    const early=!st.ready&&st.kind==="level";
+    const btn=modal.querySelector("[data-evo=go]");
+    // antecipada: pede um segundo clique para não evoluir sem querer
+    if(early&&btn&&!btn.dataset.sure){btn.dataset.sure="1";btn.textContent=`Confirmar: evoluir no Lv. ${Number(p.level||1)}`;btn.classList.add("sure");return;}
+    busy=true;if(btn){btn.disabled=true;btn.textContent="Evoluindo…";}
     const snap=JSON.parse(JSON.stringify(p));delete snap.evolutionHistory;
     const fromName=p.name,nick=isNick(p),beforeKey=JSON.stringify([p.apiData?.pokemonId,p.apiData?.integratedSpeciesId,p.baseStats]);
     try{
@@ -422,18 +426,18 @@
     if(!changed||q.id!==snap.id){toast("Não foi possível evoluir agora. Confira a internet e tente de novo.");if(btn){btn.disabled=false;btn.textContent="🧬 Evoluir!";}return;}
     if(nick)q.name=fromName;
     if(o.item&&bagHas(o.item)){try{setBagQuantity(o.item,bagQuantity(o.item)-1,{render:false,save:false});}catch(e){}}
-    q.evolutionHistory=[...(q.evolutionHistory||[]),{at:Date.now(),fromName,toName:o.name,snap}].slice(-1);
+    q.evolutionHistory=[...(q.evolutionHistory||[]),{at:Date.now(),fromName,toName:o.name,snap,...(early?{story:true,level:Number(q.level||1)}:{})}].slice(-1);
     q.evoAlerted=[];
     try{renderAll();}catch(e){}
     save();
     closePreview();
-    celebrate(fromName,q.name===fromName?o.name:q.name);
+    celebrate(fromName,q.name===fromName?o.name:q.name,early);
   }
-  function celebrate(from,to){
+  function celebrate(from,to,story){
     sfx("page");
     const stage=document.querySelector("#sumScreen .sum-stage");
     if(stage){stage.classList.remove("evo7-evolve");void stage.offsetWidth;stage.classList.add("evo7-evolve");setTimeout(()=>stage.classList.remove("evo7-evolve"),2200);}
-    toast(`✨ ${from} evoluiu para ${to}! Investimento, golpes e progresso mantidos.`);
+    toast(story?`📖 ${from} evoluiu para ${to} antes da hora — um marco na história! Investimento, golpes e progresso mantidos.`:`✨ ${from} evoluiu para ${to}! Investimento, golpes e progresso mantidos.`);
   }
   function undo(){
     const p=cur();const h=(p?.evolutionHistory||[]).slice(-1)[0];if(!h)return;
