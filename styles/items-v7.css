@@ -45,6 +45,7 @@ i.it7-px{font-style:normal;display:inline-grid;place-items:center;font-size:16px
 /* corpo: bolsos | itens | detalhe */
 .it7-body{display:grid;grid-template-columns:168px minmax(0,1.4fr) minmax(290px,1fr);min-height:0}
 .it7-body[data-tab="team"]{display:block;overflow:auto;padding:12px}
+.it7-body[data-tab="out"]{display:block;overflow:auto;padding:12px}
 
 .it7-pockets{display:flex;flex-direction:column;gap:5px;padding:10px 8px;overflow:auto;border-right:3px solid var(--cl-ink,#181a24);
   background:linear-gradient(180deg,#7b5a3a,#5a3f28);box-shadow:inset -6px 0 10px rgba(0,0,0,.18)}
@@ -204,3 +205,38 @@ i.it7-px{font-style:normal;display:inline-grid;place-items:center;font-size:16px
 .it7-stage .it7-sub b{color:#1b1d2a}
 /* sem piscar: a entrada só anima ao abrir a Mochila */
 .it7.settled .it7-win,.it7.settled .it7-slot{animation:none}
+
+/* ---------- Tirar da Mochila (usado, perdido, dado) ---------- */
+.it7-out{border:3px dashed color-mix(in srgb,var(--cl-ink,#181a24) 35%,transparent);border-radius:12px;padding:8px 10px;background:color-mix(in srgb,var(--cl-card,#fff) 70%,transparent)}
+.it7-out>summary{cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;list-style:none}
+.it7-out>summary::-webkit-details-marker{display:none}
+.it7-out>summary small{font-weight:600;opacity:.65;font-size:11px}
+.it7-out[open]>summary{margin-bottom:8px}
+.it7-out-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.it7-step{display:inline-flex;border:3px solid var(--cl-ink,#181a24);border-radius:10px;overflow:hidden;background:var(--cl-card,#fff)}
+.it7-step button{width:34px;border:0;background:transparent;font:inherit;font-weight:900;font-size:16px;cursor:pointer;color:inherit}
+.it7-step input{width:52px;border:0;border-inline:2px solid var(--cl-ink,#181a24);text-align:center;font:inherit;font-weight:800;background:transparent;color:inherit}
+.it7-out-why{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.it7-out-why .it7-btn{font-size:12px;padding:8px}
+.it7-btn.r-usado{background:linear-gradient(180deg,#bfe9c9,#7ccf93)}
+.it7-btn.r-perdido{background:linear-gradient(180deg,#ffc9c4,#f08a80)}
+.it7-btn.r-dado{background:linear-gradient(180deg,#cfe0ff,#8fb2f0)}
+.it7-out-note{width:100%;margin-top:8px;padding:7px 9px;border:2px solid color-mix(in srgb,var(--cl-ink,#181a24) 40%,transparent);border-radius:8px;font:inherit;font-size:12px;background:var(--cl-card,#fff);color:inherit;box-sizing:border-box}
+/* aba Saídas */
+.it7-outv{grid-column:1/-1;display:grid;gap:12px;align-content:start;padding:4px;max-width:760px;margin:0 auto;width:100%}
+.it7-outhead>b{display:block;font-size:16px}
+.it7-outhead small{opacity:.75;font-size:12px}
+.it7-outf{display:flex;gap:6px;flex-wrap:wrap}
+.it7-outf button{border:3px solid var(--cl-ink,#181a24);border-radius:999px;padding:5px 11px;background:var(--cl-card,#fff);font:inherit;font-weight:800;font-size:12px;cursor:pointer;color:inherit;display:inline-flex;gap:6px;align-items:center}
+.it7-outf button.on{background:linear-gradient(180deg,#ffd45a,#e39a12);color:#2a1a00}
+.it7-outf em{font-style:normal;opacity:.7}
+.it7-outlist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.it7-outday{font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;opacity:.6;margin-top:6px}
+.it7-outitem{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:10px;padding:8px 10px;border:3px solid var(--cl-ink,#181a24);border-left-width:8px;border-radius:12px;background:var(--cl-card,#fff)}
+.it7-outitem.r-usado{border-left-color:#3aa35a}.it7-outitem.r-perdido{border-left-color:#d9473c}.it7-outitem.r-dado{border-left-color:#4b7bd6}
+.it7-outitem .it7-face img{width:36px;height:36px;image-rendering:pixelated}
+.it7-outitem b em{font-style:normal;opacity:.7}
+.it7-outitem small{display:block;font-size:11px;opacity:.8}
+.it7-why{font-style:normal;font-weight:800}
+.it7-outclear{justify-self:center;opacity:.7}
+@media (max-width:560px){.it7-outitem{grid-template-columns:36px 1fr}.it7-outitem .it7-btn{grid-column:1/-1}}

@@ -129,6 +129,23 @@
     {id:"altamuralha",name:"Loja de Altamuralha",icon:"px:rock",items:[],catalog:true,note:"A Grande Cidade na montanha, lar do Rochedo Eterno."}
   ];
   const SHOP=Object.fromEntries(SHOPS.map(x=>[x.id,x]));
+  /* Itens oficiais vêm do Itemdex: as lojas só definem o preço. Assim a Poké Ball de
+     Elysius, a de Sylphora e a de Altamuralha são o MESMO item na Bolsa. */
+  const OFFICIAL_KEY={pokeball:"poke-ball",greatball:"great-ball",ultraball:"ultra-ball",premierball:"premier-ball",potion:"potion",antidote:"antidote"};
+  function apiOf(i){
+    if(!i)return "";
+    if(i.api)return i.api;
+    if(i.key&&OFFICIAL_KEY[i.key])return OFFICIAL_KEY[i.key];
+    if(i.key&&/^sy-/.test(i.key)){const o=typeof officialItemByQuery==="function"?officialItemByQuery(i.name):null;return o?.apiName||"";}
+    return "";
+  }
+  const dexItem=api=>api&&typeof POKEAPI_ITEM_BY_SLUG!=="undefined"?POKEAPI_ITEM_BY_SLUG.get(api)||null:null;
+  // item da loja com nome e texto do Itemdex (o preço continua o da loja)
+  function asDex(s){
+    const api=apiOf(s),d=dexItem(api);if(!d)return s;
+    return {...s,api,name:d.name,sprite:api,desc:(d.description||s.desc)+(s.premier?"\nA cada 10 compradas aqui, ganha 1 Premier Ball.":"")+(s.bonus?"\nBônus: vem grátis a cada 10 Poké Balls compradas.":"")};
+  }
+  const dexOwned=api=>{try{return window.hhItemsUI?.ownedQty?.(api)||0;}catch(e){return 0;}};
   const NO_GEAR={pct:10,hp:2};
 
   /* Pixel art oficial dos itens (sprites da PokéAPI, os mesmos da Bolsa). */
@@ -169,6 +186,23 @@
       inv.qdTextV1=true;
     }
     inv.shop=inv.shop.filter(i=>i&&typeof i==="object").map(clean);
+    // V8 — itens oficiais comprados nas lojas antigas passam para o item do Itemdex
+    // (Pokébola Comum / Poké Ball de Sylphora → Poké Ball da Bolsa)
+    if(!inv.officialV1&&window.hhItemsUI?.addOfficial&&typeof POKEAPI_ITEM_BY_SLUG!=="undefined"){
+      const moves=[],keep=[];
+      inv.items.forEach(i=>{
+        let api=apiOf(i);
+        if(!api&&/^(balls|consumables|held|exploration)$/.test(i.category)){const o=typeof officialItemByQuery==="function"?officialItemByQuery(i.name):null;
+          if(o&&String(o.name).toLowerCase()===String(i.name).trim().toLowerCase())api=o.apiName;}
+        const bagItem=typeof BAG_CONSUMABLE_BY_SLUG!=="undefined"&&BAG_CONSUMABLE_BY_SLUG.has(api);
+        if(api&&dexItem(api)&&(i.key||bagItem||String(dexItem(api).name).toLowerCase()!==String(i.name).toLowerCase()))moves.push([api,i.qty]);
+        else keep.push(i);
+      });
+      inv.items=keep;
+      moves.forEach(([api,q])=>{if(q>0)window.hhItemsUI.addOfficial(api,q);});
+      inv.officialV1=true;
+      if(moves.length)setTimeout(()=>{try{saveState();}catch(e){}},0);
+    }
     return {t,inv};
   }
   function clean(i){
@@ -194,7 +228,7 @@
     return i;
   }
   const shopList=(inv,shopId=inv.shopId)=>[
-    ...(SHOP[shopId]?.items||[]).map(s=>({...s,id:shopId+":"+s.key,builtin:true})).filter(s=>!inv.hiddenShop.includes(s.id)),
+    ...(SHOP[shopId]?.items||[]).map(s=>asDex({...s,id:shopId+":"+s.key,builtin:true})).filter(s=>!inv.hiddenShop.includes(s.id)),
     ...inv.shop.filter(s=>(s.shopId||"elysius")===shopId)
   ];
 
@@ -290,7 +324,7 @@
       ${shop?.catalog?"":groups.length?groups.map(g=>`<div class="inv-shop-group" style="--inv-c:${g.c.color}">
         <h4>${pxOr(g.c.icon)} ${esc(g.c.label)}</h4>
         ${g.rows.map(s=>{
-          const owned=inv.items.find(i=>sameItem(i,s));
+          const owned=s.api?{qty:dexOwned(s.api)}:inv.items.find(i=>sameItem(i,s));
           const poor=s.price>t.money;
           const progress=s.premier?`<em class="inv-tag rest">PREMIER ${inv.premierProgress}/10</em>`:"";
           return `<div class="inv-shop-row" data-shop="${esc(s.id)}">
@@ -375,7 +409,7 @@
       <header class="inv-head">
         <div class="inv-title">
           <span class="inv-title-icon">${px("bag","inv-px inv-px-title")}</span>
-          <div><small>TREINADOR</small><b>Inventário de Viagem</b><span>Equipamentos e itens que não vão na Bolsa de combate</span></div>
+          <div><small>TREINADOR</small><b>Inventário de Viagem</b><span>Equipamentos e itens que não vão na Bolsa de combate. Poké Balls, poções e outros itens do Itemdex ficam na <button type="button" class="inv-link" data-it-open="bag">Mochila</button>.</span></div>
         </div>
         <label class="inv-wallet"><span>CARTEIRA</span><div><b>₽</b><input type="number" min="0" step="1" value="${int(t.money,0,999999999)}" data-inv="money" aria-label="Dinheiro do treinador"></div></label>
       </header>
@@ -468,11 +502,13 @@
     if(act==="startmoney"){t.money=12000;syncMoney();refreshCard();sfx("page");toast("💰 12.000₽ na carteira");commit();return;}
     if(act==="restoreshop"){inv.hiddenShop=inv.hiddenShop.filter(id=>!id.startsWith(inv.shopId+":"));sfx("select");commit();return;}
     if(act==="undo"&&lastBuy){
-      const it=inv.items.find(i=>i.id===lastBuy.id);
+      const takeDex=(api,n)=>{const e=(window.hhItemsUI?.owned?.()||[]).find(o=>o.apiName===api||o.slug===api);if(!e)return;
+        if(e.src==="bag")setBagQuantity(api,Math.max(0,bagQuantity(api)-n),{render:false,save:false});else{const x=inv.items.find(i=>i.id===e.invId);if(x){x.qty=Math.max(0,x.qty-n);if(!x.qty)inv.items=inv.items.filter(i=>i!==x);}}};
+      if(lastBuy.api)takeDex(lastBuy.api,lastBuy.qty);
+      const it=lastBuy.api?null:inv.items.find(i=>i.id===lastBuy.id);
       if(it){it.qty=Math.max(0,it.qty-lastBuy.qty);if(!it.qty&&lastBuy.created)inv.items=inv.items.filter(i=>i!==it);}
       if(lastBuy.premier){
-        const pb=inv.items.find(i=>i.key==="premierball");
-        if(pb){pb.qty=Math.max(0,pb.qty-lastBuy.premier.bonus);if(!pb.qty&&lastBuy.premier.created)inv.items=inv.items.filter(i=>i!==pb);}
+        if(lastBuy.premier.bonus)takeDex("premier-ball",lastBuy.premier.bonus);
         inv.premierProgress=lastBuy.premier.before;
       }
       t.money=int(t.money+lastBuy.cost,0,999999999);
@@ -484,9 +520,10 @@
       const cost=act==="buy"?shopItem.price*qty:0;
       if(cost>t.money){sfx("error");toast(`Dinheiro insuficiente: faltam ${money(cost-t.money)}`);return;}
       const existed=inv.items.some(i=>sameItem(i,shopItem));
-      const it=addToInventory(shopItem,qty);
+      const it=shopItem.api?{id:"",api:shopItem.api}:addToInventory(shopItem,qty);
+      if(shopItem.api)window.hhItemsUI?.addOfficial(shopItem.api,qty,{price:shopItem.price,shopId:inv.shopId});
       t.money=int(t.money-cost,0,999999999);
-      lastBuy=act==="buy"?{id:it.id,qty,cost,name:shopItem.name,created:!existed}:null;
+      lastBuy=act==="buy"?{id:it.id,api:shopItem.api||"",qty,cost,name:shopItem.name,created:!existed}:null;
       let bonusText="";
       if(act==="buy"&&shopItem.premier){
         const before=inv.premierProgress,total=before+qty,bonus=Math.floor(total/10);
@@ -494,7 +531,7 @@
         const premierSrc=(SHOP[inv.shopId]?.items||[]).find(x=>x.key==="premierball");
         if(bonus&&premierSrc){
           const hadPremier=inv.items.some(i=>i.key==="premierball");
-          addToInventory(premierSrc,bonus);
+          window.hhItemsUI?.addOfficial("premier-ball",bonus);
           bonusText=` + ${bonus} Premier Ball${bonus>1?"s":""} grátis`;
           lastBuy.premier={bonus,before,created:!hadPremier};
         }else lastBuy.premier={bonus:0,before,created:false};
@@ -606,6 +643,6 @@
     const original=window.renderTrainerPage;
     window.renderTrainerPage=function(){const r=original.apply(this,arguments);render();return r;};
   }
-  window.hhTrainerInventory={render,shops:SHOPS,data,add:(src,qty)=>{const it=addToInventory(src,qty);try{saveState();}catch(e){}return it;}};
+  window.hhTrainerInventory={render,shops:SHOPS,data,apiOf,add:(src,qty)=>{const api=apiOf(src);const it=api&&window.hhItemsUI?.addOfficial?window.hhItemsUI.addOfficial(api,qty):addToInventory(src,qty);try{saveState();}catch(e){}return it;}};
   render();
 })();
