@@ -152,7 +152,7 @@
   const CATS=[["balls","Poké Balls"],["consumables","Consumíveis"],["trainer","Treinador"],["camping","Acampamento"],["exploration","Exploração"],["held","Held Items"],["other","Outros"]];
   function sources(){
     const out=[];
-    for(const sh of (window.hhTrainerInventory?.shops||[]))for(const it of (sh.items||[]))out.push({id:`shop:${sh.id}:${it.key}`,name:it.name,from:sh.name,icon:it.icon,shop:it});
+    for(const sh of (window.hhTrainerInventory?.shops||[]))for(const it of (sh.items||[]))if(!window.hhTrainerInventory.apiOf?.(it))out.push({id:`shop:${sh.id}:${it.key}`,name:it.name,from:sh.name,icon:it.icon,shop:it});
     try{POKEAPI_ITEM_BY_SLUG.forEach((it,slug)=>out.push({id:"api:"+slug,name:it.name,from:"Itemdex",img:itemSprite(slug),api:it,slug}));}catch(e){}
     return out;
   }

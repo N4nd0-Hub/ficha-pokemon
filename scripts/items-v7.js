@@ -128,24 +128,61 @@
     if(entry.src==="inv"){if(!spend(entry))return;setBagQuantity(slug,bagQuantity(slug)+1,{render:false,save:false});moved=true;}
     const before=bagQuantity(slug);
     try{useBagItem(slug);}catch(e){console.error(e);}
+    if(bagQuantity(slug)<before){const L=log();L.unshift({id:"lg"+Math.random().toString(36).slice(2,9),at:Date.now(),name:entry.name,api:slug,src:"bag",qty:before-bagQuantity(slug),reason:"usado",note:`em ${p.name}`,snap:null});if(L.length>80)L.length=80;}
     if(moved&&bagQuantity(slug)>=before){setBagQuantity(slug,bagQuantity(slug)-1,{render:false,save:false});const it=inv().items.find(i=>i.id===entry.invId);if(it)it.qty+=1;}
     try{renderAll();}catch(e){}
     save();render();
   }
   const INV_CAT={ball:"balls",heal:"consumables",status:"consumables",battle:"consumables",held:"held",berry:"held",evo:"other",other:"other"};
+  /* Item oficial (Itemdex) entra sempre no mesmo lugar, venha de qual loja vier:
+     consumível/Poké Ball na Bolsa, o resto no Inventário com o nome do Itemdex. */
+  const inBag=api=>typeof BAG_CONSUMABLE_BY_SLUG!=="undefined"&&BAG_CONSUMABLE_BY_SLUG.has(api);
+  function addOfficial(api,n=1,extra={}){
+    const item=CAT().get(api);if(!item||!(n>0))return null;
+    if(inBag(api)){setBagQuantity(api,bagQuantity(api)+n,{render:false,save:false});return {src:"bag",api};}
+    const I=inv();const ex=I.items.find(i=>String(i.name).toLowerCase()===String(item.name).toLowerCase());
+    if(ex){ex.qty=Number(ex.qty||0)+n;return {src:"inv",id:ex.id,api};}
+    const g=groupOf(item),ic=item.category==="spelunking"?"exploration":(INV_CAT[g]||"other");
+    const it={id:"it"+Math.random().toString(36).slice(2,9),name:item.name,icon:ic==="held"?"💎":ic==="balls"?"ball:poke":"📦",category:ic==="consumables"&&!/^(heal|status|battle)$/.test(g)?"other":ic,qty:n,price:Number(extra.price||item.cost||0),desc:item.description||"",sprite:api,...(extra.shopId?{shopId:extra.shopId}:{})};
+    I.items.push(it);return {src:"inv",id:it.id,api};
+  }
+  function ownedQty(api){
+    const item=CAT().get(api);if(!item)return 0;
+    if(inBag(api))return bagQuantity(api);
+    return inv().items.filter(i=>String(i.name).toLowerCase()===String(item.name).toLowerCase()).reduce((a,i)=>a+Number(i.qty||0),0);
+  }
+  /* Saídas: o que saiu da Mochila (usado, perdido, dado…) fica registrado e pode voltar */
+  const REASONS=[["usado","Usei","✓"],["perdido","Perdi","✕"],["dado","Dei / troquei","🤝"],["outro","Outro motivo","•"]];
+  const RLAB=Object.fromEntries(REASONS.map(r=>[r[0],r]));
+  function log(){const I=inv();if(!Array.isArray(I.log))I.log=[];return I.log;}
+  function removeEntry(entry,n,reason,note=""){
+    if(!entry||!(n>0))return 0;
+    let took=0;
+    if(entry.src==="bag"){const q=bagQuantity(entry.slug);took=Math.min(q,n);if(!took)return 0;setBagQuantity(entry.slug,q-took,{render:false,save:false});}
+    else{const it=inv().items.find(i=>i.id===entry.invId);if(!it)return 0;took=Math.min(Number(it.qty||0),n);if(!took)return 0;it.qty=Number(it.qty)-took;
+      if(it.qty<=0&&!it.rest&&!it.backpack)inv().items=inv().items.filter(x=>x!==it);
+      entry.snap=JSON.parse(JSON.stringify({...it,qty:0}));}
+    const L=log();
+    L.unshift({id:"lg"+Math.random().toString(36).slice(2,9),at:Date.now(),name:entry.name,api:entry.apiName||entry.slug||"",src:entry.src,qty:took,reason,note:String(note||"").slice(0,80),snap:entry.snap||null});
+    if(L.length>80)L.length=80;
+    return took;
+  }
+  function restore(id){
+    const L=log();const e=L.find(x=>x.id===id);if(!e)return;
+    if(e.src==="bag"&&e.api)setBagQuantity(e.api,bagQuantity(e.api)+e.qty,{render:false,save:false});
+    else{const I=inv();const ex=I.items.find(i=>String(i.name).toLowerCase()===String(e.name).toLowerCase());
+      if(ex)ex.qty=Number(ex.qty||0)+e.qty;
+      else if(e.snap)I.items.push({...e.snap,id:"it"+Math.random().toString(36).slice(2,9),qty:e.qty});
+      else if(e.api)addOfficial(e.api,e.qty);}
+    L.splice(L.indexOf(e),1);
+  }
   function buy(item,n=1){
     const unit=altPrice(item);if(!unit){toast("Esse item não é vendido aqui.");return;}
     const price=unit*n;
     const t=ensureTrainerData();
     if(money()<price){toast("Dinheiro insuficiente.");return;}
     t.money=money()-price;
-    if(typeof BAG_CONSUMABLE_BY_SLUG!=="undefined"&&BAG_CONSUMABLE_BY_SLUG.has(item.apiName))setBagQuantity(item.apiName,bagQuantity(item.apiName)+n,{render:false,save:false});
-    else{
-      const I=inv();const ex=I.items.find(i=>String(i.name).toLowerCase()===String(item.name).toLowerCase());
-      if(ex)ex.qty=Number(ex.qty||0)+n;
-      else{const g=groupOf(item),ic=item.category==="spelunking"?"exploration":(INV_CAT[g]||"other");
-        I.items.push({id:"it"+Math.random().toString(36).slice(2,9),name:item.name,icon:ic==="held"?"💎":ic==="balls"?"ball:poke":"📦",category:ic==="consumables"&&!/^(heal|status|battle)$/.test(g)?"other":ic,qty:n,price:unit,desc:item.description||"",shopId:"altamuralha"});}
-    }
+    addOfficial(item.apiName,n,{price:unit,shopId:"altamuralha"});
     try{renderAll();}catch(e){}
     save();sfx("page");toast(`🛒 ${item.name} ×${n} por ${fmtMoney(price)}.`);
   }
@@ -251,9 +288,9 @@
     ensure();
     const p=cur();
     const extra=(window.hhItemsTabs||[]);
-    const tabs=[["bag","bag","Bolsa","O que você tem"],["team","gem","Equipe","Itens segurados"],["shop","cart","Loja","Altamuralha"],["dex","book","Itemdex","Todos os itens"],...extra.map(t=>[t.key,t.icon,t.label,t.sub])];
+    const tabs=[["bag","bag","Bolsa","O que você tem"],["team","gem","Equipe","Itens segurados"],["shop","cart","Loja","Altamuralha"],["dex","book","Itemdex","Todos os itens"],["out","box","Saídas","Usados e perdidos"],...extra.map(t=>[t.key,t.icon,t.label,t.sub])];
     const ext=extra.find(t=>t.key===ui.tab);
-    const all=ui.tab==="team"||ext?[]:listData();
+    const all=ui.tab==="team"||ui.tab==="out"||ext?[]:listData();
     const count=k=>k==="all"?all.length:all.filter(e=>groupOf(e)===k).length;
     box.innerHTML=`<div class="it7-win">
       <header class="it7-head">
@@ -263,7 +300,7 @@
         <button type="button" class="it7-x" data-it="close" aria-label="Fechar">✕</button>
       </header>
       <nav class="it7-tabs" role="tablist">${tabs.map(([k,i,l,s])=>`<button type="button" role="tab" aria-selected="${ui.tab===k}" class="${ui.tab===k?"on":""}" data-it="tab" data-v="${k}">${ico(i)}<b>${l}</b><small>${s}</small></button>`).join("")}</nav>
-      <div class="it7-body" data-tab="${ui.tab}">${ext?`<div class="it7-ext">${ext.view()}</div>`:ui.tab==="team"?teamView():`
+      <div class="it7-body" data-tab="${ui.tab}">${ext?`<div class="it7-ext">${ext.view()}</div>`:ui.tab==="team"?teamView():ui.tab==="out"?outView():`
         <nav class="it7-pockets" aria-label="Bolsos">${GROUPS.map(([k,l])=>{const n=count(k);return `<button type="button" class="${ui.group===k?"on":""}${n?"":" empty"}" data-it="group" data-v="${k}">${ico(GROUP_ICO[k])}<span>${l}</span><em>${n}</em></button>`;}).join("")}</nav>
         <div class="it7-listcol">
           <div class="it7-tools">${ui.tab==="shop"?`<div class="it7-city">${ico("mart")}<div><b>Loja de Altamuralha</b><small>A Grande Cidade na montanha, lar do Rochedo Eterno. · ${shopItems().length} itens à venda</small></div></div>`:""}
@@ -272,7 +309,7 @@
         </div>
         <aside class="it7-detail" aria-live="polite"></aside>`}</div>
     </div>`;
-    if(ui.tab!=="team"&&!ext){renderList();renderDetail();}
+    if(ui.tab!=="team"&&ui.tab!=="out"&&!ext){renderList();renderDetail();}
     if(ext)ext.after?.(box);
   }
   function renderList(){
@@ -304,9 +341,30 @@
       <div class="it7-acts">
         ${usable&&p?`<button type="button" class="it7-btn go" data-it="use">Usar em ${esc(p.name)}</button>`:""}
         ${holdable?`<div class="it7-give"><small>Dar para segurar:</small><div>${team.map(x=>{let im="";try{im=displayPokemonImage(x)||"";}catch(err){}return `<button type="button" data-it="give" data-p="${esc(String(x.id))}" title="${esc(x.name)}${x.heldItem?` (segura ${esc(x.heldItem)})`:""}">${im?`<img src="${esc(im)}" alt="" width="34" height="34">`:"◓"}<span>${esc(x.name)}</span>${x.heldItem?`<em>${esc(x.heldItem)}</em>`:""}</button>`;}).join("")}</div></div>`:""}
+        ${(e.src==="bag"||e.src==="inv")&&e.qty>0?`<details class="it7-out"${ui.outOpen?" open":""}><summary>${ico("box","it7-px sm")} Tirar da Mochila <small>usado fora da ficha, perdido, dado…</small></summary>
+          <div class="it7-out-row"><div class="it7-step"><button type="button" data-it="outq" data-d="-1" aria-label="Menos">−</button><input type="number" min="1" max="${e.qty}" value="${Math.min(ui.outQ||1,e.qty)}" data-it="outn" aria-label="Quantidade"><button type="button" data-it="outq" data-d="1" aria-label="Mais">＋</button></div><small>de ${e.qty}</small></div>
+          <div class="it7-out-why">${REASONS.map(([k,l,i])=>`<button type="button" class="it7-btn r-${k}" data-it="out" data-v="${k}">${i} ${l}</button>`).join("")}</div>
+          <input class="it7-out-note" data-it="outnote" maxlength="80" placeholder="Anotação (opcional): onde, com quem…">
+        </details>`:""}
         ${e.src==="shop"?`<div class="it7-buy"><button type="button" class="it7-btn go" data-it="buy" data-n="1" ${money()<e.cost?"disabled":""}>Comprar 1 · ${fmtMoney(e.cost)}</button><button type="button" class="it7-btn" data-it="buy" data-n="5" ${money()<e.cost*5?"disabled":""}>×5 · ${fmtMoney(e.cost*5)}</button></div>`:""}
         ${e.src==="dex"?(e.cost?`<button type="button" class="it7-btn" data-it="toShop" data-id="${esc(e.apiName)}">Ver na Loja de Altamuralha · ${fmtMoney(e.cost)}</button>`:`<p class="it7-note off">Não é vendido em Altamuralha.</p>`):""}
       </div>`;
+  }
+  function outView(){
+    const L=log(),f=ui.outF||"all",list=L.filter(x=>f==="all"||x.reason===f);
+    const day=t=>{const d=new Date(t),n=new Date();const same=(a,b)=>a.toDateString()===b.toDateString();const y=new Date(n);y.setDate(n.getDate()-1);
+      return same(d,n)?"Hoje":same(d,y)?"Ontem":d.toLocaleDateString("pt-BR",{day:"2-digit",month:"short"});};
+    let last="";
+    return `<div class="it7-outv">
+      <div class="it7-outhead"><b>Saídas da Mochila</b><small>Tudo o que foi usado, perdido ou dado fica aqui. Errou? Toque em <b>Devolver</b>.</small></div>
+      <nav class="it7-outf">${[["all","Tudo"],...REASONS.map(r=>[r[0],r[1]])].map(([k,l])=>`<button type="button" class="${f===k?"on":""}" data-it="outf" data-v="${k}">${l}<em>${k==="all"?L.length:L.filter(x=>x.reason===k).length}</em></button>`).join("")}</nav>
+      ${list.length?`<ul class="it7-outlist">${list.map(x=>{const d=day(x.at);const h=d!==last?`<li class="it7-outday">${esc(d)}</li>`:"";last=d;const r=RLAB[x.reason]||RLAB.outro;
+        return `${h}<li class="it7-outitem r-${esc(x.reason)}"><span class="it7-face">${face({img:x.api?sprite(x.api):"",icon:x.snap?.icon||"px:box",src:x.src})}</span>
+          <span class="it7-info"><b>${esc(x.name)} <em>×${x.qty}</em></b><small><i class="it7-why">${r[2]} ${esc(r[1])}</i>${x.note?` · ${esc(x.note)}`:""} · ${new Date(x.at).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}</small></span>
+          <button type="button" class="it7-btn" data-it="restore" data-id="${esc(x.id)}">↶ Devolver</button></li>`;}).join("")}</ul>`
+        :`<p class="it7-empty">${ico("box","it7-px big")}<span>Nada saiu da Mochila${f!=="all"?" com esse motivo":""} ainda. Para tirar um item, abra a <b>Bolsa</b>, escolha o item e use <b>Tirar da Mochila</b>.</span></p>`}
+      ${L.length?`<button type="button" class="it7-link it7-outclear" data-it="outclear">Limpar o registro</button>`:""}
+    </div>`;
   }
   function teamView(){
     const team=(state.pokemon||[]).filter(x=>(x.storageGroup||"team")==="team").slice(0,6);
@@ -347,7 +405,7 @@
     if(a==="close")close();
     else if(a==="tab"){ui.tab=b.dataset.v;ui.sel=null;ui.page=1;if(ui.tab!=="bag")ui.group=ui.group==="held"&&ui.tab==="shop"?"held":"all";ui.q="";sfx("select");render();}
     else if(a==="group"){ui.group=b.dataset.v;ui.page=1;box.querySelectorAll(".it7-pockets button").forEach(x=>x.classList.toggle("on",x===b));renderList();sfx("select");}
-    else if(a==="sel"){ui.sel=b.dataset.id;box.querySelectorAll(".it7-card").forEach(x=>x.classList.toggle("on",x===b));renderDetail();sfx("select");if(matchMedia("(max-width:760px)").matches)box.querySelector(".it7-detail")?.scrollIntoView({behavior:"smooth",block:"start"});}
+    else if(a==="sel"){ui.outQ=1;ui.sel=b.dataset.id;box.querySelectorAll(".it7-card").forEach(x=>x.classList.toggle("on",x===b));renderDetail();sfx("select");if(matchMedia("(max-width:760px)").matches)box.querySelector(".it7-detail")?.scrollIntoView({behavior:"smooth",block:"start"});}
     else if(a==="more"){ui.page++;renderList();}
     else if(a==="use"){useOn(findEntry(ui.sel));}
     else if(a==="give"){const p=(state.pokemon||[]).find(x=>String(x.id)===b.dataset.p);giveTo(p,findEntry(ui.sel));render();}
@@ -355,6 +413,15 @@
     else if(a==="pickFor"){ui.tab="bag";ui.group="held";ui.sel=null;render();toast("Escolha um item segurado e toque no Pokémon em “Dar para segurar”.");}
     else if(a==="buy"){const e2=findEntry(ui.sel);if(e2?.item)buy(e2.item,Number(b.dataset.n||1));render();}
     else if(a==="toShop"){ui.tab="shop";ui.sel="shop:"+b.dataset.id;ui.group="all";render();}
+    else if(a==="outq"){const n=box.querySelector("[data-it=outn]");if(n){n.value=Math.max(1,Math.min(Number(n.max||1),Number(n.value||1)+Number(b.dataset.d)));ui.outQ=Number(n.value);}}
+    else if(a==="out"){const e2=findEntry(ui.sel);if(!e2)return;const n=Math.max(1,Number(box.querySelector("[data-it=outn]")?.value||1));const note=box.querySelector("[data-it=outnote]")?.value||"";
+      const took=removeEntry(e2,n,b.dataset.v,note);if(!took)return;ui.outQ=1;ui.outOpen=false;
+      try{renderAll();}catch(err){}save();sfx("cancel");
+      toast(`${RLAB[b.dataset.v][2]} ${e2.name} ×${took} saiu da Mochila (${RLAB[b.dataset.v][1].toLowerCase()}). Dá para devolver em Saídas.`);
+      if(!findEntry(ui.sel))ui.sel=null;render();}
+    else if(a==="outf"){ui.outF=b.dataset.v;render();sfx("select");}
+    else if(a==="restore"){restore(b.dataset.id);try{renderAll();}catch(err){}save();sfx("select");toast("↶ Item devolvido para a Mochila.");render();}
+    else if(a==="outclear"){if(confirm("Apagar o registro de saídas? Os itens não voltam.")){inv().log=[];save();render();}}
   }
 
   /* ---------- Entradas: botão no topo (junto da Arena) e item da INFO ---------- */
@@ -387,5 +454,5 @@
   document.addEventListener("click",e=>{const b=e.target.closest("[data-it-open]");if(b){e.preventDefault();open(b.dataset.itOpen==="team"?"bag":b.dataset.itOpen);if(b.dataset.itOpen==="team"){ui.group="held";render();}}});
   ["hh:render","hh:pokemonchange"].forEach(ev=>document.addEventListener(ev,()=>{mountEntry();if(ui.open)render();}));
   if(document.readyState!=="loading")setTimeout(mountEntry,0);
-  window.hhItemsUI={open,close,interpret:read,groupOf,owned,altPrice,shopItems,ALT,render:()=>{if(ui.open)render();},ico,sprite,inv,esc,fmtMoney,get tab(){return ui.tab;}};
+  window.hhItemsUI={open,close,interpret:read,groupOf,owned,altPrice,shopItems,ALT,addOfficial,ownedQty,removeEntry,render:()=>{if(ui.open)render();},ico,sprite,inv,esc,fmtMoney,get tab(){return ui.tab;}};
 })();
