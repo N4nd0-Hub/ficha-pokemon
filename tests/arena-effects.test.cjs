@@ -226,7 +226,7 @@ test("Escala por atributo/estágio e bônus no turno de entrada (Overdrive Crash
   const evs = turn(e, bt, { kind: "move", idx: 0 }, { kind: "move", idx: 0 });
   const hit = evs.find(x => x.k === "hit" && x.side === "p2");
   const notes = (hit.notes || []).join(" | ");
-  assert.ok(/Overdrive Crash \+\d degrau/.test(notes), notes);
+  assert.ok(/Overdrive Crash \+3 degraus \(Speed 420, máx\. \+3\)/.test(notes), notes);
   assert.ok(/Overdrive Instinct \+2 QD \(2 estágios de Speed\)/.test(notes), notes);
   assert.ok(/acabou de entrar/.test(notes), notes);
   const evs2 = turn(e, bt, { kind: "move", idx: 0 }, { kind: "move", idx: 0 });
