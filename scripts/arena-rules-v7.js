@@ -361,6 +361,9 @@
       if(M.curse||M.bellyDrum)fx.stages=[];
       if(M.hazard)fx.hazard=null;
     }
+    fx.scale=parseScale(text);
+    // "+1QD de qualidade" por Velocidade não é aumento de estágio: não deixa virar stage
+    if(fx.scale.length&&fx.stages?.length)fx.stages=fx.stages.filter(st=>!fx.scale.some(x=>x.stat===st.stat));
     return fx;
   }
 
@@ -369,7 +372,7 @@
     return {name:String(name||""),onEnter:{stages:[],weather:null,field:null,foeAccFirstTurn:0},onHit:[],onKO:{stages:[],healPct:0,nextPhys:0},
       lowHp:null,weatherSpeed:null,weatherBoost:[],pinch:null,immune:{status:new Set(),flinch:false,powder:false,drain:false,types:new Set(),intimidate:false,statDrop:false},
       absorb:{},onHurtContact:[],dmgTaken:[],tinted:false,maxHits:false,endTurn:{stages:[],healPct:0},sturdy:false,guts:false,
-      critMode:null,aerial:false,keepOnMiss:false,ruin:[],notes:[],dmgBoost:[],guard:[],autoCrit:[],prio:[],seFlat:0};
+      critMode:null,aerial:false,keepOnMiss:false,ruin:[],notes:[],dmgBoost:[],guard:[],autoCrit:[],prio:[],seFlat:0,scale:[],entryTurn:null};
   }
   const OFFICIAL={
     "intimidate":a=>a.onEnter.stages.push({who:"foe",stat:"atk",n:-1}),
@@ -405,6 +408,26 @@
       const m=/×\s*(\d+[.,]\d+)/.exec(s);if(m&&/maior atributo|highest stat/i.test(s))a.proto.mult=Number(m[1].replace(",","."));
     }
     return a;
+  }
+  /* Bônus que crescem com um atributo ou com estágios:
+     "Para cada 100 de Velocidade, +1 QD de qualidade" (degrau da QD) /
+     "Para cada estágio positivo de Speed, +1 QD" (dado da QD) /
+     "Se atacar no mesmo turno em que entra, +2 dados extras". */
+  const statWord=s=>{for(const [k,r] of STATS)if(r.test(s))return k;return "";};
+  const UNIT="(QD|dados?(?:\\s+(?:da\\s+QD|extras?))?|degraus?|passos?|n[íi]veis? de QD)(\\s+de\\s+qualidade|\\s+na\\s+qualidade)?";
+  const kindOf=(u,q)=>/degra|passo|n[íi]ve/i.test(u)||q?"step":"dice";
+  function parseScale(s){
+    const out=[];let m;
+    const reVal=new RegExp("para cada\\s+(\\d+)\\s*(?:pontos?\\s*)?(?:de|em)\\s+([^,.;]{2,30}?)(?:,|\\s)[^.;]*?\\+\\s*(\\d+)\\s*"+UNIT,"gi");
+    while((m=reVal.exec(s))){const st=statWord(m[2]);if(st)out.push({per:Number(m[1]),stat:st,n:Number(m[3]),kind:kindOf(m[4],m[5])});}
+    const reStg=new RegExp("para cada\\s+est[áa]gio\\s+(positivo|negativo)?\\s*(?:de|em)\\s+([^,.;]{2,30}?)(?:,|\\s)[^.;]*?\\+\\s*(\\d+)\\s*"+UNIT,"gi");
+    while((m=reStg.exec(s))){const st=statWord(m[2]);if(st)out.push({perStage:true,neg:/negativo/i.test(m[1]||""),stat:st,n:Number(m[3]),kind:kindOf(m[4],m[5])});}
+    return out;
+  }
+  function parseEntryTurn(s){
+    if(!/(?:mesmo )?turno em que (?:entr|é enviad|chega)|ao atacar assim que entra|turn it (?:enters|switches in)/i.test(s))return null;
+    const m=new RegExp("\\+\\s*(\\d+)\\s*"+UNIT,"i").exec(s);
+    return m?{n:Number(m[1]),kind:kindOf(m[2],m[3])}:null;
   }
   /* Condição de golpe escrita no texto: tipo, categoria, contato, soco, mordida,
      som, corte, pulso, recoil, super efetivo, HP cheio, invulnerabilidade. */
@@ -566,6 +589,8 @@
       // pouco efetivo vira neutro
       if(/pouco efetivos?[^.]*(neutro|normal)|not very effective[^.]*(normal|neutral)/i.test(s)){a.tinted=true;continue;}
       if(/multi-?hit[^.]*(m[áa]ximo|maximum)/i.test(s)){a.maxHits=true;continue;}
+      {const sc=parseScale(s),et=parseEntryTurn(s);
+        if(sc.length||et){a.scale.push(...sc);if(et)a.entryTurn=et;continue;}}
       if(parseGeneric(a,s))continue;
       a.notes.push(s);
     }
@@ -591,7 +616,7 @@
     "water veil":a=>{a.immune.status.add("brn");a.immune.status.add("dbrn");}
   };
 
-  const api={canon,moveCond,MECHANICS,parseMove,parseAbility,parseStages,statusKeys,weatherKey,STAT_LABEL,STATUS_LABEL,WEATHER_LABEL,key,SEMI_HIT,MECH};
+  const api={parseScale,parseEntryTurn,canon,moveCond,MECHANICS,parseMove,parseAbility,parseStages,statusKeys,weatherKey,STAT_LABEL,STATUS_LABEL,WEATHER_LABEL,key,SEMI_HIT,MECH};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;
   else root.hhArenaRules=api;
 })(typeof window!=="undefined"?window:globalThis);

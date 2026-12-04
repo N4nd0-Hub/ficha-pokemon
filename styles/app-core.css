@@ -17898,3 +17898,7 @@ html[data-font-theme="arcade"] .top-personalize-copy small{font-size:8px!importa
 html[data-sheet-mode="pokedex"] .top-actions .top-personalize-btn{
  border-color:#111e26!important;background:linear-gradient(120deg,#183544,#10212a)!important;color:#eaffff!important
 }
+
+/* Telas baixas (notebook 15,6" ≈ 650px úteis): o PC lateral passava da altura da
+   janela e a parte de baixo ficava inacessível. A gaveta rola quando não cabe. */
+.drawer{overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;scrollbar-width:thin}
