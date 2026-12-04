@@ -212,3 +212,24 @@ test("Revival Blessing revive um desmaiado com metade do HP, uma vez por batalha
   assert.ok(evs2.some(x => x.k === "move" && x.side === "p1" && x.fail));
   assert.equal(sd.team[2].fainted, true);
 });
+
+test("Escala por atributo/estágio e bônus no turno de entrada (Overdrive Crash / Overdrive Instinct)", () => {
+  const oc = mv("Overdrive Crash", "Bug", "Physical", 120, "Liga o motor de seu corpo e entra em \"Embalo\". Para cada 100 de Velocidade, aumenta em +1QD de qualidade do golpe.", 100);
+  const fx = R.parseMove(oc);
+  assert.deepEqual(fx.scale, [{ per: 100, stat: "spe", n: 1, kind: "step" }]);
+  const txt = "Ao entrar em campo, Accelhoppr recebe +2 estágios de Speed. Para cada estágio positivo de Speed, seus golpes recebe +1 QD. Se atacar no mesmo turno em que entra, o golpe ganha +2 dados extras.";
+  const a = R.parseAbility("Overdrive Instinct", txt);
+  assert.equal(a.onEnter.stages[0].n, 2);
+  assert.deepEqual(a.scale, [{ perStage: true, neg: false, stat: "spe", n: 1, kind: "dice" }]);
+  assert.deepEqual(a.entryTurn, { n: 2, kind: "dice" });
+  const { e, bt } = duel([mon("Accelhoppr", ["Bug"], { spe: 210, atk: 120 }, [oc], "Overdrive Instinct", txt)], [mon("Alvo", ["Normal"], { spe: 10, hp: 900 }, [tackle])], () => 0.5);
+  const evs = turn(e, bt, { kind: "move", idx: 0 }, { kind: "move", idx: 0 });
+  const hit = evs.find(x => x.k === "hit" && x.side === "p2");
+  const notes = (hit.notes || []).join(" | ");
+  assert.ok(/Overdrive Crash \+\d degrau/.test(notes), notes);
+  assert.ok(/Overdrive Instinct \+2 QD \(2 estágios de Speed\)/.test(notes), notes);
+  assert.ok(/acabou de entrar/.test(notes), notes);
+  const evs2 = turn(e, bt, { kind: "move", idx: 0 }, { kind: "move", idx: 0 });
+  const n2 = (evs2.find(x => x.k === "hit" && x.side === "p2").notes || []).join(" | ");
+  assert.ok(!/acabou de entrar/.test(n2), n2);
+});

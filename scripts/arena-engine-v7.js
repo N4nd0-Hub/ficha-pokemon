@@ -518,7 +518,7 @@
       if(mult>=4)add=2;else if(mult>=2)add=1;
       else if(mult<=.25){bonusDice=0;fixed=0;pen=2;}
       else if(mult<=.5){bonusDice=Math.floor(bonusDice/2);pen=1;}
-      const ex=extraMods(b,atkSide,move,mtype,physical);add+=ex.add;pen+=ex.pen;const notes=ex.notes;
+      const ex=extraMods(b,atkSide,move,mtype,physical);add+=ex.add+(ex.qs||0);pen+=ex.pen;const notes=ex.notes;
       const def=rules.statDice(effStat(b,defSide,physical?"def":"spd"));
       let defDice=def.dice,defFixed=def.fixed;
       if(mult>=4){defDice=0;defFixed=0;}else if(mult>=2){defDice=Math.floor(defDice/2);defFixed=Math.floor(defFixed/2);}
@@ -564,6 +564,18 @@
       // abilities escritas na ficha: "Moves Dark causam +1 dado da QD", "golpes físicos contra o usuário sofrem −1"
       for(const x of A.abil.dmgBoost||[])if(condOk(x.cond,b,atkSide,atkSide,move,mtype,physical))q(x.dice,`${A.abil.name} +${x.dice} QD`);
       for(const x of D.abil.guard||[])if(condOk(x.cond,b,atkSide,defSide,move,mtype,physical))q(-x.dice,`${D.abil.name} ${x.dice>0?"−":"+"}${Math.abs(x.dice)} QD`);
+      // bônus que crescem com atributo/estágio ("para cada 100 de Velocidade…", "para cada estágio positivo de Speed…")
+      let qs=0;
+      const STN={atk:"Attack",def:"Defense",spa:"Sp. Atk",spd:"Sp. Def",spe:"Speed",acc:"Precisão",eva:"Evasão"};
+      const scaled=(x,src)=>{
+        const k=x.perStage?Math.max(0,x.neg?-stageTotal(aS,x.stat):stageTotal(aS,x.stat)):Math.floor(effStat(b,atkSide,x.stat)/Math.max(1,x.per));
+        const amt=Math.min(6,k*x.n);if(amt<=0)return;
+        const why=x.perStage?`${k} estágio${k>1?"s":""} de ${STN[x.stat]}`:`${STN[x.stat]} ${effStat(b,atkSide,x.stat)}`;
+        if(x.kind==="step"){qs+=amt;notes.push(`${src} +${amt} degrau${amt>1?"s":""} (${why})`);}else q(amt,`${src} +${amt} QD (${why})`);
+      };
+      for(const x of move.fx?.scale||[])scaled(x,move.name);
+      for(const x of A.abil.scale||[])scaled(x,A.abil.name);
+      if(A.abil.entryTurn&&aS.enteredTurn===b.turn){const e=A.abil.entryTurn;if(e.kind==="step"){qs+=e.n;notes.push(`${A.abil.name} +${e.n} degrau (acabou de entrar)`);}else q(e.n,`${A.abil.name} +${e.n} QD (acabou de entrar)`);}
       // item segurado do atacante
       let flat=0;const it=itemOf(b,atkSide);
       if(it){
@@ -577,7 +589,7 @@
       // no dano da ficha (clássico) o dado é sempre d6
       if(b.damage!=="matrix"){add+=qa;pen+=qp;qa=0;qp=0;}
       if(D.abil.seFlat&&typeMult(b,atkSide,mtype)>=2){flat-=D.abil.seFlat;notes.push(`${D.abil.name} −${D.abil.seFlat}`);}
-      return {add,pen,notes,qa,qp,flat};
+      return {add,pen,notes,qa,qp,flat,qs};
     }
     function finalMods(b,atkSide,cat,physical,total,notes){
       const aS=activeState(b,atkSide),dS=activeState(b,other(atkSide));
@@ -629,12 +641,14 @@
       const offQ=quality(effStat(b,atkSide,physical?"atk":"spa")),defQ=quality(effStat(b,defSide,physical?"def":"spd"));
       const gap=offQ-defQ;
       let qi=gap<0?0:Math.min(7,gap+1),count=bpDice;
+      const ex=extraMods(b,atkSide,move,mtype,physical);
+      // degraus de qualidade vindos do texto: sobem a QD; o que passar de d20 vira dado
+      if(ex.qs>0){let q2=qi+ex.qs;if(q2>7){count+=q2-7;q2=7;}qi=q2;ev.qualitySteps=ex.qs;}
       {const sh=effShift(qi,count,mult);qi=sh.qi;count=sh.n;ev.effSteps=sh.steps;}
       const qd=QDS[qi];
       const sd=stabDice(b,atkSide,mtype);
       // STAB, clima e bônus de abilities/itens: tudo em dados da QD (o mesmo dado do golpe)
       let stab=sd?(ab==="adaptability"||sd>1?2:1):0;if(sd>1)ev.tera=true;
-      const ex=extraMods(b,atkSide,move,mtype,physical);
       count=Math.max(1,count+stab+(ex.qa||0)-(ex.qp||0)+(ex.add||0)-(ex.pen||0));
       const extra=0;
       // acertos seguintes de um golpe de vários acertos não somam o bônus fixo de nível

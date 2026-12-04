@@ -183,7 +183,9 @@
         ${(()=>{try{const fx=window.hhArenaRules?.parseMove({...m,desc:m.description});if(!fx)return "";
           const M=fx.mech||{},lab=M.semi?"Some 1 turno":M.charge?"Carrega 1 turno":M.recharge?"Recarrega":M.pivot?"Troca após":M.firstTurn?"Só 1º turno":M.selfKO?"Sacrifício":M.needFoeAttack?"Se o alvo atacar":"";
           const tip=M.semi?"Na Arena: some no primeiro turno (quase nada acerta) e ataca no seguinte":M.charge?"Na Arena: carrega no primeiro turno e ataca no seguinte":M.recharge?"Na Arena: perde o turno seguinte recarregando":M.pivot?"Na Arena: volta pra Poké Ball depois de atacar":"";
-          return (lab?`<span title="${esc(tip)}"><small>MECÂNICA</small><b>${esc(lab)}</b></span>`:"")+(fx.priority?`<span><small>PRIORIDADE</small><b>${fx.priority>0?"+":""}${fx.priority}</b></span>`:"");}catch(e){return "";}})()}
+          const SN={atk:"Atk",def:"Def",spa:"Sp.Atk",spd:"Sp.Def",spe:"Speed"};
+          const sc=(fx.scale||[]).map(x=>`+${x.n} ${x.kind==="step"?"degrau":"dado"} / ${x.perStage?"estágio de "+SN[x.stat]:x.per+" de "+SN[x.stat]}`).join(" · ");
+          return (sc?`<span title="Na Arena: calculado na hora com o valor atual em batalha"><small>ESCALA</small><b>${esc(sc)}</b></span>`:"")+(lab?`<span title="${esc(tip)}"><small>MECÂNICA</small><b>${esc(lab)}</b></span>`:"")+(fx.priority?`<span><small>PRIORIDADE</small><b>${fx.priority>0?"+":""}${fx.priority}</b></span>`:"");}catch(e){return "";}})()}
         ${bonus&&!window.hhDamageMatrix?.enabled()?`<span><small>BÔNUS</small><b>${esc(bonus)}</b></span>`:""}
       </div>
       <p class="sum-dialog">${esc(desc||"Sem descrição registrada.")}${Number(m.effectChance)>0?` <em>(Efeito ${Number(m.effectChance)}%)</em>`:""}</p>`;
