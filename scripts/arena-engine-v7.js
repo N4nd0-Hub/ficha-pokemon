@@ -566,16 +566,18 @@
       for(const x of D.abil.guard||[])if(condOk(x.cond,b,atkSide,defSide,move,mtype,physical))q(-x.dice,`${D.abil.name} ${x.dice>0?"−":"+"}${Math.abs(x.dice)} QD`);
       // bônus que crescem com atributo/estágio ("para cada 100 de Velocidade…", "para cada estágio positivo de Speed…")
       let qs=0;
+      const SCALE_CAP=3; // efeitos que crescem com atributo/estágio/turno de entrada: no máximo +3 cada
       const STN={atk:"Attack",def:"Defense",spa:"Sp. Atk",spd:"Sp. Def",spe:"Speed",acc:"Precisão",eva:"Evasão"};
       const scaled=(x,src)=>{
         const k=x.perStage?Math.max(0,x.neg?-stageTotal(aS,x.stat):stageTotal(aS,x.stat)):Math.floor(effStat(b,atkSide,x.stat)/Math.max(1,x.per));
-        const amt=Math.min(6,k*x.n);if(amt<=0)return;
+        const amt=Math.min(SCALE_CAP,k*x.n);if(amt<=0)return;const capped=k*x.n>SCALE_CAP;
         const why=x.perStage?`${k} estágio${k>1?"s":""} de ${STN[x.stat]}`:`${STN[x.stat]} ${effStat(b,atkSide,x.stat)}`;
-        if(x.kind==="step"){qs+=amt;notes.push(`${src} +${amt} degrau${amt>1?"s":""} (${why})`);}else q(amt,`${src} +${amt} QD (${why})`);
+        const lim=capped?", máx. +3":"";
+        if(x.kind==="step"){qs+=amt;notes.push(`${src} +${amt} degrau${amt>1?"s":""} (${why}${lim})`);}else q(amt,`${src} +${amt} QD (${why}${lim})`);
       };
       for(const x of move.fx?.scale||[])scaled(x,move.name);
       for(const x of A.abil.scale||[])scaled(x,A.abil.name);
-      if(A.abil.entryTurn&&aS.enteredTurn===b.turn){const e=A.abil.entryTurn;if(e.kind==="step"){qs+=e.n;notes.push(`${A.abil.name} +${e.n} degrau (acabou de entrar)`);}else q(e.n,`${A.abil.name} +${e.n} QD (acabou de entrar)`);}
+      if(A.abil.entryTurn&&aS.enteredTurn===b.turn){const e={...A.abil.entryTurn,n:Math.min(SCALE_CAP,A.abil.entryTurn.n)};if(e.kind==="step"){qs+=e.n;notes.push(`${A.abil.name} +${e.n} degrau (acabou de entrar)`);}else q(e.n,`${A.abil.name} +${e.n} QD (acabou de entrar)`);}
       // item segurado do atacante
       let flat=0;const it=itemOf(b,atkSide);
       if(it){
