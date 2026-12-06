@@ -121,8 +121,35 @@ body.ex7-open{overflow:hidden}
 .ex7-tico .ex7-px{width:52%;height:auto;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
 .ex7-tile.here .ex7-tico{opacity:.3}
 .ex7-mark{position:absolute;right:4px;top:4px}
-.ex7-me{position:absolute;inset:0;display:grid;place-items:center;z-index:2;animation:ex7-bob 1s ease-in-out infinite}
-.ex7-me .ex7-px{width:46%;height:auto;filter:drop-shadow(0 2px 0 rgba(0,0,0,.45))}
+.ex7-me{position:absolute;inset:0;display:grid;place-items:center;z-index:3;pointer-events:none}
+/* treinador(a): respira parado, alterna os pés andando */
+.ex7-trainer{position:relative;width:52%;aspect-ratio:12/16;display:block;animation:ex7-breathe 1.6s ease-in-out infinite;transform-origin:50% 100%}
+.ex7-trainer .ex7-px{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 2px 0 rgba(0,0,0,.4))}
+.ex7-trainer .fb{opacity:0}
+.ex7-me.face-left .ex7-trainer{scale:-1 1}
+.ex7-me.walking .ex7-trainer{animation:none}
+.ex7-me.walking .fa{animation:ex7-stepA .18s steps(1) infinite}
+.ex7-me.walking .fb{animation:ex7-stepB .18s steps(1) infinite}
+@keyframes ex7-stepA{0%{opacity:1}50%{opacity:0}}
+@keyframes ex7-stepB{0%{opacity:0}50%{opacity:1}}
+@keyframes ex7-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.03,.96)}}
+.ex7-shadow{position:absolute;left:50%;bottom:14%;width:38%;height:9%;translate:-50% 0;border-radius:50%;background:rgba(0,0,0,.32);filter:blur(.5px)}
+.ex7-me.walking .ex7-shadow{animation:ex7-shad .36s ease-in-out}
+@keyframes ex7-shad{50%{transform:scale(.7);opacity:.6}}
+.ex7-me .ex7-trainer{margin-bottom:12%}
+/* "!" antes do encontro */
+.ex7-alert{position:absolute;left:50%;top:-6%;translate:-50% 0;min-width:22px;padding:1px 6px;border:3px solid #1b1d2a;border-radius:8px;background:#fff;color:#e0393e;font:900 16px/1 var(--cl-pixel,monospace);text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.35);animation:ex7-alert .65s cubic-bezier(.2,1.6,.4,1) both}
+.ex7-alert::after{content:"";position:absolute;left:50%;bottom:-8px;translate:-50% 0;border:5px solid transparent;border-top-color:#1b1d2a}
+@keyframes ex7-alert{0%{transform:scale(0) translateY(10px)}40%{transform:scale(1.25)}60%{transform:scale(.95)}100%{transform:scale(1)}}
+/* poeira do passo e névoa se abrindo */
+.ex7-dust{position:absolute;left:50%;bottom:16%;width:30%;height:12%;translate:-50% 0;z-index:2;pointer-events:none;border-radius:50%;
+  background:radial-gradient(circle at 30% 50%,rgba(255,255,255,.75) 0 22%,transparent 24%),radial-gradient(circle at 70% 40%,rgba(255,255,255,.6) 0 20%,transparent 22%),radial-gradient(circle at 50% 70%,rgba(230,220,190,.7) 0 26%,transparent 28%);
+  animation:ex7-dust .55s ease-out forwards}
+@keyframes ex7-dust{from{transform:scale(.4);opacity:1}to{transform:scale(1.6) translateY(-6px);opacity:0}}
+.ex7-tile.reveal{animation:ex7-reveal .55s var(--d,0ms) cubic-bezier(.2,.9,.3,1.2) both}
+.ex7-tile.reveal .ex7-tico{animation:ex7-pop .45s calc(var(--d,0ms) + 120ms) both}
+@keyframes ex7-reveal{0%{transform:rotateY(90deg) scale(.9);filter:brightness(1.6)}60%{transform:rotateY(-8deg)}100%{transform:none;filter:none}}
+.ex7-grid{perspective:800px}
 .ex7-cost{position:absolute;left:4px;bottom:3px;z-index:2;min-width:16px;padding:1px 4px;border-radius:5px;background:#181a24;color:#ffd23f;font:700 10px var(--cl-pixel,monospace)}
 .ex7-hint{margin:0;font-size:12px;color:#6a5a30}
 .ex7-side{display:grid;gap:10px}
@@ -226,7 +253,7 @@ body.ex7-open{overflow:hidden}
   .ex7-maplabel{font-size:7px}.ex7-maplabel.big{font-size:9px}.ex7-pin-ico{width:14px;height:14px}.ex7-pin-name{font-size:8px}.ex7-here{display:none}
   .ex7-foeimg{width:88px;height:88px}.ex7-foeimg img{width:76px;height:76px}
 }
-@media (prefers-reduced-motion:reduce){.ex7-pin.here,.ex7-me,.ex7-bounce{animation:none}}
+@media (prefers-reduced-motion:reduce){.ex7-pin.here,.ex7-me,.ex7-bounce,.ex7-trainer,.ex7-tile.reveal,.ex7-alert{animation:none}}
 .ex7-pin.here{animation-name:ex7-bobc}
 @keyframes ex7-bobc{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-4px)}}
 .ex7-back{padding:8px 12px;border-radius:10px;border:3px solid #181a24;background:#fff;color:#181a24;font-weight:800;font-size:12px;cursor:pointer;box-shadow:0 3px 0 #181a24;white-space:nowrap}

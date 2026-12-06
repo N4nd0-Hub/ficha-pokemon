@@ -51,6 +51,13 @@
     star:[".....kk.....",".....kyk....","....kyyk....","kkkkkyykkkkk",".kyyyyyyyYk.","..kyyyyyYk..","..kyyYyyYk..",".kyYk.kYYk..",".kk.....kk.."],
     drop:[".....k.....","....kck....","...kcbck...","..kcwbbck..",".kcwbbbBck.",".kcbbbbBck.",".kcbbbBBck.","..kcBBBck..","...kkkkk..."],
     boot:["...kkkk.....","...krrk.....","...krrk.....","...krrk.....","...krrkkkk..","..krrrrrrrk.","..kRRRRRRRk.","..kkkkkkkkk."],
+    /* treinador(a) em pixel art: frente, costas e lado (o lado esquerdo é espelhado); "b" = passo */
+    tr_down:["....kkkk....","..kkrrrrkk..",".krrrwwrrrk.",".krrrrrrrrk.","kRRkkkkkkRRk",".khttttttthk",".kttkttkttk.","..ktttTttk..","..kjjwwjjk..",".kjjjwwjjjk.","ktkjjjjjjktk","kk.kJkkJk.kk","...kuuuuk...","...kuukuuk..","...kuk.kuk..","..krrk.krrk."],
+    tr_downb:["....kkkk....","..kkrrrrkk..",".krrrwwrrrk.",".krrrrrrrrk.","kRRkkkkkkRRk",".khttttttthk",".kttkttkttk.","..ktttTttk..","..kjjwwjjk..",".kjjjwwjjjk.","ktkjjjjjjktk","kk.kJkkJk.kk","...kuuuuk...","..kuukuuk...","..kuk..kuk..",".krrk...kk.."],
+    tr_up:["....kkkk....","..kkrrrrkk..",".krrrrrrrrk.",".krrrrrrrrk.","kRRRRRRRRRRk",".khhhhhhhhk.",".khhhhhhhhk.","..khhhhhhk..","..kjyyyyjk..",".kjjyyyyjjk.","ktkjjyyjjktk","kk.kJkkJk.kk","...kuuuuk...","...kuukuuk..","...kuk.kuk..","..krrk.krrk."],
+    tr_upb:["....kkkk....","..kkrrrrkk..",".krrrrrrrrk.",".krrrrrrrrk.","kRRRRRRRRRRk",".khhhhhhhhk.",".khhhhhhhhk.","..khhhhhhk..","..kjyyyyjk..",".kjjyyyyjjk.","ktkjjyyjjktk","kk.kJkkJk.kk","...kuuuuk...","..kuukuuk...","..kuk..kuk..",".krrk...kk.."],
+    tr_side:["....kkkk....","...krrrrkk..","..krrrwwrrk.","..krrrrrrrk.","..kRRRkkkkkk","..khhhttttk.","..khhttktk..","...khttttk..","...kjjjjk...","..kyjjjjjk..","..kyjjtjjk..","...kJJJJk...","...kuuuuk...","...kuukuk...","...kuk.kuk..","..krrk.krrk."],
+    tr_sideb:["....kkkk....","...krrrrkk..","..krrrwwrrk.","..krrrrrrrk.","..kRRRkkkkkk","..khhhttttk.","..khhttktk..","...khttttk..","...kjjjjk...","..kyjjjjjk..","..kyjjtjjk..","...kJJJJk...","...kuuuuk...","....kuuk....","....kuuk....","....krrk...."],
     key:["..kkk.......",".kyyyk......","kyk.kyk.....","kyk.kykkkkkk","kyyyyyyyyyyk",".kyyyk.kYkYk","..kkk...k.k."],
     meat:["......kk....",".....kwwk...","....kwkkk...","...koook....","..kooooRk...",".koooooRk...","koooooRRk...","kooooRRk....",".kRRRRk.....","..kkkk......"],
     tent:[".....k......","....kyk.....","...kyyYk....","..kyyyYYk...",".kyyyKKYYk..","kyyyyKKYYYk.","kyyyKKKKYYk.","kkkkkkkkkkkk"],
@@ -60,7 +67,7 @@
   let icoReady=false;
   function ensureIcons(){
     const P=PIX();if(!P||icoReady)return !!P;
-    Object.assign(P.PAL,{e:"#2f8a4a",i:"#d9f3ff"});
+    Object.assign(P.PAL,{e:"#2f8a4a",i:"#d9f3ff",t:"#f6c79c",T:"#d9956a",h:"#4a2c1a",j:"#3c78d8",J:"#24489a",u:"#2f3550"});
     Object.entries(ICO).forEach(([k,v])=>{if(!P.ICONS["ex-"+k])P.ICONS["ex-"+k]=v;});
     icoReady=true;return true;
   }
@@ -233,11 +240,16 @@
     const got=Math.round(hpNow()-before);
     const e=exp();let extra="";
     if(e&&o.hp){team().forEach(p=>{const h=e.teamHp[p.id];if(h&&!h.fainted){const mx=Math.max(1,Number(p.maxHp||p.stats?.hp||50));h.pct=Math.min(1,h.pct+o.hp/mx);}});extra=` · Pokémon +${o.hp} HP`;}
+    // descansar também levanta quem desmaiou na exploração (com metade do que a barraca recupera)
+    const back=[];
+    if(e)team().forEach(p=>{const h=e.teamHp[p.id];if(h?.fainted){h.fainted=false;h.status="";h.pct=Math.max(.05,Math.min(1,o.pct/200));back.push(`${p.name} (${Math.round(h.pct*100)}%)`);}});
+    if(back.length)extra+=` · Voltaram a ficar de pé: ${back.join(", ")}`;
     if(hasKit()){team().forEach(p=>{p.happiness=Math.min(255,Number(p.happiness||0)+5);});extra+=" · +5 Felicidade (Kit de Acampamento)";}
     log(`Você descansou (${o.name}): +${got} Vida${extra}.`,"good");sfx("heal");save();try{renderAll();}catch(e2){}
     ui.camp=null;toast(`⛺ Descanso: +${got} Vida${extra}.`);render();
   }
   function campModal(){
+    const downN=teamState().filter(x=>x.fainted).length;
     const tab=ui.camp,eL=coolLeft("eatAt"),rL=coolLeft("restAt"),mx=maxHp(),h=hpNow();
     const fl=foods(),ro=restOptions(),kit=hasKit();
     const body=tab==="eat"
@@ -245,7 +257,7 @@
        (fl.length?`<div class="ex7-camplist">${fl.map(f=>{const g=Math.min(Math.ceil(mx*f.pct/100),Math.ceil(mx-h));return `<button type="button" class="ex7-campopt" data-ex="eat" data-v="${esc(f.i.id)}" ${eL?"disabled":""}><span class="ex7-campico">${px("meat",28)}</span><span><b>${esc(f.i.name)}</b><small>+${f.pct}% da Vida (+${g}) · você tem ×${Number(f.i.qty)}</small></span></button>`;}).join("")}</div>`
         :`<p class="ex7-empty">Nenhuma comida no Inventário de Viagem. Compre <b>Comida Comum</b> na loja (Inventário → Loja).</p>`)
       :(rL?`<p class="ex7-cool">Você já descansou nesta hora. Próximo descanso em <b>${fmtTime(rL)}</b>.</p>`:"")+
-       `<div class="ex7-camplist">${ro.map(o=>`<button type="button" class="ex7-campopt" data-ex="sleep" data-v="${esc(o.id)}" ${rL?"disabled":""}><span class="ex7-campico">${px(o.icon,28)}</span><span><b>${esc(o.name)}</b><small>+${o.pct}% da Vida${o.hp?` · Pokémon da expedição +${o.hp} HP`:""}${o.id==="none"?"":" · não é gasta"}</small></span></button>`).join("")}</div>
+       `<div class="ex7-camplist">${ro.map(o=>`<button type="button" class="ex7-campopt" data-ex="sleep" data-v="${esc(o.id)}" ${rL?"disabled":""}><span class="ex7-campico">${px(o.icon,28)}</span><span><b>${esc(o.name)}</b><small>+${o.pct}% da Vida${o.hp?` · Pokémon da expedição +${o.hp} HP`:""}${downN?` · <b>levanta ${downN} desmaiado${downN>1?"s":""} (${Math.max(5,Math.round(o.pct/2))}% do HP)</b>`:""}${o.id==="none"?"":" · não é gasta"}</small></span></button>`).join("")}</div>
        ${kit?`<p class="ex7-hint">🔥 Kit de Acampamento: o time ganha +5 de Felicidade ao descansar.</p>`:""}`;
     return `<div class="ex7-modal" role="dialog" aria-label="Acampamento"><div class="ex7-card ex7-camp">
       <div class="ex7-camptabs"><button type="button" class="${tab==="eat"?"on":""}" data-ex="camp" data-v="eat">${px("meat",18)} Comer</button><button type="button" class="${tab==="rest"?"on":""}" data-ex="camp" data-v="rest">${px("tent",18)} Descansar</button></div>
@@ -307,7 +319,10 @@
     const h=hpNow();
     if(h<cost){toast(`Sem Vida para andar (${TERRAIN[t.k].label} custa ${cost}). Cheia em ${fmtTime(fullIn())}.`);sfx("error");return;}
     setHp(h-cost);
+    const from=e.pos,d=i-from;ui.face=d===1?"right":d===-1?"left":d>1?"down":"up";
+    const revealed=[i,...neighbors(i)].filter(n=>!e.tiles[n].seen);
     e.pos=i;e.steps++;t.seen=true;neighbors(i).forEach(n=>e.tiles[n].seen=true);
+    ui.walk={from,to:i,revealed};
     sfx("select");
     if(t.start){log("Você voltou à entrada.");save();render();return;}
     const first=!t.done;t.done=true;
@@ -373,7 +388,10 @@
   async function encounter(t,{nest=false}={}){
     const r=region(),a=area(),S=window.hhArenaSurvival;
     if(!S?.makeWild){log("A trilha está calma (a Arena ainda não carregou).","none");render();return;}
-    ui.busy=true;ui.ev={kind:"loading"};render();
+    ui.busy=true;
+    // "!" em cima da cabeça, como nos jogos, antes do Pokémon aparecer
+    ui.alert=true;render();sfx("select");await wait(650);ui.alert=false;
+    ui.ev={kind:"loading"};render();
     const prefer=(T_PREFER[t.k]||[]).find(x=>a.types.includes(x))||"";
     const level=clamp(teamAvg()+R(-3,2)+(nest?3:0),r.lv[0],r.lv[1]);
     let foe=null;
@@ -683,7 +701,7 @@
           <li><b>Casas:</b> a primeira visita pode ter um Pokémon, um item, nada ou um perigo (perde Vida). Mato alto e água têm mais Pokémon; pedras e cavernas, mais itens. Cada área esconde um lugar especial: ninho, baú ou fonte.</li>
           <li><b>Pokémon selvagem:</b> batalhe na Arena com a sua Equipe (o HP fica guardado na expedição), lance uma Poké Ball direto ou fuja (−1 Vida). Vencer dá 1 PPg (com Exp. Share).</li>
           <li><b>Captura:</b> arremesso d100 ≤ Corpo (+20 se Sleep/Paralysis; −15 sem a perícia Arremesso de Pokébola) e captura d100 ≤ NAC (30 + Vida + Poké Ball + nível + raridade + status). Desmaiado: Comum/Incomum é automática, Raro NAC 50, Muito Raro NAC 20.</li>
-          <li><b>Acampar:</b> uma vez por hora você pode <b>comer</b> (Comida Comum recupera 30% da Vida) e uma vez por hora pode <b>descansar</b> (Barraca Avançada 100%, Barraca Simples 50%, Manta 25%, sem equipamento 10%; as barracas também curam um pouco os Pokémon). Barracas e mantas não são gastas; a comida é.</li>
+          <li><b>Acampar:</b> uma vez por hora você pode <b>comer</b> (Comida Comum recupera 30% da Vida) e uma vez por hora pode <b>descansar</b> (Barraca Avançada 100%, Barraca Simples 50%, Manta 25%, sem equipamento 10%; as barracas também curam um pouco os Pokémon, e <b>quem desmaiou volta a ficar de pé</b> com metade do que o descanso recupera). Barracas e mantas não são gastas; a comida é.</li>
           <li><b>Derrota:</b> carregar o time de volta custa 8 Vida. Com Vida 0 você desmaia e volta para a cidade; sair da área cura o time no Centro Pokémon.</li>
         </ul></details>
       </section>
@@ -719,6 +737,29 @@
       <small id="ex7PwdMsg" class="ex7-pwdmsg"></small>
       <button type="button" class="ex7-btn ghost" data-ex="pwd-close">Cancelar</button></div></div>`;
   }
+  /* treinador(a) no mapa: olha para onde andou; ao andar, desliza da casa anterior */
+  function trainerHtml(){
+    const f=ui.face||"down",base=f==="left"||f==="right"?"side":f;
+    return `<span class="ex7-me face-${f}${ui.walk?" walking":""}"><i class="ex7-shadow"></i><span class="ex7-trainer">${px("tr_"+base,30,"fa")}${px("tr_"+base+"b",30,"fb")}</span>${ui.alert?`<b class="ex7-alert">!</b>`:""}</span>`;
+  }
+  function afterRender(){
+    // espera o último render do mesmo clique (log, evento…) para animar o DOM que fica na tela
+    if(!ui.walk||ui.walkQ)return;ui.walkQ=true;
+    requestAnimationFrame(()=>{ui.walkQ=false;animateWalk();});
+  }
+  function animateWalk(){
+    const w=ui.walk;if(!w)return;ui.walk=null;
+    const board=root.querySelector(".ex7-grid");if(!board)return;
+    const tiles=board.querySelectorAll(".ex7-tile"),A=tiles[w.from],B=tiles[w.to],me=B?.querySelector(".ex7-me");
+    // casas que a névoa acabou de revelar
+    (w.revealed||[]).forEach((i,k)=>{const el=tiles[i];if(el){el.classList.add("reveal");el.style.setProperty("--d",(k*70)+"ms");setTimeout(()=>el.classList.remove("reveal"),900+k*70);}});
+    if(!A||!B||!me||reduce())return;
+    const a=A.getBoundingClientRect(),b=B.getBoundingClientRect(),dx=a.left-b.left,dy=a.top-b.top;
+    me.classList.add("walking");
+    me.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:`translate(${dx*.5}px,${dy*.5-8}px)`,offset:.5},{transform:"translate(0,0)"}],{duration:360,easing:"cubic-bezier(.3,.7,.4,1)"}).onfinish=()=>me.classList.remove("walking");
+    const dust=document.createElement("i");dust.className="ex7-dust";A.appendChild(dust);setTimeout(()=>dust.remove(),600);
+    B.animate([{filter:"brightness(1.25)"},{filter:"none"}],{duration:500});
+  }
   function areaView(){
     const e=exp(),a=area(),r=region();
     const tiles=e.tiles.map((t,i)=>{
@@ -728,7 +769,7 @@
       const mark=t.start?px("path",22):t.special&&t.specialDone?px(t.special==="nest"?"star":t.special==="chest"?"chest":"drop",22):"";
       return `<button type="button" class="${cls}" data-ex="step" data-v="${i}" ${near?"":"tabindex=\"-1\""} title="${esc(label)}" aria-label="${esc(label)}">
         ${t.seen?`<span class="ex7-tico">${px(T_ICON[t.k],26)}</span>`:"<span class=\"ex7-fogq\">?</span>"}${mark?`<span class="ex7-mark">${mark}</span>`:""}
-        ${here?`<span class="ex7-me">${px("boot",26)}</span>`:""}${near&&t.seen?`<span class="ex7-cost">${TERRAIN[t.k].cost}</span>`:""}</button>`;}).join("");
+        ${here?trainerHtml():""}${near&&t.seen?`<span class="ex7-cost">${TERRAIN[t.k].cost}</span>`:""}</button>`;}).join("");
     const ts=teamState();
     return `<div class="ex7-body ex7-areabody" style="--c:${r.color}">
       <section class="ex7-board">
@@ -811,6 +852,7 @@
     root.classList.toggle("still",mk===ui.lastKey);ui.lastKey=mk;
     root.innerHTML=`<div class="ex7-win${gm.on?" gm-on":""}">${head()}${ui.view==="area"?areaView():mapView()}${ui.camp?campModal():""}${ui.gm?gmModal():""}
       <button type="button" class="ex7-gmbtn" data-ex="gm" aria-label="Modo Mestre" title="Modo Mestre">♛</button></div>`;
+    afterRender();
     if(ui.cap?.phase==="aim")startRing();
     if(ui.pwd)setTimeout(()=>root.querySelector("#ex7Pwd")?.focus(),30);
   }
