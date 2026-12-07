@@ -1,5 +1,5 @@
 /* ============================================================
-   V7 — 🧭 Modo Exploração e Viagem (Elysius · continente de Helikon)
+   V7 — 🧭 Modo Exploração e Viagem (Elysius)
    O treinador explora as áreas da região onde está para encontrar
    Pokémon selvagens e itens. Cada passo gasta a Vida do treinador
    (atributo Vida da ficha), que volta sozinha: cheia em 1 hora real.
@@ -73,12 +73,12 @@
   }
   const px=(name,size=20,cls="")=>ensureIcons()?PIX().svg("ex-"+name,size).replace('class="px-ico','class="px-ico ex7-px '+cls):"";
 
-  /* ---------- Elysius · Helikon ---------- */
-  const MAP_W=240,MAP_H=150; // mapa em pixel art de Helikon (assets/explore/helikon-map.png, 240×150 ampliado 4×)
+  /* ---------- Elysius ---------- */
+  const MAP_W=240,MAP_H=150; // mapa em pixel art de Elysius (assets/explore/helikon-map.png, 240×150 ampliado 4×)
   const REGIONS={
     sylphora:{id:"sylphora",name:"Sylphora",biome:"Floresta",icon:"tree",lv:[8,18],bst:450,color:"#3f9e57",pos:[57,112],
       hash:"a51919ee15315c49f8330456d262f682e0dad875ef5eb991e8737a4bf59e939f",
-      desc:"A grande floresta do oeste de Helikon. Copas fechadas, riachos escondidos e muitos Pokémon Planta e Inseto.",
+      desc:"A grande floresta do oeste de Elysius. Copas fechadas, riachos escondidos e muitos Pokémon Planta e Inseto.",
       areas:[
         {id:"bosque",name:"Bosque das Fadas",types:["Grass","Bug","Fairy"],scene:"forest",tiles:{grass:5,tree:4,flower:3,path:2}},
         {id:"clareira",name:"Clareira dos Cogumelos",types:["Grass","Poison","Bug"],scene:"forest",tiles:{grass:5,tree:3,flower:2,path:2}},
@@ -87,7 +87,7 @@
       ]},
     nerona:{id:"nerona",name:"Nerona",biome:"Mares",icon:"wave",lv:[10,22],bst:470,color:"#3d7fd6",pos:[72,139],
       hash:"7a7f741016923f894b1e85e3520e9419e0560978ee799d4c5b414886724996ae",
-      desc:"Os mares e a costa sul de Helikon, por onde passa a Rota do Dragão. Praias, recifes e grutas de maré.",
+      desc:"Os mares e a costa sul de Elysius, por onde passa a Rota do Dragão. Praias, recifes e grutas de maré.",
       areas:[
         {id:"praia",name:"Praia de Coral",types:["Water","Rock","Bug"],scene:"ocean",tiles:{sand:5,water:4,rock:2,path:1}},
         {id:"recifes",name:"Recifes Profundos",types:["Water","Poison"],scene:"ocean",dive:true,tiles:{water:8,rock:2,sand:2}},
@@ -834,7 +834,7 @@
     const r=region();
     return `<header class="ex7-head">
       <span class="ex7-logo">${px("compass",34)}</span>
-      <div class="ex7-title"><b>Exploração</b><small>Elysius · Helikon · <b>${esc(r.name)}</b></small></div>
+      <div class="ex7-title"><b>Exploração</b><small>Elysius · <b>${esc(r.name)}</b></small></div>
       ${condChip()}
       ${hpBar()}${campBtns()}
       <button type="button" class="ex7-back" data-ex="close" aria-label="Voltar para a Aventura">← Aventura</button>
@@ -846,28 +846,18 @@
       return `<div class="ex7-pin${here?" here":""}${k?"":" unknown"}${gm.on?" gm":""}" ${gm.on&&!here?`data-ex="gmgo" data-v="${id}" role="button" tabindex="0"`:""} style="left:${(g.pos[0]/MAP_W*100).toFixed(2)}%;top:${(g.pos[1]/MAP_H*100).toFixed(2)}%;--c:${g.color}" title="${k?esc(g.name+" · "+g.biome):"Região desconhecida"}">
         <span class="ex7-pin-name"><span class="ex7-pin-ico">${k?px(g.icon,14):"<b>?</b>"}</span>${k?esc(g.name):"???"}</span>${here?`<span class="ex7-here">${px("pin",16)} você está aqui</span>`:""}</div>`;}).join("");
     return `<div class="ex7-body ex7-mapbody">
-      <section class="ex7-map" aria-label="Mapa de Helikon">
-        <div class="ex7-mapimg"><img src="assets/explore/helikon-map.png?v=2" alt="Mapa em pixel art do continente de Helikon, em Elysius" draggable="false">
+      <section class="ex7-map" aria-label="Mapa de Elysius">
+        <div class="ex7-mapimg"><img src="assets/explore/helikon-map.png?v=2" alt="Mapa em pixel art de Elysius" draggable="false">
           <span class="ex7-maplabel" style="left:55%;top:86%">Rota do Dragão</span>
           <span class="ex7-maplabel" style="left:10%;top:64%">Cidade de Helikon</span>
-          <span class="ex7-maplabel big" style="left:41%;top:60%">H E L I K O N</span>
+          <span class="ex7-maplabel big" style="left:41%;top:60%">E L Y S I U S</span>
           ${known("frostrine")?"":`<span class="ex7-fog" style="left:2%;top:0%;width:60%;height:44%"></span>`}
           ${known("aelora")?"":`<span class="ex7-fog" style="left:58%;top:4%;width:42%;height:66%"></span>`}
           <span class="ex7-maplabel peak" style="left:86%;top:55%">Dragons Peak</span>
           ${pins}
         </div>
         <p class="ex7-mapnote">${px("key",16)} A região só muda com a senha que o Mestre entrega na história.</p>
-      </section>
-      <section class="ex7-region" style="--c:${r.color}">
-        <div class="ex7-rhead"><span class="ex7-rico">${px(r.icon,34)}</span><div><b>${esc(r.name)}</b><small>${esc(r.biome)} · Lv. ${r.lv[0]}–${r.lv[1]}</small></div>
-          <button type="button" class="ex7-btn" data-ex="pwd">${px("key",16)} Mudar de região</button></div>
-        <p class="ex7-rdesc">${esc(r.desc)}</p>
-        <h3>Áreas para explorar</h3>
-        <div class="ex7-areas">${r.areas.map(a=>`<button type="button" class="ex7-area" data-ex="go" data-v="${esc(a.id)}">
-          <span class="ex7-area-ico t-${Object.keys(a.tiles)[0]}">${px(T_ICON[Object.keys(a.tiles)[0]],28)}</span>
-          <span class="ex7-area-txt"><b>${esc(a.name)}</b><span>${a.types.map(chip).join("")}</span><small>${Object.keys(a.tiles).map(k=>TERRAIN[k].label).join(" · ")}${a.dusk?" · escuro (Dusk Ball)":""}${a.dive?" · mergulho (Dive Ball)":""}</small></span>
-          <span class="ex7-go">Explorar →</span></button>`).join("")}</div>
-        <details class="ex7-rules"><summary>📖 Como funciona</summary><ul>
+        <details class="ex7-rules ex8-rules" open><summary>📖 Como funciona</summary><ul>
           <li><b>Vida:</b> cada passo gasta Vida do treinador (Trilha 1, Mata/Pedras/Água/Caverna 2, Neve 3). A Vida máxima é o atributo Vida da ficha e enche toda em <b>1 hora</b>, mesmo com o site fechado.</li>
           <li><b>Casas:</b> a primeira visita pode ter um Pokémon, um item, nada ou um perigo (perde Vida). Mato alto e água têm mais Pokémon; pedras e cavernas, mais itens. Cada área esconde um lugar especial: ninho, baú ou fonte.</li>
           <li><b>Pokémon selvagem:</b> batalhe na Arena com a sua Equipe (o HP fica guardado na expedição), lance uma Poké Ball direto ou fuja (−1 Vida). Vencer dá 1 PPg (com Exp. Share).</li>
@@ -877,8 +867,33 @@
           <li><b>Chefe da área:</b> explore 80% das casas e o chefe acorda num canto do mapa: um Pokémon forte e único, com o dobro de HP. Vencer dá dinheiro, itens raros e Felicidade; ele volta 3 dias depois.</li>
           <li><b>Derrota:</b> carregar o time de volta custa 8 Vida. Com Vida 0 você desmaia e volta para a cidade; sair da área cura o time no Centro Pokémon.</li>
         </ul></details>
+      </section>
+      <section class="ex8-region" style="--c:${r.color}">
+        <header class="ex8-banner">
+          <span class="ex8-bico">${px(r.icon,46)}</span>
+          <div class="ex8-btxt"><small>Região atual</small><b>${esc(r.name)}</b><span>${esc(r.biome)} · <em>Lv. ${r.lv[0]}–${r.lv[1]}</em></span></div>
+          <button type="button" class="ex8-travel" data-ex="pwd" title="Viajar com a senha do Mestre">${px("key",18)}<span>Viajar</span></button>
+        </header>
+        <p class="ex8-desc">${esc(r.desc)}</p>
+        ${(()=>{const c=cond(),x2=X(),bossN=r.areas.filter(a=>BOSSES[r.id]?.[a.id]).length,won=r.areas.filter(a=>{const b=(x2.bosses||{})[`${r.id}:${a.id}`];return b&&Date.now()-b.at<BOSS_BACK;}).length;
+          return `<div class="ex8-stats"><span><b>${r.areas.length}</b><small>áreas</small></span><span><b>${won}/${bossN}</b><small>chefes vencidos</small></span><span class="ex8-wx wx-${c.wk} tod-${c.tk}" title="${esc(c.w.tip)}"><b>${c.t.ico}${c.w.ico}</b><small>${c.t.label} · ${c.w.label}</small></span></div>`;})()}
+        <div class="ex8-areas" role="tablist" aria-label="Áreas da região">${r.areas.map(a=>{const on=(ui.areaSel&&r.areas.some(z=>z.id===ui.areaSel)?ui.areaSel:r.areas[0].id)===a.id;const tot=Object.values(a.tiles).reduce((m,n)=>m+n,0);
+          const rec=(X().bosses||{})[`${r.id}:${a.id}`],beat=rec&&Date.now()-rec.at<BOSS_BACK;
+          return `<button type="button" role="tab" aria-selected="${on}" class="ex8-area${on?" on":""}" data-ex="asel" data-v="${esc(a.id)}">
+            <span class="ex8-aico t-${Object.keys(a.tiles)[0]}">${px(T_ICON[Object.keys(a.tiles)[0]],26)}</span>
+            <span class="ex8-atxt"><b>${esc(a.name)}</b><span class="ex8-types">${a.types.map(chip).join("")}</span></span>
+            <span class="ex8-boss${beat?" beat":""}" title="${beat?"Chefe vencido":"Chefe da área"}">${beat?"🏆":"👑"}</span>
+            <i class="ex8-strip">${Object.entries(a.tiles).map(([k,n])=>`<i class="t-${k}" style="flex:${n}" title="${esc(TERRAIN[k].label)}"></i>`).join("")}</i></button>`;}).join("")}</div>
+        ${(()=>{const a=r.areas.find(z=>z.id===ui.areaSel)||r.areas[0],c=cond(),tot=Object.values(a.tiles).reduce((m,n)=>m+n,0);
+          const boost=[...(c.w.types||[]),...(c.t.types||[])].filter(t=>a.types.includes(t));const boss=BOSSES[r.id]?.[a.id];const rec=(X().bosses||{})[`${r.id}:${a.id}`],beat=rec&&Date.now()-rec.at<BOSS_BACK;
+          return `<article class="ex8-detail">
+            <div class="ex8-dhead"><b>${esc(a.name)}</b>${a.dusk?`<em class="ex8-tag dusk">🌙 escuro · Dusk Ball</em>`:""}${a.dive?`<em class="ex8-tag dive">🌊 mergulho · Dive Ball</em>`:""}</div>
+            <ul class="ex8-terrain">${Object.entries(a.tiles).sort((x,y)=>y[1]-x[1]).map(([k,n])=>`<li><span class="ex8-tico t-${k}">${px(T_ICON[k],18)}</span><b>${esc(TERRAIN[k].label)}</b><i><em style="width:${Math.round(100*n/tot)}%"></em></i><small>${costOf(k)} Vida</small></li>`).join("")}</ul>
+            <p class="ex8-line">${boost.length?`${c.w.ico} Agora aparecem mais: <b>${boost.map(t=>TYPE_PT[t]).join(", ")}</b>.`:`${c.w.ico} ${esc(c.w.label)}: ${esc(c.w.tip)}`}</p>
+            ${boss?`<p class="ex8-line">${beat?`🏆 Chefe vencido (${esc(rec.name)}). Volta em ${Math.ceil((rec.at+BOSS_BACK-Date.now())/36e5)}h.`:`👑 Chefe: <b>${esc(boss.split("-").map(w=>w[0].toUpperCase()+w.slice(1)).join(" "))}</b>, acorda com 80% da área explorada.`}</p>`:""}
+            <button type="button" class="ex8-go" data-ex="go" data-v="${esc(a.id)}">${px("compass",22)} Explorar ${esc(a.name)}</button>
+          </article>`;})()}
         ${groupsHtml()}
-        ${window.hhLife?window.hhLife.daycareHtml():""}
       </section>
       ${ui.pwd?pwdModal():""}
     </div>`;
@@ -1066,6 +1081,7 @@
     else if(a==="gm-unlock"){const x=X();ORDER.forEach(id=>{if(!x.known.includes(id))x.known.push(id);});save();render();}
     else if(a==="gmgo"&&gm.on){const x=X();x.region=v;if(!x.known.includes(v))x.known.push(v);x.exp=null;save();ui.view="map";render();toast(`♛ Viagem do Mestre: ${REGIONS[v].name}.`);}
     else if(a==="pwd"){ui.pwd=true;render();}
+    else if(a==="asel"){ui.areaSel=v;sfx("select");render();}
     else if(a==="gopen")groupOpen();
     else if(a==="gjoin")groupJoin(v);
     else if(a==="life"){await window.hhLife?.handle(v);render();}

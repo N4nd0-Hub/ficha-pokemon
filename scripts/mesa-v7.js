@@ -341,7 +341,7 @@
           <label>Código pessoal<input name="recover" maxlength="12" autocomplete="off" placeholder="XXXX-XXXX" required></label>
           <button class="ms7-go" ${ui.busy?"disabled":""}>${ui.busy?"Abrindo…":"Abrir minha ficha"}</button></form>`
         :`<form data-ms="create" class="ms7-form"><p>Crie a mesa e passe o código para os jogadores. No <b>Painel do Mestre</b> você vê o time de todos e manda presentes.</p>
-          <label>Nome da mesa<input name="mesa" maxlength="60" placeholder="Ex.: Helikon — Quinta à noite"></label>
+          <label>Nome da mesa<input name="mesa" maxlength="60" placeholder="Ex.: Elysius — Quinta à noite"></label>
           <button class="ms7-go" ${ui.busy?"disabled":""}>Criar mesa</button></form>
           <form data-ms="gmlogin" class="ms7-form alt"><p>Já tem uma mesa? Entre com os dois códigos.</p>
           <div class="ms7-row"><label>Código da mesa<input name="code" maxlength="8" required></label><label>Código do Mestre<input name="gm" maxlength="20" required></label></div>
