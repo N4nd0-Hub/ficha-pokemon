@@ -1,0 +1,117 @@
+/* ============================================================
+   V7 — 🧍 Sprites dos treinadores do Chalé (16×24, 4 direções, 3 quadros)
+   Cada personagem é desenhado por camadas (pernas, tronco, braços,
+   cabeça, cabelo e acessórios) numa grade de 16×24; o contorno escuro
+   é gerado automaticamente em volta de tudo.
+   API: hhTrainerSprites.list · canvas(id,dir,frame) · url(id,dir,frame)
+   ============================================================ */
+(function(){
+  "use strict";
+  const W=16,H=24,OUT="#1b1a24";
+  const SK={light:["#ffe0c8","#f0c0a0"],fair:["#f6d2b0","#e2b08a"],tan:["#c98e5e","#a8703f"],deep:["#8a5a3a","#6e4428"]};
+
+  /* cada desenho recebe R(x,y,w,h,cor), P(x,y,cor), a direção (down/up/left), o quadro (0,1,2) e o personagem */
+  function base(R,P,d,f,c){
+    const S=c.skin[0],s=c.skin[1];
+    /* pernas */
+    const up1=f===1?1:0,up2=f===2?1:0;
+    const leg=(x,lift)=>{for(let y=17;y<21-lift;y++)R(x,y,2,1,y<c.split?c.pants:c.lower);R(x,21-lift,2,1,c.shoes);R(d==="left"?x-1:x,22-lift,3,1,c.shoes);};
+    if(d==="left"){leg(f===1?5:6,f===2?1:0);leg(f===1?9:8,f===1?1:0);}
+    else{leg(5,up1);leg(9,up2);}
+    /* tronco */
+    R(5,11,6,6,c.shirt);
+    /* braços */
+    if(d==="left"){const sw=f===1?-1:f===2?1:0;R(7+sw,11,2,5,c.sleeve);R(7+sw,16,2,1,S);}
+    else{const a=f===1?1:0,b=f===2?1:0;R(3,11+a,2,5,c.sleeve);R(3,16+a,2,1,S);R(11,11+b,2,5,c.sleeve);R(11,16+b,2,1,S);}
+    /* cabeça */
+    if(d==="down"){R(4,3,8,8,S);R(4,10,8,1,s);P(5,7,OUT);P(5,8,c.eye);P(10,7,OUT);P(10,8,c.eye);P(7,9,s);P(8,9,s);}
+    else if(d==="up"){R(4,3,8,8,S);}
+    else{R(4,3,7,8,S);R(4,10,7,1,s);P(5,7,OUT);P(5,8,c.eye);P(4,9,s);}
+  }
+  const LIST=[
+    {id:"virgil",n:"Virgil",skin:SK.deep,eye:"#d08a1a",shirt:"#3a4ab0",sleeve:"#3a4ab0",pants:"#2a2c3a",lower:"#2a2c3a",split:99,shoes:"#6b4426",color:"#4a5bd0",
+      tag:"Casaco azul e cachecol dourado",
+      draw(R,P,d,f){const H="#dcdce8",h="#a8a8bc";
+        if(d==="down"){R(3,1,10,3,H);R(3,4,2,4,H);R(11,4,2,3,H);R(5,4,5,2,H);P(10,4,h);P(4,2,h);R(9,1,4,1,h);}
+        else if(d==="up"){R(3,1,10,9,H);R(4,8,8,2,h);}
+        else{R(4,1,8,3,H);R(8,4,4,5,H);R(4,4,3,1,H);P(3,3,H);R(9,8,3,2,h);}
+        /* cachecol */R(4,10,8,2,"#f0c040");if(d==="down")R(8,12,2,3,"#f0c040");if(d==="up")R(9,12,2,3,"#d8a020");if(d==="left")R(9,12,2,3,"#f0c040");
+        if(d!=="up"){P(7,13,"#2a3480");P(7,15,"#2a3480");}
+        /* casaco longo */R(4,16,8,2,"#3a4ab0");}},
+    {id:"faye",n:"Faye",skin:SK.light,eye:"#e0447a",shirt:"#f0f0f6",sleeve:"#d9c29a",pants:"#8a8f9c",lower:"#ffe0c8",split:19,shoes:"#3a3346",color:"#a070e0",
+      tag:"Cabelo lilás longo, tiara azul e sobretudo bege",
+      draw(R,P,d,f){const H="#ecd8f2",h="#d6b6e6",pk="#e58ad0",band="#2d3b7a";
+        if(d==="down"){R(3,2,10,3,H);R(4,5,8,1,H);P(7,5,"#ffe0c8");R(3,4,2,12,H);R(11,4,2,12,H);R(3,13,2,3,pk);R(11,12,2,4,pk);R(3,2,10,1,band);P(5,2,"#fff");
+          /* sobretudo aberto e gola alta */R(6,10,4,1,"#f0f0f6");R(5,11,1,7,"#d9c29a");R(10,11,1,7,"#d9c29a");R(5,17,6,2,"#8a8f9c");
+          /* bolsa */P(6,12,band);P(7,13,band);P(8,14,band);P(9,15,band);R(10,15,2,2,"#3a3346");}
+        else if(d==="up"){R(3,1,10,16,H);R(4,13,8,4,h);R(3,14,10,3,pk);R(3,3,10,1,band);R(5,17,6,2,"#d9c29a");}
+        else{R(4,2,8,3,H);R(7,4,5,12,H);R(8,12,4,4,pk);R(4,5,3,1,H);R(4,2,8,1,band);R(5,11,2,6,"#d9c29a");R(5,17,6,2,"#8a8f9c");}}},
+    {id:"juniper",n:"Juniper",skin:SK.fair,eye:"#e0344a",shirt:"#2a2a32",sleeve:"#f6d2b0",pants:"#c23a62",lower:"#2a2a32",split:19,shoes:"#2a2a32",color:"#4fa65a",
+      tag:"Franja verde, camiseta de caveira e botas de cano alto",
+      draw(R,P,d,f){const H="#a8e04a",h="#7ab52e";
+        if(d==="down"){R(3,2,10,2,H);R(4,4,8,3,H);P(5,6,h);P(8,6,h);R(3,4,2,12,H);R(11,4,2,12,H);R(3,14,2,2,h);R(11,14,2,2,h);
+          R(5,15,6,1,"#f6d2b0");R(7,12,2,2,"#b8bcc8");P(7,13,"#2a2a32");}
+        else if(d==="up"){R(3,2,10,14,H);R(3,14,10,2,h);R(5,15,6,1,"#f6d2b0");}
+        else{R(4,2,8,2,H);R(3,4,3,3,H);R(7,4,5,12,H);R(9,13,3,3,h);R(5,15,6,1,"#f6d2b0");}
+        /* cinto, corrente, munhequeiras, cadarços */R(5,16,6,1,"#1b1a24");if(d!=="up"){P(7,16,"#e8e8f0");P(10,17,"#b8bcc8");P(11,18,"#b8bcc8");}
+        if(d!=="left"){R(3,15,2,1,"#1b1a24");R(11,15+(f===2?1:0),2,1,"#1b1a24");}
+        for(const x of [5,9])for(const y of [19,20])P(d==="left"?x+(f===1&&x===5?0:f===1?0:0):x,y,"#d8d8e0");}},
+    {id:"owen",n:"Owen",skin:SK.tan,eye:"#5a7a5a",shirt:"#a83a3a",sleeve:"#a83a3a",pants:"#3a4048",lower:"#3a4048",split:99,shoes:"#b8903a",color:"#e08a12",
+      tag:"Boné vermelho, cachecol azul e botas marrons",
+      draw(R,P,d,f){const cap="#b8333a",br="#c9a03a",Hh="#22222c",sc="#5a78a8";
+        if(d==="down"){R(3,4,2,4,Hh);R(11,4,2,4,Hh);P(2,6,Hh);P(13,6,Hh);P(2,8,Hh);P(13,8,Hh);R(4,4,8,1,Hh);
+          R(4,1,8,3,cap);R(3,4,10,1,br);P(7,2,br);P(8,2,br);
+          R(3,10,10,2,sc);P(6,12,"#8fd0d8");P(7,13,"#8fd0d8");P(8,14,"#8fd0d8");P(9,15,"#8fd0d8");P(8,15,"#a83a3a");}
+        else if(d==="up"){R(3,3,10,7,Hh);P(2,7,Hh);P(13,7,Hh);R(4,1,8,3,cap);R(3,10,10,2,sc);R(5,12,6,5,sc);R(6,16,4,1,"#4a68a0");}
+        else{R(7,4,5,5,Hh);P(12,6,Hh);P(12,8,Hh);R(4,1,8,3,cap);R(1,4,6,1,br);R(4,10,8,2,sc);R(8,12,3,4,sc);}
+        if(d!=="left"){R(3,15,2,1,"#a83a3a");R(11,15+(f===2?1:0),2,1,"#a83a3a");}
+        /* tiras das botas */for(const x of d==="left"?[]:[5,9])P(x,20,"#3a2a1e");}},
+    {id:"adson",n:"Adson",skin:SK.fair,eye:"#4aa0ff",shirt:"#1e1e26",sleeve:"#d8dce6",pants:"#1e1e26",lower:"#1e1e26",split:99,shoes:"#1e1e26",color:"#e0393e",
+      tag:"Cabelo loiro espetado, faixa preta e casaco branco",
+      draw(R,P,d,f){const H="#f0e0a8",h="#c9b070",band="#1e1e26",coat="#d8dce6",cs="#a8adbb",pu="#8a4ae0";
+        if(d==="down"){R(3,1,10,3,H);P(2,1,H);P(13,2,H);P(4,0,H);P(7,0,H);P(11,0,H);P(5,1,h);P(9,1,h);R(3,4,2,2,H);R(11,4,2,2,H);
+          R(3,5,10,2,band);R(4,9,8,2,band);
+          R(4,11,1,7,coat);R(11,11,1,7,coat);P(5,11,pu);P(10,11,pu);R(4,17,8,1,coat);}
+        else if(d==="up"){R(3,1,10,5,H);P(2,1,H);P(13,2,H);P(4,0,H);P(7,0,H);P(11,0,H);R(3,5,10,2,band);R(4,7,8,3,h);R(4,9,8,2,band);R(4,11,8,7,coat);R(4,16,8,1,cs);}
+        else{R(4,1,8,3,H);P(3,0,H);P(6,0,H);P(10,1,H);P(12,2,H);R(8,4,4,4,H);R(4,5,8,2,band);R(4,9,7,2,band);R(5,11,6,7,coat);R(5,11,1,7,pu);}
+        /* sapato roxo */if(d!=="up"){P(5,22-(f===1?1:0),pu);P(9,22-(f===2?1:0),pu);}}},
+    {id:"kiichi",n:"Kiichi",skin:SK.light,eye:"#1e2a5a",shirt:"#f0f0f6",sleeve:"#1f6e7a",pants:"#2a5a6a",lower:"#2a5a6a",split:99,shoes:"#2a2a3a",color:"#1f97a8",
+      tag:"Gorro listrado de orelhinhas e tranças laranja",
+      draw(R,P,d,f){const pk="#ec8a8a",bl="#6ab4d8",Hh="#e0703a",jk="#1f6e7a";
+        const hat=(x0,w)=>{for(let y=1;y<6;y++)R(x0,y,w,1,y%2?pk:bl);};
+        if(d==="down"){hat(3,10);R(3,0,2,1,pk);R(11,0,2,1,pk);R(4,6,8,1,Hh);P(4,7,Hh);P(11,7,Hh);
+          R(5,7,2,2,"#1e2a5a");R(9,7,2,2,"#1e2a5a");P(5,7,"#fff");P(9,7,"#fff");
+          R(2,8,2,8,Hh);R(12,8,2,8,Hh);P(2,11,pk);P(12,11,pk);P(2,14,bl);P(12,14,bl);
+          R(5,11,1,6,jk);R(10,11,1,6,jk);R(5,16,6,1,"#8a4a2a");}
+        else if(d==="up"){hat(3,10);R(3,0,2,1,pk);R(11,0,2,1,pk);R(4,6,8,5,Hh);R(2,8,2,8,Hh);R(12,8,2,8,Hh);R(5,11,6,6,jk);}
+        else{hat(3,9);R(3,0,2,1,pk);R(10,0,2,1,pk);R(7,6,5,4,Hh);R(4,6,3,1,Hh);R(10,9,2,7,Hh);P(10,12,pk);
+          R(4,7,2,2,"#1e2a5a");P(4,7,"#fff");R(5,11,2,6,jk);R(5,16,6,1,"#8a4a2a");}}}
+  ];
+  const cache=new Map();
+  function canvas(id,dir="down",frame=0){
+    const key=`${id}|${dir}|${frame}`;let c=cache.get(key);if(c)return c;
+    const ch=LIST.find(x=>x.id===id)||LIST[0];const d=dir==="right"?"left":dir;
+    const grid=Array.from({length:H},()=>Array(W).fill(null));
+    const R=(x,y,w,h,col)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(i>=0&&j>=0&&i<W&&j<H)grid[j][i]=col;};
+    const P=(x,y,col)=>R(x,y,1,1,col);
+    base(R,P,d,frame,ch);ch.draw(R,P,d,frame);
+    /* sombra suave na borda direita (dá volume) e brilho no alto da cabeça */
+    const dk=(hex,f)=>"#"+[1,3,5].map(i=>Math.max(0,Math.min(255,Math.round(parseInt(hex.slice(i,i+2),16)*f))).toString(16).padStart(2,"0")).join("");
+    const sh=grid.map(r=>r.slice());
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const col=grid[y][x];if(!col||col===OUT||col.length!==7)continue;
+      if(!grid[y][x+1])sh[y][x]=dk(col,.8);
+      else if(y<10&&!grid[y-1]?.[x])sh[y][x]=dk(col,1.12);}
+    grid.splice(0,H,...sh);
+    /* contorno automático */
+    const out=grid.map(r=>r.slice());
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(grid[y][x])continue;
+      if([[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>grid[y+b]?.[x+a]&&grid[y+b][x+a]!==OUT))out[y][x]=OUT;}
+    c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const col=out[y][x];if(!col)continue;g.fillStyle=col;g.fillRect(dir==="right"?W-1-x:x,y,1,1);}
+    cache.set(key,c);return c;
+  }
+  const urls=new Map();
+  const url=(id,dir="down",frame=0)=>{const k=`${id}|${dir}|${frame}`;let u=urls.get(k);if(!u){u=canvas(id,dir,frame).toDataURL();urls.set(k,u);}return u;};
+  const byName=n=>{const f=String(n||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();return LIST.find(x=>f===x.id||f.split(/\s+/).includes(x.id)||f.startsWith(x.id))||null;};
+  window.hhTrainerSprites={list:LIST,canvas,url,byName,W,H};
+})();

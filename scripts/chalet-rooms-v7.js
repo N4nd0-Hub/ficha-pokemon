@@ -143,7 +143,9 @@
     /* treinador e pelúcias */
     const doll=(dl,x,y,s)=>dl?`<image class="rm-doll" href="${dollSrc(dl.id)}" xlink:href="${dollSrc(dl.id)}" x="${x}" y="${y}" width="${s}" height="${s}" style="image-rendering:pixelated"/>`:"";
     o+=doll(d.dollA,d.bed==="rede"?22:30,d.bed==="futon"?80:d.bed==="rede"?54:72,24);
-    if(look&&opts.trainer!==false)o+=`<g class="rm-trainer">${px(["..kkkk..",".kHHHHk.","kHHHHHHk","kHSSSSHk","kSkSSkSk",".kSSSSk.","..kCCk..",".kCCCCk.","kSCCCCSk",".kPPPPk.",".kPkkPk.",".kk..kk."],{k:"#181a24",H:look.hair,S:look.skin,C:look.shirt,P:look.pants},72,88,2)}</g>`;
+    const sp=look&&(look.sprite||window.hhTrainerSprites?.byName?.(look.n)?.id);
+    if(sp&&opts.trainer!==false)o+=`<g class="rm-trainer"><image href="${window.hhTrainerSprites.url(sp)}" x="72" y="86" width="16" height="24" style="image-rendering:pixelated"/></g>`;
+    else if(look&&opts.trainer!==false)o+=`<g class="rm-trainer">${px(["..kkkk..",".kHHHHk.","kHHHHHHk","kHSSSSHk","kSkSSkSk",".kSSSSk.","..kCCk..",".kCCCCk.","kSCCCCSk",".kPPPPk.",".kPkkPk.",".kk..kk."],{k:"#181a24",H:look.hair,S:look.skin,C:look.shirt,P:look.pants},72,88,2)}</g>`;
     o+=doll(d.dollB,92,88,26);
     /* noite: o quarto escurece um pouco (menos onde a luz bate) */
     o+=`<rect x="0" y="0" width="160" height="120" fill="#0a0e2c" ${live?`style="opacity:calc((1 - var(--dim,1))*.55)"`:`opacity="${((1-(sky.dim??1))*.55).toFixed(2)}"`} pointer-events="none"/>`;
