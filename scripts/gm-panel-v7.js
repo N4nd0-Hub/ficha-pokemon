@@ -40,6 +40,7 @@
     if(!silent){ui.busy=true;paint();}
     try{
       ui.data=await rpc("hh_gm_overview",cred());
+      if(!ui.chalet||!silent)try{ui.chalet=await rpc("hh_gm_chalet",cred());}catch(e){}
       if(ui.view==="log")ui.log=await rpc("hh_gm_log",{...cred(),p_limit:250});
       for(const p of players()){const o=ui.over[p.id];const ap=p.summary?.applied||[];
         if(!o)continue;o.sent=o.sent.filter(x=>!ap.includes(x.id));
@@ -318,6 +319,7 @@
       <aside class="gm7-side">
         <div class="gm7-brand"><span class="gm7-crown">♛</span><div><small>Painel do Mestre</small><b title="${esc(d?.name||M().gmName||"Mesa")}">${esc(d?.name||M().gmName||"Mesa")}</b></div></div>
         <div class="gm7-codebox"><span>código</span><button type="button" class="gm7-code" data-gm="copy" data-v="${esc(d?.mesa||M().gmCode)}" title="Copiar">${esc(d?.mesa||M().gmCode)}</button><button type="button" class="gm7-icon" data-gm="rename" title="Renomear a mesa">✎</button></div>
+        <button type="button" class="gm7-chalet ${ui.chalet?.unlocked?"on":""}" data-gm="chalet" title="O Chalé é da mesa toda: casa, horta, treino e creche dos Pokémon">${window.hhArenaPix?window.hhArenaPix.svg(ui.chalet?.unlocked?"house":"lock",22):"🏡"}<span><b>Chalé</b><small>${ui.chalet?.unlocked?"aberto para a mesa":"trancado"}</small></span><em>${ui.chalet?.unlocked?"trancar":"destrancar"}</em></button>
         <nav class="gm7-nav">${VIEWS.map(([k,i,l])=>`<button type="button" class="${ui.view===k?"on":""}" data-gm="view" data-v="${k}"><i>${i}</i>${l}</button>`).join("")}</nav>
         <div class="gm7-plist"><small>Jogadores</small>${players().map(p=>`<button type="button" class="${ui.view==="player"&&ui.pid===p.id?"on":""}" data-gm="player" data-id="${esc(p.id)}">${avatar(p)}<span>${esc(p.name)}</span>${dot(p)}</button>`).join("")||`<em>—</em>`}</div>
       </aside>
@@ -373,6 +375,8 @@
       if(a==="close")close();
       else if(a==="refresh")refresh();
       else if(a==="clr"){ui.err="";paint();}
+      else if(a==="chalet"){const on=!ui.chalet?.unlocked;if(!confirm(on?"Destrancar o Chalé para todos da mesa?\n(Normalmente depois dos 5 ginásios.)":"Trancar o Chalé? Os jogadores param de ver, mas nada se perde."))return;
+        try{ui.chalet=await rpc("hh_gm_chalet",{...cred(),p_unlock:on});toast(on?"🏡 Chalé destrancado para a mesa!":"Chalé trancado.");}catch(err){ui.err=err.message;}paint();}
       else if(a==="view"){ui.view=b.dataset.v;ui.err="";if(ui.view==="log")refresh();else paint("top");}
       else if(a==="player"){ui.view="player";ui.pid=b.dataset.id;paint("top");await loadSheet(ui.pid,true);paint();}
       else if(a==="reload"){await loadSheet(pid,true);paint();}

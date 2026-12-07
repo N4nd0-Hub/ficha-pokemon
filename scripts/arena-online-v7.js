@@ -880,27 +880,52 @@
   const TABS=[["sala","people","Sala","Desafiar e assistir","#e0393e"],["time","ball","Meu time","Escalação","#e39a12"],["ranking","trophy","Ranking","Desafio Sem Fim","#c9961a"],["chat","chat","Chat","Conversa","#2f74d4"],["ajustes","gear","Ajustes","Sala e regras","#7a5ad0"]];
   const wideMq=matchMedia("(min-width:1100px)");
   wideMq.addEventListener?.("change",()=>{if(!B)render();});
-  /* Exploração de Helikon: primeiro cartão da Aventura (funciona sem internet da sala) */
+  /* ---------- Aventura: Explorar e Chalé ---------- */
   function exploreCard(){
     const X=window.hhExplore;if(!X)return "";
     let st={},r=null,hp=0,mx=1;
     try{st=X.state;r=X.REGIONS[st.region];hp=Math.floor(X.hpNow());mx=X.maxHp();}catch(e){return "";}
     const pc=Math.round(100*hp/mx),inExp=st.exp&&st.exp.region===st.region;
     const area=inExp?r.areas.find(a=>a.id===st.exp.area):null;
-    return `<section class="ar9-explore ar8-frame" style="--c:${r?.color||"#3f9e57"}">
-      <div class="ar9-ex-map" aria-hidden="true"></div>
-      <div class="ar9-ex-txt"><small>Exploração · Elysius · Helikon</small><h3>${esc(r?.name||"")} <em>${esc(r?.biome||"")} · Lv. ${r?.lv?.[0]}–${r?.lv?.[1]}</em></h3>
-        <p>${area?`Expedição em andamento: <b>${esc(area.name)}</b>.`:`Encontre Pokémon selvagens e itens nas ${r?.areas?.length||0} áreas da região.`}</p>
-        <span class="ar9-ex-life" title="Vida do treinador"><i style="width:${pc}%"></i><b>❤ ${hp}/${mx}</b></span></div>
-      <div class="ar9-ex-act"><button type="button" class="ar7-btn primary" data-ar="explore">🧭 ${area?"Continuar":"Explorar"}</button></div>
-    </section>`;
+    return `<article class="ar10-card ar10-explore ar8-frame" style="--c:${r?.color||"#3f9e57"}">
+      <div class="ar10-cart" aria-hidden="true"><i class="ar9-ex-map"></i></div>
+      <div class="ar10-ctxt"><small>${PX("compass",14)} Exploração · Elysius</small><h3>${esc(r?.name||"")}</h3>
+        <p>${esc(r?.biome||"")} · Lv. ${r?.lv?.[0]}–${r?.lv?.[1]}</p>
+        <p class="ar10-cnote">${area?`Expedição em andamento: <b>${esc(area.name)}</b>`:`${r?.areas?.length||0} áreas, chefes, clima e capturas`}</p>
+        <span class="ar10-life" title="Vida do treinador para andar"><i style="width:${pc}%"></i><b>❤ ${hp}/${mx}</b></span></div>
+      <button type="button" class="ar10-cta" data-ar="explore">${area?"Continuar":"Explorar"} ›</button>
+    </article>`;
   }
+  let chaletAsked=false;
+  function chaletCard(){
+    const H=window.hhChalet;if(!H)return "";
+    const C=H.data||{},joined=!!window.hhMesa?.joined?.();
+    if(joined&&!C.loaded&&!chaletAsked){chaletAsked=true;H.load().then(()=>render(true)).catch(()=>{});}
+    const open_=joined&&C.unlocked&&C.state;
+    const n=open_?C.state.residents.length:0;
+    const ready=open_?C.state.plots.filter(p=>p&&Date.now()>=p.end).length:0;
+    const badges=(state.trainer?.badges||[]).filter(b=>b&&b.earned).length;
+    return `<article class="ar10-card ar10-chalet ar8-frame${open_?"":" locked"}">
+      <div class="ar10-cart" aria-hidden="true">${PX("house",86)}${open_?"":`<span class="ar10-lock">${PX("lock",34)}</span>`}</div>
+      <div class="ar10-ctxt"><small>${PX("house",14)} Do grupo</small><h3>Chalé</h3>
+        <p>${open_?`${n} morador${n===1?"":"es"} · casa, horta, treino e creche`:!joined?"Entre na Mesa para ver o chalé do grupo":"Trancado: abre depois dos 5 ginásios"}</p>
+        <p class="ar10-cnote">${open_?(ready?`🧺 <b>${ready}</b> canteiro${ready>1?"s":""} pronto${ready>1?"s":""} para colher`:"Os Pokémon trabalham enquanto você está fora"):`🏅 ${badges}/5 insígnias`}</p></div>
+      <button type="button" class="ar10-cta ${open_?"":"ghost"}" data-ar="chalet">${open_?"Entrar ›":"Ver ›"}</button>
+    </article>`;
+  }
+  function fmtToggle(){
+    const d=dblOn();
+    return `<div class="ar10-fmt" role="group" aria-label="Formato das batalhas">
+      <button type="button" class="${d?"":"on"}" data-ar="fmt" data-v="single" aria-pressed="${!d}"><span class="ar10-fico">${PX("single",54)}</span><span><b>Simples</b><small>1 Pokémon em campo</small></span>${d?"":`<i class="ar10-check">✓</i>`}</button>
+      <button type="button" class="${d?"on":""}" data-ar="fmt" data-v="double" aria-pressed="${d}"><span class="ar10-fico">${PX("double",46)}</span><span><b>Dupla</b><small>2 em campo · área ×0,75</small></span>${d?`<i class="ar10-check">✓</i>`:""}</button>
+    </div>`;
+  }
+  const secHead=(ico,title,hint,extra="")=>`<header class="ar10-head"><span class="ar10-hico">${PX(ico,22)}</span><div><h2>${title}</h2>${hint?`<small>${hint}</small>`:""}</div>${extra}</header>`;
   function lobbyView(){
-    if(status==="error")return `${exploreCard()}<div class="ar7-card ar7-empty"><b>Não foi possível conectar à arena.</b><p>Confira a internet e tente de novo.</p><button type="button" class="ar7-btn primary" data-ar="retry">Tentar de novo</button></div>`;
+    if(status==="error")return `<div class="ar10-grid2">${exploreCard()}${chaletCard()}</div><div class="ar7-card ar7-empty"><b>Não foi possível conectar à arena.</b><p>Confira a internet e tente de novo.</p><button type="button" class="ar7-btn primary" data-ar="retry">Tentar de novo</button></div>`;
     const list=Object.values(people).sort((a,b)=>(a.id===me.id?-1:b.id===me.id?1:a.name.localeCompare(b.name)));
     const others=list.filter(p=>p.id!==me.id);
     const battles={};
-    // descidas de quem está numa versão antiga da ficha (não dá para assistir)
     const oldRuns=list.filter(p=>p.status==="survival"&&!p.battle&&p.id!==me.id);
     list.filter(p=>(p.status==="battle"||p.status==="survival")&&p.battle&&p.id!==me.id).forEach(p=>{battles[p.battle]=battles[p.battle]||{id:p.battle,players:[],names:p.names,solo:p.status==="survival",region:p.region,wave:p.wave};battles[p.battle].players.push(p.name);});
     const myTeam=teamPreview();
@@ -926,50 +951,47 @@
       </div>
       <div class="ar8-party" aria-label="Seu time">${Array.from({length:6},(_,i)=>{const p=slots[i];if(!p)return `<span class="ar8-slot empty">${PX("ball",22)}</span>`;const im=localImg(p);return `<span class="ar8-slot${i===0?" lead":""}" title="${esc(p.name)} • Lv. ${Number(p.level||1)}" style="--t:${typeColor(p.type1)}">${im?`<img src="${esc(im)}" alt="${esc(p.name)}">`:`<i>${esc((p.name||"?").slice(0,1))}</i>`}<small>Lv${Number(p.level||1)}</small></span>`;}).join("")}</div>
     </section>
+    <nav class="ar10-jump" aria-label="Ir para">${[["ar10Aventura","compass","Aventura"],["ar10Batalhas","swords","Batalhas"],["ar10Cidades","abyss","Cidades"],["ar10Sala","people","Sala"],["ar10Rank","trophy","Ranking"]].map(([id,i,l])=>`<button type="button" data-ar="jump" data-v="${id}">${PX(i,16)}<span>${l}</span></button>`).join("")}</nav>
     ${outgoing?`<section class="ar7-card ar7-wait"><b>Desafio enviado para ${esc(people[outgoing.to]?.name||"…")}</b><small>${outgoing.dbl?"Dupla · ":""}${outgoing.format>=6?"time todo":`${outgoing.format} vs ${outgoing.format}`} · aguardando resposta</small><button type="button" class="ar7-btn" data-ar="cancel">Cancelar</button></section>`:""}
-    ${exploreCard()}
-    <section class="ar9-fmt" aria-label="Formato das batalhas">
-      <div class="ar9-fmt-txt"><b>Formato das batalhas</b><small>${dblOn()?"Dupla: 2 Pokémon em campo de cada lado. Golpes em área acertam os dois (×0,75).":"Simples: 1 Pokémon em campo de cada lado."} Vale para desafiar amigos, o Desafio Sem Fim e as cidades.</small></div>
-      <div class="ar9-fmt-btns" role="group" aria-label="Formato">
-        <button type="button" class="${dblOn()?"":"on"}" data-ar="fmt" data-v="single" aria-pressed="${!dblOn()}"><i>⚔</i>Simples<small>1 vs 1 em campo</small></button>
-        <button type="button" class="${dblOn()?"on":""}" data-ar="fmt" data-v="double" aria-pressed="${dblOn()}"><i>⚔⚔</i>Dupla<small>2 vs 2 em campo</small></button>
-      </div>
-    </section>
-    <section class="ar8-modes">
-      <article class="ar8-mode friends ar8-frame">
-        <span class="ar8-mode-ico">${PX("swords",72)}</span>
-        <div class="ar8-mode-txt"><small>Multijogador</small><h3>Batalha entre amigos</h3>
-          <p>${others.length?`<b>${others.length}</b> treinador${others.length>1?"es":""} na sala`:"Ninguém na sala ainda"}${nBattles?` · <b>${nBattles}</b> batalha${nBattles>1?"s":""} ao vivo`:""}</p></div>
-        <div class="ar8-mode-act">${others.length?`<button type="button" class="ar7-btn primary" data-ar="tab" data-v="sala">⚔ Desafiar</button>`:`<button type="button" class="ar7-btn primary" data-ar="share">🔗 Convidar</button>`}</div>
+    <section class="ar10-sec" id="ar10Aventura">${secHead("compass","Aventura","Sair pelo mundo e cuidar dos Pokémon")}
+      <div class="ar10-grid2">${exploreCard()}${chaletCard()}</div></section>
+    <section class="ar10-sec" id="ar10Batalhas">${secHead("swords","Batalhas",`O formato vale para amigos, Desafio Sem Fim e cidades`)}
+      ${fmtToggle()}
+      <div class="ar10-grid2">
+      <article class="ar10-mode friends ar8-frame">
+        <span class="ar10-mico">${PX("swords",64)}</span>
+        <div class="ar10-ctxt"><small>Multijogador</small><h3>Batalha entre amigos</h3>
+          <p>${others.length?`<b>${others.length}</b> treinador${others.length>1?"es":""} na sala`:"Ninguém na sala ainda"}${nBattles?` · <b>${nBattles}</b> ao vivo`:""}</p></div>
+        <div class="ar10-acts">${others.length?`<button type="button" class="ar7-btn primary" data-ar="jump" data-v="ar10Sala" data-tab="sala">⚔ Desafiar</button>`:`<button type="button" class="ar7-btn primary" data-ar="share">🔗 Convidar</button>`}</div>
       </article>
-      <article class="ar8-mode endless ar8-frame">
-        <span class="ar8-mode-ico tower">${PX("tower",64)}</span>
-        <div class="ar8-mode-txt"><small>Solo · ondas infinitas</small><h3>Desafio Sem Fim</h3>
-          <p>Recorde: <b>${best}</b> onda${best===1?"":"s"} · 🔁 <b>${myAttempts("endless")}</b>${top?` · Líder: <b>${esc(top.player)}</b> (${top.waves})`:""}</p></div>
-        <div class="ar8-mode-act"><button type="button" class="ar7-btn primary" data-ar="surv-start" ${myTeam.length?"":"disabled"}>▶ Começar</button><button type="button" class="ar7-btn" data-ar="tab" data-v="ranking">🏆</button></div>
-      </article>
+      <article class="ar10-mode endless ar8-frame">
+        <span class="ar10-mico">${PX("tower",56)}</span>
+        <div class="ar10-ctxt"><small>Solo · ondas infinitas</small><h3>Desafio Sem Fim</h3>
+          <p>Recorde <b>${best}</b> · 🔁 ${myAttempts("endless")}${top?` · líder <b>${esc(top.player)}</b> (${top.waves})`:""}</p></div>
+        <div class="ar10-acts"><button type="button" class="ar7-btn primary" data-ar="surv-start" ${myTeam.length?"":"disabled"}>▶ Começar</button><button type="button" class="ar7-btn" data-ar="rank-jump" data-v="endless" title="Ranking">🏆</button></div>
+      </article></div>
     </section>
     ${citiesView(myTeam)}
+    <section class="ar10-sec" id="ar10Sala">${secHead("people","Sala, time e ranking",`Sala <code>${esc(room)}</code> · ${statusText()}`,`<button type="button" class="ar10-share" data-ar="share">🔗 Convidar</button>`)}
     <nav class="ar8-tabs" role="tablist" aria-label="Seções da arena">${TABS.filter(([k])=>!(wide&&k==="chat")).map(([k,ico,label,sub,col])=>`<button type="button" role="tab" aria-selected="${curTab===k}" class="ar8-tab${curTab===k?" on":""}" data-ar="tab" data-v="${k}" style="--nb:${col}"><span class="ar8-tab-ico">${PX(ico,22)}</span><span class="ar8-tab-txt"><b>${label}</b><small>${sub}</small></span>${counts[k]?`<i class="ar8-count">${counts[k]}</i>`:""}</button>`).join("")}</nav>
-    <section class="ar8-panel" role="tabpanel">${curTab==="sala"?roomTab(others,battles,myTeam,oldRuns):curTab==="time"?`<div class="ar8-sec"><h3>${PX("ball",22)} Seu time na arena</h3><p class="ar8-sub">Quem vai para as batalhas e para o Desafio Sem Fim. O primeiro começa a luta.</p>${teamEditor()}</div>`:curTab==="ranking"?rankTab():curTab==="chat"?chatTab():settingsTab()}</section>
+    <section class="ar8-panel" role="tabpanel" id="ar10Rank">${curTab==="sala"?roomTab(others,battles,myTeam,oldRuns):curTab==="time"?`<div class="ar8-sec"><h3>${PX("ball",22)} Seu time na arena</h3><p class="ar8-sub">Quem vai para as batalhas e para o Desafio Sem Fim. O primeiro começa a luta.</p>${teamEditor()}</div>`:curTab==="ranking"?rankTab():curTab==="chat"?chatTab():settingsTab()}</section>
+    </section>
     </div>
     ${wide?`<aside class="ar8-side">${sideOnline(others)}${chatTab()}</aside>`:""}
     </div>`;
   }
-  /* Desafios das cidades: cada cidade tem sua área de um tipo só */
+  /* Desafios das cidades: cartões compactos, um por cidade */
   function citiesView(myTeam){
     const regions=Object.values(window.hhArenaSurvival?.REGIONS||{});
     if(!regions.length)return "";
-    return `<section class="ar9-cities" aria-label="Desafios das cidades">
-      <h3 class="ar9-cities-title">${PX("abyss",22)} Desafios das cidades <small>Desafio Sem Fim por tipagem</small></h3>
-      ${regions.map(r=>{const best=regionBest(r.id);return `<article class="ar9-city ar8-frame t-${esc(r.type.toLowerCase())}" style="--t:${typeColor(r.type)};--td:${typeDark(r.type)};background-image:linear-gradient(100deg,rgba(20,14,10,.92) 0%,rgba(28,20,14,.7) 55%,rgba(28,20,14,.25) 100%),url('assets/arenas/${esc(r.scene)}.png')">
-        <span class="ar9-city-ico">${PX(r.icon,64)}</span>
-        <div class="ar9-city-txt"><small>Cidade de <b>${esc(r.city)}</b> · tipo ${esc(r.typePt)}</small><h3>${esc(r.area)}</h3>
-          <p>Lv ${r.minLv} → ${r.maxLv} · cada andar mais fundo e mais perigoso · Guardião no andar ${r.floors}</p>
-          <ul class="ar9-rules"><li>⭐ Rende <b>PPg</b> para quem lutar</li><li>🎒 Cura só com os itens da sua Bolsa</li><li>💔 Golpes de cura rendem metade</li></ul>
-          <p class="ar9-best">Seu recorde: <b>${best}</b> andar${best===1?"":"es"}${best?` (${best*40} m)`:""} · 🔁 Tentativas: <b>${myAttempts(r.id)}</b></p></div>
-        <div class="ar8-mode-act"><button type="button" class="ar7-btn primary" data-ar="region-start" data-v="${esc(r.id)}" ${myTeam.length?"":"disabled"}>⬇ Descer</button><button type="button" class="ar7-btn" data-ar="rank-mode-open" data-v="${esc(r.id)}" title="Ranking de ${esc(r.city)}">🏆</button></div>
-      </article>`;}).join("")}
+    return `<section class="ar10-sec" id="ar10Cidades">${secHead("abyss","Desafios das cidades","Desafio Sem Fim de um tipo só, andar por andar")}
+      <p class="ar10-rules"><span>⭐ Rende PPg</span><span>🎒 Cura só com itens da sua Bolsa</span><span>💔 Golpes de cura rendem metade</span></p>
+      <div class="ar10-cities">${regions.map(r=>{const best=regionBest(r.id),pct=Math.min(100,Math.round(100*best/Math.max(1,r.floors)));return `<article class="ar10-city ar8-frame" style="--t:${typeColor(r.type)};--td:${typeDark(r.type)};background-image:linear-gradient(180deg,rgba(14,10,8,.35),rgba(14,10,8,.92) 62%),url('assets/arenas/${esc(r.scene)}.png')">
+        <div class="ar10-ctop"><span class="ar10-cico">${PX(r.icon,44)}</span><div><small>${esc(r.city)} · ${esc(r.typePt)}</small><h3>${esc(r.area)}</h3></div></div>
+        <p>Lv ${r.minLv} → ${r.maxLv} · Guardião no andar ${r.floors}</p>
+        <div class="ar10-depth" title="Seu recorde"><i style="width:${pct}%"></i><b>${best?`andar ${best}${best>=r.floors?" · 👑":""}`:"ainda não desceu"}</b></div>
+        <div class="ar10-acts"><button type="button" class="ar7-btn primary" data-ar="region-start" data-v="${esc(r.id)}" ${myTeam.length?"":"disabled"}>⬇ Descer</button><button type="button" class="ar7-btn" data-ar="rank-jump" data-v="${esc(r.id)}" title="Ranking de ${esc(r.city)}">🏆</button><small>🔁 ${myAttempts(r.id)}</small></div>
+      </article>`;}).join("")}</div>
     </section>`;
   }
   function sideOnline(others){
@@ -1003,22 +1025,26 @@
     const best=reg?regionBest(reg.id):Number(state.arenaSurvivalBest||0);
     const unit=n=>reg?`andar${n===1?"":"es"}`:`onda${n===1?"":"s"}`;
     const me_=playerKey();
-    const pod=list?.slice(0,3)||[];
-    const card=(r,i)=>`<div class="ar8-pod p${i+1}${r.player_key===me_?" me":""}">
-      ${i===0?`<span class="ar8-crown">${PX("crown",30)}</span>`:""}
-      <span class="ar8-avatar" style="--t:#ffd23f">${(()=>{const im=(r.team||[]).find(t=>t.img)?.img;return im?`<img src="${esc(im)}" alt="">`:PX("ball",34);})()}</span>
-      <b>${esc(r.player)}</b><strong>${r.waves}<small> ${unit(r.waves)}</small></strong>${RANK.tries?.get(r.player_key)?`<em class="ar9-tries">🔁 ${triesTxt(RANK.tries.get(r.player_key))}</em>`:""}<i class="ar8-step">${i+1}</i></div>`;
     const regions=Object.values(window.hhArenaSurvival?.REGIONS||{});
-    return `<div class="ar8-sec ar8-rank">
-      <div class="ar8-rank-top"><h3>${PX("trophy",24)} Ranking ${reg?`do ${esc(reg.area)}`:"do Desafio Sem Fim"}</h3><button type="button" class="ar7-link" data-ar="rank-reload">atualizar</button></div>
-      <div class="ar9-rank-modes" role="tablist" aria-label="Modo do ranking"><button type="button" role="tab" aria-selected="${!reg}" class="${!reg?"on":""}" data-ar="rank-mode" data-v="endless">${PX("tower",18)} Sem Fim</button>${regions.map(x=>`<button type="button" role="tab" aria-selected="${reg?.id===x.id}" class="${reg?.id===x.id?"on":""}" data-ar="rank-mode" data-v="${esc(x.id)}">${PX(x.icon,18)} ${esc(x.city)}</button>`).join("")}</div>
-      <p class="ar8-sub">Melhor ${reg?"descida":"corrida"} de cada treinador. Seu recorde: <b>${best}</b> ${unit(best)} · 🔁 <b>${triesTxt(Math.max(myAttempts(RANK.mode),RANK.tries?.get(me_)||0))}</b>.</p>
+    const lead=list?.[0]?.waves||1;
+    const myIdx=list?list.findIndex(r=>r.player_key===me_):-1;
+    const above=myIdx>0?list[myIdx-1]:null;
+    const medal=i=>i===0?"🥇":i===1?"🥈":i===2?"🥉":"";
+    const face=r=>{const im=(r.team||[]).find(t=>t.img)?.img;return im?`<img src="${esc(im)}" alt="">`:PX("ball",26);};
+    const mine=myIdx>=0?`<div class="ar10-mine"><span class="ar10-pos">#${myIdx+1}</span><div><b>Sua posição</b><small>${myIdx===0?"Você lidera! 👑":`Faltam <b>${(above.waves-list[myIdx].waves)+1}</b> ${unit(2)} para passar ${esc(above.player)}`}</small></div><strong>${list[myIdx].waves}<small> ${unit(list[myIdx].waves)}</small></strong></div>`
+      :`<div class="ar10-mine none"><span class="ar10-pos">—</span><div><b>Você ainda não está no ranking</b><small>Seu recorde aqui: ${best} ${unit(best)}. Termine uma ${reg?"descida":"corrida"} para entrar.</small></div></div>`;
+    return `<div class="ar8-sec ar8-rank ar10-rank">
+      <div class="ar8-rank-top"><h3>${PX("trophy",24)} Ranking</h3><button type="button" class="ar7-link" data-ar="rank-reload">atualizar</button></div>
+      <div class="ar10-rmodes" role="tablist" aria-label="Modo do ranking"><button type="button" role="tab" aria-selected="${!reg}" class="${!reg?"on":""}" data-ar="rank-mode" data-v="endless">${PX("tower",20)}<span>Sem Fim</span></button>${regions.map(x=>`<button type="button" role="tab" aria-selected="${reg?.id===x.id}" class="${reg?.id===x.id?"on":""}" data-ar="rank-mode" data-v="${esc(x.id)}" style="--t:${typeColor(x.type)}">${PX(x.icon,20)}<span>${esc(x.city)}</span></button>`).join("")}</div>
+      <p class="ar8-sub">${reg?`<b>${esc(reg.area)}</b>: quem desceu mais fundo.`:"<b>Desafio Sem Fim</b>: quem venceu mais ondas seguidas."} Conta a melhor ${reg?"descida":"corrida"} de cada treinador.</p>
       ${RANK.loading&&!list?`<p class="ar7-empty-text">Carregando…</p>`:RANK.error&&!list?`<p class="ar7-empty-text">${esc(RANK.error)}</p>`:!list||!list.length?`<div class="ar8-empty">${PX("tower",40)}<p>Ninguém no ranking ainda. Seja o primeiro!</p></div>`:`
-      <div class="ar8-podium">${[1,0,2].filter(i=>pod[i]).map(i=>card(pod[i],i)).join("")}</div>
-      ${list.length>3?`<ol class="ar7-rank-list" start="4">${list.slice(3).map((r,i)=>`<li class="${r.player_key===me_?"me":""}"><span class="ar7-rank-pos">${i+4}</span>
-        <span class="ar7-rank-name"><b>${esc(r.player)}</b><small>${(r.team||[]).map(t=>esc(t.n)).join(", ")}${r.damage_mode==="matrix"?" · 🧪":""}${r.last_foe?` · caiu para ${esc(r.last_foe)}`:""}${RANK.tries?.get(r.player_key)?` · 🔁 ${triesTxt(RANK.tries.get(r.player_key))}`:""}</small></span>
-        <span class="ar7-rank-minis">${teamMinis((r.team||[]).map(t=>({n:t.n,lv:t.lv,t:[],img:t.img||""})),24)}</span>
-        <b class="ar7-rank-score">${r.waves}<small>${unit(r.waves)}</small></b></li>`).join("")}</ol>`:""}`}
+      ${mine}
+      <ol class="ar10-board">${list.map((r,i)=>`<li class="${r.player_key===me_?"me":""} ${i<3?"top t"+(i+1):""}">
+        <span class="ar10-rpos">${medal(i)||i+1}</span>
+        <span class="ar10-rface">${face(r)}</span>
+        <span class="ar10-rname"><b>${esc(r.player)}${r.player_key===me_?" <em>você</em>":""}</b><small>${(r.team||[]).slice(0,6).map(t=>esc(t.n)).join(" · ")}${r.last_foe?` · caiu para ${esc(r.last_foe)}`:""}</small>
+          <i class="ar10-rbar"><em style="width:${Math.max(4,Math.round(100*r.waves/lead))}%"></em></i></span>
+        <span class="ar10-rscore"><b>${r.waves}</b><small>${unit(r.waves)}</small>${RANK.tries?.get(r.player_key)?`<small>🔁 ${RANK.tries.get(r.player_key)}</small>`:""}</span></li>`).join("")}</ol>`}
     </div>`;
   }
   function chatTab(){
@@ -1691,6 +1717,9 @@
     if(a==="close")close();
     else if(a==="fmt"){FMT=b.dataset.v==="double"?"double":"single";try{localStorage.setItem("hh_arena_fmt",FMT);}catch(err){}sfx("select");render(true);}
     else if(a==="explore"){window.hhExplore?.open({from:"arena"});}
+    else if(a==="chalet"){window.hhChalet?.open();}
+    else if(a==="jump"){if(b.dataset.tab){tab=b.dataset.tab;ls.set?.("hh_arena_tab",tab);render(true);}root.querySelector("#"+b.dataset.v)?.scrollIntoView({behavior:"smooth",block:"start"});}
+    else if(a==="rank-jump"){tab="ranking";try{ls.set?.("hh_arena_tab","ranking");}catch(err){}RANK.mode=b.dataset.v||"endless";RANK.list=null;RANK.at=0;render(true);loadRank(true);setTimeout(()=>root.querySelector("#ar10Rank")?.scrollIntoView({behavior:"smooth",block:"start"}),60);}
     else if(a==="retry"){status="off";connect();}
     else if(a==="room")switchRoom(document.getElementById("ar7Room")?.value);
     else if(a==="share"){

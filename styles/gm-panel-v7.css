@@ -253,3 +253,13 @@ html.gm7-on body{overflow:hidden}
   .gm7-grid,.gm7-mons,.gm7-ctiles{grid-template-columns:1fr}
   .gm7-team{grid-template-columns:repeat(2,1fr)}
 }
+
+.gm7-chalet{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border:2px solid var(--line);border-radius:12px;background:rgba(0,0,0,.22);text-align:left}
+.gm7-chalet span{flex:1;display:grid;min-width:0}
+.gm7-chalet b{font:800 12px var(--cl-pixel,inherit)}
+.gm7-chalet small{font-size:11px;color:var(--mut)}
+.gm7-chalet em{font-style:normal;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--gold);color:#2a1a00}
+.gm7-chalet.on{border-color:rgba(69,210,127,.6);background:rgba(69,210,127,.12)}
+.gm7-chalet.on em{background:#3a3166;color:#fff}
+.gm7-chalet svg{flex:none}
+@media (max-width:900px){.gm7-chalet{width:auto;flex:1 1 100%}}

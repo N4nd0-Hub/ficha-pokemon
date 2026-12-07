@@ -106,7 +106,7 @@
       const ab=p.abilityName||p.ability||"";if(ab)text(c,`Ability: ${ab}`,x+16,y+186,{size:15,color:"#fff",weight:600,max:cw-32});
       if(p.heldItem)text(c,`Item: ${p.heldItem}`,x+16,y+205,{size:14,color:"#ffe08a",weight:600,max:cw-32});
     }
-    text(c,"Ficha Pokémon · Elysius / Helikon",34,H-22,{font:PIX,size:14,color:"rgba(255,255,255,.55)"});
+    text(c,"Ficha Pokémon · Elysius",34,H-22,{font:PIX,size:14,color:"rgba(255,255,255,.55)"});
     text(c,new Date().toLocaleDateString("pt-BR"),W-34,H-22,{font:PIX,size:14,color:"rgba(255,255,255,.55)",align:"right"});
     return cv;
   }
