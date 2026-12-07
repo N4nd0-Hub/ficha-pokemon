@@ -1,0 +1,105 @@
+/* V7 — Página do Treinador organizada (abas, painel do cartão, ficha legível) */
+#pageTrainer{--tp-w:1180px}
+#pageTrainer>.tp7-head,#pageTrainer>.tc-wrap,#pageTrainer>.inv-wrap{width:min(var(--tp-w),100%);margin-left:auto;margin-right:auto}
+#pageTrainer .tc-toolbar{display:none!important}
+
+/* quais partes aparecem em cada aba */
+#pageTrainer[data-tp-view="card"] .tc-dossier,#pageTrainer[data-tp-view="card"] #trainerInventory{display:none!important}
+#pageTrainer[data-tp-view="ficha"] .tp7-cardgrid,#pageTrainer[data-tp-view="ficha"] .tc-order,#pageTrainer[data-tp-view="ficha"] #trainerInventory{display:none!important}
+#pageTrainer[data-tp-view="inv"] .tc-wrap{display:none!important}
+#pageTrainer[data-tp-view="edit"] .tp7-cardgrid,#pageTrainer[data-tp-view="edit"] .tc-order,#pageTrainer[data-tp-view="edit"] .tc-dossier,#pageTrainer[data-tp-view="edit"] #trainerInventory{display:none!important}
+
+/* topo */
+.tp7-head{display:grid;gap:10px;margin-top:4px;margin-bottom:14px}
+.tp7-hero{position:relative;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 16px;border:3px solid var(--cl-ink,#181a24);border-radius:14px;color:#fff;overflow:hidden;
+  background:var(--cl-scan),linear-gradient(120deg,color-mix(in srgb,var(--cl-banner,#e3262f) 85%,#fff),var(--cl-banner,#e3262f) 50%,var(--cl-banner-dark,#7a1f16));box-shadow:0 5px 0 var(--cl-ink,#181a24)}
+.tp7-hero::after{content:"";position:absolute;right:-30px;top:-40px;width:200px;height:200px;border-radius:50%;border:18px solid rgba(255,255,255,.12);pointer-events:none}
+.tp7-photo{width:72px;height:72px;flex:none;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 3px var(--cl-ink,#181a24);background:#f8f8e8;overflow:hidden;display:grid;place-items:center}
+.tp7-photo img{width:100%;height:100%;object-fit:cover;object-position:top}
+.tp7-photo i{font:400 22px var(--cl-title,inherit);font-style:normal;color:var(--cl-banner-dark,#7a1f16)}
+.tp7-id{flex:1;min-width:180px;display:grid;gap:3px}
+.tp7-id small{font:700 9px var(--cl-pixel,monospace);letter-spacing:.14em;text-transform:uppercase;opacity:.9}
+.tp7-id b{font:400 clamp(18px,2.6vw,26px) var(--cl-title,inherit);text-shadow:2px 2px 0 rgba(0,0,0,.35);line-height:1.1}
+.tp7-id span{font:600 12px system-ui,sans-serif;opacity:.95}
+.tp7-nums{display:flex;gap:6px;flex-wrap:wrap;position:relative;z-index:1}
+.tp7-nums span{display:grid;justify-items:center;min-width:84px;padding:6px 10px;border:2px solid var(--cl-ink,#181a24);border-radius:10px;background:rgba(255,255,255,.94);color:#1f2a20}
+.tp7-nums small{font:700 8px var(--cl-pixel,monospace);letter-spacing:.08em;text-transform:uppercase;color:#6a5a40}
+.tp7-nums b{font:400 14px var(--cl-title,inherit);white-space:nowrap}
+.tp7-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tp7-tabs button{display:flex;align-items:center;gap:10px;padding:8px 12px;min-height:54px;border:3px solid var(--cl-ink,#181a24);border-radius:12px;background:var(--cl-card,#fff);color:var(--cl-text,#222);text-align:left;cursor:pointer;
+  box-shadow:inset 0 -4px 0 var(--cl-line,#cfc8b6),0 4px 0 var(--cl-ink,#181a24);transition:transform .1s,box-shadow .1s}
+.tp7-tabs button:hover{transform:translateY(-2px)}
+.tp7-tabs button.on{transform:translateY(2px);background:linear-gradient(180deg,color-mix(in srgb,var(--cl-banner,#e3262f) 18%,var(--cl-card,#fff)),var(--cl-card,#fff));box-shadow:inset 0 -4px 0 var(--cl-banner,#e3262f),0 2px 0 var(--cl-ink,#181a24)}
+.tp7-tico{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:9px;border:2px solid var(--cl-ink,#181a24);background:linear-gradient(180deg,#fff,#e9e3cf)}
+.tp7-tabs b{display:block;font:700 11px var(--cl-pixel,monospace);letter-spacing:.05em;text-transform:uppercase}
+.tp7-tabs small{display:block;font:500 11px system-ui,sans-serif;color:var(--cl-muted,#666)}
+.tp7-editbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border:3px solid var(--cl-ink,#181a24);border-radius:12px;background:#fff3c4;color:#2a1a00;font:600 13px system-ui,sans-serif;box-shadow:0 4px 0 var(--cl-ink,#181a24)}
+.tp7-editbar span{flex:1}
+.tp7-editbar button{border:3px solid var(--cl-ink,#181a24);border-radius:10px;padding:8px 14px;background:linear-gradient(180deg,#7ee08a,#3aa95a);color:#06240f;font:700 11px var(--cl-pixel,monospace);cursor:pointer;box-shadow:0 3px 0 var(--cl-ink,#181a24)}
+
+/* aba Cartão: cartão + painel */
+#pageTrainer .tc-wrap{justify-items:stretch}
+.tp7-cardgrid{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px;align-items:start}
+.tp7-cardgrid .tc-scene{width:100%}
+.tp7-side{display:grid;gap:12px;position:sticky;top:12px}
+.tp7-box{display:grid;gap:10px;padding:12px;border:3px solid var(--cl-ink,#181a24);border-radius:14px;background:var(--cl-paper,#f4f1e8);color:var(--cl-text,#222);box-shadow:0 4px 0 var(--cl-ink,#181a24)}
+.tp7-box h4{display:flex;align-items:center;gap:6px;margin:0;font:700 11px var(--cl-pixel,monospace);letter-spacing:.08em;text-transform:uppercase}
+.tp7-box p{margin:0;font:500 12px/1.45 system-ui,sans-serif;color:var(--cl-text,#222)}
+.tp7-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tp7-tools button{display:grid;justify-items:start;gap:2px;padding:9px 10px;border:3px solid var(--cl-ink,#181a24);border-radius:12px;background:var(--cl-card,#fff);color:var(--cl-text,#222);text-align:left;cursor:pointer;box-shadow:0 3px 0 var(--cl-ink,#181a24);transition:transform .1s}
+.tp7-tools button:hover{transform:translateY(-2px)}
+.tp7-tools button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--cl-ink,#181a24)}
+.tp7-tools button.on{background:linear-gradient(180deg,#fff3c4,#ffd45a);color:#2a1a00}
+.tp7-ti{display:grid;place-items:center;width:28px;height:28px;border:2px solid var(--cl-ink,#181a24);border-radius:8px;background:linear-gradient(180deg,color-mix(in srgb,var(--cl-banner,#e3262f) 70%,#fff),var(--cl-banner,#e3262f));color:#fff;font-weight:900;font-size:15px;margin-bottom:2px}
+.tp7-tools b{font:700 10px var(--cl-pixel,monospace);letter-spacing:.04em;text-transform:uppercase}
+.tp7-tools small{font:500 10.5px system-ui,sans-serif;color:var(--cl-muted,#666)}
+.tp7-custom .tc-custom{width:auto;border:0;padding:0;background:none}
+.tp7-custom .tc-custom summary{display:none}
+.tp7-custom .tc-custom-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0}
+.tp7-custom .tc-custom-fields label{justify-content:space-between;padding:4px 8px;border:2px solid var(--cl-line,#ccc);border-radius:8px;background:var(--cl-card,#fff)}
+.tp7-custom .tc-custom-fields label:has(select){grid-column:1/-1}
+.tp7-custom .tc-custom-fields input[type=color]{width:36px;padding:0;border:2px solid var(--cl-ink,#181a24)}
+.tp7-custom .tc-custom-fields button{grid-column:1/-1}
+.tp7-starrow{display:flex;gap:4px;font-size:22px;color:#c9c4b4}
+.tp7-starrow i{font-style:normal;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.tp7-starrow i.on{color:#ffc928}
+
+/* cartão: faixa de números e brilho */
+.tc-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tc-stats span{display:grid;justify-items:center;gap:1px;padding:6px 4px;border:3px solid var(--cl-ink,#181a24);border-radius:10px;background:#f8f8e8;box-shadow:0 3px 0 var(--cl-ink,#181a24)}
+.tc-stats small{font:700 8px var(--cl-pixel,monospace);letter-spacing:.1em;color:#4a5a40}
+.tc-stats b{font:400 17px var(--cl-title,inherit);color:#1f2a20}
+.tc-stats b small{font:700 9px var(--cl-pixel,monospace);letter-spacing:0;color:#6a7a60}
+.tc-front::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:14px;
+  background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.22) 45%,rgba(255,240,180,.18) 50%,transparent 60%);background-size:250% 100%;background-position:var(--shine,50%) 0;mix-blend-mode:screen}
+.tc-front{position:relative}
+
+/* ficha do jogador: perícias legíveis */
+#pageTrainer .tc-dossier{width:100%}
+#pageTrainer .tcd-skills{grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px}
+#pageTrainer .tcd-skill{grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;padding:8px 10px}
+#pageTrainer .tcd-skill-main b{font-size:13px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;line-height:1.3}
+#pageTrainer .tcd-odds{margin-left:0}
+#pageTrainer .tcd-skill-main small,#pageTrainer .tcd-skill-main em,#pageTrainer .tcd-attr p,#pageTrainer .tcd-ability p,#pageTrainer .tcd-help{font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important;text-transform:none!important;letter-spacing:0!important}
+#pageTrainer .tcd-skill-main small{font-size:11.5px}
+#pageTrainer .tcd-skill-main em{font-size:12px;line-height:1.4}
+#pageTrainer .tcd-attr p{font-size:12px;line-height:1.4}
+#pageTrainer .tcd-ability p{font-size:13px;line-height:1.55}
+#pageTrainer .tcd-help{font-size:12.5px;line-height:1.45}
+
+@media (max-width:1000px){
+  .tp7-cardgrid{grid-template-columns:1fr}
+  .tp7-side{position:static;grid-template-columns:1fr 1fr}
+  .tp7-tools{grid-template-columns:repeat(4,1fr)}
+}
+@media (max-width:760px){
+  .tp7-tabs{grid-template-columns:repeat(3,1fr);gap:6px}
+  .tp7-tabs button{flex-direction:column;justify-content:center;text-align:center;padding:6px 4px;min-height:60px;gap:4px}
+  .tp7-tabs small{display:none}.tp7-tabs b{font-size:9px}
+  .tp7-nums{width:100%;display:grid;grid-template-columns:1fr 1fr}.tp7-nums span{min-width:0}.tp7-nums b{font-size:13px;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .tp7-photo{width:56px;height:56px}
+  .tp7-side{grid-template-columns:1fr}
+  .tp7-tools{grid-template-columns:1fr 1fr}
+  #pageTrainer .tcd-skills{grid-template-columns:1fr}
+  .tc-stats{grid-template-columns:repeat(2,1fr)}
+}

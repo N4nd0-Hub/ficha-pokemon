@@ -103,6 +103,8 @@
         const src=img(p);
         return `<span class="tc-mon" title="${esc(p.name)} • Lv. ${Number(p.level||1)}">${src?`<img src="${esc(src)}" alt="${esc(p.name)}" loading="lazy" draggable="false">`:"◓"}</span>`;
       }).join("")}</div>
+      <div class="tc-stats">${(()=>{const dex=t.dex||{},seen=Object.keys(dex.seen||{}).length,caught=Object.keys(dex.caught||{}).length,earned=(t.badges||[]).filter(b=>b.earned).length,best=Number(state.arenaSurvivalBest||0);
+        return [["POKÉDEX",`${caught}<small>/${seen}</small>`],["INSÍGNIAS",`${earned}<small>/${Math.max(8,(t.badges||[]).length)}</small>`],["RECORDE",`${best}<small> ondas</small>`],["EQUIPE",`${party.length}<small>/6</small>`]].map(([k,v])=>`<span><small>${k}</small><b>${v}</b></span>`).join("");})()}</div>
       <div class="tc-badgecase">
         <small>ESTOJO DE INSÍGNIAS</small>
         <div>${badges.map(b=>{

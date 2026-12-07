@@ -1,0 +1,93 @@
+/* ============================================================
+   V7 — Página do Treinador organizada
+   • Topo com o treinador (foto, nome, jogador e números) e três abas:
+     Cartão · Ficha do jogador · Inventário de Viagem.
+   • Aba Cartão: o Trainer Card com um painel ao lado (Virar,
+     Organizar equipe, Editar dados, Personalizar visual e como
+     ganhar estrelas). Os botões antigos de cima saem de vista e
+     continuam funcionando por trás.
+   • "Editar dados" vira um modo próprio, com botão de concluir no topo.
+   ============================================================ */
+(function(){
+  "use strict";
+  const page=document.getElementById("pageTrainer");
+  if(!page||typeof state==="undefined")return;
+  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const sfx=n=>{try{window.hhClassicSfx?.[n]?.();}catch(e){}};
+  const PX=(n,s)=>window.hhArenaPix?window.hhArenaPix.svg(n,s):"";
+  const T=()=>{try{return ensureTrainerData();}catch(e){return state.trainer||{};}};
+  const VIEWS=[["card","ball","Cartão","Trainer Card e equipe"],["ficha","gear","Ficha do jogador","Atributos, perícias e habilidades"],["inv","basket","Inventário","Itens de viagem e carteira"]];
+  let view=(()=>{try{const v=localStorage.getItem("hh_tp_view");return VIEWS.some(x=>x[0]===v)?v:"card";}catch(e){return "card";}})();
+  let head=null,side=null,ready=false;
+
+  function mount(){
+    const wrap=page.querySelector(".tc-wrap");if(!wrap)return false;
+    if(ready)return true;ready=true;
+    head=document.createElement("header");head.className="tp7-head";page.prepend(head);
+    // cartão + painel ao lado
+    const scene=wrap.querySelector(".tc-scene"),grid=document.createElement("div");grid.className="tp7-cardgrid";
+    scene.before(grid);grid.append(scene);
+    side=document.createElement("aside");side.className="tp7-side";grid.append(side);
+    const custom=wrap.querySelector(".tc-custom");
+    side.innerHTML=`<section class="tp7-box"><h4>${PX("ball",18)} Cartão</h4>
+        <div class="tp7-tools">
+          <button type="button" data-tp="flip"><span class="tp7-ti">⟲</span><b>Virar</b><small>Frente e verso</small></button>
+          <button type="button" data-tp="order"><span class="tp7-ti">⇅</span><b>Organizar equipe</b><small>Ordem dos 6</small></button>
+          <button type="button" data-tp="edit"><span class="tp7-ti">✎</span><b>Editar dados</b><small>Nome, foto, insígnias…</small></button>
+          <button type="button" data-tp="custom"><span class="tp7-ti">🎨</span><b>Visual</b><small>Cores e textura</small></button>
+        </div>
+        <div class="tp7-custom" hidden></div></section>
+      <section class="tp7-box tp7-stars"><h4>★ Estrelas do cartão</h4><p>Cada <b>2 insígnias</b> acendem uma estrela, e a <b>equipe completa</b> (6 Pokémon) vale mais uma. Máximo 5.</p><div class="tp7-starrow"></div></section>`;
+    if(custom){custom.open=true;side.querySelector(".tp7-custom").append(custom);}
+    side.addEventListener("click",e=>{
+      const b=e.target.closest("[data-tp]");if(!b)return;
+      const k=b.dataset.tp,tool=page.querySelector(`.tc-toolbar [data-tc="${k}"]`);
+      if(k==="custom"){const box=side.querySelector(".tp7-custom");box.hidden=!box.hidden;b.classList.toggle("on",!box.hidden);sfx("select");return;}
+      if(k==="edit"){setView("edit");return;}
+      tool?.click();
+      if(k==="order")b.classList.toggle("on",!page.querySelector(".tc-order")?.hidden);
+    });
+    head.addEventListener("click",e=>{
+      const b=e.target.closest("[data-tpv]");if(b){setView(b.dataset.tpv);return;}
+      if(e.target.closest("[data-tp-done]"))setView("card");
+    });
+    // a ficha muda: atualiza o topo
+    ["hh:render","hh:pokemonchange"].forEach(ev=>document.addEventListener(ev,paint));
+    page.addEventListener("input",()=>{clearTimeout(paint.t);paint.t=setTimeout(paint,250);});
+    return true;
+  }
+  function setView(v){
+    const editBtn=page.querySelector('.tc-toolbar [data-tc="edit"]');
+    const editing=page.classList.contains("tc-editing");
+    if(v==="edit"&&!editing)editBtn?.click();
+    if(v!=="edit"&&editing)editBtn?.click();
+    view=v;if(v!=="edit")try{localStorage.setItem("hh_tp_view",v);}catch(e){}
+    page.dataset.tpView=v;paint();sfx("select");
+    page.scrollIntoView?.({block:"start",behavior:"smooth"});
+  }
+  function paint(){
+    if(!head)return;
+    const t=T(),dex=t.dex||{},earned=(t.badges||[]).filter(b=>b.earned).length,team=(state.pokemon||[]).filter(p=>(p.storageGroup||"team")==="team").length;
+    const photo=t.photo?`<img src="${esc(t.photo)}" alt="">`:`<i>${esc(String(t.name||"TR").slice(0,2).toUpperCase())}</i>`;
+    const editing=page.classList.contains("tc-editing");
+    head.innerHTML=`<div class="tp7-hero">
+        <span class="tp7-photo">${photo}</span>
+        <div class="tp7-id"><small>Treinador(a)</small><b>${esc(t.name||"Sem nome")}</b><span>${t.player?`Jogador: ${esc(t.player)}`:"Jogador não informado"}${t.region?` · ${esc(t.region)}`:""}${t.age?` · ${esc(t.age)} anos`:""}</span></div>
+        <div class="tp7-nums">
+          <span><small>Dinheiro</small><b>₽ ${Number(t.money||0).toLocaleString("pt-BR")}</b></span>
+          <span><small>Insígnias</small><b>${earned}</b></span>
+          <span><small>Equipe</small><b>${team}/6</b></span>
+          <span><small>Pokédex</small><b>${Object.keys(dex.caught||{}).length}</b></span>
+        </div>
+      </div>
+      ${editing?`<div class="tp7-editbar"><span>✎ Editando os dados do treinador. As mudanças salvam sozinhas.</span><button type="button" data-tp-done>✓ Concluir edição</button></div>`
+        :`<nav class="tp7-tabs" role="tablist">${VIEWS.map(([k,i,l,s])=>`<button type="button" role="tab" aria-selected="${view===k}" class="${view===k?"on":""}" data-tpv="${k}"><span class="tp7-tico">${PX(i,20)}</span><span><b>${l}</b><small>${s}</small></span></button>`).join("")}</nav>`}`;
+    page.dataset.tpView=editing?"edit":view;
+    const n=Math.min(5,Math.floor(earned/2)+(team>=6?1:0));
+    const sr=side?.querySelector(".tp7-starrow");if(sr)sr.innerHTML=Array.from({length:5},(_,i)=>`<i class="${i<n?"on":""}">★</i>`).join("");
+    const ob=side?.querySelector('[data-tp="order"]');if(ob)ob.classList.toggle("on",!page.querySelector(".tc-order")?.hidden);
+  }
+  function boot(){if(!mount())return setTimeout(boot,300);paint();}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(boot,200));else setTimeout(boot,200);
+  window.hhTrainerPage={setView};
+})();
