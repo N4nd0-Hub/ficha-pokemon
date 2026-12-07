@@ -307,7 +307,7 @@
     btn.title=!joined()?(isGm()?"Mesa (Mestre)":"Mesa na nuvem: entrar ou criar"):st==="ok"?`Mesa ${M.mesaName}: ficha sincronizada`:st==="err"?"Não consegui enviar a ficha: "+syncErr:"Enviando a ficha para a mesa…";
   }
   const ago=t=>{if(!t)return "ainda não";const s=Math.round((Date.now()-t)/1000);return s<60?"agora há pouco":s<3600?`há ${Math.round(s/60)} min`:`há ${Math.round(s/3600)} h`;};
-  function open(){ui.open=true;root.hidden=false;render();pullGrants();try{document.getElementById("mobileToolsPanel")?.classList.remove("open");}catch(e){}}
+  function open(){ui.open=true;root.hidden=false;root.innerHTML="";render();pullGrants();try{document.getElementById("mobileToolsPanel")?.classList.remove("open");}catch(e){}}
   function close(){ui.open=false;root.hidden=true;ui.err="";}
   function render(){
     if(!root||root.hidden)return;
@@ -348,7 +348,14 @@
           <button class="ms7-go ghost" ${ui.busy?"disabled":""}>Entrar como Mestre</button></form>`}`;
     }
     const gmBox=isGm()&&!ui.newGm?`<div class="ms7-gm"><span>♛ Mestre da mesa <b>${esc(M.gmName||"")}</b> (${esc(M.gmCode)})</span><button type="button" class="ms7-go" data-ms="gm-open">Abrir Painel do Mestre</button><button type="button" class="ms7-link" data-ms="gm-out">desconectar</button></div>`:"";
-    root.innerHTML=`<div class="ms7-card" role="dialog" aria-label="Mesa na nuvem"><header><b>☁ Mesa</b><button type="button" class="ms7-x" data-ms="close" aria-label="Fechar">✕</button></header>${err}${body}${gmBox}</div>`;
+    const html=`<header><b>☁ Mesa</b><button type="button" class="ms7-x" data-ms="close" aria-label="Fechar">✕</button></header>${err}${body}${gmBox}`;
+    // só troca o conteúdo; a caixa fica (a animação de entrada não repete e nada pisca)
+    let card=root.querySelector(".ms7-card");
+    if(card&&card._html===html)return;
+    const keep=root.contains(document.activeElement)&&document.activeElement.tagName==="INPUT"?{n:document.activeElement.name,v:document.activeElement.value}:null;
+    if(!card){card=document.createElement("div");card.className="ms7-card";card.setAttribute("role","dialog");card.setAttribute("aria-label","Mesa na nuvem");root.appendChild(card);}
+    card.innerHTML=html;card._html=html;
+    if(keep){const i=card.querySelector(`input[name="${keep.n}"]`);if(i){i.value=keep.v;i.focus();}}
   }
 
   /* ---------- liga no salvamento da ficha ---------- */

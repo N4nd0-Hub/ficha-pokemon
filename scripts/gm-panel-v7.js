@@ -287,7 +287,7 @@
   }
 
   /* ---------- moldura ---------- */
-  let itemOpts="",speciesOpts="",speciesLoading=false;
+  let itemOpts="",speciesOpts="",speciesLoading=false,lastHtml="";
   function itemOptions(){
     if(itemOpts)return itemOpts;
     try{itemOpts=[...POKEAPI_ITEM_BY_SLUG.values()].filter(i=>i.category!=="unused").map(i=>`<option value="${esc(i.name)}">`).join("");}catch(e){}
@@ -311,10 +311,10 @@
     const a=document.activeElement;
     if(silent&&a&&root.contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)){ui.stale=true;return;}
     ui.stale=false;
-    const d=ui.data,scroll=root.querySelector(".gm7-body")?.scrollTop||0;
+    const d0=0;const d=ui.data,scroll=root.querySelector(".gm7-body")?.scrollTop||0;
     const body=ui.view==="player"?playerView():ui.view==="combat"?combatView():ui.view==="give"?giveView():ui.view==="log"?logView():mesaView();
     const title=ui.view==="player"?(P(ui.pid)?.name||"Jogador"):VIEWS.find(v=>v[0]===ui.view)?.[2]||"";
-    root.innerHTML=`<div class="gm7-win">
+    const html=`<div class="gm7-win">
       <aside class="gm7-side">
         <div class="gm7-brand"><span class="gm7-crown">♛</span><div><small>Painel do Mestre</small><b title="${esc(d?.name||M().gmName||"Mesa")}">${esc(d?.name||M().gmName||"Mesa")}</b></div></div>
         <div class="gm7-codebox"><span>código</span><button type="button" class="gm7-code" data-gm="copy" data-v="${esc(d?.mesa||M().gmCode)}" title="Copiar">${esc(d?.mesa||M().gmCode)}</button><button type="button" class="gm7-icon" data-gm="rename" title="Renomear a mesa">✎</button></div>
@@ -329,6 +329,9 @@
         <main class="gm7-body${ui.busy&&!d?" busy":""}">${!d&&ui.busy?`<p class="gm7-empty">Carregando a mesa…</p>`:body}</main>
       </section>
       <datalist id="gm7Items">${itemOptions()}</datalist><datalist id="gm7Species">${speciesOptions()}</datalist></div>`;
+    // atualização automática sem mudança nenhuma: não redesenha (evita piscar as imagens)
+    if(html===lastHtml)return;lastHtml=html;
+    root.innerHTML=html;
     const b=root.querySelector(".gm7-body");if(b&&silent!=="top")b.scrollTop=scroll;
   }
 
