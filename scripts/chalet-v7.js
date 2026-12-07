@@ -228,19 +228,32 @@
     ui.busy=false;render();
   }
   const dayTint=()=>{const h=new Date().getHours();return h>=19||h<6?"night":h>=17?"dusk":"day";};
+  /* plantinhas em pixel art (estilo fazendinha): broto → muda → arbusto com a fruta */
+  const SPAL={k:"#2a3a1e",g:"#5fb84a",G:"#3f8a34",l:"#9be07a",d:"#6b4426",b:"#8a5a34"};
+  const SPR={
+    s1:["........","........","...l.l..","...gGg..","....G...","...bbb..","..bdddb.","........"],
+    s2:["..l..l..",".lgg.gl.",".gGGgGg.","..gGGg..","...GG...","..gGGg..",".bbbbbb.","bddddddb"],
+    s3:["..lgggl.",".lgGGGgl","lgGGgGGg","gGGgGGGg",".gGGGGg.","..gGGg..",".bbbbbb.","bddddddb"]};
+  function sprite(n,cls=""){
+    const rows=SPR[n];let r="";
+    rows.forEach((row,y)=>{let x=0;while(x<row.length){const c=row[x];if(!SPAL[c]){x++;continue;}let w=1;while(row[x+w]===c)w++;r+=`<rect x="${x}" y="${y}" width="${w}" height="1" fill="${SPAL[c]}"/>`;x+=w;}});
+    return `<svg class="ch7-spr ${cls}" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
+  }
+  function plotSprite(pl){
+    if(!pl)return "";
+    const pct=Math.min(1,(Date.now()-pl.start)/(pl.end-pl.start));
+    if(pct>=1)return `${sprite("s3")}<img class="ch7-fruit" src="${itemSprite(pl.slug)}" alt="">`;
+    return sprite(pct>.5?"s2":"s1");
+  }
   function scene(s){
     const lv=LEVELS[s.level];
-    const walkers=s.residents.slice(0,10).map((r,i)=>`<span class="ch7-walker${busy(r)?" away":""}" style="--i:${i};--t:${TYPE_COLOR[r.types?.[0]]||"#999"};left:${8+(i*83)%84}%" title="${esc(r.name)} · ${esc(r.ownerName)}${busy(r)?(r.job.kind==="train"?" · treinando":" · coletando"):""}">${r.img?`<img src="${esc(r.img)}" alt="">`:`<i>${esc(r.name[0]||"?")}</i>`}</span>`).join("");
-    const crops=s.plots.map(pl=>{if(!pl)return `<i class="ch7-soil"></i>`;const pct=Math.min(1,(Date.now()-pl.start)/(pl.end-pl.start));return `<i class="ch7-soil g${pct>=1?3:pct>.5?2:1}">${pct>=1?`<img src="${itemSprite(pl.slug)}" alt="">`:""}</i>`;}).join("");
-    return `<div class="ch7-scene tod-${dayTint()} lv${s.level}">
-      <div class="ch7-sky"><i class="ch7-sun"></i><i class="ch7-cloud c1"></i><i class="ch7-cloud c2"></i></div>
-      <div class="ch7-hills"></div>
-      <div class="ch7-house">${PX("house",120)}<b>${esc(lv.label)}</b></div>
-      <div class="ch7-field">${crops}</div>
-      <div class="ch7-dojo" title="Treino">${PX("dumbbell",34)}</div>
-      <div class="ch7-pond"></div>
-      <div class="ch7-ground">${walkers}</div>
-    </div>`;
+    const walkers=s.residents.slice(0,10).map((r,i)=>`<span class="ch7-walker${busy(r)?" away":""}" style="--i:${i};left:${4+(i*37)%40}%" title="${esc(r.name)} · ${esc(r.ownerName)}${busy(r)?(r.job.kind==="train"?" · treinando":" · coletando"):""}">${r.img?`<img src="${esc(r.img)}" alt="">`:`<i style="--t:${TYPE_COLOR[r.types?.[0]]||"#999"}">${esc(r.name[0]||"?")}</i>`}</span>`).join("");
+    const cells=Array.from({length:10},(_,i)=>{const pl=s.plots[i];return i<s.plots.length?`<i class="ch7-cell${pl?" on":""}${pl&&Date.now()>=pl.end?" ready":""}">${plotSprite(pl)}</i>`:`<i class="ch7-cell off"></i>`;}).join("");
+    return `<div class="ch7-scene tod-${dayTint()}"><div class="ch7-stage">
+      <div class="ch7-field">${cells}</div>
+      <div class="ch7-lawn">${walkers}</div>
+      <b class="ch7-sign">${esc(lv.label)}</b>
+    </div></div>`;
   }
   const TABS=[["casa","bed","Casa"],["horta","sprout","Horta"],["treino","dumbbell","Treino"],["coleta","basket","Coleta"],["creche","egg","Creche"],["diario","chat","Diário"]];
   function resCard(r,extra=""){
@@ -265,7 +278,7 @@
           if(!pl)return `<div class="ch7-plot empty"><button type="button" class="ch7-plotbtn" data-ch="picker" data-v="p${i}">${PX("sprout",34)}<span>Plantar</span></button>
             ${ui.picker===`p${i}`?`<div class="ch7-seeds">${CROPS.map(c=>`<button type="button" data-ch="plant" data-v="${c.slug}" data-w="${i}" title="${esc(itemName(c.slug))}: ${c.h}h · rende ${c.y[0]}${c.y[1]!==c.y[0]?`–${c.y[1]}`:""}"><img src="${itemSprite(c.slug)}" alt=""><b>${esc(itemName(c.slug).replace(/ Berry$/,""))}</b><small>${c.h}h · ₽${c.cost}</small></button>`).join("")}</div>`:""}</div>`;
           const ready=Date.now()>=pl.end,pct=Math.min(100,Math.round(100*(Date.now()-pl.start)/(pl.end-pl.start)));
-          return `<div class="ch7-plot${ready?" ready":""}"><span class="ch7-crop g${ready?3:pct>50?2:1}"><img src="${itemSprite(pl.slug)}" alt=""></span><b>${esc(itemName(pl.slug))}</b>
+          return `<div class="ch7-plot${ready?" ready":""}"><span class="ch7-crop g${ready?3:pct>50?2:1}">${ready?`<img src="${itemSprite(pl.slug)}" alt="">`:sprite(pct>50?"s2":"s1")}</span><b>${esc(itemName(pl.slug))}</b>
             <i class="ch7-bar"><em style="width:${pct}%"></em></i><small>${ready?"Pronto para colher!":`<span class="ch7-t" data-end="${pl.end}">${fmt(pl.end-Date.now())}</span> · plantado por ${esc(pl.byName)}`}</small>
             ${ready?`<button type="button" class="ch7-btn" data-ch="harvest" data-v="${i}">🧺 Colher</button>`:""}</div>`;}).join("")}</div>`;
     }
@@ -309,7 +322,7 @@
   }
   function locked(text,mesaBtn){
     const badges=(T().badges||[]).filter(b=>b&&b.earned).length;
-    return `<div class="ch7-lock"><div class="ch7-lockart">${PX("house",110)}<span>${PX("lock",44)}</span></div>
+    return `<div class="ch7-lock"><div class="ch7-lockart"><span class="ch7-lockimg"></span><span class="ch7-lockbadge">${PX("lock",44)}</span></div>
       <h3>Chalé trancado</h3><p>${text}</p>
       <div class="ch7-badges">${Array.from({length:5},(_,i)=>`<i class="${i<badges?"on":""}">${PX("medal",26)}</i>`).join("")}</div>
       <ul class="ch7-preview"><li>${PX("bed",22)} Casa para os Pokémon</li><li>${PX("sprout",22)} Horta de frutas</li><li>${PX("dumbbell",22)} Treino sozinho</li><li>${PX("basket",22)} Coleta de itens</li><li>${PX("egg",22)} Creche e ovos</li></ul>

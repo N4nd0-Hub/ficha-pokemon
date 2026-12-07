@@ -18,37 +18,29 @@ body.ch7-open{overflow:hidden}
 .ch7-btn:disabled,.ch7-mini:disabled{opacity:.45;pointer-events:none}
 .ch7-mini{border:2px solid #181a24;border-radius:8px;background:#fff;font:700 10px var(--cl-pixel,monospace);padding:4px 8px;cursor:pointer;color:#2a2012}
 
-/* cena */
-.ch7-scene{position:relative;height:210px;overflow:hidden;border-bottom:4px solid #181a24;--sky1:#8fd3ff;--sky2:#d9f3ff;--grass:#7ac74c;--grass2:#5aa83a}
-.ch7-scene.tod-dusk{--sky1:#ff9e6b;--sky2:#ffd9a8;--grass:#8fb04a;--grass2:#6a8a34}
-.ch7-scene.tod-night{--sky1:#152048;--sky2:#2c3a78;--grass:#3e6a3a;--grass2:#2c4e2a}
-.ch7-sky{position:absolute;inset:0;background:linear-gradient(180deg,var(--sky1),var(--sky2) 70%)}
-.ch7-sun{position:absolute;right:9%;top:16px;width:38px;height:38px;background:#ffe066;box-shadow:0 0 0 4px #fff3a0,0 0 30px #fff3a0;image-rendering:pixelated}
-.tod-night .ch7-sun{background:#f3f0d8;box-shadow:0 0 0 4px rgba(255,255,255,.25),0 0 30px rgba(255,255,255,.3)}
-.ch7-cloud{position:absolute;height:14px;width:70px;background:#fff;box-shadow:12px -8px 0 0 #fff,28px -8px 0 0 #fff,44px 0 0 0 #fff;opacity:.85;animation:ch7-cloud 60s linear infinite}
-.ch7-cloud.c1{top:30px;left:-120px}.ch7-cloud.c2{top:62px;left:-220px;animation-duration:85s;animation-delay:-30s}
-.tod-night .ch7-cloud{opacity:.15}
-@keyframes ch7-cloud{to{transform:translateX(1400px)}}
-.ch7-hills{position:absolute;left:0;right:0;bottom:70px;height:60px;background:radial-gradient(60px 40px at 15% 100%,var(--grass2) 98%,transparent),radial-gradient(90px 55px at 55% 100%,var(--grass2) 98%,transparent),radial-gradient(70px 45px at 88% 100%,var(--grass2) 98%,transparent)}
-.ch7-ground{position:absolute;left:0;right:0;bottom:0;height:80px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 4px,transparent 4px 12px),var(--grass);border-top:4px solid var(--grass2)}
-.ch7-house{position:absolute;left:4%;bottom:52px;z-index:2;display:grid;justify-items:center;gap:2px}
-.ch7-house svg{width:clamp(90px,14vw,130px);height:auto;filter:drop-shadow(0 4px 0 rgba(0,0,0,.25))}
-.ch7-house b{font:700 9px var(--cl-pixel,monospace);background:#181a24;color:#ffe3b0;padding:2px 6px;border-radius:4px}
-.ch7-field{position:absolute;left:30%;bottom:18px;z-index:2;display:grid;grid-template-columns:repeat(5,30px);gap:4px}
-.ch7-soil{width:30px;height:22px;background:#8a5a34;border:2px solid #4e2f15;border-radius:4px;display:grid;place-items:center;position:relative}
-.ch7-soil.g1::after,.ch7-soil.g2::after{content:"";width:6px;height:8px;background:#5fd04a;border:2px solid #2a6a22;border-bottom:0}
-.ch7-soil.g2::after{width:10px;height:12px}
-.ch7-soil img{width:26px;height:26px;image-rendering:pixelated;margin-top:-10px}
-.ch7-dojo{position:absolute;right:20%;bottom:56px;z-index:2;width:58px;height:46px;display:grid;place-items:center;background:#d9b07a;border:3px solid #181a24;border-radius:6px 6px 0 0;box-shadow:inset 0 6px 0 #a5794a}
-.ch7-pond{position:absolute;right:3%;bottom:14px;width:110px;height:36px;background:#4f8de8;border:3px solid #2b5bb0;border-radius:50%;box-shadow:inset 0 6px 0 rgba(255,255,255,.25)}
-.ch7-walker{position:absolute;bottom:8px;z-index:3;width:44px;height:44px;display:grid;place-items:center;animation:ch7-walk calc(9s + var(--i)*1.3s) ease-in-out infinite alternate;animation-delay:calc(var(--i)*-1.7s)}
-.ch7-walker img{width:48px;height:48px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 3px 0 rgba(0,0,0,.3));animation:ch7-hop .6s steps(2) infinite}
-.ch7-walker i{width:30px;height:30px;border-radius:50%;background:var(--t);border:2px solid #181a24;display:grid;place-items:center;font-style:normal;font-weight:900;color:#fff}
+/* cena: arte da fazenda (assets/chalet/chalet-scene.png, 320×128) com os canteiros e os moradores por cima */
+.ch7-scene{position:relative;height:clamp(170px,30vw,300px);overflow:hidden;border-bottom:4px solid #181a24;
+  background:linear-gradient(180deg,#60b2ec 0 50%,#76ba4c 70%,#5aa43c)}
+.ch7-stage{position:relative;height:100%;aspect-ratio:5/2;margin:0 auto;background:url("../assets/chalet/chalet-scene.png") center/100% 100% no-repeat;image-rendering:pixelated}
+.ch7-scene::after{content:"";position:absolute;inset:0;pointer-events:none;transition:background .6s}
+.ch7-scene.tod-dusk::after{background:linear-gradient(180deg,rgba(255,120,60,.28),rgba(120,40,90,.18))}
+.ch7-scene.tod-night::after{background:linear-gradient(180deg,rgba(10,16,60,.55),rgba(6,10,40,.45))}
+.ch7-field{position:absolute;left:51.875%;top:73.44%;width:43.125%;height:23.44%;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(2,1fr);gap:4%}
+.ch7-cell{position:relative;display:grid;place-items:end center;border-radius:2px}
+.ch7-cell.off{background:repeating-linear-gradient(45deg,rgba(0,0,0,.18) 0 3px,transparent 3px 7px)}
+.ch7-cell.on{box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.ch7-spr{width:62%;height:auto;image-rendering:pixelated;margin-bottom:6%}
+.ch7-cell.ready .ch7-spr{width:74%}
+.ch7-fruit{position:absolute;left:50%;top:-6%;width:56%;transform:translateX(-50%);image-rendering:pixelated;animation:ch7-hop .8s steps(2) infinite;filter:drop-shadow(0 2px 0 rgba(0,0,0,.4))}
+.ch7-lawn{position:absolute;left:28%;width:22%;bottom:1%;height:22%}
+.ch7-walker{position:absolute;bottom:0;width:15%;aspect-ratio:1;display:grid;place-items:center;animation:ch7-walk calc(8s + var(--i)*1.3s) ease-in-out infinite alternate;animation-delay:calc(var(--i)*-1.7s)}
+.ch7-walker img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 3px 0 rgba(0,0,0,.3));animation:ch7-hop .6s steps(2) infinite}
+.ch7-walker i{width:70%;height:70%;border-radius:50%;background:var(--t);border:2px solid #181a24;display:grid;place-items:center;font-style:normal;font-weight:900;color:#fff}
 .ch7-walker.away{opacity:.25}
-@keyframes ch7-walk{to{transform:translateX(70px)}}
+@keyframes ch7-walk{to{transform:translateX(160%)}}
 @keyframes ch7-hop{50%{transform:translateY(-3px)}}
-.tod-night .ch7-walker img{filter:brightness(.7) drop-shadow(0 3px 0 rgba(0,0,0,.3))}
-
+.ch7-cell.ready .ch7-fruit{transform:translateX(-50%)}
+.ch7-sign{position:absolute;left:12%;top:4%;font:700 9px var(--cl-pixel,monospace);background:#5e3a1e;color:#ffe3b0;padding:3px 7px;border:2px solid #181a24;border-radius:4px;box-shadow:0 2px 0 #181a24}
 /* abas e conteúdo */
 .ch7-tabs{display:flex;gap:4px;padding:8px 10px;background:#efe1b8;border-bottom:3px solid #181a24;overflow-x:auto}
 .ch7-tabs button{position:relative;display:flex;align-items:center;gap:6px;border:3px solid #181a24;border-radius:10px;padding:6px 12px;background:#fff8e6;font:700 11px var(--cl-pixel,monospace);cursor:pointer;color:#2a2012;white-space:nowrap}
@@ -107,15 +99,17 @@ body.ch7-open{overflow:hidden}
 
 /* trancado */
 .ch7-lock{grid-row:2/-1;display:grid;align-content:center;justify-items:center;gap:12px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 30%,#fff8e6,#efe1b8)}
-.ch7-lockart{position:relative;filter:grayscale(.6) brightness(.9)}
-.ch7-lockart>svg{width:130px;height:auto}
-.ch7-lockart span{position:absolute;right:-18px;bottom:-8px;filter:none}
-.ch7-lockart span svg{width:48px;height:auto}
+.ch7-lockart{position:relative}
+.ch7-lockimg{display:block;width:min(560px,80vw);aspect-ratio:5/2;background:url("../assets/chalet/chalet-farm.png") center/100% 100% no-repeat;image-rendering:pixelated;border:4px solid #181a24;border-radius:10px;filter:grayscale(.55) brightness(.85);box-shadow:0 6px 0 rgba(0,0,0,.3)}
+.ch7-lockbadge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:rgba(255,248,230,.92);border:4px solid #181a24;box-shadow:0 4px 0 #181a24}
+.ch7-lockbadge svg{width:46px;height:auto}
 .ch7-lock h3{margin:0;font:400 22px var(--cl-title,inherit)}
 .ch7-lock p{margin:0;max-width:460px;font-size:14px}
 .ch7-badges{display:flex;gap:8px}
 .ch7-badges i{opacity:.3;filter:grayscale(1)}.ch7-badges i.on{opacity:1;filter:none}
 .ch7-preview{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .ch7-preview li{display:flex;align-items:center;gap:6px;padding:5px 10px;border:2px solid #181a24;border-radius:999px;background:#fff;font:700 10px var(--cl-pixel,monospace)}
-@media (max-width:700px){.ch7{padding:0}.ch7-win{height:100dvh;border-radius:0;border:0}.ch7-scene{height:170px}.ch7-field{left:36%;grid-template-columns:repeat(3,26px)}.ch7-soil{width:26px}.ch7-dojo{display:none}.ch7-pair{grid-template-columns:1fr}.ch7-heart{text-align:center}}
-@media (prefers-reduced-motion:reduce){.ch7-cloud,.ch7-walker,.ch7-walker img,.ch7-heart,.ch7-plot.ready .ch7-crop img{animation:none}}
+@media (max-width:700px){.ch7{padding:0}.ch7-win{height:100dvh;border-radius:0;border:0}.ch7-scene{height:auto}.ch7-stage{width:100%;height:auto}.ch7-pair{grid-template-columns:1fr}.ch7-heart{text-align:center}}
+@media (prefers-reduced-motion:reduce){.ch7-walker,.ch7-walker img,.ch7-heart,.ch7-fruit,.ch7-plot.ready .ch7-crop img{animation:none}}
+
+.ch7-crop .ch7-spr{width:44px;height:44px;margin:0}
