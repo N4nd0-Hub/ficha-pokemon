@@ -59,3 +59,21 @@
   html body .topbar #mobileToolsPanel>#themeBtn .top-personalize-arrow{display:none!important}
   html body .topbar #mobileToolsPanel>.tb-square{flex:0 0 52px!important;width:52px!important;height:52px!important;min-height:52px!important}
 }
+
+/* ícones em pixel art */
+.hub7-px{display:block;image-rendering:pixelated}
+.hub7-tico .hub7-px{width:28px;height:28px}
+.hub7-logo .hub7-px{width:32px;height:32px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
+.hub7-tile.gm .hub7-tico{background:#3a2d5e}
+
+/* Modo Pixel / Arcade: cantos retos, sombra dura e letras de pixel */
+html:is([data-font-theme="pixel"],[data-font-theme="arcade"]) .hub7-card{border-radius:4px;box-shadow:8px 8px 0 rgba(0,0,0,.45)}
+html:is([data-font-theme="pixel"],[data-font-theme="arcade"]) :is(.hub7-tile,.hub7-x,.hub7-logo,.hub7-tico,.hub7-pcbtn,.hub7-pcbtn span){border-radius:2px!important}
+html:is([data-font-theme="pixel"],[data-font-theme="arcade"]) .hub7-tile{box-shadow:4px 4px 0 #1b1d2a}
+html:is([data-font-theme="pixel"],[data-font-theme="arcade"]) .hub7-tile:hover{box-shadow:6px 6px 0 #1b1d2a;transform:translate(-2px,-2px)}
+html:is([data-font-theme="pixel"],[data-font-theme="arcade"]) .hub7-tile:active{box-shadow:0 0 0 #1b1d2a;transform:translate(3px,3px)}
+html:is([data-font-theme="pixel"],[data-font-theme="arcade"]) .hub7-pill{border-radius:0}
+html:is([data-font-theme="pixel"],[data-font-theme="arcade"]) .hub7-ttxt small{font:400 11px/1.45 "Silkscreen",ui-monospace,monospace;letter-spacing:.02em}
+html:is([data-font-theme="pixel"],[data-font-theme="arcade"]) .hub7-card>header small{font:400 11px "Silkscreen",ui-monospace,monospace}
+html:is([data-font-theme="pixel"],[data-font-theme="arcade"]) .hub7-dot{border-radius:0}
+html:is([data-font-theme="pixel"],[data-font-theme="arcade"]) .hub7-go{font-family:"Silkscreen",monospace}

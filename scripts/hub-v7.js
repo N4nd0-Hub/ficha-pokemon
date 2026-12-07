@@ -15,7 +15,23 @@
   const sfx=n=>{try{window.hhClassicSfx?.[n]?.();}catch(e){}};
   const ago=t=>{if(!t)return "";const s=Math.round((Date.now()-t)/1000);return s<60?"agora há pouco":s<3600?`há ${Math.round(s/60)} min`:s<86400?`há ${Math.round(s/3600)} h`:`há ${Math.round(s/86400)} d`;};
   const HIDE=["mesaBtn","backupBtn","shareBtn","exportBtn","importBtn","hhGmDexTopBtn"];
-  const ICO={cloud:"☁",mesa:"🎲",gm:"♛",backup:"🛟",share:"🖼",export:"⬇",import:"⬆"};
+  /* ícones em pixel art (12×12), iguais em qualquer aparelho e no modo Pixel */
+  const PAL={k:"#181a24",w:"#ffffff",y:"#ffd23f",G:"#c98a00",r:"#e0393e",b:"#1f9bb5",o:"#e3762a",l:"#bfe3ff",s:"#5fb84a",g:"#d8d2bf"};
+  const ART={
+    mesa:["............",".kkkkkkkkkk.",".kwwwwwwwwk.",".kwkkwwkkwk.",".kwkkwwkkwk.",".kwwwrrwwwk.",".kwwwrrwwwk.",".kwkkwwkkwk.",".kwkkwwkkwk.",".kwwwwwwwwk.",".kkkkkkkkkk.","............"],
+    gm:["............","............",".k...kk...k.","kyk.kyyk.kyk","kyykyyyykyyk","kyyyyyyyyyyk","kyyryyyyryyk","kyyyyyyyyyyk","kGGGGGGGGGGk",".kkkkkkkkkk.","............","............"],
+    backup:["............","....kkkk....","...kwwwwk...",".kkwwwwwwkk.","kwwwwbbwwwwk","kwwwbbbbwwwk","kwwbbbbbbwwk","kwwwwbbwwwwk",".kkkkbbkkkk.",".....bb.....","....kkkk....","............"],
+    export:[".....kk.....","....kbbk....","....kbbk....","....kbbk....","..kkkbbkkk..","...kbbbbk...","....kbbk....","k....kk....k","kk........kk","kgkkkkkkkkgk","kggggggggggk","kkkkkkkkkkkk"],
+    import:[".....kk.....","....kook....","...koooook..","..kkkookkk..","....kook....","....kook....","....kook....","k....kk....k","kk........kk","kgkkkkkkkkgk","kggggggggggk","kkkkkkkkkkkk"],
+    share:["kkkkkkkkkkkk","klllllllyylk","klllllllyylk","kllllllllllk","kllllslllllk","klllssslllk","kllsssssllsk","klsssssssssk","kssssssssssk","kssssssssssk","kkkkkkkkkkkk","............"],
+    cloud:["............","............","....kkkk....","...kwwwwk...",".kkwwwwwwkk.","kwwwwwwwwwwk","kwwwwwwwwwwk","kwwwwwwwwwwk",".kkkkkkkkkk.","............","............","............"]
+  };
+  function pxIcon(n,size=26){
+    const rows=ART[n]||ART.cloud;let r="";
+    rows.forEach((row,y)=>{let x=0;while(x<row.length){const c=row[x];if(c==="."||c===" "){x++;continue;}let w=1;while(row[x+w]===c)w++;r+=`<rect x="${x}" y="${y}" width="${w}" height="1" fill="${PAL[c]||"#000"}"/>`;x+=w;}});
+    return `<svg class="hub7-px" viewBox="0 0 12 12" width="${size}" height="${size}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
+  }
+  const ICO={cloud:pxIcon("cloud",30),mesa:pxIcon("mesa"),gm:pxIcon("gm"),backup:pxIcon("backup"),share:pxIcon("share"),export:pxIcon("export"),import:pxIcon("import")};
   let btn=null,root=null,pcbar=null;
 
   /* ---------- barra de cima ---------- */
@@ -58,7 +74,6 @@
     if(!root){root=document.createElement("div");root.className="hub7";root.hidden=true;document.body.appendChild(root);
       root.addEventListener("click",e=>{if(e.target===root)return close();const b=e.target.closest("[data-hub]");if(b)act(b.dataset.hub);});}
     root.hidden=false;render();sfx("page");
-    setTimeout(()=>root.querySelector(".hub7-tile")?.focus(),40);
   }
   function close(){if(root)root.hidden=true;}
   function tile(k,ico,title,sub,pill,cls=""){
@@ -70,7 +85,7 @@
     const mesaSub=s.joined?`<b>${esc(M.mesaName||"")}</b> · jogador ${esc(M.name||"")} · ficha enviada ${esc(ago(M.lastSync)||"…")}`:"Entre na mesa do Mestre com o código, ou crie a sua.";
     const mesaPill=s.joined?(s.mesaSt==="err"?["erro","bad"]:s.mesaSt==="ok"?["conectado","ok"]:["enviando…","wait"]):["fora","off"];
     root.innerHTML=`<div class="hub7-card" role="dialog" aria-label="Central da ficha">
-      <header><span class="hub7-logo">☁</span><div><b>Central da ficha</b><small>${n} Pokémon · ${esc(state.trainer?.name||"Treinador(a)")}</small></div><button type="button" class="hub7-x" data-hub="close" aria-label="Fechar">✕</button></header>
+      <header><span class="hub7-logo">${ICO.cloud}</span><div><b>Central da ficha</b><small>${n} Pokémon · ${esc(state.trainer?.name||"Treinador(a)")}</small></div><button type="button" class="hub7-x" data-hub="close" aria-label="Fechar">✕</button></header>
       <section><h4>Jogar junto</h4>
         ${tile("mesa",ICO.mesa,"Mesa",mesaSub,mesaPill)}
         ${s.gm?tile("gm",ICO.gm,"Painel do Mestre",`Mesa ${esc(M.gmName||M.gmCode||"")}: times, combate, entregas e histórico.`,["mestre","gold"],"gm"):""}
