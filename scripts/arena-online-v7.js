@@ -906,7 +906,7 @@
     const ready=open_?C.state.plots.filter(p=>p&&Date.now()>=p.end).length:0;
     const badges=(state.trainer?.badges||[]).filter(b=>b&&b.earned).length;
     return `<article class="ar10-card ar10-chalet ar8-frame${open_?"":" locked"}">
-      <div class="ar10-cart" aria-hidden="true">${PX("house",86)}${open_?"":`<span class="ar10-lock">${PX("lock",34)}</span>`}</div>
+      <div class="ar10-cart" aria-hidden="true">${open_?"":`<span class="ar10-lock">${PX("lock",30)}</span>`}</div>
       <div class="ar10-ctxt"><small>${PX("house",14)} Do grupo</small><h3>Chalé</h3>
         <p>${open_?`${n} morador${n===1?"":"es"} · casa, horta, treino e creche`:!joined?"Entre na Mesa para ver o chalé do grupo":"Trancado: abre depois dos 5 ginásios"}</p>
         <p class="ar10-cnote">${open_?(ready?`🧺 <b>${ready}</b> canteiro${ready>1?"s":""} pronto${ready>1?"s":""} para colher`:"Os Pokémon trabalham enquanto você está fora"):`🏅 ${badges}/5 insígnias`}</p></div>
