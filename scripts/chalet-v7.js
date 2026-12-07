@@ -49,10 +49,56 @@
   const FORAGE_OPTS=[[2,1],[4,2],[8,4]],TRAIN_OPTS=[[3,1,1],[8,2,3]];
   const EGG_H=3;
 
+  /* ---------------- hora de Brasília e céu ---------------- */
+  let fakeH=null;try{const q=new URLSearchParams(location.search).get("chaleHora");if(q!==null&&q!=="")fakeH=Number(q);}catch(e){}
+  function BRT(){
+    const p=new Intl.DateTimeFormat("en-GB",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+    const g=t=>p.find(x=>x.type===t)?.value||"0";let h=Number(g("hour"))%24,m=Number(g("minute")),s=Number(g("second"));
+    let hf=h+m/60+s/3600;if(fakeH!==null&&!isNaN(fakeH)){hf=((fakeH%24)+24)%24;h=Math.floor(hf);m=Math.floor((hf-h)*60);}
+    return {h,m,hf,day:`${g("year")}-${g("month")}-${g("day")}`};
+  }
+  /* [hora, céu em cima, céu embaixo, luz da paisagem, estrelas] */
+  const SKY=[[0,"#070b24","#1a1f4e",.5,1],[4.6,"#0b1030","#262a5a",.52,1],[5.5,"#2b2f6b","#c0607a",.64,.6],[6.3,"#4f74c0","#ffb37a",.84,.12],
+    [7.6,"#4aa0e8","#bfe6ff",1,0],[16.2,"#4aa0e8","#c6e8ff",1,0],[17.4,"#5d86c8","#ffd08a",.93,0],[18.3,"#4a3f8c","#ff7a4a",.8,.08],
+    [19.1,"#1f1d55","#7a3f7a",.63,.5],[20.2,"#0a0e2c","#1d2252",.5,1],[24,"#070b24","#1a1f4e",.5,1]];
+  const hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),mixC=(a,b,t)=>"#"+hx(a).map((v,i)=>Math.round(v+(hx(b)[i]-v)*t).toString(16).padStart(2,"0")).join("");
+  function skyAt(hf){
+    let i=0;while(i<SKY.length-2&&hf>=SKY[i+1][0])i++;const A=SKY[i],B=SKY[i+1],t=Math.max(0,Math.min(1,(hf-A[0])/(B[0]-A[0])));
+    return {top:mixC(A[1],B[1],t),bot:mixC(A[2],B[2],t),dim:A[3]+(B[3]-A[3])*t,stars:A[4]+(B[4]-A[4])*t};
+  }
+  const PHASES=[[0,"Madrugada","night"],[5,"Amanhecer","dawn"],[7,"Manhã","day"],[12,"Tarde","day"],[17,"Pôr do sol","dusk"],[19,"Noite","night"]];
+  const phaseOf=hf=>{let r=PHASES[0];for(const p of PHASES)if(hf>=p[0])r=p;return r;};
+  const dayTint=()=>phaseOf(BRT().hf)[2];
+
+  /* ---------------- os treinadores da mesa ---------------- */
+  const ROOMS=[
+    {n:"Adson",hair:"#3a2a1e",skin:"#f1c27d",shirt:"#e0393e",pants:"#2b3a67",color:"#e0393e"},
+    {n:"Juniper",hair:"#2f6b3f",skin:"#ffd9b8",shirt:"#7ac74c",pants:"#5a3a22",color:"#4fa65a"},
+    {n:"Virgil",hair:"#dcdce8",skin:"#e8b48a",shirt:"#4a5bd0",pants:"#24263a",color:"#4a5bd0"},
+    {n:"Owen",hair:"#c2702e",skin:"#ffd2a8",shirt:"#f0a020",pants:"#3a4a5a",color:"#e08a12"},
+    {n:"Faye",hair:"#f2a7cf",skin:"#ffe0c8",shirt:"#a070e0",pants:"#4a2a5a",color:"#a070e0"},
+    {n:"Kiichi",hair:"#18182a",skin:"#f3cfa0",shirt:"#22a6b8",pants:"#2a2a3a",color:"#1f97a8"}];
+  const WALLS=[["listras","Listras"],["flores","Florido"],["estrelas","Estrelado"],["madeira","Madeira"],["xadrez","Xadrez"],["ondas","Ondas"]];
+  const fold=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
+  const roomOf=name=>{const f=fold(name);return ROOMS.find(r=>{const n=fold(r.n);return f===n||f.split(/\s+/).includes(n)||f.startsWith(n);})||null;};
+  const myRoom=()=>roomOf(myName());
+  const myKey=()=>myRoom()?.n||myName();
+  const CHIBI=["..kkkk..",".kHHHHk.","kHHHHHHk","kHSSSSHk","kSkSSkSk",".kSSSSk.","..kCCk..",".kCCCCk.","kSCCCCSk",".kPPPPk.",".kPkkPk.",".kk..kk."];
+  function chibi(r,cls=""){
+    const pal={k:"#181a24",H:r.hair,S:r.skin,C:r.shirt,P:r.pants};let out="";
+    CHIBI.forEach((row,y)=>{let x=0;while(x<row.length){const c=row[x];if(!pal[c]){x++;continue;}let w=1;while(row[x+w]===c)w++;out+=`<rect x="${x}" y="${y}" width="${w}" height="1" fill="${pal[c]}"/>`;x+=w;}});
+    return `<svg class="ch7-chibi ${cls}" viewBox="0 0 8 12" shape-rendering="crispEdges" aria-hidden="true">${out}</svg>`;
+  }
+  const guestLook=name=>{let h=0;for(const ch of fold(name))h=(h*31+ch.charCodeAt(0))>>>0;const c=Object.values(TYPE_COLOR)[h%18];return {n:name,hair:["#3a2a1e","#c2702e","#18182a","#e8d27a"][h%4],skin:"#f1c27d",shirt:c,pants:"#2b3a67",color:c};};
+  const MAIL=[["oran-berry",3],["sitrus-berry",1],["poke-ball",3],["great-ball",2],["potion",2],["super-potion",1],["heart-scale",1],["star-piece",1],["leppa-berry",2],["lum-berry",1],["rare-candy",1],["pp-up",1]];
+  const ICONS_OK=["🍓","🍇","🍑","🍋","🍊","🍎","🍐","🍒","🥕","🌽","🍅","🥔","🍆","🌶️","🍄","🌻","🌷","🌹","🌸","🍀","🌿","🎃","🍉","🥥","🍯","🌾","🫐","🥝","💎","✨","🔮","⭐"];
+
   /* ---------------- dados compartilhados ---------------- */
   let C={unlocked:false,state:null,rev:0,loaded:false,err:""};
-  const blank=()=>({level:0,residents:[],plots:[],daycare:{a:"",b:""},log:[]});
-  function norm(s){s=s&&typeof s==="object"?s:blank();s.level=Math.max(0,Math.min(2,Number(s.level||0)));s.residents=Array.isArray(s.residents)?s.residents:[];
+  const blank=()=>({level:0,residents:[],plots:[],daycare:{a:"",b:""},log:[],customCrops:[],rooms:{},visits:{},mural:[],mail:{}});
+  function norm(s){s=s&&typeof s==="object"?s:blank();
+    s.customCrops=Array.isArray(s.customCrops)?s.customCrops.slice(0,24):[];s.rooms=s.rooms&&typeof s.rooms==="object"?s.rooms:{};
+    s.visits=s.visits&&typeof s.visits==="object"?s.visits:{};s.mural=Array.isArray(s.mural)?s.mural.slice(0,30):[];s.mail=s.mail&&typeof s.mail==="object"?s.mail:{};s.level=Math.max(0,Math.min(2,Number(s.level||0)));s.residents=Array.isArray(s.residents)?s.residents:[];
     const n=LEVELS[s.level].plots;s.plots=Array.isArray(s.plots)?s.plots.slice(0,n):[];while(s.plots.length<n)s.plots.push(null);s.daycare=s.daycare||{a:"",b:""};s.log=Array.isArray(s.log)?s.log.slice(0,40):[];return s;}
   async function load(){
     if(!mesa()?.joined?.())return;
@@ -109,18 +155,85 @@
     let msg=[];for(const [r,n] of gained){const p=localMon(r);if(!p)continue;const g=window.hhLife?window.hhLife.addHappy(p,Math.min(n,24)):(p.happiness=Math.min(255,Number(p.happiness||0)+n),n);if(g)msg.push(`${p.name} +${g}`);}
     if(msg.length){try{saveState();}catch(e){}toast(`🏡 A vida no chalé deixou o time feliz: ${msg.join(", ")} ♥`);}
   }
+  /* frutas oficiais ou plantas criadas pela mesa ("c:<id>") */
+  function cropOf(slug,s=C.state){
+    if(String(slug).startsWith("c:")){const c=(s?.customCrops||[]).find(x=>`c:${x.id}`===slug);return c?{...c,slug,custom:true,y:[c.y0,c.y1]}:null;}
+    const c=CROPS.find(x=>x.slug===slug);return c?{...c,name:itemName(slug)}:null;
+  }
+  const cropName=(slug,s)=>cropOf(slug,s)?.name||itemName(String(slug).replace(/^c:/,""));
+  const cropIcon=(c,cls="")=>c?.custom?`<span class="ch7-emo ${cls}" style="--cc:${esc(c.color||"#7ac74c")}">${esc(c.icon||"🌱")}</span>`:`<img class="${cls}" src="${itemSprite(c?.slug||"")}" alt="">`;
   async function plant(i,slug){
-    const crop=CROPS.find(c=>c.slug===slug);if(!crop)return;
+    const crop=cropOf(slug);if(!crop)return;
     const t=T();if(Number(t.money||0)<crop.cost){toast(`Precisa de ₽ ${crop.cost} para as sementes.`);return;}
     const ok=await mutate(s=>{if(s.plots[i])return false;const fast=helperOn(s);const dur=crop.h*H*(fast?.75:1);
-      s.plots[i]={slug,by:me(),byName:myName(),start:Date.now(),end:Date.now()+dur,fast};say(s,`${myName()} plantou ${itemName(slug)}${fast?" (com ajuda dos Pokémon: 25% mais rápido)":""}.`);});
-    if(ok){t.money=Number(t.money||0)-crop.cost;try{saveState();}catch(e){}sfx("select");}
+      s.plots[i]={slug,by:me(),byName:myName(),start:Date.now(),end:Date.now()+dur,fast};say(s,`${myName()} plantou ${crop.name}${fast?" (com ajuda dos Pokémon: 25% mais rápido)":""}.`);});
+    if(ok){t.money=Number(t.money||0)-crop.cost;try{saveState();}catch(e){}sfx("select");ui.justPlanted=i;burst(ui.rect,["🌱","✨","💧"],8);}
   }
   async function harvest(i){
     let got=null;
-    await mutate(s=>{const pl=s.plots[i];if(!pl||Date.now()<pl.end)return false;const crop=CROPS.find(c=>c.slug===pl.slug);const n=R(crop?.y?.[0]||1,crop?.y?.[1]||1)+(pl.fast?1:0);
-      got={slug:pl.slug,n};s.plots[i]=null;say(s,`${myName()} colheu ${itemName(pl.slug)} ×${n}.`);});
-    if(got){give(got.slug,got.n);toast(`🧺 ${itemName(got.slug)} ×${got.n} foi para a sua Bolsa.`);sfx("coin");}
+    await mutate(s=>{const pl=s.plots[i];if(!pl||Date.now()<pl.end)return false;const crop=cropOf(pl.slug,s);const n=R(crop?.y?.[0]||1,crop?.y?.[1]||1)+(pl.fast?1:0);
+      got={slug:pl.slug,n,crop};s.plots[i]=null;say(s,`${myName()} colheu ${crop?.name||itemName(pl.slug)} ×${n}.`);});
+    if(!got)return;
+    const c=got.crop;
+    if(c?.custom){window.hhTrainerInventory?.add({name:c.name,icon:c.icon||"🌱",category:"other",desc:c.desc||`Colhido na horta do Chalé (receita de ${c.byName||"alguém da mesa"}).`,price:Math.round(Number(c.cost||0)/2)},got.n);try{saveState();renderAll();}catch(e){}}
+    else give(got.slug,got.n);
+    toast(`🧺 ${c?.name||itemName(got.slug)} ×${got.n} foi para a sua Bolsa.`);sfx("coin");
+    burst(ui.rect,c?.custom?[esc(c.icon||"🌱"),"✨","⭐"]:[`<img src="${itemSprite(got.slug)}" alt="">`,"✨","⭐"],14);
+  }
+  /* plantas personalizadas da mesa */
+  async function createCrop(d){
+    const name=String(d.name||"").trim().slice(0,28);if(!name){toast("Dê um nome para a planta.");return;}
+    const num=(v,def)=>v===undefined||v===""?def:Number(v);
+    const h=Math.max(1,Math.min(48,Math.round(num(d.h,3)||3))),y0=Math.max(1,Math.min(9,Math.round(num(d.y0,1)||1))),y1=Math.max(y0,Math.min(9,Math.round(num(d.y1,3)||y0)));
+    const cost=Math.max(0,Math.min(9999,Math.round(num(d.cost,30)||0)));
+    const crop={id:Math.random().toString(36).slice(2,9),name,icon:String(d.icon||"🌱").slice(0,4),color:/^#[0-9a-f]{6}$/i.test(d.color)?d.color:"#7ac74c",h,y0,y1,cost,desc:String(d.desc||"").trim().slice(0,140),by:me(),byName:myName(),at:Date.now()};
+    const ok=await mutate(s=>{if(s.customCrops.length>=24){toast("A mesa já tem 24 plantas criadas. Apague uma antes.");return false;}
+      if(s.customCrops.some(c=>fold(c.name)===fold(name))){toast("Já existe uma planta com esse nome.");return false;}s.customCrops.push(crop);say(s,`${myName()} inventou uma planta nova: ${crop.icon} ${name}!`);});
+    if(ok===true){ui.draft={};ui.cform=false;sfx("level");burst(ui.rect,[esc(crop.icon),"✨","🌱"],12);}
+  }
+  async function deleteCrop(id){
+    await mutate(s=>{const c=s.customCrops.find(x=>x.id===id);if(!c)return false;if(c.by!==me()&&!mesa()?.isGm?.()){toast("Só quem criou pode apagar.");return false;}
+      if(s.plots.some(p=>p&&p.slug===`c:${id}`)){toast("Essa planta ainda está num canteiro. Colha antes de apagar.");return false;}
+      s.customCrops=s.customCrops.filter(x=>x!==c);say(s,`${myName()} tirou ${c.name} do livro de sementes.`);});
+  }
+  /* quartos, visitas, mural e correio */
+  async function visit(){
+    const k=myKey(),last=Number(C.state?.visits?.[k]||0);if(Date.now()-last<10*6e4)return;
+    try{await mutate(s=>{s.visits[k]=Date.now();for(const [n,t] of Object.entries(s.visits))if(Date.now()-t>14*864e5)delete s.visits[n];});}catch(e){}
+  }
+  async function setRoom(field,val){
+    const r=myRoom();if(!r)return;
+    await mutate(s=>{const o=s.rooms[r.n]=s.rooms[r.n]||{};if(field==="motto")o.motto=String(val||"").slice(0,90);else if(field==="wall"&&WALLS.some(w=>w[0]===val))o.wall=val;else return false;o.owner=me();});
+  }
+  async function likeRoom(n){
+    const day=BRT().day;let ok=false;
+    await mutate(s=>{const o=s.rooms[n]=s.rooms[n]||{};o.by=o.by||{};if(o.by[myKey()]===day){toast("Você já deixou um ♥ aqui hoje.");return false;}o.by[myKey()]=day;o.hearts=Number(o.hearts||0)+1;ok=true;
+      if(n!==myKey())say(s,`${myName()} visitou o quarto de ${n} e deixou um ♥.`);});
+    if(ok){sfx("select");burst(ui.rect,["♥","💖","✨"],10);}
+  }
+  async function postMural(text){
+    text=String(text||"").trim().slice(0,160);if(!text)return;const r=myRoom();
+    await mutate(s=>{s.mural.unshift({id:Math.random().toString(36).slice(2,9),by:me(),name:myName(),color:r?.color||guestLook(myName()).color,text,at:Date.now()});s.mural=s.mural.slice(0,30);});
+    ui.note="";sfx("select");
+  }
+  async function delMural(id){await mutate(s=>{const m=s.mural.find(x=>x.id===id);if(!m||(m.by!==me()&&!mesa()?.isGm?.()))return false;s.mural=s.mural.filter(x=>x!==m);});}
+  async function openMail(){
+    const day=BRT().day,k=myKey();let gift=null,money=0;
+    await mutate(s=>{if(s.mail[k]===day){toast("Você já abriu o correio hoje. Volte amanhã (horário de Brasília)!");return false;}s.mail[k]=day;gift=pick(MAIL);money=pick([0,0,100,150,200,300]);
+      say(s,`${myName()} abriu a caixa de correio do chalé.`);});
+    if(!gift)return;
+    give(gift[0],gift[1]);if(money){const t=T();t.money=Number(t.money||0)+money;try{saveState();renderAll();}catch(e){}}
+    ui.mailGift={slug:gift[0],n:gift[1],money,at:Date.now()};sfx("level");
+    burst(ui.rect,[`<img src="${itemSprite(gift[0])}" alt="">`,"🎉","✨","💌"],16);
+  }
+  /* partículas que saem do botão */
+  function burst(rect,icons,n=10){
+    if(!rect||matchMedia?.("(prefers-reduced-motion: reduce)")?.matches)return;
+    const box=document.createElement("div");box.className="ch7-fx";box.style.left=`${rect.left+rect.width/2}px`;box.style.top=`${rect.top+rect.height/2}px`;
+    for(let i=0;i<n;i++){const s=document.createElement("i");const a=Math.random()*Math.PI*2,d=40+Math.random()*70;
+      s.style.setProperty("--dx",`${Math.round(Math.cos(a)*d)}px`);s.style.setProperty("--dy",`${Math.round(Math.sin(a)*d*.7-60)}px`);s.style.setProperty("--r",`${Math.round(Math.random()*120-60)}deg`);
+      s.style.animationDelay=`${(Math.random()*.15).toFixed(2)}s`;s.innerHTML=icons[i%icons.length];box.appendChild(s);}
+    document.body.appendChild(box);setTimeout(()=>box.remove(),1600);
   }
   function give(slug,n){
     try{if(window.hhItemsUI?.addOfficial){window.hhItemsUI.addOfficial(slug,n);}
@@ -196,22 +309,39 @@
 
   /* ---------------- tela ---------------- */
   let root=null,timer=0;
-  const ui={tab:"casa",busy:false,picker:null};
+  const ui={tab:"casa",busy:false,picker:null,draft:{},cform:false,note:"",deco:null,undo:[],cat:"wall",view:null,rect:null,justPlanted:-1,mailGift:null};
   function open(){
     if(!root){root=document.createElement("div");root.className="ch7";root.hidden=true;document.body.appendChild(root);
-      root.addEventListener("click",e=>{const b=e.target.closest("[data-ch]");if(e.target===root)return close();if(b&&!b.disabled)act(b.dataset.ch,b.dataset.v,b.dataset.w);});
-      root.addEventListener("change",e=>{const s=e.target.closest("[data-chsel]");if(s&&s.value)act(s.dataset.chsel,s.value,s.dataset.w);});}
+      root.addEventListener("click",e=>{const b=e.target.closest("[data-ch]");if(e.target===root)return close();if(b&&!b.disabled){ui.rect=b.getBoundingClientRect();act(b.dataset.ch,b.dataset.v,b.dataset.w);}});
+      root.addEventListener("change",e=>{const s=e.target.closest("[data-chsel]");if(s&&s.value){ui.rect=s.getBoundingClientRect();act(s.dataset.chsel,s.value,s.dataset.w);}});
+      /* rascunhos (não somem quando a tela atualiza sozinha) */
+      root.addEventListener("input",e=>{const f=e.target.closest("[data-draft]");if(f){ui.draft[f.dataset.draft]=f.value;if(f.dataset.draft==="icon"||f.dataset.draft==="color"||f.dataset.draft==="name")paintDraft();return;}
+        const n=e.target.closest("[data-note]");if(n){ui.note=n.value;return;}const m=e.target.closest("[data-motto]");if(m){ui.motto=m.value;}});
+      root.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.closest("[data-note]")){e.preventDefault();ui.rect=e.target.getBoundingClientRect();act("note");}});}
     root.hidden=false;document.body.classList.add("ch7-open");render();sfx("page");
-    (async()=>{await load();render();if(C.unlocked)claimLiving().then(render).catch(()=>{});})();
+    (async()=>{await load();render();if(C.unlocked){claimLiving().then(render).catch(()=>{});visit().then(render).catch(()=>{});}})();
     clearInterval(timer);timer=setInterval(async()=>{if(root.hidden){clearInterval(timer);return;}if(document.hidden)return;await load();render();},10000);
-    clearInterval(open.tick);open.tick=setInterval(()=>{if(!root.hidden)paintTimers();},1000);
+    clearInterval(open.tick);open.tick=setInterval(()=>{if(!root.hidden){paintTimers();paintSky();}},1000);
   }
   function close(){if(root)root.hidden=true;document.body.classList.remove("ch7-open");clearInterval(timer);clearInterval(open.tick);try{document.dispatchEvent(new CustomEvent("hh:render"));}catch(e){}}
   async function act(a,v,w){
     if(a==="close")return close();
-    if(a==="tab"){ui.tab=v;ui.picker=null;render();return;}
+    if(a==="tab"){ui.tab=v;ui.picker=null;ui.top=true;render();return;}
     if(a==="picker"){ui.picker=ui.picker===v?null:v;render();return;}
     if(a==="mesa"){close();mesa()?.open();return;}
+    if(a==="cform"){ui.cform=!ui.cform;render();return;}
+    if(a==="cicon"){ui.draft.icon=v;render();return;}
+    if(a==="view"){ui.view=ui.view===v?null:v;ui.deco=null;ui.top=true;render();return;}
+    if(a==="decorate"){const r=myRoom();if(!r)return;ui.view=r.n;ui.deco=window.hhChaletRooms.clean(C.state?.rooms?.[r.n]?.deco);ui.undo=[];ui.motto=C.state?.rooms?.[r.n]?.motto||"";render();return;}
+    if(a==="dcat"){ui.cat=v;render();return;}
+    if(a==="dset"&&ui.deco){ui.undo.push(JSON.stringify(ui.deco));ui.undo=ui.undo.slice(-30);
+      if(v==="dollA"||v==="dollB"){const p=(state.pokemon||[]).find(x=>x.id===w);const id=Number(p?.apiData?.pokemonId||0);ui.deco[v]=id?{id,name:p.name}:null;}
+      else if(v==="color")ui.deco.color=w;else ui.deco[v]=w;render();return;}
+    if(a==="dundo"&&ui.undo.length){ui.deco=JSON.parse(ui.undo.pop());render();return;}
+    if(a==="drandom"&&ui.deco){ui.undo.push(JSON.stringify(ui.deco));for(const [k,,list] of window.hhChaletRooms.OPTS)ui.deco[k]=pick(list)[0];sfx("select");render();return;}
+    if(a==="dcancel"){ui.deco=null;render();return;}
+    if(a==="png"){const n=v,r=ROOMS.find(x=>x.n===n);const deco=n===ui.view&&ui.deco?ui.deco:C.state?.rooms?.[n]?.deco;const k=skyAt(BRT().hf);
+      window.hhChaletRooms.exportPng(deco,r,{...k,glow:Math.max(0,Math.min(1,(.86-k.dim)/.26))},`quarto-${fold(n)}.png`).catch(e=>toast("Não consegui gerar a imagem."));return;}
     if(ui.busy)return;ui.busy=true;render();
     try{
       if(a==="in")await moveIn(v);
@@ -224,10 +354,18 @@
       else if(a==="day")await setDaycare(w,v==="-"?"":v);
       else if(a==="egg")await takeEgg();
       else if(a==="reload")await load();
+      else if(a==="ccreate")await createCrop(ui.draft);
+      else if(a==="cdel"){if(confirm("Apagar essa planta do livro de sementes da mesa?"))await deleteCrop(v);}
+      else if(a==="dsave"){const r=myRoom();if(r&&ui.deco){const deco=ui.deco,motto=String(ui.motto||"").slice(0,90);
+        const ok=await mutate(s=>{const o=s.rooms[r.n]=s.rooms[r.n]||{};o.deco=deco;o.motto=motto;o.owner=me();o.at=Date.now();say(s,`${myName()} redecorou o quarto!`);});
+        if(ok===true){ui.deco=null;sfx("level");burst(ui.rect,["✨","🛏","⭐","💖"],14);}}}
+      else if(a==="like")await likeRoom(v);
+      else if(a==="note")await postMural(ui.note);
+      else if(a==="ndel")await delMural(v);
+      else if(a==="mail")await openMail();
     }catch(e){toast(e.message||String(e));}
     ui.busy=false;render();
   }
-  const dayTint=()=>{const h=new Date().getHours();return h>=19||h<6?"night":h>=17?"dusk":"day";};
   /* plantinhas em pixel art (estilo fazendinha): broto → muda → arbusto com a fruta */
   const SPAL={k:"#2a3a1e",g:"#5fb84a",G:"#3f8a34",l:"#9be07a",d:"#6b4426",b:"#8a5a34"};
   const SPR={
@@ -242,24 +380,131 @@
   function plotSprite(pl){
     if(!pl)return "";
     const pct=Math.min(1,(Date.now()-pl.start)/(pl.end-pl.start));
-    if(pct>=1)return `${sprite("s3")}<img class="ch7-fruit" src="${itemSprite(pl.slug)}" alt="">`;
+    if(pct>=1){const c=cropOf(pl.slug);return `${sprite("s3")}${c?.custom?`<span class="ch7-fruit em">${esc(c.icon||"🌱")}</span>`:`<img class="ch7-fruit" src="${itemSprite(pl.slug)}" alt="">`}`;}
     return sprite(pct>.5?"s2":"s1");
   }
+  /* janelas da casa (pixels da arte 320×128) */
+  const WINS=[[88,29,8,6],[62,45,8,8],[80,45,8,8],[98,45,8,8],[114,45,7,8],[56,69,8,8],[76,69,8,8],[102,69,8,8],[122,69,8,8],[57,94,5,5],[73,94,5,5],[111,94,5,5]];
+  const pct=(v,t)=>`${(v/t*100).toFixed(3)}%`;
   function scene(s){
     const lv=LEVELS[s.level];
     const walkers=s.residents.slice(0,10).map((r,i)=>`<span class="ch7-walker${busy(r)?" away":""}" style="--i:${i};left:${4+(i*37)%40}%" title="${esc(r.name)} · ${esc(r.ownerName)}${busy(r)?(r.job.kind==="train"?" · treinando":" · coletando"):""}">${r.img?`<img src="${esc(r.img)}" alt="">`:`<i style="--t:${TYPE_COLOR[r.types?.[0]]||"#999"}">${esc(r.name[0]||"?")}</i>`}</span>`).join("");
-    const cells=Array.from({length:10},(_,i)=>{const pl=s.plots[i];return i<s.plots.length?`<i class="ch7-cell${pl?" on":""}${pl&&Date.now()>=pl.end?" ready":""}">${plotSprite(pl)}</i>`:`<i class="ch7-cell off"></i>`;}).join("");
-    return `<div class="ch7-scene tod-${dayTint()}"><div class="ch7-stage">
-      <div class="ch7-field">${cells}</div>
-      <div class="ch7-lawn">${walkers}</div>
-      <b class="ch7-sign">${esc(lv.label)}</b>
-    </div></div>`;
+    const cells=Array.from({length:10},(_,i)=>{const pl=s.plots[i];return i<s.plots.length?`<i class="ch7-cell${pl?" on":""}${pl&&Date.now()>=pl.end?" ready":""}${ui.justPlanted===i?" just":""}">${plotSprite(pl)}</i>`:`<i class="ch7-cell off"></i>`;}).join("");
+    const here=Object.entries(s.visits||{}).filter(([,t])=>Date.now()-t<45*6e4).slice(0,8)
+      .map(([n,t],i)=>{const r=ROOMS.find(x=>x.n===n)||guestLook(n);return `<span class="ch7-guest${i%2?" up":""}" style="--i:${i};left:${3+i*12}%" title="${esc(n)} passou por aqui"><b style="--c:${r.color}">${esc(n)}</b>${chibi(r)}</span>`;}).join("");
+    const stars=Array.from({length:46},(_,i)=>`<i style="left:${(i*53)%100}%;top:${(i*29)%58}%;--d:${(i%7)*.45}s;--s:${1+(i%3)}px"></i>`).join("");
+    const clouds=[[8,"a",70],[18,"b",95],[4,"c",120],[26,"a",140],[12,"b",85]].map(([top,k,dur],i)=>`<i class="ch7-cloud c${k}" style="top:${top}%;--dur:${dur}s" data-dur="${dur}" data-i="${i}"></i>`).join("");
+    const wins=WINS.map(([x,y,w,h])=>`<i style="left:${pct(x,320)};top:${pct(y,128)};width:${pct(w,320)};height:${pct(h,128)}"></i>`).join("");
+    const flies=Array.from({length:12},(_,i)=>`<i style="left:${4+(i*41)%92}%;top:${62+(i*17)%34}%;--d:${(i%6)*.7}s;--dx:${(i%2?1:-1)*(10+i%4*6)}px"></i>`).join("");
+    return `<div class="ch7-scene">
+      <div class="ch7-sky"><div class="ch7-stars">${stars}<b class="ch7-shoot"></b></div><i class="ch7-sun"></i><i class="ch7-moon"></i>${clouds}<span class="ch7-birds"><i></i><i></i><i></i></span></div>
+      <div class="ch7-sides"></div>
+      <div class="ch7-frame">
+        <div class="ch7-stage">
+          <div class="ch7-field">${cells}</div>
+          <div class="ch7-lawn">${walkers}</div>
+          <div class="ch7-crowd">${here}</div>
+        </div>
+        <div class="ch7-glow"><span class="ch7-wins">${wins}</span><span class="ch7-smoke"><i></i><i></i><i></i></span><span class="ch7-flies">${flies}</span></div>
+        <b class="ch7-sign">${esc(lv.label)}</b>
+      </div>
+      <span class="ch7-clock"><i class="ch7-clock-ic"></i><b class="ch7-clock-t">--:--</b><small class="ch7-clock-p"></small></span>
+    </div>`;
   }
-  const TABS=[["casa","bed","Casa"],["horta","sprout","Horta"],["treino","dumbbell","Treino"],["coleta","basket","Coleta"],["creche","egg","Creche"],["diario","chat","Diário"]];
+  /* aplica o horário de Brasília no céu (roda a cada segundo, sem refazer o HTML) */
+  function paintSky(){
+    if(!root||root.hidden)return;
+    const sc=root.querySelector(".ch7-scene"),win=root.querySelector(".ch7-win");if(!win)return;
+    const t=BRT(),k=skyAt(t.hf),ph=phaseOf(t.hf),glow=Math.max(0,Math.min(1,(.86-k.dim)/.26));
+    const st=win.style;st.setProperty("--sky1",k.top);st.setProperty("--sky2",k.bot);st.setProperty("--dim",k.dim.toFixed(3));st.setProperty("--stars",k.stars.toFixed(3));st.setProperty("--glow",glow.toFixed(3));
+    win.dataset.tod=ph[2];
+    if(!sc)return;
+    const arc=(p)=>({x:4+p*92,y:58-Math.sin(Math.PI*p)*48});
+    const sunP=(t.hf-5.4)/13.4,moonP=(((t.hf-18)+24)%24)/12.6;
+    const sun=sc.querySelector(".ch7-sun"),moon=sc.querySelector(".ch7-moon");
+    if(sun){const a=arc(Math.max(-.05,Math.min(1.05,sunP)));sun.style.left=`${a.x}%`;sun.style.top=`${a.y}%`;sun.style.opacity=sunP>-.02&&sunP<1.02?1:0;sun.classList.toggle("low",sunP<.12||sunP>.88);}
+    if(moon){const a=arc(Math.max(-.05,Math.min(1.05,moonP)));moon.style.left=`${a.x}%`;moon.style.top=`${a.y}%`;moon.style.opacity=moonP>-.02&&moonP<1.02?1:0;}
+    sc.querySelectorAll(".ch7-cloud").forEach(c=>{if(c.dataset.set)return;c.dataset.set="1";const dur=Number(c.dataset.dur);c.style.animationDelay=`-${((Date.now()/1000+Number(c.dataset.i)*37)%dur).toFixed(1)}s`;});
+    const ct=sc.querySelector(".ch7-clock-t");if(ct)ct.textContent=`${String(t.h).padStart(2,"0")}:${String(t.m).padStart(2,"0")}`;
+    const cp=sc.querySelector(".ch7-clock-p");if(cp)cp.textContent=`${ph[1]} · Brasília`;
+  }
+  const TABS=[["casa","bed","Casa"],["quartos","door","Quartos"],["horta","sprout","Horta"],["treino","dumbbell","Treino"],["coleta","basket","Coleta"],["creche","egg","Creche"],["diario","chat","Diário"]];
   function resCard(r,extra=""){
     return `<article class="ch7-res${mine(r)?" mine":""}${busy(r)?" away":""}" style="--t:${TYPE_COLOR[r.types?.[0]]||"#999"}">
       <span class="ch7-face">${r.img?`<img src="${esc(r.img)}" alt="">`:`<i>${esc(r.name[0]||"?")}</i>`}</span>
       <div><b>${esc(r.name)}</b><small>Lv. ${r.level} · de ${esc(r.ownerName)}${mine(r)?" (você)":""}</small>${busy(r)?`<em class="ch7-job" data-end="${r.job.end}">${r.job.kind==="train"?"🏋 treinando":"🧺 coletando"} · <span class="ch7-t" data-end="${r.job.end}">${fmt(r.job.end-Date.now())}</span></em>`:""}</div>${extra}</article>`;
+  }
+  /* livro de sementes: plantas criadas pela mesa */
+  function seedBook(s){
+    const d=ui.draft,ic=d.icon||"🌱",col=d.color||"#7ac74c";
+    const list=s.customCrops.map(c=>`<article class="ch7-cc" style="--cc:${esc(c.color)}"><span class="ch7-emo big">${esc(c.icon)}</span><div><b>${esc(c.name)}</b><small>${c.h}h · rende ${c.y0}${c.y1!==c.y0?`–${c.y1}`:""} · semente ₽${c.cost}</small>${c.desc?`<em>${esc(c.desc)}</em>`:""}<small class="by">criada por ${esc(c.byName)}</small></div>
+      ${c.by===me()||mesa()?.isGm?.()?`<button type="button" class="ch7-mini" data-ch="cdel" data-v="${esc(c.id)}" title="Apagar">✕</button>`:""}</article>`).join("");
+    return `<section class="ch7-book"><header><h4 class="ch7-h">📖 Livro de sementes da mesa</h4><button type="button" class="ch7-btn${ui.cform?"":" gold"}" data-ch="cform">${ui.cform?"Fechar":"＋ Criar planta"}</button></header>
+      <p class="ch7-note">Invente plantas para a horta: frutas da sua região, ervas de poção, flores raras… Todo mundo da mesa pode plantar, e a colheita vai para a Bolsa (aba Itens) como item.</p>
+      ${ui.cform?`<div class="ch7-cform">
+        <div class="ch7-cprev" style="--cc:${esc(col)}"><span class="ch7-cprev-soil"></span><span class="ch7-emo huge">${esc(ic)}</span><b>${esc(d.name||"Nova planta")}</b></div>
+        <div class="ch7-cfields">
+          <label class="w2">Nome<input data-draft="name" maxlength="28" value="${esc(d.name||"")}" placeholder="Ex.: Morango Gigante"></label>
+          <label>Ícone<input data-draft="icon" maxlength="4" value="${esc(d.icon||"")}" placeholder="🌱"></label>
+          <label>Cor<input type="color" data-draft="color" value="${esc(col)}"></label>
+          <div class="ch7-icons w2">${ICONS_OK.map(e=>`<button type="button" class="${ic===e?"on":""}" data-ch="cicon" data-v="${e}">${e}</button>`).join("")}</div>
+          <label>Horas para crescer<input type="number" min="1" max="48" data-draft="h" value="${esc(d.h||"3")}"></label>
+          <label>Preço da semente (₽)<input type="number" min="0" max="9999" data-draft="cost" value="${esc(d.cost||"30")}"></label>
+          <label>Rende de<input type="number" min="1" max="9" data-draft="y0" value="${esc(d.y0||"1")}"></label>
+          <label>até<input type="number" min="1" max="9" data-draft="y1" value="${esc(d.y1||"3")}"></label>
+          <label class="w2">Descrição (vai para o item)<input data-draft="desc" maxlength="140" value="${esc(d.desc||"")}" placeholder="Ex.: Doce e suculento. Pokémon de Fogo adoram."></label>
+          <button type="button" class="ch7-btn gold w2" data-ch="ccreate">🌱 Guardar no livro</button>
+        </div></div>`:""}
+      ${list?`<div class="ch7-cclist">${list}</div>`:""}</section>`;
+  }
+  function paintDraft(){
+    const p=root?.querySelector(".ch7-cprev");if(!p)return;const d=ui.draft;
+    p.style.setProperty("--cc",d.color||"#7ac74c");p.querySelector(".ch7-emo").textContent=d.icon||"🌱";p.querySelector("b").textContent=d.name||"Nova planta";
+  }
+  /* quartos dos treinadores */
+  function roomsTab(s){
+    const R=window.hhChaletRooms;if(!R)return `<p class="ch7-note">Carregando os quartos…</p>`;
+    const mine_=myRoom(),day=BRT().day,mailDone=s.mail[myKey()]===day,g=ui.mailGift&&Date.now()-ui.mailGift.at<60000?ui.mailGift:null;
+    const lastSeen=n=>{const t=Number(s.visits[n]||0);if(!t)return "ainda não passou por aqui";const m=Math.round((Date.now()-t)/6e4);return m<45?"está no chalé agora":m<60*24?`passou há ${m<60?`${m} min`:`${Math.round(m/60)}h`}`:`passou há ${Math.round(m/1440)} dia(s)`;};
+    const resOf=n=>s.residents.filter(r=>roomOf(r.ownerName)?.n===n);
+    if(ui.view){
+      const r=ROOMS.find(x=>x.n===ui.view);if(!r){ui.view=null;return roomsTab(s);}
+      const o=s.rooms[r.n]||{},editing=!!ui.deco&&mine_?.n===r.n,deco=editing?ui.deco:o.deco;
+      const cat=R.OPTS.find(x=>x[0]===ui.cat)||R.OPTS[0];
+      const myMons=(state.pokemon||[]).filter(p=>Number(p.apiData?.pokemonId||0)>0);
+      const editor=editing?`<div class="ch7-deco">
+          <nav class="ch7-dcats">${R.OPTS.map(([k,l])=>`<button type="button" class="${ui.cat===k?"on":""}" data-ch="dcat" data-v="${k}">${l}</button>`).join("")}<button type="button" class="${ui.cat==="dolls"?"on":""}" data-ch="dcat" data-v="dolls">Pelúcias</button><button type="button" class="${ui.cat==="cor"?"on":""}" data-ch="dcat" data-v="cor">Cor</button></nav>
+          <div class="ch7-dopts">${ui.cat==="dolls"?["dollA","dollB"].map(slot=>`<div class="ch7-dslot2"><b>${slot==="dollA"?"Pelúcia na cama":"Pelúcia no tapete"}</b><div class="ch7-dolls"><button type="button" class="${!deco[slot]?"on":""}" data-ch="dset" data-v="${slot}" data-w="">Nenhuma</button>${myMons.slice(0,40).map(p=>`<button type="button" class="${deco[slot]?.id===Number(p.apiData.pokemonId)?"on":""}" data-ch="dset" data-v="${slot}" data-w="${esc(p.id)}" title="${esc(p.name)}"><img src="${R.dollSrc(p.apiData.pokemonId)}" alt="" loading="lazy"></button>`).join("")}</div></div>`).join("")+(myMons.length?"":`<p class="ch7-note">Pokémon oficiais da sua ficha aparecem aqui.</p>`)
+            :ui.cat==="cor"?`<div class="ch7-colors">${["",...ROOMS.map(x=>x.color),"#ff8fb1","#3fbf9f","#8a5a34","#2b2f45"].map(c=>`<button type="button" class="${(deco.color||"")===c?"on":""}" style="--c:${c||r.color}" data-ch="dset" data-v="color" data-w="${c}">${c?"":"Padrão"}</button>`).join("")}</div>`
+            :cat[2].map(([v,l])=>`<button type="button" class="ch7-dopt${deco[cat[0]]===v?" on":""}" data-ch="dset" data-v="${cat[0]}" data-w="${v}"><span class="ch7-dthumb">${R.svg({...deco,[cat[0]]:v},r,{trainer:false})}</span><small>${l}</small></button>`).join("")}</div>
+          <label class="ch7-motto">Frase na porta<input data-motto maxlength="90" value="${esc(ui.motto??"")}" placeholder="Ex.: Bate antes de entrar!"></label>
+          <div class="ch7-dbar"><button type="button" class="ch7-mini" data-ch="dundo" ${ui.undo.length?"":"disabled"}>↶ Desfazer</button><button type="button" class="ch7-mini" data-ch="drandom">🎲 Surpresa</button><button type="button" class="ch7-mini" data-ch="dcancel">Cancelar</button><button type="button" class="ch7-btn gold" data-ch="dsave">💾 Salvar quarto</button></div>
+        </div>`:"";
+      return `<div class="ch7-roomview${editing?" editing":""}" style="--rc:${esc(deco?.color||r.color)}">
+        <header><button type="button" class="ch7-mini" data-ch="view" data-v="${esc(r.n)}">← Todos os quartos</button><h3>Quarto de ${esc(r.n)}</h3><span class="ch7-hearts">♥ ${Number(o.hearts||0)}</span></header>
+        <div class="ch7-roombig"><div class="ch7-roomart">${R.svg(deco,r)}</div>${editor}</div>
+        ${!editing&&o.motto?`<p class="ch7-doorsign">“${esc(o.motto)}”</p>`:""}
+        <div class="ch7-rbar">
+          ${mine_?.n===r.n?(editing?"":`<button type="button" class="ch7-btn gold" data-ch="decorate">🛠 Decorar</button>`):`<button type="button" class="ch7-btn" data-ch="like" data-v="${esc(r.n)}" ${o.by?.[myKey()]===day?"disabled":""}>${PX("heart",18)} Deixar um ♥</button>`}
+          <button type="button" class="ch7-btn ghost" data-ch="png" data-v="${esc(r.n)}">⬇ Baixar PNG</button>
+          <small>${esc(r.n)} ${esc(lastSeen(r.n))}${resOf(r.n).length?` · ${resOf(r.n).length} Pokémon morando no chalé`:""}</small>
+        </div></div>`;
+    }
+    return `<div class="ch7-mailrow">
+        <button type="button" class="ch7-mailbox${mailDone?" done":" new"}" data-ch="mail" ${mailDone?"disabled":""}>${PX("mail",40)}<span><b>${mailDone?"Correio aberto hoje":"Tem carta no correio!"}</b><small>${mailDone?"Volte amanhã: o carteiro passa todo dia (Brasília)":`Um presente por dia para cada treinador${mine_?`, ${esc(mine_.n)}`:""}`}</small></span></button>
+        ${g?`<div class="ch7-gift"><img src="${itemSprite(g.slug)}" alt=""><span><b>${esc(itemName(g.slug))} ×${g.n}</b>${g.money?`<small>e ₽ ${g.money}</small>`:""}<small>foi para a sua Bolsa</small></span></div>`:""}
+      </div>
+      <p class="ch7-note">Cada treinador tem o seu quarto no chalé. Decore o seu (estilo Base Secreta), visite os outros e deixe um ♥ por dia.${mine_?"":` <b>Seu nome na mesa (${esc(myName())}) não bate com nenhum quarto</b>: dá para visitar, mas só os seis da mesa decoram.`}</p>
+      <div class="ch7-rooms">${ROOMS.map(r=>{const o=s.rooms[r.n]||{},on=Date.now()-Number(s.visits[r.n]||0)<45*6e4;
+        return `<article class="ch7-room${mine_?.n===r.n?" mine":""}${on?" online":""}" style="--rc:${esc(o.deco?.color||r.color)}">
+          <button type="button" class="ch7-roomthumb" data-ch="view" data-v="${esc(r.n)}" title="Entrar no quarto de ${esc(r.n)}">${R.svg(o.deco,r)}</button>
+          <div class="ch7-roomname"><span class="ch7-avatar">${chibi(r)}</span><div><b>${esc(r.n)}${mine_?.n===r.n?" <em>(você)</em>":""}</b><small>${on?"● no chalé agora":esc(lastSeen(r.n))}</small></div><span class="ch7-hearts">♥ ${Number(o.hearts||0)}</span></div>
+          ${o.motto?`<p class="ch7-motto-s">“${esc(o.motto)}”</p>`:""}
+        </article>`;}).join("")}</div>
+      <section class="ch7-mural"><h4 class="ch7-h">📌 Mural do chalé</h4>
+        <div class="ch7-noteform"><input data-note maxlength="160" value="${esc(ui.note||"")}" placeholder="Deixe um recado para a mesa…"><button type="button" class="ch7-btn gold" data-ch="note">Pregar</button></div>
+        <div class="ch7-notes">${s.mural.map((m,i)=>`<article class="ch7-pin" style="--c:${esc(m.color)};--r:${[-2,1.5,-1,2,0,-1.5][i%6]}deg"><p>${esc(m.text)}</p><small>— ${esc(m.name)} · ${new Date(m.at).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</small>${m.by===me()||mesa()?.isGm?.()?`<button type="button" data-ch="ndel" data-v="${esc(m.id)}" title="Tirar do mural">✕</button>`:""}</article>`).join("")||`<p class="ch7-note">Nenhum recado ainda. Seja o primeiro!</p>`}</div>
+      </section>`;
   }
   function body(s){
     const lv=LEVELS[s.level],myRes=s.residents.filter(mine),free=r=>!busy(r)&&s.daycare.a!==r.key&&s.daycare.b!==r.key;
@@ -276,12 +521,15 @@
       return `<div class="ch7-head"><p>Plante e volte depois: as frutas crescem em <b>horas reais</b>, mesmo com o site fechado. Quem colhe leva para a Bolsa.${fast?` <b class="ok">🌱 Há um Pokémon de Planta/Água/Terra em casa: tudo cresce 25% mais rápido e rende +1.</b>`:` Um morador de Planta, Água ou Terra faz crescer mais rápido.`}</p></div>
         <div class="ch7-plots">${s.plots.map((pl,i)=>{
           if(!pl)return `<div class="ch7-plot empty"><button type="button" class="ch7-plotbtn" data-ch="picker" data-v="p${i}">${PX("sprout",34)}<span>Plantar</span></button>
-            ${ui.picker===`p${i}`?`<div class="ch7-seeds">${CROPS.map(c=>`<button type="button" data-ch="plant" data-v="${c.slug}" data-w="${i}" title="${esc(itemName(c.slug))}: ${c.h}h · rende ${c.y[0]}${c.y[1]!==c.y[0]?`–${c.y[1]}`:""}"><img src="${itemSprite(c.slug)}" alt=""><b>${esc(itemName(c.slug).replace(/ Berry$/,""))}</b><small>${c.h}h · ₽${c.cost}</small></button>`).join("")}</div>`:""}</div>`;
-          const ready=Date.now()>=pl.end,pct=Math.min(100,Math.round(100*(Date.now()-pl.start)/(pl.end-pl.start)));
-          return `<div class="ch7-plot${ready?" ready":""}"><span class="ch7-crop g${ready?3:pct>50?2:1}">${ready?`<img src="${itemSprite(pl.slug)}" alt="">`:sprite(pct>50?"s2":"s1")}</span><b>${esc(itemName(pl.slug))}</b>
+            ${ui.picker===`p${i}`?`<div class="ch7-seeds">${CROPS.map(c=>`<button type="button" data-ch="plant" data-v="${c.slug}" data-w="${i}" title="${esc(itemName(c.slug))}: ${c.h}h · rende ${c.y[0]}${c.y[1]!==c.y[0]?`–${c.y[1]}`:""}"><img src="${itemSprite(c.slug)}" alt=""><b>${esc(itemName(c.slug).replace(/ Berry$/,""))}</b><small>${c.h}h · ₽${c.cost}</small></button>`).join("")}
+              ${s.customCrops.map(c=>`<button type="button" class="cc" style="--cc:${esc(c.color)}" data-ch="plant" data-v="c:${esc(c.id)}" data-w="${i}" title="${esc(c.name)}: ${c.h}h · rende ${c.y0}${c.y1!==c.y0?`–${c.y1}`:""}${c.desc?` · ${esc(c.desc)}`:""}"><span class="ch7-emo">${esc(c.icon)}</span><b>${esc(c.name)}</b><small>${c.h}h · ₽${c.cost}</small></button>`).join("")}</div>`:""}</div>`;
+          const ready=Date.now()>=pl.end,pct=Math.min(100,Math.round(100*(Date.now()-pl.start)/(pl.end-pl.start))),cr=cropOf(pl.slug,s);
+          return `<div class="ch7-plot${ready?" ready":""}${ui.justPlanted===i?" just":""}"><span class="ch7-crop g${ready?3:pct>50?2:1}">${ready?cropIcon(cr||{slug:pl.slug}):sprite(pct>50?"s2":"s1")}</span><b>${esc(cr?.name||itemName(pl.slug))}</b>
             <i class="ch7-bar"><em style="width:${pct}%"></em></i><small>${ready?"Pronto para colher!":`<span class="ch7-t" data-end="${pl.end}">${fmt(pl.end-Date.now())}</span> · plantado por ${esc(pl.byName)}`}</small>
-            ${ready?`<button type="button" class="ch7-btn" data-ch="harvest" data-v="${i}">🧺 Colher</button>`:""}</div>`;}).join("")}</div>`;
+            ${ready?`<button type="button" class="ch7-btn" data-ch="harvest" data-v="${i}">🧺 Colher</button>`:""}</div>`;}).join("")}</div>
+        ${seedBook(s)}`;
     }
+    if(ui.tab==="quartos")return roomsTab(s);
     if(ui.tab==="treino"||ui.tab==="coleta"){
       const kind=ui.tab==="treino"?"train":"forage",opts=kind==="train"?TRAIN_OPTS:FORAGE_OPTS;
       const list=s.residents.filter(r=>r.job?.kind===kind);
@@ -311,14 +559,16 @@
     else if(C.err&&!C.state)inner=locked(esc(C.err));
     else if(!C.unlocked)inner=locked("Liberado pelo Mestre depois dos <b>5 ginásios</b>. Ali o grupo vai ter casa, horta, treino e creche para os Pokémon.");
     else{const s=C.state;inner=`${scene(s)}
-      <nav class="ch7-tabs">${TABS.map(([k,i,l])=>`<button type="button" class="${ui.tab===k?"on":""}" data-ch="tab" data-v="${k}">${PX(i,20)}<span>${l}</span>${k==="horta"&&s.plots.some(p=>p&&Date.now()>=p.end)?`<i class="ch7-dot"></i>`:""}${(k==="treino"||k==="coleta")&&s.residents.some(r=>mine(r)&&r.job?.kind===(k==="treino"?"train":"forage")&&Date.now()>=r.job.end)?`<i class="ch7-dot"></i>`:""}${k==="creche"&&s.daycare.ok&&Date.now()>=s.daycare.start+EGG_H*H?`<i class="ch7-dot"></i>`:""}</button>`).join("")}</nav>
+      <nav class="ch7-tabs">${TABS.map(([k,i,l])=>`<button type="button" class="${ui.tab===k?"on":""}" data-ch="tab" data-v="${k}">${PX(i,20)}<span>${l}</span>${k==="horta"&&s.plots.some(p=>p&&Date.now()>=p.end)?`<i class="ch7-dot"></i>`:""}${(k==="treino"||k==="coleta")&&s.residents.some(r=>mine(r)&&r.job?.kind===(k==="treino"?"train":"forage")&&Date.now()>=r.job.end)?`<i class="ch7-dot"></i>`:""}${k==="creche"&&s.daycare.ok&&Date.now()>=s.daycare.start+EGG_H*H?`<i class="ch7-dot"></i>`:""}${k==="quartos"&&s.mail[myKey()]!==BRT().day?`<i class="ch7-dot"></i>`:""}</button>`).join("")}</nav>
       <section class="ch7-body${ui.busy?" busy":""}">${body(s)}</section>`;}
     const badges=(T().badges||[]).filter(b=>b&&b.earned).length;
     const html=`<div class="ch7-win" role="dialog" aria-label="Chalé">
       <header class="ch7-top"><span class="ch7-logo">${PX("house",34)}</span><div><b>Chalé</b><small>${joined?esc(mesa().state.mesaName||"Mesa"):"do grupo"} · ${C.unlocked&&C.state?`${C.state.residents.length} morador${C.state.residents.length===1?"":"es"}`:`🏅 ${badges}/5 insígnias`}</small></div>
         <button type="button" class="ch7-btn ghost" data-ch="reload" title="Atualizar">⟳</button><button type="button" class="ch7-btn ghost" data-ch="close">✕ Fechar</button></header>${inner}</div>`;
     if(root._html===html)return;root._html=html;
-    const sc=root.querySelector(".ch7-body")?.scrollTop||0;root.innerHTML=html;const b=root.querySelector(".ch7-body");if(b)b.scrollTop=sc;
+    const sc=root.querySelector(".ch7-body")?.scrollTop||0;const fx=document.activeElement;const fk=fx&&root.contains(fx)?(fx.dataset.draft||fx.dataset.note!==undefined&&"note"||fx.dataset.motto!==undefined&&"motto"):null;
+    root.innerHTML=html;const b=root.querySelector(".ch7-body");if(b)b.scrollTop=ui.top?0:sc;ui.top=false;paintSky();ui.justPlanted=-1;
+    if(fk){const el=root.querySelector(fk==="note"?"[data-note]":fk==="motto"?"[data-motto]":`[data-draft="${fk}"]`);if(el){el.focus();try{el.setSelectionRange(el.value.length,el.value.length);}catch(e){}}}
   }
   function locked(text,mesaBtn){
     const badges=(T().badges||[]).filter(b=>b&&b.earned).length;

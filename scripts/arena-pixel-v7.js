@@ -335,6 +335,48 @@
       "..kyyyyYYk..",
       "...kkkkkk...",
       "............"
+    ],
+    door:[
+      "...kkkkkk...",
+      "..knnnnnnk..",
+      ".knMnnnnMnk.",
+      ".knMnnnnMnk.",
+      ".knnnnnnnnk.",
+      ".knMnnnnMnk.",
+      ".knMnnnyMnk.",
+      ".knMnnnnMnk.",
+      ".knnnnnnnnk.",
+      ".knMnnnnMnk.",
+      "kkkkkkkkkkkk",
+      "............"
+    ],
+    mail:[
+      "............",
+      "............",
+      "kkkkkkkkkkkk",
+      "kwkwwwwwwkwk",
+      "kwwkwwwwkwwk",
+      "kwwwkwwkwwwk",
+      "kwwwwkkwwwwk",
+      "kwwwwwwwwrwk",
+      "kwwwwwwwrrrk",
+      "kwwwwwwwwrwk",
+      "kkkkkkkkkkkk",
+      "............"
+    ],
+    heart:[
+      "............",
+      "..kkk..kkk..",
+      ".krrrkkrrrk.",
+      "krwwrrrrrrRk",
+      "krwrrrrrrrRk",
+      "krrrrrrrrrRk",
+      ".krrrrrrrRk.",
+      "..krrrrrRk..",
+      "...krrrRk...",
+      "....krRk....",
+      ".....kk.....",
+      "............"
     ]
 
   };
