@@ -14,8 +14,20 @@
   const KEY="hh_mesa_v1";
   const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const toast=m=>{try{showToast(m);}catch(e){}};
-  const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){return {};}};
-  const store=v=>{try{localStorage.setItem(KEY,JSON.stringify(v));}catch(e){}};
+  /* O login da mesa fica guardado em três lugares (localStorage, IndexedDB e
+     um cookie de 400 dias) e o navegador é avisado para não apagar os dados do
+     site. Atualizar a página, Ctrl+F5 ou uma versão nova não desconectam. */
+  const CK="hh_mesa";
+  const LOGIN_KEYS=["player","token","recover","mesa","mesaName","name","gm","gmCode","gmName"];
+  const loginOf=v=>{const o={};LOGIN_KEYS.forEach(k=>{if(v&&v[k])o[k]=v[k];});return o;};
+  const readCookie=()=>{try{const m=document.cookie.match(/(?:^|;\s*)hh_mesa=([^;]*)/);return m?JSON.parse(decodeURIComponent(m[1])):null;}catch(e){return null;}};
+  const writeCookie=v=>{try{const o=loginOf(v);delete o.mesaName;delete o.gmName;const txt=encodeURIComponent(JSON.stringify(o));
+    document.cookie=Object.keys(o).length?`${CK}=${txt}; max-age=34560000; path=/; SameSite=Lax${location.protocol==="https:"?"; Secure":""}`:`${CK}=; max-age=0; path=/`;}catch(e){}};
+  const idb=(mode,fn)=>new Promise(ok=>{try{const r=indexedDB.open("hh_mesa",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");
+    r.onsuccess=()=>{try{const tx=r.result.transaction("kv",mode),st=tx.objectStore("kv"),q=fn(st);tx.oncomplete=()=>ok(q?.result);tx.onerror=()=>ok(null);}catch(e){ok(null);}};r.onerror=()=>ok(null);}catch(e){ok(null);}});
+  const load=()=>{let v={};try{v=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){}
+    if(!v.player&&!v.gm){const c=readCookie();if(c&&(c.player||c.gm))v={...v,...c};}return v;};
+  const store=v=>{try{localStorage.setItem(KEY,JSON.stringify(v));}catch(e){}writeCookie(v);idb("readwrite",st=>st.put(loginOf(v),"login"));};
   let M=load();
   let sb=null,dirty=false,pushTimer=null,pushing=false,lastSync=M.lastSync||0,syncErr="",ui={tab:"join"};
 
@@ -29,7 +41,17 @@
     if(error)throw new Error(String(error.message||error).replace(/^.*?:\s*(?=[A-ZÁÉÍÓÚ])/,""));
     return data;
   }
-  const joined=()=>!!(M.player&&M.token);
+  const joined=()=>!!(M.player&&(M.token||M.recover));
+  const tok=()=>M.token||M.recover;
+  /* se a chave deste aparelho deixar de valer, entra de novo sozinho com o código pessoal */
+  async function reauth(){
+    if(!M.recover)return false;
+    try{const r=await rpc("hh_player_recover",{p_recover:M.recover});if(r?.player!==M.player)return false;M.token=r.token;M.mesaName=r.mesaName||M.mesaName;store(M);return true;}catch(e){return false;}
+  }
+  async function prpc(fn,args){
+    try{return await rpc(fn,{...args,p_id:M.player,p_token:tok()});}
+    catch(e){if(/inválida/i.test(e.message||"")&&await reauth())return await rpc(fn,{...args,p_id:M.player,p_token:tok()});throw e;}
+  }
   const isGm=()=>!!(M.gm&&M.gmCode);
 
   /* ---------- cópia da ficha para a nuvem (artes encolhidas) ---------- */
@@ -73,14 +95,17 @@
     return {
       trainer:String(t.name||"").slice(0,40),player:String(t.player||"").slice(0,40),photo:/^https?:/.test(String(t.photo||""))?t.photo:"",money:Number(t.money||0),vida,
       team:team.map(p=>({id:p.id,name:String(p.name||"").slice(0,30),level:Number(p.level||1),hp:Number(p.currentHp||0),max:Number(p.maxHp||0),
-        types:[p.type1,p.type2].filter(Boolean),img:artOf(p),status:p.status||"",ppg:Number(p.currentPpg||0),item:p.heldItem||p.item||""})),
+        types:[p.type1,p.type2].filter(Boolean),img:artOf(p),status:statusOf(p),ppg:Number(p.currentPpg||0),item:p.heldItem||p.item||""})),
       box:(state.pokemon||[]).length-team.length,
+      boxList:(state.pokemon||[]).filter(p=>(p.storageGroup||"team")!=="team").slice(0,80).map(p=>({id:p.id,name:String(p.name||"").slice(0,30),level:Number(p.level||1),types:[p.type1,p.type2].filter(Boolean)})),
+      applied:(M.applied||[]).slice(-40),
       bag,inv,
       badges:(t.badges||[]).filter(b=>b&&b.earned).map(b=>String(b.name||"Insígnia")),
       dex:{seen:Object.keys(dex.seen||{}).length,caught:Object.keys(dex.caught||{}).length},
       at:Date.now()
     };
   }
+  function statusOf(p){try{return normalizePokemonStatusCondition(p)||"";}catch(e){return (Array.isArray(p.conditions)&&p.conditions[0])||"";}}
   /* o que mudou desde o último envio vira uma linha no histórico */
   function diff(a,b){
     if(!a||!b)return [];
@@ -108,23 +133,28 @@
     try{
       const sum=summary(),events=diff(M.lastSum,sum);
       const sheet=await cloudSheet();
-      await rpc("hh_player_push",{p_id:M.player,p_token:M.token,p_sheet:sheet,p_summary:sum,p_events:events});
+      await prpc("hh_player_push",{p_sheet:sheet,p_summary:sum,p_events:events});
       M.lastSum=sum;M.lastSync=lastSync=Date.now();syncErr="";store(M);
-    }catch(e){syncErr=e.message||"Falha ao enviar";dirty=true;if(/inválida/i.test(syncErr)){toast("A sessão da mesa expirou neste aparelho. Entre de novo com seu código pessoal.");M.token="";store(M);}}
+    }catch(e){syncErr=e.message||"Falha ao enviar";dirty=true;if(/inválida/i.test(syncErr))syncErr="Você foi removido da mesa ou o código pessoal mudou. Entre de novo pela aba Outro aparelho.";}
     pushing=false;paintBtn();if(ui.open)render();
   }
 
   /* ---------- entregas do Mestre ---------- */
   async function pullGrants(){
     if(!joined())return;
-    let list=[];try{list=await rpc("hh_player_grants",{p_id:M.player,p_token:M.token})||[];}catch(e){return;}
+    if(pullGrants.busy)return;pullGrants.busy=true;
+    let list=[];try{list=await prpc("hh_player_grants",{})||[];}catch(e){pullGrants.busy=false;return;}
+    let n=0;
     for(const g of list){
       let ok=false;
-      try{ok=await rpc("hh_player_claim",{p_id:M.player,p_token:M.token,p_grant:g.id});}catch(e){ok=false;}
+      try{ok=await prpc("hh_player_claim",{p_grant:g.id});}catch(e){ok=false;}
       if(!ok)continue;
-      const msg=applyGrant(g);if(msg)toast("🎁 Do Mestre: "+msg+(g.note?` — “${g.note}”`:""));
+      let msg="";try{msg=await applyGrant(g);}catch(e){console.error(e);}
+      M.applied=[...(M.applied||[]),g.id].slice(-40);n++;
+      if(msg)toast((g.kind==="patch"?"♛ Mestre: ":"🎁 Do Mestre: ")+msg+(g.note?` — “${g.note}”`:""));
     }
-    if(list.length){try{saveState();renderAll();}catch(e){}}
+    if(n){store(M);try{renderAll();}catch(e){}try{saveState();}catch(e){}dirty=true;setTimeout(()=>push(true),400);}
+    pullGrants.busy=false;
   }
   function applyGrant(g){
     const p=g.payload||{},t=ensureTrainerData();
@@ -146,7 +176,66 @@
       return `Insígnia ${p.name||""}`;}
     if(g.kind==="quest"){t.quests=t.quests||[];if(!t.quests.some(q=>q.id===p.id))t.quests.push({...p,at:Date.now(),done:false});try{document.dispatchEvent(new CustomEvent("hh:quest",{detail:p}));}catch(e){}return `Nova missão: ${p.title||""}`;}
     if(g.kind==="note")return p.text||"recado";
+    if(g.kind==="patch")return applyPatch(p);
+    if(g.kind==="mon")return giveMon(p);
     return "";
+  }
+
+  /* ---------- mudanças feitas pelo Mestre (combate, correções) ---------- */
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const numOp=(cur,o)=>o==null?cur:typeof o==="object"?("set" in o?Number(o.set):Number(cur||0)+Number(o.add||0)):Number(o);
+  function withCurrent(X,fn){
+    const back=current;
+    try{current=X;state.currentId=X.id;return fn();}
+    finally{const keep=(state.pokemon||[]).includes(back)?back:(state.pokemon||[])[0];if(keep){current=keep;state.currentId=keep.id;}}
+  }
+  function applyPatch(p){
+    const t=ensureTrainerData(),out=[];
+    for(const op of p.ops||[]){
+      try{
+        if(op.t==="mon"){
+          const X=(state.pokemon||[]).find(x=>x.id===op.id);if(!X)continue;
+          if(op.release){state.pokemon=state.pokemon.filter(x=>x!==X);out.push(`${X.name} foi solto`);continue;}
+          if(op.name&&op.name!==X.name)X.name=String(op.name).slice(0,40);
+          if(op.level&&Number(op.level)!==Number(X.level)){
+            const lv=clamp(Math.round(Number(op.level)),1,100);
+            withCurrent(X,()=>{const el=document.getElementById("level");
+              if(el){el.value=String(lv);el.dispatchEvent(new Event("change",{bubbles:true}));}else{X.level=lv;try{syncNatureBonus(X);}catch(e){}}});
+          }
+          const max=Math.max(1,Number(X.maxHp||1));
+          if(op.heal){X.currentHp=max;X.conditions=[];try{resetStatusRuntimeFor(X,"");}catch(e){}}
+          if(op.hp!=null)X.currentHp=clamp(Math.round(numOp(X.currentHp,op.hp)),0,max);
+          if("status" in op){const s=op.status?normalizeStatusInternalName(op.status):"";X.conditions=s?[s]:[];try{resetStatusRuntimeFor(X,s);}catch(e){}}
+          if(op.ppg!=null)X.currentPpg=Math.max(0,Math.round(numOp(X.currentPpg,op.ppg)));
+          if("item" in op){const it=String(op.item||"").trim();
+            if(it&&typeof registerOfficialItem==="function"&&typeof officialItemByQuery==="function"&&officialItemByQuery(it))withCurrent(X,()=>{try{registerOfficialItem(it,{equip:true});}catch(e){X.heldItem=it;}});
+            else X.heldItem=it;}
+          if(op.group==="team"||op.group==="box")X.storageGroup=op.group;
+        }
+        else if(op.t==="money")t.money=Math.max(0,Math.round(numOp(t.money,op.v)*100)/100);
+        else if(op.t==="bag"){state.combatBag=state.combatBag||{};const q=Math.max(0,Math.round(numOp(state.combatBag[op.slug],op.v)));if(q)state.combatBag[op.slug]=q;else delete state.combatBag[op.slug];}
+        else if(op.t==="inv"){const items=t.inventory?.items||[];const it=items.find(i=>i.name===op.name);if(it){it.qty=Math.max(0,Math.round(numOp(it.qty,op.v)));if(!it.qty)t.inventory.items=items.filter(i=>i!==it);}}
+        else if(op.t==="vida"){try{const X=window.hhExplore.state,mx=window.hhExplore.maxHp();X.hp=clamp(numOp(window.hhExplore.hpNow(),op.v),0,mx);X.at=Date.now();}catch(e){}}
+        else if(op.t==="healAll"){(state.pokemon||[]).filter(x=>(x.storageGroup||"team")==="team").forEach(x=>{x.currentHp=Math.max(1,Number(x.maxHp||1));x.conditions=[];try{resetStatusRuntimeFor(x,"");}catch(e){}});out.push("equipe curada");}
+      }catch(e){console.error("patch",op,e);}
+    }
+    return p.label||out.join(", ")||"ficha ajustada";
+  }
+  async function giveMon(p){
+    const name=String(p.species||"").trim();if(!name||typeof createBlankPokemon!=="function")return "";
+    const back=current,teamCount=(state.pokemon||[]).filter(x=>(x.storageGroup||"team")==="team").length;
+    let gm=null;try{gm=(window.HH_GM_CATALOG_BRIDGE?.getCatalog()||[]).find(s=>String(s.name||"").toLowerCase()===name.toLowerCase());}catch(e){}
+    createBlankPokemon();const fresh=current;
+    try{await searchPokemonFromApi(gm?gm.id:name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""),gm?{}:{official:true});}catch(e){}
+    if(!fresh.name||/^novo/i.test(fresh.name))fresh.name=name;
+    fresh.storageGroup=p.group==="box"||teamCount>=6?"box":"team";
+    if(p.shiny)fresh.shiny=true;
+    const lv=clamp(Number(p.level)||5,1,100);
+    if(lv>1&&current===fresh){const el=document.getElementById("level");if(el){el.value=String(lv);el.dispatchEvent(new Event("change",{bubbles:true}));}else fresh.level=lv;}
+    if(p.nick)fresh.name=String(p.nick).slice(0,40);
+    fresh.notes=[fresh.notes,"Recebido do Mestre."].filter(Boolean).join("\n");
+    if(back&&(state.pokemon||[]).includes(back)){current=back;state.currentId=back.id;}
+    return `${fresh.name} (Lv. ${fresh.level}) ${fresh.storageGroup==="team"?"entrou na equipe":"foi para o PC"}`;
   }
 
   /* ---------- ações ---------- */
@@ -157,7 +246,7 @@
       if(kind==="join"){
         if(!f("code")||!f("name"))throw new Error("Preencha o código da mesa e o seu nome.");
         const r=await rpc("hh_mesa_join",{p_code:f("code"),p_name:f("name")});
-        M={...M,player:r.player,token:r.token,recover:r.recover,mesa:r.mesa,mesaName:r.mesaName,name:f("name"),lastSum:null};store(M);
+        M={...M,player:r.player,token:r.token,recover:String(r.recover||"").replace(/[^A-Za-z0-9]/g,"").toUpperCase()||r.recover,mesa:r.mesa,mesaName:r.mesaName,name:f("name"),lastSum:null};store(M);
         ui.fresh=true;await push(true);toast(`Você entrou na mesa ${r.mesaName}!`);
       }else if(kind==="recover"){
         if(!f("recover"))throw new Error("Digite o seu código pessoal.");
@@ -180,7 +269,7 @@
   }
   async function leave(){
     if(!confirm("Sair da mesa? A cópia da sua ficha na nuvem é apagada; as fichas deste aparelho continuam aqui."))return;
-    try{await rpc("hh_player_leave",{p_id:M.player,p_token:M.token});}catch(e){}
+    try{await prpc("hh_player_leave",{});}catch(e){}
     M={gm:M.gm,gmCode:M.gmCode,gmName:M.gmName};store(M);render();paintBtn();
   }
 
@@ -206,7 +295,7 @@
       else if(a==="gm-open"){close();window.hhGmPanel?.open();}
       else if(a==="gm-out"){if(confirm("Desconectar o Mestre deste aparelho? Guarde o código do Mestre para entrar de novo.")){delete M.gm;delete M.gmCode;delete M.gmName;store(M);render();}}
       else if(a==="ok-new"){ui.newGm=false;ui.fresh=false;render();}
-      else if(a==="rename"){const n=prompt("Nome do jogador na mesa (não muda nada na ficha):",M.name||"");if(n&&n.trim()){rpc("hh_player_rename",{p_id:M.player,p_token:M.token,p_name:n.trim()}).then(v=>{M.name=v;store(M);render();toast("Nome do jogador atualizado na mesa.");},e=>toast(e.message));}}
+      else if(a==="rename"){const n=prompt("Nome do jogador na mesa (não muda nada na ficha):",M.name||"");if(n&&n.trim()){prpc("hh_player_rename",{p_name:n.trim()}).then(v=>{M.name=v;store(M);render();toast("Nome do jogador atualizado na mesa.");},e=>toast(e.message));}}
     });
     root.addEventListener("submit",e=>{e.preventDefault();act(e.target.dataset.ms,e.target);});
     paintBtn();
@@ -236,7 +325,7 @@
         <div class="ms7-mesa"><small>Você está na mesa</small><b>${esc(M.mesaName||"")}</b><span>código ${esc(M.mesa||"")}</span></div>
         <div class="ms7-who"><div><small>Jogador</small><b>${esc(M.name||"")}</b><em>Só na mesa: o Cartão de Treinador não muda.</em></div><button type="button" class="ms7-mini" data-ms="rename">Trocar nome</button></div>
         <div class="ms7-sync ${syncErr?"err":""}"><i class="ms7-dot" data-st="${btn?.dataset.st||""}"></i><span>${pushing?"Enviando a ficha…":syncErr?"Não consegui enviar: "+esc(syncErr):`Ficha na nuvem: ${ago(lastSync)}`}</span><button type="button" class="ms7-mini" data-ms="sync">Enviar agora</button></div>
-        <div class="ms7-rec"><small>Seu código pessoal</small><p>Use para abrir a sua ficha em outro aparelho. Não passe para ninguém.</p>
+        <div class="ms7-rec"><small>Seu código pessoal</small><p>Use para abrir a sua ficha em outro aparelho (só uma vez por aparelho: depois fica salvo, mesmo atualizando a página). Não passe para ninguém.</p>
           ${ui.show?`<button type="button" class="ms7-code" data-ms="copy" data-v="${esc(M.recover||"")}">${esc(M.recover||"—")}<small>copiar</small></button>`:`<button type="button" class="ms7-mini" data-ms="reveal">Mostrar código</button>`}</div>
         ${ui.fresh?`<p class="ms7-hint">✨ Pronto! A ficha é enviada sozinha alguns segundos depois de cada mudança. O Mestre vê o seu time e pode mandar presentes.</p>`:""}
         <button type="button" class="ms7-link" data-ms="leave">Sair da mesa</button></div>`;
@@ -270,12 +359,25 @@
     wrapped.__mesa=true;window.saveState=wrapped;
     try{saveState=wrapped;}catch(e){}
   }
-  function boot(){
+  /* a ficha deste navegador sumiu (dados limpos)? traz a cópia da nuvem sozinha */
+  async function restoreIfEmpty(){
+    const empty=!(state.pokemon||[]).some(p=>p&&(p.name||p.dex))&&!String(state.trainer?.name||"").trim();
+    if(!empty||!M.recover)return false;
+    try{const r=await rpc("hh_player_recover",{p_recover:M.recover});
+      if(r?.sheet&&(r.sheet.pokemon||[]).length){applyRestoredLocalState(r.sheet);try{saveState();renderAll();}catch(e){}M.token=r.token;store(M);toast("☁ Ficha recuperada da mesa.");return true;}}catch(e){}
+    return false;
+  }
+  async function boot(){
     mount();hook();
-    if(joined()){if(!M.lastSum)M.lastSum=null;setTimeout(()=>{dirty=true;push(true);},4000);setTimeout(pullGrants,5000);}
-    setInterval(()=>{if(joined()&&!document.hidden)pullGrants();},45000);
+    try{navigator.storage?.persist?.();}catch(e){}
+    if(!M.player&&!M.gm){const v=await idb("readonly",st=>st.get("login"));if(v&&(v.player||v.gm)){M={...M,...v};store(M);paintBtn();}}
+    else store(M);
+    if(joined()){if(!M.lastSum)M.lastSum=null;await restoreIfEmpty();setTimeout(()=>{dirty=true;push(true);},4000);setTimeout(pullGrants,2500);}
+    setInterval(()=>{if(joined()&&!document.hidden)pullGrants();},12000);
+    /* sinal de vida para o Mestre saber quem está com a ficha aberta */
+    setInterval(()=>{if(joined()&&!document.hidden&&!pushing&&!dirty)prpc("hh_player_push",{p_sheet:null,p_summary:summary(),p_events:[]}).then(()=>{lastSync=Date.now();},()=>{});},60000);
     document.addEventListener("visibilitychange",()=>{if(document.hidden&&dirty)push(true);});
   }
-  window.hhMesa={get state(){return M;},rpc,push,pullGrants,open,isGm,joined,summary,applyGrant};
+  window.hhMesa={get state(){return M;},save:()=>store(M),rpc,push,pullGrants,open,isGm,joined,summary,applyGrant};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(boot,300));else setTimeout(boot,300);
 })();
