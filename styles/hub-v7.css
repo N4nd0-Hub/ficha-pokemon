@@ -45,7 +45,8 @@
 .hub7-pcbtn{display:flex;align-items:center;gap:8px;padding:6px 8px;border:3px solid #181a24;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,.9) 0 2px,transparent 2px),linear-gradient(180deg,#fffdf3,#f1ead2);color:#23262e;cursor:pointer;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12),0 3px 0 #181a24;min-width:0}
 .hub7-pcbtn:hover{background:linear-gradient(180deg,#fff,#f8f1dc)}
 .hub7-pcbtn span{width:26px;height:26px;flex:none;display:grid;place-items:center;border:2px solid #181a24;border-radius:7px;color:#fff;font-weight:900}
-.hub7-pcbtn.trade span{background:#e3762a}.hub7-pcbtn.extras span{background:#e0393e}
+.hub7-pcbtn.trade span{background:#e3762a}.hub7-pcbtn.extras span{background:#fff8e8}
+.hub7-pcbtn span .hub7-px{width:20px;height:20px}
 .hub7-pcbtn b{color:#23262e;font:700 9px var(--cl-pixel,monospace);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hub7-pcbtn:hover{transform:translateY(-1px)}
 .hub7-pcbtn:active{transform:translateY(2px);box-shadow:none}
