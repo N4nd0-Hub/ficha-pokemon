@@ -206,6 +206,7 @@
       else if(a==="gm-open"){close();window.hhGmPanel?.open();}
       else if(a==="gm-out"){if(confirm("Desconectar o Mestre deste aparelho? Guarde o código do Mestre para entrar de novo.")){delete M.gm;delete M.gmCode;delete M.gmName;store(M);render();}}
       else if(a==="ok-new"){ui.newGm=false;ui.fresh=false;render();}
+      else if(a==="rename"){const n=prompt("Nome do jogador na mesa (não muda nada na ficha):",M.name||"");if(n&&n.trim()){rpc("hh_player_rename",{p_id:M.player,p_token:M.token,p_name:n.trim()}).then(v=>{M.name=v;store(M);render();toast("Nome do jogador atualizado na mesa.");},e=>toast(e.message));}}
     });
     root.addEventListener("submit",e=>{e.preventDefault();act(e.target.dataset.ms,e.target);});
     paintBtn();
@@ -232,7 +233,8 @@
         <button type="button" class="ms7-go" data-ms="ok-new">Pronto, guardei</button></div>`;
     }else if(joined()){
       body=`<div class="ms7-in">
-        <div class="ms7-mesa"><small>Você está na mesa</small><b>${esc(M.mesaName||"")}</b><span>código ${esc(M.mesa||"")} · como <b>${esc(M.name||"")}</b></span></div>
+        <div class="ms7-mesa"><small>Você está na mesa</small><b>${esc(M.mesaName||"")}</b><span>código ${esc(M.mesa||"")}</span></div>
+        <div class="ms7-who"><div><small>Jogador</small><b>${esc(M.name||"")}</b><em>Só na mesa: o Cartão de Treinador não muda.</em></div><button type="button" class="ms7-mini" data-ms="rename">Trocar nome</button></div>
         <div class="ms7-sync ${syncErr?"err":""}"><i class="ms7-dot" data-st="${btn?.dataset.st||""}"></i><span>${pushing?"Enviando a ficha…":syncErr?"Não consegui enviar: "+esc(syncErr):`Ficha na nuvem: ${ago(lastSync)}`}</span><button type="button" class="ms7-mini" data-ms="sync">Enviar agora</button></div>
         <div class="ms7-rec"><small>Seu código pessoal</small><p>Use para abrir a sua ficha em outro aparelho. Não passe para ninguém.</p>
           ${ui.show?`<button type="button" class="ms7-code" data-ms="copy" data-v="${esc(M.recover||"")}">${esc(M.recover||"—")}<small>copiar</small></button>`:`<button type="button" class="ms7-mini" data-ms="reveal">Mostrar código</button>`}</div>
@@ -243,7 +245,8 @@
       body=`<nav class="ms7-tabs">${[["join","Entrar"],["recover","Outro aparelho"],["gm","Sou o Mestre"]].map(([k,l])=>`<button type="button" class="${t===k?"on":""}" data-ms="tab" data-v="${k}">${l}</button>`).join("")}</nav>
         ${t==="join"?`<form data-ms="join" class="ms7-form"><p>Peça o código da mesa ao Mestre. Suas fichas continuam neste navegador; a mesa guarda uma cópia.</p>
           <label>Código da mesa<input name="code" maxlength="8" autocomplete="off" placeholder="EX: K7QM2D" required></label>
-          <label>Seu nome<input name="name" maxlength="40" value="${esc(state.trainer?.player||state.trainer?.name||"")}" required></label>
+          <label>Nome do jogador<input name="name" maxlength="40" value="${esc(M.name||"")}" placeholder="Quem joga com esta ficha" required></label>
+          <small class="ms7-sub">Só para a mesa e o Mestre: não muda o nome do treinador nem nada na ficha.</small>
           <button class="ms7-go" ${ui.busy?"disabled":""}>${ui.busy?"Entrando…":"Entrar na mesa"}</button></form>`
         :t==="recover"?`<form data-ms="recover" class="ms7-form"><p>Já está numa mesa em outro aparelho? Digite o seu <b>código pessoal</b> para trazer a ficha para cá.</p>
           <label>Código pessoal<input name="recover" maxlength="12" autocomplete="off" placeholder="XXXX-XXXX" required></label>
