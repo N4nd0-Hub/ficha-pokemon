@@ -319,7 +319,7 @@
       <aside class="gm7-side">
         <div class="gm7-brand"><span class="gm7-crown">♛</span><div><small>Painel do Mestre</small><b title="${esc(d?.name||M().gmName||"Mesa")}">${esc(d?.name||M().gmName||"Mesa")}</b></div></div>
         <div class="gm7-codebox"><span>código</span><button type="button" class="gm7-code" data-gm="copy" data-v="${esc(d?.mesa||M().gmCode)}" title="Copiar">${esc(d?.mesa||M().gmCode)}</button><button type="button" class="gm7-icon" data-gm="rename" title="Renomear a mesa">✎</button></div>
-        <button type="button" class="gm7-chalet ${ui.chalet?.unlocked?"on":""}" data-gm="chalet" title="O Chalé é da mesa toda: casa, horta, treino e creche dos Pokémon">${window.hhArenaPix?window.hhArenaPix.svg(ui.chalet?.unlocked?"house":"lock",22):"🏡"}<span><b>Chalé</b><small>${ui.chalet?.unlocked?"aberto para a mesa":"trancado"}</small></span><em>${ui.chalet?.unlocked?"trancar":"destrancar"}</em></button>
+        <button type="button" class="gm7-chalet ${ui.chalet?.unlocked?"on":""}" data-gm="chalet" title="O Chalé é da mesa toda: casa, horta, treino e creche dos Pokémon">${window.hhArenaPix?window.hhArenaPix.svg(ui.chalet?.unlocked?"house":"lock",22):"🏡"}<span><b>Chalé</b><small>${ui.chalet?.unlocked?"aberto para a mesa":"trancado"}</small></span><em>${ui.chalet?.unlocked?"trancar":"destrancar"}</em></button><button type="button" class="gm7-chalet gm7-chalet-open" data-gm="chalet-open" title="Abrir o Chalé como Mestre para testar (funciona mesmo trancado)">${window.hhArenaPix?window.hhArenaPix.svg("house",22):"🏡"}<span><b>Abrir Chalé</b><small>entrar para testar</small></span><em>abrir</em></button>
         <nav class="gm7-nav">${VIEWS.map(([k,i,l])=>`<button type="button" class="${ui.view===k?"on":""}" data-gm="view" data-v="${k}"><i>${i}</i>${l}</button>`).join("")}</nav>
         <div class="gm7-plist"><small>Jogadores</small>${players().map(p=>`<button type="button" class="${ui.view==="player"&&ui.pid===p.id?"on":""}" data-gm="player" data-id="${esc(p.id)}">${avatar(p)}<span>${esc(p.name)}</span>${dot(p)}</button>`).join("")||`<em>—</em>`}</div>
       </aside>
@@ -375,6 +375,7 @@
       if(a==="close")close();
       else if(a==="refresh")refresh();
       else if(a==="clr"){ui.err="";paint();}
+      else if(a==="chalet-open"){if(!window.hhChalet){toast("O Chalé ainda está carregando.");return;}close();window.hhChalet.open();return;}
       else if(a==="chalet"){const on=!ui.chalet?.unlocked;if(!confirm(on?"Destrancar o Chalé para todos da mesa?\n(Normalmente depois dos 5 ginásios.)":"Trancar o Chalé? Os jogadores param de ver, mas nada se perde."))return;
         try{ui.chalet=await rpc("hh_gm_chalet",{...cred(),p_unlock:on});toast(on?"🏡 Chalé destrancado para a mesa!":"Chalé trancado.");}catch(err){ui.err=err.message;}paint();}
       else if(a==="view"){ui.view=b.dataset.v;ui.err="";if(ui.view==="log")refresh();else paint("top");}

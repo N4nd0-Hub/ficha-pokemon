@@ -263,3 +263,4 @@ html.gm7-on body{overflow:hidden}
 .gm7-chalet.on em{background:#3a3166;color:#fff}
 .gm7-chalet svg{flex:none}
 @media (max-width:900px){.gm7-chalet{width:auto;flex:1 1 100%}}
+.gm7-chalet-open{margin-top:6px;border-color:rgba(255,200,80,.55)}

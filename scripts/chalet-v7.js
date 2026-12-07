@@ -25,8 +25,12 @@
   const H=36e5,R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
   const T=()=>{try{return ensureTrainerData();}catch(e){return state.trainer||(state.trainer={});}};
   const mesa=()=>window.hhMesa;
-  const me=()=>mesa()?.state?.player||"";
-  const myName=()=>mesa()?.state?.name||T().name||"Treinador";
+  /* modo Mestre: quem está conectado como Mestre (e não como jogador) entra direto, mesmo com o chalé trancado */
+  const gmMode=()=>!mesa()?.joined?.()&&!!mesa()?.isGm?.();
+  const inMesa=()=>!!mesa()?.joined?.()||gmMode();
+  const gmCred=()=>({p_code:mesa().state.gmCode,p_gm:mesa().state.gm});
+  const me=()=>gmMode()?`gm:${mesa().state.gmCode}`:(mesa()?.state?.player||"");
+  const myName=()=>gmMode()?"Mestre":(mesa()?.state?.name||T().name||"Treinador");
   const itemSprite=s=>`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${s}.png`;
   const itemName=s=>(typeof POKEAPI_ITEM_BY_SLUG!=="undefined"&&POKEAPI_ITEM_BY_SLUG.get(s)?.name)||s.split("-").map(w=>w[0].toUpperCase()+w.slice(1)).join(" ");
   const fmt=ms=>{if(ms<=0)return "pronto";const m=Math.ceil(ms/6e4);return m>=60?`${Math.floor(m/60)}h${String(m%60).padStart(2,"0")}`:`${m} min`;};
@@ -84,7 +88,7 @@
   const TSP=()=>window.hhTrainerSprites;
   const avatarOf=(id=me())=>C.state?.avatars?.[id]?.id||null;
   const myRoom=()=>roomOf(myName())||ROOMS.find(r=>fold(r.n)===avatarOf())||null;
-  const myKey=()=>myRoom()?.n||myName();
+  const myKey=()=>gmMode()?"Mestre":(myRoom()?.n||myName());
   const CHIBI=["..kkkk..",".kHHHHk.","kHHHHHHk","kHSSSSHk","kSkSSkSk",".kSSSSk.","..kCCk..",".kCCCCk.","kSCCCCSk",".kPPPPk.",".kPkkPk.",".kk..kk."];
   function chibi(r,cls=""){
     const sp=r?.sprite||TSP()?.byName?.(r?.n)?.id;if(sp&&TSP())return `<img class="ch7-chibi spr ${cls}" src="${TSP().url(sp)}" alt="">`;
@@ -104,8 +108,8 @@
     s.visits=s.visits&&typeof s.visits==="object"?s.visits:{};s.avatars=s.avatars&&typeof s.avatars==="object"?s.avatars:{};s.mural=Array.isArray(s.mural)?s.mural.slice(0,30):[];s.mail=s.mail&&typeof s.mail==="object"?s.mail:{};s.level=Math.max(0,Math.min(2,Number(s.level||0)));s.residents=Array.isArray(s.residents)?s.residents:[];
     const n=LEVELS[s.level].plots;s.plots=Array.isArray(s.plots)?s.plots.slice(0,n):[];while(s.plots.length<n)s.plots.push(null);s.daycare=s.daycare||{a:"",b:""};s.log=Array.isArray(s.log)?s.log.slice(0,40):[];return s;}
   async function load(){
-    if(!mesa()?.joined?.())return;
-    try{const r=await mesa().prpc("hh_chalet_get",{});C.unlocked=!!r.unlocked;C.state=norm(r.state);C.rev=Number(r.rev||0);C.loaded=true;C.err="";}
+    if(!inMesa())return;
+    try{const r=gmMode()?await mesa().rpc("hh_gm_chalet",gmCred()):await mesa().prpc("hh_chalet_get",{});C.locked=!r.unlocked;C.unlocked=!!r.unlocked||gmMode();C.state=norm(r.state);C.rev=Number(r.rev||0);C.loaded=true;C.err="";}
     catch(e){C.err=e.message||"Sem conexão.";C.loaded=true;}
   }
   /* muda o estado da mesa: pega a versão mais nova, aplica e salva (tenta de novo se alguém mexeu junto) */
@@ -113,7 +117,7 @@
     for(let t=0;t<4;t++){
       const s=JSON.parse(JSON.stringify(C.state||blank()));
       const out=fn(s);if(out===false)return false;
-      const r=await mesa().prpc("hh_chalet_save",{p_rev:C.rev,p_state:s});
+      const r=gmMode()?await mesa().rpc("hh_gm_chalet_save",{...gmCred(),p_rev:C.rev,p_state:s}):await mesa().prpc("hh_chalet_save",{p_rev:C.rev,p_state:s});
       if(r.ok){C.state=norm(s);C.rev=r.rev;try{window.hhChaletGame?.notify?.();}catch(e){}return out??true;}
       C.state=norm(r.state);C.rev=Number(r.rev||0);
     }
@@ -560,20 +564,20 @@
   }
   function render(){
     if(!root||root.hidden)return;
-    const joined=mesa()?.joined?.();
+    const joined=inMesa();
     let inner;
     if(!joined)inner=locked("O Chalé é do grupo inteiro: entre na <b>Mesa</b> do Mestre para ver.",true);
     else if(!C.loaded)inner=`<div class="ch7-lock"><p>Abrindo o chalé…</p></div>`;
     else if(C.err&&!C.state)inner=locked(esc(C.err));
     else if(!C.unlocked)inner=locked("Liberado pelo Mestre depois dos <b>5 ginásios</b>. Ali o grupo vai ter casa, horta, treino e creche para os Pokémon.");
-    else if(C.state&&TSP()&&(ui.pick||!C.state.avatars[me()]))inner=picker(C.state);
+    else if(C.state&&TSP()&&(ui.pick||(!C.state.avatars[me()]&&!gmMode())))inner=picker(C.state);
     else{const s=C.state;inner=`${scene(s)}
       <nav class="ch7-tabs">${TABS.map(([k,i,l])=>`<button type="button" class="${ui.tab===k?"on":""}" data-ch="tab" data-v="${k}">${PX(i,20)}<span>${l}</span>${k==="horta"&&s.plots.some(p=>p&&Date.now()>=p.end)?`<i class="ch7-dot"></i>`:""}${(k==="treino"||k==="coleta")&&s.residents.some(r=>mine(r)&&r.job?.kind===(k==="treino"?"train":"forage")&&Date.now()>=r.job.end)?`<i class="ch7-dot"></i>`:""}${k==="creche"&&s.daycare.ok&&Date.now()>=s.daycare.start+EGG_H*H?`<i class="ch7-dot"></i>`:""}${k==="quartos"&&s.mail[myKey()]!==BRT().day?`<i class="ch7-dot"></i>`:""}</button>`).join("")}</nav>
       <section class="ch7-body${ui.busy?" busy":""}">${body(s)}</section>`;}
     const badges=(T().badges||[]).filter(b=>b&&b.earned).length;
     const html=`<div class="ch7-win" role="dialog" aria-label="Chalé">
-      <header class="ch7-top"><span class="ch7-logo">${PX("house",34)}</span><div><b>Chalé</b><small>${joined?esc(mesa().state.mesaName||"Mesa"):"do grupo"} · ${C.unlocked&&C.state?`${C.state.residents.length} morador${C.state.residents.length===1?"":"es"}`:`🏅 ${badges}/5 insígnias`}</small></div>
-        ${C.unlocked&&C.state?.avatars?.[me()]&&TSP()?`<button type="button" class="ch7-btn ghost ch7-me" data-ch="pick" title="Trocar visual"><img src="${TSP().url(avatarOf())}" alt=""></button>`:""}<button type="button" class="ch7-btn ghost" data-ch="reload" title="Atualizar">⟳</button><button type="button" class="ch7-btn ghost" data-ch="close">✕ Fechar</button></header>${inner}</div>`;
+      <header class="ch7-top"><span class="ch7-logo">${PX("house",34)}</span><div><b>Chalé</b><small>${gmMode()?`♛ Mestre · ${esc(mesa().state.gmName||"Mesa")}${C.locked?" · trancado para os jogadores":""}`:joined?esc(mesa().state.mesaName||"Mesa"):"do grupo"} · ${C.unlocked&&C.state?`${C.state.residents.length} morador${C.state.residents.length===1?"":"es"}`:`🏅 ${badges}/5 insígnias`}</small></div>
+        ${C.unlocked&&(C.state?.avatars?.[me()]||gmMode())&&TSP()?`<button type="button" class="ch7-btn ghost ch7-me" data-ch="pick" title="Trocar visual"><img src="${TSP().url(avatarOf()||"virgil")}" alt=""></button>`:""}<button type="button" class="ch7-btn ghost" data-ch="reload" title="Atualizar">⟳</button><button type="button" class="ch7-btn ghost" data-ch="close">✕ Fechar</button></header>${inner}</div>`;
     if(root._html===html)return;root._html=html;
     const sc=root.querySelector(".ch7-body")?.scrollTop||0;const fx=document.activeElement;const fk=fx&&root.contains(fx)?(fx.dataset.draft||fx.dataset.note!==undefined&&"note"||fx.dataset.motto!==undefined&&"motto"):null;
     root.innerHTML=html;const b=root.querySelector(".ch7-body");if(b)b.scrollTop=ui.top?0:sc;ui.top=false;paintSky();ui.justPlanted=-1;
@@ -584,9 +588,9 @@
   const strips=new Map();const stripOf=(id,k,dirs)=>{const key=id+k;if(!strips.has(key))strips.set(key,strip(id,dirs));return strips.get(key);};
   function picker(s){
     const S=TSP(),mineName=S.byName(myName())?.id,cur=avatarOf();
-    const taken=id=>Object.entries(s.avatars).find(([pid,a])=>a.id===id&&pid!==me());
+    const taken=id=>gmMode()?null:Object.entries(s.avatars).find(([pid,a])=>a.id===id&&pid!==me());
     return `<div class="ch7-pick">
-      <div class="ch7-pick-h"><small>BEM-VINDO AO CHALÉ</small><h3>Quem é você por aqui?</h3><p>Escolha o seu treinador. É ele que anda pela fazenda, aparece para os outros e decora o seu quarto.</p></div>
+      <div class="ch7-pick-h"><small>${gmMode()?"MODO MESTRE":"BEM-VINDO AO CHALÉ"}</small><h3>${gmMode()?"Testar como quem?":"Quem é você por aqui?"}</h3><p>${gmMode()?"Como Mestre você pode usar qualquer visual para testar, mesmo os já escolhidos. Ele aparece para os jogadores com o nome “Mestre”.":"Escolha o seu treinador. É ele que anda pela fazenda, aparece para os outros e decora o seu quarto."}</p></div>
       <div class="ch7-pick-grid">${S.list.map((c,i)=>{const t=taken(c.id),w=stripOf(c.id,"w",["down"]),r=stripOf(c.id,"r",["down","left","up","right"]);
         return `<button type="button" class="ch7-pc${cur===c.id?" on":""}${mineName===c.id?" me":""}" style="--c:${c.color};--i:${i};--w:url(${w.u});--wn:${w.n};--r:url(${r.u});--rn:${r.n}" data-ch="avatar" data-v="${c.id}" ${t?"disabled":""}>
           ${mineName===c.id?`<em class="ch7-pc-tag">É você?</em>`:""}
@@ -597,7 +601,7 @@
   }
   async function chooseAvatar(id){
     const S=TSP();const c=S.list.find(x=>x.id===id);if(!c)return;
-    const ok=await mutate(s=>{const t=Object.entries(s.avatars).find(([pid,a])=>a.id===id&&pid!==me());if(t){toast(`${c.n} já foi escolhido por ${t[1].name||"outra pessoa"}.`);return false;}
+    const ok=await mutate(s=>{const t=gmMode()?null:Object.entries(s.avatars).find(([pid,a])=>a.id===id&&pid!==me());if(t){toast(`${c.n} já foi escolhido por ${t[1].name||"outra pessoa"}.`);return false;}
       const first=!s.avatars[me()];s.avatars[me()]={id,name:myName(),at:Date.now()};if(first)say(s,`${myName()} chegou ao chalé como ${c.n}!`);});
     if(ok===true){ui.pick=false;ui.top=true;sfx("level");burst(ui.rect,["✨","⭐","🎉"],16);try{window.hhChaletGame?.notify?.();}catch(e){}}
   }
@@ -615,7 +619,7 @@
     if(done){root._html="";render();}
   }
   /* para o card da Aventura */
-  async function summary(){if(mesa()?.joined?.()&&!C.loaded)await load();return {joined:!!mesa()?.joined?.(),unlocked:C.unlocked,residents:C.state?.residents?.length||0,
+  async function summary(){if(inMesa()&&!C.loaded)await load();return {joined:!!mesa()?.joined?.(),unlocked:C.unlocked,residents:C.state?.residents?.length||0,
     ready:C.state?(C.state.plots.filter(p=>p&&Date.now()>=p.end).length+C.state.residents.filter(r=>mine(r)&&r.job&&Date.now()>=r.job.end).length):0};}
   /* o jogo (scripts/chalet-game-v7.js) usa estas peças */
   const api={avatarOf,get state(){return C.state;},load,plant,harvest,openMail,likeRoom,postMural,mutate,cropOf,cropName,CROPS,LEVELS,ROOMS,myRoom,myKey,myName,me,BRT,skyAt,guestLook,itemSprite,itemName,ui,say,burst,TYPE_COLOR};
