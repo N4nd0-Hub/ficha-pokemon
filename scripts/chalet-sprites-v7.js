@@ -29,15 +29,15 @@
     else{R(4,3,7,8,S);R(4,10,7,1,s);P(5,7,OUT);P(5,8,c.eye);P(4,9,s);}
   }
   const LIST=[
-    {id:"virgil",n:"Virgil",skin:SK.deep,eye:"#d08a1a",shirt:"#3a4ab0",sleeve:"#3a4ab0",pants:"#2a2c3a",lower:"#2a2c3a",split:99,shoes:"#6b4426",color:"#4a5bd0",
-      tag:"Casaco azul e cachecol dourado",
-      draw(R,P,d,f){const H="#2e2a36",h="#4a4458";
-        if(d==="down"){R(3,1,10,3,H);R(3,4,2,4,H);R(11,4,2,3,H);R(5,4,5,2,H);P(10,4,h);P(4,2,h);R(9,1,4,1,h);}
-        else if(d==="up"){R(3,1,10,9,H);R(4,8,8,2,h);}
-        else{R(4,1,8,3,H);R(8,4,4,5,H);R(4,4,3,1,H);P(3,3,H);R(9,8,3,2,h);}
-        /* cachecol */R(4,10,8,2,"#f0c040");if(d==="down")R(8,12,2,3,"#f0c040");if(d==="up")R(9,12,2,3,"#d8a020");if(d==="left")R(9,12,2,3,"#f0c040");
-        if(d!=="up"){P(7,13,"#2a3480");P(7,15,"#2a3480");}
-        /* casaco longo */R(4,16,8,2,"#3a4ab0");}},
+    {id:"virgil",n:"Virgil",skin:SK.deep,eye:"#3fb8c8",shirt:"#26242c",sleeve:"#26242c",pants:"#e0701e",lower:"#e0701e",split:99,shoes:"#2a2a30",color:"#4a5bd0",
+      tag:"Moletom preto, calça laranja e dreads",
+      draw(R,P,d,f){const H="#2a2430",h="#4a4054",hood="#3a3842",hd="#18171c";
+        if(d==="down"){R(4,2,8,2,H);P(5,2,h);P(8,2,h);R(4,4,1,2,H);R(11,4,1,2,H);
+          /* dreads caindo atrás, aparecendo dos lados */R(2,5,1,5,H);R(13,5,1,5,H);P(2,9,h);P(13,9,h);R(3,4,1,4,h);R(12,4,1,4,h);
+          /* capuz em volta do pescoço */R(3,10,10,2,hood);R(5,10,6,1,hd);R(6,12,1,2,"#c8c8d4");R(9,12,1,2,"#c8c8d4");
+          R(5,15,6,1,hd);}
+        else if(d==="up"){R(4,2,8,4,H);P(5,2,h);P(9,3,h);for(const x of [4,6,8,10]){R(x,6,1,6,x%4?h:H);R(x+1,6,1,5,H);}R(3,10,10,2,hood);R(4,12,8,3,hood);R(5,15,6,1,hd);}
+        else{R(4,2,7,2,H);P(6,2,h);R(9,4,3,2,H);for(const [x,l] of [[9,7],[10,8],[11,6],[12,5]])R(x,5,1,l,x%2?h:H);R(4,10,7,2,hood);R(8,11,3,3,hood);R(5,15,6,1,hd);}}},
     {id:"faye",n:"Faye",skin:SK.light,eye:"#e0447a",shirt:"#f0f0f6",sleeve:"#d9c29a",pants:"#8a8f9c",lower:"#ffe0c8",split:19,shoes:"#3a3346",color:"#a070e0",
       tag:"Cabelo lilás longo, tiara azul e sobretudo bege",
       draw(R,P,d,f){const H="#ecd8f2",h="#d6b6e6",pk="#e58ad0",band="#2d3b7a";
