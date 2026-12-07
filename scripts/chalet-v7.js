@@ -81,10 +81,13 @@
   const WALLS=[["listras","Listras"],["flores","Florido"],["estrelas","Estrelado"],["madeira","Madeira"],["xadrez","Xadrez"],["ondas","Ondas"]];
   const fold=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
   const roomOf=name=>{const f=fold(name);return ROOMS.find(r=>{const n=fold(r.n);return f===n||f.split(/\s+/).includes(n)||f.startsWith(n);})||null;};
-  const myRoom=()=>roomOf(myName());
+  const TSP=()=>window.hhTrainerSprites;
+  const avatarOf=(id=me())=>C.state?.avatars?.[id]?.id||null;
+  const myRoom=()=>roomOf(myName())||ROOMS.find(r=>fold(r.n)===avatarOf())||null;
   const myKey=()=>myRoom()?.n||myName();
   const CHIBI=["..kkkk..",".kHHHHk.","kHHHHHHk","kHSSSSHk","kSkSSkSk",".kSSSSk.","..kCCk..",".kCCCCk.","kSCCCCSk",".kPPPPk.",".kPkkPk.",".kk..kk."];
   function chibi(r,cls=""){
+    const sp=r?.sprite||TSP()?.byName?.(r?.n)?.id;if(sp&&TSP())return `<img class="ch7-chibi spr ${cls}" src="${TSP().url(sp)}" alt="">`;
     const pal={k:"#181a24",H:r.hair,S:r.skin,C:r.shirt,P:r.pants};let out="";
     CHIBI.forEach((row,y)=>{let x=0;while(x<row.length){const c=row[x];if(!pal[c]){x++;continue;}let w=1;while(row[x+w]===c)w++;out+=`<rect x="${x}" y="${y}" width="${w}" height="1" fill="${pal[c]}"/>`;x+=w;}});
     return `<svg class="ch7-chibi ${cls}" viewBox="0 0 8 12" shape-rendering="crispEdges" aria-hidden="true">${out}</svg>`;
@@ -98,7 +101,7 @@
   const blank=()=>({level:0,residents:[],plots:[],daycare:{a:"",b:""},log:[],customCrops:[],rooms:{},visits:{},mural:[],mail:{}});
   function norm(s){s=s&&typeof s==="object"?s:blank();
     s.customCrops=Array.isArray(s.customCrops)?s.customCrops.slice(0,24):[];s.rooms=s.rooms&&typeof s.rooms==="object"?s.rooms:{};
-    s.visits=s.visits&&typeof s.visits==="object"?s.visits:{};s.mural=Array.isArray(s.mural)?s.mural.slice(0,30):[];s.mail=s.mail&&typeof s.mail==="object"?s.mail:{};s.level=Math.max(0,Math.min(2,Number(s.level||0)));s.residents=Array.isArray(s.residents)?s.residents:[];
+    s.visits=s.visits&&typeof s.visits==="object"?s.visits:{};s.avatars=s.avatars&&typeof s.avatars==="object"?s.avatars:{};s.mural=Array.isArray(s.mural)?s.mural.slice(0,30):[];s.mail=s.mail&&typeof s.mail==="object"?s.mail:{};s.level=Math.max(0,Math.min(2,Number(s.level||0)));s.residents=Array.isArray(s.residents)?s.residents:[];
     const n=LEVELS[s.level].plots;s.plots=Array.isArray(s.plots)?s.plots.slice(0,n):[];while(s.plots.length<n)s.plots.push(null);s.daycare=s.daycare||{a:"",b:""};s.log=Array.isArray(s.log)?s.log.slice(0,40):[];return s;}
   async function load(){
     if(!mesa()?.joined?.())return;
@@ -330,6 +333,8 @@
     if(a==="picker"){ui.picker=ui.picker===v?null:v;render();return;}
     if(a==="mesa"){close();mesa()?.open();return;}
     if(a==="play"){window.hhChaletGame?.open();return;}
+    if(a==="pick"){ui.pick=true;render();return;}
+    if(a==="pickclose"){ui.pick=false;render();return;}
     if(a==="cform"){ui.cform=!ui.cform;render();return;}
     if(a==="cicon"){ui.draft.icon=v;render();return;}
     if(a==="view"){ui.view=ui.view===v?null:v;ui.deco=null;ui.top=true;render();return;}
@@ -361,6 +366,7 @@
         const ok=await mutate(s=>{const o=s.rooms[r.n]=s.rooms[r.n]||{};o.deco=deco;o.motto=motto;o.owner=me();o.at=Date.now();say(s,`${myName()} redecorou o quarto!`);});
         if(ok===true){ui.deco=null;sfx("level");burst(ui.rect,["✨","🛏","⭐","💖"],14);}}}
       else if(a==="like")await likeRoom(v);
+      else if(a==="avatar")await chooseAvatar(v);
       else if(a==="note")await postMural(ui.note);
       else if(a==="ndel")await delMural(v);
       else if(a==="mail")await openMail();
@@ -560,17 +566,40 @@
     else if(!C.loaded)inner=`<div class="ch7-lock"><p>Abrindo o chalé…</p></div>`;
     else if(C.err&&!C.state)inner=locked(esc(C.err));
     else if(!C.unlocked)inner=locked("Liberado pelo Mestre depois dos <b>5 ginásios</b>. Ali o grupo vai ter casa, horta, treino e creche para os Pokémon.");
+    else if(C.state&&TSP()&&(ui.pick||!C.state.avatars[me()]))inner=picker(C.state);
     else{const s=C.state;inner=`${scene(s)}
       <nav class="ch7-tabs">${TABS.map(([k,i,l])=>`<button type="button" class="${ui.tab===k?"on":""}" data-ch="tab" data-v="${k}">${PX(i,20)}<span>${l}</span>${k==="horta"&&s.plots.some(p=>p&&Date.now()>=p.end)?`<i class="ch7-dot"></i>`:""}${(k==="treino"||k==="coleta")&&s.residents.some(r=>mine(r)&&r.job?.kind===(k==="treino"?"train":"forage")&&Date.now()>=r.job.end)?`<i class="ch7-dot"></i>`:""}${k==="creche"&&s.daycare.ok&&Date.now()>=s.daycare.start+EGG_H*H?`<i class="ch7-dot"></i>`:""}${k==="quartos"&&s.mail[myKey()]!==BRT().day?`<i class="ch7-dot"></i>`:""}</button>`).join("")}</nav>
       <section class="ch7-body${ui.busy?" busy":""}">${body(s)}</section>`;}
     const badges=(T().badges||[]).filter(b=>b&&b.earned).length;
     const html=`<div class="ch7-win" role="dialog" aria-label="Chalé">
       <header class="ch7-top"><span class="ch7-logo">${PX("house",34)}</span><div><b>Chalé</b><small>${joined?esc(mesa().state.mesaName||"Mesa"):"do grupo"} · ${C.unlocked&&C.state?`${C.state.residents.length} morador${C.state.residents.length===1?"":"es"}`:`🏅 ${badges}/5 insígnias`}</small></div>
-        <button type="button" class="ch7-btn ghost" data-ch="reload" title="Atualizar">⟳</button><button type="button" class="ch7-btn ghost" data-ch="close">✕ Fechar</button></header>${inner}</div>`;
+        ${C.unlocked&&C.state?.avatars?.[me()]&&TSP()?`<button type="button" class="ch7-btn ghost ch7-me" data-ch="pick" title="Trocar visual"><img src="${TSP().url(avatarOf())}" alt=""></button>`:""}<button type="button" class="ch7-btn ghost" data-ch="reload" title="Atualizar">⟳</button><button type="button" class="ch7-btn ghost" data-ch="close">✕ Fechar</button></header>${inner}</div>`;
     if(root._html===html)return;root._html=html;
     const sc=root.querySelector(".ch7-body")?.scrollTop||0;const fx=document.activeElement;const fk=fx&&root.contains(fx)?(fx.dataset.draft||fx.dataset.note!==undefined&&"note"||fx.dataset.motto!==undefined&&"motto"):null;
     root.innerHTML=html;const b=root.querySelector(".ch7-body");if(b)b.scrollTop=ui.top?0:sc;ui.top=false;paintSky();ui.justPlanted=-1;
     if(fk){const el=root.querySelector(fk==="note"?"[data-note]":fk==="motto"?"[data-motto]":`[data-draft="${fk}"]`);if(el){el.focus();try{el.setSelectionRange(el.value.length,el.value.length);}catch(e){}}}
+  }
+  /* escolha do visual na primeira vez que abre o chalé */
+  function strip(id,dirs){const S=TSP(),c=document.createElement("canvas");const fr=[];for(const d of dirs)for(const f of (dirs.length>1?[0]:[0,1,0,2]))fr.push([d,f]);c.width=S.W*fr.length;c.height=S.H;const g=c.getContext("2d");fr.forEach(([d,f],i)=>g.drawImage(S.canvas(id,d,f),i*S.W,0));return {u:c.toDataURL(),n:fr.length};}
+  const strips=new Map();const stripOf=(id,k,dirs)=>{const key=id+k;if(!strips.has(key))strips.set(key,strip(id,dirs));return strips.get(key);};
+  function picker(s){
+    const S=TSP(),mineName=S.byName(myName())?.id,cur=avatarOf();
+    const taken=id=>Object.entries(s.avatars).find(([pid,a])=>a.id===id&&pid!==me());
+    return `<div class="ch7-pick">
+      <div class="ch7-pick-h"><small>BEM-VINDO AO CHALÉ</small><h3>Quem é você por aqui?</h3><p>Escolha o seu treinador. É ele que anda pela fazenda, aparece para os outros e decora o seu quarto.</p></div>
+      <div class="ch7-pick-grid">${S.list.map((c,i)=>{const t=taken(c.id),w=stripOf(c.id,"w",["down"]),r=stripOf(c.id,"r",["down","left","up","right"]);
+        return `<button type="button" class="ch7-pc${cur===c.id?" on":""}${mineName===c.id?" me":""}" style="--c:${c.color};--i:${i};--w:url(${w.u});--wn:${w.n};--r:url(${r.u});--rn:${r.n}" data-ch="avatar" data-v="${c.id}" ${t?"disabled":""}>
+          ${mineName===c.id?`<em class="ch7-pc-tag">É você?</em>`:""}
+          <span class="ch7-pc-stage"><i class="ch7-pc-spr"></i><i class="ch7-pc-shadow"></i></span>
+          <b>${esc(c.n)}</b><small>${t?`Já escolhido por ${esc(t[1].name||"outra pessoa")}`:esc(c.tag)}</small></button>`;}).join("")}</div>
+      ${cur?`<button type="button" class="ch7-btn ghost" data-ch="pickclose">Voltar ao chalé</button>`:""}
+    </div>`;
+  }
+  async function chooseAvatar(id){
+    const S=TSP();const c=S.list.find(x=>x.id===id);if(!c)return;
+    const ok=await mutate(s=>{const t=Object.entries(s.avatars).find(([pid,a])=>a.id===id&&pid!==me());if(t){toast(`${c.n} já foi escolhido por ${t[1].name||"outra pessoa"}.`);return false;}
+      const first=!s.avatars[me()];s.avatars[me()]={id,name:myName(),at:Date.now()};if(first)say(s,`${myName()} chegou ao chalé como ${c.n}!`);});
+    if(ok===true){ui.pick=false;ui.top=true;sfx("level");burst(ui.rect,["✨","⭐","🎉"],16);try{window.hhChaletGame?.notify?.();}catch(e){}}
   }
   function locked(text,mesaBtn){
     const badges=(T().badges||[]).filter(b=>b&&b.earned).length;
@@ -589,7 +618,7 @@
   async function summary(){if(mesa()?.joined?.()&&!C.loaded)await load();return {joined:!!mesa()?.joined?.(),unlocked:C.unlocked,residents:C.state?.residents?.length||0,
     ready:C.state?(C.state.plots.filter(p=>p&&Date.now()>=p.end).length+C.state.residents.filter(r=>mine(r)&&r.job&&Date.now()>=r.job.end).length):0};}
   /* o jogo (scripts/chalet-game-v7.js) usa estas peças */
-  const api={get state(){return C.state;},load,plant,harvest,openMail,likeRoom,postMural,mutate,cropOf,cropName,CROPS,LEVELS,ROOMS,myRoom,myKey,myName,me,BRT,skyAt,guestLook,itemSprite,itemName,ui,say,burst,TYPE_COLOR};
+  const api={avatarOf,get state(){return C.state;},load,plant,harvest,openMail,likeRoom,postMural,mutate,cropOf,cropName,CROPS,LEVELS,ROOMS,myRoom,myKey,myName,me,BRT,skyAt,guestLook,itemSprite,itemName,ui,say,burst,TYPE_COLOR};
   function play(){if(!C.unlocked||!C.state){toast("O chalé ainda está trancado.");return;}window.hhChaletGame?.open();}
   window.hhChalet={open,close,summary,get data(){return C;},load,api,play};
 })();

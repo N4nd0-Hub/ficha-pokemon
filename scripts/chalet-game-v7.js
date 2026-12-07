@@ -134,7 +134,7 @@
   const P={map:"out",x:HOUSE.spawn.x,y:HOUSE.spawn.y,dir:"down",moving:false,anim:0,trail:[]};
   const keys=new Set();let joy={x:0,y:0,on:false};
   const G={build:null,sel:null,ghost:null,dialog:null,fade:0,fadeTo:null,others:new Map(),npcs:[],lastSend:0,chan:null,cacheKey:"",ground:{},hint:null,toastT:0,talk:null};
-  const look=()=>{const a=A();const r=a?.myRoom?.();return r||a?.guestLook?.(a?.myName?.()||"Treinador")||{hair:"#3a2a1e",skin:"#f1c27d",shirt:"#e0393e",pants:"#2b3a67",color:"#e0393e"};};
+  const look=()=>{const a=A();const r=a?.myRoom?.();const sp=a?.avatarOf?.()||window.hhTrainerSprites?.byName?.(a?.myName?.())?.id;if(r||sp)return {...(r||a.guestLook(a.myName())),sprite:sp||undefined};return a?.guestLook?.(a?.myName?.()||"Treinador")||{hair:"#3a2a1e",skin:"#f1c27d",shirt:"#e0393e",pants:"#2b3a67",color:"#e0393e"};};
   const partnerId=()=>{const t=(state.pokemon||[]).filter(p=>(p.storageGroup||"team")==="team");const p=t.find(x=>Number(x.apiData?.pokemonId||0)>0);return p?Number(p.apiData.pokemonId):0;};
 
   /* ---------------- quartos: layout salvo na mesa ---------------- */
@@ -300,7 +300,7 @@
   function send(force){
     if(!G.chan)return;const now=Date.now();if(!force&&now-G.lastSend<(P.moving?120:1500))return;G.lastSend=now;
     const M=window.hhMesa,L=look();
-    G.chan.send({type:"broadcast",event:"pos",payload:{id:M.state.player,n:A().myKey(),lk:{hair:L.hair,skin:L.skin,shirt:L.shirt,pants:L.pants,color:L.color},m:P.map,x:Math.round(P.x),y:Math.round(P.y),d:P.dir,mv:P.moving,pm:partnerId()}}).catch(()=>{});
+    G.chan.send({type:"broadcast",event:"pos",payload:{id:M.state.player,n:A().myKey(),lk:{hair:L.hair,skin:L.skin,shirt:L.shirt,pants:L.pants,color:L.color,sprite:L.sprite},m:P.map,x:Math.round(P.x),y:Math.round(P.y),d:P.dir,mv:P.moving,pm:partnerId()}}).catch(()=>{});
   }
   function notify(){try{G.chan?.send({type:"broadcast",event:"sync",payload:{}});}catch(e){}objKey="";}
   function emote(e){P.emote=e;P.emoteT=Date.now();try{G.chan?.send({type:"broadcast",event:"emote",payload:{id:window.hhMesa.state.player,e}});}catch(e2){}}
@@ -552,9 +552,11 @@
   function drawTrainer(lk,x,y,dir,anim,moving,name,partner,trail,em,emT){
     /* parceiro atrás */
     if(partner&&trail&&trail.length>8){const [px2,py2]=trail[0];const im=img(dollSrc(partner));if(im){const hop=moving?Math.abs(Math.sin(anim*10))*2:0;g.drawImage(im,Math.round(px2-14),Math.round(py2-26-hop),28,28);}}
-    const fr=moving?1+Math.floor(anim*8)%2:0;
-    px(g,Math.round(x-5),Math.round(y-1),10,3,"rgba(0,0,0,.22)");
-    g.drawImage(trainerSprite(lk,dir,fr),Math.round(x-5),Math.round(y-14-(moving&&fr?1:0)));
+    const fr=moving?1+Math.floor(anim*8)%2:0,S=window.hhTrainerSprites,big=!!(lk.sprite&&S);
+    px(g,Math.round(x-(big?6:5)),Math.round(y-1),big?12:10,3,"rgba(0,0,0,.22)");
+    if(big)g.drawImage(S.canvas(lk.sprite,dir,fr),Math.round(x-8),Math.round(y-23-(moving&&fr?1:0)));
+    else g.drawImage(trainerSprite(lk,dir,fr),Math.round(x-5),Math.round(y-14-(moving&&fr?1:0)));
+    if(big)y-=9;
     if(name){const w=pwidth(name)+6,X=Math.round(x-w/2),Y=Math.round(y-24);px(g,X,Y,w,8,"rgba(24,26,36,.78)");px(g,X,Y,2,8,lk.color||"#fff");ptext(g,name,Math.round(x)+1,Y+2,"#fff");}
     if(em&&Date.now()-emT<2600){const k=(Date.now()-emT)/2600;g.font="12px serif";g.textAlign="center";px(g,Math.round(x-9),Math.round(y-44+k*-4),18,16,"#fff");px(g,Math.round(x-2),Math.round(y-29+k*-4),4,3,"#fff");g.fillText(em,Math.round(x),Math.round(y-31+k*-4));}
   }
