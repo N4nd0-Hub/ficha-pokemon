@@ -47,7 +47,7 @@
     const vida=s.vida?`<span class="gm7-chip vida" title="Vida de exploração">❤ ${s.vida.now}/${s.vida.max}</span>`:"";
     const balls=(s.bag||[]).filter(x=>/ball$/.test(x.slug)).reduce((a,x)=>a+x.q,0);
     return `<article class="gm7-player">
-      <header><div><b>${esc(s.trainer||p.name)}</b><small>${esc(p.name)}${s.player&&s.player!==p.name?` · ${esc(s.player)}`:""} · ${ago(p.updatedAt)}</small></div>
+      <header><div class="gm7-pname"><b>${esc(p.name)}</b><button type="button" class="gm7-mini dark" data-gm="pren" data-id="${esc(p.id)}" title="Trocar o nome do jogador (só na mesa)">✎</button><small>${s.trainer?`Treinador(a): ${esc(s.trainer)} · `:""}${ago(p.updatedAt)}</small></div>
         <div class="gm7-chips"><span class="gm7-chip money">${money(s.money)}</span>${vida}<span class="gm7-chip" title="Poké Balls">◓ ${balls}</span><span class="gm7-chip" title="Itens na Mochila">🎒 ${items}</span>${s.dex?.caught?`<span class="gm7-chip" title="Pokédex: capturados / vistos">📕 ${s.dex.caught}/${s.dex.seen}</span>`:""}${(s.badges||[]).length?`<span class="gm7-chip badge" title="Insígnias">🏅 ${s.badges.length}</span>`:""}</div></header>
       <ul class="gm7-team">${team.map(m=>{const pct=m.max?Math.max(0,Math.min(100,Math.round(m.hp/m.max*100))):0;
         return `<li title="${esc(m.name)} · Lv. ${m.level} · ${m.hp}/${m.max} HP${m.ppg?` · ${m.ppg} PPg`:""}">
@@ -81,7 +81,7 @@
     return `<form class="gm7-give" data-gm="give">
       <fieldset><legend>Para quem</legend><div class="gm7-who">
         <label class="${ui.to==="all"?"on":""}"><input type="radio" name="to" value="all" ${ui.to==="all"?"checked":""}> Todos</label>
-        ${ps.map(p=>`<label class="${ui.to===p.id?"on":""}"><input type="radio" name="to" value="${esc(p.id)}" ${ui.to===p.id?"checked":""}> ${esc(p.summary?.trainer||p.name)}</label>`).join("")}</div></fieldset>
+        ${ps.map(p=>`<label class="${ui.to===p.id?"on":""}"><input type="radio" name="to" value="${esc(p.id)}" ${ui.to===p.id?"checked":""}> ${esc(p.name)}</label>`).join("")}</div></fieldset>
       <fieldset><legend>O quê</legend><div class="gm7-kinds">${opts.map(([v,l])=>`<button type="button" class="${k===v?"on":""}" data-gm="kind" data-v="${v}">${l}</button>`).join("")}</div></fieldset>
       <div class="gm7-fields">${fields}<label>Bilhete (opcional)<input name="note" maxlength="200" placeholder="Aparece junto da entrega"></label></div>
       <button class="gm7-btn go big" ${ui.busy?"disabled":""}>Entregar</button>
@@ -106,7 +106,7 @@
     const S=ui.sheet,sh=S.sheet||{},t=sh.trainer||{},team=(sh.pokemon||[]).filter(p=>(p.storageGroup||"team")==="team"),box=(sh.pokemon||[]).filter(p=>(p.storageGroup||"team")!=="team");
     const bag=Object.entries(sh.combatBag||{}).filter(([,q])=>q>0),inv=(t.inventory?.items||[]).filter(i=>Number(i.qty||0)>0);
     const st=p=>{const s=p.stats||{};return ["hp","atk","def","spa","spd","spe"].map(k=>`<span><small>${k.toUpperCase()}</small>${Number(s[k]||0)}</span>`).join("");};
-    return `<div class="gm7-sheet"><header><button type="button" class="gm7-btn" data-gm="sheet-close">← Voltar</button><div><b>${esc(t.name||S.name)}</b><small>${esc(S.name)} · atualizada ${ago(S.updatedAt)} · ${money(t.money)}</small></div></header>
+    return `<div class="gm7-sheet"><header><button type="button" class="gm7-btn" data-gm="sheet-close">← Voltar</button><div><b>${esc(S.name)}</b><small>Treinador(a): ${esc(t.name||"—")} · atualizada ${ago(S.updatedAt)} · ${money(t.money)}</small></div></header>
       <h4>Equipe</h4><div class="gm7-mons">${team.map(p=>`<article><div class="gm7-monhead"><span class="gm7-face big" style="--t:${TYPE_COLOR[p.type1]||"#999"}">${p.imageUrl?`<img src="${esc(p.imageUrl)}" alt="">`:""}</span>
         <div><b>${esc(p.name)}</b><small>Lv. ${Number(p.level||1)} · ${esc([p.type1,p.type2].filter(Boolean).join(" / "))} · ${esc(p.natureName||"")}</small><small>${Number(p.currentHp||0)}/${Number(p.maxHp||0)} HP${p.currentPpg?` · ${p.currentPpg} PPg`:""}</small></div></div>
         <div class="gm7-stat">${st(p)}</div>
@@ -148,7 +148,7 @@
     ui.busy=true;render();
     try{
       await rpc("hh_gm_grant",{...cred(),p_player:to==="all"?null:to,p_kind:k,p_payload:payload,p_note:v("note")||null});
-      const who=to==="all"?"todos":(ui.data.players.find(p=>p.id===to)?.summary?.trainer||"jogador");
+      const who=to==="all"?"todos":(ui.data.players.find(p=>p.id===to)?.name||"jogador");
       toast(`🎁 ${label} → ${who}`);
       // o próprio Mestre também é jogador neste aparelho? recebe na hora
       if(window.hhMesa?.joined()&&(to==="all"||to===M().player))setTimeout(()=>window.hhMesa.pullGrants(),800);
@@ -167,7 +167,8 @@
       else if(a==="filter"){ui.filter=b.dataset.v;render();}
       else if(a==="sheet"){ui.busy=true;render();try{ui.sheet=await rpc("hh_gm_sheet",{...cred(),p_player:b.dataset.id});if(!ui.sheet?.sheet){ui.sheet=null;toast("Esse jogador ainda não enviou a ficha.");}}catch(err){ui.err=err.message;}ui.busy=false;render();root.querySelector(".gm7-body")?.scrollTo(0,0);}
       else if(a==="sheet-close"){ui.sheet=null;render();}
-      else if(a==="kick"){const p=ui.data.players.find(x=>x.id===b.dataset.id);if(p&&confirm(`Remover ${p.summary?.trainer||p.name} da mesa? A cópia da ficha na nuvem é apagada (a do aparelho dele continua).`)){try{await rpc("hh_gm_kick",{...cred(),p_player:p.id});refresh();}catch(err){ui.err=err.message;render();}}}
+      else if(a==="pren"){const p=ui.data.players.find(x=>x.id===b.dataset.id);const n=p&&prompt("Nome do jogador (só na mesa):",p.name);if(n&&n.trim()){try{await rpc("hh_gm_rename_player",{...cred(),p_player:p.id,p_name:n.trim()});refresh();}catch(err){ui.err=err.message;render();}}}
+      else if(a==="kick"){const p=ui.data.players.find(x=>x.id===b.dataset.id);if(p&&confirm(`Remover ${p.name} da mesa? A cópia da ficha na nuvem é apagada (a do aparelho dele continua).`)){try{await rpc("hh_gm_kick",{...cred(),p_player:p.id});refresh();}catch(err){ui.err=err.message;render();}}}
       else if(a==="rename"){const n=prompt("Nome da mesa:",ui.data?.name||"");if(n){try{await rpc("hh_gm_rename",{...cred(),p_name:n});const st=M();st.gmName=n;try{localStorage.setItem("hh_mesa_v1",JSON.stringify(st));}catch(err){}refresh();}catch(err){ui.err=err.message;render();}}}
     });
     root.addEventListener("change",e=>{if(e.target.name==="to"){ui.to=e.target.value;root.querySelectorAll(".gm7-who label").forEach(l=>l.classList.toggle("on",l.querySelector("input")?.checked));}});

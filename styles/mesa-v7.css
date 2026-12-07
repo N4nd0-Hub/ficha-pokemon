@@ -50,3 +50,8 @@
 .ms7-gm span{font-size:13px}
 .ms7-gm .ms7-link{color:#c9a6ff}
 @media (max-width:480px){.ms7-row{grid-template-columns:1fr}.ms7-code.big{font-size:24px}}
+.ms7-sub{font-size:11px;opacity:.7;margin-top:-4px}
+.ms7-who{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:3px solid #1b1d2a;border-radius:12px;background:#fff}
+.ms7-who small{display:block;font:800 10px var(--cl-pixel,inherit);text-transform:uppercase;letter-spacing:.08em;opacity:.7}
+.ms7-who b{font-size:16px}
+.ms7-who em{display:block;font-style:normal;font-size:11px;opacity:.65}
