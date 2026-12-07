@@ -1,0 +1,61 @@
+/* V7 — Central da ficha */
+.hub7-hidden,html body .topbar #mobileToolsPanel .hub7-hidden,html:not([data-sheet-mode="pokedex"]) body .topbar #mobileToolsPanel .tb-btn.hub7-hidden{display:none!important}
+.topbar .tb-btn.tb-hub{--tb-c:#1f9bb5}
+.hub7-btn{position:relative}
+.hub7-dot{position:absolute;top:-6px;right:-6px;width:13px;height:13px;border-radius:50%;border:2px solid #181a24;background:#9aa0b0;pointer-events:none}
+.hub7-dot[data-st="ok"]{background:#3fcf6a}.hub7-dot[data-st="busy"]{background:#f2c230;animation:ms7-pulse 1s infinite}.hub7-dot[data-st="err"]{background:#e0393e}
+.hub7-btn.gm .tb-label::after{content:" ♛";color:#c98a00}
+.hub7-sep{width:2px;align-self:stretch;margin:6px 4px;background:rgba(0,0,0,.22);border-radius:2px}
+
+.hub7{position:fixed;inset:0;z-index:9996;display:grid;place-items:center;padding:16px;background:rgba(10,12,20,.62);backdrop-filter:blur(2px)}
+.hub7[hidden]{display:none}
+.hub7-card{width:min(560px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#fff8e8;color:#1b1d2a;border:4px solid #1b1d2a;border-radius:20px;box-shadow:0 8px 0 rgba(0,0,0,.35);padding:16px 18px 14px;display:grid;gap:14px;animation:ms7-in .22s ease-out}
+.hub7-card>header{display:flex;align-items:center;gap:12px}
+.hub7-card>header div{flex:1;display:grid;min-width:0}
+.hub7-card>header b{font:900 17px var(--cl-pixel,monospace);letter-spacing:.04em}
+.hub7-card>header small{font-size:12px;color:#6a5a30}
+.hub7-logo{width:46px;height:46px;flex:none;display:grid;place-items:center;font-size:24px;border:3px solid #1b1d2a;border-radius:12px;background:linear-gradient(180deg,#7fd6e8,#1f9bb5);box-shadow:0 3px 0 #1b1d2a;color:#fff}
+.hub7-x{border:3px solid #1b1d2a;background:#fff;border-radius:10px;width:36px;height:36px;font-weight:900;cursor:pointer;color:#1b1d2a}
+.hub7-card section{display:grid;gap:8px}
+.hub7-card h4{margin:0;font:800 10px var(--cl-pixel,monospace);letter-spacing:.12em;text-transform:uppercase;color:#6a5a30;display:flex;align-items:center;gap:8px}
+.hub7-card h4::after{content:"";flex:1;height:2px;background:repeating-linear-gradient(90deg,rgba(27,29,42,.25) 0 6px,transparent 6px 10px)}
+.hub7-tile{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border:3px solid #1b1d2a;border-radius:14px;background:#fff;color:#1b1d2a;cursor:pointer;box-shadow:0 4px 0 #1b1d2a;transition:transform .1s,box-shadow .1s,background .15s}
+.hub7-tile:hover{transform:translateY(-2px);box-shadow:0 6px 0 #1b1d2a;background:#fffdf5}
+.hub7-tile:active{transform:translateY(3px);box-shadow:0 1px 0 #1b1d2a}
+.hub7-tile:focus-visible{outline:3px solid #1f9bb5;outline-offset:2px}
+.hub7-tico{width:44px;height:44px;display:grid;place-items:center;font-size:22px;border:2px solid #1b1d2a;border-radius:11px;background:#f3edda}
+.hub7-ttxt{display:grid;gap:2px;min-width:0}
+.hub7-ttxt b{font:800 13px var(--cl-pixel,monospace);letter-spacing:.03em}
+.hub7-ttxt small{font:500 12px/1.3 system-ui,sans-serif;color:#5b5340;text-transform:none;letter-spacing:0}
+.hub7-pill{font:800 9px var(--cl-pixel,monospace);font-style:normal;text-transform:uppercase;letter-spacing:.06em;padding:3px 8px;border-radius:999px;border:2px solid #1b1d2a;white-space:nowrap}
+.hub7-pill.ok{background:#3fcf6a;color:#06240f}.hub7-pill.off{background:#e7e2d2;color:#5b5340}.hub7-pill.bad{background:#e0393e;color:#fff}.hub7-pill.wait{background:#f2c230}.hub7-pill.gold{background:linear-gradient(180deg,#ffe58a,#e39a12)}
+.hub7-go{font-style:normal;font-weight:900;font-size:22px;color:#9a8f70}
+.hub7-tile.gm{background:linear-gradient(90deg,#2a2148,#3a2d5e);color:#fff}
+.hub7-tile.gm small{color:#d6cbf5}.hub7-tile.gm .hub7-tico{background:linear-gradient(180deg,#ffe58a,#e39a12)}
+.hub7-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hub7-tile.half{grid-template-columns:auto minmax(0,1fr);align-items:start}
+.hub7-tile.half .hub7-go{display:none}
+.hub7-tile.warn .hub7-tico{background:#ffe9c7}
+.hub7-foot{margin:0;font-size:12px;color:#6a5a30;text-align:center}
+@media (max-width:520px){.hub7{padding:8px}.hub7-card{padding:12px}.hub7-pair{grid-template-columns:1fr}.hub7-tile{grid-template-columns:auto minmax(0,1fr) auto}.hub7-go{display:none}}
+
+/* botões dentro do PC de Pokémon */
+.hub7-pcbar{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.hub7-pcbtn{display:flex;align-items:center;gap:8px;padding:6px 8px;border:3px solid var(--cl-ink,#181a24);border-radius:10px;background:var(--cl-paper,#fffdf3);color:var(--cl-ink,#181a24);cursor:pointer;box-shadow:0 3px 0 var(--cl-ink,#181a24);min-width:0}
+.hub7-pcbtn span{width:26px;height:26px;flex:none;display:grid;place-items:center;border:2px solid var(--cl-ink,#181a24);border-radius:7px;color:#fff;font-weight:900}
+.hub7-pcbtn.trade span{background:#e3762a}.hub7-pcbtn.extras span{background:#e0393e}
+.hub7-pcbtn b{font:700 9px var(--cl-pixel,monospace);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hub7-pcbtn:hover{transform:translateY(-1px)}
+.hub7-pcbtn:active{transform:translateY(2px);box-shadow:none}
+
+/* Celular: painel de ferramentas arrumado
+   Central (largura toda) · Personalizar (largura toda) · tema e som lado a lado */
+@media (max-width:760px){
+  html body .topbar #mobileToolsPanel .hub7-sep{display:none!important}
+  html:not([data-sheet-mode="pokedex"]) body .topbar #mobileToolsPanel>#hubBtn{flex:1 1 100%!important;width:100%!important;min-height:52px!important}
+  html body .topbar #mobileToolsPanel>#themeBtn.tb-btn{flex:1 1 calc(100% - 140px)!important;width:auto!important;min-width:0!important;max-width:none!important;min-height:52px!important;display:flex!important;align-items:center!important;gap:10px!important;padding:5px 12px 5px 6px!important;overflow:hidden}
+  html body .topbar #mobileToolsPanel>#themeBtn .top-personalize-copy{display:grid!important;min-width:0}
+  html body .topbar #mobileToolsPanel>#themeBtn .top-personalize-copy :is(b,small){color:#23262e!important;text-shadow:none!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html body .topbar #mobileToolsPanel>#themeBtn .top-personalize-arrow{display:none!important}
+  html body .topbar #mobileToolsPanel>.tb-square{flex:0 0 52px!important;width:52px!important;height:52px!important;min-height:52px!important}
+}
