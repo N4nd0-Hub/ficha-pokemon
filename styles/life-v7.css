@@ -1,0 +1,82 @@
+/* V7 — Vida do Pokémon: Diário, Laço, Creche e Ovos */
+#sumScreen .lf7-card{padding:8px 10px;border:3px solid var(--cl-ink,#181a24);border-radius:8px;background:var(--cl-paper,#fff);box-shadow:0 3px 0 var(--cl-ink,#181a24);display:grid;gap:6px}
+.lf7-card header{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.lf7-card header b{font:700 10px var(--cl-pixel,monospace);letter-spacing:.06em}
+.lf7-card header small{font:700 9px var(--cl-pixel,monospace);color:var(--cl-muted,#666);text-transform:uppercase}
+.lf7-card ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.lf7-card li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:6px;align-items:start;font-size:12px;padding:4px 6px;border-radius:6px;background:var(--cl-paper2,#f3f3f3)}
+.lf7-card li i{font-style:normal}
+.lf7-card li em{font-style:normal;color:var(--cl-muted,#555)}
+.lf7-card li time{font-size:10px;color:var(--cl-muted,#777);white-space:nowrap}
+.lf7-scars{display:flex;flex-wrap:wrap;gap:4px}
+.lf7-scars span{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;border:2px solid #b8584f;background:#ffe9e4;color:#7a2a22}
+.lf7-empty{margin:0;font-size:12px;color:var(--cl-muted,#666)}
+.lf7-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lf7-row>span:empty{flex:1}
+.lf7-bond{flex:1;font:700 11px system-ui;color:#c42a57}
+.lf7-btn{border:2px solid var(--cl-ink,#181a24);border-radius:8px;background:var(--cl-paper,#fff);color:var(--cl-ink,#181a24);font:700 10px var(--cl-pixel,monospace);padding:5px 9px;cursor:pointer;box-shadow:0 2px 0 var(--cl-ink,#181a24)}
+.lf7-btn.go{background:linear-gradient(180deg,#ffd23f,#e3a21a)}
+.lf7-btn:active{transform:translateY(2px);box-shadow:none}
+
+/* janela do diário */
+.lf7-modal{position:fixed;inset:0;z-index:10070;display:grid;place-items:center;padding:14px;background:rgba(12,10,24,.62);backdrop-filter:blur(2px)}
+.lf7-modal[hidden]{display:none}
+.lf7-win{width:min(620px,100%);max-height:calc(100vh - 28px);overflow:auto;background:#fffaf0;color:#181a24;border:4px solid #181a24;border-radius:16px;box-shadow:0 8px 0 rgba(0,0,0,.35);padding:14px;display:grid;gap:12px}
+.lf7-win>header{display:flex;align-items:center;gap:10px}
+.lf7-win>header div{flex:1;display:grid}
+.lf7-win>header b{font:700 14px var(--cl-pixel,monospace)}
+.lf7-win>header small{font-size:12px;color:#6a5a30}
+.lf7-face{width:52px;height:52px;border-radius:12px;border:3px solid #181a24;background:#f2ead2;display:grid;place-items:center;overflow:hidden}
+.lf7-face img{width:100%;height:100%;object-fit:contain}
+.lf7-x{border:3px solid #181a24;border-radius:10px;background:#fff;font-weight:900;padding:4px 9px;cursor:pointer}
+.lf7-bondbox{border:3px solid #c42a57;border-radius:12px;padding:10px;background:linear-gradient(180deg,#fff0f4,#fffaf0)}
+.lf7-bondbox>b{font:700 10px var(--cl-pixel,monospace);color:#c42a57;text-transform:uppercase;letter-spacing:.08em}
+.lf7-bondbox ul{list-style:none;margin:6px 0;padding:0;display:grid;gap:4px}
+.lf7-bondbox li{display:flex;gap:8px;align-items:center;opacity:.55}
+.lf7-bondbox li.on{opacity:1}
+.lf7-bondbox li i{font-style:normal;color:#c42a57;font-size:16px}
+.lf7-bondbox li span{display:grid}
+.lf7-bondbox li b{font-size:12px}.lf7-bondbox li small{font-size:11px;color:#6a5a30}
+.lf7-bondbox p{margin:0;font-size:11px;color:#6a5a30}
+.lf7-form{display:grid;gap:8px;border:3px dashed rgba(24,26,36,.3);border-radius:12px;padding:10px}
+.lf7-form input,.lf7-form textarea{border:2px solid #181a24;border-radius:8px;padding:7px 9px;font:500 14px system-ui;background:#fff;color:#181a24;width:100%;box-sizing:border-box;resize:vertical}
+.lf7-kinds{display:flex;flex-wrap:wrap;gap:6px}
+.lf7-kinds label{cursor:pointer}
+.lf7-kinds input{position:absolute;opacity:0;pointer-events:none}
+.lf7-kinds span{display:inline-block;padding:5px 10px;border:2px solid #181a24;border-radius:999px;background:#fff;font-weight:700;font-size:12px}
+.lf7-kinds input:checked+span{background:#ffd23f}
+.lf7-date{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700}
+.lf7-date input{width:auto}
+.lf7-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.lf7-list li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:8px;padding:8px 10px;border:2px solid rgba(24,26,36,.18);border-left:5px solid #9aa0b0;border-radius:10px;background:#fff}
+.lf7-list li.k-scar{border-left-color:#b8584f}.lf7-list li.k-story{border-left-color:#5a7bd6}.lf7-list li.k-moment{border-left-color:#e3a21a}
+.lf7-list li i{font-style:normal;font-size:16px}
+.lf7-list li b{font-size:13px}.lf7-list li time{margin-left:8px;font-size:11px;color:#6a5a30}
+.lf7-list li p{margin:4px 0 0;font-size:13px;white-space:pre-wrap}
+.lf7-acts{display:flex;gap:2px;align-items:start}
+.lf7-acts button{border:0;background:none;cursor:pointer;font-size:14px;opacity:.6}
+.lf7-acts button:hover{opacity:1}
+
+/* creche e ovos (dentro da Exploração) */
+.lf7-day h3{margin:0}
+.lf7-pair{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.lf7-pair>i{font-style:normal;font-size:20px;color:#c42a57;text-align:center}
+.lf7-slot{display:grid;justify-items:center;gap:2px;padding:8px;border:3px solid #181a24;border-radius:12px;background:#fff;text-align:center;min-width:0}
+.lf7-slot img{width:56px;height:56px;object-fit:contain}
+.lf7-slot b{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lf7-slot small{font-size:11px;color:#6a5a30}
+.lf7-slot.empty{border-style:dashed;background:#fbf6e6;cursor:pointer;position:relative;min-height:96px;align-content:center}
+.lf7-slot.empty span{font-size:26px;font-weight:900;color:#6a5a30}
+.lf7-slot.empty select{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.lf7-why{margin:0;font-size:12px;color:#6a5a30}
+.lf7-why.ok{color:#1f7a45;font-weight:700}
+.lf7-eggs{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.lf7-eggs li{display:flex;align-items:center;gap:8px}
+.lf7-eggs li>span:last-child{display:grid}
+.lf7-eggs b{font-size:12px}.lf7-eggs small{font-size:11px;color:#6a5a30}
+.lf7-egg{width:28px;height:34px;flex:none;border:3px solid #181a24;border-radius:50% 50% 46% 46%/60% 60% 40% 40%;
+  background:linear-gradient(0deg,#ffd23f var(--p),#fffaf0 var(--p)),#fffaf0;box-shadow:inset -4px -3px 0 rgba(0,0,0,.08)}
+@media (max-width:600px){.lf7-win{padding:10px}.lf7-slot img{width:44px;height:44px}
+  .lf7-card li{grid-template-columns:18px minmax(0,1fr)}.lf7-card li time{grid-column:2;white-space:normal}
+  .lf7-card li em{display:block;font:500 12px system-ui,sans-serif;text-transform:none;letter-spacing:0}
+  .lf7-list li{grid-template-columns:22px minmax(0,1fr)}.lf7-acts{grid-column:2;justify-content:flex-end}}

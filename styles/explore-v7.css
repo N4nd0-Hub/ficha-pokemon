@@ -312,3 +312,55 @@ body.ex7-open #hhLocalSaveButton{display:none!important}
 .ex7.still .ex7-modal,.ex7.still .ex7-card,.ex7.still .ex7-foeimg img,.ex7.still .ex7-pop,.ex7.still .ex7-shake,.ex7.still .ex7-stars{animation:none}
 
 .ex7-special{justify-self:start;padding:2px 8px;border-radius:8px;border:2px solid #181a24;font-weight:800;font-size:11px;background:linear-gradient(90deg,#ffe58a,#f3d2ff);animation:ex7-pop .4s}
+
+/* ---------- V7.1: clima/hora, chefe, grupo ---------- */
+.ex7-cond{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;border:2px solid #181a24;background:#fffdf3;color:#181a24;font:700 11px system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 0 #181a24;cursor:help}
+.ex7-head .ex7-cond{background:rgba(255,255,255,.92)}
+.ex7-cond.sm{padding:2px 8px;font-size:10px;box-shadow:none;margin-left:auto}
+.ex7-cond.tod-night{background:#26305e;color:#e9ecff}.ex7-cond.tod-dusk{background:#ffd9a8}
+.ex7-progress{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0 2px}
+.ex7-progress small{font-weight:700;font-size:11px;color:#6a5a30}
+.ex7-pbar{flex:0 0 120px;height:8px;border:2px solid #181a24;border-radius:6px;background:#efe6c9;overflow:hidden}
+.ex7-pbar i{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#e3a21a)}
+.ex7-gridwrap{position:relative;width:100%;max-width:min(100%,calc((100vh - 320px)*1.4));justify-self:center}
+.ex7-gridwrap .ex7-grid{max-width:100%}
+.ex7-gridwrap::before{content:"";position:absolute;inset:0;border-radius:12px;pointer-events:none;z-index:4;transition:background .6s}
+.ex7-gridwrap.tod-night::before{background:radial-gradient(circle at 50% 45%,rgba(30,40,110,.22),rgba(6,10,40,.62));box-shadow:inset 0 0 50px rgba(5,8,30,.7)}
+.ex7-gridwrap.tod-dusk::before{background:linear-gradient(180deg,rgba(255,140,60,.22),rgba(120,40,90,.18))}
+.ex7-wxfx{position:absolute;inset:3px;border-radius:10px;pointer-events:none;z-index:5;overflow:hidden}
+.wx-rain .ex7-wxfx{background:repeating-linear-gradient(105deg,transparent 0 14px,rgba(190,220,255,.45) 14px 15px,transparent 15px 31px);background-size:200px 200px;animation:ex7-rain .5s linear infinite;opacity:.8}
+.wx-snow .ex7-wxfx{background-image:radial-gradient(circle,#fff 1.4px,transparent 2px),radial-gradient(circle,rgba(255,255,255,.8) 1px,transparent 1.6px);background-size:46px 46px,29px 29px;animation:ex7-snow 4s linear infinite}
+.wx-fog .ex7-wxfx{background:radial-gradient(ellipse at 20% 40%,rgba(255,255,255,.55),transparent 50%),radial-gradient(ellipse at 80% 70%,rgba(255,255,255,.45),transparent 55%),rgba(230,235,240,.25);background-size:160% 100%;animation:ex7-fog 12s ease-in-out infinite alternate}
+.wx-wind .ex7-wxfx{background:repeating-linear-gradient(0deg,transparent 0 22px,rgba(255,255,255,.35) 22px 23px,transparent 23px 47px);background-size:300px 100%;-webkit-mask:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent);animation:ex7-wind 1.2s linear infinite}
+.wx-sand .ex7-wxfx{background:repeating-linear-gradient(170deg,transparent 0 10px,rgba(220,180,110,.35) 10px 12px),rgba(210,170,100,.18);background-size:240px 240px;animation:ex7-rain 1s linear infinite}
+.wx-clear .ex7-wxfx{background:radial-gradient(circle at 92% 4%,rgba(255,230,140,.4),transparent 40%)}
+.tod-night.wx-clear .ex7-wxfx{background:radial-gradient(circle,#fff 1.2px,transparent 1.8px) 0 0/37px 41px,radial-gradient(circle,rgba(255,255,230,.8) 1px,transparent 1.6px) 11px 17px/53px 47px;opacity:.6}
+@keyframes ex7-rain{to{background-position:-60px 200px}}
+@keyframes ex7-snow{to{background-position:20px 46px,-10px 29px}}
+@keyframes ex7-fog{to{background-position:100% 0}}
+@keyframes ex7-wind{to{background-position:300px 0}}
+.ex7-crown{font-size:clamp(16px,2.4vw,26px);filter:drop-shadow(0 2px 0 rgba(0,0,0,.5));animation:ex7-bob 1.2s ease-in-out infinite;display:block}
+.ex7-crown.done{animation:none}
+@keyframes ex7-bob{50%{transform:translateY(-3px)}}
+.ex7-bossb{display:inline-block;padding:2px 8px;border-radius:999px;background:linear-gradient(180deg,#ffe58a,#e39a12);border:2px solid #181a24;font:700 10px var(--cl-pixel,monospace);color:#2a1a00}
+.ex7-ally{position:absolute;left:calc(2% + var(--k)*22%);bottom:4%;width:48%;z-index:3;pointer-events:none;display:grid;justify-items:center}
+.ex7-ally .ex7-trainer{width:70%;filter:hue-rotate(150deg) saturate(1.2)}
+.ex7-ally.face-left .ex7-trainer{scale:-1 1}
+.ex7-ally em{font:700 8px var(--cl-pixel,monospace);font-style:normal;background:#181a24;color:#9ff;padding:1px 4px;border-radius:4px;max-width:110%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ex7-group ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ex7-group li{display:flex;align-items:center;gap:8px;padding:6px 8px;border:2px solid #181a24;border-radius:10px;background:#fff}
+.ex7-group li span{flex:1;display:grid;min-width:0}
+.ex7-group li small{font-size:11px;color:#6a5a30}
+.ex7-group,.lf7-day{display:grid;gap:8px;padding-top:8px;border-top:2px dashed rgba(24,26,36,.25)}
+.ex7-mini{border:2px solid #181a24;border-radius:7px;background:#fff;font:700 10px system-ui;padding:1px 6px;cursor:pointer}
+.ex7-egg-crack{display:inline-block;font-size:56px;animation:ex7-wobble .5s ease-in-out infinite}
+@keyframes ex7-wobble{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+@media (max-width:760px){.ex7-cond{font-size:10px}.ex7-head .ex7-cond{order:5}.ex7-gridwrap{max-width:100%}}
+@media (prefers-reduced-motion:reduce){.ex7-wxfx,.ex7-crown,.ex7-egg-crack{animation:none}}
+
+@media (max-width:760px){
+  .ex7-head .ex7-title b{font-size:17px!important}.ex7-head .ex7-title{min-width:0;flex:1}
+  .ex7-progress .ex7-cond{display:none}
+  .ex7-area .ex7-go{display:none}
+  .lf7-pair{grid-template-columns:1fr 24px 1fr}
+}
