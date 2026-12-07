@@ -287,10 +287,11 @@
   }
 
   /* ---------------- tempo real (Supabase Realtime) ---------------- */
+  const myId=()=>window.hhMesa?.state?.player||`gm:${window.hhMesa?.state?.gmCode||""}`;
   async function connect(){
     const M=window.hhMesa;if(!M?.channel||G.chan)return;
-    try{const ch=await M.channel(`hh-chalet-${M.state.mesa||M.state.player}`);if(!ch)return;
-      ch.on("broadcast",{event:"pos"},({payload:p})=>{if(!p||p.id===M.state.player)return;const o=G.others.get(p.id)||{x:p.x,y:p.y,trail:[]};
+    try{const ch=await M.channel(`hh-chalet-${M.state.mesa||M.state.gmCode||M.state.player}`);if(!ch)return;
+      ch.on("broadcast",{event:"pos"},({payload:p})=>{if(!p||p.id===myId())return;const o=G.others.get(p.id)||{x:p.x,y:p.y,trail:[]};
         Object.assign(o,{id:p.id,n:p.n,lk:p.lk,map:p.m,tx:p.x,ty:p.y,dir:p.d,mv:p.mv,pm:p.pm,seen:Date.now()});if(o.map!==p.m||Math.hypot(o.x-p.x,o.y-p.y)>80){o.x=p.x;o.y=p.y;}G.others.set(p.id,o);});
       ch.on("broadcast",{event:"bye"},({payload:p})=>{G.others.delete(p?.id);});
       ch.on("broadcast",{event:"sync"},()=>{A()?.load?.().then(()=>{objKey="";syncNpcs();}).catch(()=>{});});
@@ -300,10 +301,10 @@
   function send(force){
     if(!G.chan)return;const now=Date.now();if(!force&&now-G.lastSend<(P.moving?120:1500))return;G.lastSend=now;
     const M=window.hhMesa,L=look();
-    G.chan.send({type:"broadcast",event:"pos",payload:{id:M.state.player,n:A().myKey(),lk:{hair:L.hair,skin:L.skin,shirt:L.shirt,pants:L.pants,color:L.color,sprite:L.sprite},m:P.map,x:Math.round(P.x),y:Math.round(P.y),d:P.dir,mv:P.moving,pm:partnerId()}}).catch(()=>{});
+    G.chan.send({type:"broadcast",event:"pos",payload:{id:myId(),n:A().myKey(),lk:{hair:L.hair,skin:L.skin,shirt:L.shirt,pants:L.pants,color:L.color,sprite:L.sprite},m:P.map,x:Math.round(P.x),y:Math.round(P.y),d:P.dir,mv:P.moving,pm:partnerId()}}).catch(()=>{});
   }
   function notify(){try{G.chan?.send({type:"broadcast",event:"sync",payload:{}});}catch(e){}objKey="";}
-  function emote(e){P.emote=e;P.emoteT=Date.now();try{G.chan?.send({type:"broadcast",event:"emote",payload:{id:window.hhMesa.state.player,e}});}catch(e2){}}
+  function emote(e){P.emote=e;P.emoteT=Date.now();try{G.chan?.send({type:"broadcast",event:"emote",payload:{id:myId(),e}});}catch(e2){}}
 
   /* ---------------- tela ---------------- */
   function open(){
@@ -336,7 +337,7 @@
   function close(){
     if(!root)return;root.hidden=true;document.body.classList.remove("cg7-open");cancelAnimationFrame(raf);G.build=null;G.dialog=null;
     removeEventListener("keydown",kd);removeEventListener("keyup",ku);keys.clear();
-    try{G.chan?.send({type:"broadcast",event:"bye",payload:{id:window.hhMesa.state.player}});}catch(e){}
+    try{G.chan?.send({type:"broadcast",event:"bye",payload:{id:myId()}});}catch(e){}
   }
   function resize(){
     if(!root||root.hidden)return;const W=innerWidth,H=innerHeight;
