@@ -31,7 +31,7 @@
   const LIST=[
     {id:"virgil",n:"Virgil",skin:SK.deep,eye:"#d08a1a",shirt:"#3a4ab0",sleeve:"#3a4ab0",pants:"#2a2c3a",lower:"#2a2c3a",split:99,shoes:"#6b4426",color:"#4a5bd0",
       tag:"Casaco azul e cachecol dourado",
-      draw(R,P,d,f){const H="#dcdce8",h="#a8a8bc";
+      draw(R,P,d,f){const H="#2e2a36",h="#4a4458";
         if(d==="down"){R(3,1,10,3,H);R(3,4,2,4,H);R(11,4,2,3,H);R(5,4,5,2,H);P(10,4,h);P(4,2,h);R(9,1,4,1,h);}
         else if(d==="up"){R(3,1,10,9,H);R(4,8,8,2,h);}
         else{R(4,1,8,3,H);R(8,4,4,5,H);R(4,4,3,1,H);P(3,3,H);R(9,8,3,2,h);}
