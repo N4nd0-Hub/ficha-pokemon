@@ -111,7 +111,7 @@
       const s=JSON.parse(JSON.stringify(C.state||blank()));
       const out=fn(s);if(out===false)return false;
       const r=await mesa().prpc("hh_chalet_save",{p_rev:C.rev,p_state:s});
-      if(r.ok){C.state=norm(s);C.rev=r.rev;return out??true;}
+      if(r.ok){C.state=norm(s);C.rev=r.rev;try{window.hhChaletGame?.notify?.();}catch(e){}return out??true;}
       C.state=norm(r.state);C.rev=Number(r.rev||0);
     }
     throw new Error("Muita gente mexendo ao mesmo tempo. Tente de novo.");
@@ -329,6 +329,7 @@
     if(a==="tab"){ui.tab=v;ui.picker=null;ui.top=true;render();return;}
     if(a==="picker"){ui.picker=ui.picker===v?null:v;render();return;}
     if(a==="mesa"){close();mesa()?.open();return;}
+    if(a==="play"){window.hhChaletGame?.open();return;}
     if(a==="cform"){ui.cform=!ui.cform;render();return;}
     if(a==="cicon"){ui.draft.icon=v;render();return;}
     if(a==="view"){ui.view=ui.view===v?null:v;ui.deco=null;ui.top=true;render();return;}
@@ -408,6 +409,7 @@
         <div class="ch7-glow"><span class="ch7-wins">${wins}</span><span class="ch7-smoke"><i></i><i></i><i></i></span><span class="ch7-flies">${flies}</span></div>
         <b class="ch7-sign">${esc(lv.label)}</b>
       </div>
+      <button type="button" class="ch7-play" data-ch="play">${PX("house",22)}<span><b>Entrar no chalé</b><small>andar, plantar e decorar</small></span></button>
       <span class="ch7-clock"><i class="ch7-clock-ic"></i><b class="ch7-clock-t">--:--</b><small class="ch7-clock-p"></small></span>
     </div>`;
   }
@@ -490,7 +492,7 @@
           <small>${esc(r.n)} ${esc(lastSeen(r.n))}${resOf(r.n).length?` · ${resOf(r.n).length} Pokémon morando no chalé`:""}</small>
         </div></div>`;
     }
-    return `<div class="ch7-mailrow">
+    return `<div class="ch7-mailrow"><button type="button" class="ch7-btn gold big ch7-playbig" data-ch="play">🎮 Entrar no chalé${mine_?` e decorar o quarto`:""}</button>
         <button type="button" class="ch7-mailbox${mailDone?" done":" new"}" data-ch="mail" ${mailDone?"disabled":""}>${PX("mail",40)}<span><b>${mailDone?"Correio aberto hoje":"Tem carta no correio!"}</b><small>${mailDone?"Volte amanhã: o carteiro passa todo dia (Brasília)":`Um presente por dia para cada treinador${mine_?`, ${esc(mine_.n)}`:""}`}</small></span></button>
         ${g?`<div class="ch7-gift"><img src="${itemSprite(g.slug)}" alt=""><span><b>${esc(itemName(g.slug))} ×${g.n}</b>${g.money?`<small>e ₽ ${g.money}</small>`:""}<small>foi para a sua Bolsa</small></span></div>`:""}
       </div>
@@ -586,5 +588,8 @@
   /* para o card da Aventura */
   async function summary(){if(mesa()?.joined?.()&&!C.loaded)await load();return {joined:!!mesa()?.joined?.(),unlocked:C.unlocked,residents:C.state?.residents?.length||0,
     ready:C.state?(C.state.plots.filter(p=>p&&Date.now()>=p.end).length+C.state.residents.filter(r=>mine(r)&&r.job&&Date.now()>=r.job.end).length):0};}
-  window.hhChalet={open,close,summary,get data(){return C;},load};
+  /* o jogo (scripts/chalet-game-v7.js) usa estas peças */
+  const api={get state(){return C.state;},load,plant,harvest,openMail,likeRoom,postMural,mutate,cropOf,cropName,CROPS,LEVELS,ROOMS,myRoom,myKey,myName,me,BRT,skyAt,guestLook,itemSprite,itemName,ui,say,burst,TYPE_COLOR};
+  function play(){if(!C.unlocked||!C.state){toast("O chalé ainda está trancado.");return;}window.hhChaletGame?.open();}
+  window.hhChalet={open,close,summary,get data(){return C;},load,api,play};
 })();

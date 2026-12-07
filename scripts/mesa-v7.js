@@ -41,6 +41,8 @@
     if(error)throw new Error(String(error.message||error).replace(/^.*?:\s*(?=[A-ZÁÉÍÓÚ])/,""));
     return data;
   }
+  /* canal ao vivo (Supabase Realtime, só broadcast: nada vai para o banco) */
+  async function channel(name){await loadSb();sb=sb||window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}});return sb.channel(name,{config:{broadcast:{self:false,ack:false}}});}
   const joined=()=>!!(M.player&&(M.token||M.recover));
   const tok=()=>M.token||M.recover;
   /* se a chave deste aparelho deixar de valer, entra de novo sozinho com o código pessoal */
@@ -385,6 +387,6 @@
     setInterval(()=>{if(joined()&&!document.hidden&&!pushing&&!dirty)prpc("hh_player_push",{p_sheet:null,p_summary:summary(),p_events:[]}).then(()=>{lastSync=Date.now();},()=>{});},60000);
     document.addEventListener("visibilitychange",()=>{if(document.hidden&&dirty)push(true);});
   }
-  window.hhMesa={get state(){return M;},save:()=>store(M),rpc,prpc,cloudSheet,push,pullGrants,open,isGm,joined,summary,applyGrant};
+  window.hhMesa={get state(){return M;},save:()=>store(M),rpc,prpc,cloudSheet,push,pullGrants,open,isGm,joined,summary,applyGrant,channel};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(boot,300));else setTimeout(boot,300);
 })();
