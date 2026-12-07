@@ -342,7 +342,7 @@
   const brand=document.querySelector(".topbar .brand");
   if(brand&&!document.getElementById("hhArenaBtn")){
     brand.insertAdjacentHTML("afterend",`<button type="button" id="hhArenaBtn" class="ar7-open-btn" aria-label="Aventura: Exploração e Arena" title="Aventura: Exploração, Arena e desafios">
-      <span class="ar7-open-ico" aria-hidden="true">⚔</span><span class="ar7-open-txt">Aventura</span><i class="ar7-open-dot" hidden></i></button>`);
+      <span class="ar7-open-ico" aria-hidden="true">${window.hhArenaPix?window.hhArenaPix.svg("swords",20):"⚔"}</span><span class="ar7-open-txt">Aventura</span><i class="ar7-open-dot" hidden></i></button>`);
     const btn=document.getElementById("hhArenaBtn");
     btn.addEventListener("click",open);
     // No computador o botão fica junto das ferramentas; no celular, ao lado do ⋮.
