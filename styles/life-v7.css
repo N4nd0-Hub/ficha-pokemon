@@ -1,13 +1,38 @@
 /* V7 — Vida do Pokémon: Diário, Laço, Creche e Ovos */
-#sumScreen .lf7-card{padding:8px 10px;border:3px solid var(--cl-ink,#181a24);border-radius:8px;background:var(--cl-paper,#fff);box-shadow:0 3px 0 var(--cl-ink,#181a24);display:grid;gap:6px}
-.lf7-card header{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.lf7-card header b{font:700 10px var(--cl-pixel,monospace);letter-spacing:.06em}
-.lf7-card header small{font:700 9px var(--cl-pixel,monospace);color:var(--cl-muted,#666);text-transform:uppercase}
-.lf7-card ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-.lf7-card li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:6px;align-items:start;font-size:12px;padding:4px 6px;border-radius:6px;background:var(--cl-paper2,#f3f3f3)}
-.lf7-card li i{font-style:normal}
-.lf7-card li em{font-style:normal;color:var(--cl-muted,#555)}
-.lf7-card li time{font-size:10px;color:var(--cl-muted,#777);white-space:nowrap}
+#sumScreen .lf7-card,.lf7-card{padding:10px 12px;border:3px solid var(--cl-ink,#181a24);border-radius:12px;background:var(--cl-card,var(--cl-paper,#fff));color:var(--cl-text,#181a24);box-shadow:0 3px 0 var(--cl-ink,#181a24);display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;align-items:start}
+.lf7-card.wide,#lf7Diary.wide{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:10px}
+.lf7-card.wide .lf7-side{flex:0 0 auto}.lf7-card.wide .lf7-main{flex:1 1 420px}.lf7-card.wide .lf7-foot{flex:0 0 170px;margin-left:auto}
+.lf7-side{display:flex;align-items:center;gap:10px;min-width:0}
+.lf7-side>div{display:grid;line-height:1.15}
+.lf7-side small{font:700 8px var(--cl-pixel,monospace);letter-spacing:.1em;color:var(--cl-muted,#777)}
+.lf7-side b{font:400 20px var(--cl-title,system-ui)}
+.lf7-side em{font:600 11px system-ui;font-style:normal;color:var(--cl-muted,#777)}
+.lf7-book{position:relative;width:38px;height:44px;flex:none;border:3px solid var(--cl-ink,#181a24);border-radius:4px 8px 8px 4px;background:linear-gradient(90deg,#8a3b2a 0 7px,#c2563d 7px);box-shadow:3px 3px 0 rgba(0,0,0,.2)}
+.lf7-book::before{content:"";position:absolute;left:12px;right:5px;top:8px;height:9px;background:#ffe3b0;border:2px solid #5e1e12;border-radius:2px}
+.lf7-book i{position:absolute;right:-3px;top:-3px;bottom:-3px;width:5px;background:repeating-linear-gradient(0deg,#fff8e6 0 2px,#d8c8a0 2px 3px);border:2px solid var(--cl-ink,#181a24);border-left:0;border-radius:0 3px 3px 0}
+.lf7-main{display:grid;gap:6px;min-width:0}
+.lf7-card:not(.wide) .lf7-main,.lf7-card:not(.wide) .lf7-foot{grid-column:1/-1}
+.lf7-tl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;position:relative}
+.lf7-tl li{min-width:0}
+.lf7-tl button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;height:100%;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:start;padding:8px 10px;border:2px solid color-mix(in srgb,var(--cl-ink,#181a24) 22%,transparent);border-left:5px solid #9aa0b0;border-radius:10px;background:var(--cl-paper2,#f6f3ea);transition:transform .15s,box-shadow .15s}
+.lf7-tl button:hover,.lf7-tl button:focus-visible{transform:translateY(-2px);box-shadow:0 4px 0 color-mix(in srgb,var(--cl-ink,#181a24) 30%,transparent)}
+.lf7-tl .k-scar button{border-left-color:#b8584f}.lf7-tl .k-story button{border-left-color:#5a7bd6}.lf7-tl .k-moment button{border-left-color:#e3a21a}.lf7-tl .k-auto button{border-left-color:#4fa65a}
+.lf7-dot{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:var(--cl-card,#fff);border:2px solid color-mix(in srgb,var(--cl-ink,#181a24) 30%,transparent);font-size:14px}
+.lf7-txt{display:grid;gap:1px;min-width:0}
+.lf7-txt time{font:700 10px system-ui;letter-spacing:.02em;color:var(--cl-muted,#777);text-transform:uppercase}
+.lf7-txt b{font:700 14px system-ui;color:var(--cl-text,#181a24)}
+.lf7-txt em{font:400 13px/1.35 system-ui;font-style:normal;color:var(--cl-muted,#555);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lf7-pen{opacity:0;font-size:13px;color:var(--cl-muted,#777);transition:opacity .15s}
+.lf7-tl button:hover .lf7-pen{opacity:1}
+.lf7-foot{display:grid;gap:6px;justify-items:stretch;min-width:150px}
+.lf7-foot .lf7-bond{flex:none;display:grid;text-align:center;font:800 13px system-ui;color:#c42a57}
+.lf7-foot .lf7-bond small{font:600 11px system-ui;color:var(--cl-muted,#777)}
+.lf7-foot .lf7-btn{text-align:center}
+.lf7-scars button{all:unset;cursor:pointer;font:700 12px system-ui;padding:2px 9px;border-radius:999px;border:2px solid #b8584f;background:#ffe9e4;color:#7a2a22}
+.lf7-form.editing{border-color:#e3a21a;border-style:solid;background:#fffbea}
+.lf7-form.flash{animation:lf7-flash .9s ease-out}
+@keyframes lf7-flash{0%{box-shadow:0 0 0 6px rgba(227,162,26,.6)}100%{box-shadow:0 0 0 0 rgba(227,162,26,0)}}
+.lf7-edlabel{font:700 10px var(--cl-pixel,monospace);color:#a0700a}
 .lf7-scars{display:flex;flex-wrap:wrap;gap:4px}
 .lf7-scars span{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;border:2px solid #b8584f;background:#ffe9e4;color:#7a2a22}
 .lf7-empty{margin:0;font-size:12px;color:var(--cl-muted,#666)}
@@ -77,6 +102,11 @@
 .lf7-egg{width:28px;height:34px;flex:none;border:3px solid #181a24;border-radius:50% 50% 46% 46%/60% 60% 40% 40%;
   background:linear-gradient(0deg,#ffd23f var(--p),#fffaf0 var(--p)),#fffaf0;box-shadow:inset -4px -3px 0 rgba(0,0,0,.08)}
 @media (max-width:600px){.lf7-win{padding:10px}.lf7-slot img{width:44px;height:44px}
-  .lf7-card li{grid-template-columns:18px minmax(0,1fr)}.lf7-card li time{grid-column:2;white-space:normal}
+  .lf7-card.wide .lf7-foot{flex:1 1 100%;grid-template-columns:1fr auto auto;align-items:center}.lf7-foot .lf7-bond{text-align:left}
   .lf7-card li em{display:block;font:500 12px system-ui,sans-serif;text-transform:none;letter-spacing:0}
   .lf7-list li{grid-template-columns:22px minmax(0,1fr)}.lf7-acts{grid-column:2;justify-content:flex-end}}
+/* textos do diário legíveis mesmo no tema pixel */
+.lf7-win .lf7-list li p,.lf7-win .lf7-list li b,.lf7-win .lf7-bondbox p,.lf7-win .lf7-bondbox small,.lf7-tl .lf7-txt b,.lf7-tl .lf7-txt em{font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important;text-transform:none!important;letter-spacing:0!important}
+.lf7-win .lf7-list li p{font-size:14px!important;line-height:1.45}
+.lf7-win .lf7-list li b{font-size:14px!important;font-weight:800!important}
+.lf7-win .lf7-bondbox p,.lf7-win .lf7-bondbox small{font-size:12px!important}

@@ -85,36 +85,43 @@
     Object.keys(orig).forEach(k=>{w[k]=orig[k];});w.__life=true;window.saveState=w;try{saveState=w;}catch(e){}
   }
 
-  /* card "Diário" na página 01, embaixo da Evolução */
+  /* card "Diário" na página 01: faixa larga logo depois da Felicidade (o laço e o diário andam juntos) */
   let card=null;
+  const anchor=()=>document.getElementById("generalHappinessStrip")||document.getElementById("evo7Card")||document.querySelector("#sumScreen .sum-hpbox");
   function ensureCard(){
-    if(card&&document.body.contains(card))return card;
-    const ref=document.getElementById("evo7Card")||document.querySelector("#sumScreen .sum-hpbox");if(!ref)return null;
-    card=document.createElement("section");card.className="lf7-card";card.id="lf7Diary";card.setAttribute("aria-label","Diário do Pokémon");
-    ref.insertAdjacentElement("afterend",card);return card;
+    const ref=anchor();if(!ref)return null;
+    if(!card){card=document.createElement("section");card.className="lf7-card";card.id="lf7Diary";card.setAttribute("aria-label","Diário do Pokémon");}
+    if(card.previousElementSibling!==ref)ref.insertAdjacentElement("afterend",card);
+    card.classList.toggle("wide",ref.id==="generalHappinessStrip");card.classList.toggle("panel",ref.id==="generalHappinessStrip");
+    return card;
   }
   function renderCard(){
     const p=cur(),c=ensureCard();if(!p||!c)return;
-    if(!c.previousElementSibling||c.previousElementSibling.id!=="evo7Card"){const ev=document.getElementById("evo7Card");if(ev)ev.insertAdjacentElement("afterend",c);}
-    const d=diary(p),scars=d.filter(x=>x.kind==="scar"),last=d.filter(x=>x.kind!=="scar").slice(-3).reverse();
-    const h=Number(p.happiness||0),next=BOND.find(b=>h<b.min);
-    c.innerHTML=`<header><b>📔 Diário</b><small>${d.length} registro${d.length===1?"":"s"}</small></header>
-      ${scars.length?`<div class="lf7-scars">${scars.map(s=>`<span title="${esc(s.text)}">🩹 ${esc(s.title||"Marca")}</span>`).join("")}</div>`:""}
-      ${last.length?`<ul>${last.map(e=>`<li><i>${KINDS[e.kind]?.ico||"•"}</i><span><b>${esc(e.title||KINDS[e.kind]?.label||"")}</b>${e.text?` <em>${esc(e.text).slice(0,110)}${e.text.length>110?"…":""}</em>`:""}</span><time>${fmtDate(e.at)}</time></li>`).join("")}</ul>`:`<p class="lf7-empty">Nada escrito ainda. Marque cicatrizes, histórias e momentos importantes.</p>`}
-      <div class="lf7-row"><span class="lf7-bond" title="Felicidade ${h}/255">♥ ${h}${next?` · ${next.label} em ${next.min-h}`:" · laço máximo"}</span><button type="button" class="lf7-btn" data-lf="open">Abrir diário</button></div>`;
+    const d=diary(p),scars=d.filter(x=>x.kind==="scar"),last=[...d].filter(x=>x.kind!=="scar").sort((a,b)=>b.at-a.at).slice(0,4);
+    const h=Number(p.happiness||0),next=BOND.find(b=>h<b.min),cur_=[...BOND].reverse().find(b=>h>=b.min);
+    const html=`<div class="lf7-side"><span class="lf7-book" aria-hidden="true"><i></i></span><div><small>HISTÓRIA DO POKÉMON</small><b>Diário</b><em>${d.length} registro${d.length===1?"":"s"}</em></div></div>
+      <div class="lf7-main">
+        ${scars.length?`<div class="lf7-scars">${scars.map(s=>`<button type="button" data-lf="edit" data-v="${esc(s.id)}" title="${esc(s.text)}">🩹 ${esc(s.title||"Marca")}</button>`).join("")}</div>`:""}
+        ${last.length?`<ol class="lf7-tl">${last.map(e=>`<li class="k-${esc(e.kind)}"><button type="button" data-lf="edit" data-v="${esc(e.id)}" title="Clique para editar"><span class="lf7-dot">${KINDS[e.kind]?.ico||"•"}</span><span class="lf7-txt"><time>${fmtDate(e.at)}</time><b>${esc(e.title||KINDS[e.kind]?.label||"")}</b>${e.text?`<em>${esc(e.text)}</em>`:""}</span><span class="lf7-pen" aria-hidden="true">✎</span></button></li>`).join("")}</ol>`
+          :`<p class="lf7-empty">Nada escrito ainda. Marque cicatrizes, histórias e momentos importantes.</p>`}
+      </div>
+      <div class="lf7-foot"><span class="lf7-bond" title="Felicidade ${h}/255">♥ ${h}${cur_?` · ${esc(cur_.label)}`:""}${next?`<small>${esc(next.label)} em ${next.min-h}</small>`:"<small>laço máximo</small>"}</span>
+        <button type="button" class="lf7-btn" data-lf="new">✎ Escrever</button><button type="button" class="lf7-btn go" data-lf="open">Abrir diário</button></div>`;
+    if(c._html!==html){c._html=html;c.innerHTML=html;}
   }
   /* janela do diário */
   let modal=null,editing=null;
-  function openDiary(){
+  function openDiary(editId){
     const p=cur();if(!p)return;
     if(!modal){modal=document.createElement("div");modal.className="lf7-modal";document.body.appendChild(modal);
       modal.addEventListener("click",e=>{if(e.target===modal)return closeDiary();const b=e.target.closest("[data-lf]");if(b)act(b.dataset.lf,b.dataset.v);});
       modal.addEventListener("submit",e=>{e.preventDefault();const f=e.target,p2=cur();if(!p2)return;const v=k=>String(f.querySelector(`[name=${k}]`)?.value||"").trim();
         if(!v("title")&&!v("text"))return toast("Escreva alguma coisa.");
-        if(editing){const it=diary(p2).find(x=>x.id===editing);if(it)Object.assign(it,{kind:v("kind"),title:v("title"),text:v("text")});editing=null;}
+        if(editing){const it=diary(p2).find(x=>x.id===editing);if(it){Object.assign(it,{kind:v("kind")||it.kind,title:v("title"),text:v("text")});if(v("date")){const t=new Date(v("date")+"T12:00").getTime();if(!isNaN(t)&&new Date(it.at).toISOString().slice(0,10)!==v("date"))it.at=t;}}editing=null;}
         else addEntry(p2,{kind:v("kind"),title:v("title"),text:v("text"),at:v("date")?new Date(v("date")+"T12:00").getTime():Date.now()});
         save();sfx("select");drawModal();renderCard();});}
-    editing=null;modal.hidden=false;drawModal();
+    editing=typeof editId==="string"?editId:null;modal.hidden=false;drawModal();
+    if(editing){const f=modal.querySelector(".lf7-form");f?.scrollIntoView({block:"nearest"});f?.classList.add("flash");modal.querySelector("[name=text]")?.focus();}
   }
   function closeDiary(){if(modal)modal.hidden=true;editing=null;}
   function drawModal(){
@@ -125,16 +132,18 @@
       <header><span class="lf7-face">${img(p)?`<img src="${esc(img(p))}" alt="">`:""}</span><div><b>Diário de ${esc(p.name)}</b><small>Lv. ${Number(p.level||1)} · ♥ ${h}/255</small></div><button type="button" class="lf7-x" data-lf="close" aria-label="Fechar">✕</button></header>
       <section class="lf7-bondbox"><b>Laço</b><ul>${BOND.map(b=>`<li class="${h>=b.min?"on":""}"><i>${h>=b.min?"♥":"♡"}</i><span><b>${b.min}+ · ${b.label}</b><small>${esc(b.perk)}</small></span></li>`).join("")}</ul>
         <p>Ganha Felicidade subindo de nível (+3), andando na exploração (+1 a cada 5 passos), vencendo batalhas na exploração (+2) e descansando com Kit de Acampamento (+5). Desmaiar tira 2.</p></section>
-      <form class="lf7-form"><div class="lf7-kinds">${["moment","story","scar"].map(k=>`<label><input type="radio" name="kind" value="${k}" ${(ed?.kind||"moment")===k?"checked":""}><span>${KINDS[k].ico} ${KINDS[k].label}</span></label>`).join("")}</div>
+      <form class="lf7-form${ed?" editing":""}">${ed?`<b class="lf7-edlabel">✎ Editando: ${esc(ed.title||KINDS[ed.kind]?.label||"registro")}</b>`:""}<div class="lf7-kinds">${(ed?.kind==="auto"?["auto","moment","story","scar"]:["moment","story","scar"]).map(k=>`<label><input type="radio" name="kind" value="${k}" ${(ed?.kind||"moment")===k?"checked":""}><span>${KINDS[k].ico} ${KINDS[k].label}</span></label>`).join("")}</div>
         <input name="title" maxlength="80" placeholder="Título (ex.: Cicatriz no olho esquerdo, A luta contra o Onix)" value="${esc(ed?.title||"")}">
         <textarea name="text" rows="3" maxlength="1200" placeholder="O que aconteceu?">${esc(ed?.text||"")}</textarea>
-        <div class="lf7-row">${ed?"":`<label class="lf7-date">Data <input type="date" name="date" value="${new Date().toISOString().slice(0,10)}"></label>`}<span></span>${ed?`<button type="button" class="lf7-btn" data-lf="cancel">Cancelar</button>`:""}<button class="lf7-btn go">${ed?"Salvar":"Escrever no diário"}</button></div></form>
+        <div class="lf7-row"><label class="lf7-date">Data <input type="date" name="date" value="${new Date(ed?ed.at:Date.now()).toISOString().slice(0,10)}"></label><span></span>${ed?`<button type="button" class="lf7-btn" data-lf="cancel">Cancelar</button>`:""}<button class="lf7-btn go">${ed?"Salvar":"Escrever no diário"}</button></div></form>
       <ol class="lf7-list">${d.map(e=>`<li class="k-${esc(e.kind)}"><i>${KINDS[e.kind]?.ico||"•"}</i><div><b>${esc(e.title||KINDS[e.kind]?.label||"")}</b><time>${fmtDate(e.at)}</time>${e.text?`<p>${esc(e.text)}</p>`:""}</div>
-        ${e.kind!=="auto"?`<span class="lf7-acts"><button type="button" data-lf="edit" data-v="${esc(e.id)}" title="Editar">✎</button><button type="button" data-lf="del" data-v="${esc(e.id)}" title="Apagar">🗑</button></span>`:`<span class="lf7-acts"><button type="button" data-lf="del" data-v="${esc(e.id)}" title="Apagar">🗑</button></span>`}</li>`).join("")||`<li class="lf7-empty">O diário está em branco.</li>`}</ol></div>`;
+        <span class="lf7-acts"><button type="button" data-lf="edit" data-v="${esc(e.id)}" title="Editar">✎</button><button type="button" data-lf="del" data-v="${esc(e.id)}" title="Apagar">🗑</button></span></li>`).join("")||`<li class="lf7-empty">O diário está em branco.</li>`}</ol></div>`;
   }
   function act(a,v){
     const p=cur();
     if(a==="open")openDiary();
+    else if(a==="new"){openDiary();modal?.querySelector("[name=title]")?.focus();}
+    else if(a==="edit"&&(!modal||modal.hidden)){openDiary(v);}
     else if(a==="close")closeDiary();
     else if(a==="edit"){editing=v;drawModal();modal.querySelector("[name=title]")?.focus();}
     else if(a==="cancel"){editing=null;drawModal();}
