@@ -61,7 +61,7 @@
   }
   function paintBtn(){
     if(!btn)return;const s=status();
-    const st=s.mesaSt==="err"?"err":s.mesaSt==="busy"||s.mesaSt==="wait"?"busy":(s.joined||s.backupOn)?"ok":"off";
+    const st=s.mesaSt==="err"?"err":(s.joined||s.backupOn)?"ok":"off"; // envio rápido não fica piscando amarelo
     btn.querySelector(".hub7-dot").dataset.st=st;btn.classList.toggle("gm",s.gm);
     btn.title=[s.joined?`Mesa ${ms(s).mesaName||""}`:"Sem mesa",s.backupOn?"backup ligado":"backup desligado"].join(" · ");
   }
@@ -73,7 +73,7 @@
     try{document.getElementById("mobileToolsPanel")?.classList.remove("open");}catch(e){}
     if(!root){root=document.createElement("div");root.className="hub7";root.hidden=true;document.body.appendChild(root);
       root.addEventListener("click",e=>{if(e.target===root)return close();const b=e.target.closest("[data-hub]");if(b)act(b.dataset.hub);});}
-    root.hidden=false;render();sfx("page");
+    root.hidden=false;root.innerHTML="";lastHtml="";render();sfx("page");
   }
   function close(){if(root)root.hidden=true;}
   function tile(k,ico,title,sub,pill,cls=""){
@@ -84,8 +84,7 @@
     const s=status(),M=s.ms,B=s.bk,n=(state.pokemon||[]).length;
     const mesaSub=s.joined?`<b>${esc(M.mesaName||"")}</b> · jogador ${esc(M.name||"")} · ficha enviada ${esc(ago(M.lastSync)||"…")}`:"Entre na mesa do Mestre com o código, ou crie a sua.";
     const mesaPill=s.joined?(s.mesaSt==="err"?["erro","bad"]:s.mesaSt==="ok"?["conectado","ok"]:["enviando…","wait"]):["fora","off"];
-    root.innerHTML=`<div class="hub7-card" role="dialog" aria-label="Central da ficha">
-      <header><span class="hub7-logo">${ICO.cloud}</span><div><b>Central da ficha</b><small>${n} Pokémon · ${esc(state.trainer?.name||"Treinador(a)")}</small></div><button type="button" class="hub7-x" data-hub="close" aria-label="Fechar">✕</button></header>
+    const html=`<header><span class="hub7-logo">${ICO.cloud}</span><div><b>Central da ficha</b><small>${n} Pokémon · ${esc(state.trainer?.name||"Treinador(a)")}</small></div><button type="button" class="hub7-x" data-hub="close" aria-label="Fechar">✕</button></header>
       <section><h4>Jogar junto</h4>
         ${tile("mesa",ICO.mesa,"Mesa",mesaSub,mesaPill)}
         ${s.gm?tile("gm",ICO.gm,"Painel do Mestre",`Mesa ${esc(M.gmName||M.gmCode||"")}: times, combate, entregas e histórico.`,["mestre","gold"],"gm"):""}
@@ -100,9 +99,14 @@
       <section><h4>Compartilhar</h4>
         ${tile("share",ICO.share,"Imagem / PDF","Cartões da equipe e de cada Pokémon para o Discord.",null)}
       </section>
-      <p class="hub7-foot">PC de Troca e Pokémon extras agora ficam no <b>PC de Pokémon</b> (Box & Bolsa).</p>
-    </div>`;
+      <p class="hub7-foot">PC de Troca e Pokémon extras agora ficam no <b>PC de Pokémon</b> (Box & Bolsa).</p>`;
+    // só mexe no que mudou: nada de redesenhar (e piscar) a janela a cada atualização
+    if(html===lastHtml)return;lastHtml=html;
+    let card=root.querySelector(".hub7-card");
+    if(!card){card=document.createElement("div");card.className="hub7-card";card.setAttribute("role","dialog");card.setAttribute("aria-label","Central da ficha");root.appendChild(card);}
+    card.innerHTML=html;
   }
+  let lastHtml="";
   function act(k){
     if(k==="close")return close();
     if(k==="mesa"){close();window.hhMesa?.open();}
