@@ -378,6 +378,6 @@
     setInterval(()=>{if(joined()&&!document.hidden&&!pushing&&!dirty)prpc("hh_player_push",{p_sheet:null,p_summary:summary(),p_events:[]}).then(()=>{lastSync=Date.now();},()=>{});},60000);
     document.addEventListener("visibilitychange",()=>{if(document.hidden&&dirty)push(true);});
   }
-  window.hhMesa={get state(){return M;},save:()=>store(M),rpc,push,pullGrants,open,isGm,joined,summary,applyGrant};
+  window.hhMesa={get state(){return M;},save:()=>store(M),rpc,prpc,cloudSheet,push,pullGrants,open,isGm,joined,summary,applyGrant};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(boot,300));else setTimeout(boot,300);
 })();

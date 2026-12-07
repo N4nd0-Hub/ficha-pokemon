@@ -265,7 +265,15 @@
     // especiais contam como Muito Raro na captura
     if(chosen&&chosen.rar==="special"){chosen.special=chosen.sp;chosen.rar="veryrare";}
     if(!chosen)throw new Error("Não consegui falar com a PokéAPI.");
-    const p=chosen.p;
+    return foeFrom(chosen.p,level,bonus,chosen);
+  }
+  /* um Pokémon específico (chefes de área da Exploração) */
+  async function makeSpecies(name,level,bonus=0){
+    const p=await get("pokemon/"+String(name).toLowerCase());
+    const bst=p.stats.reduce((a,s)=>a+s.base_stat,0);
+    return foeFrom(p,level,bonus,{bst,rar:"veryrare"});
+  }
+  async function foeFrom(p,level,bonus,chosen){
     const base={};p.stats.forEach(s=>{base[STAT_KEY[s.stat.name]]=s.base_stat;});
     const build=pick(Object.keys(BUILDS));
     const {stats}=distribute(base,level,bonus,build);
@@ -328,5 +336,5 @@
     return extra({kind:"move",idx:0});
   }
 
-  root.hhArenaSurvival={makeWave,waveInfo,distribute,describe,choose,BUILDS,REGIONS,regionInfo,makeRegionWave,typePool,makeWild,rarityOf};
+  root.hhArenaSurvival={makeWave,waveInfo,distribute,describe,choose,BUILDS,REGIONS,regionInfo,makeRegionWave,typePool,makeWild,makeSpecies,rarityOf};
 })(window);

@@ -139,7 +139,12 @@
     const t_=(b,s)=>typesOf(b,s);
     /* item segurado ativo (não consumido e da espécie certa) */
     const itemOf=(b,s)=>{const it=activeMon(b,s).item;return it&&!it.inactive&&!activeState(b,s).itemGone?it:null;};
-    function useUpItem(b,s,events,text){
+    /* Laço: um Pokémon com Felicidade 200+ aguenta 1 golpe fatal com 1 HP (uma vez por batalha) */
+  function bondHold(b,side,T,tS,events){
+    if(!T||Number(T.bond||0)<200||tS.bondUsed||tS.hp<=1)return false;
+    tS.bondUsed=true;events.push({k:"info",text:`${T.name} aguentou firme com 1 HP para não decepcionar o treinador! (Laço)`});return true;
+  }
+  function useUpItem(b,s,events,text){
       const it=itemOf(b,s);if(!it)return;
       activeState(b,s).itemGone=true;
       events.push({k:"held",side:s,mon:activeMon(b,s).name,item:it.name,text:text||"foi consumido"});
@@ -903,6 +908,7 @@
         else if(M.fixed==="psywave")amount=Math.max(1,Math.floor(Number(A.level||1)*(50+d(101)-1)/100));
         else amount=Number(M.fixed)||1;
         if(ctx.endure.has(tSide)&&amount>=tS.hp){amount=tS.hp-1;events.push({k:"info",text:`${T.name} aguentou firme!`});}
+        if(amount>=tS.hp&&bondHold(b,tSide,T,tS,events))amount=tS.hp-1;
         if(subAbsorb(b,s,move,amount,events))return afterSub(b,s,move,M,events,amount);
         const hit={k:"hit",side:tSide,crit:false,mult:1,amount,fixed:amount,dice:0,rolls:[],notes:["dano fixo"]};
         tS.hp=Math.max(0,tS.hp-amount);hit.hp=tS.hp;events.push(hit);afterHit(b,s,move,events,hit,amount,ctx);return;
@@ -948,6 +954,7 @@
           if(i===0&&ti?.resist&&ti.resist.type===normT(move.type)&&(!ti.resist.se||h.mult>=2)&&a>0){a=Math.max(1,Math.floor(a/2));h.notes=[...(h.notes||[]),`${ti.name} ½`];useUpItem(b,tSide,events,"diminuiu o dano pela metade");}
           if(ti&&!tS.itemGone&&ti.sash&&tS.hp>=tS.maxHp&&a>=tS.hp){a=tS.hp-1;useUpItem(b,tSide,events,"aguentou com 1 HP");}
           if(ctx.endure.has(tSide)&&a>=tS.hp){a=tS.hp-1;events.push({k:"info",text:`${T.name} aguentou firme (Endure)!`});}
+          if(a>=tS.hp&&bondHold(b,tSide,T,tS,events))a=tS.hp-1;
           if(subAbsorb(b,s,move,a,events)){total+=0;continue;}
           if(fx.falseSwipe&&a>=tS.hp)a=Math.max(0,tS.hp-1);
           h.amount=a;tS.hp=Math.max(0,tS.hp-a);h.hp=tS.hp;total+=a;
@@ -978,6 +985,7 @@
       if(tIt&&!tS.itemGone&&tIt.sash&&tS.hp>=tS.maxHp&&amount>=tS.hp){amount=tS.hp-1;useUpItem(b,tSide,events,"aguentou com 1 HP");}
       else if(tIt&&tIt.band&&amount>=tS.hp&&chance(tIt.band)){amount=tS.hp-1;heldSay(b,tSide,events,"aguentou com 1 HP");}
       if(ctx.endure.has(tSide)&&amount>=tS.hp){amount=tS.hp-1;events.push({k:"info",text:`${T.name} aguentou firme (Endure)!`});}
+      if(amount>=tS.hp&&bondHold(b,tSide,T,tS,events))amount=tS.hp-1;
       if(subAbsorb(b,s,move,amount,events))return afterSub(b,s,move,M,events,amount);
       hit.amount=amount;
       tS.hp=Math.max(0,tS.hp-amount);hit.hp=tS.hp;
