@@ -95,12 +95,17 @@
 
   /* ---------------- mapas ---------------- */
   /* fora: 40×26 tiles; dentro: 25×20 tiles */
-  const OUT_W=40,OUT_H=26,IN_W=25,IN_H=20;
+  const OUT_W=40,OUT_H=30,IN_W=25,IN_H=20;
   const HOUSE={x:96,y:40,w:117,h:103,door:{x:150,y:140,w:12,h:8},spawn:{x:156,y:156}};
   const HOUSE_WINS=[[54,29,8,6],[28,45,8,8],[46,45,8,8],[64,45,8,8],[80,45,7,8],[22,69,8,8],[42,69,8,8],[68,69,8,8],[88,69,8,8],[23,94,5,5],[39,94,5,5],[77,94,5,5]];
-  const PLOT_AT=i=>({x:(24+(i%3)*3)*T,y:(7+Math.floor(i/3)*3)*T});
+  const PLOT_AT=i=>({x:(24+(i%4)*2.5)*T,y:(7+Math.floor(i/4)*3)*T});
+  /* melhorias: pomar de Apricorn (embaixo à direita), pomar de berries (em cima da cerca), forja e estufa */
+  const ATREE_AT=i=>({x:(31.4+(i%4)*2.1)*T,y:(22.6+Math.floor(i/4)*3)*T});
+  const OTREE_AT=i=>({x:(23.6+i*2)*T,y:4.5*T});
+  const FORGE_AT={x:17*T,y:24.4*T},GH_AT={x:37.3*T,y:13.6*T};
+  const FA=()=>window.hhFarmArt;
   const FENCE={x0:22,y0:5,x1:35,y1:16,gate:[28,29]};
-  const MAILBOX={x:184,y:150},BOARD={x:240,y:132},SCARE={x:33*T+8,y:9*T};
+  const MAILBOX={x:184,y:150},BOARD={x:240,y:132},SCARE={x:36.6*T,y:8*T};
   const POND={cx:4.6*T,cy:20.5*T,rx:3.2*T,ry:2.4*T};
   /* quartos: 3 em cima, 3 embaixo; cada um 7×5 de chão */
   const ROOM_AT=[{x:1,y:2,door:{x:4,y:7}},{x:9,y:2,door:{x:12,y:7}},{x:17,y:2,door:{x:20,y:7}},{x:1,y:14,door:{x:4,y:13}},{x:9,y:14,door:{x:12,y:13}},{x:17,y:14,door:{x:20,y:13}}];
@@ -124,7 +129,7 @@
     const out=[];const R=rnd(3);
     for(let x=0;x<OUT_W;x+=2){out.push([x*T+4+R()*6,1.2*T+R()*6]);out.push([x*T+2+R()*6,(OUT_H-0.4)*T+R()*4]);}
     for(let y=3;y<OUT_H-1;y+=2){out.push([0.3*T+R()*4,y*T+R()*6]);out.push([(OUT_W-0.7)*T+R()*4,y*T+R()*6]);}
-    for(const [x,y] of [[19,4],[17,23],[36,21],[33,23],[23,23],[2,13],[15,3]])out.push([x*T,y*T]);
+    for(const [x,y] of [[19,4],[23,26.5],[2,13],[15,3],[9,26],[27,22.4]])out.push([x*T,y*T]);
     return out;
   }
   let TREES=null;
@@ -238,7 +243,14 @@
       out.push({k:"mailbox",x:MAILBOX.x,y:MAILBOX.y,base:MAILBOX.y,solid:{x:MAILBOX.x-4,y:MAILBOX.y-5,w:8,h:5},act:"mail",label:"Correio"});
       out.push({k:"board",x:BOARD.x,y:BOARD.y,base:BOARD.y,solid:{x:BOARD.x-12,y:BOARD.y-5,w:24,h:5},act:"board",label:"Mural"});
       out.push({k:"scare",x:SCARE.x,y:SCARE.y,base:SCARE.y,solid:{x:SCARE.x-3,y:SCARE.y-4,w:6,h:4},act:"scare",label:"Espantalho"});
-      for(let i=0;i<9;i++){const p=PLOT_AT(i);out.push({k:"plot",i,x:p.x,y:p.y,base:p.y+2*T-2,flat:true,act:i<s.plots.length?"plot":"lockedplot",label:"Canteiro",rect:{x:p.x,y:p.y,w:2*T,h:2*T}});}
+      for(let i=0;i<12;i++){const p=PLOT_AT(i);out.push({k:"plot",i,x:p.x,y:p.y,base:p.y+2*T-2,flat:true,act:i<s.plots.length?"plot":"lockedplot",label:"Canteiro",rect:{x:p.x,y:p.y,w:2*T,h:2*T}});}
+      const b=s.build||{};
+      for(let i=0;i<7;i++){const p=ATREE_AT(i),t=s.trees?.[i];if(i>=(s.trees?.length||0)){if(i===0&&!b.apricorn)out.push({k:"csign",x:p.x+T,y:p.y,base:p.y,act:"csign",what:"apricorn",label:"Terreno do Pomar de Apricorn",solid:{x:p.x+T-5,y:p.y-4,w:10,h:4}});continue;}
+        out.push({k:"atree",i,t,x:p.x,y:p.y,base:p.y,act:"atree",label:"Árvore de Apricorn",solid:t?{x:p.x-4,y:p.y-5,w:8,h:5}:null});}
+      for(let i=0;i<(s.orchard?.length||0);i++){const p=OTREE_AT(i);out.push({k:"otree",i,t:s.orchard[i],x:p.x,y:p.y,base:p.y,act:"otree",label:"Árvore do pomar",solid:s.orchard[i]?{x:p.x-4,y:p.y-5,w:8,h:5}:null});}
+      if(b.forge)out.push({k:"forge",x:FORGE_AT.x,y:FORGE_AT.y,base:FORGE_AT.y,act:"forge",label:"Forja",solid:{x:FORGE_AT.x-16,y:FORGE_AT.y-16,w:32,h:16},light:40});
+      else out.push({k:"csign",x:FORGE_AT.x,y:FORGE_AT.y-6,base:FORGE_AT.y-6,act:"csign",what:"forge",label:"Terreno da Forja",solid:{x:FORGE_AT.x-5,y:FORGE_AT.y-10,w:10,h:4}});
+      if(b.farm>=3)out.push({k:"gh",x:GH_AT.x,y:GH_AT.y,base:GH_AT.y,solid:{x:GH_AT.x-15,y:GH_AT.y-12,w:30,h:12},act:"gh",label:"Estufa"});
       out.push({k:"door",x:HOUSE.door.x,y:HOUSE.door.y,flat:true,act:"enter",label:"Entrar",rect:HOUSE.door});
       out.push({k:"pond",flat:true,act:"pond",label:"Lago",rect:{x:POND.cx-POND.rx,y:POND.cy-POND.ry,w:POND.rx*2,h:POND.ry*2}});
     }else{
@@ -260,7 +272,7 @@
     return out;
   }
   let OBJ={out:[],in:[]},objKey="";
-  function refreshObjects(){const s=A()?.state;const k=JSON.stringify([s?.rooms||{},s?.plots?.length||0]);if(k===objKey)return;objKey=k;OBJ.out=objects("out");OBJ.in=objects("in");}
+  function refreshObjects(){const s=A()?.state;const k=JSON.stringify([s?.rooms||{},s?.plots?.length||0,s?.build||{},(s?.trees||[]).map(t=>t&&t.c),(s?.orchard||[]).map(t=>t&&t.slug)]);if(k===objKey)return;objKey=k;OBJ.out=objects("out");OBJ.in=objects("in");}
   function blocked(map,x,y){
     const hb={x:x-4,y:y-3,w:8,h:4};
     for(const [cx,cy] of [[hb.x,hb.y],[hb.x+hb.w,hb.y],[hb.x,hb.y+hb.h],[hb.x+hb.w,hb.y+hb.h]])if(solidTile(map,Math.floor(cx/T),Math.floor(cy/T)))return true;
@@ -406,6 +418,9 @@
     if(o.act==="lockedplot")return "Canteiro trancado (reforma do chalé)";
     if(o.act==="mail")return s.mail[A().myKey()]===A().BRT().day?"Correio (já aberto hoje)":"Abrir o correio ✉";
     if(o.act==="sign")return `${o.label} · ♥ ${Number(s.rooms?.[o.n]?.hearts||0)}`;
+    if(o.act==="atree"){const t=s.trees?.[o.i];return !t?"Plantar muda de Apricorn":Date.now()>=t.next?"Colher Apricorns":`Apricorn crescendo`;}
+    if(o.act==="otree"){const t=s.orchard?.[o.i];return !t?"Plantar árvore de berry":Date.now()>=t.next?`Colher ${A().itemName(t.slug)}`:"Árvore crescendo";}
+    if(o.act==="forge")return "Usar a Forja";if(o.act==="csign")return o.label;if(o.act==="gh")return "Estufa";
     if(o.act==="bed")return "Descansar";if(o.act==="npc")return `${o.label}`;if(o.act==="other")return `Acenar para ${o.label}`;
     return o.label||"Olhar";
   }
@@ -427,7 +442,7 @@
     if(G.build)return;
     const o=G.hint;if(!o)return;const a=A(),s=a.state;a.ui.rect=rectOf(o.rect?{x:o.rect.x+o.rect.w/2-8,y:o.rect.y+o.rect.h/2}:o);
     if(o.act==="plot"){const pl=s.plots[o.i];
-      if(!pl){const seeds=[...a.CROPS.map(c=>({slug:c.slug,name:a.itemName(c.slug),h:c.h,cost:c.cost,img:a.itemSprite(c.slug)})),...s.customCrops.map(c=>({slug:`c:${c.id}`,name:c.name,h:c.h,cost:c.cost,emo:c.icon}))];
+      if(!pl){const seeds=[...a.CROPS.map(c=>({slug:c.slug,name:a.itemName(c.slug),h:c.h,cost:c.cost,img:FA()?FA().berry(c.slug):a.itemSprite(c.slug)})),...s.customCrops.map(c=>({slug:`c:${c.id}`,name:c.name,h:c.h,cost:c.cost,emo:c.icon}))];
         dialog(`<b>O que plantar neste canteiro?</b><div class="cg7-seeds">${seeds.map(c=>`<button type="button" data-cg="plant" data-v="${esc(c.slug)}" data-w="${o.i}">${c.img?`<img src="${esc(c.img)}" alt="">`:`<span>${esc(c.emo)}</span>`}<b>${esc(c.name.replace(/ Berry$/,""))}</b><small>${c.h}h · ₽${c.cost}</small></button>`).join("")}</div>`);return;}
       if(Date.now()>=pl.end){await a.harvest(o.i);notify();return;}
       const left=pl.end-Date.now(),m=Math.ceil(left/6e4);say(`${a.cropName(pl.slug)} plantado por ${pl.byName||"alguém"}. Falta ${m>=60?`${Math.floor(m/60)}h${String(m%60).padStart(2,"0")}`:`${m} min`}.`);return;}
@@ -436,6 +451,20 @@
     if(o.act==="board"){const notes=s.mural.slice(0,4);
       dialog(`<b>📌 Mural do chalé</b>${notes.length?`<ul class="cg7-notes">${notes.map(m=>`<li style="--c:${esc(m.color)}">${esc(m.text)}<small>— ${esc(m.name)}</small></li>`).join("")}</ul>`:"<p>Nenhum recado ainda.</p>"}
         <div class="cg7-row"><input class="cg7-in" maxlength="160" placeholder="Escreva um recado…"><button type="button" data-cg="note">Pregar</button></div>`,false);setTimeout(()=>root.querySelector(".cg7-in")?.focus(),30);return;}
+    if(o.act==="atree"){const t=s.trees?.[o.i];
+      if(!t){dialog(`<b>Plantar uma muda de Apricorn (₽ ${a.TREE_COST})</b><div class="cg7-seeds">${a.APRS.map(x=>`<button type="button" data-cg="tplant" data-v="${x.k}" data-w="${o.i}"><img src="${a.itemSprite(a.aprSlug(x.k))}" alt=""><b>${esc(x.n)}</b></button>`).join("")}</div>`);return;}
+      if(Date.now()>=t.next){await a.harvestTree(o.i);notify();return;}
+      const m=Math.ceil((t.next-Date.now())/6e4);say(`Apricorn ${esc(a.APRS.find(x=>x.k===t.c)?.n||"")} de ${esc(t.byName||"alguém")}. Frutos em ${m>=60?`${Math.floor(m/60)}h${String(m%60).padStart(2,"0")}`:`${m} min`}.`);return;}
+    if(o.act==="otree"){const t=s.orchard?.[o.i];
+      if(!t){dialog(`<b>Plantar uma árvore de berry</b><div class="cg7-seeds">${a.CROPS.map(c=>`<button type="button" data-cg="oplant" data-v="${c.slug}" data-w="${o.i}"><img src="${FA()?FA().berry(c.slug):a.itemSprite(c.slug)}" alt=""><b>${esc(a.itemName(c.slug).replace(/ Berry$/,""))}</b><small>₽${c.cost*5}</small></button>`).join("")}</div>`);return;}
+      if(Date.now()>=t.next){await a.harvestOrchard(o.i);notify();return;}
+      const m=Math.ceil((t.next-Date.now())/6e4);say(`Árvore de ${esc(a.itemName(t.slug))}. Frutas em ${m>=60?`${Math.floor(m/60)}h${String(m%60).padStart(2,"0")}`:`${m} min`}.`);return;}
+    if(o.act==="forge"){const mine=s.forge.findIndex(f=>f&&f.by===a.me()&&Date.now()>=f.end);if(mine>=0){await a.forgeClaim(mine);notify();return;}
+      const free=s.forge.findIndex(f=>!f);const busy=s.forge.filter(Boolean).map(f=>`${esc(f.byName)}: ${esc(a.itemName(f.out[0]))} (${Date.now()>=f.end?"pronto":`${Math.ceil((f.end-Date.now())/6e4)} min`})`);
+      dialog(`<b>⚒ Forja</b>${busy.length?`<p>${busy.join("<br>")}</p>`:""}${free>=0?`<div class="cg7-seeds">${a.RECIPES.filter(r=>r.lvl<=s.build.forge).map(r=>{const ok=!!a.recipeNeed(r);return `<button type="button" data-cg="forge" data-v="${r.id}" data-w="${free}" ${ok?"":"disabled"}><img src="${a.itemSprite(r.out[0])}" alt=""><b>${esc(a.itemName(r.out[0]))}</b><small>${r.any?`${r.any} Apricorn`:Object.entries(r.need).map(([k,n])=>`${n} ${esc(a.APRS.find(x=>x.k===k).n)}`).join(" + ")} · ${r.h}h</small></button>`;}).join("")}</div>`:"<p>Todas as bancadas estão ocupadas.</p>"}
+        <div class="cg7-row"><button type="button" data-cg="tabopen" data-v="forja">Abrir a Forja completa</button><button type="button" data-cg="ok">Fechar</button></div>`);return;}
+    if(o.act==="csign"){dialog(`<b>🔨 ${esc(o.label)}</b><p>${o.what==="forge"?"Aqui vai ficar a Forja: Apricorn vira Pokébola especial.":"Aqui vai ficar o Pomar de Apricorn."} Dá para construir em <b>Melhorias</b>.</p><div class="cg7-row"><button type="button" data-cg="tabopen" data-v="construir">Ver melhorias</button><button type="button" data-cg="ok">Fechar</button></div>`);return;}
+    if(o.act==="gh"){say("A estufa mantém tudo quentinho: a horta cresce 25% mais rápido.");return;}
     if(o.act==="scare"){say("O espantalho guarda a horta. Dizem que ele pisca quando ninguém está olhando…");return;}
     if(o.act==="pond"){say("A água do lago é geladinha. Os Pokémon de Água moradores adoram nadar aqui.");return;}
     if(o.act==="fire"){say("A lareira estala. Que quentinho…");emote("😊");return;}
@@ -465,6 +494,10 @@
     if(k==="em"){emote(v);root.querySelector(".cg7-emotes").hidden=true;return;}
     if(k==="build")return toggleBuild();
     if(k==="plant"){closeDialog();await a.plant(Number(b.dataset.w),v);notify();return;}
+    if(k==="tplant"){closeDialog();await a.plantTree(Number(b.dataset.w),v);notify();return;}
+    if(k==="oplant"){closeDialog();await a.plantOrchard(Number(b.dataset.w),v);notify();return;}
+    if(k==="forge"){closeDialog();await a.forgeStart(Number(b.dataset.w),v);notify();return;}
+    if(k==="tabopen"){closeDialog();close();a.openTab(v);return;}
     if(k==="like"){closeDialog();await a.likeRoom(v);notify();return;}
     if(k==="note"){const t=root.querySelector(".cg7-in")?.value;if(t&&t.trim()){await a.postMural(t);notify();closeDialog();say("Recado pregado no mural! 📌");}return;}
     if(k==="pick"){G.sel=v===G.sel?null:v;G.selMon=Number(b.dataset.w||0)||null;buildBar();return;}
@@ -541,6 +574,9 @@
     px(g,X+1,Y+1,30,30,"#6b4426");for(let r=0;r<5;r++)px(g,X+2,Y+3+r*6,28,3,"#8a5a34");
     if(!pl)return;
     const p=Math.min(1,(Date.now()-pl.start)/(pl.end-pl.start)),c=A().cropOf(pl.slug);
+    if(FA()){const st=FA().stageOf(p),cv2=c?.custom?FA().plantCanvas("c:"+c.id,st,c.color):FA().plantCanvas(pl.slug,st);const bob=st===3?Math.round(Math.sin(t/260+o.i)):0;
+      g.drawImage(cv2,X+4,Y+1+bob,24,30);if(c?.custom&&st===3){g.font="9px serif";g.textAlign="center";g.fillText(c.icon||"🌱",X+16,Y+12);}
+      if(st===3&&Math.floor(t/400+o.i)%2)px(g,X+27,Y+2,2,2,"#fff6c0");return;}
     const sway=Math.round(Math.sin(t/500+o.i)*1);
     if(p<.34){px(g,X+14+sway,Y+16,2,6,"#4cbf6a");px(g,X+11+sway,Y+15,3,2,"#6ccf72");px(g,X+16+sway,Y+14,3,2,"#6ccf72");}
     else if(p<1){px(g,X+15,Y+12,2,12,"#3f8a34");px(g,X+9+sway,Y+11,6,4,"#4cbf6a");px(g,X+17+sway,Y+9,6,4,"#4cbf6a");px(g,X+10+sway,Y+17,5,3,"#6ccf72");px(g,X+18+sway,Y+16,5,3,"#6ccf72");}
@@ -585,6 +621,17 @@
         if(full){px(g,X+4,Y-20+Math.round(Math.sin(t/200)),2,6,"#e3262f");px(g,X+4,Y-20+Math.round(Math.sin(t/200)),4,3,"#e3262f");}}
       else if(o.k==="board"){const X=o.x,Y=o.y;px(g,X-11,Y-4,3,4,"#5e3a1e");px(g,X+8,Y-4,3,4,"#5e3a1e");px(g,X-13,Y-22,26,18,"#181a24");px(g,X-12,Y-21,24,16,"#b88a5a");
         s.mural.slice(0,4).forEach((m,i)=>{px(g,X-10+i*6,Y-19+(i%2)*4,5,6,"#fffbe8");px(g,X-8+i*6,Y-20+(i%2)*4,1,1,m.color||"#e3262f");});}
+      else if(o.k==="atree"||o.k==="otree"){const t2=o.t;if(!t2||!FA()){px(g,o.x-7,o.y-3,14,4,"#6b4426");px(g,o.x-5,o.y-4,10,1,"#8a5a34");}
+        else{const ready=Date.now()>=t2.next,st=o.k==="atree"?(ready?2:(!t2.harvests&&Date.now()-t2.start<(t2.next-t2.start)/2)?0:1):(ready?2:1);
+          const col=o.k==="atree"?(A().APRS.find(x=>x.k===t2.c)?.c||"#e0393e"):"";const cv2=FA().treeCanvas(o.k==="atree"?"apricorn":"fruit",col,st,t2.slug);
+          const sw=ready?Math.round(Math.sin(t/300+o.i)*1):0;g.drawImage(cv2,Math.round(o.x-13+sw),Math.round(o.y-30));
+          if(ready&&Math.floor(t/350+o.i)%2)px(g,o.x+9,o.y-28,2,2,"#fff6c0");}}
+      else if(o.k==="forge"&&FA()){const busy=s.forge.some(f=>f&&Date.now()<f.end);g.drawImage(FA().forgeCanvas(true),o.x-18,o.y-33);
+        for(let i=0;i<3;i++){const k=((t/1400)+i/3)%1;g.globalAlpha=.6*(1-k);px(g,Math.round(o.x+10+k*6),Math.round(o.y-34-k*22),3+Math.round(k*3),3+Math.round(k*3),busy?"#888":"#ccd");}g.globalAlpha=1;
+        if(busy&&Math.floor(t/120)%3===0)px(g,o.x-6+Math.round(Math.random()*6),o.y-12-Math.round(Math.random()*4),1,1,"#ffd23f");}
+      else if(o.k==="gh"&&FA()){g.drawImage(FA().greenhouseCanvas(),o.x-17,o.y-26);}
+      else if(o.k==="csign"){const X=o.x,Y=o.y;px(g,X-1,Y-12,2,12,"#5e3a1e");px(g,X-9,Y-18,18,9,"#181a24");px(g,X-8,Y-17,16,7,"#ffd23f");px(g,X-6,Y-15,12,1,"#181a24");px(g,X-6,Y-13,9,1,"#181a24");
+        for(let i=0;i<3;i++)px(g,X-14+i*10,Y-2,6,3,i%2?"#e3262f":"#f4f6fb");}
       else if(o.k==="scare"){const X=o.x,Y=o.y;px(g,X-1,Y-16,2,16,"#8a5a34");px(g,X-7,Y-12,14,2,"#8a5a34");px(g,X-3,Y-14,6,8,"#4a7ac0");px(g,X-3,Y-20,6,6,"#ecd6a0");px(g,X-5,Y-21,10,2,"#c9a046");px(g,X-3,Y-24,6,3,"#c9a046");}
       else if(o.k==="sign")drawSign(o);
       else if(o.k==="fire"||o.k==="furn"){drawFurn(g,o.f,o.x,o.y,o.c,o.o,t);}
@@ -626,7 +673,7 @@
     L.fillStyle=`rgba(8,12,44,${Math.min(.82,dark)})`;L.fillRect(0,0,vw,vh);L.globalCompositeOperation="destination-out";
     const hole=(x,y,r,s=1)=>{const gr=L.createRadialGradient(x-cam.x,y-cam.y,0,x-cam.x,y-cam.y,r);gr.addColorStop(0,`rgba(0,0,0,${s})`);gr.addColorStop(1,"rgba(0,0,0,0)");L.fillStyle=gr;L.beginPath();L.arc(x-cam.x,y-cam.y,r,0,7);L.fill();};
     const flick=1+Math.sin(t/90)*.04;
-    if(map==="out"){for(const [x,y,w,h] of HOUSE_WINS)hole(HOUSE.x+x+w/2,HOUSE.y+y+h/2,14*flick,.9);hole(HOUSE.x+58,HOUSE.y+100,18,.7);hole(P.x,P.y-6,34,.75);
+    if(map==="out"){for(const [x,y,w,h] of HOUSE_WINS)hole(HOUSE.x+x+w/2,HOUSE.y+y+h/2,14*flick,.9);hole(HOUSE.x+58,HOUSE.y+100,18,.7);for(const o of OBJ.out)if(o.k==="forge")hole(o.x-6,o.y-6,30*flick,.9);hole(P.x,P.y-6,34,.75);
       for(const [,o] of G.others)if(o.map==="out")hole(o.x,o.y-6,26,.6);
       for(let i=0;i<10;i++){const R=rnd(i*31);const fx=(3+R()*34)*T+Math.sin(t/900+i)*12,fy=(4+R()*20)*T+Math.cos(t/700+i)*8;if(Math.sin(t/400+i*2)>0)hole(fx,fy,6,.9);}}
     else{for(const o of OBJ.in)if(o.light)hole(o.x+(FURN[o.f]?.w||1)*T/2,o.y,o.light*flick,.95);for(let i=0;i<3;i++){const r=ROOM_AT[i];hole((r.x+3.5)*T,(r.y-.5)*T,18,.5);}hole(P.x,P.y-6,40,.6);}

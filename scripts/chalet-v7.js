@@ -52,6 +52,29 @@
     Poison:["poison-barb","black-sludge"],Steel:["metal-coat","iron-ball"],Dragon:["dragon-scale","dragon-fang"],Fighting:["black-belt","potion"],Normal:["potion","poke-ball","super-potion","oran-berry"]};
   const FORAGE_OPTS=[[2,1],[4,2],[8,4]],TRAIN_OPTS=[[3,1,1],[8,2,3]];
   const EGG_H=3;
+  /* melhorias da fazenda: horta, pomar de Apricorn e forja */
+  const FA=()=>window.hhFarmArt;
+  const APRS=[{k:"red",n:"Vermelho",c:"#e0393e",ball:"level-ball"},{k:"yellow",n:"Amarelo",c:"#f2c83a",ball:"moon-ball"},{k:"blue",n:"Azul",c:"#3f7fe0",ball:"lure-ball"},
+    {k:"green",n:"Verde",c:"#4fbf5a",ball:"friend-ball"},{k:"pink",n:"Rosa",c:"#f08ac0",ball:"love-ball"},{k:"white",n:"Branco",c:"#eef0f4",ball:"fast-ball"},{k:"black",n:"Preto",c:"#3a3a46",ball:"heavy-ball"}];
+  const BUILDS={
+    farm:{n:"Horta",icon:"sprout",levels:[{label:"Horta simples",cost:0},
+      {label:"Horta irrigada",cost:2500,desc:"+3 canteiros e regadores: tudo cresce 10% mais rápido."},
+      {label:"Pomar de berries",cost:5000,desc:"Planta 3 árvores de berry que dão fruta de novo e de novo."},
+      {label:"Estufa",cost:9000,desc:"+3 árvores no pomar e tudo na horta cresce 25% mais rápido."}]},
+    apricorn:{n:"Pomar de Apricorn",icon:"apricorn",levels:[{label:"Terreno vazio",cost:0},
+      {label:"Pomar de Apricorn",cost:4000,desc:"3 árvores de Apricorn. Dão frutos a cada 4 horas."},
+      {label:"Pomar crescido",cost:7000,desc:"5 árvores e +1 Apricorn em cada colheita."},
+      {label:"Bosque de Apricorn",cost:11000,desc:"7 árvores: dá para ter todas as cores."}]},
+    forge:{n:"Forja",icon:"forge",need:["apricorn",1],levels:[{label:"Sem forja",cost:0},
+      {label:"Forja",cost:6000,desc:"Transforma Apricorns em Pokébolas especiais (Level, Moon, Lure, Friend, Love, Fast e Heavy Ball). 1 bancada."},
+      {label:"Forja reforçada",cost:12000,desc:"2 bancadas e receitas de Great Ball e Ultra Ball."}]}};
+  const PLOT_EXTRA=[0,3,3,3],ORCHARD_N=[0,0,3,6],APR_N=[0,3,5,7],FORGE_N=[0,1,2],GROW=[1,.9,.9,.75];
+  const TREE_COST=300,TREE_FIRST=6,TREE_EVERY=4;
+  const RECIPES=[...APRS.map(a=>({id:a.ball,need:{[a.k]:2},out:[a.ball,1],h:3,lvl:1})),
+    {id:"poke-ball",any:1,out:["poke-ball",3],h:1,lvl:1},
+    {id:"great-ball",need:{red:1,blue:1},out:["great-ball",2],h:2,lvl:2},
+    {id:"ultra-ball",need:{yellow:1,black:1,white:1},out:["ultra-ball",2],h:4,lvl:2}];
+  const aprSlug=k=>`${k}-apricorn`;
 
   /* ---------------- hora de Brasília e céu ---------------- */
   let fakeH=null;try{const q=new URLSearchParams(location.search).get("chaleHora");if(q!==null&&q!=="")fakeH=Number(q);}catch(e){}
@@ -102,11 +125,13 @@
 
   /* ---------------- dados compartilhados ---------------- */
   let C={unlocked:false,state:null,rev:0,loaded:false,err:""};
-  const blank=()=>({level:0,residents:[],plots:[],daycare:{a:"",b:""},log:[],customCrops:[],rooms:{},visits:{},mural:[],mail:{}});
+  const blank=()=>({level:0,residents:[],plots:[],daycare:{a:"",b:""},log:[],customCrops:[],rooms:{},visits:{},mural:[],mail:{},build:{farm:0,apricorn:0,forge:0},trees:[],orchard:[],forge:[]});
+  const fit=(a,n)=>{a=Array.isArray(a)?a.slice(0,n):[];while(a.length<n)a.push(null);return a;};
   function norm(s){s=s&&typeof s==="object"?s:blank();
     s.customCrops=Array.isArray(s.customCrops)?s.customCrops.slice(0,24):[];s.rooms=s.rooms&&typeof s.rooms==="object"?s.rooms:{};
     s.visits=s.visits&&typeof s.visits==="object"?s.visits:{};s.avatars=s.avatars&&typeof s.avatars==="object"?s.avatars:{};s.mural=Array.isArray(s.mural)?s.mural.slice(0,30):[];s.mail=s.mail&&typeof s.mail==="object"?s.mail:{};s.level=Math.max(0,Math.min(2,Number(s.level||0)));s.residents=Array.isArray(s.residents)?s.residents:[];
-    const n=LEVELS[s.level].plots;s.plots=Array.isArray(s.plots)?s.plots.slice(0,n):[];while(s.plots.length<n)s.plots.push(null);s.daycare=s.daycare||{a:"",b:""};s.log=Array.isArray(s.log)?s.log.slice(0,40):[];return s;}
+    const b=s.build=s.build&&typeof s.build==="object"?s.build:{};for(const k of Object.keys(BUILDS))b[k]=Math.max(0,Math.min(BUILDS[k].levels.length-1,Number(b[k]||0)));
+    const n=LEVELS[s.level].plots+PLOT_EXTRA[b.farm];s.plots=fit(s.plots,n);s.trees=fit(s.trees,APR_N[b.apricorn]);s.orchard=fit(s.orchard,ORCHARD_N[b.farm]);s.forge=fit(s.forge,FORGE_N[b.forge]);s.daycare=s.daycare||{a:"",b:""};s.log=Array.isArray(s.log)?s.log.slice(0,40):[];return s;}
   async function load(){
     if(!inMesa())return;
     try{const r=gmMode()?await mesa().rpc("hh_gm_chalet",gmCred()):await mesa().prpc("hh_chalet_get",{});C.locked=!r.unlocked;C.unlocked=!!r.unlocked||gmMode();C.state=norm(r.state);C.rev=Number(r.rev||0);C.loaded=true;C.err="";}
@@ -172,7 +197,7 @@
   async function plant(i,slug){
     const crop=cropOf(slug);if(!crop)return;
     const t=T();if(Number(t.money||0)<crop.cost){toast(`Precisa de ₽ ${crop.cost} para as sementes.`);return;}
-    const ok=await mutate(s=>{if(s.plots[i])return false;const fast=helperOn(s);const dur=crop.h*H*(fast?.75:1);
+    const ok=await mutate(s=>{if(s.plots[i])return false;const fast=helperOn(s);const dur=crop.h*H*(fast?.75:1)*GROW[s.build.farm];
       s.plots[i]={slug,by:me(),byName:myName(),start:Date.now(),end:Date.now()+dur,fast};say(s,`${myName()} plantou ${crop.name}${fast?" (com ajuda dos Pokémon: 25% mais rápido)":""}.`);});
     if(ok){t.money=Number(t.money||0)-crop.cost;try{saveState();}catch(e){}sfx("select");ui.justPlanted=i;burst(ui.rect,["🌱","✨","💧"],8);}
   }
@@ -275,8 +300,67 @@
     let cost=0;
     const t=T();
     const ok=await mutate(s=>{if(s.level>=LEVELS.length-1)return false;cost=LEVELS[s.level+1].cost;if(Number(t.money||0)<cost){toast(`A melhoria custa ₽ ${cost.toLocaleString("pt-BR")}.`);return false;}
-      s.level++;const n=LEVELS[s.level].plots;while(s.plots.length<n)s.plots.push(null);say(s,`${myName()} pagou a reforma: agora é ${LEVELS[s.level].label}!`);});
+      s.level++;s.plots=fit(s.plots,LEVELS[s.level].plots+PLOT_EXTRA[s.build.farm]);say(s,`${myName()} pagou a reforma: agora é ${LEVELS[s.level].label}!`);});
     if(ok===true&&cost){t.money=Number(t.money||0)-cost;try{saveState();}catch(e){}sfx("level");}
+  }
+  /* ---------- melhorias ---------- */
+  const pay=n=>{const t=T();if(Number(t.money||0)<n){toast(`Precisa de ₽ ${n.toLocaleString("pt-BR")}.`);return false;}return true;};
+  const charge=n=>{if(!n)return;const t=T();t.money=Number(t.money||0)-n;try{saveState();renderAll();}catch(e){}};
+  async function build(key){
+    const B=BUILDS[key];if(!B)return;const cur=C.state?.build?.[key]||0;const L=B.levels[cur+1];if(!L)return;
+    if(B.need&&(C.state?.build?.[B.need[0]]||0)<B.need[1]){toast(`Primeiro construa: ${BUILDS[B.need[0]].levels[B.need[1]].label}.`);return;}
+    if(!pay(L.cost))return;if(!confirm(`Construir “${L.label}” por ₽ ${L.cost.toLocaleString("pt-BR")} (sai do seu dinheiro)?`))return;
+    const ok=await mutate(s=>{if(s.build[key]!==cur)return false;s.build[key]=cur+1;norm(s);say(s,`${myName()} construiu: ${L.label}!`);});
+    if(ok===true){charge(L.cost);sfx("level");burst(ui.rect,["🔨","✨","🎉","⭐"],18);ui.celebrate={key,at:Date.now()};}
+  }
+  /* inventário: quanto o jogador tem e como gastar */
+  const ownQ=api=>{try{return window.hhItemsUI?.ownedQty?.(api)||0;}catch(e){return 0;}};
+  function spendItem(api,n){
+    try{if(typeof BAG_CONSUMABLE_BY_SLUG!=="undefined"&&BAG_CONSUMABLE_BY_SLUG.has(api)){setBagQuantity(api,Math.max(0,bagQuantity(api)-n),{render:false,save:false});return true;}
+      const I=window.hhItemsUI.inv(),nm=itemName(api).toLowerCase();let left=n;
+      for(const it of I.items.filter(i=>i.sprite===api||String(i.name).toLowerCase()===nm)){const take=Math.min(left,Number(it.qty||0));it.qty=Number(it.qty||0)-take;left-=take;if(it.qty<=0&&!it.rest&&!it.backpack)I.items=I.items.filter(x=>x!==it);if(!left)break;}
+      return left===0;}catch(e){console.error(e);return false;}
+  }
+  /* pomar de Apricorn */
+  async function plantTree(i,k){
+    const a=APRS.find(x=>x.k===k);if(!a||!pay(TREE_COST))return;
+    const ok=await mutate(s=>{if(i>=s.trees.length||s.trees[i])return false;s.trees[i]={c:k,by:me(),byName:myName(),start:Date.now(),next:Date.now()+TREE_FIRST*H};say(s,`${myName()} plantou uma muda de Apricorn ${a.n}.`);});
+    if(ok===true){charge(TREE_COST);sfx("select");burst(ui.rect,["🌱","✨"],8);}
+  }
+  async function harvestTree(i){
+    let got=null;
+    await mutate(s=>{const t=s.trees[i];if(!t||Date.now()<t.next)return false;const n=R(1,2)+(s.build.apricorn>=2?1:0);got={k:t.c,n};t.next=Date.now()+TREE_EVERY*H;t.harvests=(t.harvests||0)+1;
+      say(s,`${myName()} colheu ${n} Apricorn ${APRS.find(x=>x.k===t.c)?.n||""}.`);});
+    if(got){give(aprSlug(got.k),got.n);toast(`🌰 Apricorn ${APRS.find(x=>x.k===got.k).n} ×${got.n} foi para o Inventário.`);sfx("coin");burst(ui.rect,[`<img src="${itemSprite(aprSlug(got.k))}" alt="">`,"✨"],12);}
+  }
+  async function cutTree(i){await mutate(s=>{if(!s.trees[i])return false;say(s,`${myName()} tirou uma árvore de Apricorn.`);s.trees[i]=null;});}
+  /* pomar de berries */
+  async function plantOrchard(i,slug){
+    const c=CROPS.find(x=>x.slug===slug);if(!c)return;const cost=c.cost*5;if(!pay(cost))return;
+    const ok=await mutate(s=>{if(i>=s.orchard.length||s.orchard[i])return false;s.orchard[i]={slug,by:me(),byName:myName(),start:Date.now(),next:Date.now()+c.h*2*H*GROW[s.build.farm]};say(s,`${myName()} plantou uma árvore de ${itemName(slug)} no pomar.`);});
+    if(ok===true){charge(cost);sfx("select");burst(ui.rect,["🌳","✨"],8);}
+  }
+  async function harvestOrchard(i){
+    let got=null;
+    await mutate(s=>{const t=s.orchard[i];if(!t||Date.now()<t.next)return false;const c=CROPS.find(x=>x.slug===t.slug)||CROPS[0];const n=c.y[1]+1;got={slug:t.slug,n};
+      t.next=Date.now()+Math.max(2,c.h*1.5)*H*GROW[s.build.farm];say(s,`${myName()} colheu ${n} ${itemName(t.slug)} no pomar.`);});
+    if(got){give(got.slug,got.n);toast(`🧺 ${itemName(got.slug)} ×${got.n} foi para a sua Bolsa.`);sfx("coin");burst(ui.rect,[`<img src="${FA()?.berry(got.slug)||itemSprite(got.slug)}" alt="">`,"✨"],12);}
+  }
+  async function cutOrchard(i){await mutate(s=>{if(!s.orchard[i])return false;say(s,`${myName()} tirou uma árvore do pomar.`);s.orchard[i]=null;});}
+  /* forja */
+  function recipeNeed(r){
+    if(r.any){const have=APRS.map(a=>[a.k,ownQ(aprSlug(a.k))]).sort((x,y)=>y[1]-x[1])[0];return have&&have[1]>=r.any?{[have[0]]:r.any}:null;}
+    return Object.entries(r.need).every(([k,n])=>ownQ(aprSlug(k))>=n)?r.need:null;
+  }
+  async function forgeStart(i,id){
+    const r=RECIPES.find(x=>x.id===id);if(!r)return;const need=recipeNeed(r);if(!need){toast("Faltam Apricorns no seu Inventário para essa receita.");return;}
+    const ok=await mutate(s=>{if(i>=s.forge.length||s.forge[i]||s.build.forge<r.lvl)return false;s.forge[i]={rec:id,out:r.out,by:me(),byName:myName(),start:Date.now(),end:Date.now()+r.h*H};say(s,`${myName()} começou a forjar ${itemName(r.out[0])} ×${r.out[1]}.`);});
+    if(ok===true){Object.entries(need).forEach(([k,n])=>spendItem(aprSlug(k),n));try{saveState();renderAll();}catch(e){}sfx("select");burst(ui.rect,["🔥","🔨","✨"],10);}
+  }
+  async function forgeClaim(i){
+    let got=null;
+    await mutate(s=>{const f=s.forge[i];if(!f||f.by!==me()||Date.now()<f.end)return false;got=f.out;s.forge[i]=null;say(s,`${myName()} pegou ${itemName(f.out[0])} ×${f.out[1]} na forja.`);});
+    if(got){give(got[0],got[1]);toast(`⚒ ${itemName(got[0])} ×${got[1]} foi para a Bolsa!`);sfx("level");burst(ui.rect,[`<img src="${itemSprite(got[0])}" alt="">`,"✨","⭐"],14);}
   }
   /* creche */
   const spCache=new Map();
@@ -316,7 +400,7 @@
 
   /* ---------------- tela ---------------- */
   let root=null,timer=0;
-  const ui={tab:"casa",busy:false,picker:null,draft:{},cform:false,note:"",deco:null,undo:[],cat:"wall",view:null,rect:null,justPlanted:-1,mailGift:null};
+  const ui={tab:"inicio",busy:false,picker:null,draft:{},cform:false,note:"",deco:null,undo:[],cat:"wall",view:null,rect:null,justPlanted:-1,mailGift:null};
   function open(){
     if(!root){root=document.createElement("div");root.className="ch7";root.hidden=true;document.body.appendChild(root);
       root.addEventListener("click",e=>{const b=e.target.closest("[data-ch]");if(e.target===root)return close();if(b&&!b.disabled){ui.rect=b.getBoundingClientRect();act(b.dataset.ch,b.dataset.v,b.dataset.w);}});
@@ -371,6 +455,15 @@
         if(ok===true){ui.deco=null;sfx("level");burst(ui.rect,["✨","🛏","⭐","💖"],14);}}}
       else if(a==="like")await likeRoom(v);
       else if(a==="avatar")await chooseAvatar(v);
+      else if(a==="build")await build(v);
+      else if(a==="tplant"){await plantTree(Number(w),v);ui.picker=null;}
+      else if(a==="tharvest")await harvestTree(Number(v));
+      else if(a==="tcut"){if(confirm("Tirar essa árvore de Apricorn? Ela some e o espaço fica livre."))await cutTree(Number(v));}
+      else if(a==="oplant"){await plantOrchard(Number(w),v);ui.picker=null;}
+      else if(a==="oharvest")await harvestOrchard(Number(v));
+      else if(a==="ocut"){if(confirm("Tirar essa árvore do pomar?"))await cutOrchard(Number(v));}
+      else if(a==="forge")await forgeStart(Number(w),v);
+      else if(a==="fclaim")await forgeClaim(Number(v));
       else if(a==="note")await postMural(ui.note);
       else if(a==="ndel")await delMural(v);
       else if(a==="mail")await openMail();
@@ -388,8 +481,13 @@
     rows.forEach((row,y)=>{let x=0;while(x<row.length){const c=row[x];if(!SPAL[c]){x++;continue;}let w=1;while(row[x+w]===c)w++;r+=`<rect x="${x}" y="${y}" width="${w}" height="1" fill="${SPAL[c]}"/>`;x+=w;}});
     return `<svg class="ch7-spr ${cls}" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
   }
+  function plantImg(pl,cls="ch7-pimg"){
+    if(!pl||!FA())return "";const p=Math.min(1,(Date.now()-pl.start)/(pl.end-pl.start)),st=FA().stageOf(p),c=cropOf(pl.slug);
+    if(c?.custom)return st<3?`<img class="${cls}" src="${FA().plant("c:"+c.id,st,c.color)}" alt="">`:`<span class="${cls} emo"><img src="${FA().plant("c:"+c.id,2,c.color)}" alt=""><i>${esc(c.icon||"🌱")}</i></span>`;
+    return `<img class="${cls}" src="${FA().plant(pl.slug,st)}" alt="">`;
+  }
   function plotSprite(pl){
-    if(!pl)return "";
+    if(!pl)return "";if(FA())return plantImg(pl,"ch7-pimg"+(Date.now()>=pl.end?" ripe":""));
     const pct=Math.min(1,(Date.now()-pl.start)/(pl.end-pl.start));
     if(pct>=1){const c=cropOf(pl.slug);return `${sprite("s3")}${c?.custom?`<span class="ch7-fruit em">${esc(c.icon||"🌱")}</span>`:`<img class="ch7-fruit" src="${itemSprite(pl.slug)}" alt="">`}`;}
     return sprite(pct>.5?"s2":"s1");
@@ -400,7 +498,8 @@
   function scene(s){
     const lv=LEVELS[s.level];
     const walkers=s.residents.slice(0,10).map((r,i)=>`<span class="ch7-walker${busy(r)?" away":""}" style="--i:${i};left:${4+(i*37)%40}%" title="${esc(r.name)} · ${esc(r.ownerName)}${busy(r)?(r.job.kind==="train"?" · treinando":" · coletando"):""}">${r.img?`<img src="${esc(r.img)}" alt="">`:`<i style="--t:${TYPE_COLOR[r.types?.[0]]||"#999"}">${esc(r.name[0]||"?")}</i>`}</span>`).join("");
-    const cells=Array.from({length:10},(_,i)=>{const pl=s.plots[i];return i<s.plots.length?`<i class="ch7-cell${pl?" on":""}${pl&&Date.now()>=pl.end?" ready":""}${ui.justPlanted===i?" just":""}">${plotSprite(pl)}</i>`:`<i class="ch7-cell off"></i>`;}).join("");
+    const nCells=s.plots.length>10?12:10;
+    const cells=Array.from({length:nCells},(_,i)=>{const pl=s.plots[i];return i<s.plots.length?`<i class="ch7-cell${pl?" on":""}${pl&&Date.now()>=pl.end?" ready":""}${ui.justPlanted===i?" just":""}">${plotSprite(pl)}</i>`:`<i class="ch7-cell off"></i>`;}).join("");
     const here=Object.entries(s.visits||{}).filter(([,t])=>Date.now()-t<45*6e4).slice(0,8)
       .map(([n,t],i)=>{const r=ROOMS.find(x=>x.n===n)||guestLook(n);return `<span class="ch7-guest${i%2?" up":""}" style="--i:${i};left:${3+i*12}%" title="${esc(n)} passou por aqui"><b style="--c:${r.color}">${esc(n)}</b>${chibi(r)}</span>`;}).join("");
     const stars=Array.from({length:46},(_,i)=>`<i style="left:${(i*53)%100}%;top:${(i*29)%58}%;--d:${(i%7)*.45}s;--s:${1+(i%3)}px"></i>`).join("");
@@ -412,16 +511,37 @@
       <div class="ch7-sides"></div>
       <div class="ch7-frame">
         <div class="ch7-stage">
-          <div class="ch7-field">${cells}</div>
+          ${sceneDeco(s)}
+          <div class="ch7-field${s.build.farm>=1?" irrig":""}${nCells>10?" wide":""}">${cells}</div>
           <div class="ch7-lawn">${walkers}</div>
           <div class="ch7-crowd">${here}</div>
         </div>
         <div class="ch7-glow"><span class="ch7-wins">${wins}</span><span class="ch7-smoke"><i></i><i></i><i></i></span><span class="ch7-flies">${flies}</span></div>
         <b class="ch7-sign">${esc(lv.label)}</b>
+        ${hotspots(s)}
       </div>
       <button type="button" class="ch7-play" data-ch="play">${PX("house",22)}<span><b>Entrar no chalé</b><small>andar, plantar e decorar</small></span></button>
       <span class="ch7-clock"><i class="ch7-clock-ic"></i><b class="ch7-clock-t">--:--</b><small class="ch7-clock-p"></small></span>
     </div>`;
+  }
+  /* enfeites da cena que aparecem conforme as melhorias (coordenadas da arte 320×128) */
+  const at=(x,y,w,h)=>`left:${pct(x,320)};top:${pct(y,128)};width:${pct(w,320)};height:${pct(h,128)}`;
+  function sceneDeco(s){
+    if(!FA())return "";let o="";const A=FA();
+    s.trees.forEach((t,i)=>{const x=168+i*15,y=60;const st=!t?-1:Date.now()>=t.next?2:(Date.now()-t.start)<(t.next-t.start)/2&&!t.harvests?0:1;
+      o+=st<0?`<i class="ch7-dc mound" style="${at(x+8,y+28,10,4)}"></i>`:`<img class="ch7-dc tree${st===2?" ripe":""}" style="${at(x,y,26,32)};--d:${i*.4}s" src="${A.tree("apricorn",APRS.find(a=>a.k===t.c)?.c||"#e0393e",st)}" alt="">`;});
+    s.orchard.forEach((t,i)=>{const x=38+i*13,y=100;const st=!t?-1:Date.now()>=t.next?2:1;
+      o+=st<0?`<i class="ch7-dc mound" style="${at(x+6,y+22,8,3)}"></i>`:`<img class="ch7-dc tree small${st===2?" ripe":""}" style="${at(x,y,19,24)};--d:${i*.5}s" src="${A.tree("fruit","",st,t.slug)}" alt="">`;});
+    if(s.build.forge>=1){const busy=s.forge.some(f=>f&&Date.now()<f.end);o+=`<img class="ch7-dc forge" style="${at(0,68,36,34)}" src="${A.forge(true)}" alt=""><span class="ch7-dc fsmoke${busy?" on":""}" style="${at(26,60,6,8)}"><i></i><i></i><i></i></span>${busy?`<span class="ch7-dc spark" style="${at(20,88,10,8)}"><i></i><i></i><i></i></span>`:""}`;}
+    if(s.build.farm>=3)o+=`<img class="ch7-dc gh" style="${at(286,66,34,26)}" src="${A.greenhouse()}" alt="">`;
+    return `<div class="ch7-decos">${o}</div>`;
+  }
+  function hotspots(s){
+    const hs=[["casa",36,8,114,96,"Casa"],["horta",166,92,138,34,"Horta"]];
+    if(s.build.apricorn)hs.push(["apricorn",166,58,120,34,"Pomar de Apricorn"]);
+    if(s.build.forge)hs.push(["forja",0,66,36,38,"Forja"]);
+    if(s.orchard.length)hs.push(["horta",36,98,80,28,"Pomar de berries"]);
+    return hs.map(([t,x,y,w,h,l])=>`<button type="button" class="ch7-hot" style="${at(x,y,w,h)}" data-ch="tab" data-v="${t}" title="${l}"><span>${l}</span></button>`).join("");
   }
   /* aplica o horário de Brasília no céu (roda a cada segundo, sem refazer o HTML) */
   function paintSky(){
@@ -440,7 +560,34 @@
     const ct=sc.querySelector(".ch7-clock-t");if(ct)ct.textContent=`${String(t.h).padStart(2,"0")}:${String(t.m).padStart(2,"0")}`;
     const cp=sc.querySelector(".ch7-clock-p");if(cp)cp.textContent=`${ph[1]} · Brasília`;
   }
-  const TABS=[["casa","bed","Casa"],["quartos","door","Quartos"],["horta","sprout","Horta"],["treino","dumbbell","Treino"],["coleta","basket","Coleta"],["creche","egg","Creche"],["diario","chat","Diário"]];
+  /* locais do chalé: ícone, nome e o que mostrar embaixo do nome */
+  const ICO=(k,s=24)=>{const A=FA();if(k==="apricorn"&&A)return `<img class="ch7-pico" src="${A.tree("apricorn","#e0393e",2)}" alt="">`;if(k==="forja"&&A)return `<img class="ch7-pico" src="${A.forge(true)}" alt="">`;
+    if(k==="horta"&&A)return `<img class="ch7-pico" src="${A.plant("oran-berry",3)}" alt="">`;return PX({inicio:"compass",casa:"bed",quartos:"door",treino:"dumbbell",coleta:"basket",creche:"egg",diario:"chat",construir:"hammer"}[k]||"house",s);};
+  function readyCount(s){
+    const now=Date.now();return {
+      horta:s.plots.filter(p=>p&&now>=p.end).length+s.orchard.filter(t=>t&&now>=t.next).length,
+      apricorn:s.trees.filter(t=>t&&now>=t.next).length,
+      forja:s.forge.filter(f=>f&&f.by===me()&&now>=f.end).length,
+      treino:s.residents.filter(r=>mine(r)&&r.job?.kind==="train"&&now>=r.job.end).length,
+      coleta:s.residents.filter(r=>mine(r)&&r.job?.kind==="forage"&&now>=r.job.end).length,
+      creche:s.daycare.ok&&now>=s.daycare.start+EGG_H*H?1:0,
+      quartos:s.mail[myKey()]!==BRT().day?1:0};
+  }
+  function places(s){
+    const b=s.build,rc=readyCount(s),freeP=s.plots.filter(p=>!p).length;
+    return [
+      ["inicio","Visão geral",`${Object.values(rc).reduce((a,n)=>a+n,0)||"nada"} pronto${Object.values(rc).reduce((a,n)=>a+n,0)===1?"":"s"}`],
+      ["casa","Casa",`${s.residents.length}/${LEVELS[s.level].beds} moradores`],
+      ["quartos","Quartos",rc.quartos?"carta no correio!":"6 treinadores"],
+      ["horta","Horta",rc.horta?`${rc.horta} para colher`:freeP?`${freeP} canteiro${freeP===1?"":"s"} livre${freeP===1?"":"s"}`:"tudo plantado"],
+      ["apricorn","Apricorn",!b.apricorn?"construir":rc.apricorn?`${rc.apricorn} árvore${rc.apricorn===1?"":"s"} com fruto`:`${s.trees.filter(Boolean).length}/${s.trees.length} árvores`,!b.apricorn],
+      ["forja","Forja",!b.forge?"construir":rc.forja?"Pokébola pronta!":`${s.forge.filter(Boolean).length}/${s.forge.length} bancadas`,!b.forge],
+      ["treino","Treino",rc.treino?"voltou do treino":`${s.residents.filter(r=>r.job?.kind==="train").length} treinando`],
+      ["coleta","Coleta",rc.coleta?"voltou da coleta":`${s.residents.filter(r=>r.job?.kind==="forage").length} fora`],
+      ["creche","Creche",rc.creche?"tem ovo!":s.daycare.ok?"casal combinando":"vazia"],
+      ["construir","Melhorias",`${Object.values(b).reduce((a,n)=>a+n,0)+s.level} construídas`],
+      ["diario","Diário",`${s.log.length} registros`]].map(([k,l,sub,lock])=>({k,l,sub,lock,ready:rc[k]||0}));
+  }
   function resCard(r,extra=""){
     return `<article class="ch7-res${mine(r)?" mine":""}${busy(r)?" away":""}" style="--t:${TYPE_COLOR[r.types?.[0]]||"#999"}">
       <span class="ch7-face">${r.img?`<img src="${esc(r.img)}" alt="">`:`<i>${esc(r.name[0]||"?")}</i>`}</span>
@@ -518,7 +665,109 @@
         <div class="ch7-notes">${s.mural.map((m,i)=>`<article class="ch7-pin" style="--c:${esc(m.color)};--r:${[-2,1.5,-1,2,0,-1.5][i%6]}deg"><p>${esc(m.text)}</p><small>— ${esc(m.name)} · ${new Date(m.at).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</small>${m.by===me()||mesa()?.isGm?.()?`<button type="button" data-ch="ndel" data-v="${esc(m.id)}" title="Tirar do mural">✕</button>`:""}</article>`).join("")||`<p class="ch7-note">Nenhum recado ainda. Seja o primeiro!</p>`}</div>
       </section>`;
   }
+  /* ---------- visão geral ---------- */
+  const bar=(a,b)=>`<i class="ch7-bar"><em style="width:${Math.max(0,Math.min(100,Math.round(100*(Date.now()-a)/Math.max(1,b-a))))}%"></em></i>`;
+  const money=()=>Number(T().money||0);
+  function overview(s){
+    const rc=readyCount(s),now=Date.now(),b=s.build;
+    const todo=[];
+    if(rc.horta)todo.push(["horta",`🧺 ${rc.horta} colheita${rc.horta===1?"":"s"} na horta`]);
+    if(rc.apricorn)todo.push(["apricorn",`🌰 ${rc.apricorn} árvore${rc.apricorn===1?"":"s"} de Apricorn com fruto`]);
+    if(rc.forja)todo.push(["forja",`⚒ Sua Pokébola ficou pronta na forja`]);
+    if(rc.treino)todo.push(["treino",`🏋 ${rc.treino} Pokémon voltou do treino`]);
+    if(rc.coleta)todo.push(["coleta",`🧺 ${rc.coleta} Pokémon voltou da coleta`]);
+    if(rc.creche)todo.push(["creche",`🥚 Tem um ovo na creche`]);
+    if(rc.quartos)todo.push(["quartos",`✉ Carta nova no correio`]);
+    const freeP=s.plots.filter(p=>!p).length;if(freeP)todo.push(["horta",`🌱 ${freeP} canteiro${freeP===1?"":"s"} vazio${freeP===1?"":"s"} para plantar`]);
+    const card=(k,title,art,lines,cta,lock)=>`<button type="button" class="ch7-ov${lock?" lock":""}" data-ch="tab" data-v="${k}"><span class="ch7-ov-art">${art}</span><span class="ch7-ov-t"><b>${title}</b>${lines.map(l=>`<small>${l}</small>`).join("")}</span><em>${cta}</em></button>`;
+    const A=FA();
+    const nextPlot=s.plots.filter(p=>p&&now<p.end).sort((x,y)=>x.end-y.end)[0];
+    return `<div class="ch7-hero">
+        <div><small>${esc(LEVELS[s.level].label)} · ${esc(BUILDS.farm.levels[b.farm].label)}</small><h3>${todo.length?"Tem coisa esperando por você!":"Tudo em ordem no chalé"}</h3>
+          ${todo.length?`<ul class="ch7-todo">${todo.slice(0,6).map(([k,t])=>`<li><button type="button" data-ch="tab" data-v="${k}">${esc(t)}<i>→</i></button></li>`).join("")}</ul>`:`<p>Nada pronto agora. ${nextPlot?`A próxima colheita sai em <b class="ch7-t" data-end="${nextPlot.end}">${fmt(nextPlot.end-now)}</b>.`:"Que tal plantar alguma coisa?"}</p>`}</div>
+        <button type="button" class="ch7-btn gold big" data-ch="play">🎮 Entrar no chalé</button>
+      </div>
+      <div class="ch7-ovgrid">
+        ${card("casa","Casa",PX("bed",40),[`${s.residents.length}/${LEVELS[s.level].beds} moradores`,"+1 Felicidade a cada 2h"],"Abrir")}
+        ${card("horta","Horta",A?`<img src="${A.plant("pecha-berry",3)}" alt="">`:PX("sprout",40),[`${s.plots.filter(Boolean).length}/${s.plots.length} canteiros plantados`,s.orchard.length?`${s.orchard.filter(Boolean).length}/${s.orchard.length} árvores no pomar`:"Pomar: melhoria da horta"],rc.horta?`${rc.horta} pronto`:"Plantar")}
+        ${card("apricorn","Pomar de Apricorn",A?`<img src="${A.tree("apricorn","#f2c83a",b.apricorn?2:0)}" alt="">`:"",b.apricorn?[`${s.trees.filter(Boolean).length}/${s.trees.length} árvores`,"Frutos a cada 4h"]:["Ainda não construído",`₽ ${BUILDS.apricorn.levels[1].cost.toLocaleString("pt-BR")}`],b.apricorn?(rc.apricorn?`${rc.apricorn} com fruto`:"Abrir"):"Construir",!b.apricorn)}
+        ${card("forja","Forja",A?`<img src="${A.forge(true)}" alt="">`:"",b.forge?[`${s.forge.filter(Boolean).length}/${s.forge.length} bancadas ocupadas`,"Apricorn → Pokébola"]:["Ainda não construída",b.apricorn?`₽ ${BUILDS.forge.levels[1].cost.toLocaleString("pt-BR")}`:"Precisa do Pomar de Apricorn"],b.forge?(rc.forja?"Pegar":"Abrir"):"Construir",!b.forge)}
+        ${card("quartos","Quartos",TSP()?`<img class="spr" src="${TSP().url(avatarOf()||"faye")}" alt="">`:PX("door",40),["Decore o seu e visite os outros","Correio e mural"],rc.quartos?"Carta!":"Visitar")}
+        ${card("creche","Creche",PX("egg",40),[s.daycare.ok?"Casal combinando":"Escolha dois moradores",`Ovo a cada ${EGG_H}h`],rc.creche?"Pegar ovo":"Abrir")}
+      </div>
+      <h4 class="ch7-h">Últimas notícias</h4>
+      <ol class="ch7-log mini">${s.log.slice(0,5).map(l=>`<li><time>${new Date(l.at).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</time><span>${esc(l.text)}</span></li>`).join("")||`<li class="ch7-note">Nada aconteceu ainda.</li>`}</ol>`;
+  }
+  /* tela de "ainda não construído" */
+  function buildGate(key,art,pitch){
+    const B=BUILDS[key],L=B.levels[1],need=B.need&&(C.state.build[B.need[0]]||0)<B.need[1];
+    return `<div class="ch7-gate"><div class="ch7-gate-art">${art}<i class="ch7-gate-sign">EM BREVE</i></div><div><small>MELHORIA</small><h3>${esc(L.label)}</h3><p>${pitch}</p><p class="ch7-note">${esc(L.desc)}</p>
+      ${need?`<p class="ch7-why">Primeiro construa: <b>${esc(BUILDS[B.need[0]].levels[B.need[1]].label)}</b>.</p>`:""}
+      <button type="button" class="ch7-btn gold big" data-ch="build" data-v="${key}" ${need?"disabled":""}>🔨 Construir · ₽ ${L.cost.toLocaleString("pt-BR")}</button><small class="ch7-note">Você tem ₽ ${money().toLocaleString("pt-BR")}. A obra fica para a mesa toda.</small></div></div>`;
+  }
+  const aprStock=()=>`<div class="ch7-stock">${APRS.map(a=>`<span title="Apricorn ${a.n}"><img src="${itemSprite(aprSlug(a.k))}" alt=""><b>${ownQ(aprSlug(a.k))}</b></span>`).join("")}</div>`;
+  function apricornTab(s){
+    const A=FA();if(!s.build.apricorn)return buildGate("apricorn",A?`<img src="${A.tree("apricorn","#e0393e",2)}" alt=""><img src="${A.tree("apricorn","#3f7fe0",2)}" alt=""><img src="${A.tree("apricorn","#f2c83a",2)}" alt="">`:"","Árvores de Apricorn dão frutinhas duras que a Forja transforma em Pokébolas especiais, como no tempo do Kurt.");
+    const now=Date.now(),lvl=s.build.apricorn;
+    return `<div class="ch7-head"><p>Cada árvore dá <b>${lvl>=2?"2 a 3":"1 a 2"} Apricorns a cada ${TREE_EVERY}h</b> (a primeira vez demora ${TREE_FIRST}h). Qualquer um da mesa pode colher. Muda: ₽ ${TREE_COST}.</p>
+        ${BUILDS.apricorn.levels[lvl+1]?`<button type="button" class="ch7-btn gold" data-ch="build" data-v="apricorn">🔨 ${esc(BUILDS.apricorn.levels[lvl+1].label)} · ₽ ${BUILDS.apricorn.levels[lvl+1].cost.toLocaleString("pt-BR")}</button>`:`<span class="ch7-max">🏆 Bosque completo</span>`}</div>
+      <div class="ch7-trees">${s.trees.map((t,i)=>{
+        if(!t)return `<div class="ch7-tree empty"><span class="ch7-tree-art"><i class="ch7-mound"></i></span><b>Espaço livre</b>
+          ${ui.picker===`t${i}`?`<div class="ch7-colors2">${APRS.map(a=>`<button type="button" data-ch="tplant" data-v="${a.k}" data-w="${i}" title="Apricorn ${a.n}" style="--c:${a.c}"><img src="${itemSprite(aprSlug(a.k))}" alt=""><small>${a.n}</small></button>`).join("")}</div>`:`<button type="button" class="ch7-btn" data-ch="picker" data-v="t${i}">🌱 Plantar muda · ₽ ${TREE_COST}</button>`}</div>`;
+        const a=APRS.find(x=>x.k===t.c)||APRS[0],ready=now>=t.next,st=ready?2:(!t.harvests&&now-t.start<(t.next-t.start)/2)?0:1;
+        return `<div class="ch7-tree${ready?" ready":""}" style="--c:${a.c}"><span class="ch7-tree-art">${A?`<img src="${A.tree("apricorn",a.c,st)}" alt="">`:""}</span><b>Apricorn ${esc(a.n)}</b>
+          ${ready?`<button type="button" class="ch7-btn gold" data-ch="tharvest" data-v="${i}">🧺 Colher</button>`:`${bar(t.harvests?t.next-TREE_EVERY*H:t.start,t.next)}<small>${t.harvests?"Frutos":"Primeiros frutos"} em <span class="ch7-t" data-end="${t.next}">${fmt(t.next-now)}</span></small>`}
+          <small class="by">plantada por ${esc(t.byName)}${t.harvests?` · ${t.harvests} colheita${t.harvests===1?"":"s"}`:""}</small><button type="button" class="ch7-x" data-ch="tcut" data-v="${i}" title="Tirar a árvore">✕</button></div>`;}).join("")}</div>
+      <h4 class="ch7-h">Seus Apricorns</h4>${aprStock()}
+      <p class="ch7-note">Leve-os para a <button type="button" class="ch7-link" data-ch="tab" data-v="forja">Forja</button> para virar Pokébola.</p>`;
+  }
+  function forgeTab(s){
+    const A=FA();if(!s.build.forge)return buildGate("forge",A?`<img src="${A.forge(true)}" alt="">`:"","A Forja do chalé transforma Apricorns em Pokébolas especiais: Level, Moon, Lure, Friend, Love, Fast e Heavy Ball. Reforçada, faz Great e Ultra Ball.");
+    const now=Date.now(),lvl=s.build.forge;
+    const recipeCard=(r,i)=>{const need=r.any?{"qualquer":r.any}:r.need,locked=lvl<r.lvl,can=!locked&&!!recipeNeed(r);
+      return `<button type="button" class="ch7-rec${can?"":" off"}" data-ch="forge" data-v="${r.id}" data-w="${i}" ${can?"":"disabled"}>
+        <img class="ch7-rec-out" src="${itemSprite(r.out[0])}" alt=""><span><b>${esc(itemName(r.out[0]))}${r.out[1]>1?` ×${r.out[1]}`:""}</b>
+        <span class="ch7-need">${Object.entries(need).map(([k,n])=>k==="qualquer"?`<em>${n}× qualquer Apricorn</em>`:`<em class="${ownQ(aprSlug(k))>=n?"ok":""}"><img src="${itemSprite(aprSlug(k))}" alt="">${ownQ(aprSlug(k))}/${n}</em>`).join("")}</span>
+        <small>${locked?"🔒 Forja reforçada":`⏱ ${r.h}h`}</small></span></button>`;};
+    return `<div class="ch7-head"><p>Escolha uma bancada e uma receita. Os Apricorns saem do <b>seu</b> Inventário, e a Pokébola fica pronta em algumas horas, só para quem forjou.</p>
+        ${BUILDS.forge.levels[lvl+1]?`<button type="button" class="ch7-btn gold" data-ch="build" data-v="forge" ${(s.build.apricorn||0)<2&&lvl+1>=2?"":""}>🔨 ${esc(BUILDS.forge.levels[lvl+1].label)} · ₽ ${BUILDS.forge.levels[lvl+1].cost.toLocaleString("pt-BR")}</button>`:`<span class="ch7-max">🏆 Forja no máximo</span>`}</div>
+      <div class="ch7-benches">${s.forge.map((f,i)=>{
+        if(!f)return `<section class="ch7-bench"><header>${A?`<img src="${A.forge(false)}" alt="">`:""}<b>Bancada ${i+1}</b><small>livre</small></header><div class="ch7-recs">${RECIPES.map(r=>recipeCard(r,i)).join("")}</div></section>`;
+        const ready=now>=f.end,mineF=f.by===me();
+        return `<section class="ch7-bench busy${ready?" ready":""}"><header>${A?`<img src="${A.forge(true)}" alt="">`:""}<b>Bancada ${i+1}</b><small>${esc(f.byName)} está forjando</small></header>
+          <div class="ch7-forging"><img class="ch7-hammering" src="${itemSprite(f.out[0])}" alt=""><b>${esc(itemName(f.out[0]))} ×${f.out[1]}</b>${ready?(mineF?`<button type="button" class="ch7-btn gold big" data-ch="fclaim" data-v="${i}">⚒ Pegar</button>`:`<small>Pronto! Esperando ${esc(f.byName)} buscar.</small>`):`${bar(f.start,f.end)}<small>fica pronto em <span class="ch7-t" data-end="${f.end}">${fmt(f.end-now)}</span></small>`}</div></section>`;}).join("")}</div>
+      <h4 class="ch7-h">Seus Apricorns</h4>${aprStock()}`;
+  }
+  function orchardSection(s){
+    const A=FA();if(!s.orchard.length)return s.build.farm<2?`<div class="ch7-teaser" data-ch="tab" data-v="construir">${A?`<img src="${A.tree("fruit","",2,"sitrus-berry")}" alt="">`:""}<div><b>Pomar de berries</b><small>Melhore a horta para ter árvores que dão fruta sem replantar.</small></div><button type="button" class="ch7-btn" data-ch="tab" data-v="construir">Ver melhorias</button></div>`:"";
+    const now=Date.now();
+    return `<h4 class="ch7-h">🌳 Pomar de berries</h4><p class="ch7-note">Árvore custa 5× a semente, demora o dobro na primeira vez e depois dá fruta de novo sozinha, rendendo mais.</p>
+      <div class="ch7-trees">${s.orchard.map((t,i)=>{
+        if(!t)return `<div class="ch7-tree empty"><span class="ch7-tree-art"><i class="ch7-mound"></i></span><b>Espaço livre</b>${ui.picker===`o${i}`?`<div class="ch7-colors2">${CROPS.map(c=>`<button type="button" data-ch="oplant" data-v="${c.slug}" data-w="${i}" title="${esc(itemName(c.slug))} · ₽ ${c.cost*5}"><img src="${A?A.berry(c.slug):itemSprite(c.slug)}" alt=""><small>₽${c.cost*5}</small></button>`).join("")}</div>`:`<button type="button" class="ch7-btn" data-ch="picker" data-v="o${i}">🌳 Plantar árvore</button>`}</div>`;
+        const ready=now>=t.next;
+        return `<div class="ch7-tree${ready?" ready":""}"><span class="ch7-tree-art">${A?`<img src="${A.tree("fruit","",ready?2:1,t.slug)}" alt="">`:""}</span><b>${esc(itemName(t.slug))}</b>
+          ${ready?`<button type="button" class="ch7-btn gold" data-ch="oharvest" data-v="${i}">🧺 Colher</button>`:`<small>Frutas em <span class="ch7-t" data-end="${t.next}">${fmt(t.next-now)}</span></small>`}<small class="by">de ${esc(t.byName)}</small><button type="button" class="ch7-x" data-ch="ocut" data-v="${i}" title="Tirar a árvore">✕</button></div>`;}).join("")}</div>`;
+  }
+  function buildTab(s){
+    const A=FA();
+    const row=(key,name,lvl,levels,art,extra="")=>{const nx=levels[lvl+1];
+      return `<article class="ch7-up"><span class="ch7-up-art">${art}</span><div class="ch7-up-t"><small>${esc(name)}</small><b>${esc(levels[lvl].label)}</b>
+        <span class="ch7-pips">${levels.map((_,i)=>`<i class="${i<=lvl?"on":""}"></i>`).join("")}</span>
+        ${nx?`<p>Próximo: <b>${esc(nx.label)}</b>${nx.desc?` · ${esc(nx.desc)}`:""}</p>${extra}`:`<p class="ok">Nível máximo!</p>`}</div>
+        ${nx?`<button type="button" class="ch7-btn gold" data-ch="${key==="house"?"upgrade":"build"}" data-v="${key}" ${key==="forge"&&!s.build.apricorn?"disabled":""}>🔨 ₽ ${nx.cost.toLocaleString("pt-BR")}</button>`:""}</article>`;};
+    return `<div class="ch7-head"><p>As obras são pagas com o dinheiro de quem constrói e ficam para a mesa toda. Você tem <b>₽ ${money().toLocaleString("pt-BR")}</b>.</p></div>
+      <div class="ch7-ups">
+        ${row("house","Casa",s.level,LEVELS.map(l=>({label:l.label,cost:l.cost,desc:`${l.beds} camas e ${l.plots} canteiros`})),PX("house",44))}
+        ${row("farm","Horta",s.build.farm,BUILDS.farm.levels,A?`<img src="${A.plant("sitrus-berry",3)}" alt="">`:"")}
+        ${row("apricorn","Pomar de Apricorn",s.build.apricorn,BUILDS.apricorn.levels,A?`<img src="${A.tree("apricorn","#f08ac0",2)}" alt="">`:"")}
+        ${row("forge","Forja",s.build.forge,BUILDS.forge.levels,A?`<img src="${A.forge(true)}" alt="">`:"",!s.build.apricorn?`<p class="ch7-why">Precisa do Pomar de Apricorn.</p>`:"")}
+      </div>`;
+  }
   function body(s){
+    if(ui.tab==="inicio")return overview(s);
+    if(ui.tab==="apricorn")return apricornTab(s);
+    if(ui.tab==="forja")return forgeTab(s);
+    if(ui.tab==="construir")return buildTab(s);
     const lv=LEVELS[s.level],myRes=s.residents.filter(mine),free=r=>!busy(r)&&s.daycare.a!==r.key&&s.daycare.b!==r.key;
     if(ui.tab==="casa"){
       const pc=(state.pokemon||[]).filter(p=>(p.storageGroup||"team")!=="team"&&!s.residents.some(r=>r.key===`${me()}:${p.id}`));
@@ -533,12 +782,13 @@
       return `<div class="ch7-head"><p>Plante e volte depois: as frutas crescem em <b>horas reais</b>, mesmo com o site fechado. Quem colhe leva para a Bolsa.${fast?` <b class="ok">🌱 Há um Pokémon de Planta/Água/Terra em casa: tudo cresce 25% mais rápido e rende +1.</b>`:` Um morador de Planta, Água ou Terra faz crescer mais rápido.`}</p></div>
         <div class="ch7-plots">${s.plots.map((pl,i)=>{
           if(!pl)return `<div class="ch7-plot empty"><button type="button" class="ch7-plotbtn" data-ch="picker" data-v="p${i}">${PX("sprout",34)}<span>Plantar</span></button>
-            ${ui.picker===`p${i}`?`<div class="ch7-seeds">${CROPS.map(c=>`<button type="button" data-ch="plant" data-v="${c.slug}" data-w="${i}" title="${esc(itemName(c.slug))}: ${c.h}h · rende ${c.y[0]}${c.y[1]!==c.y[0]?`–${c.y[1]}`:""}"><img src="${itemSprite(c.slug)}" alt=""><b>${esc(itemName(c.slug).replace(/ Berry$/,""))}</b><small>${c.h}h · ₽${c.cost}</small></button>`).join("")}
+            ${ui.picker===`p${i}`?`<div class="ch7-seeds">${CROPS.map(c=>`<button type="button" data-ch="plant" data-v="${c.slug}" data-w="${i}" title="${esc(itemName(c.slug))}: ${c.h}h · rende ${c.y[0]}${c.y[1]!==c.y[0]?`–${c.y[1]}`:""}"><img class="px" src="${FA()?FA().berry(c.slug):itemSprite(c.slug)}" alt=""><b>${esc(itemName(c.slug).replace(/ Berry$/,""))}</b><small>${c.h}h · ₽${c.cost}</small></button>`).join("")}
               ${s.customCrops.map(c=>`<button type="button" class="cc" style="--cc:${esc(c.color)}" data-ch="plant" data-v="c:${esc(c.id)}" data-w="${i}" title="${esc(c.name)}: ${c.h}h · rende ${c.y0}${c.y1!==c.y0?`–${c.y1}`:""}${c.desc?` · ${esc(c.desc)}`:""}"><span class="ch7-emo">${esc(c.icon)}</span><b>${esc(c.name)}</b><small>${c.h}h · ₽${c.cost}</small></button>`).join("")}</div>`:""}</div>`;
           const ready=Date.now()>=pl.end,pct=Math.min(100,Math.round(100*(Date.now()-pl.start)/(pl.end-pl.start))),cr=cropOf(pl.slug,s);
-          return `<div class="ch7-plot${ready?" ready":""}${ui.justPlanted===i?" just":""}"><span class="ch7-crop g${ready?3:pct>50?2:1}">${ready?cropIcon(cr||{slug:pl.slug}):sprite(pct>50?"s2":"s1")}</span><b>${esc(cr?.name||itemName(pl.slug))}</b>
+          return `<div class="ch7-plot${ready?" ready":""}${ui.justPlanted===i?" just":""}"><span class="ch7-crop g${ready?3:pct>50?2:1}">${FA()?plantImg(pl,"ch7-pbig"):ready?cropIcon(cr||{slug:pl.slug}):sprite(pct>50?"s2":"s1")}</span><b>${esc(cr?.name||itemName(pl.slug))}</b>
             <i class="ch7-bar"><em style="width:${pct}%"></em></i><small>${ready?"Pronto para colher!":`<span class="ch7-t" data-end="${pl.end}">${fmt(pl.end-Date.now())}</span> · plantado por ${esc(pl.byName)}`}</small>
             ${ready?`<button type="button" class="ch7-btn" data-ch="harvest" data-v="${i}">🧺 Colher</button>`:""}</div>`;}).join("")}</div>
+        ${orchardSection(s)}
         ${seedBook(s)}`;
     }
     if(ui.tab==="quartos")return roomsTab(s);
@@ -572,15 +822,15 @@
     else if(!C.unlocked)inner=locked("Liberado pelo Mestre depois dos <b>5 ginásios</b>. Ali o grupo vai ter casa, horta, treino e creche para os Pokémon.");
     else if(C.state&&TSP()&&(ui.pick||(!C.state.avatars[me()]&&!gmMode())))inner=picker(C.state);
     else{const s=C.state;inner=`${scene(s)}
-      <nav class="ch7-tabs">${TABS.map(([k,i,l])=>`<button type="button" class="${ui.tab===k?"on":""}" data-ch="tab" data-v="${k}">${PX(i,20)}<span>${l}</span>${k==="horta"&&s.plots.some(p=>p&&Date.now()>=p.end)?`<i class="ch7-dot"></i>`:""}${(k==="treino"||k==="coleta")&&s.residents.some(r=>mine(r)&&r.job?.kind===(k==="treino"?"train":"forage")&&Date.now()>=r.job.end)?`<i class="ch7-dot"></i>`:""}${k==="creche"&&s.daycare.ok&&Date.now()>=s.daycare.start+EGG_H*H?`<i class="ch7-dot"></i>`:""}${k==="quartos"&&s.mail[myKey()]!==BRT().day?`<i class="ch7-dot"></i>`:""}</button>`).join("")}</nav>
-      <section class="ch7-body${ui.busy?" busy":""}">${body(s)}</section>`;}
+      <div class="ch7-main"><nav class="ch7-places" aria-label="Locais do chalé">${places(s).map(p=>`<button type="button" class="ch7-place${ui.tab===p.k?" on":""}${p.lock?" lock":""}${p.ready?" ready":""}" data-ch="tab" data-v="${p.k}"><span class="ch7-pi">${ICO(p.k)}</span><span class="ch7-pt"><b>${p.l}</b><small>${esc(p.sub)}</small></span>${p.ready?`<i class="ch7-badge">${p.ready}</i>`:p.lock?`<i class="ch7-badge lock">🔨</i>`:""}</button>`).join("")}</nav>
+      <section class="ch7-body${ui.busy?" busy":""}" data-tab="${ui.tab}">${body(s)}</section></div>`;}
     const badges=(T().badges||[]).filter(b=>b&&b.earned).length;
     const html=`<div class="ch7-win" role="dialog" aria-label="Chalé">
       <header class="ch7-top"><span class="ch7-logo">${PX("house",34)}</span><div><b>Chalé</b><small>${gmMode()?`♛ Mestre · ${esc(mesa().state.gmName||"Mesa")}${C.locked?" · trancado para os jogadores":""}`:joined?esc(mesa().state.mesaName||"Mesa"):"do grupo"} · ${C.unlocked&&C.state?`${C.state.residents.length} morador${C.state.residents.length===1?"":"es"}`:`🏅 ${badges}/5 insígnias`}</small></div>
-        ${C.unlocked&&(C.state?.avatars?.[me()]||gmMode())&&TSP()?`<button type="button" class="ch7-btn ghost ch7-me" data-ch="pick" title="Trocar visual"><img src="${TSP().url(avatarOf()||"virgil")}" alt=""></button>`:""}<button type="button" class="ch7-btn ghost" data-ch="reload" title="Atualizar">⟳</button><button type="button" class="ch7-btn ghost" data-ch="close">✕ Fechar</button></header>${inner}</div>`;
+        ${C.unlocked&&C.state?`<span class="ch7-money" title="Seu dinheiro">₽ ${money().toLocaleString("pt-BR")}</span>`:""}${C.unlocked&&(C.state?.avatars?.[me()]||gmMode())&&TSP()?`<button type="button" class="ch7-btn ghost ch7-me" data-ch="pick" title="Trocar visual"><img src="${TSP().url(avatarOf()||"virgil")}" alt=""></button>`:""}<button type="button" class="ch7-btn ghost" data-ch="reload" title="Atualizar">⟳</button><button type="button" class="ch7-btn ghost" data-ch="close">✕ Fechar</button></header>${inner}</div>`;
     if(root._html===html)return;root._html=html;
     const sc=root.querySelector(".ch7-body")?.scrollTop||0;const fx=document.activeElement;const fk=fx&&root.contains(fx)?(fx.dataset.draft||fx.dataset.note!==undefined&&"note"||fx.dataset.motto!==undefined&&"motto"):null;
-    root.innerHTML=html;const b=root.querySelector(".ch7-body");if(b)b.scrollTop=ui.top?0:sc;ui.top=false;paintSky();ui.justPlanted=-1;
+    root.innerHTML=html;const b=root.querySelector(".ch7-body");if(b)b.scrollTop=ui.top?0:sc;ui.top=false;try{const on=root.querySelector(".ch7-place.on");const nav=root.querySelector(".ch7-places");if(on&&nav&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft=on.offsetLeft-nav.clientWidth/2+on.offsetWidth/2;}catch(e){}paintSky();ui.justPlanted=-1;
     if(fk){const el=root.querySelector(fk==="note"?"[data-note]":fk==="motto"?"[data-motto]":`[data-draft="${fk}"]`);if(el){el.focus();try{el.setSelectionRange(el.value.length,el.value.length);}catch(e){}}}
   }
   /* escolha do visual na primeira vez que abre o chalé */
@@ -620,9 +870,9 @@
   }
   /* para o card da Aventura */
   async function summary(){if(inMesa()&&!C.loaded)await load();return {joined:!!mesa()?.joined?.(),unlocked:C.unlocked,residents:C.state?.residents?.length||0,
-    ready:C.state?(C.state.plots.filter(p=>p&&Date.now()>=p.end).length+C.state.residents.filter(r=>mine(r)&&r.job&&Date.now()>=r.job.end).length):0};}
+    ready:C.state?Object.values(readyCount(C.state)).reduce((a,n)=>a+n,0):0};}
   /* o jogo (scripts/chalet-game-v7.js) usa estas peças */
-  const api={avatarOf,get state(){return C.state;},load,plant,harvest,openMail,likeRoom,postMural,mutate,cropOf,cropName,CROPS,LEVELS,ROOMS,myRoom,myKey,myName,me,BRT,skyAt,guestLook,itemSprite,itemName,ui,say,burst,TYPE_COLOR};
+  const api={avatarOf,APRS,RECIPES,BUILDS,harvestTree,harvestOrchard,plantTree,plantOrchard,forgeStart,forgeClaim,recipeNeed,ownQ,aprSlug,TREE_COST,openTab:t=>{ui.tab=t;window.hhChaletGame?.close();open();},get state(){return C.state;},load,plant,harvest,openMail,likeRoom,postMural,mutate,cropOf,cropName,CROPS,LEVELS,ROOMS,myRoom,myKey,myName,me,BRT,skyAt,guestLook,itemSprite,itemName,ui,say,burst,TYPE_COLOR};
   function play(){if(!C.unlocked||!C.state){toast("O chalé ainda está trancado.");return;}window.hhChaletGame?.open();}
   window.hhChalet={open,close,summary,get data(){return C;},load,api,play};
 })();
