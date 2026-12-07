@@ -24,6 +24,7 @@
     export:[".....kk.....","....kbbk....","....kbbk....","....kbbk....","..kkkbbkkk..","...kbbbbk...","....kbbk....","k....kk....k","kk........kk","kgkkkkkkkkgk","kggggggggggk","kkkkkkkkkkkk"],
     import:[".....kk.....","....kook....","...koooook..","..kkkookkk..","....kook....","....kook....","....kook....","k....kk....k","kk........kk","kgkkkkkkkkgk","kggggggggggk","kkkkkkkkkkkk"],
     share:["kkkkkkkkkkkk","klllllllyylk","klllllllyylk","kllllllllllk","kllllslllllk","klllssslllk","kllsssssllsk","klsssssssssk","kssssssssssk","kssssssssssk","kkkkkkkkkkkk","............"],
+    ball:["....kkkk....","..kkrrrrkk..",".krrwrrrrrk.",".krwrrrrrrk.","krrrrkkrrrrk","kkkkkwwkkkkk","kwwwkwwkwwwk","kwwwwkkwwwwk",".kwwwwwwwwk.",".kwwwwwwwgk.","..kkwwwwkk..","....kkkk...."],
     cloud:["............","............","....kkkk....","...kwwwwk...",".kkwwwwwwkk.","kwwwwwwwwwwk","kwwwwwwwwwwk","kwwwwwwwwwwk",".kkkkkkkkkk.","............","............","............"]
   };
   function pxIcon(n,size=26){
@@ -128,7 +129,7 @@
     const ref=document.querySelector(".drawer .pc-box .pc-head")||document.querySelector(".drawer .drawer-pokemon-summary");if(!ref)return;
     pcbar=document.createElement("div");pcbar.className="hub7-pcbar";
     pcbar.innerHTML=`<button type="button" class="hub7-pcbtn trade" data-pc="trade" title="Receber ou enviar um Pokémon por código"><span>⇄</span><b>PC de Troca</b></button>
-      <button type="button" class="hub7-pcbtn extras" data-pc="extras" title="Fakemon, reworks e Megas publicados pela campanha"><span>◓</span><b>Extras</b></button>`;
+      <button type="button" class="hub7-pcbtn extras" data-pc="extras" title="Fakemon, reworks e Megas publicados pela campanha"><span>${pxIcon("ball",20)}</span><b>Extras</b></button>`;
     pcbar.addEventListener("click",e=>{const b=e.target.closest("[data-pc]");if(!b)return;
       if(b.dataset.pc==="trade"){if(window.hhTradePc?.open)window.hhTradePc.open();else document.getElementById("importBtn")?.click();}
       else document.getElementById("hhGmDexTopBtn")?.click();
