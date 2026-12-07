@@ -128,7 +128,7 @@
     const ref=document.querySelector(".drawer .pc-box .pc-head")||document.querySelector(".drawer .drawer-pokemon-summary");if(!ref)return;
     pcbar=document.createElement("div");pcbar.className="hub7-pcbar";
     pcbar.innerHTML=`<button type="button" class="hub7-pcbtn trade" data-pc="trade" title="Receber ou enviar um Pokémon por código"><span>⇄</span><b>PC de Troca</b></button>
-      <button type="button" class="hub7-pcbtn extras" data-pc="extras" title="Fakemon, reworks e Megas publicados pela campanha"><span>◓</span><b>Pokémon extras</b></button>`;
+      <button type="button" class="hub7-pcbtn extras" data-pc="extras" title="Fakemon, reworks e Megas publicados pela campanha"><span>◓</span><b>Extras</b></button>`;
     pcbar.addEventListener("click",e=>{const b=e.target.closest("[data-pc]");if(!b)return;
       if(b.dataset.pc==="trade"){if(window.hhTradePc?.open)window.hhTradePc.open();else document.getElementById("importBtn")?.click();}
       else document.getElementById("hhGmDexTopBtn")?.click();
