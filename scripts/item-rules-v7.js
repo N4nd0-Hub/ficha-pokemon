@@ -22,9 +22,41 @@
   const pctLabel=f=>{const p=Math.round(f*10000)/100;return `${String(p).replace(".",",")}%`;};
 
   function typesIn(s){return TYPES.filter(t=>new RegExp(`\\b${t}\\b`).test(s));}
+  /* nomes de tipo em português (para itens personalizados como "Receptáculo de Água") */
+  const PT_TYPE={agua:"Water",fogo:"Fire",planta:"Grass",grama:"Grass",eletrico:"Electric",gelo:"Ice",lutador:"Fighting",luta:"Fighting",venenoso:"Poison",veneno:"Poison",
+    terra:"Ground",voador:"Flying",psiquico:"Psychic",inseto:"Bug",pedra:"Rock",rocha:"Rock",fantasma:"Ghost",dragao:"Dragon",sombrio:"Dark",noturno:"Dark",aco:"Steel",metal:"Steel",fada:"Fairy",normal:"Normal"};
+  const fold=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+  /* palavras que lembram um tipo ("Tide Vessel" = Water, "Flame Vessel" = Fire…) */
+  const SYN={tide:"Water",ocean:"Water",sea:"Water",aqua:"Water",wave:"Water",mar:"Water",mare:"Water",flame:"Fire",blaze:"Fire",ember:"Fire",inferno:"Fire",chama:"Fire",
+    leaf:"Grass",verdant:"Grass",bloom:"Grass",flora:"Grass",folha:"Grass",spark:"Electric",volt:"Electric",thunder:"Electric",trovao:"Electric",raio:"Electric",
+    frost:"Ice",glacier:"Ice",snow:"Ice",neve:"Ice",fist:"Fighting",brawl:"Fighting",punho:"Fighting",toxic:"Poison",venom:"Poison",toxico:"Poison",
+    earth:"Ground",quake:"Ground",sand:"Ground",areia:"Ground",sky:"Flying",wind:"Flying",gale:"Flying",ceu:"Flying",vento:"Flying",mind:"Psychic",psy:"Psychic",mente:"Psychic",
+    hive:"Bug",swarm:"Bug",colmeia:"Bug",stone:"Rock",boulder:"Rock",spirit:"Ghost",phantom:"Ghost",spectre:"Ghost",espirito:"Ghost",drake:"Dragon",wyrm:"Dragon",draco:"Dragon",
+    shadow:"Dark",night:"Dark",dusk:"Dark",sombra:"Dark",noite:"Dark",iron:"Steel",ferro:"Steel",pixie:"Fairy",charm:"Fairy",fae:"Fairy"};
+  function typeWord(w){const f=fold(w);return TYPES.find(t=>t.toLowerCase()===f)||PT_TYPE[f]||SYN[f]||null;}
+  /* Receptáculo (Vessel): o tipo secundário do Pokémon vira o tipo do item.
+     Se o Pokémon já tem esse tipo, ele fica só com ele (Wimpod Bug/Water + Vessel Water = Water). */
+  function vesselOf(item){
+    const it=item||{};if(it.fx&&typeWord(it.fx.vessel))return typeWord(it.fx.vessel);
+    const n=String(it.name||"");let m=/^(?:vessel|recept[áa]culo)\s*(?:de|do|da|of)?\s*([A-Za-zÀ-ÿ]+)/i.exec(n)||/^([A-Za-zÀ-ÿ]+)\s+vessel$/i.exec(n);
+    if(m&&typeWord(m[1]))return typeWord(m[1]);
+    const dd=String(it.description||it.desc||"");
+    m=/ganha o tipo ([A-Za-zÀ-ÿ]+) como tipo secund[áa]rio/i.exec(dd);if(m&&typeWord(m[1]))return typeWord(m[1]);
+    m=/tipo secund[áa]rio[^.]*?(?:vira|muda para|passa a ser|se torna)\s+(?:o tipo\s+)?([A-Za-zÀ-ÿ]+)/i.exec(dd);
+    return m&&typeWord(m[1])?typeWord(m[1]):null;
+  }
+  function vesselTypes(types,vt){
+    const base=(types||[]).filter(Boolean);if(!vt)return base;
+    if(base.includes(vt))return [vt];
+    return [base[0]||vt,vt].filter((t,i,a)=>a.indexOf(t)===i);
+  }
+  /* itens personalizados conhecidos da mesa (funcionam só pelo nome) */
+  const KNOWN=[{rx:/^darkest\s+dust$/i,fx:{auraAcc:10},desc:"Segurado: enquanto o usuário estiver em campo, os inimigos têm −10 de Precisão."}];
 
   function interpret(item){
-    const it=typeof item==="string"?{name:item,description:""}:(item||{});
+    let it=typeof item==="string"?{name:item,description:""}:(item||{});
+    const known=KNOWN.find(k=>k.rx.test(String(it.name||"").trim()));
+    if(known)it={...it,fx:{...known.fx,...(it.fx||{})},description:it.description||it.desc||known.desc};
     const name=String(it.name||"");
     const d=String(it.description||it.desc||"");
     const a=it.automation||null;
@@ -100,6 +132,25 @@
     if((m=/(Hail|Sandstorm|Sunny Day|Rain Dance)[^.]*dura 8 rodadas/i.exec(d))){battle.weatherTurns=8;tag("🌦",`${m[1]} dura 8 rodadas`,"field");}
     if(/Z-Move/i.test(d)&&(m=new RegExp("golpes "+TYPE_RX,"i").exec(d))){battle.zType=m[1];tag("Ⓩ",`Z-Move ${m[1]}`,"gimmick");}
     if((m=/permite que (.+?) Mega Evolua em (.+?)\./i.exec(d))){battle.megaStone={species:m[1],mega:m[2]};tag("◆",`Mega: ${m[2]}`,"gimmick");}
+    // ---- itens personalizados: efeito escolhido na Mochila (it.fx) ou escrito no texto
+    const fx=it.fx&&typeof it.fx==="object"?it.fx:{};
+    const vt=vesselOf(it);
+    if(vt){battle.vessel=vt;tag("🏺",`Receptáculo: tipo secundário vira ${vt}`,"gimmick");}
+    if((m=/enquanto (?:o usuário|ele|ela|quem segura) (?:estiver|está|ficar) em campo,? (?:os )?inimigos têm [−\-](\d+) de Precisão/i.exec(d))&&!fx.auraAcc)battle.auraAcc=num(m[1]);
+    if(Number(fx.auraAcc)>0)battle.auraAcc=Number(fx.auraAcc);
+    // textos de itens da mesa: "+2d6 nos Moves Fire", "Moves com prioridade causam +2d6 … −2 estágios de Defense durante o turno"
+    if((m=/Moves? com prioridade causam \+(\d+)(?:d6| dados? da QD)/i.exec(d))){battle.priQD=num(m[1]);tag("⚡",`Golpes com prioridade: +${battle.priQD} dado da QD`,"dmg");
+      const dm=/[−\-](\d+) estágios? de Defense durante o turno/i.exec(d);if(dm){battle.priDef=num(dm[1]);tag("🛡",`…mas −${battle.priDef} Defense no turno`,"hurt");}}
+    if(!vt&&!battle.typeQD&&(m=new RegExp("\\+(\\d+)(?:d6| dados? da QD) (?:de dano )?(?:nos|em|aos) (?:Moves|golpes) "+TYPE_RX,"i").exec(d))){battle.typeQD={types:[m[2]],n:num(m[1])};tag("🔥",`+${m[1]} dado da QD em golpes ${m[2]}`,"dmg");}
+    if(!battle.allQD&&!battle.priQD&&(m=/todos os (?:Moves|golpes)[^.]*?causam \+(\d+)(?:d6| dados? da QD)/i.exec(d))){battle.allQD=num(m[1]);tag("⚔",`+${battle.allQD} dado da QD em todos os golpes`,"dmg");}
+    if(battle.auraAcc)tag("🌑",`Em campo: inimigos −${battle.auraAcc} de Precisão`,"acc");
+    if(Number(fx.acc)>0&&!battle.acc){battle.acc=Number(fx.acc);tag("👁",`+${battle.acc} de Precisão`,"acc");}
+    if(Number(fx.foeAcc)>0&&!battle.foeAcc){battle.foeAcc=Number(fx.foeAcc);tag("🌫",`Inimigos −${battle.foeAcc} de Precisão contra o usuário`,"acc");}
+    if(fx.stat&&STAT_PT[fx.stat]&&Number(fx.statX)>0){battle.statMult={...(battle.statMult||{}),[fx.stat]:Number(fx.statX)};tag("📈",`${STAT_PT[fx.stat]} ×${String(fx.statX).replace(".",",")}`,"stat");}
+    if(typeWord(fx.qdType)&&Number(fx.qdN)>0&&!battle.typeQD){battle.typeQD={types:[typeWord(fx.qdType)],n:Number(fx.qdN)};tag("🔥",`+${fx.qdN} dado da QD em golpes ${typeWord(fx.qdType)}`,"dmg");}
+    if(Number(fx.allQD)>0&&!battle.allQD){battle.allQD=Number(fx.allQD);tag("⚔",`+${battle.allQD} dado da QD em todos os golpes`,"dmg");}
+    if(Number(fx.crit)>0&&!battle.crit){battle.crit=Number(fx.crit);tag("🎯",`Crítico +${battle.crit} estágio${battle.crit>1?"s":""}`,"crit");}
+    if(Number(fx.endHeal)>0&&!battle.endHeal){battle.endHeal=Number(fx.endHeal);tag("💚",`Cura ${pctLabel(battle.endHeal)} do HP por rodada`,"heal");}
     // ---- held items de efeito especial (Arena)
     if(/próximo golpe do usuário ganha \+(\d+) de Precisão/i.test(d)&&battle.pinch===undefined){battle.pinch={at:.25,consume:true,nextAcc:num(RegExp.$1)};tag("🍒",`HP ≤ 1/4: próximo golpe +${RegExp.$1} de Precisão`,"acc");}
     if(/próximo golpe do usuário age primeiro/i.test(d)&&battle.pinch===undefined){battle.pinch={at:.25,consume:true,nextFirst:true};tag("🍒","HP ≤ 1/4: próximo golpe age primeiro","speed");}
@@ -143,9 +194,9 @@
     if((m=/Na batalha: \+(\d+) estágio(?:\(s\))? de (.+?)(?:\.|$)/i.exec(d)))tag("⬆",`+${m[1]} ${m[2]}`,"stage");
     if(/Sem efeito (?:em batalha|no RPG)/i.test(d))tag("📦","Sem efeito em batalha","none");
     if(held&&!tags.length)tag("🎒","Segurado: efeito especial (confira com o Mestre)","other");
-    return {tags,battle,held,usableInBattle:Object.keys(battle).length>0};
+    return {tags,battle,held:held||!!vt||!!battle.auraAcc||Object.keys(fx).length>0,usableInBattle:Object.keys(battle).length>0};
   }
-  const api={interpret,TYPES};
+  const api={interpret,TYPES,vesselOf,vesselTypes,typeWord,KNOWN};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;
   else root.hhItemRules=api;
 })(typeof window!=="undefined"?window:globalThis);
