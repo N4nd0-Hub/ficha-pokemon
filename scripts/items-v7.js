@@ -338,6 +338,15 @@
     box=document.createElement("div");box.className="it7";box.hidden=true;box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-label","Mochila");
     document.body.appendChild(box);
     box.addEventListener("click",onClick);
+    box.addEventListener("input",e=>{const f=e.target.closest("[data-it-form=create]");if(!f)return;const fd=new FormData(f);ui.draft={...ui.draft,name:fd.get("name"),icon:fd.get("icon"),qty:fd.get("qty"),category:fd.get("category"),desc:fd.get("desc"),fx:readFx(f)};
+      const n=f.querySelector(".it7-name"),ic=f.querySelector(".it7-newico");if(n)n.textContent=ui.draft.name||"Novo item";if(ic)ic.textContent=ui.draft.icon||"💎";});
+    box.addEventListener("submit",e=>{const f=e.target.closest("[data-it-form=create]");if(!f)return;e.preventDefault();
+      const fd=new FormData(f),name=String(fd.get("name")||"").trim();if(!name){toast("Dê um nome ao item.");return;}
+      const fx=readFx(f),I=inv(),ex=I.items.find(i=>low(i.name)===low(name)&&!officialOf(name));const qty=Math.max(1,Math.min(99,Number(fd.get("qty"))||1));
+      const data={name,icon:String(fd.get("icon")||"💎").slice(0,4),category:String(fd.get("category")||"held"),desc:String(fd.get("desc")||"").trim(),price:0,...(Object.keys(fx).length?{fx}:{})};
+      let id;if(ex){Object.assign(ex,data);ex.qty=Number(ex.qty||0)+qty;id=ex.id;}else{id="it"+Math.random().toString(36).slice(2,9);I.items.push({id,qty,...data});}
+      if(Object.keys(fx).length)saveFx(name,fx);
+      ui.create=false;ui.draft={};ui.group="all";ui.q="";ui.sel="inv:"+id;save();try{renderAll();}catch(err){}sfx("level");toast(`＋ ${name} criado e guardado na Mochila.`);render();});
     box.addEventListener("submit",e=>{const ext=(window.hhItemsTabs||[]).find(t=>t.key===ui.tab);if(ext?.onSubmit){e.preventDefault();ext.onSubmit(e);}});
     box.addEventListener("input",e=>{const ext=(window.hhItemsTabs||[]).find(t=>t.key===ui.tab);if(ext?.onInput&&!e.target.matches("[data-it=q]")){ext.onInput(e);return;}if(e.target.matches("[data-it=q]")){ui.q=e.target.value;ui.page=1;renderList();}});
     return box;
@@ -379,7 +388,7 @@
       <div class="it7-body" data-tab="${ui.tab}">${ext?`<div class="it7-ext">${ext.view()}</div>`:ui.tab==="team"?teamView():ui.tab==="out"?outView():`
         <nav class="it7-pockets" aria-label="Bolsos">${GROUPS.map(([k,l])=>{const n=count(k);return `<button type="button" class="${ui.group===k?"on":""}${n?"":" empty"}" data-it="group" data-v="${k}">${ico(GROUP_ICO[k])}<span>${l}</span><em>${n}</em></button>`;}).join("")}</nav>
         <div class="it7-listcol">
-          <div class="it7-tools">${ui.tab==="shop"?`<div class="it7-city">${ico("mart")}<div><b>Loja de Altamuralha</b><small>A Grande Cidade na montanha, lar do Rochedo Eterno. · ${shopItems().length} itens à venda</small></div></div>`:""}
+          <div class="it7-tools">${ui.tab==="bag"?`<button type="button" class="it7-btn go it7-create" data-it="create">＋ Criar item</button>`:""}${ui.tab==="shop"?`<div class="it7-city">${ico("mart")}<div><b>Loja de Altamuralha</b><small>A Grande Cidade na montanha, lar do Rochedo Eterno. · ${shopItems().length} itens à venda</small></div></div>`:""}
             <label class="it7-search"><span>⌕</span><input class="it7-q" data-it="q" type="search" placeholder="Buscar item ou efeito (Fire, cura, crítico…)" value="${esc(ui.q)}" aria-label="Buscar item"></label></div>
           <div class="it7-list" role="list"></div>
         </div>
@@ -399,8 +408,27 @@
       :`<p class="it7-empty">${ico(GROUP_ICO[ui.group]||"bag","it7-px big")}<span>${ui.tab==="bag"?"Nenhum item neste bolso. Compre na aba Loja.":"Nenhum item encontrado."}</span></p>`;
   }
   function findEntry(id){return listData().find(e=>e.id===id)||null;}
+  /* criador de itens personalizados (vai para o inventário do treinador) */
+  const NEW_CATS=[["held","💎 Segurado (Held Item)"],["consumables","🧪 Consumível"],["balls","◓ Poké Ball"],["exploration","🧭 Exploração"],["other","📦 Outros"]];
+  function creator(){
+    const d=ui.draft||{};
+    return `<form class="it7-new" data-it-form="create">
+      <div class="it7-stage"><span class="it7-pedestal it7-newico">${esc(d.icon||"💎")}</span><b class="it7-name">${esc(d.name||"Novo item")}</b><small class="it7-sub">Item personalizado da mesa</small></div>
+      <div class="it7-fxgrid">
+        <label class="w2"><span>Nome</span><input name="name" maxlength="40" required value="${esc(d.name||"")}" placeholder="Ex.: Darkest Dust, Vessel Water"></label>
+        <label><span>Ícone (emoji)</span><input name="icon" maxlength="4" value="${esc(d.icon||"💎")}"></label>
+        <label><span>Quantidade</span><input name="qty" type="number" min="1" max="99" value="${Number(d.qty)||1}"></label>
+        <label class="w2"><span>Tipo de item</span><select name="category">${NEW_CATS.map(([k,l])=>`<option value="${k}"${(d.category||"held")===k?" selected":""}>${l}</option>`).join("")}</select></label>
+        <label class="w2"><span>Descrição (o que o item faz, do jeito da mesa)</span><textarea name="desc" rows="3" maxlength="600" placeholder="Ex.: Segurado: enquanto estiver em campo, os inimigos têm −10 de Precisão.">${esc(d.desc||"")}</textarea></label>
+      </div>
+      ${fxEditor(d.fx||{},"").replace('<details class="it7-fxed"','<details class="it7-fxed" open').replace(/<div class="it7-fxbar">[\s\S]*?<\/div><\/details>/,"</details>")}
+      <p class="it7-note">Dica: nomes como “Vessel Water” e “Darkest Dust” já funcionam sozinhos. Para os outros, escolha o efeito acima.</p>
+      <div class="it7-acts"><button type="submit" class="it7-btn go">＋ Criar e guardar na Mochila</button><button type="button" class="it7-btn" data-it="createcancel">Cancelar</button></div>
+    </form>`;
+  }
   function renderDetail(){
     const el=box?.querySelector(".it7-detail");if(!el)return;
+    if(ui.create){el.innerHTML=creator();return;}
     const e=ui.sel&&findEntry(ui.sel);
     if(!e){el.innerHTML=`<div class="it7-hint">${ico("bag","it7-px big")}<p>Escolha um item para ver o que ele faz${ui.tab==="bag"?", usar ou dar para um Pokémon segurar":ui.tab==="shop"?" e comprar":""}.</p></div>`;return;}
     const r=read(e),p=cur(),g=groupOf(e);
@@ -484,7 +512,7 @@
     if(a==="close")close();
     else if(a==="tab"){ui.tab=b.dataset.v;ui.sel=null;ui.page=1;if(ui.tab!=="bag")ui.group=ui.group==="held"&&ui.tab==="shop"?"held":"all";ui.q="";sfx("select");render();}
     else if(a==="group"){ui.group=b.dataset.v;ui.page=1;box.querySelectorAll(".it7-pockets button").forEach(x=>x.classList.toggle("on",x===b));renderList();sfx("select");}
-    else if(a==="sel"){ui.outQ=1;ui.sel=b.dataset.id;box.querySelectorAll(".it7-card").forEach(x=>x.classList.toggle("on",x===b));renderDetail();sfx("select");if(matchMedia("(max-width:760px)").matches)box.querySelector(".it7-detail")?.scrollIntoView({behavior:"smooth",block:"start"});}
+    else if(a==="sel"){ui.create=false;ui.outQ=1;ui.sel=b.dataset.id;box.querySelectorAll(".it7-card").forEach(x=>x.classList.toggle("on",x===b));renderDetail();sfx("select");if(matchMedia("(max-width:760px)").matches)box.querySelector(".it7-detail")?.scrollIntoView({behavior:"smooth",block:"start"});}
     else if(a==="more"){ui.page++;renderList();}
     else if(a==="use"){useOn(findEntry(ui.sel));}
     else if(a==="give"){const p=(state.pokemon||[]).find(x=>String(x.id)===b.dataset.p);giveTo(p,findEntry(ui.sel));render();}
@@ -498,6 +526,8 @@
       try{renderAll();}catch(err){}save();sfx("cancel");
       toast(`${RLAB[b.dataset.v][2]} ${e2.name} ×${took} saiu da Mochila (${RLAB[b.dataset.v][1].toLowerCase()}). Dá para devolver em Saídas.`);
       if(!findEntry(ui.sel))ui.sel=null;render();}
+    else if(a==="create"){ui.create=true;ui.draft={};ui.sel=null;renderDetail();sfx("page");if(matchMedia("(max-width:760px)").matches)box.querySelector(".it7-detail")?.scrollIntoView({behavior:"smooth",block:"start"});}
+    else if(a==="createcancel"){ui.create=false;renderDetail();}
     else if(a==="fxsave"){const scope=b.closest(".it7-fxed");const fx=readFx(scope);saveFx(b.dataset.name,fx);ui.fxOpen=true;sfx("select");toast(Object.keys(fx).length?`⚙ Efeito de ${b.dataset.name} salvo.`:`Efeito de ${b.dataset.name} removido.`);render();}
     else if(a==="fxfor"){ui.fxFor=ui.fxFor===b.dataset.p?null:b.dataset.p;render();}
     else if(a==="outf"){ui.outF=b.dataset.v;render();sfx("select");}
