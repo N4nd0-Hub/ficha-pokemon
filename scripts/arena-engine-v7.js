@@ -317,6 +317,7 @@
         useUpItem(b,s,events,`ativou ${A.name}`);ms.boosterOn=true;
       }
       paradoxCheck(b,s,events);
+      if(itemOf(b,s)?.auraAcc)heldSay(b,s,events,`cobre o campo: os inimigos têm −${itemOf(b,s).auraAcc} de Precisão enquanto ${mon.name} estiver em campo`);
       if(A.ruin?.length){const L={atk:"Attack",def:"Defense",spa:"Sp.Atk",spd:"Sp.Def",spe:"Speed"};events.push({k:"ability",side:s,mon:mon.name,name:A.name});events.push({k:"info",text:`${A.name}: ${A.ruin.map(r=>`${L[r.stat]} −${r.pct}%`).join(", ")} em todos os outros Pokémon.`});}
       if(A.onEnter.foeAccFirstTurn&&!activeState(b,foe).fainted){say();addStage(b,foe,"acc",A.onEnter.foeAccFirstTurn,events,{src:A.name,fromFoe:true,rounds:1});}
     }
@@ -588,6 +589,7 @@
       if(it){
         if(it.typeQD&&it.typeQD.types.includes(mtype))q(it.typeQD.n,`${it.name} +${it.typeQD.n} QD`);
         if(it.allQD)q(it.allQD,`${it.name} +${it.allQD} QD`);
+        if(it.priQD&&movePriority(move)>0)q(it.priQD,`${it.name} +${it.priQD} QD (prioridade)`);
         if(it.seQD&&typeMult(b,atkSide,mtype)>=2)q(it.seQD,`${it.name} +${it.seQD} QD`);
         if(it.catFlat&&it.catFlat.cat===(physical?"physical":"special")){flat+=it.catFlat.n;notes.push(`${it.name} +${it.catFlat.n}`);}
         if(it.punch&&isPunch(move))q(it.punch,`${it.name} +${it.punch} QD`);
@@ -756,6 +758,7 @@
       if(myItem?.choiceLock&&aS.lock==null&&A.moves[idx])aS.lock=idx;
       const mk=key(move.name);aS.metro=aS.metro.k===mk?{k:mk,n:aS.metro.n+1}:{k:mk,n:1};
       events.push(ev);
+      if(myItem?.priDef&&myItem.priQD&&movePriority(move)>0&&cat!=="status")addStage(b,s,"def",-myItem.priDef,events,{src:myItem.name,rounds:1});
       const prevMove=aS.lastMove;aS.lastMove=k;
       const prevType=aS.lastType;aS.lastType=normT(move.type);
       aS.destiny=false;aS.lastIdx=idx;
@@ -1119,7 +1122,8 @@
       const acc=Math.max(1,Math.min(90,Math.floor(base*stageMult("acc",net))));
       const ev=ctx?.evade?.[other(s)]||0;
       const mine=itemOf(b,s),theirs=itemOf(b,other(s));
-      let bonus=(activeState(b,s).nextAcc||0)+(mine?.acc||0)+(mine?.accLate&&ctx?.acted?.has(other(s))?mine.accLate:0)-(theirs?.foeAcc||0);
+      let bonus=(activeState(b,s).nextAcc||0)+(mine?.acc||0)+(mine?.accLate&&ctx?.acted?.has(other(s))?mine.accLate:0)-(theirs?.foeAcc||0)
+        -foesOf(b,s).filter(x=>upAt(b,x)).reduce((n,x)=>n+(itemOf(b,x)?.auraAcc||0),0);
       const out=acc+bonus;
       return Math.max(1,Math.min(bonus>0?100:acc,out)-ev);
     }

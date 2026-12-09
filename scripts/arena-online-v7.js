@@ -248,6 +248,7 @@
   /* Item segurado da ficha → nome, texto (sistema de QD) e automação */
   function heldItemOf(p){
     const name=String(p.heldItem||"").trim();if(!name)return null;
+    try{const c=window.hhItemsUI?.recordOf?.(p,name);if(c&&(c.custom||c.fx))return {name,apiName:c.apiName||"",description:String(c.description||"").slice(0,600),automation:c.automation||null,...(c.fx?{fx:c.fx}:{})};}catch(e){}
     let rec=null;
     try{const key=normalizeItemSearch(name);rec=(p.itemMemory||[]).find(r=>normalizeItemSearch(r.name)===key||normalizeItemSearch(r.apiName)===key)||null;}catch(e){}
     let off=null;try{off=officialItemByQuery(name);}catch(e){}

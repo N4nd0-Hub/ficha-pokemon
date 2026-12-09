@@ -240,3 +240,19 @@ i.it7-px{font-style:normal;display:inline-grid;place-items:center;font-size:16px
 .it7-why{font-style:normal;font-weight:800}
 .it7-outclear{justify-self:center;opacity:.7}
 @media (max-width:560px){.it7-outitem{grid-template-columns:36px 1fr}.it7-outitem .it7-btn{grid-column:1/-1}}
+
+/* ===== efeito de item personalizado ===== */
+.it7-fxed{margin:10px 0;border:2px solid var(--cl-ink,#181a24);border-radius:12px;background:var(--cl-paper2,#f6f1e2);overflow:hidden}
+.it7-fxed summary{cursor:pointer;padding:9px 12px;font:700 12px var(--cl-pixel,monospace);display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;list-style:none}
+.it7-fxed summary::-webkit-details-marker{display:none}
+.it7-fxed summary small{font:600 11px system-ui;color:var(--cl-muted,#6a5a30)}
+.it7-fxed[open] summary{border-bottom:2px dashed rgba(24,26,36,.2)}
+.it7-fxgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px 12px}
+.it7-fxgrid .w2{grid-column:1/-1}
+.it7-fxgrid label{display:grid;gap:3px;font:600 11px system-ui;color:var(--cl-text,#2a2012)}
+.it7-fxgrid input,.it7-fxgrid select{min-width:0;border:2px solid var(--cl-ink,#181a24);border-radius:8px;padding:6px 8px;font:600 13px system-ui;background:#fff;color:#2a2012}
+.it7-fxbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 12px 12px}
+.it7-fxbar small{font:500 11px system-ui;color:var(--cl-muted,#6a5a30)}
+.it7-vessel{margin:4px 0 0;padding:5px 9px;border-radius:8px;background:rgba(80,140,230,.14);border:1px dashed rgba(60,110,200,.5);font:600 12px system-ui}
+.it7-slot .it7-fxed{grid-column:1/-1}
+@media (max-width:600px){.it7-fxgrid{grid-template-columns:1fr}}
