@@ -317,7 +317,8 @@
     const title=ui.view==="player"?(P(ui.pid)?.name||"Jogador"):VIEWS.find(v=>v[0]===ui.view)?.[2]||"";
     const html=`<div class="gm7-win">
       <aside class="gm7-side">
-        <div class="gm7-brand"><span class="gm7-crown">♛</span><div><small>Painel do Mestre</small><b title="${esc(d?.name||M().gmName||"Mesa")}">${esc(d?.name||M().gmName||"Mesa")}</b></div></div>
+        <div class="gm7-brand"><span class="gm7-crown">♛</span><div><small>Painel do Mestre</small>${ui.renaming?`<form class="gm7-rename" data-gm-form="rename"><input name="name" maxlength="60" value="${esc(d?.name||M().gmName||"")}" aria-label="Nome da mesa" autocomplete="off"><span><button type="submit" class="gm7-icon ok" title="Salvar">✓</button><button type="button" class="gm7-icon" data-gm="rename-cancel" title="Cancelar">✕</button></span></form>`
+          :`<button type="button" class="gm7-name" data-gm="rename" title="Clique para mudar o nome da mesa"><b>${esc(d?.name||M().gmName||"Mesa")}</b><i>✎</i></button>`}</div></div>
         <div class="gm7-codebox"><span>código</span><button type="button" class="gm7-code" data-gm="copy" data-v="${esc(d?.mesa||M().gmCode)}" title="Copiar">${esc(d?.mesa||M().gmCode)}</button><button type="button" class="gm7-icon" data-gm="rename" title="Renomear a mesa">✎</button></div>
         <button type="button" class="gm7-chalet ${ui.chalet?.unlocked?"on":""}" data-gm="chalet" title="O Chalé é da mesa toda: casa, horta, treino e creche dos Pokémon">${window.hhArenaPix?window.hhArenaPix.svg(ui.chalet?.unlocked?"house":"lock",22):"🏡"}<span><b>Chalé</b><small>${ui.chalet?.unlocked?"aberto para a mesa":"trancado"}</small></span><em>${ui.chalet?.unlocked?"trancar":"destrancar"}</em></button><button type="button" class="gm7-chalet gm7-chalet-open" data-gm="chalet-open" title="Abrir o Chalé como Mestre para testar (funciona mesmo trancado)">${window.hhArenaPix?window.hhArenaPix.svg("house",22):"🏡"}<span><b>Abrir Chalé</b><small>entrar para testar</small></span><em>abrir</em></button>
         <nav class="gm7-nav">${VIEWS.map(([k,i,l])=>`<button type="button" class="${ui.view===k?"on":""}" data-gm="view" data-v="${k}"><i>${i}</i>${l}</button>`).join("")}</nav>
@@ -401,7 +402,8 @@
       else if(a==="inv")edit(pid,{t:"inv",name:b.dataset.name,v:b.dataset.v==="0"?{set:0}:{add:Number(b.dataset.v)}});
       else if(a==="pren"){const p=P(b.dataset.id);const n=p&&prompt("Nome do jogador (só na mesa):",p.name);if(n&&n.trim()){try{await rpc("hh_gm_rename_player",{...cred(),p_player:p.id,p_name:n.trim()});refresh();}catch(err){ui.err=err.message;paint();}}}
       else if(a==="kick"){const p=P(b.dataset.id);if(p&&confirm(`Remover ${p.name} da mesa? A cópia da ficha na nuvem é apagada (a do aparelho dele continua).`)){try{await rpc("hh_gm_kick",{...cred(),p_player:p.id});refresh();}catch(err){ui.err=err.message;paint();}}}
-      else if(a==="rename"){const n=prompt("Nome da mesa:",ui.data?.name||"");if(n){try{await rpc("hh_gm_rename",{...cred(),p_name:n});const st=M();st.gmName=n;window.hhMesa?.save?.();refresh();}catch(err){ui.err=err.message;paint();}}}
+      else if(a==="rename"){ui.renaming=true;paint();const i=root.querySelector(".gm7-rename input");if(i){i.focus();i.select();}}
+      else if(a==="rename-cancel"){ui.renaming=false;paint();}
     });
     root.addEventListener("change",e=>{
       const t=e.target;
@@ -417,7 +419,13 @@
       else if(k==="item"&&t.value.trim()!==(m.item||""))edit(pid,{t:"mon",id:mid,item:t.value.trim()});
     });
     root.addEventListener("focusout",()=>{setTimeout(()=>{if(ui.stale&&!root.contains(document.activeElement))paint(true);},50);});
+    root.addEventListener("keydown",e=>{if(e.key==="Escape"&&e.target.closest(".gm7-rename")){e.stopPropagation();ui.renaming=false;paint();}});
     root.addEventListener("submit",async e=>{
+      const rf=e.target.closest("[data-gm-form=rename]");
+      if(rf){e.preventDefault();const n=String(new FormData(rf).get("name")||"").trim();if(!n){toast("Dê um nome para a mesa.");return;}
+        try{await rpc("hh_gm_rename",{...cred(),p_name:n});const st=M();st.gmName=n;if(ui.data)ui.data.name=n;window.hhMesa?.save?.();ui.renaming=false;paint();toast(`✎ A mesa agora se chama “${n}”. Os jogadores veem o nome novo em até 1 minuto.`);refresh();}
+        catch(err){toast(err.message||String(err));}
+        return;}
       e.preventDefault();const f=e.target,g=f.dataset.gm,pid=f.dataset.pid,v=k=>String(f.querySelector(`[name=${k}]`)?.value||"").trim();
       if(g==="give")give(f);
       else if(g==="givemon"){if(!v("species"))return;await grant(pid,"mon",{species:v("species"),level:Number(v("level")||5),nick:v("nick"),group:v("group"),shiny:!!f.querySelector("[name=shiny]")?.checked,label:`Pokémon: ${v("nick")||v("species")} Lv. ${v("level")||5}`},null);}

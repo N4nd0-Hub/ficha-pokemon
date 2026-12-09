@@ -385,6 +385,9 @@
     setInterval(()=>{if(joined()&&!document.hidden)pullGrants();},12000);
     /* sinal de vida para o Mestre saber quem está com a ficha aberta */
     setInterval(()=>{if(joined()&&!document.hidden&&!pushing&&!dirty)prpc("hh_player_push",{p_sheet:null,p_summary:summary(),p_events:[]}).then(()=>{lastSync=Date.now();},()=>{});},60000);
+    /* o Mestre pode renomear a mesa: o jogador pega o nome novo de vez em quando */
+    const syncName=()=>{if(!joined()||document.hidden)return;prpc("hh_player_mesa_name",{}).then(n=>{if(n&&n!==M.mesaName){M.mesaName=n;store(M);try{render();}catch(e){}}},()=>{});};
+    setTimeout(syncName,4000);setInterval(syncName,60000);
     document.addEventListener("visibilitychange",()=>{if(document.hidden&&dirty)push(true);});
   }
   window.hhMesa={get state(){return M;},save:()=>store(M),rpc,prpc,cloudSheet,push,pullGrants,open,isGm,joined,summary,applyGrant,channel};
