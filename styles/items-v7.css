@@ -256,3 +256,8 @@ i.it7-px{font-style:normal;display:inline-grid;place-items:center;font-size:16px
 .it7-vessel{margin:4px 0 0;padding:5px 9px;border-radius:8px;background:rgba(80,140,230,.14);border:1px dashed rgba(60,110,200,.5);font:600 12px system-ui}
 .it7-slot .it7-fxed{grid-column:1/-1}
 @media (max-width:600px){.it7-fxgrid{grid-template-columns:1fr}}
+.it7-create{margin-bottom:6px}
+.it7-new{display:grid;gap:8px}
+.it7-new .it7-fxgrid{padding:0}
+.it7-newico{font-size:40px;display:grid;place-items:center}
+.it7-new textarea{min-width:0;border:2px solid var(--cl-ink,#181a24);border-radius:8px;padding:6px 8px;font:500 13px system-ui;background:#fff;color:#2a2012;resize:vertical}
