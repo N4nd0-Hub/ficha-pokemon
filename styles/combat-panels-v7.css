@@ -1,0 +1,302 @@
+/* ============================================================
+   V7 — Estágios, Dano por Qualidade e aba ESTADO no padrão atual
+   (bordas grossas, sombra deslocada, fonte pixel, tokens --cl-*)
+   ============================================================ */
+html body #page2{
+  --cp-ink:var(--cl-ink,#181a24);
+  --cp-card:var(--cl-card,#fff);
+  --cp-paper:var(--cl-paper2,#eceee2);
+  --cp-inset:var(--cl-inset,#e7e7da);
+  --cp-text:var(--cl-text,#23262e);
+  --cp-muted:var(--cl-muted,#5f6670);
+  --cp-px:var(--cl-pixel,monospace);
+  --cp-title:var(--cl-title,monospace);
+  --cp-banner:var(--cl-banner,#d8343c);
+  --cp-banner2:var(--cl-banner-dark,#a81e2a);
+}
+html body #page2 button{font-family:inherit}
+
+/* ============ ESTÁGIOS ============ */
+html body #page2 .pokemon-stage-hud{
+  padding:0!important;overflow:hidden!important;
+  border:3px solid var(--cp-ink)!important;border-radius:12px!important;
+  background:var(--cp-paper)!important;box-shadow:0 4px 0 var(--cp-ink)!important;color:var(--cp-text)!important;
+}
+html body #page2 .pokemon-stage-hud::before,html body #page2 .pokemon-stage-hud::after{display:none!important}
+html body #page2 .pokemon-stage-header{
+  display:flex!important;align-items:center!important;gap:10px!important;margin:0!important;padding:10px 12px!important;
+  border-bottom:3px solid var(--cp-ink)!important;
+  background:linear-gradient(var(--cp-banner) 0 60%,var(--cp-banner2) 60%)!important;color:#fff!important;
+}
+html body #page2 .pokemon-stage-title{display:flex!important;align-items:center!important;gap:10px!important}
+html body #page2 .pokemon-stage-title .pokeball-mini{width:30px!important;height:30px!important;border:3px solid var(--cp-ink)!important;box-shadow:0 2px 0 var(--cp-ink)!important}
+html body #page2 .pokemon-stage-kicker{display:block!important;font:700 8px var(--cp-px)!important;letter-spacing:.08em!important;color:#fff!important;opacity:.9!important}
+html body #page2 .pokemon-stage-title h2{margin:0!important;font:400 20px var(--cp-title)!important;letter-spacing:.03em!important;color:#fff!important;text-shadow:2px 2px 0 var(--cp-ink)!important}
+html body #page2 .pokemon-stage-header-actions{display:flex!important;align-items:center!important;gap:6px!important;margin-left:auto!important}
+html body #page2 .pokemon-stage-counter{
+  display:inline-flex!important;align-items:center!important;gap:3px!important;width:auto!important;height:30px!important;min-width:0!important;padding:0 10px!important;
+  border:2px solid var(--cp-ink)!important;border-radius:8px!important;background:var(--cp-card)!important;color:var(--cp-text)!important;
+  font:700 10px var(--cp-px)!important;line-height:1!important;box-shadow:0 2px 0 var(--cp-ink)!important;flex-direction:row!important;
+}
+html body #page2 .pokemon-stage-counter.effect-count{background:#ffd860!important;color:#2a2000!important}
+html body #page2 .pokemon-stage-tool-toggle{
+  width:auto!important;height:30px!important;padding:0 12px!important;border:2px solid var(--cp-ink)!important;border-radius:8px!important;
+  background:var(--cp-card)!important;color:var(--cp-text)!important;font:700 10px var(--cp-px)!important;box-shadow:0 2px 0 var(--cp-ink)!important;cursor:pointer;
+}
+html body #page2 .pokemon-stage-tool-toggle[aria-expanded="true"]{background:#7ad08a!important;color:#06260f!important}
+html body #page2 .pokemon-stage-tool-toggle:active{transform:translateY(2px);box-shadow:none!important}
+html body #page2 .pokemon-stage-body{display:grid!important;gap:12px!important;padding:12px!important;background:transparent!important}
+
+html body #page2 .pokemon-stage-summary{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:8px!important}
+html body #page2 .pokemon-stage-slot{
+  position:relative!important;display:grid!important;justify-items:center!important;align-content:start!important;gap:5px!important;min-width:0!important;
+  padding:12px 6px 8px!important;overflow:hidden!important;
+  border:2px solid var(--cp-ink)!important;border-radius:10px!important;background:var(--cp-card)!important;color:var(--cp-text)!important;
+  box-shadow:0 3px 0 var(--cp-ink)!important;transition:transform .12s;
+}
+html body #page2 .pokemon-stage-slot::before{
+  content:""!important;display:block!important;position:absolute!important;left:0!important;right:0!important;top:0!important;height:5px!important;
+  background:var(--stage-stat,#888)!important;opacity:1!important;border:0!important;
+}
+html body #page2 .pokemon-stage-slot:hover{transform:translateY(-2px)}
+html body #page2 .pokemon-stage-slot.changed{background:color-mix(in srgb,var(--stage-stat) 14%,var(--cp-card))!important}
+html body #page2 .pokemon-stage-slot-label{font:700 9px var(--cp-px)!important;letter-spacing:.06em!important;color:var(--cp-muted)!important}
+html body #page2 .pokemon-stage-slot-stage{
+  display:grid!important;place-items:center!important;min-width:34px!important;height:24px!important;padding:0 6px!important;
+  border:2px solid var(--cp-ink)!important;border-radius:6px!important;background:var(--cp-inset)!important;color:var(--cp-text)!important;
+  font:700 12px var(--cp-px)!important;box-shadow:none!important;
+}
+html body #page2 .pokemon-stage-slot-stage.positive{background:#7ad08a!important;color:#06260f!important}
+html body #page2 .pokemon-stage-slot-stage.negative{background:#f07060!important;color:#fff!important}
+html body #page2 .pokemon-stage-slot-effective{font:400 19px var(--cp-title)!important;line-height:1.1!important;color:var(--cp-text)!important;text-shadow:none!important}
+html body #page2 .pokemon-stage-slot.changed .pokemon-stage-slot-effective{color:color-mix(in srgb,var(--stage-stat) 70%,var(--cp-text))!important}
+html body #page2 .pokemon-stage-slot-base{font:700 8px var(--cp-px)!important;color:var(--cp-muted)!important;text-align:center!important;line-height:1.3!important}
+
+.cp-pips{display:grid;grid-template-columns:repeat(13,1fr);gap:1px;width:100%;max-width:120px;height:7px}
+.cp-pips i{border-radius:1px;background:color-mix(in srgb,var(--cp-muted) 22%,transparent)}
+.cp-pips i.zero{background:var(--cp-ink);margin:0 1px}
+.cp-pips i.pos.on{background:#3fb06a}
+.cp-pips i.neg.on{background:#e0503e}
+.cp-step{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%;margin-top:2px}
+.cp-step button,.cp-eva button{
+  height:26px;border:2px solid var(--cp-ink);border-radius:6px;background:var(--cp-inset);color:var(--cp-text);
+  font:700 14px/1 var(--cp-px);cursor:pointer;box-shadow:0 2px 0 var(--cp-ink);
+}
+.cp-step button:hover:not(:disabled),.cp-eva button:hover{background:var(--cp-card)}
+.cp-step button:active:not(:disabled),.cp-eva button:active{transform:translateY(2px);box-shadow:none}
+.cp-step button:disabled{opacity:.35;cursor:not-allowed}
+.cp-step button:last-child:hover:not(:disabled){background:#bdeec6;color:#06260f}
+.cp-step button:first-child:hover:not(:disabled){background:#ffc6bd;color:#4a0a00}
+
+/* Barra de comandos */
+html body #page2 .pokemon-stage-command-bar{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr)!important;gap:8px!important}
+html body #page2 .pokemon-stage-target-evasion,html body #page2 .pokemon-stage-command{
+  display:flex!important;align-items:center!important;gap:10px!important;min-height:52px!important;margin:0!important;padding:8px 12px!important;
+  border:2px solid var(--cp-ink)!important;border-radius:10px!important;background:var(--cp-card)!important;color:var(--cp-text)!important;
+  box-shadow:0 3px 0 var(--cp-ink)!important;text-align:left!important;
+}
+html body #page2 .pokemon-stage-target-evasion>span:first-child{font:700 9px var(--cp-px)!important;color:var(--cp-muted)!important}
+.cp-eva{display:flex;align-items:center;gap:4px;margin-left:auto}
+.cp-eva button{width:28px}
+html body #page2 .cp-eva select{
+  width:52px!important;height:28px!important;padding:0 4px!important;border:2px solid var(--cp-ink)!important;border-radius:6px!important;
+  background:var(--cp-inset)!important;color:var(--cp-text)!important;font:700 11px var(--cp-px)!important;text-align:center!important;text-align-last:center;appearance:none!important;-webkit-appearance:none!important;background-image:none!important;box-shadow:none!important;
+}
+html body #page2 .pokemon-stage-command{display:grid!important;grid-template-columns:auto 1fr!important;grid-template-rows:auto auto!important;column-gap:10px!important;row-gap:1px!important;cursor:pointer}
+html body #page2 .pokemon-stage-command>span{grid-row:1/3;display:grid;place-items:center;width:30px;height:30px;border:2px solid var(--cp-ink);border-radius:50%;background:var(--cp-inset);font:700 14px/1 system-ui}
+html body #page2 .pokemon-stage-command b{font:700 10px var(--cp-px)!important;color:var(--cp-text)!important}
+html body #page2 .pokemon-stage-command small{font:600 11px system-ui,sans-serif!important;color:var(--cp-muted)!important;text-transform:none!important}
+html body #page2 .pokemon-stage-command:hover{background:var(--cl-hl,#fff7e0)!important}
+html body #page2 .pokemon-stage-command:active{transform:translateY(3px);box-shadow:none!important}
+html body #page2 .pokemon-stage-command.recompose>span{background:#bfe3f7}
+html body #page2 .pokemon-stage-command.next-round{background:linear-gradient(180deg,#ffe48a,#ffc940)!important;color:#2a2000!important}
+html body #page2 .pokemon-stage-command.next-round b,html body #page2 .pokemon-stage-command.next-round small{color:#2a2000!important}
+html body #page2 .pokemon-stage-command.next-round>span{background:#fff;color:#2a2000}
+
+/* Formulário de efeito */
+html body #page2 .pokemon-stage-tools:not([hidden]){display:grid!important;gap:8px!important;padding:10px!important;border:2px dashed var(--cp-ink)!important;border-radius:10px!important;background:var(--cp-inset)!important}
+html body #page2 .pokemon-stage-form{display:grid!important;grid-template-columns:1fr 1fr 2fr auto!important;gap:8px!important;align-items:end!important}
+html body #page2 .pokemon-stage-form label{display:grid!important;gap:4px!important}
+html body #page2 .pokemon-stage-form label>span{font:700 9px var(--cp-px)!important;color:var(--cp-muted)!important}
+html body #page2 .pokemon-stage-form .input{height:34px!important;border:2px solid var(--cp-ink)!important;border-radius:6px!important;background:var(--cp-card)!important;color:var(--cp-text)!important;font:600 13px system-ui,sans-serif!important}
+html body #page2 .pokemon-stage-apply{height:34px!important;padding:0 16px!important;border:2px solid var(--cp-ink)!important;border-radius:8px!important;background:#7ad08a!important;color:#06260f!important;font:700 10px var(--cp-px)!important;box-shadow:0 3px 0 var(--cp-ink)!important;cursor:pointer}
+html body #page2 .pokemon-stage-duration{font:600 12px system-ui,sans-serif!important;color:var(--cp-muted)!important}
+
+/* Efeitos ativos */
+html body #page2 .pokemon-stage-effects-shell{display:grid!important;grid-template-columns:auto 1fr!important;gap:10px!important;align-items:start!important;margin:0!important;padding:0!important;border:0!important;background:none!important}
+html body #page2 .pokemon-stage-effects-label{display:grid!important;gap:2px!important;max-width:130px}
+html body #page2 .pokemon-stage-effects-label span{font:700 9px var(--cp-px)!important;color:var(--cp-text)!important}
+html body #page2 .pokemon-stage-effects-label small{font:600 11px system-ui,sans-serif!important;color:var(--cp-muted)!important;text-transform:none!important;letter-spacing:0!important}
+html body #page2 .pokemon-stage-effects{display:flex!important;flex-wrap:wrap!important;gap:6px!important;min-height:40px!important;padding:6px!important;border:2px dashed color-mix(in srgb,var(--cp-muted) 45%,transparent)!important;border-radius:10px!important;background:none!important}
+html body #page2 .pokemon-stage-effect-empty{align-self:center;padding:0 6px;font:600 12px system-ui,sans-serif!important;color:var(--cp-muted)!important}
+html body #page2 .pokemon-stage-effect-chip{
+  display:flex!important;align-items:center!important;gap:8px!important;padding:4px 4px 4px 4px!important;
+  border:2px solid var(--cp-ink)!important;border-radius:8px!important;background:var(--cp-card)!important;box-shadow:0 2px 0 var(--cp-ink)!important;color:var(--cp-text)!important;
+  animation:cpPop .25s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes cpPop{from{transform:scale(.7);opacity:0}}
+html body #page2 .pokemon-stage-effect-amount{display:grid!important;place-items:center!important;min-width:32px!important;height:28px!important;border:2px solid var(--cp-ink)!important;border-radius:6px!important;font:700 11px var(--cp-px)!important;background:#7ad08a!important;color:#06260f!important}
+html body #page2 .pokemon-stage-effect-chip.negative .pokemon-stage-effect-amount{background:#f07060!important;color:#fff!important}
+html body #page2 .pokemon-stage-effect-text b{display:block;font:700 9px var(--cp-px)!important;color:var(--cp-text)!important}
+html body #page2 .pokemon-stage-effect-text small{font:600 11px system-ui,sans-serif!important;color:var(--cp-muted)!important;text-transform:none!important}
+html body #page2 .pokemon-stage-effect-remove{width:24px!important;height:24px!important;border:2px solid var(--cp-ink)!important;border-radius:6px!important;background:var(--cp-inset)!important;color:var(--cp-text)!important;font:700 11px system-ui!important;cursor:pointer;padding:0!important}
+html body #page2 .pokemon-stage-effect-remove:hover{background:#f07060!important;color:#fff!important}
+
+/* ============ DANO POR QUALIDADE ============ */
+html body #page2 .dm-panel{gap:12px;padding:0;overflow:hidden;border:3px solid var(--cp-ink);border-radius:12px;background:var(--cp-paper);box-shadow:0 4px 0 var(--cp-ink)}
+html body #page2 .dm-head{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;padding:10px 12px;border-bottom:3px solid var(--cp-ink);background:linear-gradient(#4a5568 0 60%,#353d4c 60%);color:#fff}
+.dm-ico{display:grid;place-items:center;flex:none;width:38px;height:38px;border:2px solid var(--cp-ink);border-radius:8px;background:var(--cp-card);box-shadow:0 2px 0 var(--cp-ink)}
+.dm-ico svg{image-rendering:pixelated;transition:transform .3s}
+.dm-panel:hover .dm-ico svg{transform:rotate(-12deg)}
+.dm-head-text{display:grid;gap:2px;min-width:0}
+.dm-title{font:400 18px var(--cp-title);letter-spacing:.03em;text-shadow:2px 2px 0 var(--cp-ink)}
+html body #page2 .dm-head small{color:#dde3ee;font:600 11.5px/1.35 system-ui,sans-serif}
+html body #page2 .dm-target{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 12px}
+.dm-tcard{display:grid;gap:7px;padding:10px;border:2px solid var(--cp-ink);border-radius:10px;background:var(--cp-card);box-shadow:0 3px 0 var(--cp-ink)}
+.dm-tcard[data-kind="atk"]{--dm-c:#ff8b52}.dm-tcard[data-kind="spa"]{--dm-c:#c47cff}
+.dm-tcard-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+html body #page2 .dm-tcard-top span{font:700 9px var(--cp-px);color:var(--cp-muted);text-transform:uppercase;letter-spacing:.05em}
+html body #page2 .dm-q{padding:2px 7px;border:2px solid var(--cp-ink);border-radius:6px;background:var(--dm-c);color:#1b1020;font:700 10px var(--cp-px);font-style:normal}
+.dm-step{display:grid;grid-template-columns:34px 1fr 34px;gap:5px}
+.dm-step button{height:34px;border:2px solid var(--cp-ink);border-radius:7px;background:var(--cp-inset);color:var(--cp-text);font:700 15px/1 var(--cp-px);cursor:pointer;box-shadow:0 2px 0 var(--cp-ink)}
+.dm-step button:hover{background:var(--cp-paper)}
+.dm-step button:active{transform:translateY(2px);box-shadow:none}
+html body #page2 .dm-step input{width:100%;min-width:0;height:34px;padding:0 6px;border:2px solid var(--cp-ink);border-radius:7px;background:var(--cp-inset);color:var(--cp-text);font:400 18px var(--cp-title);text-align:center;-moz-appearance:textfield}
+.dm-step input::-webkit-inner-spin-button,.dm-step input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.dm-qbar{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;height:8px}
+.dm-qbar i{border-radius:2px;background:color-mix(in srgb,var(--cp-muted) 22%,transparent)}
+.dm-qbar i.on{background:var(--dm-c)}
+.dm-qbar i.cur{box-shadow:0 0 0 1px var(--cp-ink)}
+.dm-vs{display:flex;align-items:center;justify-content:space-between;gap:6px;padding-top:6px;border-top:2px dotted color-mix(in srgb,var(--cp-muted) 45%,transparent)}
+.dm-vs span{font:600 12px system-ui,sans-serif;color:var(--cp-muted)}
+.dm-vs span b{color:var(--cp-text)}
+.dm-die{padding:3px 9px;border:2px solid var(--cp-ink);border-radius:6px;background:#ffd040;color:#2a2000;font:700 11px var(--cp-px);box-shadow:0 2px 0 var(--cp-ink)}
+.dm-eff{display:grid;gap:6px;padding:0 12px}
+.dm-eff-label{font:700 9px var(--cp-px);color:var(--cp-muted);letter-spacing:.05em;text-transform:uppercase}
+.dm-eff-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.dm-effbtn{height:34px;padding:0 4px;border:2px solid var(--cp-ink);border-radius:8px;background:var(--cp-card);color:var(--cp-text);font:700 11px var(--cp-px);cursor:pointer;box-shadow:0 2px 0 var(--cp-ink);transition:transform .1s}
+.dm-effbtn:hover{transform:translateY(-1px)}
+.dm-effbtn:active{transform:translateY(2px);box-shadow:none}
+.dm-effbtn.on.e0{background:#8a90a0;color:#fff}
+.dm-effbtn.on.e025{background:#e0503e;color:#fff}
+.dm-effbtn.on.e05{background:#f08a60;color:#fff}
+.dm-effbtn.on.e1{background:#ffffff;color:#181a24;outline:3px solid #ffd040;outline-offset:-5px}
+.dm-effbtn.on.e2{background:#58c070;color:#fff}
+.dm-effbtn.on.e4{background:#2f9a50;color:#fff}
+html body #page2 .dm-panel .dm-help{margin:0 12px 12px;border:2px solid var(--cp-ink);border-radius:10px;background:var(--cp-card)}
+html body #page2 .dm-panel .dm-help summary{padding:9px 12px;font:700 10px var(--cp-px);cursor:pointer;color:var(--cp-text)}
+
+/* ============ ABA ESTADO (Ability / Item / Condições) ============ */
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid:not([hidden]){grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.35fr)!important;gap:12px!important}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid .bt-adopted.combat-info-card{
+  display:flex!important;flex-direction:column!important;gap:0!important;padding:0!important;overflow:hidden!important;
+  border:3px solid var(--cp-ink)!important;border-radius:12px!important;background:var(--cp-paper)!important;box-shadow:0 4px 0 var(--cp-ink)!important;color:var(--cp-text)!important;
+  min-height:100%;
+}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid .combat-card-head{
+  display:flex!important;align-items:center!important;gap:10px!important;margin:0!important;padding:10px 12px!important;
+  border:0!important;border-bottom:3px solid var(--cp-ink)!important;border-radius:0!important;color:#fff!important;
+  background:linear-gradient(var(--cp-h1,#4a5568) 0 60%,var(--cp-h2,#353d4c) 60%)!important;
+}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid .cp-ability-card{--cp-h1:#8a62d8;--cp-h2:#6a46b4}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid #combatItemCard{--cp-h1:#e0a028;--cp-h2:#b87c14}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid #combatConditionsCard{--cp-h1:#d8343c;--cp-h2:#a81e2a}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid .combat-card-head b{display:block!important;font:400 13px/1.2 var(--cp-title)!important;letter-spacing:.03em!important;color:#fff!important;text-shadow:2px 2px 0 var(--cp-ink)!important;text-transform:none!important}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid .combat-card-head small{display:block!important;font:600 11px system-ui,sans-serif!important;color:#fff!important;opacity:.88!important;text-transform:none!important;letter-spacing:0!important}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid .combat-card-icon{
+  display:grid!important;place-items:center!important;flex:none!important;width:32px!important;height:32px!important;
+  border:2px solid var(--cp-ink)!important;border-radius:8px!important;background:var(--cp-card)!important;color:var(--cp-ink)!important;
+  font:700 14px var(--cp-px)!important;box-shadow:0 2px 0 var(--cp-ink)!important;
+}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid .combat-collapse-btn{margin-left:auto!important;width:28px!important;height:28px!important;border:2px solid var(--cp-ink)!important;border-radius:7px!important;background:var(--cp-card)!important;color:var(--cp-text)!important;font:700 14px/1 system-ui!important;box-shadow:0 2px 0 var(--cp-ink)!important;flex:none}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid .combat-condition-count{margin-left:auto!important;padding:3px 8px!important;border:2px solid var(--cp-ink)!important;border-radius:999px!important;background:var(--cp-card)!important;color:var(--cp-text)!important;font:700 9px var(--cp-px)!important;white-space:nowrap}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid .combat-condition-count+.combat-collapse-btn{margin-left:0!important}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid #combatConditionsCard.cp-has-active .combat-condition-count{background:#ffd040!important;animation:cpPulse 1.6s ease-in-out infinite}
+@keyframes cpPulse{50%{transform:scale(1.08)}}
+
+/* corpo da Ability e do Item */
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid .combat-main-value{
+  margin:12px 12px 0!important;padding:0!important;font:400 18px var(--cp-title)!important;line-height:1.15!important;color:var(--cp-text)!important;text-shadow:none!important;background:none!important;border:0!important;
+}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid .cp-empty .combat-main-value{color:var(--cp-muted)!important}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid .combat-effect-text{
+  flex:1;margin:8px 12px 0!important;padding:10px 12px!important;white-space:pre-line!important;
+  border:2px solid var(--cp-ink)!important;border-radius:8px!important;background:var(--cp-card)!important;color:var(--cp-text)!important;
+  font:600 13px/1.5 system-ui,sans-serif!important;text-transform:none!important;letter-spacing:0!important;
+  box-shadow:inset 0 0 0 2px var(--cp-card),inset 0 0 0 4px color-mix(in srgb,var(--cp-h1,#888) 55%,transparent)!important;
+}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid .combat-goto-general{
+  margin:12px!important;width:auto!important;align-self:stretch!important;height:36px!important;border:2px solid var(--cp-ink)!important;border-radius:8px!important;background:var(--cp-card)!important;color:var(--cp-text)!important;
+  font:700 10px var(--cp-px)!important;box-shadow:0 3px 0 var(--cp-ink)!important;cursor:pointer;
+}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid .combat-goto-general::before{content:"▶ ";color:var(--cp-h1,#d8343c)}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid .combat-goto-general:hover{background:var(--cl-hl,#fff7e0)!important}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid .combat-goto-general:active{transform:translateY(3px);box-shadow:none!important}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid .combat-item-body{display:flex!important;flex-direction:column!important;flex:1}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid #combatItemCard.collapsed .combat-item-body{display:none!important}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid #combatItemCard .combat-item-body{display:grid!important;grid-template-columns:auto 1fr;align-items:center}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid #combatItemCard.collapsed .combat-item-body{display:none!important}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid #combatItemCard .combat-main-value{margin:12px 12px 0 0!important}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid #combatItemCard .combat-effect-text,html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid #combatItemCard .combat-goto-general{grid-column:1/-1}
+.cp-item-ico{display:grid;place-items:center;width:48px;height:48px;margin:12px 10px 0 12px;border:2px solid var(--cp-ink);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--cp-inset));box-shadow:0 2px 0 var(--cp-ink)}
+.cp-item-ico img{width:36px;height:36px;image-rendering:pixelated;object-fit:contain;animation:cpFloat 2.4s ease-in-out infinite}
+@keyframes cpFloat{50%{transform:translateY(-3px)}}
+.cp-item-bag{font-size:22px}
+.cp-item-none{width:22px;height:22px;border:3px dashed var(--cp-muted);border-radius:50%;opacity:.6}
+
+/* condições */
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid .combat-condition-body{display:grid!important;gap:10px!important;padding:12px!important}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid #combatConditionsCard.collapsed .combat-condition-body{display:none!important}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid .combat-conditions-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(128px,1fr))!important;gap:10px 6px!important;margin:0!important;padding:0!important;border:0!important;background:none!important}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid .status-condition-button{
+  position:relative!important;display:grid!important;grid-template-columns:auto 1fr!important;grid-template-rows:auto auto!important;align-items:center!important;column-gap:8px!important;row-gap:0!important;
+  min-height:52px!important;margin:0!important;padding:7px 8px!important;text-align:left!important;
+  border:2px solid var(--cp-ink)!important;border-radius:9px!important;background:var(--cp-card)!important;color:var(--cp-text)!important;
+  box-shadow:0 2px 0 var(--cp-ink)!important;cursor:pointer;transition:transform .1s,background .15s;
+}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid .status-condition-button:hover{transform:translateY(-2px);background:color-mix(in srgb,var(--cp-sc,#888) 12%,var(--cp-card))!important}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid .status-condition-button:active{transform:translateY(2px);box-shadow:none!important}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid .status-condition-button .condition-icon{grid-row:1/3!important;width:30px!important;height:30px!important;margin:0!important;flex:none}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid .status-condition-button .condition-copy{display:grid!important;gap:0!important;min-width:0!important}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid .status-condition-button .condition-name{font:700 12px/1.15 system-ui,sans-serif!important;color:var(--cp-text)!important;text-transform:none!important;letter-spacing:0!important;overflow-wrap:anywhere}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid .status-condition-button .cp-en{font:600 10px system-ui,sans-serif;color:var(--cp-muted)}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid .status-condition-button .condition-copy small:not(.cp-en){font:700 7px var(--cp-px)!important;color:var(--cp-muted)!important}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid .status-condition-button .cp-tag{position:absolute;top:-8px;right:6px;padding:1px 5px;border:2px solid var(--cp-ink);border-radius:5px;background:var(--cp-sc,#888);color:#fff;font:700 8px var(--cp-px);text-shadow:1px 1px 0 #0006}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid .status-condition-button .condition-state{position:static!important;grid-column:2;font:700 7px var(--cp-px)!important;color:var(--cp-sc,#888)!important;background:none!important;border:0!important;padding:0!important}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid .status-condition-button.active{background:color-mix(in srgb,var(--cp-sc,#888) 22%,var(--cp-card))!important;box-shadow:0 0 0 3px var(--cp-sc,#888),0 3px 0 var(--cp-ink)!important}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid .status-condition-button.active .condition-icon{animation:cpPulse 1.4s ease-in-out infinite}
+html body #page2 .status-burn{--cp-sc:#e8662a}
+html body #page2 .status-poisoned{--cp-sc:#a24ac0}
+html body #page2 .status-toxic{--cp-sc:#7a2aa0}
+html body #page2 .status-paralyzed{--cp-sc:#d8b020}
+html body #page2 .status-asleep{--cp-sc:#7080b8}
+html body #page2 .status-frozen{--cp-sc:#36b8d8}
+html body #page2 .status-confused{--cp-sc:#d85a9a}
+html body #page2 .status-deep-burn{--cp-sc:#c02828}
+html body #page2 .status-exhausted{--cp-sc:#707884}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid .combat-condition-info{
+  margin:0!important;padding:10px 12px!important;border:3px solid var(--cp-ink)!important;border-radius:10px!important;background:var(--cp-card)!important;
+  box-shadow:inset 0 0 0 2px var(--cp-card),inset 0 0 0 4px #5878b8!important;
+}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid .condition-info-title{margin:0 0 4px!important;font:700 11px var(--cp-px)!important;color:var(--cp-text)!important}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid .condition-info-text{font:600 13px/1.45 system-ui,sans-serif!important;color:var(--cp-text)!important;text-transform:none!important;letter-spacing:0!important}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid .condition-info-badge{display:inline-block;padding:2px 8px;border:2px solid var(--cp-ink);border-radius:6px;background:var(--cp-sc,#888);color:#fff!important;font:700 10px var(--cp-px)}
+
+@media (max-width:1100px){
+  html body #page2 .pokemon-stage-summary{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid:not([hidden]){grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+  html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid #combatConditionsCard{grid-column:1/-1}
+}
+@media (max-width:640px){
+  html body #page2 .pokemon-stage-summary{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  html body #page2 .pokemon-stage-summary .pokemon-stage-slot:last-child{grid-column:1/-1}
+  html body #page2 .pokemon-stage-command-bar{grid-template-columns:1fr!important}
+  html body #page2 .pokemon-stage-form{grid-template-columns:1fr 1fr!important}
+  html body #page2 .pokemon-stage-form .pokemon-stage-source,html body #page2 .pokemon-stage-apply{grid-column:1/-1}
+  html body #page2 .pokemon-stage-effects-shell{grid-template-columns:1fr!important}
+  html body #page2 .pokemon-stage-effects-label{max-width:none}
+  html body #page2 .dm-target{grid-template-columns:1fr}
+  .dm-eff-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+  html:not([data-sheet-mode="pokedex"]) body .sheet #page2 .bt-status-grid:not([hidden]){grid-template-columns:1fr!important}
+}
+@media (prefers-reduced-motion:reduce){#page2 .cp-item-ico img,#page2 .status-condition-button.active .condition-icon,#page2 .combat-condition-count{animation:none!important}}
