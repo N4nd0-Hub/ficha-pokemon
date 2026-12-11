@@ -506,6 +506,7 @@
       const top=Math.max(100,Math.ceil(Math.max(...values.map(v=>v[1]),1)*1.12/25)*25);
       const total=values.reduce((a,[,v])=>a+v,0);
       const hp=Math.max(0,Number(p.currentHp||0)),hpMax=Math.max(1,Number(p.maxHp||1));
+      const QF=window.hhDamageMatrix?.quality;
       return `
         <div class="dex-stat-list">
           ${values.map(([k,v],i)=>`
@@ -513,12 +514,14 @@
               <span class="dex-stat-name">${STAT_SHORT[k]}${p.naturePlus===k?' <em class="up">▲</em>':""}${p.natureMinus===k?' <em class="down">▼</em>':""}</span>
               <span class="dex-stat-bar"><i></i></span>
               <b class="dex-stat-value" data-count="${v}">${v}</b>
+              ${k!=="hp"&&QF?`<small class="dex-stat-q" title="Qualidade do atributo no dano por QD">Q${QF(v)}</small>`:'<small class="dex-stat-q blank"></small>'}
             </div>`).join("")}
         </div>
         <div class="dex-stat-foot">
           <span>TOTAL <b data-count="${total}">${total}</b></span>
           <span>NATURE <b>${escHtml((p.natureName||"—").toUpperCase())}</b></span>
           <span>HP <b>${hp}/${hpMax}</b></span>
+          ${p.happiness!=null?`<span>FELICIDADE <b>${escHtml(p.happiness)}</b></span>`:""}
         </div>`;
     }
     if(id==="types"){
@@ -551,10 +554,13 @@
       return `
         <ol class="dex-move-list">
           ${active.map((m,i)=>{
-            const dice=typeof powerToDice==="function"?powerToDice(m.power):"";
+            // V7: mostra os dados do dano por Qualidade (QD) contra o alvo configurado.
+            let dice="";
+            try{const pr=window.hhDamageMatrix?.profile?.(m,p);if(pr)dice=pr.immune?"IMUNE":`${pr.short} · ${pr.qd.toUpperCase()}`;}catch(e){}
+            const acc=Number(m.accuracy)>0?`${Number(m.accuracy)}%`:(m.accuracy===null||m.accuracy==="—"?"—":"");
             return `<li style="--i:${i};--t:${TYPE_TINT[normalizeTypeName?.(m.type)]||"#888"}">
               <b>${escHtml(m.name||"—")}</b>
-              <span class="dex-move-meta">${typeBadge(m.type)}<em>${escHtml((m.category||"—").toUpperCase())}</em>${Number(m.power)>0?`<em>PWR ${Number(m.power)}</em>`:""}${dice&&dice!=="—"?`<em>${dice}</em>`:""}</span>
+              <span class="dex-move-meta">${typeBadge(m.type)}<em>${escHtml((m.category||"—").toUpperCase())}</em>${Number(m.power)>0?`<em>PWR ${Number(m.power)}</em>`:""}${acc?`<em>PREC ${acc}</em>`:""}${dice?`<em class="dex-qd">${escHtml(dice)}</em>`:""}</span>
             </li>`;
           }).join("")}
         </ol>
@@ -567,12 +573,39 @@
           <h4>${escHtml(p.abilityName||"Sem Ability")}</h4>
           <p>${escHtml(p.abilityText||"Nenhum efeito registrado.")}</p>
         </div>
-        <div class="dex-ability held">
-          <span class="dex-kicker">ITEM SEGURADO</span>
-          <h4>${escHtml(p.heldItem||"Nenhum item")}</h4>
-        </div>`;
+        ${heldHtml(p)}
+        ${conditionHtml(p)}`;
     }
     return "";
+  }
+
+  /* Item segurado com sprite e efeito; condição e estágios atuais. */
+  function heldHtml(p){
+    const name=String(p.heldItem||"").trim();
+    if(!name)return `<div class="dex-ability held"><span class="dex-kicker">ITEM SEGURADO</span><h4>Nenhum item</h4></div>`;
+    const rec=window.hhItemsUI?.recordOf?.(p,name)||(p.itemMemory||[]).find(x=>String(x.name||"").toLowerCase()===name.toLowerCase());
+    const desc=rec?.description||rec?.desc||"";
+    const url=!rec?.custom&&typeof pokeApiItemSpriteUrl==="function"?pokeApiItemSpriteUrl(name):"";
+    return `<div class="dex-ability held">
+      <span class="dex-kicker">ITEM SEGURADO</span>
+      <h4>${url?`<img class="dex-held-ico" src="${escHtml(url)}" alt="" onerror="this.remove()">`:""}${escHtml(name)}</h4>
+      ${desc?`<p>${escHtml(desc)}</p>`:""}
+    </div>`;
+  }
+  function conditionHtml(p){
+    let st="";try{st=typeof activeStatusCondition==="function"?activeStatusCondition(p):"";}catch(e){}
+    const meta=st&&typeof statusConditionMeta==="function"?statusConditionMeta(st):null;
+    const stages=[];
+    try{
+      if(typeof COMBAT_STAGE_STATS!=="undefined"&&typeof combatStageTotal==="function")
+        COMBAT_STAGE_STATS.forEach(x=>{const v=combatStageTotal(p,x.key);if(v)stages.push(`<em class="${v>0?"up":"down"}">${escHtml(x.short)} ${v>0?"+":""}${v}</em>`);});
+    }catch(e){}
+    if(!meta&&!stages.length)return "";
+    return `<div class="dex-ability cond">
+      <span class="dex-kicker">EM BATALHA</span>
+      ${meta?`<h4 class="dex-cond-name">${escHtml(st)} <small>${escHtml(meta.label)}</small></h4><p>${escHtml(meta.description)}</p>`:""}
+      ${stages.length?`<div class="dex-stage-row">${stages.join("")}</div>`:""}
+    </div>`;
   }
 
   function renderSection(animate){

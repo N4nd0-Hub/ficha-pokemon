@@ -1,0 +1,150 @@
+/* ============================================================
+   V7 — Modo Pokédex repaginado
+   - A barra do topo mora na tampa do aparelho (scripts/pokedex-v7.js);
+   - os painéis novos (v7) usam a paleta de visor LCD da Pokédex;
+   - cabeçalho, botões e telas no mesmo acabamento do aparelho.
+   ============================================================ */
+
+/* ---------- Paleta de visor para tudo que usa os tokens --cl-* ---------- */
+html[data-sheet-mode="pokedex"] .sheet{
+  --dx-lcd:#071a22;
+  --dx-lcd2:#0c2430;
+  --dx-glow:#59cfff;
+  --dx-glow2:#7ff0c8;
+  --cl-ink:#03090d;
+  --cl-paper:#0a1d26;
+  --cl-paper2:#0d222d;
+  --cl-paper3:#12303e;
+  --cl-card:#102835;
+  --cl-inset:#06141b;
+  --cl-line:#1e4757;
+  --cl-hl:#163d4f;
+  --cl-text:#e3f6ff;
+  --cl-muted:#8fb6c6;
+  --cl-accent-text:#7fdcff;
+  --cl-frame:#2b6f8a;
+  --cl-frame-dark:#0a2a36;
+  --cl-banner:var(--pokedex-color,#e31b3d);
+  --cl-banner-dark:color-mix(in srgb,var(--pokedex-color,#e31b3d) 55%,#000);
+  --cl-scan:repeating-linear-gradient(180deg,rgba(89,207,255,.06) 0 2px,transparent 2px 4px);
+}
+html[data-sheet-mode="pokedex"] .sheet :is(input,textarea,select)::placeholder{color:#5f8494!important}
+
+/* ---------- Tampa: lente, LEDs, barra do topo, alto-falante ---------- */
+html[data-sheet-mode="pokedex"] .sheet>.full-pokedex-hardware{
+  position:sticky!important;top:8px;z-index:60!important;
+  grid-template-columns:78px repeat(3,13px) minmax(0,1fr) auto auto!important;
+  gap:10px!important;
+  transition:min-height .2s,padding .2s;
+}
+html[data-sheet-mode="pokedex"] .sheet>.full-pokedex-hardware.dx7-stuck{min-height:64px!important;padding-top:5px!important;padding-bottom:6px!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.24),0 5px 0 var(--dex-shell-dark),0 8px 0 #091015,0 14px 30px rgba(0,0,0,.45)!important}
+html[data-sheet-mode="pokedex"] .full-pokedex-hardware.dx7-stuck .full-pokedex-camera{width:50px!important;height:50px!important;border-width:5px!important}
+html[data-sheet-mode="pokedex"] .full-pokedex-hardware .full-pokedex-camera{transition:width .2s,height .2s;justify-self:center}
+
+html[data-sheet-mode="pokedex"] body .topbar.dx7-in-lid{
+  position:static!important;inset:auto!important;z-index:auto!important;
+  display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;
+  width:auto!important;min-width:0!important;height:auto!important;min-height:0!important;margin:0!important;padding:6px 8px!important;
+  border:3px solid #0d151b!important;border-radius:12px!important;
+  background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,.16))!important;
+  box-shadow:inset 0 3px 6px rgba(0,0,0,.35),0 2px 0 rgba(255,255,255,.18)!important;
+  backdrop-filter:none!important;
+}
+html[data-sheet-mode="pokedex"] body .topbar.dx7-in-lid::before,
+html[data-sheet-mode="pokedex"] body .topbar.dx7-in-lid::after{display:none!important}
+html[data-sheet-mode="pokedex"] body .topbar.dx7-in-lid .brand{display:none!important}
+html[data-sheet-mode="pokedex"] body .topbar.dx7-in-lid .pocket-drawer-toggle{margin-right:auto!important;flex:none}
+@media (min-width:901px){html[data-sheet-mode="pokedex"] body .topbar.dx7-in-lid .top-actions{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;min-width:0;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}}
+html[data-sheet-mode="pokedex"] body .topbar.dx7-in-lid .tb-btn{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
+  height:40px!important;min-height:40px!important;padding:0 12px!important;
+  border:3px solid #0d151b!important;border-radius:10px!important;
+  background:linear-gradient(180deg,#eef4f6,#cfdadf)!important;color:#0d151b!important;
+  font:700 10px var(--cl-pixel,monospace)!important;letter-spacing:.04em!important;text-shadow:none!important;
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 3px 0 #0d151b!important;
+  transition:transform .1s!important;
+}
+html[data-sheet-mode="pokedex"] body .topbar.dx7-in-lid .tb-btn:hover{transform:translateY(-2px)}
+html[data-sheet-mode="pokedex"] body .topbar.dx7-in-lid .tb-btn:active{transform:translateY(2px);box-shadow:inset 0 -1px 0 rgba(0,0,0,.18),0 1px 0 #0d151b!important}
+html[data-sheet-mode="pokedex"] body .topbar.dx7-in-lid .tb-btn *{color:inherit!important}
+html[data-sheet-mode="pokedex"] body .topbar.dx7-in-lid :is(.tb-square,#themeBtn.ap-compact){width:40px!important;min-width:40px!important;padding:0!important}
+html[data-sheet-mode="pokedex"] body .topbar.dx7-in-lid .tb-hub{background:linear-gradient(180deg,#6fd0ff,#2f8fd8)!important;color:#fff!important}
+html[data-sheet-mode="pokedex"] body .topbar.dx7-in-lid .tb-hub *{color:#fff!important}
+html[data-sheet-mode="pokedex"] body .topbar.dx7-in-lid .hub7-sep{width:3px;height:28px;border-radius:2px;background:rgba(0,0,0,.35);box-shadow:1px 0 0 rgba(255,255,255,.2)}
+html[data-sheet-mode="pokedex"] body .topbar.dx7-in-lid .tb-ico svg{width:18px;height:18px}
+
+/* ---------- Cabeçalho da ficha ---------- */
+html[data-sheet-mode="pokedex"] .sheet-head .eyebrow{color:var(--dx-glow,#59cfff)!important;opacity:.85}
+html[data-sheet-mode="pokedex"] .sheet-head #pokemonName{
+  color:#e9fbff!important;-webkit-text-fill-color:#e9fbff!important;
+  text-shadow:0 0 10px rgba(89,207,255,.45),2px 2px 0 #02080b!important;
+  background:transparent!important;
+}
+html[data-sheet-mode="pokedex"] .sheet-head #pokemonName:focus{outline:2px dashed var(--dx-glow,#59cfff)!important;outline-offset:3px}
+html[data-sheet-mode="pokedex"] .sheet-head .type-pill{
+  border:2px solid #2b6f8a!important;background:#06141b!important;color:#9fe6ff!important;
+  font:700 10px var(--cl-pixel,monospace)!important;box-shadow:inset 0 0 8px rgba(89,207,255,.15)!important;
+}
+
+/* Fontes que o modo Pokédex trocava sem querer */
+html[data-sheet-mode="pokedex"] body .sheet .bt-cmd{font:700 11px var(--cl-pixel,monospace)!important;letter-spacing:.04em!important}
+
+/* ---------- Visor (página 1): novidades ---------- */
+.dex-stat{grid-template-columns:86px minmax(0,1fr) 44px 26px!important}
+.dex-stat-q{font:800 10px/1 system-ui,sans-serif;color:#7fdcff;text-align:center;padding:2px 0;border:1px solid rgba(127,220,255,.4);border-radius:4px}
+.dex-stat-q.blank{border:0}
+.dex-move-list .dex-qd{color:#071a22!important;background:#ffd040!important;border-radius:4px;padding:1px 5px!important}
+.dex-held-ico{width:28px;height:28px;margin-right:6px;vertical-align:middle;image-rendering:pixelated}
+.dex-ability.cond{margin-top:12px;padding-top:12px;border-top:2px dashed rgba(255,140,140,.45)}
+.dex-ability.cond .dex-kicker{color:#ff9a9a!important}
+.dex-cond-name small{font-size:9px;opacity:.7;margin-left:6px}
+.dex-stage-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.dex-stage-row em{font:9px var(--dex-pixel,monospace);font-style:normal;padding:3px 6px;border-radius:4px;background:rgba(127,240,200,.16);color:#7ff0c8}
+.dex-stage-row em.down{background:rgba(255,120,120,.16);color:#ff9a9a}
+
+/* ---------- Celular ---------- */
+@media (max-width:900px){
+  html[data-sheet-mode="pokedex"] .sheet>.full-pokedex-hardware{
+    top:4px;grid-template-columns:50px repeat(3,10px) minmax(0,1fr)!important;gap:7px!important;
+    padding-right:56px!important;
+  }
+  html[data-sheet-mode="pokedex"] body .topbar.dx7-in-lid{padding:4px 6px!important;gap:6px!important}
+}
+@media (max-width:900px){
+  html[data-sheet-mode="pokedex"] body .topbar.dx7-in-lid .top-actions .tb-btn:not(.tb-square){width:100%!important;max-width:none!important;justify-content:flex-start!important}
+  html[data-sheet-mode="pokedex"] body .topbar.dx7-in-lid #mobileToolsPanel{flex-flow:row wrap!important;align-content:flex-start}
+  html[data-sheet-mode="pokedex"] body .topbar.dx7-in-lid #mobileToolsPanel>:not(.tb-square){flex:1 1 100%!important}
+  html[data-sheet-mode="pokedex"] body .topbar.dx7-in-lid #mobileToolsPanel>.tb-square{flex:0 0 auto!important}
+  html[data-sheet-mode="pokedex"] body .topbar.dx7-in-lid #mobileToolsPanel>:is(.top-action-divider,.hub7-sep){display:none!important}
+}
+@media (max-width:640px){
+  /* No celular a tampa guarda só a lente; o resto do espaço é da barra.
+     À direita fica livre para o botão de salvamento, que flutua no canto. */
+  html[data-sheet-mode="pokedex"] .sheet>.full-pokedex-hardware{grid-template-columns:40px minmax(0,1fr)!important;gap:6px!important;padding:5px 54px 5px 7px!important;min-height:58px!important}
+  html[data-sheet-mode="pokedex"] .full-pokedex-hardware .full-pokedex-led{display:none!important}
+  html[data-sheet-mode="pokedex"] .full-pokedex-hardware .full-pokedex-camera{width:38px!important;height:38px!important}
+  html[data-sheet-mode="pokedex"] body .topbar.dx7-in-lid{justify-content:space-between!important}
+  html[data-sheet-mode="pokedex"] body .topbar.dx7-in-lid .mobile-tools-toggle{flex:none!important;width:30px!important;min-width:30px!important}
+
+  html[data-sheet-mode="pokedex"] .full-pokedex-hardware .full-pokedex-camera{width:42px!important;height:42px!important;border-width:4px!important}
+  html[data-sheet-mode="pokedex"] .full-pokedex-hardware .full-pokedex-led{width:8px!important;height:8px!important}
+  html[data-sheet-mode="pokedex"] body .topbar.dx7-in-lid{border-width:2px!important}
+}
+@media (prefers-reduced-motion:reduce){html[data-sheet-mode="pokedex"] .sheet>.full-pokedex-hardware,html[data-sheet-mode="pokedex"] body .topbar.dx7-in-lid .tb-btn{transition:none!important}}
+
+/* ---------- Centro de Treinamento (Arquivo) no visor ---------- */
+html[data-sheet-mode="pokedex"] .sheet .tr7{--ink:#03090d;--paper:#102835;--soft:#0d222d;--mut:#8fb6c6;color:#e3f6ff}
+html[data-sheet-mode="pokedex"] .sheet .tr7 :is(.tr7-rules span,.tr7-count){color:#cfe9f3}
+html[data-sheet-mode="pokedex"] .sheet .tr7 :is(.tr7-hero-stats .today,.tr7-acts .tr7-today){background:#3a3410!important;color:#ffe58a}
+html[data-sheet-mode="pokedex"] .sheet #page3.tr7 .tr7-move.done{background:linear-gradient(180deg,#123826,#102835)!important}
+html[data-sheet-mode="pokedex"] .sheet .tr7 :is(.tr7-tm,.tr7-x){background:#0d222d;color:#e3f6ff}
+html[data-sheet-mode="pokedex"] .sheet .tr7 .tr7-kind{color:#0d151b}
+html[data-sheet-mode="pokedex"] .sheet .tr7 .tr7-board{background:#06141b;box-shadow:0 5px 0 var(--ink),inset 0 0 0 2px #1e4757}
+
+/* Botão de aparência na tampa: quadrado, sem esticar */
+html[data-sheet-mode="pokedex"] body .topbar.dx7-in-lid .tb-btn{flex:none!important}
+html[data-sheet-mode="pokedex"] body .topbar.dx7-in-lid #themeBtn{max-width:40px!important}
+
+html[data-sheet-mode="pokedex"] body .topbar.dx7-in-lid #themeBtn :is(b,small,span){color:#0d151b!important;text-shadow:none!important}
+html[data-sheet-mode="pokedex"] body .topbar.dx7-in-lid .tb-btn :is(b,small,span,.tb-label){opacity:1!important}
+html[data-sheet-mode="pokedex"] body .topbar.dx7-in-lid #hubBtn :is(b,small,span,.tb-label){color:#fff!important;text-shadow:1px 1px 0 rgba(0,0,0,.35)!important}
