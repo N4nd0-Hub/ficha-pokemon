@@ -14,10 +14,11 @@
      imune: 0. Defesa efetiva tira dados; nunca abaixo de 1d6;
    • estágios −6…+6: +1 fica até sair de campo, +2 ou mais dura 2 rodadas,
      reduções duram 3 rodadas (regra 9 da ficha);
-   • status da ficha: Burn (1d3/turno, físico −1d6), Deep Burn, Poison
-     (1d6), Toxic (+1d6 por rodada), Paralysis (Speed −50%, 1d4=1 perde
-     a ação), Sleep (1d3 turnos), Freeze (5–6 no 1d6 descongela),
-     Confusion (1d3 turnos; 1–3 no 1d6 se fere em 1d6 e perde a ação);
+   • status da ficha (dano + nível÷5): Burn (1d6/turno, físico −1 dado),
+     Deep Burn (1d10), Poison (1d8), Toxic (+1d8 por rodada), Paralysis
+     (Speed −50%, 1d4=1 perde a ação), Sleep (1d3 turnos), Freeze (5–6 no
+     1d6 descongela), Confusion (1d3 turnos; 1–3 no 1d6 se fere em 1d8 e
+     perde a ação);
    • clima: Chuva (Water +1d6, Fire −1d6), Sol (o contrário),
      Tempestade de areia e Granizo (1d6 por turno em quem não resiste);
    • efeitos dos textos de golpes e abilities lidos por arena-rules-v7.js;
@@ -747,7 +748,7 @@
       if(aS.status==="par"&&!opt.follow&&d(4)===1){events.push({k:"cant",side:s,mon:A.name,reason:"par"});return;}
       if(aS.cnf>0&&!opt.follow){
         aS.cnf--;
-        if(d(6)<=3){const dmg=sum(roll(1));events.push({k:"cant",side:s,mon:A.name,reason:"cnf"});hurt(b,s,dmg,events,"cnf");return;}
+        if(d(6)<=3){const dmg=sum(roll(1,8))+Math.floor(Number(A.level||1)/5);events.push({k:"cant",side:s,mon:A.name,reason:"cnf"});hurt(b,s,dmg,events,"cnf");return;}
         if(aS.cnf===0)events.push({k:"statusEnd",side:s,mon:A.name,st:"cnf"});
       }
       const ev={k:"move",side:s,mon:A.name,move:move.name,type:move.type,category:move.category};
@@ -1274,10 +1275,12 @@
         const ms=activeState(b,s),mon=activeMon(b,s),side=b.sides[s];
         if(ms.fainted)continue;
         // status
-        if(ms.status==="brn")hurt(b,s,sum(roll(1,3)),events,"brn");
-        else if(ms.status==="dbrn")hurt(b,s,sum(roll(1)),events,"dbrn");
-        else if(ms.status==="psn")hurt(b,s,sum(roll(1)),events,"psn");
-        else if(ms.status==="tox"){hurt(b,s,sum(roll(ms.tox)),events,"tox");ms.tox++;}
+        // V7: dano de status acompanha o nível (nível÷5, como o fixo da QD)
+        const lv=Math.floor(Number(mon?.level||1)/5);
+        if(ms.status==="brn")hurt(b,s,sum(roll(1,6))+lv,events,"brn");
+        else if(ms.status==="dbrn")hurt(b,s,sum(roll(1,10))+lv,events,"dbrn");
+        else if(ms.status==="psn")hurt(b,s,sum(roll(1,8))+lv,events,"psn");
+        else if(ms.status==="tox"){hurt(b,s,sum(roll(Math.max(1,ms.tox),8))+lv,events,"tox");ms.tox++;}
         if(ms.fainted)continue;
         // clima
         if(b.weather){
