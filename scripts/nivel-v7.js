@@ -2,7 +2,7 @@
    V7 — Nível do Treinador (1 a 20)
    • Todo nível: melhorar 1 perícia (sobe 1 grau ou aprende uma nova em D).
    • A cada 3 níveis: 1 Talento.
-   • A cada 4 níveis: +10 em um atributo ou +4 em dois.
+   • A cada 4 níveis: +10 em um atributo ou +5 em dois.
    • A cada 5 níveis: 1 Habilidade Única de graça.
    Cada recompensa fica registrada e pode ser desfeita.
    ============================================================ */
@@ -104,7 +104,7 @@
     }
     if(slot.type==="attr"){
       const picks=(form.picks||[]).filter(k=>ATTR[k]);
-      const mode=form.mode==="two"?"two":"one",add=mode==="two"?4:10;
+      const mode=form.mode==="two"?"two":"one",add=mode==="two"?5:10;
       if(mode==="one"&&picks.length!==1)return "Escolha 1 atributo.";
       if(mode==="two"&&(picks.length!==2||picks[0]===picks[1]))return "Escolha 2 atributos diferentes.";
       if(picks.some(k=>attrVal(k)+add>ATTR_CAP))return `O teto de cada atributo é ${ATTR_CAP}.`;
@@ -168,8 +168,8 @@
           <label>Atributo<select id="nvSkillAttr">${Object.entries(ATTR).map(([k,l])=>`<option value="${k}" ${(form.attr||"body")===k?"selected":""}>${l}</option>`).join("")}</select></label></div>`}`;
     }
     if(slot.type==="attr"){
-      const mode=form.mode==="two"?"two":"one",add=mode==="two"?4:10,picks=form.picks||[];
-      return `<div class="nv-seg"><button type="button" class="${mode==="one"?"on":""}" data-nv-f="mode:one">+10 em um atributo</button><button type="button" class="${mode==="two"?"on":""}" data-nv-f="mode:two">+4 em dois atributos</button></div>
+      const mode=form.mode==="two"?"two":"one",add=mode==="two"?5:10,picks=form.picks||[];
+      return `<div class="nv-seg"><button type="button" class="${mode==="one"?"on":""}" data-nv-f="mode:one">+10 em um atributo</button><button type="button" class="${mode==="two"?"on":""}" data-nv-f="mode:two">+5 em dois atributos</button></div>
         <div class="nv-attrs">${Object.entries(ATTR).map(([k,l])=>{const v=attrVal(k),dis=v+add>ATTR_CAP,on=picks.includes(k);
           return `<button type="button" class="nv-attr${on?" on":""}" data-nv-pick="${k}" ${dis?"disabled":""}><span>${ATTR_ICON[k]}</span><b>${l}</b><small>${v} → ${dis?"teto":on?`<em>${v+add}</em>`:v+add}</small></button>`;}).join("")}</div>
         <p class="nv-note">Escolha ${mode==="two"?"2 atributos diferentes":"1 atributo"}. Teto: ${ATTR_CAP}.</p>`;
@@ -207,7 +207,7 @@
     return `<li class="nv-slot pending ${slot.type}${isOpen?" open":""}">
       <div class="nv-slot-head">
         <span class="nv-s-ico" aria-hidden="true">${SLOT_ICON[slot.type]}</span>
-        <span class="nv-s-copy"><small>${SLOT_LABEL[slot.type]}</small><b>${({skill:"Suba 1 grau de uma perícia ou aprenda uma nova",talent:"Escolha um talento",attr:"+10 em um atributo ou +4 em dois",ability:"Crie uma Habilidade Única de graça"})[slot.type]}</b></span>
+        <span class="nv-s-copy"><small>${SLOT_LABEL[slot.type]}</small><b>${({skill:"Suba 1 grau de uma perícia ou aprenda uma nova",talent:"Escolha um talento",attr:"+10 em um atributo ou +5 em dois",ability:"Crie uma Habilidade Única de graça"})[slot.type]}</b></span>
         ${isOpen?"":`<button type="button" class="nv-go" data-nv-open="${slot.key}">Escolher</button>`}
       </div>
       ${isOpen?`<div class="nv-form">${slotForm(slot)}<div class="nv-actions"><button type="button" class="nv-go" data-nv-apply="${slot.key}">Confirmar</button><button type="button" data-nv-close>Cancelar</button><span class="nv-err" id="nvErr"></span></div></div>`:""}
