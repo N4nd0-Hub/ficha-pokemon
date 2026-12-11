@@ -16,7 +16,7 @@
   const sfx=n=>{try{window.hhClassicSfx?.[n]?.();}catch(e){}};
   const PX=(n,s)=>window.hhArenaPix?window.hhArenaPix.svg(n,s):"";
   const T=()=>{try{return ensureTrainerData();}catch(e){return state.trainer||{};}};
-  const VIEWS=[["card","ball","Cartão","Trainer Card e equipe"],["ficha","gear","Ficha do jogador","Atributos, perícias e habilidades"],["inv","basket","Inventário","Itens de viagem e carteira"]];
+  const VIEWS=[["card","ball","Cartão","Trainer Card e equipe"],["ficha","gear","Ficha do jogador","Atributos, perícias e habilidades"],["inv","basket","Inventário","Itens de viagem e carteira"],["destaque","medal","Destaque","Loja de Pontos de Destaque"]];
   let view=(()=>{try{const v=localStorage.getItem("hh_tp_view");return VIEWS.some(x=>x[0]===v)?v:"card";}catch(e){return "card";}})();
   let head=null,side=null,ready=false;
 
