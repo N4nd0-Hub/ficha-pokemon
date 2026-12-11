@@ -201,8 +201,7 @@
           <div class="ds-narr">
             <input type="text" id="dsNarrText" maxlength="80" placeholder="Ex.: “Suba na árvore!”, “Jogue areia nos olhos dele!”" />
             <div class="ds-narr-row">
-              <button type="button" data-ds-cmd="narr:ally">+1d6 para o aliado</button>
-              <button type="button" data-ds-cmd="narr:foe">−1d6 para o inimigo</button>
+              <button type="button" data-ds-cmd="narr:go">🎭 Dar o comando</button>
               <span class="ds-cost" title="Custo do comando">−${costOf({life:2}).total}<span aria-hidden="true">♥</span></span>
             </div>
             <small>O efeito final fica a critério do Mestre.</small>
@@ -259,8 +258,7 @@
       case "trust":result=trust(p);break;
       case "lastStand":{const lv=Math.max(1,Math.trunc(Number(p?.level||1)));result=`${pName} usa um último golpe com +${Math.floor(lv/2)} de dano adicional (metade do nível).`;break;}
       case "narr":{
-        const r=d(1,6).sum;
-        result=narrMode==="foe"?`−${r} para o inimigo (1d6).`:`+${r} para o aliado (1d6).`;
+        result="O efeito fica a critério do Mestre.";
         lastMsg="";if($("dsNarrText"))$("dsNarrText").value="";
         break;}
       default:result=c.desc;
