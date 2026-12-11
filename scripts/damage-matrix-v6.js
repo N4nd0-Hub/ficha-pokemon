@@ -182,18 +182,39 @@
   }
 
   /* ---------- Painel da calculadora (inserido pela batalha) ---------- */
+  const DIE_ICON=`<svg viewBox="0 0 16 16" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true"><path fill="#181a24" d="M3 1h10v1h1v1h1v10h-1v1h-1v1H3v-1H2v-1H1V3h1V2h1z"/><path fill="#f4f6fb" d="M3 2h10v1h1v10h-1v1H3v-1H2V3h1z"/><path fill="#d8dce8" d="M2 11h1v2h10v-2h1v2h-1v1H3v-1H2z"/><path fill="#e3262f" d="M4 4h2v2H4zM10 4h2v2h-2zM7 7h2v2H7zM4 10h2v2H4zM10 10h2v2h-2z"/></svg>`;
+  const EFF_TIP={0:"Imune: não toma dano",.25:"×¼: −2 dados e desce 2 degraus",.5:"×½: −1 dado e desce 1 degrau",1:"Dano normal",2:"×2: +1 dado e sobe 1 degrau",4:"×4: +2 dados e sobe 2 degraus"};
+  function targetCard(cfg,key,label,offKey,offLabel){
+    const v=cfg[key],q=quality(v);
+    const p=typeof current!=="undefined"?current:null;
+    const off=p?offensiveStat(p,offKey):0,oq=quality(off),die=qdFromGap(oq-q);
+    return `<div class="dm-tcard" data-kind="${offKey}">
+      <div class="dm-tcard-top"><span>${label} do alvo</span><em class="dm-q">Q${q}</em></div>
+      <div class="dm-step">
+        <button type="button" data-dm-step="${key}:-10" aria-label="Diminuir ${label} em 10">−</button>
+        <input type="number" min="1" max="999" inputmode="numeric" data-dm="${key}" value="${v}" aria-label="${label} do alvo">
+        <button type="button" data-dm-step="${key}:10" aria-label="Aumentar ${label} em 10">+</button>
+      </div>
+      <div class="dm-qbar" aria-hidden="true">${Array.from({length:9},(_,i)=>`<i class="${i<=q?"on":""}${i===q?" cur":""}"></i>`).join("")}</div>
+      ${p?`<div class="dm-vs"><span>Seu ${offLabel} <b>${off}</b> · Q${oq}</span><b class="dm-die" title="Dado de qualidade contra este alvo">${die}</b></div>`:""}
+    </div>`;
+  }
   function panelHtml(){
     const cfg=settings();
     return `
       <div class="dm-head">
-        <b class="dm-toggle" aria-hidden="true">⚔ Dano por Qualidade (QD)</b>
-        <small>Poder define quantos dados, a Qualidade do atributo contra a do alvo define o dado (d4 a d20), nível soma dano fixo.</small>
+        <span class="dm-ico">${DIE_ICON}</span>
+        <div class="dm-head-text"><b class="dm-title">Dano por Qualidade</b>
+        <small>O Poder dá a quantidade de dados; sua Qualidade contra a do alvo dá o dado (d4 a d20); o nível soma dano fixo.</small></div>
       </div>
       ${cfg.enabled?`
       <div class="dm-target">
-        <label><span>DEF do alvo</span><input type="number" min="1" max="999" inputmode="numeric" data-dm="targetDef" value="${cfg.targetDef}"><em>Qualidade ${quality(cfg.targetDef)}</em></label>
-        <label><span>SP.DEF do alvo</span><input type="number" min="1" max="999" inputmode="numeric" data-dm="targetSpd" value="${cfg.targetSpd}"><em>Qualidade ${quality(cfg.targetSpd)}</em></label>
-        <label><span>Efetividade</span><select data-dm="effectiveness">${EFFECTIVENESS.map(e=>`<option value="${e.v}"${e.v===cfg.effectiveness?" selected":""}>${e.label}</option>`).join("")}</select></label>
+        ${targetCard(cfg,"targetDef","DEF","atk","ATK")}
+        ${targetCard(cfg,"targetSpd","SP.DEF","spa","SP.ATK")}
+      </div>
+      <div class="dm-eff" role="radiogroup" aria-label="Efetividade">
+        <span class="dm-eff-label">Efetividade</span>
+        <div class="dm-eff-row">${EFFECTIVENESS.map(e=>`<button type="button" role="radio" aria-checked="${e.v===cfg.effectiveness}" class="dm-effbtn e${String(e.v).replace(".","")}${e.v===cfg.effectiveness?" on":""}" data-dm-eff="${e.v}" title="${EFF_TIP[e.v]}">${e.v===0?"Imune":e.v===1?"×1":e.label}</button>`).join("")}</div>
       </div>
       ${helpHtml(helpOpen)}`:""}`;
   }
@@ -207,6 +228,10 @@
       host.prepend(el);
       el.addEventListener("click",e=>{
         if(e.target.closest('[data-dm="toggle"]')){set({enabled:!settings().enabled});window.hhClassicSfx?.select?.();}
+        const st=e.target.closest("[data-dm-step]");
+        if(st){const [k,d]=st.dataset.dmStep.split(":");set({[k]:Math.max(1,Math.min(999,Number(settings()[k])+Number(d)))});window.hhClassicSfx?.select?.();return;}
+        const ef=e.target.closest("[data-dm-eff]");
+        if(ef){set({effectiveness:Number(ef.dataset.dmEff)});window.hhClassicSfx?.select?.();}
       });
       el.addEventListener("toggle",e=>{if(e.target.matches(".dm-help"))helpOpen=e.target.open;},true);
       el.addEventListener("change",e=>{
