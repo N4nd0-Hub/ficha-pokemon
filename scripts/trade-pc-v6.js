@@ -86,6 +86,32 @@
     return p;
   }
 
+  /* ---------- Ícone de troca em pixel art: duas Pokébolas com setas girando entre elas ---------- */
+  const TRADE_ROWS=[
+    "..kkkk..........",
+    ".krrrrk..aaa....",
+    "krrwrrrk...aa...",
+    "krrrrrrk....aa..",
+    "kkkkkkkk.....a..",
+    "kwwkkwwk...aaaaa",
+    ".kwwwwk.....aaa.",
+    "..kkkk.......a..",
+    "..c.......kkkk..",
+    ".ccc.....kbbbbk.",
+    "ccccc...kbbwbbbk",
+    "..c.....kbbbbbbk",
+    "..cc....kkkkkkkk",
+    "...cc...kwwkkwwk",
+    "....ccc..kwwwwk.",
+    "..........kkkk.."];
+  const TRADE_PAL={k:"#181a24",r:"#e3262f",w:"#f4f6fb",b:"#3f7fe0",a:"#ffb020",c:"#3fd08a"};
+  function tradeIcon(size=24,cls=""){
+    const run=(rows,keys)=>{let o="";rows.forEach((row,y)=>{let x=0;while(x<row.length){const c=row[x];if(!keys.includes(c)){x++;continue;}let w=1;while(row[x+w]===c)w++;o+=`<rect x="${x}" y="${y}" width="${w}" height="1" fill="${TRADE_PAL[c]}"/>`;x+=w;}});return o;};
+    return `<svg class="tp-tradeico ${cls}" width="${size}" height="${size}" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g class="tp-ti-balls">${run(TRADE_ROWS,"krwb")}</g><g class="tp-ti-a">${run(TRADE_ROWS,"a")}</g><g class="tp-ti-c">${run(TRADE_ROWS,"c")}</g></svg>`;
+  }
+  /* terminal de troca (o "Cable Club" dos jogos) */
+  const terminal=(who,cls)=>`<div class="tp-term ${cls}"><div class="tp-term-screen"><i></i></div><div class="tp-term-base"></div><b>${who}</b></div>`;
+
   /* ---------- Estrutura ---------- */
   const modal=document.createElement("div");
   modal.className="tp-modal";modal.id="tradePcModal";modal.hidden=true;
@@ -94,30 +120,34 @@
     <div class="tp-backdrop" data-tp-close></div>
     <div class="tp-machine">
       <header class="tp-head">
-        <span class="tp-led"></span><span class="tp-led y"></span><span class="tp-led g"></span>
-        <h2 id="tpTitle">PC DE TROCA</h2>
+        <span class="tp-logo">${tradeIcon(34,"spin")}</span>
+        <div class="tp-titles"><small>CENTRO POKÉMON · CLUBE DE TROCA</small><h2 id="tpTitle">PC de Troca</h2></div>
         <button type="button" class="tp-x" data-tp-close aria-label="Fechar">✕</button>
       </header>
       <nav class="tp-tabs" role="tablist">
-        <button type="button" role="tab" data-tp-tab="receive">📥 RECEBER</button>
-        <button type="button" role="tab" data-tp-tab="send">📤 ENVIAR <small>Mestre</small></button>
-        <button type="button" role="tab" data-tp-tab="file">💾 ARQUIVO</button>
+        <button type="button" role="tab" data-tp-tab="receive"><i class="tp-cur">▶</i>RECEBER</button>
+        <button type="button" role="tab" data-tp-tab="send"><i class="tp-cur">▶</i>ENVIAR <small>Mestre</small></button>
       </nav>
       <div class="tp-screen">
-        <div class="tp-scan" aria-hidden="true"></div>
-
         <section class="tp-view" data-tp-view="receive">
           <div class="tp-receive-form" id="tpReceiveForm">
-            <p class="tp-lead">Digite o código que o Mestre te mandou.</p>
+            <div class="tp-link" aria-hidden="true">
+              ${terminal("MESTRE","l")}
+              <div class="tp-cable"><i></i><i></i><i></i><i></i><span class="tp-cable-ball"></span></div>
+              ${terminal("VOCÊ","r")}
+            </div>
             <form id="tpCodeForm" autocomplete="off">
-              <input id="tpCode" class="tp-code" placeholder="XXXX-XXXX" spellcheck="false" aria-label="Código do Pokémon" maxlength="20000">
-              <button type="submit" class="tp-go">RECEBER</button>
+              <label class="tp-codebox" for="tpCode">
+                <span class="tp-cells" id="tpCells" aria-hidden="true">${Array.from({length:8},(_,i)=>`${i===4?`<em>-</em>`:""}<span></span>`).join("")}</span>
+                <input id="tpCode" class="tp-code" spellcheck="false" aria-label="Código do Pokémon (XXXX-XXXX)" maxlength="20000" autocapitalize="characters">
+              </label>
+              <button type="submit" class="tp-go"><i class="tp-cur">▶</i>RECEBER</button>
             </form>
             <p class="tp-where" id="tpWhere"></p>
-            <p class="tp-err" id="tpErr" role="alert"></p>
           </div>
           <div class="tp-show" id="tpShow" hidden>
             <div class="tp-stage" id="tpStage">
+              <div class="tp-tunnel"></div>
               <div class="tp-beam"></div>
               <div class="tp-rings"><i></i><i></i><i></i></div>
               <img class="tp-pokeball" id="tpBall" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png" alt="">
@@ -128,27 +158,20 @@
             <div class="tp-card" id="tpCard"></div>
             <div class="tp-actions" id="tpActions"></div>
           </div>
+          <div class="tp-dialog" id="tpDialog"><p id="tpSay"></p><i class="tp-more">▼</i></div>
         </section>
 
         <section class="tp-view" data-tp-view="send" hidden>
-          <p class="tp-lead">Escolha um Pokémon da sua ficha para virar código. Oficiais e fakemons, com arte, golpes e tudo mais.</p>
-          <input class="tp-search" id="tpSearch" placeholder="Filtrar por nome..." aria-label="Filtrar Pokémon">
+          <div class="tp-boxhead"><span>◀</span><b>CAIXA DA FICHA</b><span>▶</span></div>
+          <input class="tp-search" id="tpSearch" placeholder="Procurar Pokémon..." aria-label="Filtrar Pokémon">
           <div class="tp-list" id="tpList"></div>
           <div class="tp-opts">
-            <label><input type="checkbox" id="tpSingle" checked> Uso único (só um jogador recebe)</label>
-            <label><input type="checkbox" id="tpFull" checked> Enviar com HP cheio e sem status</label>
+            <label><input type="checkbox" id="tpSingle" checked><span>Uso único (só um jogador recebe)</span></label>
+            <label><input type="checkbox" id="tpFull" checked><span>Enviar com HP cheio e sem status</span></label>
           </div>
-          <button type="button" class="tp-go wide" id="tpMake" disabled>GERAR CÓDIGO</button>
+          <button type="button" class="tp-go wide" id="tpMake" disabled><i class="tp-cur">▶</i>GERAR CÓDIGO</button>
           <div class="tp-made" id="tpMade" hidden></div>
-        </section>
-
-        <section class="tp-view" data-tp-view="file" hidden>
-          <div class="tp-file">
-            <div class="tp-disk" aria-hidden="true"></div>
-            <p class="tp-lead">Carregar um <b>arquivo JSON completo</b> da ficha (o mesmo do “Exportar JSON”).</p>
-            <p class="tp-warn">⚠ Isso <b>substitui todas as fichas</b> desta tela pelo conteúdo do arquivo. Para receber só um Pokémon, use a aba Receber.</p>
-            <button type="button" class="tp-go wide" id="tpFileBtn">ESCOLHER ARQUIVO .JSON</button>
-          </div>
+          <div class="tp-dialog small"><p id="tpSaySend">Escolha um Pokémon da sua ficha. Oficiais e fakemons vão com arte, golpes e tudo mais.</p></div>
         </section>
       </div>
     </div>`;
@@ -156,6 +179,18 @@
   const $=id=>modal.querySelector("#"+id);
   let tab="receive",picked=null,lastFocus=null,busy=false,received=null;
 
+  /* caixa de texto dos jogos, com o texto aparecendo letra por letra */
+  let sayTimer=0;
+  function say(text,kind=""){
+    const el=$("tpSay");if(!el)return;clearInterval(sayTimer);const box=$("tpDialog");box.className="tp-dialog"+(kind?" "+kind:"");
+    if(reduce()){el.textContent=text;return;}
+    let i=0;el.textContent="";sayTimer=setInterval(()=>{i+=2;el.textContent=text.slice(0,i);if(i>=text.length)clearInterval(sayTimer);},22);
+  }
+  function paintCells(){
+    const v=$("tpCode").value,long=/^hh[01]\./i.test(v.trim());$("tpCode").classList.toggle("long",long);modal.querySelector(".tp-codebox").classList.toggle("long",long);
+    const c=v.replace(/[^A-Z0-9]/gi,"").toUpperCase();
+    modal.querySelectorAll("#tpCells span").forEach((sp,i)=>{sp.textContent=c[i]||"";sp.classList.toggle("cur",i===Math.min(c.length,7)&&document.activeElement===$("tpCode"));sp.classList.toggle("fill",!!c[i]);});
+  }
   function teamInfo(){
     const n=state.pokemon.filter(x=>x.storageGroup==="team").length;
     return n<TEAM_MAX?`Equipe: ${n}/${TEAM_MAX} — o Pokémon entra na sua equipe.`:`Equipe cheia (${TEAM_MAX}/${TEAM_MAX}) — o Pokémon vai para o PC.`;
@@ -165,7 +200,7 @@
     modal.querySelectorAll("[data-tp-tab]").forEach(b=>{const on=b.dataset.tpTab===t;b.classList.toggle("on",on);b.setAttribute("aria-selected",on);});
     modal.querySelectorAll("[data-tp-view]").forEach(v=>v.hidden=v.dataset.tpView!==t);
     if(t==="send")renderList();
-    if(t==="receive"){$("tpWhere").textContent=teamInfo();}
+    if(t==="receive"){$("tpWhere").textContent=teamInfo();if(!received)say("Olá! Digite o código de 8 letras que o Mestre te mandou e aperte RECEBER.");}
     sfx("select");
   }
   function open(){
@@ -178,8 +213,8 @@
   }
   function close(){if(busy)return;modal.hidden=true;document.body.classList.remove("tp-open");lastFocus?.focus?.();}
   function resetReceive(){
-    $("tpReceiveForm").hidden=false;$("tpShow").hidden=true;$("tpErr").textContent="";$("tpCode").value="";
-    $("tpWhere").textContent=teamInfo();received=null;
+    $("tpReceiveForm").hidden=false;$("tpShow").hidden=true;$("tpCode").value="";paintCells();modal.querySelector(".tp-link").classList.remove("busy");
+    $("tpWhere").textContent=teamInfo();received=null;say("Olá! Digite o código de 8 letras que o Mestre te mandou e aperte RECEBER.");
   }
 
   /* ---------- Enviar (Mestre) ---------- */
@@ -196,7 +231,7 @@
   }
   async function makeCode(){
     const p=state.pokemon.find(x=>x.id===picked);if(!p||busy)return;
-    busy=true;$("tpMake").disabled=true;$("tpMake").textContent="CONECTANDO...";
+    busy=true;$("tpMake").disabled=true;$("tpMake").innerHTML=`<i class="tp-cur">▶</i>CONECTANDO...`;
     const payload=packPokemon(p,{fullHp:$("tpFull").checked});
     const made=$("tpMade");made.hidden=false;
     try{
@@ -217,23 +252,25 @@
           <small>${esc(err.message||"")} O código offline é longo, mas funciona do mesmo jeito.</small>`;
       }catch(e2){made.innerHTML=`<p class="tp-err">Não foi possível gerar o código: ${esc(err.message||e2.message)}</p>`;}
     }
-    busy=false;$("tpMake").textContent="GERAR CÓDIGO";$("tpMake").disabled=!picked;
+    busy=false;$("tpMake").innerHTML=`<i class="tp-cur">▶</i>GERAR CÓDIGO`;$("tpMake").disabled=!picked;
   }
 
   /* ---------- Receber + animação ---------- */
   async function receive(code){
     if(busy)return;
     const value=String(code||"").trim();
-    if(!value){$("tpErr").textContent="Digite o código.";return;}
-    busy=true;$("tpErr").textContent="";
-    const go=modal.querySelector("#tpCodeForm .tp-go");go.disabled=true;go.textContent="CONECTANDO...";
+    if(!value){say("Hm… o código está vazio. Digite as 8 letras que o Mestre mandou.","err");return;}
+    busy=true;
+    const go=modal.querySelector("#tpCodeForm .tp-go");go.disabled=true;go.innerHTML=`<i class="tp-cur">▶</i>CONECTANDO...`;
+    modal.querySelector(".tp-link").classList.add("busy");say("Conectando ao Clube de Troca… Não desligue o aparelho!");
     let gift;
     try{gift=await fetchGift(value);}
-    catch(err){busy=false;go.disabled=false;go.textContent="RECEBER";$("tpErr").textContent=err.message||"Código inválido.";sfx("error");
+    catch(err){busy=false;go.disabled=false;go.innerHTML=`<i class="tp-cur">▶</i>RECEBER`;modal.querySelector(".tp-link").classList.remove("busy");say(`A troca falhou! ${err.message||"Código inválido."}`,"err");sfx("error");
       if(!reduce())$("tpCode").animate([{transform:"translateX(0)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"none"}],{duration:300});return;}
-    go.disabled=false;go.textContent="RECEBER";
+    go.disabled=false;go.innerHTML=`<i class="tp-cur">▶</i>RECEBER`;
+    await wait(900);modal.querySelector(".tp-link").classList.remove("busy");
     let p;
-    try{p=addToSheet(gift.payload);}catch(err){busy=false;$("tpErr").textContent=err.message;sfx("error");return;}
+    try{p=addToSheet(gift.payload);}catch(err){busy=false;say(err.message,"err");sfx("error");return;}
     received=p;
     await playReveal(p);
     busy=false;
@@ -246,10 +283,10 @@
     const art=artOf(p);
     if(art)mon.src=art;else mon.removeAttribute("src");
     mon.classList.toggle("noart",!art);
-    card.innerHTML=`<div class="tp-msg" id="tpMsg">Conectando ao PC de Troca...</div>`;
+    say(`O Mestre enviou ${p.name||"um Pokémon"}.`);
     sfx("type");
     await wait(900);
-    stage.className="tp-stage s-ball";$("tpMsg").textContent="Recebendo transferência...";
+    stage.className="tp-stage s-ball";say(`Recebendo ${p.name||"o Pokémon"}… Cuide bem dele!`);
     await wait(1000);
     stage.className="tp-stage s-open";sfx("page");
     await wait(450);
@@ -257,12 +294,12 @@
     await wait(900);
     stage.className="tp-stage s-done";
     sparkles();
-    const where=p.storageGroup==="team"?"entrou na sua <b>Equipe</b>!":"foi enviado para o <b>PC</b> (equipe cheia).";
     card.innerHTML=`<div class="tp-name">${esc(p.name||"Pokémon")}</div>
       <div class="tp-meta"><span>Lv${esc(p.level||1)}</span>${typeChip(p.type1)}${typeChip(p.type2)}</div>
-      <div class="tp-msg">Você recebeu <b>${esc(p.name)}</b>! Ele ${where}</div>`;
+`;
+    say(`Você recebeu ${p.name}! Ele ${p.storageGroup==="team"?"entrou na sua Equipe":"foi para o PC (equipe cheia)"}.`,"ok");
     if(!reduce())card.querySelector(".tp-name").animate([{transform:"scale(.4)",opacity:0,letterSpacing:".6em"},{transform:"scale(1.1)",opacity:1,offset:.6},{transform:"none",letterSpacing:".04em"}],{duration:600,easing:"ease-out"});
-    $("tpActions").innerHTML=`<button type="button" class="tp-go" data-tp-act="view">VER FICHA</button><button type="button" class="tp-ghost" data-tp-act="again">RECEBER OUTRO</button>`;
+    $("tpActions").innerHTML=`<button type="button" class="tp-go" data-tp-act="view"><i class="tp-cur">▶</i>VER FICHA</button><button type="button" class="tp-go ghost" data-tp-act="again"><i class="tp-cur">▶</i>RECEBER OUTRO</button>`;
     sfx("page");
     toast(`📥 ${p.name} chegou ${p.storageGroup==="team"?"na Equipe":"no PC"}!`);
   }
@@ -282,11 +319,10 @@
     const t=e.target;
     if(t.closest("[data-tp-close]")){close();return;}
     const tb=t.closest("[data-tp-tab]");if(tb&&!busy){setTab(tb.dataset.tpTab);return;}
-    const pk=t.closest("[data-tp-pick]");if(pk&&!busy){picked=pk.dataset.tpPick;$("tpMade").hidden=true;renderList();sfx("select");return;}
+    const pk=t.closest("[data-tp-pick]");if(pk&&!busy){picked=pk.dataset.tpPick;$("tpMade").hidden=true;renderList();const pp=state.pokemon.find(x=>x.id===picked);$("tpSaySend").textContent=`${pp?.name||"Pokémon"} foi escolhido. Aperte GERAR CÓDIGO e mande o código para o jogador.`;sfx("select");return;}
     if(t.closest("#tpMake")){makeCode();return;}
     const cp=t.closest("[data-tp-copy]");
     if(cp){navigator.clipboard?.writeText(cp.dataset.tpCopy).then(()=>{toast("📋 Copiado!");cp.classList.add("ok");setTimeout(()=>cp.classList.remove("ok"),1200);}).catch(()=>toast("Selecione e copie manualmente."));return;}
-    if(t.closest("#tpFileBtn")){close();document.getElementById("importInput")?.click();return;}
     const act=t.closest("[data-tp-act]");
     if(act){
       if(act.dataset.tpAct==="again"){resetReceive();$("tpCode").focus();return;}
@@ -301,21 +337,24 @@
   $("tpCodeForm").addEventListener("submit",e=>{e.preventDefault();receive($("tpCode").value);});
   $("tpCode").addEventListener("input",e=>{
     const el=e.target,v=el.value;
-    if(/^hh[01]\./i.test(v.trim())){el.classList.add("long");return;}
+    if(/^hh[01]\./i.test(v.trim())){paintCells();return;}
     el.classList.remove("long");
     const c=v.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8);
     el.value=c.length>4?c.slice(0,4)+"-"+c.slice(4):c;
+    paintCells();
   });
+  ["focus","blur","keyup","click"].forEach(ev=>$("tpCode").addEventListener(ev,paintCells));
   $("tpSearch").addEventListener("input",renderList);
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!modal.hidden)close();});
 
   // O botão Importar passa a abrir o PC de Troca.
   btn.onclick=null;
   btn.addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropagation();open();},true);
-  btn.title="PC de Troca: receber Pokémon por código, enviar (Mestre) ou importar arquivo JSON";
-  function relabel(){const l=btn.querySelector(".tb-label");if(l&&l.textContent!=="PC de Troca"){l.textContent="PC de Troca";btn.setAttribute("aria-label","PC de Troca");}else if(!l&&!btn.querySelector(".tb-ico"))btn.textContent="PC de Troca";}
+  btn.title="PC de Troca: receber Pokémon por código ou enviar (Mestre)";
+  function relabel(){const l=btn.querySelector(".tb-label");if(l&&l.textContent!=="PC de Troca"){l.textContent="PC de Troca";btn.setAttribute("aria-label","PC de Troca");}else if(!l&&!btn.querySelector(".tb-ico"))btn.textContent="PC de Troca";
+    const ic=btn.querySelector(".tb-ico");if(ic&&!ic.querySelector(".tp-tradeico"))ic.innerHTML=tradeIcon(18);}
   relabel();setTimeout(relabel,300);
   new MutationObserver(relabel).observe(btn,{childList:true,subtree:true,characterData:true});
 
-  window.hhTradePc={open,close,receive,packPokemon,offlineCode,readOffline,addToSheet};
+  window.hhTradePc={icon:tradeIcon,open,close,receive,packPokemon,offlineCode,readOffline,addToSheet};
 })();
