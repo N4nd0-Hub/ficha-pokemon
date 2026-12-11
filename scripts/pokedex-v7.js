@@ -36,6 +36,7 @@
   let ticking=false;
   addEventListener("scroll",()=>{
     if(ticking)return;ticking=true;
-    requestAnimationFrame(()=>{ticking=false;lid.classList.toggle("dx7-stuck",isDex()&&scrollY>140);});
+    requestAnimationFrame(()=>{ticking=false;// Folga entre ligar e desligar: a tampa encolhe ao grudar e isso não pode fazer ela soltar de novo.
+      const on=lid.classList.contains("dx7-stuck");lid.classList.toggle("dx7-stuck",isDex()&&(on?scrollY>60:scrollY>180));});
   },{passive:true});
 })();

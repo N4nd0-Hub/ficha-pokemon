@@ -218,7 +218,6 @@ html[data-cl-scheme="dark"] .ds-owned h5 em,html[data-sheet-mode="pokedex"] .ds-
 }
 @media (max-width:760px){
   #pageTrainer .tp7-tabs:has(> :nth-child(4)){grid-template-columns:repeat(4,1fr)}
-  .tp7-nums .ds-pd-chip{grid-column:1 / -1}
   .ds-tabs{grid-template-columns:1fr 1fr}
   .ds-item{grid-template-columns:38px minmax(0,1fr);gap:10px}
   .ds-item-ico{width:38px;height:38px;font-size:19px}

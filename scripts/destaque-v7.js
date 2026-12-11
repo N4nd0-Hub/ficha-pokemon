@@ -96,7 +96,10 @@
 
   /* ---------- Esforço ---------- */
   // 1º comando 2, 2º seguido 5, 3º 10, 4º 15, 5º 20… (+5 a cada novo turno seguido)
-  const stepCost=n=>n<=0?2:n===1?5:10+(n-2)*5;
+  const baseStep=n=>n<=0?2:n===1?5:10+(n-2)*5;
+  const hasT=id=>{try{return !!window.hhNivel?.has(id);}catch(e){return false;}};
+  // Talento Fôlego de Treinador: a sequência demora um comando a mais para subir.
+  const stepCost=n=>hasT("folego")?(n<=1?2:baseStep(n-1)):baseStep(n);
   function effectiveStreak(){
     const e=E();
     if(e.lastRound==null)return 0;
@@ -108,6 +111,8 @@
   function costOf(cmd){
     // Vale o maior: o custo próprio do comando ou o do esforço seguido.
     const s=effectiveStreak(),base=Math.max(0,Number(cmd.life??2)),eff=stepCost(s);
+    // Talento Voz de Comando: o primeiro comando da batalha sai de graça.
+    if(hasT("voz")&&!E().freeUsed)return {total:0,base,extra:0,step:s,eff,free:true};
     return {total:Math.max(base,eff),base,extra:eff>base?eff-base:0,step:s,eff};
   }
 
@@ -149,7 +154,7 @@
       <span class="ds-cmd-ico" aria-hidden="true">${c.icon}</span>
       <span class="ds-cmd-copy"><b>${esc(c.name)}</b><small>${esc(c.desc)}</small></span>
       <span class="ds-cmd-meta">
-        <i class="ds-cost${cost.extra?" up":""}" title="${cost.extra?`Esforço seguido: ${cost.eff} (o comando sozinho custa ${cost.base})`:"Custo do comando"}">−${cost.total}<span aria-hidden="true">♥</span></i>
+        <i class="ds-cost${cost.extra?" up":""}" title="${cost.extra?`Esforço seguido: ${cost.eff} (o comando sozinho custa ${cost.base})`:"Custo do comando"}">${cost.free?"GRÁTIS":`−${cost.total}<span aria-hidden="true">♥</span>`}</i>
         ${c.once?`<em>${used?"USADO":"1x/BATALHA"}</em>`:""}
       </span>
     </button>`;
@@ -158,7 +163,7 @@
   function renderPanel(){
     if(!panel)return;
     const e=E(),max=vidaMax(),pct=Math.round(e.vida/max*100);
-    const s=effectiveStreak(),next=stepCost(s);
+    const s=effectiveStreak(),next=costOf({life:2}).total;
     const steps=[0,1,2,3,4].map(i=>`<i class="${i<s?"done":i===s?"now":""}">${stepCost(i)}</i>`).join("");
     const eq=equippedCommands();
     const t=T();
@@ -181,7 +186,7 @@
           <div class="ds-effort">
             <div class="ds-effort-head"><span>ESFORÇO</span><small>Rodada ${round()}</small></div>
             <div class="ds-steps" aria-label="Custos em sequência">${steps}<i class="more">…</i></div>
-            <p>Próximo comando: <b>−${next} Vida</b>${s?` <span>(${s+1}º seguido)</span>`:""}</p>
+            <p>Próximo comando: <b>${next?`−${next} Vida`:"grátis (Voz de Comando)"}</b>${s?` <span>(${s+1}º seguido)</span>`:""}</p>
             <div class="ds-effort-ctl">
               <button type="button" data-ds="rest" ${s?"":"disabled"}>😮‍💨 Descansar 1 turno</button>
               <button type="button" data-ds="battle">⚑ Nova batalha</button>
@@ -238,6 +243,7 @@
     }
     e.vida-=cost.total;
     e.streak=cost.step+1;e.lastRound=round();
+    if(cost.free)e.freeUsed=true;
     if(c.once)e.once[c.id]=true;
 
     const tName=String(T().name||"Treinador").toUpperCase();
@@ -329,7 +335,7 @@
         sfx("select");save();renderPanel();sayBattle("O treinador respira fundo. O próximo comando volta a custar 2 de Vida.");return;
       }
       if(k==="battle"){
-        e.streak=0;e.lastRound=null;e.once={};e.log=[];
+        e.streak=0;e.lastRound=null;e.once={};e.log=[];e.freeUsed=false;
         sfx("confirm");save();renderPanel();sayBattle("Nova batalha! Esquivar! e Segure firme! estão disponíveis de novo.");return;
       }
       if(k==="goshop"){openShop();return;}
