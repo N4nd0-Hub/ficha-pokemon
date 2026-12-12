@@ -308,7 +308,8 @@
     const t=typeof ensureTrainerData==="function"?ensureTrainerData():state.trainer||{};
     renderAppearance(t.cardAppearance);
     wrap.querySelector(".tc-front").innerHTML=front(t);
-    wrap.querySelector(".tc-back").innerHTML=back(t);
+    const backEl=wrap.querySelector(".tc-back");
+    if(window.hhCardBack)window.hhCardBack.render(backEl,t);else backEl.innerHTML=back(t);
     wrap.querySelector(".tc-dossier").innerHTML=dossier(t);
   }
   wrap.querySelector(".tc-dossier").addEventListener("click",event=>{
@@ -337,12 +338,13 @@
 
   function flip(){
     card.classList.toggle("flipped");
+    if(card.classList.contains("flipped")){card.style.setProperty("--rx","0deg");card.style.setProperty("--ry","0deg");}
     sfx("page");
   }
   card.addEventListener("click",flip);
-  card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flip();}});
+  card.addEventListener("keydown",e=>{if(e.target!==card&&!e.target.matches?.("[data-cb-flip]"))return;if(e.key==="Enter"||e.key===" "){e.preventDefault();flip();}});
   card.addEventListener("pointermove",e=>{
-    if(reduceMotion()||e.pointerType!=="mouse")return;
+    if(reduceMotion()||e.pointerType!=="mouse"||card.classList.contains("flipped"))return;
     const r=card.getBoundingClientRect();
     card.style.setProperty("--rx",`${((e.clientY-r.top)/r.height-.5)*-6}deg`);
     card.style.setProperty("--ry",`${((e.clientX-r.left)/r.width-.5)*8}deg`);
