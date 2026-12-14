@@ -10,7 +10,7 @@
   if(!picker||!select||picker.classList.contains("ar-ready"))return;
   const NEW=new Set(["temple","city","mountain","ocean"]);
   const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[m]));
-  const thumb=v=>`url('assets/arenas/${v}.png?v=20261214g1')`;
+  const thumb=v=>`url('assets/arenas/${v}.png?v=20261214g2')`;
   const opts=()=>[...select.options].map(o=>({v:o.value,label:o.textContent.trim()}));
 
   picker.classList.add("ar-ready");
