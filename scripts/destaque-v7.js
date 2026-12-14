@@ -450,9 +450,9 @@
   function renderShop(){
     if(!shop)return;
     // mantém o que já foi digitado/escolhido nos campos abertos se a loja for redesenhada no meio
-    const keep=[...shop.querySelectorAll("input[id],select[id],textarea[id]")].map(el=>[el.id,el.value,document.activeElement===el]);
+    const keep=[...shop.querySelectorAll("input[id],select[id],textarea[id]")].map(el=>{let ss=null,se=null;try{ss=el.selectionStart;se=el.selectionEnd;}catch(e){}return [el.id,el.value,document.activeElement===el,ss,se];});
     renderShop.inner();
-    keep.forEach(([id,v,f])=>{const el=document.getElementById(id);if(el&&shop.contains(el)){el.value=v;if(f)el.focus();}});
+    keep.forEach(([id,v,f,ss,se])=>{const el=document.getElementById(id);if(el&&shop.contains(el)){el.value=v;if(f){el.focus({preventScroll:true});try{if(ss!=null)el.setSelectionRange(ss,se);}catch(e){}}}});
   }
   renderShop.inner=function(){
     const x=D(),spent=x.owned.reduce((s,o)=>s+o.cost,0);
@@ -630,7 +630,7 @@
     shop.addEventListener("keydown",ev=>{
       if(ev.key==="Enter"&&ev.target.id==="dsSkillName"){ev.preventDefault();buy("pericia",{name:ev.target.value,attr:$("dsSkillAttr")?.value});}
     });
-    new MutationObserver(()=>{if(tPage.dataset.tpView==="destaque")renderShop();paintHero();}).observe(tPage,{attributes:true,attributeFilter:["data-tp-view"]});
+    new MutationObserver(()=>{const a=document.activeElement;if(tPage.dataset.tpView==="destaque"&&!(shop&&a&&shop.contains(a)&&a.matches("input,select,textarea")))renderShop();paintHero();}).observe(tPage,{attributes:true,attributeFilter:["data-tp-view"]});
     renderShop();paintHero();
   }
 

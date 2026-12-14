@@ -214,9 +214,17 @@
     </li>`;
   }
 
+  // a pessoa está digitando num campo do painel? então ninguém de fora redesenha agora
+  const typing=()=>{const a=document.activeElement;return !!(root&&a&&root.contains(a)&&a.matches("input,select,textarea"));};
   function render(){
     // guarda o que a pessoa já digitou/escolheu: outras partes da ficha podem pedir um redesenho no meio da digitação
     if(root&&open)readForm();
+    const act=document.activeElement,fid=root&&act&&root.contains(act)&&act.id?act.id:"";
+    let selS=null,selE=null;try{selS=act.selectionStart;selE=act.selectionEnd;}catch(e){}
+    render.inner();
+    if(fid){const el=document.getElementById(fid);if(el&&root.contains(el)){el.focus({preventScroll:true});try{if(selS!=null)el.setSelectionRange(selS,selE);}catch(e){}}}
+  }
+  render.inner=function(){
     if(!root)return;
     const n=N(),L=n.level,pend=pendingCount();
     const levels=[];for(let i=L;i>=2;i--)levels.push(i);
@@ -346,7 +354,7 @@
     });
     ["input","change"].forEach(t=>root.addEventListener(t,ev=>{if(ev.target.matches("input,select,textarea"))readForm();}));
     root.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target.matches("input")){ev.preventDefault();root.querySelector("[data-nv-apply]")?.click();}});
-    new MutationObserver(()=>{if(tPage.dataset.tpView==="nivel")render();paintHero();}).observe(tPage,{attributes:true,attributeFilter:["data-tp-view"]});
+    new MutationObserver(()=>{if(tPage.dataset.tpView==="nivel"&&!typing())render();paintHero();}).observe(tPage,{attributes:true,attributeFilter:["data-tp-view"]});
     const head=tPage.querySelector(".tp7-head");
     if(head)new MutationObserver(()=>{if(!head.querySelector(".nv-chip"))paintHero();}).observe(head,{childList:true,subtree:true});
     ["hh:render"].forEach(ev=>document.addEventListener(ev,()=>{clearTimeout(mount.t);mount.t=setTimeout(()=>{paintHero();if(tPage.dataset.tpView==="nivel"&&!open)render();},150);}));
