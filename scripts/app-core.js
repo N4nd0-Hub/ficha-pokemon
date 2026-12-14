@@ -618,6 +618,16 @@ const trainerBagUi={
   query:""
 };
 
+/* V8 — nomes Elysianos das insígnias: cada tipagem tem o seu. */
+const ELYSIAN_BADGE_NAMES={Normal:"Aurora Eterna",Fire:"Chama Eterna",Water:"Maré Eterna",Electric:"Trovão Eterno",Grass:"Floresta Eterna",Ice:"Geleira Eterna",
+  Fighting:"Punho Eterno",Poison:"Miasma Eterno",Ground:"Cânion Eterno",Flying:"Vendaval Eterno",Psychic:"Mente Eterna",Bug:"Colmeia Eterna",
+  Rock:"Rochedo Eterno",Ghost:"Espectro Eterno",Dragon:"Escama Eterna",Dark:"Noite Eterna",Steel:"Forja Eterna",Fairy:"Encanto Eterno"};
+// Troca o nome pelo da tipagem quando ele ainda é o padrão ("Insígnia 3") ou o nome Elysiano de outra tipagem.
+function syncElysianBadgeName(badge){
+  const n=ELYSIAN_BADGE_NAMES[badge.type];if(!n)return;
+  const nm=String(badge.name||"").trim();
+  if(!nm||/^Ins[ií]gnia\s*\d*$/i.test(nm)||Object.values(ELYSIAN_BADGE_NAMES).includes(nm))badge.name=n;
+}
 function createTrainerDefaultBadges(){
   return Array.from({length:8},(_,index)=>({
     id:uid(),
@@ -877,6 +887,7 @@ function ensureTrainerData(){
     badge.name=String(badge.name??`Insígnia ${index+1}`);
     badge.earned=!!badge.earned;
     badge.type=TRAINER_BADGE_TYPES.includes(badge.type)?badge.type:"";
+    syncElysianBadgeName(badge);
     badge.note=String(badge.note??"");
   });
 
@@ -1424,7 +1435,9 @@ function renderTrainerBadges(){
 
     card.querySelector(".trainer-badge-type").addEventListener("change",event=>{
       badge.type=event.target.value;
+      syncElysianBadgeName(badge);
       renderTrainerBadges();
+      if(typeof renderTrainerSummary==="function")renderTrainerSummary();
       debouncedSave();
     });
 
