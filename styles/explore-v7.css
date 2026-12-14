@@ -525,3 +525,60 @@ body.ex7-open #hhLocalSaveButton{display:none!important}
 @media (max-width:1280px){.ex9{grid-template-columns:minmax(240px,280px) minmax(0,1fr)}.ex9-right{grid-column:1/-1;position:static}}
 @media (max-width:860px){.ex9{grid-template-columns:1fr}.ex9-right{grid-column:auto}.ex9-plaque b{font-size:11px}.ex9-gcard dl>div{grid-template-columns:1fr;gap:2px}}
 .ex7-win:has(.ex9){width:min(1560px,100%);height:min(980px,calc(100vh - 28px))}
+
+/* ============================================================
+   V9.1 — Moldura de explorador: madeira escura com cantoneiras de
+   latão, rebites e um friso de mapa; cabeçalho novo em três partes.
+   ============================================================ */
+.ex7-win{
+  --wood:#3a2414;--wood2:#5a3820;--brass:#e8b84a;--brass2:#a8761e;--parch:#f6ecd2;
+  border:0!important;border-radius:20px!important;padding:10px;
+  background:
+    radial-gradient(circle at 18px 18px,var(--brass) 0 3px,var(--brass2) 3px 4px,transparent 4.5px),
+    radial-gradient(circle at calc(100% - 18px) 18px,var(--brass) 0 3px,var(--brass2) 3px 4px,transparent 4.5px),
+    radial-gradient(circle at 18px calc(100% - 18px),var(--brass) 0 3px,var(--brass2) 3px 4px,transparent 4.5px),
+    radial-gradient(circle at calc(100% - 18px) calc(100% - 18px),var(--brass) 0 3px,var(--brass2) 3px 4px,transparent 4.5px),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 3px,transparent 3px 11px),
+    linear-gradient(180deg,var(--wood2),var(--wood))!important;
+  box-shadow:0 0 0 3px #120a04,0 0 0 6px var(--brass2),0 0 0 9px #120a04,0 12px 0 9px #120a04,0 30px 60px rgba(0,0,0,.5)!important;
+  grid-template-rows:auto 1fr;gap:8px
+}
+.ex7-win::before,.ex7-win::after{content:"";position:absolute;z-index:5;width:34px;height:34px;pointer-events:none;
+  background:conic-gradient(from 180deg at 0 0,transparent 0 0);
+  border:4px solid var(--brass);border-right:0;border-bottom:0;border-radius:10px 0 0 0;top:2px;left:2px;
+  box-shadow:inset 3px 3px 0 #fff2bf,-2px -2px 0 #120a04}
+.ex7-win::after{left:auto;right:2px;transform:scaleX(-1)}
+.ex7-win>.ex7-body{border-radius:12px;background:var(--parch)!important;box-shadow:inset 0 0 0 3px #120a04,inset 0 0 0 6px #d9c28c,inset 0 8px 18px rgba(80,50,10,.18)}
+
+/* cabeçalho em três partes: marca · painel de status · ações */
+.ex9-head{display:grid!important;grid-template-columns:auto 1fr auto;gap:14px!important;align-items:center;
+  padding:8px 12px!important;border-radius:12px;border:3px solid #120a04!important;
+  background:
+    linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px) 0 0/16px 16px,
+    linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px) 0 0/16px 16px,
+    linear-gradient(180deg,#2f7a64,#174a3c)!important;
+  box-shadow:inset 0 0 0 2px #6fc1a0,inset 0 -4px 0 rgba(0,0,0,.25),0 3px 0 #120a04}
+.ex9-head::after{display:none}
+.ex9-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.ex9-head .ex7-logo{width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8d8,#f0d48a);
+  border:3px solid #120a04;box-shadow:0 0 0 3px var(--brass),0 0 0 5px #120a04,0 4px 0 5px #120a04}
+.ex9-head .ex7-title b{font-size:22px;color:#fff6d8;text-shadow:0 3px 0 #0b2a22,2px 0 0 #0b2a22,-2px 0 0 #0b2a22}
+.ex9-head .ex7-title small{color:#bfe8d6}.ex9-head .ex7-title small i{font-style:normal;color:var(--brass)}
+.ex9-status{justify-self:center;display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:999px;
+  background:rgba(8,24,20,.55);box-shadow:inset 0 2px 0 rgba(0,0,0,.35),inset 0 0 0 2px rgba(111,193,160,.35)}
+.ex9-status .ex7-life{background:#fff7d9;box-shadow:none;border-width:2px;border-radius:999px;padding:3px 10px 3px 6px}
+.ex9-status .ex7-cond{box-shadow:none}
+.ex9-acts{display:flex;align-items:center;gap:6px}
+.ex9-acts .ex7-campbtn,.ex9-acts .ex7-back{border:3px solid #120a04;border-radius:10px;box-shadow:0 3px 0 #120a04,inset 0 0 0 2px rgba(255,255,255,.55);display:inline-flex;align-items:center;gap:6px}
+.ex9-acts .ex7-campbtn{background:linear-gradient(180deg,#fff3c4,#f3d98a)}
+.ex9-acts .ex7-back{background:linear-gradient(180deg,#ffffff,#e9e1cf);font:700 11px var(--cl-pixel,monospace)}
+.ex9-acts .ex7-campbtn:hover,.ex9-acts .ex7-back:hover{transform:translateY(-1px)}
+.gm-on .ex9-head{background:linear-gradient(180deg,#7a3aa8,#3a1a5a)!important}
+
+@media (max-width:1100px){.ex9-head{grid-template-columns:1fr auto}.ex9-status{grid-column:1/-1;grid-row:2;justify-self:stretch;flex-wrap:wrap;border-radius:14px}.ex9-status .ex7-life{flex:1}}
+@media (max-width:760px){
+  .ex7-win{padding:6px;border-radius:0!important;box-shadow:none!important}
+  .ex7-win::before,.ex7-win::after{display:none}
+  .ex9-head{grid-template-columns:1fr}.ex9-acts{flex-wrap:wrap}.ex9-acts .ex7-campbtns{flex:1}
+  .ex9-head .ex7-logo{width:40px;height:40px}
+}
