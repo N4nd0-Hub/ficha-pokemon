@@ -101,6 +101,9 @@
   }
   const furnRamp=c=>c?[shade(c,.58),shade(c,.78),c,mixW(c,.38)]:null;
   const sheetsReady=()=>!!(img(FURN_SRC)&&img(TEX_SRC));
+  const FARM_SRC=`assets/chalet/farm-sheet.png?v=${"20261214a1"}`;const farmSheet=()=>img(FARM_SRC);
+  /* desenha um pedaço da folha da fazenda */
+  const farm=(gg,sx,sy,sw,sh,dx,dy)=>{const im=farmSheet();if(!im)return false;gg.drawImage(im,sx,sy,sw,sh,Math.round(dx),Math.round(dy),sw,sh);return true;};
   const furnCache=new Map();
   function furnSprite(k,color,o){
     const F=FURN[k];if(!F)return null;if(k==="plush")return null;
@@ -188,6 +191,50 @@
   /* ---------------- chão pré-desenhado (fica em cache) ---------------- */
   function drawGrass(gg,x,y,v){px(gg,x,y,T,T,v?"#72c057":"#6cbb52");const R=rnd(x*31+y*17+3);for(let i=0;i<6;i++){px(gg,x+Math.floor(R()*15),y+Math.floor(R()*14),1,2,R()<.5?"#58a444":"#86d06a");}}
   function buildOut(){
+    if(!farmSheet())return buildOutOld();
+    const c=document.createElement("canvas");c.width=OUT_W*T;c.height=OUT_H*T;const gg=c.getContext("2d");
+    const at=(x,y)=>OUT[y]?.[x];const land=k=>k&&k!=="w";
+    for(let y=0;y<OUT_H;y++)for(let x=0;x<OUT_W;x++){const k=at(x,y),X=x*T,Y=y*T,R=rnd(x*31+y*57+5),v=R();
+      if(k==="G"){farm(gg,112,0,T,T,X,Y);continue;}
+      if(k==="p"){farm(gg,128+((x*7+y*3)%2)*16,0,T,T,X,Y);continue;}
+      if(k==="f"){farm(gg,64+Math.floor(v*3)*16,0,T,T,X,Y);continue;}
+      farm(gg,v<.4?0:v<.7?16:v<.9?32:48,0,T,T,X,Y);
+    }
+    /* bordas do caminho: a grama invade um pouco a terra */
+    for(let y=0;y<OUT_H;y++)for(let x=0;x<OUT_W;x++){if(at(x,y)!=="p")continue;const X=x*T,Y=y*T,R=rnd(x*13+y*29);
+      const edge=(dx,dy)=>{const n=at(x+dx,y+dy);return n&&n!=="p"&&n!=="w";};
+      for(let i=0;i<T;i++){const d=1+Math.floor(R()*2.6);
+        if(edge(0,-1)){px(gg,X+i,Y,1,d,"#55a64a");if(d>1)px(gg,X+i,Y+d,1,1,"#a8784a");}
+        if(edge(0,1)){px(gg,X+i,Y+T-d,1,d,"#55a64a");px(gg,X+i,Y+T-d-1,1,1,"#dcb47a");}
+        if(edge(-1,0)){px(gg,X,Y+i,d,1,"#55a64a");}
+        if(edge(1,0)){px(gg,X+T-d,Y+i,d,1,"#3f8a42");}}}
+    /* lago redondo desenhado pixel a pixel: areia, barranco, espuma e ondinhas */
+    {const RX=POND.rx+7,RY=POND.ry+7,X0=Math.floor(POND.cx-RX-5),Y0=Math.floor(POND.cy-RY-5);
+      for(let y=Y0;y<Y0+2*RY+10;y++)for(let x=X0;x<X0+2*RX+10;x++){const dx=(x+.5-POND.cx),dy=(y+.5-POND.cy),e=(dx/RX)**2+(dy/RY)**2,es=(dx/(RX+3))**2+(dy/(RY+3))**2;
+        if(es>1)continue;
+        if(e>1){px(gg,x,y,1,1,dy<0?"#a8784a":((x+y)%5?"#dcb47a":"#c4955e"));continue;}
+        const et=(dx/RX)**2+((dy+3)/RY)**2;
+        let c=e<.42?"#3470b8":"#4c92d8";
+        if(dy<0&&et>1)c="#24508e";else if(e>.88)c=dy<0?"#3470b8":"#d6f0ff";
+        else if(y%5===0&&((x+(Math.floor(y/5)%2)*4)%11)<4)c="#86c4f0";else if((x*7+y*13)%53===0)c="#d6f0ff";
+        px(gg,x,y,1,1,c);}}
+    /* vitórias-régias */
+    for(const [a,b] of [[3,20],[6,21],[4,22]]){const X=a*T+3,Y=b*T+5;
+      [[2,6],[1,8],[0,10],[0,10],[1,8],[3,4]].forEach(([o,w],r)=>px(gg,X+o,Y+r,w,1,r<2?"#4c9a4a":r>3?"#2f6e3c":"#3f8a42"));
+      px(gg,X+5,Y+2,4,1,"#4c92d8");px(gg,X+2,Y+1,2,1,"#86c862");px(gg,X+8,Y-1,3,3,"#e58ad0");px(gg,X+9,Y-1,1,1,"#f8c0e8");px(gg,X+9,Y,1,1,"#f0d070");}
+    /* enfeites espalhados (só na grama livre, longe da casa, da horta e do caminho) */
+    const busy=(x,y)=>{for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const k=at(x+dx,y+dy);if(!k||k==="p"||k==="w"||k==="G")return true;}
+      const X=x*T,Y=y*T;if(X>HOUSE.x-24&&X<HOUSE.x+HOUSE.w+24&&Y>HOUSE.y-8&&Y<HOUSE.y+HOUSE.h+24)return true;
+      if(x>=FENCE.x0-1&&x<=FENCE.x1+1&&y>=FENCE.y0-1&&y<=FENCE.y1+1)return true;if(x>=29&&y>=20)return true;if(x>=14&&x<=20&&y>=22)return true;return false;};
+    const R2=rnd(404);for(let i=0;i<70;i++){const x=1+Math.floor(R2()*(OUT_W-2)),y=2+Math.floor(R2()*(OUT_H-3)),w=R2();if(busy(x,y))continue;
+      farm(gg,w<.45?240:w<.75?208:224,0,T,T,x*T,y*T);}
+    /* cerca da horta */
+    for(let x=FENCE.x0;x<=FENCE.x1;x++)for(const y of [FENCE.y0,FENCE.y1]){if(y===FENCE.y1&&FENCE.gate.includes(x))continue;farm(gg,176,48,T,T,x*T,y*T);}
+    for(let y=FENCE.y0+1;y<FENCE.y1;y++)for(const x of [FENCE.x0,FENCE.x1])farm(gg,192,48,T,T,x*T,y*T);
+    for(const [x,y] of [[FENCE.x0,FENCE.y0],[FENCE.x1,FENCE.y0],[FENCE.x0,FENCE.y1],[FENCE.x1,FENCE.y1],[FENCE.gate[0]-1,FENCE.y1],[FENCE.gate[1]+1,FENCE.y1]])farm(gg,208,48,T,T,x*T,y*T);
+    return c;
+  }
+  function buildOutOld(){
     const c=document.createElement("canvas");c.width=OUT_W*T;c.height=OUT_H*T;const gg=c.getContext("2d");
     for(let y=0;y<OUT_H;y++)for(let x=0;x<OUT_W;x++){const k=OUT[y][x],X=x*T,Y=y*T;
       drawGrass(gg,X,Y,(x+y)%2);
@@ -299,7 +346,7 @@
     return c;
   }
   function ground(map){
-    const s=A()?.state;const key=map+JSON.stringify(map==="in"?s?.rooms||{}:{})+(map==="in"&&sheetsReady()?"+":"");
+    const s=A()?.state;const key=map+JSON.stringify(map==="in"?s?.rooms||{}:{})+(map==="in"&&sheetsReady()?"+":"")+(map==="out"&&farmSheet()?"+":"");
     if(G.ground[map]&&G.ground[map].key===key)return G.ground[map].c;
     const c=map==="out"?buildOut():buildIn();G.ground[map]={c,key};return c;
   }
@@ -646,14 +693,15 @@
 
   /* ---------------- desenho ---------------- */
   function drawTree(x,y){
+    if(farmSheet()){farm(g,((Math.round(x)*7+Math.round(y)*3)%5<3)?0:32,16,32,48,x-16,y-46);return;}
     px(g,x-2,y-10,4,10,"#6b4426");
     px(g,x-11,y-26,22,16,"#2f7a3f");px(g,x-9,y-32,18,8,"#3f8f4a");px(g,x-6,y-37,12,6,"#4fa65a");px(g,x-13,y-20,26,8,"#2a6a36");
     px(g,x-7,y-30,4,2,"#6ccf72");px(g,x+2,y-22,3,2,"#6ccf72");px(g,x-11,y-12,22,2,"rgba(0,0,0,.18)");
   }
   function drawPlot(o,t){
     const s=A().state,pl=s.plots[o.i],X=o.x,Y=o.y,locked=o.i>=s.plots.length;
-    if(locked){for(let i=0;i<4;i++)px(g,X+4+i*7,Y+10+(i%2)*9,4,5,"#4f9a3e");return;}
-    px(g,X+1,Y+1,30,30,"#6b4426");for(let r=0;r<5;r++)px(g,X+2,Y+3+r*6,28,3,"#8a5a34");
+    if(locked){if(!farm(g,208,16,32,32,X,Y))for(let i=0;i<4;i++)px(g,X+4+i*7,Y+10+(i%2)*9,4,5,"#4f9a3e");return;}
+    if(!farm(g,176,16,32,32,X,Y)){px(g,X+1,Y+1,30,30,"#6b4426");for(let r=0;r<5;r++)px(g,X+2,Y+3+r*6,28,3,"#8a5a34");}
     if(!pl)return;
     const p=Math.min(1,(Date.now()-pl.start)/(pl.end-pl.start)),c=A().cropOf(pl.slug);
     if(FA()){const st=FA().stageOf(p),cv2=c?.custom?FA().plantCanvas("c:"+c.id,st,c.color):FA().plantCanvas(pl.slug,st);const bob=st===3?Math.round(Math.sin(t/260+o.i)):0;
@@ -700,9 +748,9 @@
       if(o.k==="house"){const im=img("assets/chalet/house.png");if(im)g.drawImage(im,o.x,o.y);
         /* fumaça */for(let i=0;i<3;i++){const k=((t/1600)+i/3)%1;g.globalAlpha=.7*(1-k);px(g,Math.round(o.x+50+k*10),Math.round(o.y+16-k*30),4+Math.round(k*4),4+Math.round(k*4),"#eef");}g.globalAlpha=1;}
       else if(o.k==="tree")drawTree(o.x,o.y);
-      else if(o.k==="mailbox"){const X=o.x,Y=o.y,full=s.mail[a.myKey()]!==a.BRT().day;px(g,X-1,Y-8,2,8,"#5e3a1e");px(g,X-6,Y-16,12,9,"#181a24");px(g,X-5,Y-15,10,7,"#4f8de8");px(g,X-5,Y-15,10,2,"#7fb0ff");
+      else if(o.k==="mailbox"){const X=o.x,Y=o.y,full=s.mail[a.myKey()]!==a.BRT().day;if(!farm(g,64,32,16,32,X-8,Y-31)){px(g,X-1,Y-8,2,8,"#5e3a1e");px(g,X-6,Y-16,12,9,"#181a24");px(g,X-5,Y-15,10,7,"#4f8de8");px(g,X-5,Y-15,10,2,"#7fb0ff");}
         if(full){px(g,X+4,Y-20+Math.round(Math.sin(t/200)),2,6,"#e3262f");px(g,X+4,Y-20+Math.round(Math.sin(t/200)),4,3,"#e3262f");}}
-      else if(o.k==="board"){const X=o.x,Y=o.y;px(g,X-11,Y-4,3,4,"#5e3a1e");px(g,X+8,Y-4,3,4,"#5e3a1e");px(g,X-13,Y-22,26,18,"#181a24");px(g,X-12,Y-21,24,16,"#b88a5a");
+      else if(o.k==="board"){const X=o.x,Y=o.y;if(!farm(g,80,32,32,32,X-16,Y-31)){px(g,X-11,Y-4,3,4,"#5e3a1e");px(g,X+8,Y-4,3,4,"#5e3a1e");px(g,X-13,Y-22,26,18,"#181a24");px(g,X-12,Y-21,24,16,"#b88a5a");}
         s.mural.slice(0,4).forEach((m,i)=>{px(g,X-10+i*6,Y-19+(i%2)*4,5,6,"#fffbe8");px(g,X-8+i*6,Y-20+(i%2)*4,1,1,m.color||"#e3262f");});}
       else if(o.k==="atree"||o.k==="otree"){const t2=o.t;if(!t2||!FA()){px(g,o.x-7,o.y-3,14,4,"#6b4426");px(g,o.x-5,o.y-4,10,1,"#8a5a34");}
         else{const ready=Date.now()>=t2.next,st=o.k==="atree"?(ready?2:(!t2.harvests&&Date.now()-t2.start<(t2.next-t2.start)/2)?0:1):(ready?2:1);
@@ -713,9 +761,9 @@
         for(let i=0;i<3;i++){const k=((t/1400)+i/3)%1;g.globalAlpha=.6*(1-k);px(g,Math.round(o.x+10+k*6),Math.round(o.y-34-k*22),3+Math.round(k*3),3+Math.round(k*3),busy?"#888":"#ccd");}g.globalAlpha=1;
         if(busy&&Math.floor(t/120)%3===0)px(g,o.x-6+Math.round(Math.random()*6),o.y-12-Math.round(Math.random()*4),1,1,"#ffd23f");}
       else if(o.k==="gh"&&FA()){g.drawImage(FA().greenhouseCanvas(),o.x-17,o.y-26);}
-      else if(o.k==="csign"){const X=o.x,Y=o.y;px(g,X-1,Y-12,2,12,"#5e3a1e");px(g,X-9,Y-18,18,9,"#181a24");px(g,X-8,Y-17,16,7,"#ffd23f");px(g,X-6,Y-15,12,1,"#181a24");px(g,X-6,Y-13,9,1,"#181a24");
+      else if(o.k==="csign"){const X=o.x,Y=o.y;if(farm(g,144,32,32,32,X-16,Y-31))continue;px(g,X-1,Y-12,2,12,"#5e3a1e");px(g,X-9,Y-18,18,9,"#181a24");px(g,X-8,Y-17,16,7,"#ffd23f");px(g,X-6,Y-15,12,1,"#181a24");px(g,X-6,Y-13,9,1,"#181a24");
         for(let i=0;i<3;i++)px(g,X-14+i*10,Y-2,6,3,i%2?"#e3262f":"#f4f6fb");}
-      else if(o.k==="scare"){const X=o.x,Y=o.y;px(g,X-1,Y-16,2,16,"#8a5a34");px(g,X-7,Y-12,14,2,"#8a5a34");px(g,X-3,Y-14,6,8,"#4a7ac0");px(g,X-3,Y-20,6,6,"#ecd6a0");px(g,X-5,Y-21,10,2,"#c9a046");px(g,X-3,Y-24,6,3,"#c9a046");}
+      else if(o.k==="scare"){const X=o.x,Y=o.y;if(farm(g,112,24,32,40,X-16,Y-39))continue;px(g,X-1,Y-16,2,16,"#8a5a34");px(g,X-7,Y-12,14,2,"#8a5a34");px(g,X-3,Y-14,6,8,"#4a7ac0");px(g,X-3,Y-20,6,6,"#ecd6a0");px(g,X-5,Y-21,10,2,"#c9a046");px(g,X-3,Y-24,6,3,"#c9a046");}
       else if(o.k==="sign")drawSign(o);
       else if(o.k==="fire"||o.k==="furn"){drawFurn(g,o.f,o.x,o.y,o.c,o.o,t);}
       else if(o.k==="npc"){const n=o.n,src=n.r.img,im=src?img(src):null,hop=Math.abs(Math.sin(t/180+n.x))*2;
