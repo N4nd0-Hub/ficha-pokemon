@@ -54,7 +54,7 @@
   };
   const OPTS=[
     ["wall","Parede",[["listras","Listras"],["flores","Florido"],["estrelas","Estrelado"],["madeira","Madeira"],["xadrez","Xadrez"],["ondas","Ondas"],["lisa","Lisa"]]],
-    ["floor","Piso",[["madeira","Madeira"],["pedra","Pedra"],["tatame","Tatame"],["carpete","Carpete"],["xadrez","Xadrez"]]],
+    ["floor","Piso",[["madeira","Madeira"],["pedra","Pedra"],["tatame","Tatame"],["carpete","Carpete"],["xadrez","Xadrez"],["parquet","Taco"]]],
     ["rug","Tapete",[["redondo","Redondo"],["pokebola","Pokébola"],["listrado","Listrado"],["nenhum","Nenhum"]]],
     ["bed","Cama",[["cama","Cama"],["futon","Futon"],["pokebola","Pokébola"],["rede","Rede"]]],
     ["curtain","Cortina",[["cor","Na cor do quarto"],["branca","Branca"],["nenhuma","Nenhuma"]]],
@@ -82,7 +82,7 @@
   }
   function floorSvg(t,acc){
     const Y=79,H=41;let o="";
-    if(t==="madeira"){o=`<rect x="0" y="${Y}" width="160" height="${H}" fill="#b07a48"/>`;for(let y=Y;y<120;y+=6){o+=`<rect x="0" y="${y}" width="160" height="1" fill="#8a5a34"/>`;for(let x=((y-Y)/6%2)*18+4;x<160;x+=36)o+=`<rect x="${x}" y="${y}" width="1" height="6" fill="#8a5a34"/>`;}}
+    if(t==="madeira"||t==="parquet"){o=`<rect x="0" y="${Y}" width="160" height="${H}" fill="#b07a48"/>`;for(let y=Y;y<120;y+=6){o+=`<rect x="0" y="${y}" width="160" height="1" fill="#8a5a34"/>`;for(let x=((y-Y)/6%2)*18+4;x<160;x+=36)o+=`<rect x="${x}" y="${y}" width="1" height="6" fill="#8a5a34"/>`;}}
     else if(t==="pedra"){o=`<rect x="0" y="${Y}" width="160" height="${H}" fill="#aab3c8"/>`;for(let y=Y;y<120;y+=10)for(let x=((y-Y)/10%2)*10;x<160;x+=20)o+=`<rect x="${x}" y="${y}" width="19" height="9" fill="#bcc4d6"/><rect x="${x}" y="${y+8}" width="19" height="1" fill="#8a93aa"/>`;}
     else if(t==="tatame"){o=`<rect x="0" y="${Y}" width="160" height="${H}" fill="#c9c27a"/>`;for(let x=0;x<160;x+=40)o+=`<rect x="${x}" y="${Y}" width="2" height="${H}" fill="#2f4a2a"/>`;o+=`<rect x="0" y="${Y+20}" width="160" height="2" fill="#2f4a2a"/>`;for(let y=Y+2;y<120;y+=3)o+=`<rect x="0" y="${y}" width="160" height="1" fill="#b8b06a"/>`;}
     else if(t==="carpete"){const c=shade(acc,.75);o=`<rect x="0" y="${Y}" width="160" height="${H}" fill="${c}"/>`;for(let y=Y+2;y<120;y+=4)for(let x=((y-Y)/4%2)*2;x<160;x+=4)o+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${shade(c,1.15)}"/>`;}
