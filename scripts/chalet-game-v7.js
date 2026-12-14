@@ -127,8 +127,9 @@
   /* ---------------- mapas ---------------- */
   /* fora: 40×26 tiles; dentro: 25×20 tiles */
   const OUT_W=40,OUT_H=30,IN_W=25,IN_H=20;
-  const HOUSE={x:96,y:40,w:117,h:103,door:{x:150,y:140,w:12,h:8},spawn:{x:156,y:156}};
-  const HOUSE_WINS=[[54,29,8,6],[28,45,8,8],[46,45,8,8],[64,45,8,8],[80,45,7,8],[22,69,8,8],[42,69,8,8],[68,69,8,8],[88,69,8,8],[23,94,5,5],[39,94,5,5],[77,94,5,5]];
+  const HOUSE={x:80,y:8,w:160,h:136,door:{x:150,y:138,w:20,h:8},spawn:{x:160,y:154}};
+  const HOUSE_WINS=[[74,44,12,15],[24,84,8,12],[50,84,8,12],[102,84,8,12],[128,84,8,12],[26,118,8,8],[48,118,8,8],[104,118,8,8],[126,118,8,8],[77,120,6,4]];
+  const HOUSE_LAMPS=[[64,118],[95,118]];
   const PLOT_AT=i=>({x:(24+(i%4)*2.5)*T,y:(7+Math.floor(i/4)*3)*T});
   /* melhorias: pomar de Apricorn (embaixo à direita), pomar de berries (em cima da cerca), forja e estufa */
   const ATREE_AT=i=>({x:(31.4+(i%4)*2.1)*T,y:(22.6+Math.floor(i/4)*3)*T});
@@ -136,7 +137,7 @@
   const FORGE_AT={x:17*T,y:24.4*T},GH_AT={x:37.3*T,y:13.6*T};
   const FA=()=>window.hhFarmArt;
   const FENCE={x0:22,y0:5,x1:35,y1:16,gate:[28,29]};
-  const MAILBOX={x:184,y:150},BOARD={x:240,y:132},SCARE={x:36.6*T,y:8*T};
+  const MAILBOX={x:252,y:156},BOARD={x:290,y:150},SCARE={x:36.6*T,y:8*T};
   const POND={cx:4.6*T,cy:20.5*T,rx:3.2*T,ry:2.4*T};
   /* quartos: 3 em cima, 3 embaixo; cada um 7×5 de chão */
   const ROOM_AT=[{x:1,y:2,door:{x:4,y:7}},{x:9,y:2,door:{x:12,y:7}},{x:17,y:2,door:{x:20,y:7}},{x:1,y:14,door:{x:4,y:13}},{x:9,y:14,door:{x:12,y:13}},{x:17,y:14,door:{x:20,y:13}}];
@@ -160,7 +161,7 @@
     const out=[];const R=rnd(3);
     for(let x=0;x<OUT_W;x+=2){out.push([x*T+4+R()*6,1.2*T+R()*6]);out.push([x*T+2+R()*6,(OUT_H-0.4)*T+R()*4]);}
     for(let y=3;y<OUT_H-1;y+=2){out.push([0.3*T+R()*4,y*T+R()*6]);out.push([(OUT_W-0.7)*T+R()*4,y*T+R()*6]);}
-    for(const [x,y] of [[19,4],[23,26.5],[2,13],[15,3],[9,26],[27,22.4]])out.push([x*T,y*T]);
+    for(const [x,y] of [[19,4],[23,26.5],[2,13],[17,3],[9,26],[27,22.4]])out.push([x*T,y*T]);
     return out;
   }
   let TREES=null;
@@ -364,7 +365,7 @@
   function objects(map){
     const out=[];const s=A()?.state;if(!s)return out;
     if(map==="out"){
-      out.push({k:"house",x:HOUSE.x,y:HOUSE.y,base:HOUSE.y+HOUSE.h,solid:{x:HOUSE.x+4,y:HOUSE.y+62,w:HOUSE.w-8,h:HOUSE.h-64}});
+      out.push({k:"house",x:HOUSE.x,y:HOUSE.y,base:HOUSE.y+HOUSE.h,solid:{x:HOUSE.x+12,y:HOUSE.y+70,w:HOUSE.w-24,h:HOUSE.h-76}});
       for(const [x,y] of TREES)out.push({k:"tree",x,y,base:y,solid:{x:x-5,y:y-6,w:10,h:6}});
       out.push({k:"mailbox",x:MAILBOX.x,y:MAILBOX.y,base:MAILBOX.y,solid:{x:MAILBOX.x-4,y:MAILBOX.y-5,w:8,h:5},act:"mail",label:"Correio"});
       out.push({k:"board",x:BOARD.x,y:BOARD.y,base:BOARD.y,solid:{x:BOARD.x-12,y:BOARD.y-5,w:24,h:5},act:"board",label:"Mural"});
@@ -745,8 +746,8 @@
     list.push({k:"me",base:P.y});
     list.sort((p,q)=>p.base-q.base);
     for(const o of list){
-      if(o.k==="house"){const im=img("assets/chalet/house.png");if(im)g.drawImage(im,o.x,o.y);
-        /* fumaça */for(let i=0;i<3;i++){const k=((t/1600)+i/3)%1;g.globalAlpha=.7*(1-k);px(g,Math.round(o.x+50+k*10),Math.round(o.y+16-k*30),4+Math.round(k*4),4+Math.round(k*4),"#eef");}g.globalAlpha=1;}
+      if(o.k==="house"){const im=img("assets/chalet/house-v2.png?v=20261214b1");if(im)g.drawImage(im,o.x,o.y);
+        /* fumaça */for(let i=0;i<3;i++){const k=((t/1600)+i/3)%1;g.globalAlpha=.7*(1-k);px(g,Math.round(o.x+112+k*10),Math.round(o.y-2-k*30),4+Math.round(k*4),4+Math.round(k*4),"#eef");}g.globalAlpha=1;}
       else if(o.k==="tree")drawTree(o.x,o.y);
       else if(o.k==="mailbox"){const X=o.x,Y=o.y,full=s.mail[a.myKey()]!==a.BRT().day;if(!farm(g,64,32,16,32,X-8,Y-31)){px(g,X-1,Y-8,2,8,"#5e3a1e");px(g,X-6,Y-16,12,9,"#181a24");px(g,X-5,Y-15,10,7,"#4f8de8");px(g,X-5,Y-15,10,2,"#7fb0ff");}
         if(full){px(g,X+4,Y-20+Math.round(Math.sin(t/200)),2,6,"#e3262f");px(g,X+4,Y-20+Math.round(Math.sin(t/200)),4,3,"#e3262f");}}
@@ -804,7 +805,7 @@
     L.fillStyle=`rgba(8,12,44,${Math.min(.82,dark)})`;L.fillRect(0,0,vw,vh);L.globalCompositeOperation="destination-out";
     const hole=(x,y,r,s=1)=>{const gr=L.createRadialGradient(x-cam.x,y-cam.y,0,x-cam.x,y-cam.y,r);gr.addColorStop(0,`rgba(0,0,0,${s})`);gr.addColorStop(1,"rgba(0,0,0,0)");L.fillStyle=gr;L.beginPath();L.arc(x-cam.x,y-cam.y,r,0,7);L.fill();};
     const flick=1+Math.sin(t/90)*.04;
-    if(map==="out"){for(const [x,y,w,h] of HOUSE_WINS)hole(HOUSE.x+x+w/2,HOUSE.y+y+h/2,14*flick,.9);hole(HOUSE.x+58,HOUSE.y+100,18,.7);for(const o of OBJ.out)if(o.k==="forge")hole(o.x-6,o.y-6,30*flick,.9);hole(P.x,P.y-6,34,.75);
+    if(map==="out"){for(const [x,y,w,h] of HOUSE_WINS)hole(HOUSE.x+x+w/2,HOUSE.y+y+h/2,14*flick,.9);hole(HOUSE.x+80,HOUSE.y+130,22,.75);for(const [lx,ly] of HOUSE_LAMPS)hole(HOUSE.x+lx+2,HOUSE.y+ly,16*flick,.9);for(const o of OBJ.out)if(o.k==="forge")hole(o.x-6,o.y-6,30*flick,.9);hole(P.x,P.y-6,34,.75);
       for(const [,o] of G.others)if(o.map==="out")hole(o.x,o.y-6,26,.6);
       for(let i=0;i<10;i++){const R=rnd(i*31);const fx=(3+R()*34)*T+Math.sin(t/900+i)*12,fy=(4+R()*20)*T+Math.cos(t/700+i)*8;if(Math.sin(t/400+i*2)>0)hole(fx,fy,6,.9);}}
     else{for(const o of OBJ.in)if(o.light)hole(o.x+(FURN[o.f]?.w||1)*T/2,o.y,o.light*flick,.95);for(let i=0;i<3;i++){const r=ROOM_AT[i];hole((r.x+3.5)*T,sheetsReady()?14:(r.y-.5)*T,18,.5);}hole(P.x,P.y-6,40,.6);}
