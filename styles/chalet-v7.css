@@ -513,3 +513,103 @@ img.ch7-dc{object-fit:contain;object-position:50% 100%}
 .ch7-bench header img{width:auto}
 @media (max-width:820px){.ch7-play{display:none}}
 .cg7-seeds button:disabled{opacity:.45;cursor:not-allowed}
+
+/* ================= v2 (dez/2026): cena nova, topo novo e menu repaginado ================= */
+/* cena: arte do Pixelwright 400×160 com a casa nova */
+.ch7-stage{background-image:url("../assets/chalet/panel-scene.png?v=20261214c1")}
+.ch7-sides{background:url("../assets/chalet/panel-sides.png?v=20261214c1") center top/auto 100% repeat-x}
+.ch7-smoke{left:38.6%;top:12%}
+.ch7-field{left:57%;top:72.6%;width:41.4%;height:24%;gap:5%}
+.ch7-lawn{left:51%;width:5%;bottom:2%;height:22%}
+.ch7-crowd{left:1%;width:54%;bottom:0;height:24%}
+.ch7-sign{left:14%;top:5%;background:linear-gradient(180deg,#b8773f,#6e3f24);color:#fff3d6}
+.ch7-hot{transition:background .2s}
+.ch7-hot:hover{background:rgba(255,240,180,.16);outline:2px dashed rgba(255,248,220,.85);outline-offset:-2px;border-radius:6px}
+
+/* topo */
+.ch7-top.v2{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 14px 14px;
+  background:radial-gradient(120% 140% at 0% 0%,rgba(255,214,120,.18),transparent 55%),linear-gradient(180deg,#24453a,#173328);color:#fff;border-bottom:0}
+.ch7-top.v2::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:12px;z-index:3;pointer-events:none;
+  background:linear-gradient(135deg,#173328 33%,transparent 34%) 0 0/12px 12px repeat-x,linear-gradient(225deg,#173328 33%,transparent 34%) 0 0/12px 12px repeat-x;filter:drop-shadow(0 3px 0 #181a24)}
+.ch7-av{position:relative;width:54px;height:62px;display:grid;place-items:center;padding:0;border:3px solid #181a24;border-radius:14px;cursor:pointer;overflow:hidden;
+  background:radial-gradient(circle at 50% 120%,#6cbc56 0 45%,#3f8a42 46% 60%,transparent 61%),linear-gradient(180deg,#9fd8ff,#dff3ff);box-shadow:0 3px 0 #0e1d16}
+.ch7-av.logo{background:#fff3d6;cursor:default}.ch7-av.logo svg{width:34px;height:auto}
+.ch7-av i{width:32px;height:48px;background:var(--w) 0 0/400% 100%;image-rendering:pixelated;animation:ch7-herowalk .9s steps(4) infinite;margin-top:4px}
+@keyframes ch7-herowalk{to{background-position:133.33% 0}}
+.ch7-av small{position:absolute;left:0;right:0;bottom:0;font:700 8px var(--cl-pixel,monospace);background:rgba(24,26,36,.75);color:#fff;text-transform:uppercase;letter-spacing:.06em;transform:translateY(100%);transition:transform .15s}
+.ch7-av:hover small,.ch7-av:focus-visible small{transform:none}
+.ch7-av:hover{transform:translateY(-1px)}
+.ch7-ttl{display:grid;gap:3px;min-width:0}
+.ch7-ttl>small{font:700 9px var(--cl-pixel,monospace);letter-spacing:.1em;text-transform:uppercase;color:#bfe6c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch7-ttl>b{display:flex;align-items:center;gap:10px;font:400 24px var(--cl-title,inherit);line-height:1;text-shadow:0 2px 0 #0e1d16}
+.ch7-lv{display:inline-flex;align-items:center;gap:6px;font:700 10px var(--cl-pixel,monospace);font-style:normal;color:#2a2012;background:#fff3d6;border:2px solid #181a24;border-radius:999px;padding:2px 9px 2px 3px;text-shadow:none;letter-spacing:.04em}
+.ch7-lv i{font-style:normal;background:linear-gradient(180deg,#ffe58a,#e39a12);border:2px solid #181a24;border-radius:999px;padding:0 6px;font-size:9px}
+.ch7-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}
+.ch7-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 5px;border:2px solid rgba(255,255,255,.18);border-radius:999px;background:rgba(255,255,255,.08);color:#eaf7ee;font:700 10px var(--cl-pixel,monospace);letter-spacing:.03em;cursor:pointer;transition:background .15s,transform .15s,border-color .15s}
+.ch7-chip svg{width:16px;height:auto}
+.ch7-chip:hover{background:rgba(255,255,255,.18);transform:translateY(-1px)}
+.ch7-chip.on{border-color:#ffe58a;background:rgba(255,229,138,.18)}
+.ch7-chip.hot{background:linear-gradient(180deg,#9ff0b8,#2f9e5a);color:#0e2416;border-color:#181a24;animation:ch7-chiphot 1.6s ease-in-out infinite}
+@keyframes ch7-chiphot{50%{box-shadow:0 0 0 4px rgba(159,240,184,.3)}}
+.ch7-top.v2>.ch7-acts{display:flex;flex:none;align-items:center;gap:8px}.ch7-top.v2>.ch7-ttl{flex:none}
+.ch7-top.v2 .ch7-money{display:inline-flex;align-items:center;gap:6px;padding:5px 10px 5px 5px;border-radius:999px;box-shadow:0 3px 0 #0e1d16}
+.ch7-top.v2 .ch7-money i{font-style:normal;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:linear-gradient(180deg,#ffe58a,#e39a12);border:2px solid #181a24;font-size:10px}
+.ch7-enter{box-shadow:0 3px 0 #0e1d16}.ch7-enter svg{width:18px;height:auto}
+.ch7-ico{width:36px;height:36px;display:grid;place-items:center;border:3px solid #181a24;border-radius:10px;background:#fff8e6;color:#2a2012;font:800 15px system-ui;cursor:pointer;box-shadow:0 3px 0 #0e1d16;transition:transform .12s}
+.ch7-ico:hover{transform:translateY(-1px) rotate(-8deg)}.ch7-ico.close:hover{background:#ffd6d0;transform:translateY(-1px)}
+.ch7-ico:active{transform:translateY(2px);box-shadow:0 1px 0 #0e1d16}
+
+/* menu lateral */
+.ch7-places{gap:6px;padding:14px 10px 10px;background:url("../assets/chalet/ui-wood.png?v=20261214c1") 0 0/64px 64px;image-rendering:pixelated;border-right:4px solid #181a24}
+.ch7-place{grid-template-columns:40px minmax(0,1fr) auto;padding:7px 9px;border:3px solid #181a24;border-radius:12px;background:#fbf2dc;box-shadow:0 3px 0 #4a2a1a;image-rendering:auto;
+  transition:transform .15s,box-shadow .15s,background .15s;animation:ch7-placein .35s ease-out both;animation-delay:calc(var(--i)*25ms)}
+@keyframes ch7-placein{from{opacity:0;transform:translateX(-8px)}}
+.ch7-place::before{content:"";position:absolute;left:-3px;top:8px;bottom:8px;width:5px;border-radius:0 4px 4px 0;background:var(--pc);opacity:0;transition:opacity .15s}
+.ch7-place:hover{background:#fff;transform:translateX(3px)}
+.ch7-place:hover::before{opacity:.7}
+.ch7-place.on{background:#fff;transform:translateX(5px);box-shadow:0 3px 0 #4a2a1a,0 0 0 3px var(--pc)}
+.ch7-place.on::before{opacity:1}
+.ch7-place.lock{opacity:1;background:repeating-linear-gradient(135deg,#efe3c4 0 6px,#e8dab6 6px 12px)}
+.ch7-place.lock .ch7-pi{filter:grayscale(.7)}
+.ch7-pi{width:40px;height:40px;border:2px solid #181a24;border-radius:10px;background:color-mix(in srgb,var(--pc) 22%,#fff8e6)}
+.ch7-place.on .ch7-pi{background:linear-gradient(180deg,color-mix(in srgb,var(--pc) 55%,#fff),var(--pc))}
+.ch7-place.ready .ch7-pi{animation:ch7-bob 1.4s ease-in-out infinite}
+.ch7-pbar{display:block;height:5px;margin-top:4px;border:1.5px solid #181a24;border-radius:3px;background:#efe3c4;overflow:hidden}
+.ch7-pbar em{display:block;height:100%;background:linear-gradient(180deg,color-mix(in srgb,var(--pc) 60%,#fff),var(--pc));transition:width .6s}
+.ch7-key{font:700 9px var(--cl-pixel,monospace);color:#7a5a30;border:2px solid rgba(24,26,36,.3);border-bottom-width:3px;border-radius:5px;padding:0 4px;background:#fff8e6;opacity:.7}
+.ch7-place:hover .ch7-key,.ch7-place.on .ch7-key{opacity:1}
+.ch7-badge.lock{display:grid;place-items:center;background:#fff8e6}.ch7-badge.lock svg{width:13px;height:auto}
+.ch7-navhint{margin:6px 2px 0;font:700 9px var(--cl-pixel,monospace);color:#fff3d6;text-shadow:0 1px 0 #4a2a1a;text-align:center;letter-spacing:.05em}
+.ch7-navhint kbd{font:inherit;background:#fff3d6;color:#4a2a1a;border-radius:3px;padding:0 3px}
+
+/* conteúdo */
+.ch7-body{padding:18px;gap:14px;background:radial-gradient(120% 60% at 100% 0%,rgba(255,229,138,.25),transparent 60%),#fbf4de}
+.ch7-body>*{animation:ch7-bodyin .3s ease-out both}
+@keyframes ch7-bodyin{from{opacity:0;transform:translateY(6px)}}
+.ch7-head{padding:12px 14px;border:3px solid #181a24;border-radius:14px;background:#fffaf0;box-shadow:0 3px 0 #181a24}
+.ch7-h{display:flex;align-items:center;gap:8px;font-size:11px;color:#4a2a1a}
+.ch7-h::after{content:"";flex:1;height:3px;border-radius:2px;background:repeating-linear-gradient(90deg,#d0b890 0 6px,transparent 6px 10px)}
+.ch7-btn{transition:transform .12s,box-shadow .12s,filter .12s}
+.ch7-btn:hover{transform:translateY(-1px);filter:brightness(1.04)}
+.ch7-plot{border:3px solid #181a24;background:url("../assets/chalet/ui-soil.png?v=20261214c1") 0 0/64px 64px;image-rendering:pixelated;box-shadow:0 4px 0 #2a1608;transition:transform .15s}
+.ch7-plot>*{image-rendering:auto}
+.ch7-plot:hover{transform:translateY(-2px)}
+.ch7-plot.empty{background:url("../assets/chalet/ui-soil.png?v=20261214c1") 0 0/64px 64px;filter:saturate(.8)}
+.ch7-plot.empty:hover{filter:none}
+.ch7-plot.ready{border-color:#181a24;box-shadow:0 4px 0 #2a1608,0 0 0 4px #9ff0b8}
+.ch7-plot .ch7-bar{border-color:#181a24}
+.ch7-res{box-shadow:0 3px 0 #181a24;transition:transform .15s}.ch7-res:hover{transform:translateY(-2px)}
+
+@media (max-width:900px){.ch7-chips .ch7-chip:nth-child(n+3){display:none}}
+@media (max-width:700px){
+  .ch7-top.v2{grid-template-columns:auto minmax(0,1fr) auto;gap:8px;padding:8px 10px 12px}
+  .ch7-av{width:44px;height:50px}.ch7-av i{width:24px;height:36px}
+  .ch7-ttl>b{font-size:18px}.ch7-lv{display:none}
+  .ch7-chips{display:none}.ch7-top.v2 .ch7-money{display:none}.ch7-enter span{display:none}
+  .ch7-ico{width:32px;height:32px}
+  .ch7-places{padding:8px 6px;background-size:48px 48px}.ch7-place{transform:none!important;box-shadow:0 2px 0 #4a2a1a}.ch7-place.on{box-shadow:0 2px 0 #4a2a1a,0 0 0 2px var(--pc)}
+  .ch7-pbar,.ch7-key,.ch7-navhint{display:none}
+}
+.ch7-play{left:auto;right:12px;bottom:12px;transform:none}
+.ch7-play:hover{transform:translateY(-2px)}
+@media (max-width:700px){.ch7-play{right:6px;bottom:6px}}

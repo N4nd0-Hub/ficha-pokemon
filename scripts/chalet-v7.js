@@ -408,7 +408,13 @@
       /* rascunhos (não somem quando a tela atualiza sozinha) */
       root.addEventListener("input",e=>{const f=e.target.closest("[data-draft]");if(f){ui.draft[f.dataset.draft]=f.value;if(f.dataset.draft==="icon"||f.dataset.draft==="color"||f.dataset.draft==="name")paintDraft();return;}
         const n=e.target.closest("[data-note]");if(n){ui.note=n.value;return;}const m=e.target.closest("[data-motto]");if(m){ui.motto=m.value;}});
-      root.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.closest("[data-note]")){e.preventDefault();ui.rect=e.target.getBoundingClientRect();act("note");}});}
+      root.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.closest("[data-note]")){e.preventDefault();ui.rect=e.target.getBoundingClientRect();act("note");}});
+      /* atalhos: 1–0 trocam de lugar, ↑/↓ andam no menu, Esc fecha */
+      addEventListener("keydown",e=>{if(!root||root.hidden||document.body.classList.contains("cg7-open"))return;const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;if(e.ctrlKey||e.metaKey||e.altKey)return;
+        if(e.key==="Escape"){e.preventDefault();close();return;}
+        const list=[...root.querySelectorAll(".ch7-place")];if(!list.length)return;let k=-1;
+        if(/^[0-9]$/.test(e.key))k=(Number(e.key)+9)%10;else if(e.key==="ArrowDown"||e.key==="ArrowUp"){const cur=list.findIndex(b=>b.classList.contains("on"));k=(cur+(e.key==="ArrowDown"?1:-1)+list.length)%list.length;}
+        if(k>=0&&list[k]){e.preventDefault();act("tab",list[k].dataset.v);sfx("select");}});}
     root.hidden=false;document.body.classList.add("ch7-open");render();sfx("page");
     (async()=>{await load();render();if(C.unlocked){claimLiving().then(render).catch(()=>{});visit().then(render).catch(()=>{});}})();
     clearInterval(timer);timer=setInterval(async()=>{if(root.hidden){clearInterval(timer);return;}if(document.hidden)return;await load();render();},10000);
@@ -493,7 +499,9 @@
     return sprite(pct>.5?"s2":"s1");
   }
   /* janelas da casa (pixels da arte 320×128) */
-  const WINS=[[88,29,8,6],[62,45,8,8],[80,45,8,8],[98,45,8,8],[114,45,7,8],[56,69,8,8],[76,69,8,8],[102,69,8,8],[122,69,8,8],[57,94,5,5],[73,94,5,5],[111,94,5,5]];
+  /* cena nova (assets/chalet/panel-scene.png, 400×160): a casa fica em (40,22) */
+  const SW=400,SH=160,HX=40,HY=22;
+  const WINS=[[74,44,12,15],[24,84,8,12],[50,84,8,12],[102,84,8,12],[128,84,8,12],[26,118,8,8],[48,118,8,8],[104,118,8,8],[126,118,8,8],[77,120,6,4],[64,116,5,6],[95,116,5,6]].map(([x,y,w,h])=>[x+HX,y+HY,w,h]);
   const pct=(v,t)=>`${(v/t*100).toFixed(3)}%`;
   function scene(s){
     const lv=LEVELS[s.level];
@@ -504,7 +512,7 @@
       .map(([n,t],i)=>{const r=ROOMS.find(x=>x.n===n)||guestLook(n);return `<span class="ch7-guest${i%2?" up":""}" style="--i:${i};left:${3+i*12}%" title="${esc(n)} passou por aqui"><b style="--c:${r.color}">${esc(n)}</b>${chibi(r)}</span>`;}).join("");
     const stars=Array.from({length:46},(_,i)=>`<i style="left:${(i*53)%100}%;top:${(i*29)%58}%;--d:${(i%7)*.45}s;--s:${1+(i%3)}px"></i>`).join("");
     const clouds=[[8,"a",70],[18,"b",95],[4,"c",120],[26,"a",140],[12,"b",85]].map(([top,k,dur],i)=>`<i class="ch7-cloud c${k}" style="top:${top}%;--dur:${dur}s" data-dur="${dur}" data-i="${i}"></i>`).join("");
-    const wins=WINS.map(([x,y,w,h])=>`<i style="left:${pct(x,320)};top:${pct(y,128)};width:${pct(w,320)};height:${pct(h,128)}"></i>`).join("");
+    const wins=WINS.map(([x,y,w,h])=>`<i style="left:${pct(x,SW)};top:${pct(y,SH)};width:${pct(w,SW)};height:${pct(h,SH)}"></i>`).join("");
     const flies=Array.from({length:12},(_,i)=>`<i style="left:${4+(i*41)%92}%;top:${62+(i*17)%34}%;--d:${(i%6)*.7}s;--dx:${(i%2?1:-1)*(10+i%4*6)}px"></i>`).join("");
     return `<div class="ch7-scene">
       <div class="ch7-sky"><div class="ch7-stars">${stars}<b class="ch7-shoot"></b></div><i class="ch7-sun"></i><i class="ch7-moon"></i>${clouds}<span class="ch7-birds"><i></i><i></i><i></i></span></div>
@@ -525,22 +533,22 @@
     </div>`;
   }
   /* enfeites da cena que aparecem conforme as melhorias (coordenadas da arte 320×128) */
-  const at=(x,y,w,h)=>`left:${pct(x,320)};top:${pct(y,128)};width:${pct(w,320)};height:${pct(h,128)}`;
+  const at=(x,y,w,h)=>`left:${pct(x,SW)};top:${pct(y,SH)};width:${pct(w,SW)};height:${pct(h,SH)}`;
   function sceneDeco(s){
     if(!FA())return "";let o="";const A=FA();
-    s.trees.forEach((t,i)=>{const x=168+i*15,y=60;const st=!t?-1:Date.now()>=t.next?2:(Date.now()-t.start)<(t.next-t.start)/2&&!t.harvests?0:1;
+    s.trees.forEach((t,i)=>{const x=228+i*19,y=70;const st=!t?-1:Date.now()>=t.next?2:(Date.now()-t.start)<(t.next-t.start)/2&&!t.harvests?0:1;
       o+=st<0?`<i class="ch7-dc mound" style="${at(x+8,y+28,10,4)}"></i>`:`<img class="ch7-dc tree${st===2?" ripe":""}" style="${at(x,y,26,32)};--d:${i*.4}s" src="${A.tree("apricorn",APRS.find(a=>a.k===t.c)?.c||"#e0393e",st)}" alt="">`;});
-    s.orchard.forEach((t,i)=>{const x=38+i*13,y=100;const st=!t?-1:Date.now()>=t.next?2:1;
+    s.orchard.forEach((t,i)=>{const x=236+i*24,y=88;const st=!t?-1:Date.now()>=t.next?2:1;
       o+=st<0?`<i class="ch7-dc mound" style="${at(x+6,y+22,8,3)}"></i>`:`<img class="ch7-dc tree small${st===2?" ripe":""}" style="${at(x,y,19,24)};--d:${i*.5}s" src="${A.tree("fruit","",st,t.slug)}" alt="">`;});
-    if(s.build.forge>=1){const busy=s.forge.some(f=>f&&Date.now()<f.end);o+=`<img class="ch7-dc forge" style="${at(0,68,36,34)}" src="${A.forge(true)}" alt=""><span class="ch7-dc fsmoke${busy?" on":""}" style="${at(26,60,6,8)}"><i></i><i></i><i></i></span>${busy?`<span class="ch7-dc spark" style="${at(20,88,10,8)}"><i></i><i></i><i></i></span>`:""}`;}
-    if(s.build.farm>=3)o+=`<img class="ch7-dc gh" style="${at(286,66,34,26)}" src="${A.greenhouse()}" alt="">`;
+    if(s.build.forge>=1){const busy=s.forge.some(f=>f&&Date.now()<f.end);o+=`<img class="ch7-dc forge" style="${at(2,98,36,34)}" src="${A.forge(true)}" alt=""><span class="ch7-dc fsmoke${busy?" on":""}" style="${at(28,90,6,8)}"><i></i><i></i><i></i></span>${busy?`<span class="ch7-dc spark" style="${at(22,118,10,8)}"><i></i><i></i><i></i></span>`:""}`;}
+    if(s.build.farm>=3)o+=`<img class="ch7-dc gh" style="${at(362,74,34,26)}" src="${A.greenhouse()}" alt="">`;
     return `<div class="ch7-decos">${o}</div>`;
   }
   function hotspots(s){
-    const hs=[["casa",36,8,114,96,"Casa"],["horta",166,92,138,34,"Horta"]];
-    if(s.build.apricorn)hs.push(["apricorn",166,58,120,34,"Pomar de Apricorn"]);
-    if(s.build.forge)hs.push(["forja",0,66,36,38,"Forja"]);
-    if(s.orchard.length)hs.push(["horta",36,98,80,28,"Pomar de berries"]);
+    const hs=[["casa",40,22,160,136,"Casa"],["horta",222,108,176,50,"Horta"]];
+    if(s.build.apricorn)hs.push(["apricorn",226,66,140,32,"Pomar de Apricorn"]);
+    if(s.build.forge)hs.push(["forja",0,96,40,38,"Forja"]);
+    if(s.orchard.length)hs.push(["horta",230,88,150,20,"Pomar de berries"]);
     return hs.map(([t,x,y,w,h,l])=>`<button type="button" class="ch7-hot" style="${at(x,y,w,h)}" data-ch="tab" data-v="${t}" title="${l}"><span>${l}</span></button>`).join("");
   }
   /* aplica o horário de Brasília no céu (roda a cada segundo, sem refazer o HTML) */
@@ -573,6 +581,19 @@
       creche:s.daycare.ok&&now>=s.daycare.start+EGG_H*H?1:0,
       quartos:s.mail[myKey()]!==BRT().day?1:0};
   }
+  const PLACE_COL={inicio:"#4f8de8",casa:"#e0393e",quartos:"#a070e0",horta:"#4cae5a",apricorn:"#e08a12",forja:"#8a8f9c",treino:"#e0543a",coleta:"#c9a03a",creche:"#f28ab8",construir:"#b8773f",diario:"#3a98a0"};
+  /* quanto de cada lugar está em uso (barrinha no menu) */
+  function progOf(s,k){const n=(a,b)=>b?Math.max(0,Math.min(1,a/b)):null,now=Date.now(),mineR=s.residents.filter(mine);
+    if(k==="casa")return n(s.residents.length,LEVELS[s.level].beds);
+    if(k==="horta")return n(s.plots.filter(Boolean).length,s.plots.length);
+    if(k==="apricorn")return s.build.apricorn?n(s.trees.filter(Boolean).length,s.trees.length):null;
+    if(k==="forja")return s.build.forge?n(s.forge.filter(f=>f&&now<f.end).length,s.forge.length):null;
+    if(k==="treino")return n(mineR.filter(r=>r.job?.kind==="train").length,mineR.length);
+    if(k==="coleta")return n(mineR.filter(r=>r.job?.kind==="forage").length,mineR.length);
+    if(k==="creche")return s.daycare.ok?Math.min(1,(now-s.daycare.start)/(EGG_H*H)):(s.daycare.a||s.daycare.b)?.15:0;
+    if(k==="quartos")return n(Object.values(s.rooms||{}).filter(r=>r&&r.deco).length,ROOMS.length);
+    if(k==="construir"){const max=(LEVELS.length-1)+Object.values(BUILDS).reduce((a,b)=>a+b.levels.length-1,0);return n(Object.values(s.build).reduce((a,v)=>a+v,0)+s.level,max);}
+    return null;}
   function places(s){
     const b=s.build,rc=readyCount(s),freeP=s.plots.filter(p=>!p).length;
     return [
@@ -586,7 +607,7 @@
       ["coleta","Coleta",rc.coleta?"voltou da coleta":`${s.residents.filter(r=>r.job?.kind==="forage").length} fora`],
       ["creche","Creche",rc.creche?"tem ovo!":s.daycare.ok?"casal combinando":"vazia"],
       ["construir","Melhorias",`${Object.values(b).reduce((a,n)=>a+n,0)+s.level} construídas`],
-      ["diario","Diário",`${s.log.length} registros`]].map(([k,l,sub,lock])=>({k,l,sub,lock,ready:rc[k]||0}));
+      ["diario","Diário",`${s.log.length} registros`]].map(([k,l,sub,lock])=>({k,l,sub,lock,ready:rc[k]||0,col:PLACE_COL[k],prog:progOf(s,k)}));
   }
   function resCard(r,extra=""){
     return `<article class="ch7-res${mine(r)?" mine":""}${busy(r)?" away":""}" style="--t:${TYPE_COLOR[r.types?.[0]]||"#999"}">
@@ -812,6 +833,22 @@
     }
     return `<ol class="ch7-log">${s.log.map(l=>`<li><time>${new Date(l.at).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</time><span>${esc(l.text)}</span></li>`).join("")||`<li class="ch7-note">Nada aconteceu ainda.</li>`}</ol>`;
   }
+  /* topo: treinador animado, nome e nível do chalé, atalhos com o que está pronto e os botões */
+  function header(joined,badges){
+    const s=C.unlocked?C.state:null,lv=s?LEVELS[s.level]:null,S=TSP(),av=s&&(s.avatars?.[me()]||gmMode())&&S?(avatarOf()||"virgil"):null;
+    const who=gmMode()?`Mestre · ${esc(mesa().state.gmName||"Mesa")}${C.locked?" · trancado para os jogadores":""}`:joined?esc(mesa().state.mesaName||"Mesa"):"do grupo";
+    let chips="";
+    if(s){const rc=readyCount(s),tot=Object.values(rc).reduce((a,n)=>a+n,0),free=s.plots.filter(p=>!p).length;
+      chips=[["casa","bed",`${s.residents.length}/${lv.beds}`,"Moradores"],["horta","sprout",rc.horta?`${rc.horta} pronto${rc.horta===1?"":"s"}`:`${free} livre${free===1?"":"s"}`,"Horta",rc.horta],
+        ["inicio","trophy",tot?`${tot} pra pegar`:"tudo em dia","Prontos",tot],["quartos","mail",rc.quartos?"carta!":"correio","Correio",rc.quartos]]
+        .map(([t,ic,txt,ttl,hot])=>`<button type="button" class="ch7-chip${hot?" hot":""}${ui.tab===t?" on":""}" data-ch="tab" data-v="${t}" title="${ttl}">${PX(ic,16)}<span>${txt}</span></button>`).join("");}
+    const hero=av?`<button type="button" class="ch7-av" data-ch="pick" title="Trocar visual" style="--w:url(${stripOf(av,"w",["down"]).u})"><i></i><small>trocar</small></button>`:`<span class="ch7-av logo">${PX("house",34)}</span>`;
+    return `<header class="ch7-top v2">${hero}
+      <div class="ch7-ttl"><small>${who}</small><b>Chalé${lv?` <em class="ch7-lv"><i>Nv ${s.level+1}</i>${esc(lv.label)}</em>`:""}</b>${chips?`<span class="ch7-chips">${chips}</span>`:`<span class="ch7-chips"><span class="ch7-chip">${PX("medal",16)}<span>${badges}/5 insígnias</span></span></span>`}</div>
+      <div class="ch7-acts">${s?`<span class="ch7-money" title="Seu dinheiro"><i>₽</i>${money().toLocaleString("pt-BR")}</span>`:""}
+        ${s?`<button type="button" class="ch7-btn gold ch7-enter" data-ch="play" title="Andar pela fazenda">${PX("house",18)}<span>Entrar</span></button>`:""}
+        <button type="button" class="ch7-ico" data-ch="reload" title="Atualizar">⟳</button><button type="button" class="ch7-ico close" data-ch="close" title="Fechar (Esc)">✕</button></div></header>`;
+  }
   function render(){
     if(!root||root.hidden)return;
     const joined=inMesa();
@@ -822,12 +859,11 @@
     else if(!C.unlocked)inner=locked("Liberado pelo Mestre depois dos <b>5 ginásios</b>. Ali o grupo vai ter casa, horta, treino e creche para os Pokémon.");
     else if(C.state&&TSP()&&(ui.pick||(!C.state.avatars[me()]&&!gmMode())))inner=picker(C.state);
     else{const s=C.state;inner=`${scene(s)}
-      <div class="ch7-main"><nav class="ch7-places" aria-label="Locais do chalé">${places(s).map(p=>`<button type="button" class="ch7-place${ui.tab===p.k?" on":""}${p.lock?" lock":""}${p.ready?" ready":""}" data-ch="tab" data-v="${p.k}"><span class="ch7-pi">${ICO(p.k)}</span><span class="ch7-pt"><b>${p.l}</b><small>${esc(p.sub)}</small></span>${p.ready?`<i class="ch7-badge">${p.ready}</i>`:p.lock?`<i class="ch7-badge lock">🔨</i>`:""}</button>`).join("")}</nav>
+      <div class="ch7-main"><nav class="ch7-places" aria-label="Locais do chalé">${places(s).map((p,i)=>`<button type="button" class="ch7-place${ui.tab===p.k?" on":""}${p.lock?" lock":""}${p.ready?" ready":""}" style="--pc:${p.col||"#e39a12"};--i:${i}" data-ch="tab" data-v="${p.k}" title="${esc(p.l)}${i<10?` · atalho ${(i+1)%10}`:""}"><span class="ch7-pi">${ICO(p.k)}</span><span class="ch7-pt"><b>${p.l}</b><small>${esc(p.sub)}</small>${p.prog!=null?`<i class="ch7-pbar"><em style="width:${Math.round(p.prog*100)}%"></em></i>`:""}</span>${p.ready?`<i class="ch7-badge">${p.ready}</i>`:p.lock?`<i class="ch7-badge lock">${PX("hammer",14)}</i>`:i<10?`<kbd class="ch7-key">${(i+1)%10}</kbd>`:""}</button>`).join("")}<p class="ch7-navhint">Teclas <kbd>1</kbd>–<kbd>0</kbd> trocam de lugar</p></nav>
       <section class="ch7-body${ui.busy?" busy":""}" data-tab="${ui.tab}">${body(s)}</section></div>`;}
     const badges=(T().badges||[]).filter(b=>b&&b.earned).length;
     const html=`<div class="ch7-win" role="dialog" aria-label="Chalé">
-      <header class="ch7-top"><span class="ch7-logo">${PX("house",34)}</span><div><b>Chalé</b><small>${gmMode()?`♛ Mestre · ${esc(mesa().state.gmName||"Mesa")}${C.locked?" · trancado para os jogadores":""}`:joined?esc(mesa().state.mesaName||"Mesa"):"do grupo"} · ${C.unlocked&&C.state?`${C.state.residents.length} morador${C.state.residents.length===1?"":"es"}`:`🏅 ${badges}/5 insígnias`}</small></div>
-        ${C.unlocked&&C.state?`<span class="ch7-money" title="Seu dinheiro">₽ ${money().toLocaleString("pt-BR")}</span>`:""}${C.unlocked&&(C.state?.avatars?.[me()]||gmMode())&&TSP()?`<button type="button" class="ch7-btn ghost ch7-me" data-ch="pick" title="Trocar visual"><img src="${TSP().url(avatarOf()||"virgil")}" alt=""></button>`:""}<button type="button" class="ch7-btn ghost" data-ch="reload" title="Atualizar">⟳</button><button type="button" class="ch7-btn ghost" data-ch="close">✕ Fechar</button></header>${inner}</div>`;
+      ${header(joined,badges)}${inner}</div>`;
     if(root._html===html)return;root._html=html;
     const sc=root.querySelector(".ch7-body")?.scrollTop||0;const fx=document.activeElement;const fk=fx&&root.contains(fx)?(fx.dataset.draft||fx.dataset.note!==undefined&&"note"||fx.dataset.motto!==undefined&&"motto"):null;
     root.innerHTML=html;const b=root.querySelector(".ch7-body");if(b)b.scrollTop=ui.top?0:sc;ui.top=false;try{const on=root.querySelector(".ch7-place.on");const nav=root.querySelector(".ch7-places");if(on&&nav&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft=on.offsetLeft-nav.clientWidth/2+on.offsetWidth/2;}catch(e){}paintSky();ui.justPlanted=-1;
@@ -835,6 +871,7 @@
   }
   /* escolha do visual na primeira vez que abre o chalé */
   function strip(id,dirs){const S=TSP(),c=document.createElement("canvas");const fr=[];for(const d of dirs)for(const f of (dirs.length>1?[0]:[0,1,0,2]))fr.push([d,f]);c.width=S.W*fr.length;c.height=S.H;const g=c.getContext("2d");fr.forEach(([d,f],i)=>g.drawImage(S.canvas(id,d,f),i*S.W,0));return {u:c.toDataURL(),n:fr.length};}
+  addEventListener("hh:trainer-sprites",()=>{strips.clear();if(root&&!root.hidden){root._html="";render();}});
   const strips=new Map();const stripOf=(id,k,dirs)=>{const key=id+k;if(!strips.has(key))strips.set(key,strip(id,dirs));return strips.get(key);};
   function picker(s){
     const S=TSP(),mineName=S.byName(myName())?.id,cur=avatarOf();
