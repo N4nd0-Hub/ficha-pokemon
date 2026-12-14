@@ -847,11 +847,12 @@
         <span class="ex7-pin-name"><span class="ex7-pin-ico">${k?px(g.icon,14):"<b>?</b>"}</span>${k?esc(g.name):"???"}</span>${here?`<span class="ex7-here">${px("pin",16)} você está aqui</span>`:""}</div>`;}).join("");
     return `<div class="ex7-body ex7-mapbody${ui.mapBig?" big":""}">
       <section class="ex7-map" aria-label="Mapa de Elysius">
-        <div class="ex7-mapimg"><img src="assets/explore/elysius-map.png?v=20261214e1" alt="Mapa em pixel art de Elysius" draggable="false">
+        <div class="ex7-mapimg"><img src="assets/explore/elysius-map.png?v=20261214f1" alt="Mapa em pixel art de Elysius" draggable="false">
           <button type="button" class="ex7-mapzoom" data-ex="mapzoom" title="${ui.mapBig?"Diminuir o mapa":"Ampliar o mapa"}">${ui.mapBig?"⤡ Diminuir":"⤢ Ampliar"}</button>
           <span class="ex7-waves" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
           <span class="ex7-maplabel" style="left:47%;top:93%">Rota do Dragão</span>
           <span class="ex7-maplabel" style="left:14%;top:63%">Cidade de Helikon</span>
+          <span class="ex7-maplabel" style="left:6%;top:76%">Grande Concha</span>
           <span class="ex7-maplabel big" style="left:41%;top:59%">E L Y S I U S</span>
           ${known("frostrine")?"":`<span class="ex7-fog" style="left:-2%;top:-4%;width:68%;height:48%"></span>`}
           ${known("aelora")?"":`<span class="ex7-fog" style="left:69%;top:0%;width:33%;height:86%"></span>`}
