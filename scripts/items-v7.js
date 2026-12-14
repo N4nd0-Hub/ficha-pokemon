@@ -43,7 +43,7 @@
   const icoCache=new Map();
   function ico(name,cls="it7-px"){
     const k=name+"|"+cls;if(icoCache.has(k))return icoCache.get(k);
-    if(name==="bag"&&window.hhIcons&&/top/.test(cls)){const s=window.hhIcons.svg("bag",16,cls);icoCache.set(k,s);return s;}
+    if(name==="bag"&&window.hhIcons){const s=window.hhIcons.svg("bag",16,cls);icoCache.set(k,s);return s;}
     const rows=ICONS[name];let out="";
     if(rows){
       let rects="";rows.forEach((row,y)=>{let x=0;while(x<16){const ch=row[x];if(!PAL[ch]){x++;continue;}let w=1;while(x+w<16&&row[x+w]===ch)w++;rects+=`<rect x="${x}" y="${y}" width="${w}" height="1" fill="${PAL[ch]}"/>`;x+=w;}});
