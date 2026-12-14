@@ -62,3 +62,29 @@ html body #themeModal .th7-search input{flex:1;min-width:0;height:40px;border:0!
   html body #themeModal.ap-sheet .theme-grid.th7-grid{gap:9px!important}
   .th7-section b{font-size:14px}
 }
+
+/* V8 — estampas em pixel art com volume, em blocos 32×32 de meia-gota
+   (a estampa no canto e outra no meio). Escalas inteiras: 4× no fundo, 3× na barra. */
+html[data-motif]:not([data-sheet-mode="pokedex"]) body::before,
+html[data-motif] .ar7::before{background-size:128px 128px,auto!important}
+html[data-motif]:is([data-theme-group="game"],[data-theme-group="hero"]):not([data-sheet-mode="pokedex"]) body .topbar{background-size:96px 96px,auto,auto!important}
+html[data-motif]:not([data-sheet-mode="pokedex"]) body .drawer{background-size:96px 96px,auto!important}
+.th7-card[style*="--p-motif"] .th7-preview .ap-body{background:var(--p-motif) 0 0/64px 64px,var(--p-bg2)!important}
+.th7-card[style*="--p-motif"] .th7-preview .ap-bar{background:var(--p-motif) 0 -2px/32px 32px,linear-gradient(90deg,var(--p-a),color-mix(in srgb,var(--p-a) 70%,var(--p-b)))!important}
+
+/* V8 — efeitos em pixel por tema (camada própria, atrás de tudo, sem clique) */
+html[data-fx]:not([data-sheet-mode="pokedex"]) body::after{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:var(--cl-fx) 0 0/256px 256px,var(--cl-fx) 96px 160px/192px 192px;
+  image-rendering:pixelated;animation:th8-rise 38s linear infinite;
+}
+html[data-fx="snow"]:not([data-sheet-mode="pokedex"]) body::after,
+html[data-fx="petal"]:not([data-sheet-mode="pokedex"]) body::after{animation-name:th8-fall;animation-duration:44s}
+html[data-fx="sparkle"]:not([data-sheet-mode="pokedex"]) body::after,
+html[data-fx="spark"]:not([data-sheet-mode="pokedex"]) body::after{animation:th8-drift 60s linear infinite,th8-twinkle 3.2s steps(4) infinite}
+html[data-fx="dust"]:not([data-sheet-mode="pokedex"]) body::after{animation:th8-drift 80s linear infinite;opacity:.7}
+@keyframes th8-rise{to{background-position:0 -256px,96px -32px}}
+@keyframes th8-fall{to{background-position:256px 512px,288px 544px}}
+@keyframes th8-drift{to{background-position:256px 0,-96px 160px}}
+@keyframes th8-twinkle{0%,100%{opacity:1}50%{opacity:.45}}
+@media (prefers-reduced-motion: reduce){html[data-fx] body::after{animation:none!important}}

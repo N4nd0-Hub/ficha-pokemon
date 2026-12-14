@@ -14,44 +14,522 @@
   const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[c]));
   const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 
-  /* ---------- Estampas 16×16 (# = pixel) ---------- */
+  /* ---------- Estampas 16×16 em pixel art (V8, desenhadas no Pixelwright) ----------
+     Cada letra é um tom: o = contorno, s = sombra, m = meio, l = luz, h = brilho.
+     Os tons viram camadas translúcidas, então a estampa pega a cor de qualquer tema. */
   const MOTIF={
-    flame:["................",".......#........","......##........","......###.......",".....####..#....",".....#####.##...","....######.##...","...##########...","...###.######...","..###...#####...","..###....#####..","..####...#####..","...###########..","....#########...",".....#######....","................"],
-    leaf:["................","...........###..","........######..","......########..",".....######.##..","....######.###..","....#####.####..","...#####.#####..","...####.#####...","...###.#####....","...##.#####.....","...#.####.......","..#.............",".#..............","#...............","................"],
-    wave:["................","................","....###.........","..##...##.......",".#.......#......","#...###...#....#","...#...#...#..#.","..#.....#...##..","................","....###.........","..##...##.......",".#.......#......","#...###...#....#","...#...#...#..#.","..#.....#...##..","................"],
-    gem:["................","....########....","...#..#..#..#...","..#..#....#..#..",".##############.",".#...#....#...#.","..#...#..#...#..","...#..#..#..#...","....#..##..#....",".....#.##.#.....","......####......",".......##.......","................","................","................","................"],
-    pearl:["................",".....######.....","....#......#....","...#..##....#...","..#..#.......#..","..#..#.......#..","..#..........#..","..#..........#..","..#..........#..","...#........#...","....#......#....",".....######.....","................","................","................","................"],
-    star:["................",".......##.......",".......##.......","......####......","......####......","##############..",".############...","..##########....","...########.....","...########.....","..####..####....","..###....###....",".##........##...","................","................","................"],
-    feather:["................","............##..","..........####..","........######..",".......####.##..","......####.##...",".....####.###...","....####.###....","...####.###.....","...###.###......","...##.###.......","..#.##..........",".#..............","#...............","................","................"],
-    moon:["................",".....####.......","...######.......","..#####.........","..####..........",".####...........",".####...........",".####...........",".####...........",".#####..........","..#####.........","..########..#...","...##########...",".....######.....","................","................"],
-    sun:["................",".......##.......","..#....##....#..","...#........#...","......####......",".....######.....","....########....","##..########..##","##..########..##","....########....",".....######.....","......####......","...#........#...","..#....##....#..",".......##.......","................"],
-    sword:["................","...............#","..............##",".............##.","............##..","...........##...","..........##....",".........##.....","....#...##......",".....#.##.......","......##........",".....####.......","....##..#.......","...##...........","..##............","................"],
-    shield:["................","..############..","..#..........#..","..#..######..#..","..#..#....#..#..","..#..#....#..#..","..#..######..#..","..#..........#..","...#........#...","...#........#...","....#......#....",".....#....#.....","......####......","................","................","................"],
-    snowflake:["................",".......#........","....#..#..#.....",".....#.#.#......","......###.......","..#....#....#...","...#..###..#....","#######.#######.","...#..###..#....","..#....#....#...","......###.......",".....#.#.#......","....#..#..#.....",".......#........","................","................"],
-    yinyang:["................",".....######.....","...##....####...","..#.......####..","..#..##...####..",".#...##..#####..",".#......######..",".#....#######...",".#...##########.","..#.######..##..","..#.######..##..","...##########...",".....######.....","................","................","................"],
-    xy:["................","................","#....#..#....#..",".#..#...#....#..","..##.....#..#...","..##......##....",".#..#.....#.....","#....#....#.....","................","................","................","................","................","................","................","................"],
-    heart:["................","................","..###....###....",".#####..#####...","##############..","##############..","##############..",".############...","..##########....","...########.....","....######......",".....####.......","......##........","................","................","................"],
-    cap:["................","................","......####......","....########....","...##########...","..####....####..","..###......###..",".#############..",".##############.","###############.","................","................","................","................","................","................"],
-    hex:["................","....######......","...#......#.....","..#........#....","..#........#....","...#......#.....","....######......","..........######",".........#......","........#.......","........#.......",".........#......","..........######","................","................","................"],
-    orange:["................",".....######.....","...##########...","..#.#..##..#.#..",".#...#.##.#...#.",".#....####....#.","################",".#....####....#.",".#...#.##.#...#.","..#.#..##..#.#..","...##########...",".....######.....","................","................","................","................"],
-    grape:["................",".......#........","......#.........",".....####.......","....##..##......","....##..##......","...##..##..##...","...##..##..##...","....##..##......","....##..##......",".....####.......",".....####.......","......##........","................","................","................"],
-    sparkle:["................",".......#........",".......#........","......###.......","..###########...","......###.......",".......#.....#..",".......#....###.","............#...","...#............","..###...........","...#............","................","................","................","................"],
-    zigzag:["................","........######..",".......######...","......######....",".....######.....","....#######.....","...##########...","......######....",".....######.....","....######......","...######.......","..######........",".######.........","................","................","................"],
-    film:["................","################","#.##.##.##.##.##","################","#..............#","#..............#","#..............#","#..............#","################","#.##.##.##.##.##","################","................","................","................","................","................"],
-    flower:["................","......###.......",".....#####......","..###.###.###...",".#####.#.#####..",".######.######..","..####.#.####...","......###.......","..####.#.####...",".######.######..",".#####.#.#####..","..###.###.###...",".....#####......","......###.......","................","................"],
-    bow:["................","................","##.........##...","####.....####...","######.######...","#######.#####...","######...####...","#######.#####...","######.######...","####.##.#####...","##..##...##.....","...##.....##....","..##.......##...","................","................","................"],
-    compass:["................",".....######.....","...##......##...","..#....#.....#..",".#....###.....#.",".#...#####....#.","#.....###.....#.","#......#......#.","#......#......#.","#.....###.....#.",".#...#####....#.",".#....###.....#.","..#....#.....#..","...##......##...",".....######.....","................"]
+"flame": [
+"........o.......",
+"...o...omo..o...",
+"..omo.ommo.olo..",
+"...o..ommmo.o...",
+".....ommmmmomo..",
+"...ooommlmmmmo..",
+"..ommomlllmmmo..",
+"..ommmmlllmmmmo.",
+".osssssllllssso.",
+".osssslhhllssso.",
+".osssllhhllssso.",
+"..ossllhhllsso..",
+"..ossslhhlssso..",
+"..ossssllsssso..",
+"...oossssssoo...",
+".....oooooo....."
+],
+"leaf": [
+".............o..",
+"..........ooolo.",
+".......ooolllso.",
+"......olllllsmo.",
+".....ollslmsmo..",
+"....ollllssmmo..",
+"...ollslmmssmo..",
+"..ollllsmsmsso..",
+"..olslmsssmmso..",
+"..olmssmmssso...",
+".olmmmssmmso....",
+".ommmsmssso.....",
+".ommsmmsso......",
+"..osmmsoo.......",
+".osoooo.........",
+"oso............."
+],
+"wave": [
+"................",
+"......oooo......",
+"....oohhhhoo....",
+"...ohhlllllho...",
+"..ohllmmmmllho..",
+"..ohlmoooomlo...",
+".ohlmo.olo.o....",
+".ohlmo.ohho.....",
+"ohllmo..oo...o..",
+"ohlmmmo.....oho.",
+"ohlmmmmooooohlho",
+"ohllmmmmmmmmllmo",
+".ohhllmmmmllhmo.",
+"..oohhhhhhhhmo..",
+"....oooooooo....",
+"................"
+],
+"gem": [
+".............oo.",
+"....ooooooooohlo",
+"...ohhhhllllooo.",
+"..ohhhhllllmmo..",
+".ohhhhhllllmmmo.",
+"ohhhhhllllmmmmmo",
+".ooooooooooooooo",
+".ollllmmmmsssso.",
+"..ollllmmsssso..",
+"...olllmmssso...",
+"...olllmmsso....",
+"....ollmmsso....",
+".....olmmso.....",
+"......olso......",
+".......oo.......",
+"................"
+],
+"pearl": [
+"..............o.",
+"......oooo...olo",
+"....oohhhlooolhl",
+"...ohhhllllloolo",
+"..ohhhlllllmmoo.",
+"..ohhhhlllmmmo..",
+".ohllhhllmmmmmo.",
+".olllllmmmmmmmo.",
+".ollllmmmmmmmso.",
+".olllmmmmmmssso.",
+".olmmmmmmmslsso.",
+"..ommmmmmslsso..",
+"..ommmmsssssso..",
+"...ommsssssso...",
+"....oossssoo....",
+"......oooo......"
+],
+"star": [
+"................",
+"................",
+".......oo.......",
+"......ohlo......",
+"......ohlo......",
+".ooooohhllooooo.",
+"omllllhhllmmmmmo",
+".ommmllhlmmmmmo.",
+"..oommmmmmmmoo..",
+"....ommmssso....",
+"....ommmssso....",
+"....ommmssso....",
+"...ommmoossso...",
+"...omoo..ooso...",
+"....o......o....",
+"................"
+],
+"feather": [
+".............o..",
+"..........ooomo.",
+".........ollmso.",
+"........ollmso..",
+".......ollmsmo..",
+"......olmmomo...",
+".....olmmmsmo...",
+"....olmmosmo....",
+"...olmmssmo.....",
+"..olmmommo......",
+"..ommsmmo.......",
+"..ommsmo........",
+"...osoo.........",
+"..oso...........",
+".oso............",
+"oso............."
+],
+"moon": [
+"......oo........",
+"....oohho...l...",
+"...ohhho...lhl..",
+"..ohhho.....l...",
+".ohhhlo.........",
+".ohlllo.........",
+"ohllllo.........",
+"olllllo.........",
+"ollllmmo........",
+"olllmmmmoo...l..",
+".ommmmmmmmoolhl.",
+".ommmmmmssssslo.",
+"..ommmmsssssso..",
+"...ommsssssso...",
+"....oossssoo....",
+"......oooo......"
+],
+"sun": [
+".......o........",
+"......omo.......",
+"...o..olo...o...",
+"..omo.oooo.omo..",
+"...o.ohhllo.o...",
+"....ohllllmo....",
+"...ohlhhlmmmo...",
+".ooollhhmmmmooo.",
+"omlollmmmmmsolmo",
+".ooolmmmmsssooo.",
+"....ommmssso....",
+"...o.omssso.o...",
+"..omo.oooo.omo..",
+"...o...olo..o...",
+".......omo......",
+"........o......."
+],
+"sword": [
+"...............o",
+".............ool",
+"............ohho",
+"...........ohlmo",
+"..........ohlmo.",
+".........ohlmo..",
+"........ohlmo...",
+".......ohlmo....",
+"..o...ohlmo.....",
+".oho.ohlmo......",
+"..olohlmo.......",
+"...ollmo........",
+"...oslo.........",
+"..osooso........",
+"ooso..o.........",
+"mso............."
+],
+"shield": [
+"..oooooooooooo..",
+".ohhhhhlllllmmo.",
+".ohhhhlllllmmmo.",
+".ohhhlllllmmmmo.",
+".ohhlssssssmmmo.",
+".olllsllllsmmmo.",
+".olllsllllsmmso.",
+".olllsllllsmsso.",
+".ollmsllllsssso.",
+"..ommmsllsssso..",
+"...ommmssssso...",
+"....ommsssso....",
+".....osssso.....",
+"......osso......",
+".......oo.......",
+"................"
+],
+"snowflake": [
+".......o........",
+".....oohoo......",
+"....oloholo.....",
+"..o..olhlo..o...",
+".olo..oho..olo..",
+"..oloomhmoolo...",
+".omohloholhomoo.",
+"ohhhhhhhhhhhhhho",
+".omohloholhomoo.",
+"..oloomhmoolo...",
+".olo..oho..olo..",
+"..o..olhlo..o...",
+"....oloholo.....",
+".....oohoo......",
+".......o........",
+"................"
+],
+"yinyang": [
+".......oo.......",
+"....ooollooo....",
+"...ollllllsso...",
+"..ollllllllsso..",
+".ollllhssllssso.",
+".olllhlssllssso.",
+".olllllllllssso.",
+"olllllllllssssso",
+"olllllssssssssso",
+".olllssssssssso.",
+".olllssllssssso.",
+".olllssllssssso.",
+"..ollsssssssso..",
+"...ollsssssso...",
+"....ooossooo....",
+".......oo......."
+],
+"xy": [
+"................",
+"................",
+".oo...oo.oo...oo",
+"ohlo.olmohlo.olm",
+".ohlolmo.ohlolmo",
+"..ohlmo...ohlmo.",
+"..olmlo....olmo.",
+".olmohlo...olmo.",
+"olmo.ohlo..olmo.",
+".oo...oo...olmo.",
+"...........olmo.",
+"...........olmo.",
+"...........olmo.",
+"............oo..",
+"................",
+"................"
+],
+"heart": [
+"................",
+"....oo....oo....",
+"..oohloooohloo..",
+".ohhlllmhhlllmo.",
+".ohlhlmmhlllmmo.",
+"olllhhmlllmmmmso",
+"ollmmmmllmmmmsso",
+".ommmmmmmmsssso.",
+".ommmmmmmmsssso.",
+"..oommmmmmssoo..",
+"....ommmmmso....",
+".....ommmmo.....",
+".....ommmmo.....",
+"......ommo......",
+".......oo.......",
+"................"
+],
+"cap": [
+"................",
+"................",
+".....oooooo.....",
+"....ohhhlllo....",
+"...ohhhhhhlmo...",
+"..ohhlhoohmmmo..",
+".ohlllhhhhmmmmo.",
+".olllllmmmmmmsoo",
+"ollllllllllsssss",
+"ommmmmmmmmmsssss",
+".ooooooooooooooo",
+"................",
+"................",
+"................",
+"................",
+"................"
+],
+"hex": [
+"...oooo.........",
+"..ohhllo........",
+".ohhlllmo.....l.",
+".ollllmmo.......",
+"olllmmmmmo......",
+"ollmmmmsso......",
+".ommmmsso.......",
+".ommsssso.ooo...",
+"..osssso.ohhlo..",
+"...oooo.ohlllmo.",
+".......ohlllmmmo",
+".......ollmmmmso",
+".......olmmmmsso",
+"..m.....ommssso.",
+".........ossso..",
+"..........ooo..."
+],
+"orange": [
+".........ooo....",
+"........olllo...",
+"......oolmlllo..",
+"....oohhslllo...",
+"...ohhhlslllo...",
+"..ohslllsllmso..",
+"..ohlsllsmmsmo..",
+".ohlllslsmsmmmo.",
+".olllllhhsmmmso.",
+".olsssshhssssso.",
+".ollmmmssssssso.",
+"..ommmsmssssso..",
+"..ommsmmssssso..",
+"...osmssssssso..",
+"....oossssooo...",
+"......oooo......"
+],
+"grape": [
+"........ooooo...",
+".......osllllo..",
+".......osllllo..",
+"...ooooosollo...",
+"..ohllmosllo....",
+"..olhmmhhmmmo...",
+"..olmmslmmsso...",
+"..ommsslmssho...",
+"...oohhlmohlmo..",
+"....ollmmllmmso.",
+"....ommmslmmsso.",
+".....osshllsso..",
+"......ohhmmoo...",
+"......olmmso....",
+".......omsso....",
+"........ooo....."
+],
+"sparkle": [
+"................",
+"......l.........",
+"......l.........",
+"......l......l..",
+"......l.........",
+".....mhm........",
+".llllhhhllll....",
+".....mhm........",
+"......l.........",
+"......l.........",
+"......l.....l...",
+"......l....mhm..",
+"..........lhhhl.",
+"..m........mhm..",
+"............l...",
+"................"
+],
+"zigzag": [
+"........ohhlmmo.",
+".......ohhllmo..",
+"......ohhllmo...",
+"......ohhlmmo...",
+".....ohhlmmo....",
+"....olhhmmooo...",
+"....ollmmmmmmo..",
+"...ollmmmmmmo...",
+"..ollmmmmmmo....",
+"...oooommmo.....",
+"......ommo......",
+".....ommso......",
+".....omso.......",
+".....oso........",
+"....omo.........",
+".....o.........."
+],
+"film": [
+"................",
+"oooooooooooooooo",
+"mhmmhmmhmmhmmhmm",
+"mmmmmmmmmmmmmmmm",
+"ssssssssssssssss",
+"shhhhhhsshhhhhhs",
+"sllllllsslllllls",
+"sllllllsslllllls",
+"sllllllsslllllls",
+"sllllllsslllllls",
+"sllllllsslllllls",
+"ssssssssssssssss",
+"mmmmmmmmmmmmmmmm",
+"mhmmhmmhmmhmmhmm",
+"oooooooooooooooo",
+"................"
+],
+"flower": [
+"................",
+"......oooo......",
+".....ohlllo.....",
+"....oollmmoo....",
+"..oohllmmmhloo..",
+".ohlllmmshllmmo.",
+".ollmmmssllmmmo.",
+".olmmmshhsmmmso.",
+"..omssshsslsso..",
+"...ohllssllmo...",
+"..olllmmllmmmo..",
+"..olmmmsmmmsso..",
+"...ommssmmsso...",
+"....oooooooo....",
+"................",
+"................"
+],
+"bow": [
+"................",
+"....o......o....",
+"..oohoo..oohoo..",
+".ohlllloohllllo.",
+"ohlllmhhhhllmmmo",
+"ollsssllllsssmmo",
+"olmsssllllsssmso",
+"ommmmsllllmmssso",
+".ommssllllmssso.",
+"..oosommssosoo..",
+"....oomossoo....",
+"....ommoosso....",
+"....ommoosso....",
+"...ommo.ossso...",
+"....oo...ooo....",
+"................"
+],
+"compass": [
+".....oooooo.....",
+"....ommmmmmo....",
+"...ommmssmmmo...",
+"..olmssssssmmo..",
+".ommssshhsssmmo.",
+"ommsssshhssssmmo",
+"ommsssshhssssmmo",
+"omssmmmoommmssmo",
+"omssmmmoommmssmo",
+"ommssssllssssmmo",
+"ommssssllssssmmo",
+".ommsssllsssmmo.",
+"..ommssssssmmo..",
+"...ommmssmmmo...",
+"....ommmmmmo....",
+".....oooooo....."
+],
+"ball": [
+".....oooooo.....",
+"....ohhhlllo....",
+"...ohhhlllllo...",
+"..ohhllllllllo..",
+".ohhllllllllmmo.",
+"ohhlllllllmmmmmo",
+"ollllloooommmmmo",
+".oooooohhoooooo.",
+".oooooohhoooooo.",
+"ommmmmoooossssso",
+"ommmmmmmssssssso",
+".ommmmmssssssso.",
+"..ommsssssssso..",
+"...osssssssso...",
+"....osssssso....",
+".....oooooo....."
+]
+};
+  const TONES={
+    dark:{o:["#000000",.20],s:["#ffffff",.04],m:["#ffffff",.085],l:["#ffffff",.13],h:["#ffffff",.21]},
+    light:{o:["#000000",.13],s:["#000000",.085],m:["#000000",.055],l:["#000000",.03],h:["#ffffff",.55]}
   };
   const cache={};
-  function motifUrl(name){
-    if(!MOTIF[name])return "";
-    if(cache[name])return cache[name];
-    let d="";
-    MOTIF[name].forEach((row,y)=>{row=row.padEnd(16,".").slice(0,16);let x=0;while(x<16){if(row[x]!=="#"){x++;continue;}let w=1;while(x+w<16&&row[x+w]==="#")w++;d+=`M${x} ${y}h${w}v1h-${w}z`;x+=w;}});
-    const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 16 16' shape-rendering='crispEdges'><path fill='#ffffff' fill-opacity='.09' d='${d}'/></svg>`;
-    return cache[name]=`url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  function motifUrl(name,{boost=1,light=false}={}){
+    const rows=MOTIF[name];if(!rows)return "";
+    const key=name+"|"+boost+"|"+light;if(cache[key])return cache[key];
+    const paths={};
+    rows.forEach((row,y)=>{let x=0;while(x<16){const t=row[x];if(t==="."){x++;continue;}let w=1;while(x+w<16&&row[x+w]===t)w++;paths[t]=(paths[t]||"")+`M${x} ${y}h${w}v1h-${w}z`;x+=w;}});
+    const T=TONES[light?"light":"dark"];
+    const body=Object.entries(paths).map(([t,d])=>`<path fill='${T[t][0]}' fill-opacity='${Math.min(.9,T[t][1]*boost).toFixed(3)}' d='${d}'/>`).join("");
+    // bloco 32×32 em meia-gota: a estampa no canto e de novo no meio, com respiro entre elas
+    const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='128' height='128' viewBox='0 0 32 32' shape-rendering='crispEdges'><g>${body}</g><g transform='translate(16 16)'>${body}</g></svg>`;
+    return cache[key]=`url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
   }
+  function isLight(hex){const m=/^#?([0-9a-f]{6})$/i.exec(String(hex||"").trim());if(!m)return false;const n=parseInt(m[1],16);return (0.299*(n>>16)+0.587*((n>>8)&255)+0.114*(n&255))/255>.62;}
   window.hhThemeMotif=motifUrl;
+  /* ---------- Efeitos em pixel no fundo (V8) ----------
+     Partículas leves que passam devagar por trás da ficha: brasas sobem nos temas de fogo,
+     neve cai, bolhas sobem do mar, pétalas e folhas descem, brilhos piscam nos de joia e estrela. */
+  const FX_OF={flame:"ember",snowflake:"snow",wave:"bubble",leaf:"petal",flower:"petal",feather:"petal",grape:"petal",orange:"petal",bow:"petal",
+    gem:"sparkle",pearl:"sparkle",star:"sparkle",sparkle:"sparkle",moon:"sparkle",sun:"sparkle",xy:"sparkle",hex:"sparkle",compass:"sparkle",heart:"sparkle",
+    zigzag:"spark",sword:"dust",shield:"dust",cap:"dust",film:"dust",yinyang:"dust",ball:"dust"};
+  const FX_SHAPES={
+    ember:[["#ffd36b",.55,[[0,0],[1,0],[0,1],[1,1]]],["#ff7a3c",.4,[[0,2],[1,3]]]],
+    snow:[["#ffffff",.5,[[1,0],[0,1],[1,1],[2,1],[1,2]]]],
+    bubble:[["#ffffff",.35,[[1,0],[2,0],[0,1],[3,1],[0,2],[3,2],[1,3],[2,3]]],["#ffffff",.55,[[1,1]]]],
+    petal:[["#ffffff",.32,[[0,0],[1,0],[1,1],[2,1]]],["#ffffff",.18,[[2,2]]]],
+    sparkle:[["#ffffff",.5,[[2,0],[2,1],[0,2],[1,2],[2,2],[3,2],[4,2],[2,3],[2,4]]]],
+    spark:[["#fff2a0",.5,[[2,0],[1,1],[2,1],[0,2],[1,2],[2,3],[1,4]]]],
+    dust:[["#ffffff",.28,[[0,0],[1,0],[0,1],[1,1]]]]
+  };
+  const FX_SPOTS=[[6,4],[40,10],[22,26],[54,34],[12,46],[34,52],[48,58],[2,30]];
+  function fxUrl(kind){
+    const sh=FX_SHAPES[kind];if(!sh)return "";
+    const key="fx|"+kind;if(cache[key])return cache[key];
+    let body="";
+    FX_SPOTS.forEach(([x,y],i)=>{if(kind!=="sparkle"&&kind!=="dust"&&i%3===2)return;sh.forEach(([col,op,px])=>{const o=(op*(i%2?.7:1)).toFixed(2);body+=`<g fill='${col}' fill-opacity='${o}'>`+px.map(([a,b])=>`<rect x='${x+a}' y='${y+b}' width='1' height='1'/>`).join("")+"</g>";});});
+    const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='256' height='256' viewBox='0 0 64 64' shape-rendering='crispEdges'>${body}</svg>`;
+    return cache[key]=`url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  }
+
 
   /* ---------- Peles por geração ---------- */
   const SKIN_BY_GEN={1:"kanto",2:"johto",3:"hoenn",4:"sinnoh",5:"unova",6:"kalos",7:"alola",8:"galar",9:"paldea"};
@@ -71,14 +549,16 @@
     const skin=skinOf(key,theme);
     if(skin)root.dataset.themeSkin=skin;else delete root.dataset.themeSkin;
     // os temas especiais têm fundo próprio em special-themes-v6.css
-    if(theme.motif&&theme.motif!=="ball"&&!theme.special)root.style.setProperty("--cl-ball",motifUrl(theme.motif));
-    else root.style.removeProperty("--cl-ball");
+    if(theme.motif&&!theme.special){root.style.setProperty("--cl-ball",motifUrl(theme.motif,{light:isLight(getComputedStyle(root).getPropertyValue("--bg"))}));root.dataset.motif=theme.motif;const fk=FX_OF[theme.motif]||"dust";root.dataset.fx=fk;root.style.setProperty("--cl-fx",fxUrl(fk));}
+    else{root.style.removeProperty("--cl-ball");root.style.removeProperty("--cl-fx");delete root.dataset.motif;delete root.dataset.fx;}
   }
   if(typeof window.applyTheme==="function"){
     const original=window.applyTheme;
     window.applyTheme=function(){const r=original.apply(this,arguments);decorate();return r;};
   }
   decorate();
+  // o tom da estampa acompanha o fundo quando o modo claro/escuro muda
+  try{new MutationObserver(()=>decorate()).observe(root,{attributes:true,attributeFilter:["data-cl-scheme"]});}catch(e){}
 
   /* ---------- Seletor ---------- */
   const GROUPS=[["all","Todos"],["game","Jogos"],["hero","Protagonistas"],["classic","Clássicos"],["special","Especiais"]];
@@ -89,7 +569,7 @@
 
   function card(key,theme,active){
     const v=theme.vars||{},meta=(typeof THEME_META!=="undefined"&&THEME_META[key])||{};
-    const motif=theme.motif&&theme.motif!=="ball"?motifUrl(theme.motif).replace("fill-opacity%3D'.09'","fill-opacity%3D'.22'").replace("fill-opacity='.09'","fill-opacity='.22'"):"";
+    const motif=theme.motif?motifUrl(theme.motif,{boost:2.2,light:isLight(v["--bg"])}):"";
     const special=theme.special;
     return `<button type="button" class="theme-option ap-theme th7-card${special?` ap-special sp-${esc(key)}`:""}${active?" active":""}" data-theme="${esc(key)}" aria-pressed="${active}"
         style="--p-bg:${esc(v["--bg"])};--p-bg2:${esc(v["--bg2"])};--p-panel:${esc(v["--panel"])};--p-panel2:${esc(v["--panel2"])};--p-line:${esc(v["--line"])};--p-text:${esc(v["--text"])};--p-muted:${esc(v["--muted"])};--p-a:${esc(v["--accent"])};--p-b:${esc(v["--accent2"])}${motif?`;--p-motif:${esc(motif)}`:""}">
