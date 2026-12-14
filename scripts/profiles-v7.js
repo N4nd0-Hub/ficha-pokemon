@@ -231,7 +231,7 @@
   /* Botão no topo, ao lado da Arena */
   function mountButton(){
     if(document.getElementById("hhProfilesBtn"))return;
-    const html=`<button type="button" id="hhProfilesBtn" class="pf7-open-btn" title="Fichas de jogador: vários treinadores" aria-label="Fichas de jogador">${PX("people",18)||"👥"}<span>Fichas</span></button>`;
+    const html=`<button type="button" id="hhProfilesBtn" class="pf7-open-btn" title="Fichas de jogador: vários treinadores" aria-label="Fichas de jogador">${window.hhIcons?window.hhIcons.svg("cards",18,"px-ico"):(PX("people",18)||"👥")}<span>Fichas</span></button>`;
     const arena=document.getElementById("hhArenaBtn");
     if(arena)arena.insertAdjacentHTML("afterend",html);
     else document.querySelector(".topbar .brand")?.insertAdjacentHTML("afterend",html);

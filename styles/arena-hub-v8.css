@@ -173,3 +173,8 @@ html body .topbar #hhArenaBtn .ar7-open-dot{top:-7px;right:-7px;border-color:#18
 .ar10-pips svg{width:16px;height:auto}
 .ar10-pips b{margin-left:4px;font:700 10px var(--cl-pixel,monospace)}
 @media (max-width:700px){.ar10-chalet.v2{grid-template-columns:40% minmax(0,1fr)!important;background-size:auto,auto 100%,auto}.ar10-chalet.v2 .ar10-cta{grid-column:2;justify-self:start;text-align:left}}
+/* V8 — ícone da Aventura é uma bússola: fundo azul-petróleo para o dourado aparecer */
+html body .topbar #hhArenaBtn .ar7-open-ico{background:linear-gradient(180deg,#5fc4d0,#2c8a98 50%,#1b5f6c)}
+html body .topbar #hhArenaBtn:hover .ar7-open-ico svg{animation:ar8-compass 1.2s ease-in-out}
+@keyframes ar8-compass{0%,100%{transform:rotate(0)}30%{transform:rotate(-14deg)}60%{transform:rotate(10deg)}}
+.ar7-title b .px-ico,.ar10-acts .px-ico,.ar8-pill .px-ico,.ar10-rules .px-ico{vertical-align:-2px}

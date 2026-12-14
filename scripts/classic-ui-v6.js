@@ -56,7 +56,7 @@
     btn.className="cl-sound-btn";
     const sync=()=>{
       btn.setAttribute("aria-pressed",String(soundOn));
-      btn.textContent=soundOn?"♪":"♪̸";
+      if(window.hhIcons)btn.innerHTML=window.hhIcons.svg(soundOn?"note":"mute",18,"cl-px");else btn.textContent=soundOn?"♪":"♪̸";
       btn.title=soundOn?"Som dos menus ligado — clique para silenciar":"Som dos menus desligado — clique para ligar";
       btn.setAttribute("aria-label",btn.title);
     };
@@ -97,7 +97,7 @@
     document.documentElement.dataset.clScheme=dark?"dark":"light";
     const btn=document.getElementById("clSchemeBtn");
     if(btn){
-      btn.textContent=SCHEME_LABEL[pref];
+      if(window.hhIcons)btn.innerHTML=window.hhIcons.svg({light:"sun",dark:"moon",auto:"auto"}[pref],18,"cl-px");else btn.textContent=SCHEME_LABEL[pref];
       btn.title=`${SCHEME_TITLE[pref]} — clique para trocar`;
       btn.setAttribute("aria-label",btn.title);
     }
