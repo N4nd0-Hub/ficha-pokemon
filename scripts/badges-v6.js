@@ -153,7 +153,13 @@
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${N} ${H}" shape-rendering="crispEdges">${out}</svg>`;
   }
 
-  /* ---------- Estilo grego: moeda de ouro em mármore com coroa de louros ---------- */
+  /* ---------- Estilo Elysiano (V8): moeda de ouro em mármore com coroa de louros ----------
+     Símbolos 16×16 em relevo com 5 tons (o contorno, s sombra, m meio, l luz, h brilho),
+     desenhados no Pixelwright. A fita e a gema do topo levam a cor do tipo. */
+  const SYM={"Normal": [".......o........", "......omo.......", "...o..olo...o...", "..omo.oooo.omo..", "...o.ohhllo.o...", "....ohllllmo....", "...ohlhhlmmmo...", ".ooollhhmmmmooo.", "omlollmmmmmsolmo", ".ooolmmmmsssooo.", "....ommmssso....", "...o.omssso.o...", "..omo.oooo.omo..", "...o...olo..o...", ".......omo......", "........o......."], "Fire": ["........o.......", "...o...omo..o...", "..omo.ommo.olo..", "...o..ommmo.o...", ".....ommmmmomo..", "...ooommlmmmmo..", "..ommomlllmmmo..", "..ommmmlllmmmmo.", ".osssssllllssso.", ".osssslhhllssso.", ".osssllhhllssso.", "..ossllhhllsso..", "..ossslhhlssso..", "..ossssllsssso..", "...oossssssoo...", ".....oooooo....."], "Water": ["................", "......oooo......", "....oohhhhoo....", "...ohhlllllho...", "..ohllmmmmllho..", "..ohlmoooomlo...", ".ohlmo.olo.o....", ".ohlmo.ohho.....", "ohllmo..oo...o..", "ohlmmmo.....oho.", "ohlmmmmooooohlho", "ohllmmmmmmmmllmo", ".ohhllmmmmllhmo.", "..oohhhhhhhhmo..", "....oooooooo....", "................"], "Electric": ["........ohhlmmo.", ".......ohhllmo..", "......ohhllmo...", "......ohhlmmo...", ".....ohhlmmo....", "....olhhmmooo...", "....ollmmmmmmo..", "...ollmmmmmmo...", "..ollmmmmmmo....", "...oooommmo.....", "......ommo......", ".....ommso......", ".....omso.......", ".....oso........", "....omo.........", ".....o.........."], "Grass": [".............o..", "..........ooolo.", ".......ooolllso.", "......olllllsmo.", ".....ollslmsmo..", "....ollllssmmo..", "...ollslmmssmo..", "..ollllsmsmsso..", "..olslmsssmmso..", "..olmssmmssso...", ".olmmmssmmso....", ".ommmsmssso.....", ".ommsmmsso......", "..osmmsoo.......", ".osoooo.........", "oso............."], "Ice": [".......o........", ".....oohoo......", "....oloholo.....", "..o..olhlo..o...", ".olo..oho..olo..", "..oloomhmoolo...", ".omohloholhomoo.", "ohhhhhhhhhhhhhho", ".omohloholhomoo.", "..oloomhmoolo...", ".olo..oho..olo..", "..o..olhlo..o...", "....oloholo.....", ".....oohoo......", ".......o........", "................"], "Fighting": ["................", "...oooooooooo...", "..ohhlohlolmlo..", "..ohllohlolmmo..", "..ohllohlolmmoo.", "..ollloollommmo.", "..ooooooooooomo.", ".ohhllllllmmmmo.", ".ohlllllllmmmso.", ".olllllllmmmsso.", "..ollllmmmmsso..", "..olmmmmmmssso..", "...ommmmmsssso..", "...ommmmmsssso..", "...oooooooooo...", "................"], "Poison": ["......oooo......", "......ohlo......", "......ohmo...l..", ".....ohhmmo.....", "....ohhlmmmom...", "...ohllllmmso.h.", "..ohlllllmmmso..", "..oooooooooooo..", ".ohllhllmmmmsso.", ".ollhhlmmmhmsso.", ".olllllmmmmmsso.", ".ollllmmmmmssso.", "..olmmmmmmsssso.", "...oossssssoo...", ".....oooooo.....", "................"], "Ground": ["................", "................", ".......oo.......", "......ohho......", ".....ohhlmo.....", "....ohhllmmo....", "...ohlllmmmso...", "..ohllomomsmso..", ".ohlloo.ooosmso.", "oooooo....oooooo", "ohhhhhllllmmmmso", "oooooooooooooooo", "ohllllllmmmmmsso", "oooooooooooooooo", "................", "................"], "Flying": ["................", "oo..............", "ohoo............", "ohhlooo.........", ".ohhllmooo......", ".ohhlllmmmoo....", "..ohhhllmmmmoo..", "..oohhhlllmmmmo.", "...oohhhhlllmmso", "....oooohhllmsso", "......oohhlmssso", ".......oohllssso", ".........oolsso.", "...........ooo..", "................", "................"], "Psychic": ["................", "........l.......", "................", "...loooooooool..", "..ohhhhhhhhhho..", ".ohhhhhlllhhhho.", "ohhllhhhlmmllhho", "olllllloommllllo", "olllllmoomsllllo", "ollllmmmsssllllo", ".ollllmsssllllo.", "..ohllllllllho..", "...oooooooooo...", "................", "................", "................"], "Bug": [".....m.....m....", "....m.oooo..m...", ".....osssso.....", "....oslsssso....", "....osssssso....", "...ohhsssslmo...", "..ohhlllolmmmo..", ".sohllhlommmmos.", ".ohllhlmommmmso.", ".ollllmmomlmsso.", ".slllmmmommssss.", "..olmmmmomssso..", "..ommmmmosssso..", ".s.ommmsossso.s.", "....omssosso....", ".....oooooo....."], "Rock": ["................", ".....oooooo.....", "...oohhhlllo....", "..ohhhllllllo...", ".ohhholllhlmmo..", ".ohhlholllmmmmo.", ".ollhlolmmmmmmo.", "ollllllommmmmmo.", "olllllmmomoooso.", "olllmmmmooomsso.", ".olmmmmmomsssso.", ".ommmmmoossssso.", ".ommmmmossssso..", "..ommmsosssoo...", "...ooosssso.....", "......oooo......"], "Ghost": ["......oooo......", "....oohhlloo....", "...ohhhlllllo...", "..ohhllllllmmo..", "..ohlllllmmmmo..", ".ohlllllmmmmmmo.", ".olllhommhommso.", ".ollloommoossso.", ".ollloommoossso.", ".ollllmmmmmssso.", ".olllloooomssso.", ".ollllmmmmmssso.", ".ollllmmmmmssso.", ".ollllmmmmmssso.", "..oomooomooomo..", "....o...o...o..."], "Dragon": ["................", ".oo.......oo....", ".ohoo....ohlo...", "..ohlo..ohlmo...", "..ohhloohhmmo...", "...ohhlhhlmmooo.", "...ohhllllmmmlho", "..ohhlo.lmmmmlmo", "..ohllllmmmmmmso", "..ohlllmmmmsssso", "...ollmmmooooo..", "...olmmmo.ohlo..", "....ommso.olmo..", "....ommso..oo...", ".....ooo........", "................"], "Dark": ["......oo........", "....oohho...l...", "...ohhho...lhl..", "..ohhho.....l...", ".ohhhlo.........", ".ohlllo.........", "ohllllo.........", "olllllo.........", "ollllmmo........", "olllmmmmoo...l..", ".ommmmmmmmoolhl.", ".ommmmmmssssslo.", "..ommmmsssssso..", "...ommsssssso...", "....oossssoo....", "......oooo......"], "Steel": ["..oooooooooooo..", ".ohhhhhlllllmmo.", ".ohhhhlllllmmmo.", ".ohhhlllllmmmmo.", ".ohhlssssssmmmo.", ".olllsllllsmmmo.", ".olllsllllsmmso.", ".olllsllllsmsso.", ".ollmsllllsssso.", "..ommmsllsssso..", "...ommmssssso...", "....ommsssso....", ".....osssso.....", "......osso......", ".......oo.......", "................"], "Fairy": [".............o..", ".......o....olo.", "......olo..oohoo", "......olo.olhhhl", "......olo..oohoo", "......olo...olo.", "......olo....o..", ".ooooomhmooooo..", "olllllhhhlllllo.", ".ooooomhmooooo..", "......olo.......", "...o..olo.......", "..oho.olo.......", ".ohhhoolo.......", "..oho.olo.......", "...o...o........"]};
+  const NAMES={Normal:"Aurora Eterna",Fire:"Chama Eterna",Water:"Maré Eterna",Electric:"Trovão Eterno",Grass:"Floresta Eterna",Ice:"Geleira Eterna",
+    Fighting:"Punho Eterno",Poison:"Miasma Eterno",Ground:"Cânion Eterno",Flying:"Vendaval Eterno",Psychic:"Mente Eterna",Bug:"Colmeia Eterna",
+    Rock:"Rochedo Eterno",Ghost:"Espectro Eterno",Dragon:"Escama Eterna",Dark:"Noite Eterna",Steel:"Forja Eterna",Fairy:"Encanto Eterno"};
   const MARBLE=["#ffffff","#f1ede4","#dcd5c6","#b9b09c"];
   const BRONZE=["#c9b48a","#a08a5e","#7a6640","#54462a","#2e2618"];
   function noise(x,y){const v=Math.sin(x*12.9898+y*78.233)*43758.5453;return v-Math.floor(v);}
@@ -162,7 +168,7 @@
     const put=(x,y,c)=>{if(x>=0&&y>=0&&x<N&&y<H&&c)px.set(x+","+y,c);};
     const pal=TYPE[type]||TYPE.Normal;
     const metal=earned?GOLD:BRONZE;
-    const R_OUT=14.2,R_BEAD=12.6,R_MAR=11.4,R_ENA=8.6;
+    const R_OUT=14.2,R_BEAD=12.6,R_MAR=11.6,R_ENA=9.7;
     // coroa de louros dourada envolvendo a moeda (só conquistada)
     if(earned){
       // folhas desenhadas à mão (diagonais), espelhadas para o lado direito
@@ -180,8 +186,9 @@
       }
       for(const [key,c] of left){const [x,y]=key.split(",").map(Number);put(x,y,c);put(N-1-x,y,c);}
       // fita na base, presa nos galhos
-      for(let x=CX-4;x<=CX+3;x++){put(x,CY+17,"#b81e2a");put(x,CY+18,"#7a0e18");}
-      put(CX-6,CY+17,"#b81e2a");put(CX-7,CY+18,"#7a0e18");put(CX+5,CY+17,"#b81e2a");put(CX+6,CY+18,"#7a0e18");
+      for(let x=CX-4;x<=CX+3;x++){put(x,CY+16,pal[0]);put(x,CY+17,pal[1]);put(x,CY+18,pal[2]);}
+      put(CX-6,CY+17,pal[1]);put(CX-7,CY+18,pal[2]);put(CX-5,CY+16,pal[1]);put(CX+5,CY+17,pal[1]);put(CX+6,CY+18,pal[2]);put(CX+4,CY+16,pal[1]);
+      put(CX-8,CY+19,pal[3]);put(CX+7,CY+19,pal[3]);
     }
     for(let y=0;y<H;y++)for(let x=0;x<N;x++){
       const dx=x+.5-CX,dy=y+.5-CY,d=Math.hypot(dx,dy);
@@ -205,21 +212,18 @@
       const g=earned?pal:STONE.slice(1);const st=g.length-1;
       put(x,y,g[Math.max(0,Math.min(st,Math.round((1-light)*st)))]);
     }
-    // símbolo em relevo dourado
-    const glyph=G[type]||G.Normal;const gx=CX-6,gy=CY-6;
-    const on=(i,j)=>glyph[j]?.[i]==="#";
-    for(let j=-1;j<=12;j++)for(let i=-1;i<=12;i++){
-      if(on(i,j)){
-        const lit=!on(i-1,j)||!on(i,j-1);
-        put(gx+i,gy+j,earned?(lit?GOLD[0]:GOLD[1]):(lit?STONE[0]:STONE[1]));continue;
-      }
-      if(on(i-1,j)||on(i,j-1))put(gx+i,gy+j,earned?GOLD[4]:STONE[4]);
-      else if(on(i+1,j)||on(i,j+1))put(gx+i,gy+j,earned?GOLD[3]:STONE[3]);
-    }
+    // símbolo em relevo dourado (16×16, cinco tons)
+    const sym=SYM[type]||SYM.Normal,gx=CX-8,gy=CY-8;
+    const TONE=earned?{o:GOLD[4],s:GOLD[3],m:GOLD[2],l:GOLD[1],h:GOLD[0]}:{o:STONE[4],s:STONE[3],m:STONE[2],l:STONE[1],h:STONE[0]};
+    sym.forEach((row,j)=>{for(let i=0;i<16;i++){const t=row[i];if(t!=="."){put(gx+i,gy+j,TONE[t]);}}});
     if(earned){
       put(CX-8,CY-7,"#ffffff");put(CX-7,CY-8,"#ffffff");
       // pequenas estrelas de luz (brilho divino)
-      [[5,6],[42,8],[24,2]].forEach(([x,y])=>{put(x,y,"#fffbe0");put(x-1,y,"#ffe27a");put(x+1,y,"#ffe27a");put(x,y-1,"#ffe27a");put(x,y+1,"#ffe27a");});
+      [[5,6],[42,8]].forEach(([x,y])=>{put(x,y,"#fffbe0");put(x-1,y,"#ffe27a");put(x+1,y,"#ffe27a");put(x,y-1,"#ffe27a");put(x,y+1,"#ffe27a");});
+      // gema do topo na cor do tipo, presa no aro
+      [[0,-2,3],[-1,-1,2],[0,-1,1],[1,-1,2],[-2,0,3],[-1,0,1],[0,0,0],[1,0,1],[2,0,2],[-1,1,2],[0,1,1],[1,1,2],[0,2,3]].forEach(([dx,dy,k])=>put(CX-1+dx,CY-15+dy,pal[k]));
+      [[0,-3],[-1,-2],[1,-2],[-2,-1],[2,-1],[-3,0],[3,0],[-2,1],[2,1],[-1,2],[1,2],[0,3]].forEach(([dx,dy])=>put(CX-1+dx,CY-15+dy,GOLD[4]));
+      put(CX-1,CY-16,"#ffffff");
     }else{
       [[CX+4,CY-12],[CX+5,CY-11],[CX+5,CY-10],[CX+6,CY-9],[CX+5,CY-8]].forEach(([x,y])=>put(x,y,"#1e1a12"));
     }
@@ -227,9 +231,11 @@
   }
 
   const cache=new Map();
-  const STYLES={greek:"Grego",celestial:"Celestial"};
+  const STYLES={greek:"Elysiano",celestial:"Celestial"};
   let style=(()=>{try{return localStorage.getItem("hh_badge_style")||"greek";}catch(e){return "greek";}})();
   if(!STYLES[style])style="greek";
+  // V8: o estilo Elysiano vira o padrão para todo mundo (uma vez); depois vale a escolha da pessoa
+  try{if(!localStorage.getItem("hh_badge_v8")){style="greek";localStorage.setItem("hh_badge_style","greek");localStorage.setItem("hh_badge_v8","1");}}catch(e){}
   document.documentElement.dataset.hbStyle=style;
   function url(type,earned,st=style){
     const t=TYPE[type]?type:"Normal";
@@ -305,5 +311,5 @@
   const schedule=()=>{if(!queued)queued=requestAnimationFrame(()=>{queued=0;run();});};
   if(page)new MutationObserver(schedule).observe(page,{childList:true,subtree:true});
   run();
-  window.hhBadgeArt={url,img,draw,drawGreek,setStyle,STYLES,TYPES:Object.keys(TYPE),get style(){return style;}};
+  window.hhBadgeArt={url,img,draw,drawGreek,setStyle,STYLES,NAMES,TYPES:Object.keys(TYPE),get style(){return style;}};
 })();
