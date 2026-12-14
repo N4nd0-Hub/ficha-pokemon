@@ -948,7 +948,7 @@
     const counts={sala:others.length,chat:unread};
     const slots=teamSource();
     return `<div class="ar8"><div class="ar8-main">
-    <section class="ar8-hero ar8-frame" style="background-image:linear-gradient(100deg,rgba(14,16,30,.82) 0%,rgba(14,16,30,.45) 50%,rgba(14,16,30,.08) 100%),url('assets/arenas/${esc(bg)}.png')">
+    <section class="ar8-hero ar8-frame" style="background-image:linear-gradient(100deg,rgba(14,16,30,.82) 0%,rgba(14,16,30,.45) 50%,rgba(14,16,30,.08) 100%),url('assets/arenas/${esc(bg)}.png?v=20261214g1')">
       <div class="ar8-hero-me">
         <span class="ar8-avatar" style="--t:${typeColor(lead?.t?.[0])}">${leadImg?`<img src="${esc(leadImg)}" alt="">`:PX("ball",40)}</span>
         <div class="ar8-hero-txt">
@@ -994,7 +994,7 @@
     if(!regions.length)return "";
     return `<section class="ar10-sec" id="ar10Cidades">${secHead("abyss","Desafios das cidades","Desafio Sem Fim de um tipo só, andar por andar")}
       <p class="ar10-rules"><span>⭐ Rende PPg</span><span>🎒 Cura só com itens da sua Bolsa</span><span>💔 Golpes de cura rendem metade</span></p>
-      <div class="ar10-cities">${regions.map(r=>{const best=regionBest(r.id),pct=Math.min(100,Math.round(100*best/Math.max(1,r.floors)));return `<article class="ar10-city ar8-frame" style="--t:${typeColor(r.type)};--td:${typeDark(r.type)};background-image:linear-gradient(180deg,rgba(14,10,8,.35),rgba(14,10,8,.92) 62%),url('assets/arenas/${esc(r.scene)}.png')">
+      <div class="ar10-cities">${regions.map(r=>{const best=regionBest(r.id),pct=Math.min(100,Math.round(100*best/Math.max(1,r.floors)));return `<article class="ar10-city ar8-frame" style="--t:${typeColor(r.type)};--td:${typeDark(r.type)};background-image:linear-gradient(180deg,rgba(14,10,8,.35),rgba(14,10,8,.92) 62%),url('assets/arenas/${esc(r.scene)}.png?v=20261214g1')">
         <div class="ar10-ctop"><span class="ar10-cico">${PX(r.icon,44)}</span><div><small>${esc(r.city)} · ${esc(r.typePt)}</small><h3>${esc(r.area)}</h3></div></div>
         <p>Lv ${r.minLv} → ${r.maxLv} · Guardião no andar ${r.floors}</p>
         <div class="ar10-depth" title="Seu recorde"><i style="width:${pct}%"></i><b>${best?`andar ${best}${best>=r.floors?" · 👑":""}`:"ainda não desceu"}</b></div>
@@ -1074,7 +1074,7 @@
       <div class="ar7-scenes-head"><small>Ambiente das suas batalhas:</small><b>${scene==="random"?"Aleatório":esc(sceneLabel(scene))}</b></div>
       <div class="ar7-scenes" role="radiogroup" aria-label="Ambiente da batalha">
         <button type="button" role="radio" aria-checked="${scene==="random"}" class="ar7-scene rnd${scene==="random"?" on":""}" data-ar="scene" data-v="random"><i>🎲</i><b>Aleatório</b></button>
-        ${SCENES.map(x=>`<button type="button" role="radio" aria-checked="${x.v===scene}" class="ar7-scene${x.v===scene?" on":""}" data-ar="scene" data-v="${esc(x.v)}"><i style="background-image:url('assets/arenas/${esc(x.v)}.png')"></i><b>${esc(x.label)}</b></button>`).join("")}
+        ${SCENES.map(x=>`<button type="button" role="radio" aria-checked="${x.v===scene}" class="ar7-scene${x.v===scene?" on":""}" data-ar="scene" data-v="${esc(x.v)}"><i style="background-image:url('assets/arenas/${esc(x.v)}.png?v=20261214g1')"></i><b>${esc(x.label)}</b></button>`).join("")}
       </div>
     </div>`;
   }
@@ -1568,7 +1568,7 @@
     return `<div class="ar7-modal" role="alertdialog" aria-modal="true" aria-labelledby="ar7ChTitle">
       <div class="ar7-modal-box"><span class="ar7-modal-ico" aria-hidden="true">⚔</span>
         <h3 id="ar7ChTitle">${esc(p.fromName)} te desafiou!</h3>
-        ${sceneOk(p.arena)?`<i class="ar7-modal-scene" style="background-image:url('assets/arenas/${esc(p.arena)}.png')"></i>`:""}<p>Formato: <b>${p.dbl?"⚔⚔ Dupla · ":""}${p.format===1?"1 vs 1":p.format>=6?"time todo (até 6)":`${p.format} vs ${p.format}`}</b>${sceneOk(p.arena)?` · Ambiente: <b>${esc(sceneLabel(p.arena))}</b>`:""} · <b>${DMG_LABEL[p.dmg==="matrix"?"matrix":"classic"]}</b>. Vai o time que você montou na arena (o primeiro começa).</p>
+        ${sceneOk(p.arena)?`<i class="ar7-modal-scene" style="background-image:url('assets/arenas/${esc(p.arena)}.png?v=20261214g1')"></i>`:""}<p>Formato: <b>${p.dbl?"⚔⚔ Dupla · ":""}${p.format===1?"1 vs 1":p.format>=6?"time todo (até 6)":`${p.format} vs ${p.format}`}</b>${sceneOk(p.arena)?` · Ambiente: <b>${esc(sceneLabel(p.arena))}</b>`:""} · <b>${DMG_LABEL[p.dmg==="matrix"?"matrix":"classic"]}</b>. Vai o time que você montou na arena (o primeiro começa).</p>
         <div class="ar7-modal-actions"><button type="button" class="ar7-btn" data-ar="decline">Recusar</button><button type="button" class="ar7-btn primary" data-ar="accept">Aceitar</button></div>
       </div></div>`;
   }

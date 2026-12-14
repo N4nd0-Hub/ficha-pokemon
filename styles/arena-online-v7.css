@@ -122,8 +122,8 @@ body.ar7-open{overflow:hidden}
 .ar7-vs small{flex-basis:100%;text-align:center;color:var(--cl-muted,#666)}
 /* ---------- Campo de batalha: mesmos cenários em pixel art da Batalha da ficha ---------- */
 .ar7-field{
-  --scene:url("../assets/arenas/standard.png");
-  --plat:url("../assets/arenas/standard-platform.png");
+  --scene:url("../assets/arenas/standard.png?v=20261214g1");
+  --plat:url("../assets/arenas/standard-platform.png?v=20261214g1");
   position:relative;overflow:hidden;isolation:isolate;
   aspect-ratio:2/1;max-height:62vh;width:100%;border-radius:14px;
   border:3px solid var(--cl-ink,#181a24);
@@ -131,18 +131,18 @@ body.ar7-open{overflow:hidden}
   background:var(--scene) center 62%/cover no-repeat,#77b9e8;
   image-rendering:pixelated;margin:6px;width:calc(100% - 12px);
 }
-.ar7-field[data-scene="desert"]{--scene:url("../assets/arenas/desert.png");--plat:url("../assets/arenas/desert-platform.png")}
-.ar7-field[data-scene="water"]{--scene:url("../assets/arenas/water.png");--plat:url("../assets/arenas/water-platform.png")}
-.ar7-field[data-scene="night"]{--scene:url("../assets/arenas/night.png");--plat:url("../assets/arenas/night-platform.png")}
-.ar7-field[data-scene="rain"]{--scene:url("../assets/arenas/rain.png");--plat:url("../assets/arenas/rain-platform.png")}
-.ar7-field[data-scene="forest"]{--scene:url("../assets/arenas/forest.png");--plat:url("../assets/arenas/forest-platform.png")}
-.ar7-field[data-scene="sky"]{--scene:url("../assets/arenas/sky.png");--plat:url("../assets/arenas/sky-platform.png")}
-.ar7-field[data-scene="cave"]{--scene:url("../assets/arenas/cave.png");--plat:url("../assets/arenas/cave-platform.png")}
-.ar7-field[data-scene="volcanic"]{--scene:url("../assets/arenas/volcanic.png");--plat:url("../assets/arenas/volcanic-platform.png")}
-.ar7-field[data-scene="temple"]{--scene:url("../assets/arenas/temple.png");--plat:url("../assets/arenas/temple-platform.png")}
-.ar7-field[data-scene="city"]{--scene:url("../assets/arenas/city.png");--plat:url("../assets/arenas/city-platform.png")}
-.ar7-field[data-scene="mountain"]{--scene:url("../assets/arenas/mountain.png");--plat:url("../assets/arenas/mountain-platform.png")}
-.ar7-field[data-scene="ocean"]{--scene:url("../assets/arenas/ocean.png");--plat:url("../assets/arenas/ocean-platform.png")}
+.ar7-field[data-scene="desert"]{--scene:url("../assets/arenas/desert.png?v=20261214g1");--plat:url("../assets/arenas/desert-platform.png?v=20261214g1")}
+.ar7-field[data-scene="water"]{--scene:url("../assets/arenas/water.png?v=20261214g1");--plat:url("../assets/arenas/water-platform.png?v=20261214g1")}
+.ar7-field[data-scene="night"]{--scene:url("../assets/arenas/night.png?v=20261214g1");--plat:url("../assets/arenas/night-platform.png?v=20261214g1")}
+.ar7-field[data-scene="rain"]{--scene:url("../assets/arenas/rain.png?v=20261214g1");--plat:url("../assets/arenas/rain-platform.png?v=20261214g1")}
+.ar7-field[data-scene="forest"]{--scene:url("../assets/arenas/forest.png?v=20261214g1");--plat:url("../assets/arenas/forest-platform.png?v=20261214g1")}
+.ar7-field[data-scene="sky"]{--scene:url("../assets/arenas/sky.png?v=20261214g1");--plat:url("../assets/arenas/sky-platform.png?v=20261214g1")}
+.ar7-field[data-scene="cave"]{--scene:url("../assets/arenas/cave.png?v=20261214g1");--plat:url("../assets/arenas/cave-platform.png?v=20261214g1")}
+.ar7-field[data-scene="volcanic"]{--scene:url("../assets/arenas/volcanic.png?v=20261214g1");--plat:url("../assets/arenas/volcanic-platform.png?v=20261214g1")}
+.ar7-field[data-scene="temple"]{--scene:url("../assets/arenas/temple.png?v=20261214g1");--plat:url("../assets/arenas/temple-platform.png?v=20261214g1")}
+.ar7-field[data-scene="city"]{--scene:url("../assets/arenas/city.png?v=20261214g1");--plat:url("../assets/arenas/city-platform.png?v=20261214g1")}
+.ar7-field[data-scene="mountain"]{--scene:url("../assets/arenas/mountain.png?v=20261214g1");--plat:url("../assets/arenas/mountain-platform.png?v=20261214g1")}
+.ar7-field[data-scene="ocean"]{--scene:url("../assets/arenas/ocean.png?v=20261214g1");--plat:url("../assets/arenas/ocean-platform.png?v=20261214g1")}
 .ar7-field>*{image-rendering:auto}
 .ar7-field::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
   background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.16),transparent 55%),radial-gradient(ellipse at 50% 125%,rgba(0,0,0,.28),transparent 60%)}
