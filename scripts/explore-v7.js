@@ -840,46 +840,42 @@
       <button type="button" class="ex7-back" data-ex="close" aria-label="Voltar para a Aventura">← Aventura</button>
     </header>`;
   }
+  /* ---------- Guia da exploração (V9): tópicos curtos em vez de um bloco de texto ---------- */
+  const GUIDE=[
+    {k:"vida",ico:"heart",t:"Vida",s:"Cada passo gasta Vida do treinador.",f:[["Custo","Trilha 1 · Mata, Pedras, Água e Caverna 2 · Neve 3"],["Máximo","o atributo Vida da ficha"],["Recarga","enche toda em 1 hora, mesmo com o site fechado"]]},
+    {k:"casas",ico:"house",t:"Casas",s:"A primeira visita a cada casa pode render algo.",f:[["Pode ter","um Pokémon, um item, nada ou um perigo (perde Vida)"],["Mato alto e água","mais Pokémon"],["Pedras e cavernas","mais itens"],["Segredo","cada área esconde um ninho, um baú ou uma fonte"]]},
+    {k:"selvagem",ico:"swords",t:"Selvagem",s:"Ao encontrar um Pokémon você escolhe o que fazer.",f:[["Batalhar","na Arena com a sua Equipe; o HP fica guardado na expedição"],["Capturar","lance uma Poké Ball direto"],["Fugir","custa 1 Vida"],["Vitória","1 PPg (com Exp. Share)"]]},
+    {k:"captura",ico:"pokeball",t:"Captura",s:"Dois testes: o arremesso e a captura.",f:[["Arremesso","d100 ≤ Corpo · +20 se Sleep/Paralysis · −15 sem a perícia Arremesso de Pokébola"],["Captura","d100 ≤ NAC (30 + Vida + Poké Ball + nível + raridade + status)"],["Desmaiado","Comum/Incomum é automática · Raro NAC 50 · Muito Raro NAC 20"]]},
+    {k:"acampar",ico:"it_tent",t:"Acampar",s:"Uma vez por hora: comer e descansar.",f:[["Comer","Comida Comum recupera 30% da Vida (a comida é gasta)"],["Descansar","Barraca Avançada 100% · Simples 50% · Manta 25% · sem nada 10%"],["Pokémon","barracas curam um pouco a equipe e levantam quem desmaiou"],["Equipamento","barracas e mantas não se gastam"]]},
+    {k:"clima",ico:"sun",t:"Clima e hora",s:"Seguem o relógio de verdade.",f:[["Clima","muda a cada 2 horas em cada região"],["Efeitos","quais Pokémon aparecem, custo de terrenos, perigos e clima da batalha"],["Noite","a Dusk Ball funciona em qualquer lugar"]]},
+    {k:"chefe",ico:"crown",t:"Chefe",s:"Um Pokémon forte guarda cada área.",f:[["Acorda","com 80% das casas exploradas, num canto do mapa"],["Força","único, com o dobro de HP"],["Prêmio","dinheiro, itens raros e Felicidade"],["Volta","3 dias depois"]]},
+    {k:"derrota",ico:"heartbreak",t:"Derrota",s:"Perder custa caro, mas tem volta.",f:[["Time caído","carregar o time de volta custa 8 Vida"],["Vida 0","você desmaia e volta para a cidade"],["Centro Pokémon","sair da área cura o time"]]}
+  ];
+  const I8=(n,sz=20)=>window.hhIcons&&window.hhIcons.has(n)?window.hhIcons.svg(n,sz,"ex9-ic"):"";
+  function guideHtml(){
+    const cur=GUIDE.find(g=>g.k===ui.guide)||GUIDE[0];
+    return `<section class="ex9-guide" aria-label="Como funciona">
+      <header class="ex9-ghead"><b>${I8("compass",18)} Como funciona</b><small>Toque num tópico</small></header>
+      <div class="ex9-gtabs" role="tablist">${GUIDE.map(g=>`<button type="button" role="tab" aria-selected="${g===cur}" class="ex9-gtab${g===cur?" on":""}" data-ex="guide" data-v="${g.k}">${I8(g.ico,22)}<span>${esc(g.t)}</span></button>`).join("")}</div>
+      <article class="ex9-gcard" role="tabpanel"><span class="ex9-gbig">${I8(cur.ico,40)}</span><div><b>${esc(cur.t)}</b><p>${esc(cur.s)}</p>
+        <dl>${cur.f.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl></div></article>
+    </section>`;
+  }
   function mapView(){
     const x=X(),r=region();
     const pins=ORDER.map(id=>{const g=REGIONS[id];const k=known(id),here=id===x.region;
       return `<div class="ex7-pin${here?" here":""}${k?"":" unknown"}${gm.on?" gm":""}" ${gm.on&&!here?`data-ex="gmgo" data-v="${id}" role="button" tabindex="0"`:""} style="left:${(g.pos[0]/MAP_W*100).toFixed(2)}%;top:${(g.pos[1]/MAP_H*100).toFixed(2)}%;--c:${g.color}" title="${k?esc(g.name+" · "+g.biome):"Região desconhecida"}">
         <span class="ex7-pin-name"><span class="ex7-pin-ico">${k?px(g.icon,14):"<b>?</b>"}</span>${k?esc(g.name):"???"}</span>${here?`<span class="ex7-here">${px("pin",16)} você está aqui</span>`:""}</div>`;}).join("");
-    return `<div class="ex7-body ex7-mapbody${ui.mapBig?" big":""}">
-      <section class="ex7-map" aria-label="Mapa de Elysius">
-        <div class="ex7-mapimg"><img src="assets/explore/elysius-map.png?v=20261214f1" alt="Mapa em pixel art de Elysius" draggable="false">
-          <button type="button" class="ex7-mapzoom" data-ex="mapzoom" title="${ui.mapBig?"Diminuir o mapa":"Ampliar o mapa"}">${ui.mapBig?"⤡ Diminuir":"⤢ Ampliar"}</button>
-          <span class="ex7-waves" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
-          <span class="ex7-maplabel" style="left:47%;top:93%">Rota do Dragão</span>
-          <span class="ex7-maplabel" style="left:14%;top:63%">Cidade de Helikon</span>
-          <span class="ex7-maplabel" style="left:6%;top:76%">Grande Concha</span>
-          <span class="ex7-maplabel big" style="left:41%;top:59%">E L Y S I U S</span>
-          ${known("frostrine")?"":`<span class="ex7-fog" style="left:-2%;top:-4%;width:68%;height:48%"></span>`}
-          ${known("aelora")?"":`<span class="ex7-fog" style="left:69%;top:0%;width:33%;height:86%"></span>`}
-          <span class="ex7-maplabel peak" style="left:88%;top:52%">Dragons Peak</span>
-          ${pins}
-        </div>
-        <p class="ex7-mapnote">${px("key",16)} A região só muda com a senha que o Mestre entrega na história.</p>
-        <details class="ex7-rules ex8-rules" open><summary>📖 Como funciona</summary><ul>
-          <li><b>Vida:</b> cada passo gasta Vida do treinador (Trilha 1, Mata/Pedras/Água/Caverna 2, Neve 3). A Vida máxima é o atributo Vida da ficha e enche toda em <b>1 hora</b>, mesmo com o site fechado.</li>
-          <li><b>Casas:</b> a primeira visita pode ter um Pokémon, um item, nada ou um perigo (perde Vida). Mato alto e água têm mais Pokémon; pedras e cavernas, mais itens. Cada área esconde um lugar especial: ninho, baú ou fonte.</li>
-          <li><b>Pokémon selvagem:</b> batalhe na Arena com a sua Equipe (o HP fica guardado na expedição), lance uma Poké Ball direto ou fuja (−1 Vida). Vencer dá 1 PPg (com Exp. Share).</li>
-          <li><b>Captura:</b> arremesso d100 ≤ Corpo (+20 se Sleep/Paralysis; −15 sem a perícia Arremesso de Pokébola) e captura d100 ≤ NAC (30 + Vida + Poké Ball + nível + raridade + status). Desmaiado: Comum/Incomum é automática, Raro NAC 50, Muito Raro NAC 20.</li>
-          <li><b>Acampar:</b> uma vez por hora você pode <b>comer</b> (Comida Comum recupera 30% da Vida) e uma vez por hora pode <b>descansar</b> (Barraca Avançada 100%, Barraca Simples 50%, Manta 25%, sem equipamento 10%; as barracas também curam um pouco os Pokémon, e <b>quem desmaiou volta a ficar de pé</b> com metade do que o descanso recupera). Barracas e mantas não são gastas; a comida é.</li>
-          <li><b>Clima e hora:</b> a hora segue o relógio de verdade e o clima de cada região muda a cada 2 horas. Eles mudam quais Pokémon aparecem, o custo de alguns terrenos, os perigos e o clima da batalha. À noite a Dusk Ball funciona em qualquer lugar.</li>
-          <li><b>Chefe da área:</b> explore 80% das casas e o chefe acorda num canto do mapa: um Pokémon forte e único, com o dobro de HP. Vencer dá dinheiro, itens raros e Felicidade; ele volta 3 dias depois.</li>
-          <li><b>Derrota:</b> carregar o time de volta custa 8 Vida. Com Vida 0 você desmaia e volta para a cidade; sair da área cura o time no Centro Pokémon.</li>
-        </ul></details>
-      </section>
-      <section class="ex8-region" style="--c:${r.color}">
+    return `<div class="ex7-body ex9${ui.mapBig?" big":""}">
+      <aside class="ex9-left ex8-region" style="--c:${r.color}">
         <header class="ex8-banner">
-          <span class="ex8-bico">${px(r.icon,46)}</span>
+          <span class="ex8-bico">${px(r.icon,40)}</span>
           <div class="ex8-btxt"><small>Região atual</small><b>${esc(r.name)}</b><span>${esc(r.biome)} · <em>Lv. ${r.lv[0]}–${r.lv[1]}</em></span></div>
-          <button type="button" class="ex8-travel" data-ex="pwd" title="Viajar com a senha do Mestre">${px("key",18)}<span>Viajar</span></button>
         </header>
         <p class="ex8-desc">${esc(r.desc)}</p>
         ${(()=>{const c=cond(),x2=X(),bossN=r.areas.filter(a=>BOSSES[r.id]?.[a.id]).length,won=r.areas.filter(a=>{const b=(x2.bosses||{})[`${r.id}:${a.id}`];return b&&Date.now()-b.at<BOSS_BACK;}).length;
           return `<div class="ex8-stats"><span><b>${r.areas.length}</b><small>áreas</small></span><span><b>${won}/${bossN}</b><small>chefes vencidos</small></span><span class="ex8-wx wx-${c.wk} tod-${c.tk}" title="${esc(c.w.tip)}"><b>${c.t.ico}${c.w.ico}</b><small>${c.t.label} · ${c.w.label}</small></span></div>`;})()}
+        <h3 class="ex9-h">${I8("compass",16)} Áreas</h3>
         <div class="ex8-areas" role="tablist" aria-label="Áreas da região">${r.areas.map(a=>{const on=(ui.areaSel&&r.areas.some(z=>z.id===ui.areaSel)?ui.areaSel:r.areas[0].id)===a.id;const tot=Object.values(a.tiles).reduce((m,n)=>m+n,0);
           const rec=(X().bosses||{})[`${r.id}:${a.id}`],beat=rec&&Date.now()-rec.at<BOSS_BACK;
           return `<button type="button" role="tab" aria-selected="${on}" class="ex8-area${on?" on":""}" data-ex="asel" data-v="${esc(a.id)}">
@@ -887,9 +883,29 @@
             <span class="ex8-atxt"><b>${esc(a.name)}</b><span class="ex8-types">${a.types.map(chip).join("")}</span></span>
             <span class="ex8-boss${beat?" beat":""}" title="${beat?"Chefe vencido":"Chefe da área"}">${beat?"🏆":"👑"}</span>
             <i class="ex8-strip">${Object.entries(a.tiles).map(([k,n])=>`<i class="t-${k}" style="flex:${n}" title="${esc(TERRAIN[k].label)}"></i>`).join("")}</i></button>`;}).join("")}</div>
+      </aside>
+      <section class="ex9-center" aria-label="Mapa de Elysius">
+        <div class="ex9-mapframe">
+          <div class="ex9-plaque"><span>${I8("compass",18)}</span><b>Mapa de Elysius</b><button type="button" class="ex9-travel" data-ex="pwd" title="Viajar com a senha do Mestre">${px("key",16)} Viajar</button><button type="button" class="ex9-zoom" data-ex="mapzoom" title="${ui.mapBig?"Diminuir o mapa":"Ampliar o mapa"}">${ui.mapBig?"⤡":"⤢"}</button></div>
+          <div class="ex7-mapimg"><img src="assets/explore/elysius-map.png?v=20261214f1" alt="Mapa em pixel art de Elysius" draggable="false">
+            <span class="ex7-waves" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="ex7-maplabel" style="left:47%;top:93%">Rota do Dragão</span>
+            <span class="ex7-maplabel" style="left:14%;top:63%">Cidade de Helikon</span>
+            <span class="ex7-maplabel" style="left:6%;top:76%">Grande Concha</span>
+            <span class="ex7-maplabel big" style="left:41%;top:59%">E L Y S I U S</span>
+            ${known("frostrine")?"":`<span class="ex7-fog" style="left:-2%;top:-4%;width:68%;height:48%"></span>`}
+            ${known("aelora")?"":`<span class="ex7-fog" style="left:69%;top:0%;width:33%;height:86%"></span>`}
+            <span class="ex7-maplabel peak" style="left:88%;top:52%">Dragons Peak</span>
+            ${pins}
+          </div>
+          <p class="ex9-note">${px("key",14)} A região só muda com a senha que o Mestre entrega na história.</p>
+        </div>
+        ${guideHtml()}
+      </section>
+      <aside class="ex9-right" style="--c:${r.color}">
         ${(()=>{const a=r.areas.find(z=>z.id===ui.areaSel)||r.areas[0],c=cond(),tot=Object.values(a.tiles).reduce((m,n)=>m+n,0);
           const boost=[...(c.w.types||[]),...(c.t.types||[])].filter(t=>a.types.includes(t));const boss=BOSSES[r.id]?.[a.id];const rec=(X().bosses||{})[`${r.id}:${a.id}`],beat=rec&&Date.now()-rec.at<BOSS_BACK;
-          return `<article class="ex8-detail">
+          return `<article class="ex8-detail ex9-detail">
             <div class="ex8-dhead"><b>${esc(a.name)}</b>${a.dusk?`<em class="ex8-tag dusk">🌙 escuro · Dusk Ball</em>`:""}${a.dive?`<em class="ex8-tag dive">🌊 mergulho · Dive Ball</em>`:""}</div>
             <ul class="ex8-terrain">${Object.entries(a.tiles).sort((x,y)=>y[1]-x[1]).map(([k,n])=>`<li><span class="ex8-tico t-${k}">${px(T_ICON[k],18)}</span><b>${esc(TERRAIN[k].label)}</b><i><em style="width:${Math.round(100*n/tot)}%"></em></i><small>${costOf(k)} Vida</small></li>`).join("")}</ul>
             <p class="ex8-line">${boost.length?`${c.w.ico} Agora aparecem mais: <b>${boost.map(t=>TYPE_PT[t]).join(", ")}</b>.`:`${c.w.ico} ${esc(c.w.label)}: ${esc(c.w.tip)}`}</p>
@@ -897,7 +913,7 @@
             <button type="button" class="ex8-go" data-ex="go" data-v="${esc(a.id)}">${px("compass",22)} Explorar ${esc(a.name)}</button>
           </article>`;})()}
         ${groupsHtml()}
-      </section>
+      </aside>
       ${ui.pwd?pwdModal():""}
     </div>`;
   }
@@ -1073,6 +1089,7 @@
     const b=e.target.closest("[data-ex]");if(!b||b.disabled)return;
     const a=b.dataset.ex,v=b.dataset.v;
     if(a==="mapzoom"){ui.mapBig=!ui.mapBig;sfx("select");render();return;}
+    if(a==="guide"){ui.guide=v;sfx("select");render();return;}
     if(a==="close")close();
     else if(a==="gm"){ui.gm=true;render();setTimeout(()=>root.querySelector("#ex7Gm")?.focus(),30);}
     else if(a==="gm-close"){ui.gm=false;render();}
