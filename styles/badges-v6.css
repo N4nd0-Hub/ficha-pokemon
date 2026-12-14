@@ -118,3 +118,4 @@ html[data-hb-style="greek"] body .trainer-license-badge .trainer-badge-emblem:ha
 @media (max-width:640px){
   html body .tc-badgecase .hb-tools,html body .tc-badgecase[data-hb-style="greek"] .hb-tools{position:relative;top:auto;right:auto;margin-top:6px;justify-content:space-between}
 }
+.hb-style{display:none!important} /* V8: só o estilo Elysiano */
