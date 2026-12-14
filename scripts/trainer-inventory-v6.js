@@ -42,7 +42,13 @@
     "plus":["................","................","......oooo......","......ohho......","......ohho......","......ohho......","..ooooohhooooo..","..ohhhhhhhhhho..","..ohhhhhhhhhho..","..ooooohhooooo..","......ohho......","......ohho......","......ohho......","......oooo......","................","................"]};
   const pxCache=new Map();
   window.hhInvPx=(name,cls)=>px(name,cls);
+  // V8: ícones novos em pixel art (scripts/pixel-icons-v8.js) para os itens do treinador
+  const PX8={shoe:"it_shoes",tent:"it_tent",bag:"bag",compass:"compass"};
+  const ITEM_PX8={runningshoes:"it_shoes",bicycle:"it_bike",tent:"it_tent",tentplus:"it_tent2",campkit:"it_campkit",bigbag:"bag",blanket:"it_blanket",
+    potion:"it_potion",antidote:"it_antidote",berry:"it_berry",food:"it_food",pokefood:"it_pokefood"};
   function px(name,cls="inv-px"){
+    const I8=window.hhIcons,n8=PX8[name]||(/^it_/.test(name)?name:"");
+    if(I8&&n8&&I8.has(n8))return I8.svg(n8,16,cls);
     const rows=PX[name];
     if(!rows)return "";
     const key=name+"|"+cls;
@@ -79,18 +85,18 @@
     {key:"pokeball",name:"Pokébola Comum",icon:"ball:poke",category:"balls",price:200,usable:true,desc:"Poké Ball padrão para captura."},
     {key:"greatball",name:"Great Ball",icon:"ball:great",category:"balls",price:600,usable:true,desc:"Taxa de captura melhor que a Pokébola Comum."},
     {key:"ultraball",name:"Ultra Ball",icon:"ball:ultra",category:"balls",price:1200,usable:true,desc:"Alta taxa de captura."},
-    {key:"potion",name:"Poção",icon:"🧴",category:"consumables",price:300,usable:true,desc:"Restaura 10 HP."},
-    {key:"antidote",name:"Antídoto",icon:"💉",category:"consumables",price:100,usable:true,desc:"Remove Poison."},
-    {key:"berry",name:"Berry",icon:"🍒",category:"consumables",price:100,usable:true,desc:"Pequenos efeitos: cura 5 HP ou 1 status leve."},
-    {key:"food",name:"Comida Comum",icon:"🥪",category:"consumables",price:50,usable:true,desc:"Para o treinador. Evita desgaste em viagens longas.\nNa Exploração: recupera 30% da Vida (1 refeição por hora)."},
-    {key:"pokefood",name:"Comida Pokémon Pré-preparada",icon:"🥫",category:"consumables",price:200,usable:true,desc:"Recupera 5 HP e melhora a Felicidade em +5."},
+    {key:"potion",name:"Poção",icon:"px:it_potion",category:"consumables",price:300,usable:true,desc:"Restaura 10 HP."},
+    {key:"antidote",name:"Antídoto",icon:"px:it_antidote",category:"consumables",price:100,usable:true,desc:"Remove Poison."},
+    {key:"berry",name:"Berry",icon:"px:it_berry",category:"consumables",price:100,usable:true,desc:"Pequenos efeitos: cura 5 HP ou 1 status leve."},
+    {key:"food",name:"Comida Comum",icon:"px:it_food",category:"consumables",price:50,usable:true,desc:"Para o treinador. Evita desgaste em viagens longas.\nNa Exploração: recupera 30% da Vida (1 refeição por hora)."},
+    {key:"pokefood",name:"Comida Pokémon Pré-preparada",icon:"px:it_pokefood",category:"consumables",price:200,usable:true,desc:"Recupera 5 HP e melhora a Felicidade em +5."},
     {key:"runningshoes",name:"Sapatos de Corrida",icon:"px:shoe",category:"trainer",price:5000,desc:"+25 em Testes de Corpo para viagens longas ou correr.\nCusta 5 de Vida/Esforço por uso contínuo."},
-    {key:"bicycle",name:"Bicicleta",icon:"🚲",category:"trainer",price:10000,desc:"+50 em Testes de Corpo para viagens longas.\nNão consome Vida/Esforço."},
+    {key:"bicycle",name:"Bicicleta",icon:"px:it_bike",category:"trainer",price:10000,desc:"+50 em Testes de Corpo para viagens longas.\nNão consome Vida/Esforço."},
     {key:"tent",name:"Barraca Simples",icon:"px:tent",category:"camping",price:500,large:true,rest:{pct:50,hp:5},desc:"Protege da chuva e frio leve.\nTreinador recupera +50% da Vida/Esforço ao dormir.\nPokémon recuperam +5 HP extra durante o descanso.\nCapacidade: 1 pessoa e 1 Pokémon pequeno."},
-    {key:"tentplus",name:"Barraca Avançada",icon:"px:tent",category:"camping",price:1200,large:true,rest:{pct:100,hp:10},desc:"Melhor proteção contra clima adverso.\nTreinador recupera 100% da Vida/Esforço ao dormir.\nPokémon recuperam +10 HP extra durante o descanso.\nCapacidade: 2 pessoas e 2 Pokémon pequenos."},
-    {key:"campkit",name:"Kit de Acampamento",icon:"🔥",category:"camping",price:400,large:true,desc:"Fogueira portátil, utensílios de cozinha e itens básicos.\nPermite cozinhar Comida Pokémon ou preparar Berries.\n+5 de Felicidade para Pokémon que compartilham a refeição."},
+    {key:"tentplus",name:"Barraca Avançada",icon:"px:it_tent2",category:"camping",price:1200,large:true,rest:{pct:100,hp:10},desc:"Melhor proteção contra clima adverso.\nTreinador recupera 100% da Vida/Esforço ao dormir.\nPokémon recuperam +10 HP extra durante o descanso.\nCapacidade: 2 pessoas e 2 Pokémon pequenos."},
+    {key:"campkit",name:"Kit de Acampamento",icon:"px:it_campkit",category:"camping",price:400,large:true,desc:"Fogueira portátil, utensílios de cozinha e itens básicos.\nPermite cozinhar Comida Pokémon ou preparar Berries.\n+5 de Felicidade para Pokémon que compartilham a refeição."},
     {key:"bigbag",name:"Mochila Grande",icon:"px:bag",category:"camping",price:1000,backpack:true,desc:"Aumenta o limite de inventário: leva Itens Grandes sem causar sobrepeso."},
-    {key:"blanket",name:"Manta de Sobrevivência",icon:"🛡️",category:"camping",price:200,rest:{pct:25,hp:null},desc:"Pode ser usada sem barraca.\nRecupera apenas 25% da Vida/Esforço durante o sono.\nRisco narrativo: pode sofrer penalidade em clima extremo."}
+    {key:"blanket",name:"Manta de Sobrevivência",icon:"px:it_blanket",category:"camping",price:200,rest:{pct:25,hp:null},desc:"Pode ser usada sem barraca.\nRecupera apenas 25% da Vida/Esforço durante o sono.\nRisco narrativo: pode sofrer penalidade em clima extremo."}
   ];
   /* PokéMart de Sylphora */
   const SYLPHORA=[
@@ -235,6 +241,8 @@
   const PICKER_ICONS=["box","rock","darkrock","shard","gem","key","potion","ball","compass","tent","shoe","bag","coin"];
   const pxOr=(icon,cls)=>/^px:/.test(icon||"")?px(icon.slice(3),cls):esc(icon||"");
   function iconHtml(icon,item){
+    const k8=item&&ITEM_PX8[item.key||item.catalogKey||item.shopKey];
+    if(k8&&window.hhIcons?.has(k8))return window.hhIcons.svg(k8,16,"inv-px inv-px-item");
     const slug=item?spriteSlug(item):"";
     if(slug)return `<img class="inv-sprite" src="${esc(spriteUrl(slug))}" alt="" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span hidden>${iconHtml(icon)}</span>`;
     if(/^px:/.test(icon||""))return px(icon.slice(3),"inv-px inv-px-item");

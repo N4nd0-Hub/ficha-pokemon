@@ -231,7 +231,7 @@
   }
 
   const cache=new Map();
-  const STYLES={greek:"Elysiano",celestial:"Celestial"};
+  const STYLES={greek:"Elysiano"}; // V8: o Celestial saiu, fica só o Elysiano
   let style=(()=>{try{return localStorage.getItem("hh_badge_style")||"greek";}catch(e){return "greek";}})();
   if(!STYLES[style])style="greek";
   // V8: o estilo Elysiano vira o padrão para todo mundo (uma vez); depois vale a escolha da pessoa
