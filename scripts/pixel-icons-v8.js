@@ -1,0 +1,64 @@
+/* ============================================================
+   V8 — Ícones da ficha em pixel art (16×16, desenhados no Pixelwright,
+   arquivo "Ícones da ficha"). Cada letra é uma cor de C.
+   hhIcons.svg(nome, tamanho, classe) devolve um <svg> nítido.
+   ============================================================ */
+(function(root){
+  "use strict";
+  const C=["#1d1922", "#f0d070", "#c9a03a", "#f4f4fa", "#f6f0e2", "#8a8f9c", "#e0d8c8", "#e0604e", "#8a6a20", "#5a78a8", "#6e1e26", "#b8333a", "#3470b8", "#b8b0a0", "#c8ccd8", "#86c4f0", "#24508e", "#86c862", "#4c9a4a", "#22462c", "#efe0c0", "#b8773f", "#94582f", "#d0b890", "#9a8060", "#2f6e3c", "#e0701e", "#ffe070", "#c6d6ea", "#4c92d8", "#e0f0ff", "#f0c0a0", "#d6f0ff", "#6e3f24", "#dcb47a", "#d69a5e", "#ffe0c8", "#d9a58a", "#e6eef8", "#9ab0cc", "#5a5e6c", "#9aa0b2", "#6e7488", "#c4c8d4", "#2a0c0c", "#1e1640", "#4a4e5e", "#8a4ae0", "#3a98a0", "#a85a3a", "#8a4430", "#b0542e", "#6a3228", "#7e5434", "#664228", "#5c647e", "#40465c", "#2a2e3e", "#4a5aa8", "#2d3b7a", "#c8d4ec"];
+  const K="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ012345678";
+  const D={
+"compass": ".....abccca.....|....aaccccaa....|...adddbbbbba...|..addbbbbbbbca..|.addbeefeegccca.|.adbeeeeeeegcca.|abbgeeeeehhegcca|abbeeeeehheegcca|abbefeeibeeefiia|abbeeejjeeeegiia|abcgejjeeeeggiia|.accgeeeeeggiia.|.acccggfgggiiia.|..acccciiiiiia..|...aciiiiiiia...|....aaaaaaaa....",
+"bag": ".....akkkka.....|....akaaaaka....|...aakaaaakaa...|..alhhhhhhhhla..|..ahdhhhhhhhka..|.ahlhhhhhllllka.|.ahlhhhhhllllka.|akhlhhhbcllllkka|akhkkkkcckkkkkka|akhllllcillllkka|akhlkhhhhhlklkka|akhlkllllllklkka|akhlkllllllklkka|.ahlkkkkkkkklka.|.akkkkkkkkkkkka.|..aaaaaaaaaaaa..",
+"cards": "......aaaaaaaaa.|.....ammmmmmmmma|.....ammmmmmmmma|.aaaaammmmmmmmma|ahhhhhhhhhhggnna|allllllllllggnna|allllllllllggnna|adddddddddgggnna|addlldddddgggnna|adlhlldfffgggnna|adaaaaddddgggnna|adoooodfffgggnna|adddddddddgaaaa.|addoooooooga....|adddddddddga....|agggggggggga....",
+"hub": ".aaaaaa..aaaaaa.|ahhhhhhaappppppa|ahdlllkaapdmmmqa|ahllllkaapmmmmqa|ahllllkaapmmmmqa|ahllllkaapmmmmqa|ahkkkkkaapqqqqqa|.aaaaaa..aaaaaa.|.aaaaaa..aaaaaa.|arrrrrraabbbbbba|ardssstaabdcccia|arsssstaabccccia|arsssstaabccccia|arsssstaabccccia|artttttaabiiiiia|.aaaaaa..aaaaaa.",
+"palette": "................|.....aaaaaa...a.|...aauuuuuuaav..|..auuuuuuuuuwa..|.auuuuuubcuxwxa.|auuuhluuccxwxxxa|auuulluuxxxwmxxa|auuuuuxxxxwmmxxa|uuuuuxxxxxwxxxyy|auuxxxxxxwxxyyya|auxxrzxxxwaaayya|axxxzzxxwya.ayya|.axxxxxywyaaaya.|..axxxooyyyyya..|...aayooyyyaa...|.....llaaaa.....",
+"sun": "......aAa.......|..a...aca...a...|.aAa...a...aAa..|..aca.aaaaaca...|...a.adBBBaa....|....adBBBBba....|aa.aBBBBbbbbaaa.|AcaaBBBbbbbbacAa|aa.aBBbbbbAAaaa.|...abbbbbAAAa...|...aabbbAAAa....|..acaaAAAAaca...|.aAa..aaaa.aAa..|..a...aca...a...|......aAa.......|.......a........",
+"moon": "................|.....aa....a....|...aadda..ada...|..addBa....a....|..adBBa.........|.adBBBa.......a.|.aBBBBa......aba|.aBBBBa.......a.|.aBBBbba........|.aBbcbbbaa..aa..|.abbbbbbbbaacca.|..abbbbbcccccda.|..abbbccccccca..|...aabcccccaa...|.....aaaaaa.....|................",
+"note": "...........aa...|......aaaaadda..|....aaddddddda..|...addddddddda..|...adCCCCCCCda..|...addaaaaadda..|...adda...adda..|...adda...adda..|...adda.aaddda..|...addaaddddda..|.aadddaadCddda..|adddddaaddddda..|adCddda.aadaa...|addddda...a.....|.aadaa..........|...a............",
+"pokeball": ".....aaaaaa.....|....adddhhha....|...adddhhhhha...|..addhhhhhhlla..|.addhhhhhllllla.|addhhhhaalllllla|ahhhhhaddallllla|.aaaaaddddaaaaa.|.aaaaaddodaaaaa.|adddddaddaoooofa|addddddaaooooffa|.addddooooofffa.|..adoooooofffa..|...aooooofffa...|....aooffffa....|.....aaaaaa.....",
+"trainer": "................|................|.aaaaaaaaaaaaaa.|ammmmmmmmmmmmmma|mmmmmmmmmmmmmmmm|DEEEEEEDDDDDDDDD|DlldllkDdddddddD|DEFFFFEDDDDDDDDD|DEFaFaEDGGGGGGDD|DEllllEDDDDDDDDD|DEllllEDGGGGGDDD|DEllllEDDDDDbccD|DDDDDDDDDDDDcccD|ammmmmmmmmmmmmma|.aaaaaaaaaaaaaa.|................",
+"swords": ".aa..........aa.|adoa........aoda|afdoa......aodfa|.afdoa....aodfa.|..afdoa..aodfa..|...afdoaaodfa...|....afdoodfa....|.....afodfa.....|.a...aodfoa...a.|aia.aodffdoa.aia|.acaoofaafooaca.|..abafa..afaba..|..awba....abwa..|.aHaaca..acaaHa.|aca..aiaaia..aca|.a....a..a....a.",
+"archive": "..apDa.....aaa..|..aDDa....arssa.|aaaDDaaaaaasssaa|IIIDDIIIIIIsssII|JJJJJJJJJJJJJJJJ|JJJJJJJJJJJJJJJJ|wwwwwwwwwwwwwwww|aJvvvvvvvvvvvvwa|aJvvveeeeeevvvwa|aJvvveffffevvvwa|aJvvveoooeevvvwa|aJvvveeeeeevvvwa|aJvvvvHHHHvvvvwa|aJvvvvvvvvvvvvwa|awwwwwwwwwwwwwwa|.aaaaaaaaaaaaaa.",
+"people": ".........aaaaa..|........aqqqqqa.|...aaaaaqqqqqqa.|..alhllllKKFFa..|.alllllllKFFFLa.|..aKKFFFaFFFLa..|..aKFFFLaFLLLa..|..aFFFLLaaaaa...|...aLLLaaDDDDa..|..aahhhaDDDDDma.|.ahhhhhhlDDmmmma|ahhhhhhlllmmmmma|ahhhhlllllmmmqqa|ahhhlllllkaaaaa.|ahlllllkkka.....|.aaaaaaaaa......",
+"trophy": "....aaaaaaaa....|.aaabbcccciiaaa.|acccbdcccciiccia|acaabdcbcciiaaia|acaabbcbbciiaaia|acccbbcccciiiiia|.accbbcccciiiia.|..aabbcccciiaa..|...acccccciia...|....acccccaa....|.....aacia......|......acia......|....aaaciaaa....|...avvvvvvvva...|...awwbbbbwwa...|....aaaaaaaa....",
+"chat": "................|....aaaaaaaa....|..aaddddddddaa..|.adddddddddMMMa.|.adddddddMMMMMa.|addddddMMMMMMMMa|adddmmMmmMmmMNNa|addMmmMmmMmmNNNa|.aMMMMMMMMNNNNa.|.aMCCMMMNNNNNNa.|..aCCCNNNNNNaa..|.aCCCaaaaaaa....|.aCCa...........|.aCa............|..a.............|................",
+"gear": "......affa......|...aaaffffaaa...|..affaffffaffa..|.afffddoooofffa.|.affdoooooffffa.|.aadoooooffffaa.|affoooaaaafffffa|fffoooa..affffff|fffoofa..afOOfff|affoffaaaaOOOffa|.aaffffffOOOOaa.|.afffffOOOOOffa.|.affffOOOOOfffa.|..affaffffaffa..|...aaaffffaaa...|......affa......",
+"eye": "................|................|................|...aaaaaaaaaa...|..adddddddddda..|.addddDDDDdddda.|addddDddDmmdddda|addddDDaammdddda|addddDmaamqdddda|aCdddmmmqqqdddCa|aCCdddmqqqdddCCa|.aaCCCCCCCCCCaa.|...aaaCCCCaaa...|......aaaa......|................|................",
+"abyss": ".....aaa........|....aPQQaaa.....|...aPPPQQPQa....|..aPPPPQQQQQa...|.aPRPPQQQQQQQa..|.aPPPQSSSSQQQQa.|.aPPQSSSSSSQQQQa|aPPQSSSSSSSSQQQa|aPPQSSTTTTSSQQUa|aPPQSTTTTTTSQQUU|aPPQSTTTdTTSQQUU|aPQQSTTVVTTSQUUU|PPQQQTTVVTTSQUUU|PPQQSTTVVTWSQUUU|PPQQSTTVVTWWQUUU|aaaaaSTTTTSaaaaa",
+"crown": "........a.......|.......ada......|.......aa.......|.a....abca.....a|ada...abca....ad|.a...abbca...aca|aba..abccca.acca|abba.abcccaaccca|abbbabccccccccca|.abbbbcccccccca.|.abbbccccccccca.|.accccccccccccia|.aiiiliiDiisiiia|.aiiiiiiiiiiiiia|..aaaaaaaaaaaaa.|................",
+"house": ".......a........|......aXa..aa...|.....aXXYaaZZa..|....aXXYYYaZZa..|...aXXYYYYYZZa..|..aXXYYYYYYZZa..|.aXXYYYYYYYYYa..|aXXYYYYYYYYYYYa.|X00000000000000a|aaaeeeeeeeeegaa.|..aeGDDeewwega..|..aeDDDeewwega..|..aeDDDeebwega..|..aeeeeeewwega..|..aggggggwwgga..|...aaaaaaaaaa...",
+"lock": "................|......aaaa......|....aaooffaa....|...aooooffffa...|...aooaaaaffa...|..aooa....affa..|..aooaaaaaaffa..|.abbbbbbbbbbbba.|.abccccccccccia.|.abccccaaccccia.|.abccccaaccccia.|.abccccaaccccia.|.abccccaaccccia.|.abccccaaccccia.|.abccccccccccia.|.abiiiiiiiiiiia.",
+"sprout": ".........aaaaa..|...aaa..arrrrra.|.aarrraarrrrsssa|arrrrrsrrrssszzz|arrrssssssszzzza|arzzzszzazzzzza.|assszzzzzaaaaa..|.aazzzazza......|...aaaazza......|......azza......|......azza......|..aaaaazzaaaaa..|.a11111zz11111a.|.a222222222222a.|.a222222222222a.|.a222222222222a.",
+"dumbbell": "................|................|..aaa......aaa..|.a333a....a333a.|.ad44a....ad44a.|aa345a...a5344aa|ff345aaaaa5344OO|ff345ooooo5344OO|ff345fffff5344OO|ff345aaaaa5344OO|aa345a...a5344aa|.a344a....a344a.|.a344a....a344a.|..aaa......aaa..|................|................",
+"basket": "................|.........aaa....|...aaaa.adbba...|..adhhladbbcca..|..ahhldrrsccia..|..alllrrssciia..|.aallksssziiaaa.|aJJJJJJJJJJJJJJa|avwwJwwJwwJwwwva|.avvJvvJvvJvvva.|.awwJwwJwwJwwwa.|.avvJvvJvvJvvva.|.awwJwwJwwJwwwa.|..avJvvJvvJvva..|.awwJwwJwwJwwwa.|..aaaaaaaaaaaa..",
+"egg": "................|.....aaaaaa.....|....adddddea....|...adddddeeea...|..adddddeeeeea..|..adddreeeeeea..|..adddsseeeeea..|..adeeeeeeeega..|.adeeeeeeeeggga.|..aeeeeeeessga..|..aeeeeeegsgga..|..aeeseeggggga..|..aeeesgsgggga..|...aeegggggga...|....agggggga....|.....aaaaaa.....",
+"bed": "................|................|................|.aa.............|avwa............|awwaaaa.........|awwdddda........|awwddddaaaaaaaa.|awwCCCCDDDDDDwwa|awwDDDDDDDDDDwwa|awwmmmmmmmmmmwwa|awwmmmmmmmmmmwwa|awwmmmmmmmmmmwwa|awwHHHHHHHHHHwwa|awwaaaaaaaaaawwa|awwa........awwa",
+"medal": "..allllaammmma..|...alllaammma...|...alllaammma...|...alllammma....|....alllmmma....|....alllmmma....|....addbbbba....|...addbbbbcca...|...abbbccccca...|..abbbccbcccca..|..abbbcbcbccia..|..abbccciciiia..|...accccciiia...|...acccciiiia...|....aciiiiia....|.....aaaaaa.....",
+"door": "..aaaaaaaaaaaa..|.avvvvvvvvvvvva.|.avvvvvvvvvvvHa.|.avwwwwwwwwwwHa.|.avwHHHHwHHHwHa.|.avwHHHHwHHHwHa.|.avwHHHHwHHHwHa.|.avwHHHHwHHHwHa.|.avwHHHHwHHHwHa.|.avwwwwwwwbbwHa.|.avwHHHHHHHHwHa.|.avwHHHHHHHHwHa.|.avwHHHHHHHHwHa.|.avwHHHHHHHHwHa.|.avwwwwwwwwwwHa.|.avwwwwwwwwwwHa.",
+"mail": "................|................|.aaaaaaaaaaaaaa.|aneeeeeeeeeeeena|aeneeeeeeeeeenga|aeeneeeeeeeenega|aeeeneeeeeeneega|aeeeeneeeeneeega|aeeeeenhlneeeega|aeeeeelllleeeega|aeeeeeelleeeeega|aeeeeeeeeeeeeega|agggggggggggggga|.aaaaaaaaaaaaaa.|................|................",
+"hammer": "................|.....aaaaaaa....|....aoooooooa...|....aodooooofa..|....afffffffffa.|....affffffffffa|....afffffffffa.|.....aaaaffffa..|........awvaa...|.......awva.....|......awva......|.....awva.......|.....awva.......|....awva........|...awva.........|....aa..........",
+"heart": "................|....aa....aa....|..aadhaaaahhaa..|.addhhhlhhhhhla.|.ahhdlllhhhllla.|ahhhhhlhhhllllka|ahhllllhhllllkka|.allllllllkkkka.|.allllllllkkkka.|..aalllllkkkaa..|....allllkka....|.....alllka.....|.....allkka.....|......alka......|.......aa.......|................",
+"heartbreak": "................|....aa....aa....|..aadhaaaahhaa..|.addhhhlhhhhhla.|.ahhdlllahhllla.|ahhhhhlahhllllka|ahhllllhallllkka|.alllllllakkkka.|.allllllalkkkka.|..aalllalkkkaa..|....alllakka....|.....allaka.....|.....allkka.....|......alka......|.......aa.......|................",
+"star": "................|................|.......aa.......|......abba......|......adba......|.aaaaabbbbaaaaa.|abbbbbbbbbccccca|.aabbbbbbccccaa.|...abbbbcccca...|....accciiia....|....accciiia....|....accciiia....|...acccaaiiia...|...acaa..aaia...|....a......a....|................",
+"city": ".......aaaa.....|......aHhlla....|......aHllla....|......aHllla....|.a.a..aHaaaa.a..|aPaPa.aHa.aQaQa.|aPPPPaaHaaaUQQQa|aPPPRaRaaRaUQQQa|aPPPRRRRRRRUQQQa|aPpPPPPPPPPUpQQa|aPPPPP555PPUQQQa|aPpPPP555PPUpQQa|aPPPP55555PUQQQa|aPPPP55555PUQQQa|aPPPPP5555PUQQQa|aPPPPP5555PUQQQa",
+"link": "................|........aaaaa...|.......aoooooa..|......aooaaaofa.|.....aooa...affa|.....aooa...affa|...aaaooa...affa|..aooooofaaaffa.|.aooaaaofffffa..|aooa...affaaa...|aooa...affa.....|aooa...affa.....|.aofaaaffa......|..afffffa.......|...aaaaa........|................",
+"refresh": ".........aa.....|........aDDa....|....a...aDDDaa..|..aaDa..aDDDDDa.|.aDDma..aDDDDa..|.aDma...aDDmDa..|.aDma....aamDa..|.aDma.....amDa..|.aDma.....amDa..|.aDma.....amDa..|.aDDmaaaaamDDa..|..aaDmmmmmDaa...|...aDDDDDDDa....|....aaaaaaa.....|................|................",
+"auto": "................|.....aaaaaa.....|...aaddB666aa...|..addBBB66666a..|..adBBBB66666a..|.adBBBBB66d667a.|.aBBBBBb666677a.|.aBBBBbb666777a.|.aBBBbbb667777a.|.aBbbbbb677787a.|.abbbbbb777777a.|..abbbbb77777a..|..abbbbc77777a..|...aabcc777aa...|.....aaaaaa.....|................",
+"mute": ".aa........aa...|alha..aaaaadda..|.alhaaddddddda..|..alhdddddddda..|...alhCCCCCCda..|...adlhaaaadda..|...addlha.adda..|...addalhaadda..|...addaalhddda..|...addaadlhdda..|.aadddaadClhda..|adddddaadddlha..|adCddda.aadalha.|addddda...a.alha|.aadaa.......alh|...a..........aa"
+};
+  const cache=new Map();
+  function body(name){
+    if(cache.has(name))return cache.get(name);
+    const g=D[name];if(!g)return "";
+    let r="";
+    g.split("|").forEach((row,y)=>{let x=0;while(x<row.length){const ch=row[x];if(ch==="."){x++;continue;}let w=1;while(row[x+w]===ch)w++;r+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="1" fill="'+C[K.indexOf(ch)]+'"/>';x+=w;}});
+    cache.set(name,r);return r;
+  }
+  function svg(name,size=16,cls="",title=""){
+    const b=body(name);if(!b)return "";
+    return '<svg class="px8 px8-'+name+(cls?" "+cls:"")+'" xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 16 16" shape-rendering="crispEdges" '+(title?'role="img" aria-label="'+title+'"':'aria-hidden="true" focusable="false"')+'>'+b+'</svg>';
+  }
+  const api={svg,has:n=>!!D[n],names:()=>Object.keys(D)};
+  if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.hhIcons=api;
+})(typeof window!=="undefined"?window:globalThis);

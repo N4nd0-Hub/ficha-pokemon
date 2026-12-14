@@ -394,7 +394,10 @@
     ]
 
   };
+  const NEW8={ball:"pokeball"};const KEEP8={tower:1,single:1,double:1};
   function svg(name,size=32,{title=""}={}){
+    const I8=root.hhIcons,n8=NEW8[name]||name;
+    if(I8&&!KEEP8[name]&&I8.has(n8))return I8.svg(n8,size,`px-ico px-${name}`,title);
     const rows=ICONS[name];if(!rows)return "";
     const w=Math.max(...rows.map(r=>r.length)),h=rows.length;
     let rects="";

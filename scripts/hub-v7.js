@@ -42,7 +42,7 @@
     if(!btn){
       btn=document.createElement("button");btn.type="button";btn.id="hubBtn";btn.className="btn tb-btn tb-hub hub7-btn";
       const C="#ffffff",K="#181a24";const px=[[3,2,4,1,C],[2,3,6,1,C],[1,4,9,1,C],[0,5,11,3,C],[1,8,9,1,C],[5,1,3,1,C],[4,2,5,1,C],[2,6,7,1,"#bfe8f2"]];
-      btn.innerHTML=`<span class="tb-ico" aria-hidden="true"><svg viewBox="0 0 12 10" shape-rendering="crispEdges">${px.map(([x,y,w,h,f])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`).join("")}</svg></span><span class="tb-label">Central</span><i class="hub7-dot"></i>`;
+      btn.innerHTML=window.hhIcons?`<span class="tb-ico" aria-hidden="true">${window.hhIcons.svg("hub",18)}</span><span class="tb-label">Central</span><i class="hub7-dot"></i>`:`<span class="tb-ico" aria-hidden="true"><svg viewBox="0 0 12 10" shape-rendering="crispEdges">${px.map(([x,y,w,h,f])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`).join("")}</svg></span><span class="tb-label">Central</span><i class="hub7-dot"></i>`;
       btn.title="Mesa, backup, imagem/PDF e arquivos da ficha";
       btn.addEventListener("click",open);
     }

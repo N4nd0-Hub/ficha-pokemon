@@ -8,9 +8,11 @@
   const PAL={"o": "#181a24", "w": "#ffffff", "g": "#d4d8e2", "s": "#8a90a0", "r": "#e0393e", "R": "#a0242a", "p": "#ff9a9a", "b": "#3d7be0", "B": "#24468f", "c": "#9fd0ff", "y": "#f2c230", "Y": "#b88a10", "e": "#fff1a8", "G": "#2a9a63", "h": "#6fdc9c", "H": "#1a6a43", "n": "#b07a40", "N": "#6a4420", "t": "#e8b878", "v": "#8a5ad0", "V": "#5a3496", "l": "#c9a6ff", "f": "#ff8a2a", "F": "#c04a10", "k": "#5a6070"};
   const PX={"cap":["................","................","......oooo......","....oorrrroo....","...orrpprrrRo...","..orrppwwwrrRo..","..orprwrrwrrRo..",".orrrrwwwwrrrRo.",".orrrrrrrrrrrRo.",".oRRRRRRRRRRRRo.",".ooooowwwwwwwooo","....owwwwwwwwwwo","....oggggggggggo",".....ooooooooooo","................","................"],"swords":[".oo..........oo.","owgo........ogwo",".owgo......ogwo.","..owgo....ogwo..","...owgo..ogwo...","....owgoogwo....",".....owggwo.....","......ogwo......","..o..ogwwgo..o..",".oyoogwoowgooyo.","..oygwo..owgyo..","...oyyyooyyyo...","..oNooo..oooNo..",".oNo........oNo.","oYo..........oYo",".o............o."],"bag":["................","......oooo......",".....o....o.....","....oooooooo....","...onnnnnnnnoo..","..onttnnnnnnNo..","..ontnnnnnnnNo..","..oooooyyooooo..","..onnnoyeyonnNo.","..onnnnoyonnnNo.","..onnnnnnnnnnNo.","..onoooooooooNo.","..onowwwwwwwoNo.","..oNoooooooooNo.","...oooooooooooo.","................"],"floppy":["................",".oooooooooooooo.",".obbbbwwwwwwbbo.",".obbbbwwwkwwbbo.",".obbbbwwwkwwbbo.",".obbbbwwwwwwbbo.",".obbbbbbbbbbbbo.",".obbbbbbbbbbbbo.",".obbggggggggbbo.",".obbgwwwwwwgbbo.",".obbgggggggggbo.",".obbgwwwwwwgbbo.",".obbggggggggbbo.",".oBBBBBBBBBBBBo.",".oooooooooooooo.","................"],"palette":["................",".....oooooo.....","...oowwwwwwoo...","..owwwrrwwwwwo..",".owwwwrrwwbbwwo.",".owyywwwwwbbwwo.","owwyywwwwwwwwwwo","owwwwwwwwwwoowwo","owGGwwwwwwo..owo","owGGwwwwwwo..owo",".owwwwwvvwwoowwo",".owwwwwvvwwwwwo.","..owwwwwwwwwwo..","...oowwwwwwoo...",".....oooooo.....","................"]};
   const cache=new Map();
+  const NEW8={cap:"trainer",swords:"swords",bag:"archive",palette:"palette",ball:"pokeball"};
   function px(name,cls="ap-px"){
     const key=name+"|"+cls;
     if(cache.has(key))return cache.get(key);
+    if(window.hhIcons&&NEW8[name]){const s=window.hhIcons.svg(NEW8[name],16,cls);cache.set(key,s);return s;}
     const rows=PX[name];if(!rows)return "";
     let r="";
     rows.forEach((row,y)=>{let x=0;while(x<16){const ch=row[x];if(ch==="."){x++;continue;}let w=1;while(x+w<16&&row[x+w]===ch)w++;r+=`<rect x="${x}" y="${y}" width="${w}" height="1" fill="${PAL[ch]}"/>`;x+=w;}});
@@ -20,7 +22,7 @@
   const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[c]));
 
   /* ---------- Ícones dos botões de página e do DATA IMPORT ---------- */
-  const NAV={pageTrainer:"cap",page2:"swords",page3:"bag"};
+  const NAV={page1:"ball",pageTrainer:"cap",page2:"swords",page3:"bag"};
   function navIcons(){
     Object.entries(NAV).forEach(([page,name])=>{
       document.querySelectorAll(`.sheet-navigation .tab[data-page="${page}"] .hardware-symbol`).forEach(el=>{
