@@ -71,7 +71,13 @@
     Object.entries(ICO).forEach(([k,v])=>{if(!P.ICONS["ex-"+k])P.ICONS["ex-"+k]=v;});
     icoReady=true;return true;
   }
-  const px=(name,size=20,cls="")=>ensureIcons()?PIX().svg("ex-"+name,size).replace('class="px-ico','class="px-ico ex7-px '+cls):"";
+  // V9: ícones novos 16×16 (scripts/pixel-icons-v8.js); os bonequinhos do treinador continuam os daqui
+  const EX8={compass:"compass",heart:"heart",star:"star",tent:"it_tent",door:"door"};
+  const px=(name,size=20,cls="")=>{
+    const I8=window.hhIcons,n8=EX8[name]||("ex_"+name);
+    if(I8&&!/^tr_/.test(name)&&I8.has(n8))return I8.svg(n8,size,"px-ico ex7-px "+cls);
+    return ensureIcons()?PIX().svg("ex-"+name,size).replace('class="px-ico','class="px-ico ex7-px '+cls):"";
+  };
 
   /* ---------- Elysius ---------- */
   const MAP_W=320,MAP_H=200; // mapa em pixel art de Elysius feito no Pixelwright (assets/explore/elysius-map.png, 320×200)
@@ -832,12 +838,12 @@
   function paintHp(){const el=root.querySelector(".ex7-life");if(el)el.outerHTML=hpBar();const c=root.querySelector(".ex7-campbtns");if(c)c.outerHTML=campBtns();}
   function head(){
     const r=region();
-    return `<header class="ex7-head">
-      <span class="ex7-logo">${px("compass",34)}</span>
-      <div class="ex7-title"><b>Exploração</b><small>Elysius · <b>${esc(r.name)}</b></small></div>
-      ${condChip()}
-      ${hpBar()}${campBtns()}
-      <button type="button" class="ex7-back" data-ex="close" aria-label="Voltar para a Aventura">← Aventura</button>
+    return `<header class="ex7-head ex9-head">
+      <div class="ex9-brand"><span class="ex7-logo">${px("compass",34)}</span>
+        <div class="ex7-title"><b>Exploração</b><small>Elysius <i>›</i> <b>${esc(r.name)}</b></small></div></div>
+      <div class="ex9-status">${condChip()}${hpBar()}</div>
+      <div class="ex9-acts">${campBtns()}
+        <button type="button" class="ex7-back" data-ex="close" aria-label="Voltar para a Aventura">${px("door",16)} Aventura</button></div>
     </header>`;
   }
   /* ---------- Guia da exploração (V9): tópicos curtos em vez de um bloco de texto ---------- */
@@ -1077,8 +1083,12 @@
     /* as animações de entrada só tocam quando a janela/caixa é nova, não a cada atualização */
     const mk=`${ui.view}|${ui.ev?.kind||""}|${ui.ev?.foe?.name||ui.ev?.slug||ui.ev?.text||""}|${ui.camp?"camp":""}|${ui.gm}|${ui.pwd}`;
     root.classList.toggle("still",mk===ui.lastKey);ui.lastKey=mk;
+    // guarda a rolagem para o clique não jogar a tela de volta para o topo
+    const keepScroll=[...root.querySelectorAll(".ex7-body,.ex9-left,.ex9-right,.ex9-center")].map(el=>[el.className.split(" ").find(c=>/^ex9-|^ex7-body$/.test(c)),el.scrollTop]);
+    const sameView=ui.lastView===ui.view;ui.lastView=ui.view;
     root.innerHTML=`<div class="ex7-win${gm.on?" gm-on":""}">${head()}${ui.view==="area"?areaView():mapView()}${ui.camp?campModal():""}${ui.gm?gmModal():""}
       <button type="button" class="ex7-gmbtn" data-ex="gm" aria-label="Modo Mestre" title="Modo Mestre">♛</button></div>`;
+    if(sameView)keepScroll.forEach(([c,t])=>{const el=c&&root.querySelector("."+c);if(el&&t)el.scrollTop=t;});
     afterRender();
     if(ui.cap?.phase==="aim")startRing();
     if(ui.pwd)setTimeout(()=>root.querySelector("#ex7Pwd")?.focus(),30);
