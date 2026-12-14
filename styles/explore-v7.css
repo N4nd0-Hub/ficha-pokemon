@@ -417,3 +417,25 @@ body.ex7-open #hhLocalSaveButton{display:none!important}
 .ex8-rules ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px}
 .ex8-rules li{padding:8px 10px;border:2px solid rgba(24,26,36,.2);border-radius:10px;background:#fff}
 @media (max-width:760px){.ex8-stats{grid-template-columns:1fr 1fr}.ex8-stats .ex8-wx{grid-column:1/-1}.ex8-terrain li{grid-template-columns:auto 1fr auto}.ex8-terrain i{display:none}.ex8-btxt b{font-size:19px}}
+/* ===== mapa novo (Pixelwright 320×200): maior, com brilho no mar e botão de ampliar ===== */
+.ex7-mapbody{grid-template-columns:minmax(0,1.9fr) minmax(390px,1fr)}
+.ex7-mapbody>.ex8-region{min-width:0}.ex8-btxt{min-width:0}.ex8-btxt b{font-size:clamp(15px,1.5vw,26px)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ex7-mapbody .ex8-banner{gap:8px}.ex7-mapbody .ex8-travel{padding-inline:8px}
+.ex7-mapbody.big{grid-template-columns:1fr}
+.ex7-mapbody.big .ex7-map{order:0}
+.ex7-mapimg{aspect-ratio:320/200;background:#1a3a78;border-width:4px;border-radius:14px;box-shadow:0 5px 0 #181a24,inset 0 0 0 2px rgba(255,255,255,.08)}
+.ex7-mapimg::after{box-shadow:inset 0 0 60px rgba(0,10,40,.38)}
+.ex7-mapimg img{transition:transform .5s ease}
+.ex7-mapzoom{position:absolute;right:8px;top:8px;z-index:4;border:2px solid #181a24;border-radius:8px;background:rgba(255,248,230,.92);color:#2a2012;font:700 10px var(--cl-pixel,monospace);padding:4px 8px;cursor:pointer;box-shadow:0 2px 0 #181a24;transition:transform .12s}
+.ex7-mapzoom:hover{transform:translateY(-1px)}
+.ex7-waves{position:absolute;inset:0;pointer-events:none;z-index:1}
+.ex7-waves i{position:absolute;width:1.6%;height:.8%;border-top:2px solid rgba(214,240,255,.75);border-radius:50% 50% 0 0;opacity:0;animation:ex7-wave 4.2s ease-in-out infinite}
+.ex7-waves i:nth-child(1){left:4%;top:30%}.ex7-waves i:nth-child(2){left:62%;top:52%;animation-delay:-1.2s}.ex7-waves i:nth-child(3){left:22%;top:96%;animation-delay:-2.4s}
+.ex7-waves i:nth-child(4){left:96%;top:30%;animation-delay:-.6s}.ex7-waves i:nth-child(5){left:44%;top:46%;animation-delay:-3s}.ex7-waves i:nth-child(6){left:84%;top:96%;animation-delay:-1.8s}
+@keyframes ex7-wave{0%,100%{opacity:0;transform:translateX(0)}40%{opacity:1}70%{opacity:0;transform:translateX(8px)}}
+.ex7-pin-name{border:2px solid rgba(255,255,255,.12);transition:transform .15s}
+.ex7-pin:hover .ex7-pin-name{transform:translateY(-2px)}
+.ex7-pin.here .ex7-pin-name{box-shadow:0 0 0 3px rgba(255,210,63,.85),0 4px 12px rgba(255,210,63,.45)}
+.ex7-maplabel.big{font-size:15px;letter-spacing:.3em;opacity:.9}
+.ex7-fog{background:radial-gradient(ellipse at center,rgba(52,58,84,.93) 40%,rgba(52,58,84,.72) 62%,transparent 74%)}
+@media (max-width:1100px){.ex7-mapbody{grid-template-columns:1fr}}
+@media (max-width:700px){.ex7-mapzoom{display:none}.ex7-maplabel.big{font-size:10px}}

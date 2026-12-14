@@ -74,9 +74,9 @@
   const px=(name,size=20,cls="")=>ensureIcons()?PIX().svg("ex-"+name,size).replace('class="px-ico','class="px-ico ex7-px '+cls):"";
 
   /* ---------- Elysius ---------- */
-  const MAP_W=240,MAP_H=150; // mapa em pixel art de Elysius (assets/explore/helikon-map.png, 240×150 ampliado 4×)
+  const MAP_W=320,MAP_H=200; // mapa em pixel art de Elysius feito no Pixelwright (assets/explore/elysius-map.png, 320×200)
   const REGIONS={
-    sylphora:{id:"sylphora",name:"Sylphora",biome:"Floresta",icon:"tree",lv:[8,18],bst:450,color:"#3f9e57",pos:[57,112],
+    sylphora:{id:"sylphora",name:"Sylphora",biome:"Floresta",icon:"tree",lv:[8,18],bst:450,color:"#3f9e57",pos:[70,146],
       hash:"a51919ee15315c49f8330456d262f682e0dad875ef5eb991e8737a4bf59e939f",
       desc:"A grande floresta do oeste de Elysius. Copas fechadas, riachos escondidos e muitos Pokémon Planta e Inseto.",
       areas:[
@@ -85,7 +85,7 @@
         {id:"copa",name:"Copa Antiga",types:["Flying","Bug","Normal"],scene:"forest",tiles:{tree:6,grass:3,path:2}},
         {id:"riacho",name:"Riacho Sombreado",types:["Water","Grass","Ghost"],scene:"night",dusk:true,tiles:{water:4,tree:4,grass:3,path:1}}
       ]},
-    nerona:{id:"nerona",name:"Nerona",biome:"Mares",icon:"wave",lv:[10,22],bst:470,color:"#3d7fd6",pos:[72,139],
+    nerona:{id:"nerona",name:"Nerona",biome:"Mares",icon:"wave",lv:[10,22],bst:470,color:"#3d7fd6",pos:[104,186],
       hash:"7a7f741016923f894b1e85e3520e9419e0560978ee799d4c5b414886724996ae",
       desc:"Os mares e a costa sul de Elysius, por onde passa a Rota do Dragão. Praias, recifes e grutas de maré.",
       areas:[
@@ -94,7 +94,7 @@
         {id:"falesias",name:"Falésias do Vento",types:["Flying","Water","Normal"],scene:"sky",tiles:{rock:4,grass:3,cloud:2,water:2,path:1}},
         {id:"grutas",name:"Grutas da Maré",types:["Water","Dark","Ghost"],scene:"cave",dusk:true,tiles:{cave:5,water:4,rock:3}}
       ]},
-    altamuralha:{id:"altamuralha",name:"Altamuralha",biome:"Montanhas e Vales",icon:"rock",lv:[15,30],bst:530,color:"#a2763c",pos:[150,95],
+    altamuralha:{id:"altamuralha",name:"Altamuralha",biome:"Montanhas e Vales",icon:"rock",lv:[15,30],bst:530,color:"#a2763c",pos:[198,134],
       hash:"27d0f366944cfc59a9a50fe618e2629a12bae1ecc9df372f572f1099e79451ba",
       desc:"A Grande Cidade na montanha, lar do Rochedo Eterno. Trilhas de pedra, vales de vento e cavernas de cristal no fim da Rota do Dragão.",
       areas:[
@@ -104,7 +104,7 @@
         {id:"rio",name:"Rio das Pedras",types:["Water","Ground","Rock"],scene:"mountain",tiles:{water:4,rock:3,grass:3,path:2}},
         {id:"encostas",name:"Encostas Floridas",types:["Grass","Fairy","Bug"],scene:"forest",tiles:{flower:4,grass:4,tree:2,rock:2}}
       ]},
-    frostrine:{id:"frostrine",name:"Frostrine",biome:"Montanhas Nevadas e Florestas Gélidas",icon:"snow",lv:[28,42],bst:560,color:"#7fb8d8",pos:[76,34],secret:true,
+    frostrine:{id:"frostrine",name:"Frostrine",biome:"Montanhas Nevadas e Florestas Gélidas",icon:"snow",lv:[28,42],bst:560,color:"#7fb8d8",pos:[101,52],secret:true,
       hash:"0ab3be77c78f4e6a394aa28818826e1a4df49e91b47b76b0e98b0ef93de8bbf0",
       desc:"Além de Altamuralha, a neve cobre montanhas e florestas inteiras. O frio corta, e cada passo pesa.",
       areas:[
@@ -112,7 +112,7 @@
         {id:"encostas",name:"Encostas Nevadas",types:["Ice","Rock","Steel"],scene:"mountain",tiles:{snow:6,rock:4,cave:1}},
         {id:"lago",name:"Lago Congelado",types:["Ice","Water"],scene:"ocean",dive:true,tiles:{water:5,snow:5,rock:1}}
       ]},
-    aelora:{id:"aelora",name:"Aelora",biome:"Pico de Dragons Peak",icon:"star",lv:[40,55],bst:600,color:"#c88bd8",pos:[190,27],secret:true,
+    aelora:{id:"aelora",name:"Aelora",biome:"Pico de Dragons Peak",icon:"star",lv:[40,55],bst:600,color:"#c88bd8",pos:[266,50],secret:true,
       hash:"bfcf344d4e62610c17a7d6749f56504ade33940c970db3bc6f91bed26e15e2aa",
       desc:"O cume de Dragons Peak, onde a Rota do Dragão termina. Escarpas, ninhos nas nuvens e ruínas antigas.",
       areas:[
@@ -845,15 +845,17 @@
     const pins=ORDER.map(id=>{const g=REGIONS[id];const k=known(id),here=id===x.region;
       return `<div class="ex7-pin${here?" here":""}${k?"":" unknown"}${gm.on?" gm":""}" ${gm.on&&!here?`data-ex="gmgo" data-v="${id}" role="button" tabindex="0"`:""} style="left:${(g.pos[0]/MAP_W*100).toFixed(2)}%;top:${(g.pos[1]/MAP_H*100).toFixed(2)}%;--c:${g.color}" title="${k?esc(g.name+" · "+g.biome):"Região desconhecida"}">
         <span class="ex7-pin-name"><span class="ex7-pin-ico">${k?px(g.icon,14):"<b>?</b>"}</span>${k?esc(g.name):"???"}</span>${here?`<span class="ex7-here">${px("pin",16)} você está aqui</span>`:""}</div>`;}).join("");
-    return `<div class="ex7-body ex7-mapbody">
+    return `<div class="ex7-body ex7-mapbody${ui.mapBig?" big":""}">
       <section class="ex7-map" aria-label="Mapa de Elysius">
-        <div class="ex7-mapimg"><img src="assets/explore/helikon-map.png?v=2" alt="Mapa em pixel art de Elysius" draggable="false">
-          <span class="ex7-maplabel" style="left:55%;top:86%">Rota do Dragão</span>
-          <span class="ex7-maplabel" style="left:10%;top:64%">Cidade de Helikon</span>
-          <span class="ex7-maplabel big" style="left:41%;top:60%">E L Y S I U S</span>
-          ${known("frostrine")?"":`<span class="ex7-fog" style="left:2%;top:0%;width:60%;height:44%"></span>`}
-          ${known("aelora")?"":`<span class="ex7-fog" style="left:58%;top:4%;width:42%;height:66%"></span>`}
-          <span class="ex7-maplabel peak" style="left:86%;top:55%">Dragons Peak</span>
+        <div class="ex7-mapimg"><img src="assets/explore/elysius-map.png?v=20261214e1" alt="Mapa em pixel art de Elysius" draggable="false">
+          <button type="button" class="ex7-mapzoom" data-ex="mapzoom" title="${ui.mapBig?"Diminuir o mapa":"Ampliar o mapa"}">${ui.mapBig?"⤡ Diminuir":"⤢ Ampliar"}</button>
+          <span class="ex7-waves" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="ex7-maplabel" style="left:47%;top:93%">Rota do Dragão</span>
+          <span class="ex7-maplabel" style="left:14%;top:63%">Cidade de Helikon</span>
+          <span class="ex7-maplabel big" style="left:41%;top:59%">E L Y S I U S</span>
+          ${known("frostrine")?"":`<span class="ex7-fog" style="left:-2%;top:-4%;width:68%;height:48%"></span>`}
+          ${known("aelora")?"":`<span class="ex7-fog" style="left:69%;top:0%;width:33%;height:86%"></span>`}
+          <span class="ex7-maplabel peak" style="left:88%;top:52%">Dragons Peak</span>
           ${pins}
         </div>
         <p class="ex7-mapnote">${px("key",16)} A região só muda com a senha que o Mestre entrega na história.</p>
@@ -1069,6 +1071,7 @@
   root.addEventListener("click",async e=>{
     const b=e.target.closest("[data-ex]");if(!b||b.disabled)return;
     const a=b.dataset.ex,v=b.dataset.v;
+    if(a==="mapzoom"){ui.mapBig=!ui.mapBig;sfx("select");render();return;}
     if(a==="close")close();
     else if(a==="gm"){ui.gm=true;render();setTimeout(()=>root.querySelector("#ex7Gm")?.focus(),30);}
     else if(a==="gm-close"){ui.gm=false;render();}
