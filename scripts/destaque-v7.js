@@ -449,6 +449,12 @@
 
   function renderShop(){
     if(!shop)return;
+    // mantém o que já foi digitado/escolhido nos campos abertos se a loja for redesenhada no meio
+    const keep=[...shop.querySelectorAll("input[id],select[id],textarea[id]")].map(el=>[el.id,el.value,document.activeElement===el]);
+    renderShop.inner();
+    keep.forEach(([id,v,f])=>{const el=document.getElementById(id);if(el&&shop.contains(el)){el.value=v;if(f)el.focus();}});
+  }
+  renderShop.inner=function(){
     const x=D(),spent=x.owned.reduce((s,o)=>s+o.cost,0);
     const act=activeAbilities().length,eq=equippedCommands().length;
     const list=shopTab==="mestre"?masterForm():SHOP.filter(s=>s.group===shopTab).map(shopCard).join("");
