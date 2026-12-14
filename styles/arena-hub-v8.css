@@ -148,3 +148,28 @@ html body .topbar #hhArenaBtn .ar7-open-dot{top:-7px;right:-7px;border-color:#18
 /* Faixa do topo da Aventura de ponta a ponta em qualquer largura (cqw = largura da tela da Aventura, sem a barra de rolagem) */
 .ar7{container-type:inline-size;overflow-x:hidden}
 .ar7 .ar7-top{margin-left:calc(50% - 50cqw)!important;margin-right:calc(50% - 50cqw)!important;padding-left:calc(50cqw - 50%)!important;padding-right:calc(50cqw - 50%)!important}
+/* card do Chalé v2: céu ao vivo + arte nova do Pixelwright */
+.ar10-chalet.v2{--sky1:#4aa0e8;--sky2:#bfe6ff;--dim:1;--glow:0;min-height:150px;grid-template-columns:48% minmax(0,1fr)!important;
+  background:linear-gradient(90deg,transparent 0%,transparent 38%,rgba(14,32,24,.72) 56%,rgba(14,32,24,.94) 100%),url("../assets/chalet/panel-scene.png?v=20261214c1") 6% 100%/auto 112% no-repeat,linear-gradient(180deg,var(--sky1),var(--sky2) 70%);image-rendering:pixelated}
+.ar10-chalet.v2::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:rgba(8,12,44,calc((1 - var(--dim))*.75));mix-blend-mode:multiply}
+.ar10-chalet.v2.locked{background:linear-gradient(90deg,transparent 0%,rgba(20,22,26,.2) 38%,rgba(20,22,26,.8) 56%,rgba(20,22,26,.95) 100%),url("../assets/chalet/panel-scene.png?v=20261214c1") 6% 100%/auto 112% no-repeat,linear-gradient(180deg,var(--sky1),var(--sky2) 70%)}
+.ar10-chalet.v2.locked::before{background:rgba(30,32,40,.35);backdrop-filter:grayscale(.75) blur(.4px);-webkit-backdrop-filter:grayscale(.75) blur(.4px);mix-blend-mode:normal;right:46%}
+.ar10-chalet.v2 .ar10-cart{position:relative;transition:transform .25s}
+.ar10-chalet.v2:hover .ar10-cart{transform:scale(1.03)}
+.ar10-chglow{position:absolute;left:30%;bottom:8%;width:30%;height:40%;background:radial-gradient(closest-side,rgba(255,200,90,.6),transparent);opacity:var(--glow);pointer-events:none}
+.ar10-chalet.v2 .ar10-lock{left:38%;right:auto;bottom:10%;animation:ar10-lockbob 2.4s ease-in-out infinite}
+.ar10-chalet.v2 .ar10-lock svg{width:34px!important}
+@keyframes ar10-lockbob{50%{transform:translateY(-3px) rotate(-6deg)}}
+.ar10-chalet.v2 .ar10-ctxt{gap:5px}
+.ar10-chalet.v2 .ar10-ctxt h3{font-size:clamp(20px,2.3vw,26px)}
+.ar10-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+.ar10-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px 2px 4px;border:2px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(255,255,255,.1);font:700 9px var(--cl-pixel,monospace);letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+.ar10-chip svg{width:14px;height:auto}
+.ar10-chip.hot{background:linear-gradient(180deg,#9ff0b8,#2f9e5a);color:#0e2416;border-color:#181a24;animation:ar10-chiphot 1.6s ease-in-out infinite}
+@keyframes ar10-chiphot{50%{box-shadow:0 0 0 4px rgba(159,240,184,.3)}}
+.ar10-pips{display:flex;align-items:center;gap:3px;margin-top:2px}
+.ar10-pips i{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.15);opacity:.45;filter:grayscale(1)}
+.ar10-pips i.on{opacity:1;filter:none;background:rgba(255,229,138,.18);border-color:#ffe58a}
+.ar10-pips svg{width:16px;height:auto}
+.ar10-pips b{margin-left:4px;font:700 10px var(--cl-pixel,monospace)}
+@media (max-width:700px){.ar10-chalet.v2{grid-template-columns:40% minmax(0,1fr)!important;background-size:auto,auto 100%,auto}.ar10-chalet.v2 .ar10-cta{grid-column:2;justify-self:start;text-align:left}}
