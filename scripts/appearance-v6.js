@@ -22,7 +22,7 @@
   const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[c]));
 
   /* ---------- Ícones dos botões de página e do DATA IMPORT ---------- */
-  const NAV={page1:"ball",pageTrainer:"cap",page2:"swords",page3:"bag"};
+  const NAV={pageTrainer:"cap",page2:"swords",page3:"bag"};
   function navIcons(){
     Object.entries(NAV).forEach(([page,name])=>{
       document.querySelectorAll(`.sheet-navigation .tab[data-page="${page}"] .hardware-symbol`).forEach(el=>{
