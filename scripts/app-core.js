@@ -9784,7 +9784,7 @@ function renderConditions(){
       :"";
 
     button.innerHTML=`
-      <span class="condition-icon status-css-icon status-icon-${meta.icon}" aria-hidden="true"><i></i></span>
+      ${(()=>{const n={burn:"st_burn",poisoned:"st_poison",toxic:"st_toxic",paralyzed:"st_paralyzed",asleep:"st_sleep",frozen:"st_frozen",confused:"st_confused","deep-burn":"st_deepburn",exhausted:"st_exhausted"}[meta.css];return window.hhIcons&&n&&window.hhIcons.has(n)?`<span class="condition-icon px8-status" aria-hidden="true">${window.hhIcons.svg(n,22)}</span>`:`<span class="condition-icon status-css-icon status-icon-${meta.icon}" aria-hidden="true"><i></i></span>`;})()}
       <span class="condition-copy">
         <span class="condition-name">[${esc(meta.label)}]</span>
         ${poisonHint}
