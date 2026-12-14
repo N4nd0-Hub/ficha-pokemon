@@ -81,7 +81,10 @@
 "ex_boot": "....aaaaaa......|...avvvvvva.....|...avvvvvva.....|...awwHHHHa.....|...awwHHHba.....|...awwHHHca.....|...awwHHHba.....|...awwHHHca.....|..awwwHHHcHa....|..awwwHHHHHHa...|..awwwHHHHHHHa..|..awwwHHHHHHHHa.|..awwwHHHHHHHHHa|..awwwHHHHHHHHHa|..a/////////////|..a/////////////",
 "ex_key": "................|...aaa..........|..adbba.........|.adbbbca........|abbbacccaaaaaaaa|abba.accbbbbbbbb|abca.acicccccccc|acccaiiicccccccc|.acciiiaaaaaccii|..aiiia....accii|...aaa.....accii|............aaii|..............aa|................|................|................",
 "ex_meat": "................|....aaaaaa......|...a##AAAAa.....|..a##AAAAA~a....|.a#A#AAA~~~~a...|aAAAAAAAA~~~~a..|aAAAAAAAA~~~$a..|aAAAAAAA~~~$$a..|aA~~~~~~~$$$$a..|.a~~~~~$$$$$a...|..a~~~$$$$ega...|...a$$$$$$aegaaa|....aaaaaa.aeddd|............addd|...........addeg|...........addaa",
-"ex_pin": ".....aaaaaa.....|....addhhhha....|...adhhhhhlla...|..adhhhhhlllla..|..ahhhhddlllla..|..ahhhddddllla..|..ahhlddgdlkka..|..ahlllddlkkka..|..alllllkkkkka..|...allllkkkka...|....alllkkka....|.....allkka.....|.....allkka.....|......alka......|......alka......|.......aa......."
+"ex_pin": ".....aaaaaa.....|....addhhhha....|...adhhhhhlla...|..adhhhhhlllla..|..ahhhhddlllla..|..ahhhddddllla..|..ahhlddgdlkka..|..ahlllddlkkka..|..alllllkkkkka..|...allllkkkka...|....alllkkka....|.....allkka.....|.....allkka.....|......alka......|......alka......|.......aa.......",
+"gm_tera": ".......aa......a|.a....aGda....aG|aba.aaGGddaa...a|.a.aGGGGdddda...|..aGGGGGddddda..|..a--GdGdddbba..|..aW-d-Gdbbb<a..|..aW---p<bbb<a..|..aWW-pp<pb<<a..|..aWWppp<p<<<a..|..aWWWpp<<<<<a..|...aWWWp<<<<a...|....aWWW<<<a..a.|.....aWW<<a..a-a|......aW<a....a.|.......a<a......",
+"gm_z": "...aaabbbaaa....|..abbbbbbbbba...|.abbcccccccbba..|abbccaddbbccbba.|bbcaadbbbbbacbba|bccadaaaaaaAccba|bcadbbbbAaAAAcba|bcabbbbAaAAA$cba|icabbAAaAAA$$cia|iccbAAaAAA$$$cia|iicaAaaaaaa$ciia|aiiccAA$$$$ciia.|.aiicc$$$$ciia..|..aiiiiiiiiia...|...aaaiiiaaa....|......aaa.......",
+"gm_mega": "....aaaaaaa.....|...a&&&&&&&aa...|..a&&&%%%%&&Va..|.a&&%d-%%d%&&Va.|a&&%d%%-&dVV&&a.|a&%%%%%%-VVVVVVa|a%%%%%%dd-VVVVVa|a%%%%%dV&-VVVV(a|a%%%VVdV&-VVV((a|a%%VVVVdd-V((((a|a%VVVVVV-V(((((a|.aVVVVV-&d((((a.|.aVVVV-((d((((a.|..aVVV(((((((a..|...aa((((((aa...|.....aaaaaa....."
 };
   const cache=new Map();
   function body(name){

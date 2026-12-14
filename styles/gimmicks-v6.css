@@ -213,3 +213,76 @@ html body .modal.gx-modal .gimmick-modern-hero{display:grid!important;grid-templ
 @media (max-width:640px){html body .modal.gx-modal .gimmick-modern-hero{grid-template-columns:70px minmax(0,1fr)!important}html body .modal.gx-modal .gimmick-modern-hero-symbol{width:66px!important;height:66px!important}.gimmick-modern-hero-symbol img{width:48px;height:48px}}
 .gx-label b{white-space:nowrap}
 @media (max-width:640px){.gx-label b{font-size:6.5px}}
+
+/* ============================================================
+   V8 — Painel de poderes no visual da ficha: cartão creme com
+   contorno escuro e sombra sólida, cabeçalho de placa, cada poder
+   num ladrilho com o símbolo em pixel art e uma etiqueta de estado.
+   ============================================================ */
+html body .combat-screen .combat-gimmicks.gx-dock{
+  gap:6px!important;padding:0 0 8px!important;width:92px;overflow:hidden;
+  border:3px solid #181a24!important;border-radius:14px!important;
+  background:#fffdf3!important;backdrop-filter:none;
+  box-shadow:0 4px 0 #181a24,0 10px 22px rgba(0,0,0,.28)!important;
+}
+.gx-dock-head{width:100%;justify-content:center;padding:6px 0 5px;margin-bottom:2px;color:#fff!important;
+  font:700 9px var(--cl-pixel,monospace)!important;letter-spacing:.14em!important;
+  background:linear-gradient(180deg,var(--cl-accent,#e0393e),color-mix(in srgb,var(--cl-accent,#e0393e) 70%,#000));
+  border-bottom:3px solid #181a24;text-shadow:0 1px 0 rgba(0,0,0,.45)}
+.gx-dock-head i{width:7px!important;height:7px!important;border:2px solid #181a24;box-sizing:content-box}
+html body .combat-screen .gx-dock .gimmick-fab-stack{gap:7px!important;padding:0 7px!important}
+html body .combat-screen .gx-dock .gimmick-fab.gx-orb{width:76px!important;gap:4px;padding:6px 4px 5px!important;
+  border:2px solid #181a24!important;border-radius:11px!important;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--gx) 22%,#fff),color-mix(in srgb,var(--gx) 45%,#fff))!important;
+  box-shadow:0 3px 0 #181a24!important;transition:transform .12s}
+html body .combat-screen .gx-dock .gimmick-fab.gx-orb:hover{transform:translateY(-2px)!important}
+html body .combat-screen .gx-dock .gimmick-fab.gx-orb:active{transform:translateY(2px)!important;box-shadow:0 1px 0 #181a24!important}
+.gx-tile{grid-area:1/1;position:relative;z-index:1;display:grid;place-items:center;width:46px;height:46px;border:2px solid #181a24;border-radius:10px;
+  background:radial-gradient(circle at 35% 30%,#fff,color-mix(in srgb,var(--gx) 30%,#fff) 70%);box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+.gx-px{image-rendering:pixelated;display:block}
+.gx-tile .gx-px{width:32px;height:32px;transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
+.gx-orb:hover .gx-tile .gx-px{transform:translateY(-2px) rotate(-6deg) scale(1.08)}
+.gx-ring{width:52px!important;height:52px!important;-webkit-mask:radial-gradient(circle,transparent 0 23px,#000 24px)!important;mask:radial-gradient(circle,transparent 0 23px,#000 24px)!important}
+.gx-label b{font:700 9px var(--cl-pixel,monospace)!important;color:#181a24!important;text-shadow:none!important;letter-spacing:.06em}
+.gx-label small{margin-top:2px;padding:1px 6px;border:2px solid #181a24;border-radius:999px;background:#5fd28a;color:#0f2a18!important;font:700 7px var(--cl-pixel,monospace)!important;max-width:70px}
+.gx-orb[data-gx-state="on"] .gx-label small{background:var(--gx);color:#181a24!important}
+.gx-orb[data-gx-state="used"] .gx-label small{background:#cfc8b8;color:#5a5244!important}
+.gx-orb[data-gx-state="on"] .gx-tile{box-shadow:0 0 0 2px #fff,0 0 14px var(--gx);animation:gxPulse 1.8s ease-in-out infinite}
+.gx-orb[data-gx-state="used"] .gx-tile .gx-px{filter:grayscale(.9) brightness(.85)}
+.gx-led{top:4px!important;right:4px!important;width:8px!important;height:8px!important;background:#5fd28a!important}
+.gx-orb[data-gx-state="on"] .gx-led{background:#fff!important;box-shadow:0 0 8px var(--gx)!important}
+.gx-orb[data-gx-state="used"] .gx-led{background:#e04848!important}
+/* menus: o símbolo grande também em pixel art */
+.gimmick-modern-hero-symbol .gx-px{width:56px;height:56px;position:relative;z-index:1}
+.gimmick-modern-orb .gx-px{width:32px;height:32px}
+
+/* V8 — menus dos poderes no visual da ficha (claro, contorno escuro, sombra sólida) */
+html body .modal-backdrop .modal.gx-modal{
+  border:4px solid #181a24!important;border-radius:18px!important;
+  background:#fffdf3!important;color:#222!important;box-shadow:0 8px 0 #181a24,0 30px 70px rgba(0,0,0,.45)!important}
+.gx-bg i{opacity:.35}
+html body .modal.gx-modal .modal-head{border-bottom:3px solid #181a24!important;
+  background:linear-gradient(rgba(255,255,255,.15) 1px,transparent 1px) 0 0/12px 12px,linear-gradient(180deg,color-mix(in srgb,var(--gx-a) 80%,#fff),var(--gx-a))!important}
+html body .modal.gx-modal .gimmick-modern-orb{background:#fff!important;border-color:#181a24!important;padding:2px!important}
+html body .modal.gx-modal .modal-body{color:#222!important}
+html body .modal.gx-modal :is(.gimmick-modern-hero,.gimmick-modern-console,.mega-modern-toolbar,.mega-library-section,.custom-mega-builder){
+  border:3px solid #181a24!important;border-radius:14px!important;background:#fff!important;color:#222!important;box-shadow:0 4px 0 #181a24!important}
+html body .modal.gx-modal .gimmick-modern-hero{background:linear-gradient(135deg,#fff 55%,color-mix(in srgb,var(--gx-a) 25%,#fff))!important}
+html body .modal.gx-modal :is(.gimmick-modern-hero small,.mega-library-head small,.gimmick-modern-console small){color:color-mix(in srgb,var(--gx-b) 85%,#000)!important}
+html body .modal.gx-modal .gimmick-modern-hero p{color:#4a4436!important}
+html body .modal.gx-modal .gimmick-modern-hero h3{color:#181a24!important}
+html body .modal.gx-modal .gimmick-modern-tag,html body .modal.gx-modal .eyebrow{border:2px solid #181a24!important;background:var(--gx-a)!important;color:#181a24!important;box-shadow:0 2px 0 #181a24}
+html body .modal.gx-modal .gimmick-modern-hero-symbol{background:radial-gradient(circle,color-mix(in srgb,var(--gx-a) 35%,#fff) 0 55%,transparent 56%)!important}
+.gx-orbit{border-color:color-mix(in srgb,var(--gx-b) 70%,transparent)!important}
+html body .modal.gx-modal .gimmick-modern-step{border:2px solid #181a24!important;background:#181a24!important;color:#fff!important}
+.gx-gems-head b{color:#181a24}
+.gx-picked{color:#181a24!important}
+html body .modal.gx-modal .gimmick-status-box{border:2px dashed #b9ae92!important;background:#fbf5e4!important;color:#3a3324!important}
+html body .modal.gx-modal .btn:not(.small){border:3px solid #181a24!important;background:#fff!important;color:#181a24!important;box-shadow:0 4px 0 #181a24!important}
+html body .modal.gx-modal .btn.primary,html body .modal.gx-modal .gimmick-main-action{color:#181a24!important}
+html body .modal.gx-modal select,html body .modal.gx-modal input,html body .modal.gx-modal textarea{background:#fff!important;color:#181a24!important;border:2px solid #181a24!important}
+.gx-gem{border:2px solid #d8cba8!important;background:#fbf5e4!important;color:#3a3324!important}
+.gx-gem:hover{border-color:#181a24!important}
+.gx-gem.on{border-color:#181a24!important;background:color-mix(in srgb,var(--t) 30%,#fff)!important;color:#181a24!important;box-shadow:0 3px 0 #181a24!important}
+.gx-hold-tip{background:#181a24!important}
+html body .modal.gx-modal .btn.primary:not(.small),html body .modal.gx-modal .gimmick-main-action:not(.small){background:linear-gradient(180deg,color-mix(in srgb,var(--gx-pick) 55%,#fff),var(--gx-pick))!important;color:#181a24!important}

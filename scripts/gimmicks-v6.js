@@ -27,15 +27,18 @@
 
   /* ---------- Painel de poderes ---------- */
   const INFO={
-    tera:{id:"teraGimmickBtn",name:"TERA",hint:"Terastalizar",color:"#5fd8ea"},
-    z:{id:"zGimmickBtn",name:"Z-MOVE",hint:"Poder Z",color:"#f2c230"},
-    mega:{id:"megaGimmickBtn",name:"MEGA",hint:"Mega Evolução",color:"#c38cff"}
+    tera:{id:"teraGimmickBtn",name:"TERA",hint:"Terastalizar",color:"#5fd8ea",px:"gm_tera"},
+    z:{id:"zGimmickBtn",name:"Z-MOVE",hint:"Poder Z",color:"#f2c230",px:"gm_z"},
+    mega:{id:"megaGimmickBtn",name:"MEGA",hint:"Mega Evolução",color:"#c38cff",px:"gm_mega"}
   };
   dock.classList.add("gx-dock");
   dock.insertAdjacentHTML("afterbegin",`<div class="gx-dock-head"><i></i>PODERES</div>`);
+  // V8: símbolos em pixel art no lugar das imagens antigas
+  const PXI=(n,sz)=>window.hhIcons&&window.hhIcons.has(n)?window.hhIcons.svg(n,sz,"gx-px"):"";
   Object.entries(INFO).forEach(([k,info])=>{
     const b=document.getElementById(info.id);if(!b)return;
     b.classList.add("gx-orb",`gx-${k}`);
+    const art=PXI(info.px,32);if(art){const im=b.querySelector("img");if(im)im.outerHTML=`<span class="gx-tile">${art}</span>`;}
     b.style.setProperty("--gx",info.color);
     b.insertAdjacentHTML("afterbegin",`<span class="gx-ring" aria-hidden="true"></span>`);
     b.insertAdjacentHTML("beforeend",`<span class="gx-label"><b>${info.name}</b><small class="gx-state">PRONTO</small></span><span class="gx-led" aria-hidden="true"></span>`);
@@ -66,18 +69,19 @@
 
   /* ---------- Menus ---------- */
   const MODALS={
-    tera:{el:document.getElementById("teraGimmickModal"),select:"teraTypeSelect",title:"Escolha o Tera Type",icon:"assets/gimmicks/tera.webp"},
-    z:{el:document.getElementById("zGimmickModal"),select:"zMoveTypeSelect",title:"Escolha a Z-Stone",icon:"assets/gimmicks/z-move.webp"},
-    mega:{el:document.getElementById("megaGimmickModal"),icon:"assets/gimmicks/mega.webp"}
+    tera:{el:document.getElementById("teraGimmickModal"),select:"teraTypeSelect",title:"Escolha o Tera Type",icon:"assets/gimmicks/tera.webp",px:"gm_tera"},
+    z:{el:document.getElementById("zGimmickModal"),select:"zMoveTypeSelect",title:"Escolha a Z-Stone",icon:"assets/gimmicks/z-move.webp",px:"gm_z"},
+    mega:{el:document.getElementById("megaGimmickModal"),icon:"assets/gimmicks/mega.webp",px:"gm_mega"}
   };
   Object.entries(MODALS).forEach(([k,m])=>{
     const modal=m.el?.querySelector(".gimmick-modal");if(!modal)return;
     modal.classList.add("gx-modal",`gx-modal-${k}`);
     modal.insertAdjacentHTML("afterbegin",`<div class="gx-bg" aria-hidden="true"><i></i><i></i><i></i></div>`);
     const sym=modal.querySelector(".gimmick-modern-hero-symbol");
-    if(sym)sym.innerHTML=`<span class="gx-orbit"></span><img src="${m.icon}" alt="">`;
+    const art=(sz)=>PXI(m.px,sz)||`<img src="${m.icon}" alt="">`;
+    if(sym)sym.innerHTML=`<span class="gx-orbit"></span>${art(56)}`;
     const orb=modal.querySelector(".gimmick-modern-orb");
-    if(orb)orb.innerHTML=`<img src="${m.icon}" alt="">`;
+    if(orb)orb.innerHTML=art(32);
     if(m.select){
       const field=modal.querySelector(".gimmick-modern-field");
       field?.classList.add("gx-hidden-field");
