@@ -76,7 +76,7 @@
         else{R(4,1,8,3,H);P(3,0,H);P(6,0,H);P(10,1,H);P(12,2,H);R(8,4,4,4,H);R(4,5,8,2,band);R(4,9,7,2,band);R(5,11,6,7,coat);R(5,11,1,7,pu);}
         /* sapato roxo */if(d!=="up"){P(5,22-(f===1?1:0),pu);P(9,22-(f===2?1:0),pu);}}},
     {id:"kiichi",n:"Kiichi",skin:SK.light,eye:"#1e2a5a",shirt:"#f0f0f6",sleeve:"#1f6e7a",pants:"#2a5a6a",lower:"#2a5a6a",split:99,shoes:"#2a2a3a",color:"#1f97a8",
-      tag:"Gorro listrado de orelhinhas e tranças laranja",
+      tag:"Gorro listrado de orelhinhas com abas trançadas",
       draw(R,P,d,f){const pk="#ec8a8a",bl="#6ab4d8",Hh="#e0703a",jk="#1f6e7a";
         const hat=(x0,w)=>{for(let y=1;y<6;y++)R(x0,y,w,1,y%2?pk:bl);};
         if(d==="down"){hat(3,10);R(3,0,2,1,pk);R(11,0,2,1,pk);R(4,6,8,1,Hh);P(4,7,Hh);P(11,7,Hh);
@@ -87,10 +87,25 @@
         else{hat(3,9);R(3,0,2,1,pk);R(10,0,2,1,pk);R(7,6,5,4,Hh);R(4,6,3,1,Hh);R(10,9,2,7,Hh);P(10,12,pk);
           R(4,7,2,2,"#1e2a5a");P(4,7,"#fff");R(5,11,2,6,jk);R(5,16,6,1,"#8a4a2a");}}}
   ];
+  /* arte desenhada à mão no Pixelwright: uma folha 144×144 (linha = personagem, colunas =
+     frente 0-2, lado 0-2, costas 0-2). Enquanto ela carrega, vale o desenho por código. */
+  const ORDER=["virgil","faye","juniper","owen","adson","kiichi"],COL={down:0,left:3,right:3,up:6};
+  const sheet=new Image();let sheetOk=false;
+  function paintSheet(c,id,dir,frame){
+    const row=ORDER.indexOf(id);if(row<0||!sheetOk)return false;
+    const g=c.getContext("2d");g.clearRect(0,0,W,H);g.imageSmoothingEnabled=false;g.save();
+    if(dir==="right"){g.translate(W,0);g.scale(-1,1);}
+    g.drawImage(sheet,(COL[dir]??0)*W+Math.max(0,Math.min(2,frame|0))*W,row*H,W,H,0,0,W,H);g.restore();return true;
+  }
+  sheet.onload=()=>{sheetOk=true;
+    for(const [key,c] of cache){const [id,dir,fr]=key.split("|");paintSheet(c,id,dir,Number(fr));}
+    urls.clear();try{dispatchEvent(new CustomEvent("hh:trainer-sprites"));}catch(e){}};
+  sheet.src="assets/chalet/trainers.png?v=20261213j1";
   const cache=new Map();
   function canvas(id,dir="down",frame=0){
     const key=`${id}|${dir}|${frame}`;let c=cache.get(key);if(c)return c;
     const ch=LIST.find(x=>x.id===id)||LIST[0];const d=dir==="right"?"left":dir;
+    if(sheetOk&&ORDER.includes(ch.id)){c=document.createElement("canvas");c.width=W;c.height=H;paintSheet(c,ch.id,dir,frame);cache.set(key,c);return c;}
     const grid=Array.from({length:H},()=>Array(W).fill(null));
     const R=(x,y,w,h,col)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(i>=0&&j>=0&&i<W&&j<H)grid[j][i]=col;};
     const P=(x,y,col)=>R(x,y,1,1,col);
