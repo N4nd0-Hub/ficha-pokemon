@@ -190,3 +190,35 @@ html[data-theme-skin]:not([data-sheet-mode="pokedex"])[data-theme-skin="paldea"]
   html[data-theme-skin="galar"]{--sk-border-left:8px solid var(--cl-frame)}
 }
 @media (prefers-reduced-motion:reduce){html[data-theme-skin] body{background-attachment:scroll!important}}
+
+/* ============================================================
+   V8 — Cenário em pixel art atrás do Pokémon (retrato e resumo).
+   Um cenário por região (pele do tema), um padrão e um para cada
+   tema especial; desenhados no Pixelwright ("Cenários do retrato").
+   ============================================================ */
+:root{--px-stage:url('../assets/portrait/default.png?v=20261214j1')}
+html[data-theme-skin="kanto"]{--px-stage:url('../assets/portrait/kanto.png?v=20261214j1')}
+html[data-theme-skin="johto"]{--px-stage:url('../assets/portrait/johto.png?v=20261214j1')}
+html[data-theme-skin="hoenn"]{--px-stage:url('../assets/portrait/hoenn.png?v=20261214j1')}
+html[data-theme-skin="sinnoh"]{--px-stage:url('../assets/portrait/sinnoh.png?v=20261214j1')}
+html[data-theme-skin="unova"]{--px-stage:url('../assets/portrait/unova.png?v=20261214j1')}
+html[data-theme-skin="kalos"]{--px-stage:url('../assets/portrait/kalos.png?v=20261214j1')}
+html[data-theme-skin="alola"]{--px-stage:url('../assets/portrait/alola.png?v=20261214j1')}
+html[data-theme-skin="galar"]{--px-stage:url('../assets/portrait/galar.png?v=20261214j1')}
+html[data-theme-skin="paldea"]{--px-stage:url('../assets/portrait/paldea.png?v=20261214j1')}
+html[data-theme-skin="hisui"]{--px-stage:url('../assets/portrait/hisui.png?v=20261214j1')}
+html[data-theme-skin="lumiose"]{--px-stage:url('../assets/portrait/lumiose.png?v=20261214j1')}
+html[data-theme="pikachu"]{--px-stage:url('../assets/portrait/pikachu.png?v=20261214j1')}
+html[data-theme="n"]{--px-stage:url('../assets/portrait/n.png?v=20261214j1')}
+html[data-theme="arceus"]{--px-stage:url('../assets/portrait/arceus.png?v=20261214j1')}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page1 .portrait.portrait,
+html body #page1 #sumScreen .sum-stage.sum-stage{
+  background:var(--px-stage) 50% 100%/cover no-repeat,#9fd0f0!important;
+  image-rendering:pixelated;
+}
+html:not([data-sheet-mode="pokedex"]) body .sheet #page1 .portrait.portrait img,
+html body #page1 #sumScreen .sum-stage.sum-stage img{image-rendering:auto}
+html body #page1 #sumScreen .sum-stage.sum-stage .sum-rays{display:none}
+html[data-theme-skin][data-theme-skin]{--sk-portrait:var(--px-stage) 50% 100%/cover no-repeat,#9fd0f0}
+html[data-theme]:not([data-sheet-mode="pokedex"]) body #page1 #sumScreen .sum-stage.sum-stage,
+html[data-theme]:not([data-sheet-mode="pokedex"]) body .sheet #page1 .portrait.portrait{background:var(--px-stage) 50% 100%/cover no-repeat,#9fd0f0!important;image-rendering:pixelated}
