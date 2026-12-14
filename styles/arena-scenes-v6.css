@@ -6,22 +6,22 @@
    ============================================================ */
 
 html body .combat-screen[data-arena]{
-  --arena-scene:url("../assets/arenas/standard.png");
-  --arena-platform:url("../assets/arenas/standard-platform.png");
+  --arena-scene:url("../assets/arenas/standard.png?v=20261214g1");
+  --arena-platform:url("../assets/arenas/standard-platform.png?v=20261214g1");
   background:var(--arena-scene) center 62% / cover no-repeat,#77b9e8!important;
   image-rendering:pixelated;
   transition:none;
 }
 html body .combat-screen[data-arena]>*{image-rendering:auto}
 
-html body .combat-screen[data-arena="desert"]{--arena-scene:url("../assets/arenas/desert.png");--arena-platform:url("../assets/arenas/desert-platform.png")}
-html body .combat-screen[data-arena="water"]{--arena-scene:url("../assets/arenas/water.png");--arena-platform:url("../assets/arenas/water-platform.png")}
-html body .combat-screen[data-arena="night"]{--arena-scene:url("../assets/arenas/night.png");--arena-platform:url("../assets/arenas/night-platform.png")}
-html body .combat-screen[data-arena="rain"]{--arena-scene:url("../assets/arenas/rain.png");--arena-platform:url("../assets/arenas/rain-platform.png")}
-html body .combat-screen[data-arena="forest"]{--arena-scene:url("../assets/arenas/forest.png");--arena-platform:url("../assets/arenas/forest-platform.png")}
-html body .combat-screen[data-arena="sky"]{--arena-scene:url("../assets/arenas/sky.png");--arena-platform:url("../assets/arenas/sky-platform.png")}
-html body .combat-screen[data-arena="cave"]{--arena-scene:url("../assets/arenas/cave.png");--arena-platform:url("../assets/arenas/cave-platform.png")}
-html body .combat-screen[data-arena="volcanic"]{--arena-scene:url("../assets/arenas/volcanic.png");--arena-platform:url("../assets/arenas/volcanic-platform.png")}
+html body .combat-screen[data-arena="desert"]{--arena-scene:url("../assets/arenas/desert.png?v=20261214g1");--arena-platform:url("../assets/arenas/desert-platform.png?v=20261214g1")}
+html body .combat-screen[data-arena="water"]{--arena-scene:url("../assets/arenas/water.png?v=20261214g1");--arena-platform:url("../assets/arenas/water-platform.png?v=20261214g1")}
+html body .combat-screen[data-arena="night"]{--arena-scene:url("../assets/arenas/night.png?v=20261214g1");--arena-platform:url("../assets/arenas/night-platform.png?v=20261214g1")}
+html body .combat-screen[data-arena="rain"]{--arena-scene:url("../assets/arenas/rain.png?v=20261214g1");--arena-platform:url("../assets/arenas/rain-platform.png?v=20261214g1")}
+html body .combat-screen[data-arena="forest"]{--arena-scene:url("../assets/arenas/forest.png?v=20261214g1");--arena-platform:url("../assets/arenas/forest-platform.png?v=20261214g1")}
+html body .combat-screen[data-arena="sky"]{--arena-scene:url("../assets/arenas/sky.png?v=20261214g1");--arena-platform:url("../assets/arenas/sky-platform.png?v=20261214g1")}
+html body .combat-screen[data-arena="cave"]{--arena-scene:url("../assets/arenas/cave.png?v=20261214g1");--arena-platform:url("../assets/arenas/cave-platform.png?v=20261214g1")}
+html body .combat-screen[data-arena="volcanic"]{--arena-scene:url("../assets/arenas/volcanic.png?v=20261214g1");--arena-platform:url("../assets/arenas/volcanic-platform.png?v=20261214g1")}
 
 /* Luz suave por cima, sem as linhas antigas */
 html body .combat-screen[data-arena]::before{
@@ -182,10 +182,10 @@ html body .combat-screen[data-arena] .combat-arena-picker{z-index:12!important}
 }
 
 /* ---------- Novos ambientes ---------- */
-html body .combat-screen[data-arena="temple"]{--arena-scene:url("../assets/arenas/temple.png");--arena-platform:url("../assets/arenas/temple-platform.png")}
-html body .combat-screen[data-arena="city"]{--arena-scene:url("../assets/arenas/city.png");--arena-platform:url("../assets/arenas/city-platform.png")}
-html body .combat-screen[data-arena="mountain"]{--arena-scene:url("../assets/arenas/mountain.png");--arena-platform:url("../assets/arenas/mountain-platform.png")}
-html body .combat-screen[data-arena="ocean"]{--arena-scene:url("../assets/arenas/ocean.png");--arena-platform:url("../assets/arenas/ocean-platform.png");background-color:#11527e!important}
+html body .combat-screen[data-arena="temple"]{--arena-scene:url("../assets/arenas/temple.png?v=20261214g1");--arena-platform:url("../assets/arenas/temple-platform.png?v=20261214g1")}
+html body .combat-screen[data-arena="city"]{--arena-scene:url("../assets/arenas/city.png?v=20261214g1");--arena-platform:url("../assets/arenas/city-platform.png?v=20261214g1")}
+html body .combat-screen[data-arena="mountain"]{--arena-scene:url("../assets/arenas/mountain.png?v=20261214g1");--arena-platform:url("../assets/arenas/mountain-platform.png?v=20261214g1")}
+html body .combat-screen[data-arena="ocean"]{--arena-scene:url("../assets/arenas/ocean.png?v=20261214g1");--arena-platform:url("../assets/arenas/ocean-platform.png?v=20261214g1");background-color:#11527e!important}
 
 /* Templo: brilho dourado subindo e luz pulsando */
 html body .combat-screen[data-arena="temple"] .combat-screen-grid::before{
