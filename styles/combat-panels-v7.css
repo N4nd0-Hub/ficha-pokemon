@@ -303,3 +303,9 @@ html[data-sheet-mode] body .sheet #page2 .bt-status-grid .condition-info-badge{d
 /* V8 — símbolos das condições em pixel art */
 .status-condition-button .condition-icon.px8-status{display:grid!important;place-items:center!important;font-size:0!important}
 .status-condition-button .condition-icon.px8-status svg{width:22px;height:22px;filter:drop-shadow(0 1px 0 rgba(0,0,0,.35))}
+
+/* cartão minimizado: encolhe até o cabeçalho em vez de virar uma caixa vazia esticada */
+html[data-sheet-mode] body .sheet #page2 .bt-status-grid:not([hidden]){align-items:start!important}
+html[data-sheet-mode] body .sheet #page2 .bt-status-grid .bt-adopted.combat-info-card:not(.collapsed){min-height:0;align-self:stretch!important}
+html[data-sheet-mode] body .sheet #page2 .bt-status-grid .bt-adopted.combat-info-card.collapsed{min-height:0!important;height:auto!important;align-self:start!important}
+html[data-sheet-mode] body .sheet #page2 .bt-status-grid .bt-adopted.combat-info-card.collapsed .combat-card-head{border-bottom:0!important}
