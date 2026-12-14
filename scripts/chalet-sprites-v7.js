@@ -100,7 +100,7 @@
   sheet.onload=()=>{sheetOk=true;
     for(const [key,c] of cache){const [id,dir,fr]=key.split("|");paintSheet(c,id,dir,Number(fr));}
     urls.clear();try{dispatchEvent(new CustomEvent("hh:trainer-sprites"));}catch(e){}};
-  sheet.src="assets/chalet/trainers.png?v=20261213j1";
+  sheet.src="assets/chalet/trainers.png?v=20261213k1";
   const cache=new Map();
   function canvas(id,dir="down",frame=0){
     const key=`${id}|${dir}|${frame}`;let c=cache.get(key);if(c)return c;
