@@ -215,6 +215,8 @@
   }
 
   function render(){
+    // guarda o que a pessoa já digitou/escolheu: outras partes da ficha podem pedir um redesenho no meio da digitação
+    if(root&&open)readForm();
     if(!root)return;
     const n=N(),L=n.level,pend=pendingCount();
     const levels=[];for(let i=L;i>=2;i--)levels.push(i);
@@ -257,9 +259,11 @@
         </section>
       </div>`;
     flashLevel=false;
+    root.dataset.formFor=open;
   }
 
   function readForm(){
+    if(!root||root.dataset.formFor!==open)return; // os campos na tela são de outra recompensa
     const v=id=>$(id)?.value;
     if($("nvSkillName"))form.name=v("nvSkillName");
     if($("nvSkillAttr"))form.attr=v("nvSkillAttr");
@@ -340,6 +344,7 @@
       }
       if(d.nvRoll){rollTalent(d.nvRoll);return;}
     });
+    ["input","change"].forEach(t=>root.addEventListener(t,ev=>{if(ev.target.matches("input,select,textarea"))readForm();}));
     root.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target.matches("input")){ev.preventDefault();root.querySelector("[data-nv-apply]")?.click();}});
     new MutationObserver(()=>{if(tPage.dataset.tpView==="nivel")render();paintHero();}).observe(tPage,{attributes:true,attributeFilter:["data-tp-view"]});
     const head=tPage.querySelector(".tp7-head");
