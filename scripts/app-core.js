@@ -1668,7 +1668,7 @@ function renderTrainerSummary(){
   set("trainerAttrTotal",String(attrTotal));
   set("trainerPointTotal",String(pointTotal));
   set("trainerSkillCount",String(t.skills.length));
-  set("trainerBadgeCount",`${badgeTotal} / ${t.badges.length}`);
+  set("trainerBadgeCount",`${badgeTotal} / ${Math.max(18,t.badges.length)}`);
   set("trainerAttributeDistributionTotal",String(attrTotal));
   set("trainerGeneratedPoints",String(pointTotal));
 }
