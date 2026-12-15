@@ -260,7 +260,7 @@
   /* ---------- Estojo do Trainer Card ---------- */
   function decorateCase(){
     const box=document.querySelector(".tc-badgecase>div");if(!box||typeof ensureTrainerData!=="function")return;
-    const badges=(ensureTrainerData().badges||[]).slice(0,8);
+    const badges=[...(ensureTrainerData().badges||[])].sort((x,y)=>(y.earned?1:0)-(x.earned?1:0)).slice(0,8);
     const spans=[...box.querySelectorAll(".tc-badge:not(.hb-empty)")];
     if(!spans.length||spans[0].querySelector("img"))return;
     box.parentElement.dataset.hbStyle=style;
@@ -272,9 +272,9 @@
     // completa o estojo com encaixes vazios até 8
     if(!box.querySelector(".hb-empty"))for(let i=spans.length;i<8;i++)box.insertAdjacentHTML("beforeend",`<span class="tc-badge hb-slot hb-empty" aria-hidden="true"></span>`);
     const caseEl=box.parentElement;
-    const earned=badges.filter(b=>b.earned).length;
+    const all=ensureTrainerData().badges||[],earned=all.filter(b=>b.earned).length;
     const label=caseEl.querySelector("small");
-    if(label&&!caseEl.querySelector(".hb-count"))label.insertAdjacentHTML("afterend",`<span class="hb-tools"><span class="hb-style" role="group" aria-label="Estilo das insígnias">${Object.entries(STYLES).map(([k,v])=>`<button type="button" data-hb-style="${k}" aria-pressed="${k===style}">${v}</button>`).join("")}</span><b class="hb-count">${earned}/${Math.max(8,badges.length)}</b></span>`);
+    if(label&&!caseEl.querySelector(".hb-count"))label.insertAdjacentHTML("afterend",`<span class="hb-tools"><span class="hb-style" role="group" aria-label="Estilo das insígnias">${Object.entries(STYLES).map(([k,v])=>`<button type="button" data-hb-style="${k}" aria-pressed="${k===style}">${v}</button>`).join("")}</span><b class="hb-count">${earned}/${Math.max(18,all.length)}</b></span>`);
     caseEl.querySelectorAll("[data-hb-style]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.hbStyle===style)));
   }
 
@@ -298,7 +298,7 @@
     // recria as imagens do estojo no estilo novo
     const box=document.querySelector(".tc-badgecase>div");
     if(box&&typeof ensureTrainerData==="function"){
-      const badges=(ensureTrainerData().badges||[]).slice(0,8);
+      const badges=[...(ensureTrainerData().badges||[])].sort((x,y)=>(y.earned?1:0)-(x.earned?1:0)).slice(0,8);
       box.querySelectorAll(".hb-slot:not(.hb-empty)").forEach((s,i)=>{const b=badges[i];if(b)s.innerHTML=`<i class="hb-glow" aria-hidden="true"></i>${img(b)}<small>${esc(b.name||"")}</small>`;});
     }
     run();
