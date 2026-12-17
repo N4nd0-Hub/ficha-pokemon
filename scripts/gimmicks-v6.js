@@ -85,14 +85,16 @@
     if(m.select){
       const field=modal.querySelector(".gimmick-modern-field");
       field?.classList.add("gx-hidden-field");
-      field?.insertAdjacentHTML("afterend",`<div class="gx-gems-wrap"><div class="gx-gems-head"><span class="gimmick-modern-step">01</span><b>${m.title}</b><small class="gx-picked"></small></div><div class="gx-gems" data-gx-select="${m.select}" role="radiogroup" aria-label="${m.title}">${TYPES.map(t=>`<button type="button" class="gx-gem" role="radio" data-type="${esc(t)}" style="--t:${color(t)}"><i></i><span>${esc(t)}</span></button>`).join("")}</div></div>`);
+      field?.insertAdjacentHTML("afterend",`<div class="gx-gems-wrap"><div class="gx-gems-head"><span class="gimmick-modern-step">01</span><b>${m.title}</b><small class="gx-picked"></small></div><div class="gx-gems" data-gx-select="${m.select}" role="radiogroup" aria-label="${m.title}">${TYPES.map(t=>`<button type="button" class="gx-gem" role="radio" data-type="${esc(t)}" style="--t:${color(t)};${gemPos(t)}"><i></i><span>${esc(t)}</span></button>`).join("")}</div></div>`);
     }
   });
+  /* cristais Tera em pixel art: folha 6×3 de 24 px, na ordem dos tipos */
+  function gemPos(t){const i=["normal","fire","water","electric","grass","ice","fighting","poison","ground","flying","psychic","bug","rock","ghost","dragon","dark","steel","fairy"].indexOf(String(t||"").toLowerCase());return i<0?"":`--gx:${i%6};--gy:${Math.floor(i/6)}`;}
   function syncGems(){
     document.querySelectorAll(".gx-gems").forEach(grid=>{
       const sel=document.getElementById(grid.dataset.gxSelect);if(!sel)return;
       grid.querySelectorAll(".gx-gem").forEach(b=>{const on=b.dataset.type===sel.value;b.classList.toggle("on",on);b.setAttribute("aria-checked",on);});
-      const head=grid.parentElement.querySelector(".gx-picked");if(head)head.innerHTML=`<i style="--t:${color(sel.value)}"></i>${esc(sel.value)}`;
+      const head=grid.parentElement.querySelector(".gx-picked");if(head)head.innerHTML=`<i style="--t:${color(sel.value)};${gemPos(sel.value)}"></i>${esc(sel.value)}`;
       grid.closest(".gx-modal")?.style.setProperty("--gx-pick",color(sel.value));
     });
   }

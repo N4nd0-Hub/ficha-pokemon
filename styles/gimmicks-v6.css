@@ -286,3 +286,19 @@ html body .modal.gx-modal select,html body .modal.gx-modal input,html body .moda
 .gx-gem.on{border-color:#181a24!important;background:color-mix(in srgb,var(--t) 30%,#fff)!important;color:#181a24!important;box-shadow:0 3px 0 #181a24!important}
 .gx-hold-tip{background:#181a24!important}
 html body .modal.gx-modal .btn.primary:not(.small),html body .modal.gx-modal .gimmick-main-action:not(.small){background:linear-gradient(180deg,color-mix(in srgb,var(--gx-pick) 55%,#fff),var(--gx-pick))!important;color:#181a24!important}
+
+/* v8 — cristais Tera em pixel art */
+.gx-modal-tera .gx-gems{gap:8px}
+.gx-modal-tera .gx-gem{gap:2px;padding:6px 2px 6px;overflow:hidden}
+.gx-modal-tera .gx-gem i{width:48px;height:48px;border:0;clip-path:none;background:url("../assets/gimmicks/tera-crystals.png?v=1") calc(var(--gx,0)*-48px) calc(var(--gy,0)*-48px)/288px 144px no-repeat;image-rendering:pixelated;filter:drop-shadow(0 3px 0 rgba(0,0,0,.18));transition:transform .25s cubic-bezier(.3,1.7,.5,1),filter .2s}
+.gx-modal-tera .gx-gem::before{content:"";position:absolute;left:50%;top:30px;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--t) 55%,transparent),transparent 65%);opacity:0;transform:scale(.6);transition:opacity .2s,transform .3s;pointer-events:none}
+.gx-modal-tera .gx-gem::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 48%,transparent 60%);transform:translateX(-120%);pointer-events:none}
+.gx-modal-tera .gx-gem:hover i{transform:translateY(-4px) rotate(-6deg) scale(1.08)}
+.gx-modal-tera .gx-gem:hover::before,.gx-modal-tera .gx-gem.on::before{opacity:1;transform:scale(1)}
+.gx-modal-tera .gx-gem:hover::after{transition:transform .55s;transform:translateX(120%)}
+.gx-modal-tera .gx-gem.on i{animation:gxTeraBob 1.6s ease-in-out infinite;filter:drop-shadow(0 0 6px var(--t)) drop-shadow(0 3px 0 rgba(0,0,0,.2))}
+.gx-modal-tera .gx-gem span{position:relative;z-index:1}
+@keyframes gxTeraBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.gx-modal-tera .gx-picked i{width:24px;height:24px;border:0;border-radius:0;transform:none;background:url("../assets/gimmicks/tera-crystals.png?v=1") calc(var(--gx,0)*-24px) calc(var(--gy,0)*-24px)/144px 72px no-repeat;image-rendering:pixelated}
+@media (prefers-reduced-motion:reduce){.gx-modal-tera .gx-gem.on i{animation:none}}
+@media (max-width:640px){.gx-modal-tera .gx-gem i{width:40px;height:40px;background-position:calc(var(--gx,0)*-40px) calc(var(--gy,0)*-40px);background-size:240px 120px}.gx-modal-tera .gx-gem::before{top:26px}}
