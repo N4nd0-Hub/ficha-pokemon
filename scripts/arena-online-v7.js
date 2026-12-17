@@ -782,7 +782,7 @@
       sp.querySelector(".ar7-mon")?.classList.toggle("fainted",!!st.fainted);
       const bd=sp.querySelector(".ar7-badges");if(bd)bd.innerHTML=hudBadges(s);
     }
-    field.dataset.weather=B.view.weather?.kind||"";
+    field.dataset.weather=B.view.weather?.kind||"";field.dataset.fx=fxData();
     const ch=field.querySelector(".ar7-chips");if(ch)ch.innerHTML=fieldChips();
     const msg=root.querySelector(".ar7-msg p");if(msg&&B.log.length)msg.innerHTML=B.log[B.log.length-1].line;
     const log=root.querySelector(".ar7-log");if(log){log.innerHTML=B.log.map(l=>`<p class="${l.cls}">${l.line}</p>`).join("");log.scrollTop=log.scrollHeight;}
@@ -1595,6 +1595,10 @@
     if(s.yawn)h+=`<i class="ar7-stg down" title="Vai dormir no fim do próximo turno">😪 SONO</i>`;
     return h;
   }
+  /* estado do campo para os efeitos em pixel art (field-fx-v8.js) */
+  function fxData(){try{const v=B.view,mine=mySide(),foe=mine==="p1"?"p2":"p1";
+    const S=k=>{const f=v.sides[k]?.field||{},h=v.sides[k]?.hazards||{};return {reflect:f.reflect>0,light:f.light>0,veil:f.veil>0,tailwind:f.tailwind>0,royal:f.royal>0,rocks:!!h.rocks,spikes:h.spikes||0,web:!!h.web,tspikes:h.tspikes||0};};
+    return JSON.stringify({me:S(mine),foe:S(foe),trick:(v.sides.p1?.trick||0)>0});}catch(e){return "{}";}}
   function fieldChips(){
     const v=B.view;let h="";
     if(v.weather)h+=`<b class="ar7-chip w-${v.weather.kind}">${W_ICON[v.weather.kind]||""} ${W_LABEL[v.weather.kind]||""} <small>${v.weather.turns}</small></b>`;
@@ -1704,7 +1708,7 @@
     }
     return `<section class="ar7-battle">
       <div class="ar7-vs"><b>${esc(sideName(foe))}</b><span>VS</span><b>${esc(sideName(mine))}</b><small>${B.role==="spec"&&B.sub?`${esc(B.sub)} · `:""}${B.solo&&RUN?.attempt?`🔁 ${RUN.attempt}ª tentativa · `:""}${B.solo&&RUN?.region?`⛰ ${esc(RUN.region.area)} · Andar ${RUN.wave} · ${RUN.waveInfo?.depth||RUN.wave*40} m${RUN.waveInfo?.boss?" · GUARDIÃO":RUN.waveInfo?.elite?" · Montanhista":""} · `:B.solo?`🗼 Onda ${RUN?.wave||1}${RUN?.waveInfo?.boss?" · CHEFE":RUN?.waveInfo?.elite?" · Elite":""} · `:""}Turno ${v.turn}${specs.length?` · 👁 ${specs.length}`:""}${B.dmg==="matrix"?"":" · Dano antigo (d6)"}</small></div>
-      <div class="ar7-field${isDbl()?" dbl":""}" data-scene="${esc(B.arena||"standard")}" data-weather="${esc(B.view.weather?.kind||"")}" style="--ar7-t:-${(performance.now()/1000).toFixed(2)}s">
+      <div class="ar7-field${isDbl()?" dbl":""}" data-scene="${esc(B.arena||"standard")}" data-weather="${esc(B.view.weather?.kind||"")}" data-fx="${esc(fxData())}" style="--ar7-t:-${(performance.now()/1000).toFixed(2)}s">
         <div class="ar7-fx" aria-hidden="true"></div><i class="ar7-plat foe" aria-hidden="true"></i><i class="ar7-plat me" aria-hidden="true"></i>
         ${posList(foe).map(p=>monCard(p)).join("")}${posList(mine).map(p=>monCard(p)).join("")}
         ${B.intro?`<div class="ar7-vsintro" aria-hidden="true"><b class="l">${esc(sideName(foe))}</b><span>VS</span><b class="r">${esc(sideName(mine))}</b></div>`:""}

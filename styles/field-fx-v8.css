@@ -1,0 +1,21 @@
+/* V8 — efeitos de campo em pixel art */
+.ar7-field .ff8{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges}
+.ar7-field.ff8-on .ar7-wx{display:none}
+.ar7-field.ff8-live{cursor:crosshair}
+.ar7-field .ar7-chips{pointer-events:none}
+.ar7-field .ar7-chip{pointer-events:auto;cursor:help;box-shadow:0 2px 0 rgba(0,0,0,.35);transition:transform .15s cubic-bezier(.3,1.7,.5,1),box-shadow .15s,filter .15s;animation:ff8chip .45s cubic-bezier(.3,1.7,.5,1) both}
+.ar7-field .ar7-chip:hover{transform:translateX(-4px) scale(1.06);filter:brightness(1.12);box-shadow:0 3px 0 rgba(0,0,0,.35),0 0 0 2px #fff}
+.ar7-field .ar7-chip small{animation:ff8tick 2s ease-in-out infinite}
+.ar7-chip.scr{background:linear-gradient(90deg,rgba(200,90,160,.9),rgba(80,150,220,.9))}
+.ar7-chip.tw{background:rgba(50,150,80,.9)}
+.ar7-chip.hz{background:rgba(110,90,70,.9)}
+.ar7-chip.trick{background:linear-gradient(90deg,rgba(120,50,190,.92),rgba(200,90,230,.92))}
+.ar7-chip.w-snow{background:rgba(120,170,220,.9)}
+@keyframes ff8chip{from{opacity:0;transform:translateX(30px)}}
+@keyframes ff8tick{50%{background:rgba(255,255,255,.45)}}
+.ff8-tip{position:absolute;z-index:9;max-width:260px;padding:7px 10px;border:2px solid #fff;border-radius:8px;background:rgba(15,18,30,.92);color:#fff;font:500 12px/1.4 system-ui,sans-serif;box-shadow:0 3px 0 rgba(0,0,0,.4);pointer-events:none;animation:ff8chip .2s ease both}
+@media (prefers-reduced-motion:reduce){.ar7-field .ar7-chip,.ar7-field .ar7-chip small{animation:none}}
+/* o quadro de vida fica por cima do clima; o Pokémon fica por baixo */
+.ar7-field.ff8-on .ar7-spot{z-index:auto}
+.ar7-field.ff8-on .ar7-spot>*{z-index:3}
+.ar7-field.ff8-on .ar7-spot>.ar7-hud{z-index:6}
