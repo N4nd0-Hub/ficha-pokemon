@@ -1,0 +1,201 @@
+/* Pokémon (página principal) — visual V8: lateral, Nature & Progressão, Vínculo, Item e Diário.
+   Usa as cores do tema (--cl-*) e as do tipo (--sum-t1/--sum-t2). */
+html body #page1 #sumScreen{--p8t1:var(--sum-t1,#8aa0c0);--p8t2:var(--sum-t2,#8aa0c0)}
+
+/* ======================= LATERAL ======================= */
+html body #page1 #sumScreen .sum-namebar{border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--p8t1) 45%,var(--cl-card)),var(--cl-card) 70%);gap:8px}
+html body #page1 #sumScreen .sum-ball{transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+html body #page1 #sumScreen .sum-namebar:hover .sum-ball{transform:rotate(360deg)}
+html body #page1 #sumScreen .sum-lv{padding:2px 8px;border:2px solid var(--cl-ink);border-radius:99px;background:var(--cl-paper,#fff);color:var(--cl-text)}
+
+html body #page1 #sumScreen .sum-stage{position:relative;overflow:hidden;border-radius:14px;transform:perspective(700px) rotateY(calc(var(--tx,0)*1deg)) rotateX(calc(var(--ty,0)*-1deg));transition:transform .2s ease-out}
+html body #page1 #sumScreen .sum-stage #sumSprite{position:relative;z-index:2;animation:p8Breath 3.2s ease-in-out infinite;transform-origin:50% 90%;translate:calc(var(--tx,0)*-1px) 0;transition:translate .2s}
+@keyframes p8Breath{0%,100%{transform:scale(1,1)}50%{transform:scale(1.02,.985) translateY(1px)}}
+html body #page1 #sumScreen .p8-shadow{position:absolute;z-index:1;left:50%;bottom:9%;width:46%;height:9%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.32),transparent 70%);animation:p8Shadow 3.2s ease-in-out infinite;pointer-events:none}
+@keyframes p8Shadow{50%{transform:translateX(-50%) scaleX(1.05)}}
+html body #page1 #sumScreen .p8-wave{position:absolute;z-index:3;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:4px solid #fff;opacity:0;pointer-events:none}
+html body #page1 #sumScreen .sum-stage.p8-cry .p8-wave{animation:p8Wave .8s ease-out}
+@keyframes p8Wave{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(7)}}
+html body #page1 #sumScreen .p8-sparks{position:absolute;inset:0;z-index:3;pointer-events:none;display:none}
+html body #page1 #sumScreen:has(.shiny7-btn.on) .p8-sparks{display:block}
+html body #page1 #sumScreen .p8-sparks i{position:absolute;width:10px;height:10px;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:p8Tw 2.2s infinite}
+html body #page1 #sumScreen .p8-sparks i:nth-child(1){left:18%;top:20%}html body #page1 #sumScreen .p8-sparks i:nth-child(2){left:78%;top:28%;animation-delay:.4s}
+html body #page1 #sumScreen .p8-sparks i:nth-child(3){left:66%;top:70%;animation-delay:.8s}html body #page1 #sumScreen .p8-sparks i:nth-child(4){left:28%;top:62%;animation-delay:1.2s}
+html body #page1 #sumScreen .p8-sparks i:nth-child(5){left:50%;top:12%;animation-delay:1.6s}html body #page1 #sumScreen .p8-sparks i:nth-child(6){left:86%;top:56%;animation-delay:2s}
+@keyframes p8Tw{0%,70%,100%{opacity:0;transform:scale(.3)}80%{opacity:1;transform:scale(1.3) rotate(45deg)}}
+
+html body #page1 #sumScreen .sum-types{gap:8px;justify-content:center}
+html body #page1 #sumScreen .sum-types .type-icon-badge{transform:scale(1.08)}
+
+html body #page1 #sumScreen .sum-hpbox{position:relative;border-radius:12px;padding-bottom:8px}
+
+html body #page1 #sumScreen .sum-hpbar{position:relative}
+html body #page1 #sumScreen #sumHpFill{transition:width .45s cubic-bezier(.3,1.2,.5,1)}
+html body #page1 #sumScreen .sum-hpbar::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 6px,rgba(0,0,0,.12) 6px 7px),linear-gradient(180deg,rgba(255,255,255,.3),transparent 55%)}
+html body #page1 #sumScreen .p8-hpq{display:flex;gap:4px;margin-top:8px}
+html body #page1 #sumScreen .p8-hpq button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:28px;padding:2px 4px;border:2px solid var(--cl-ink);border-radius:8px;background:var(--cl-paper,#fff);color:var(--cl-text);font:700 10px var(--cl-pixel);cursor:pointer;box-shadow:0 2px 0 var(--cl-ink)}
+html body #page1 #sumScreen .p8-hpq button:hover{transform:translateY(-1px)}
+html body #page1 #sumScreen .p8-hpq button:active{transform:translateY(2px);box-shadow:none}
+html body #page1 #sumScreen .p8-hpq button[data-p8hp^="-"]{background:color-mix(in srgb,#ff5959 18%,var(--cl-paper,#fff))}
+html body #page1 #sumScreen .p8-hpq button.heal{flex:1.6;background:color-mix(in srgb,#3fcf6a 28%,var(--cl-paper,#fff))}
+html body #page1 #sumScreen .sum-hpbox.p8-hit{animation:p8Shake .35s}
+html body #page1 #sumScreen .sum-hpbox.p8-heal{animation:p8Glow .6s}
+@keyframes p8Shake{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}
+@keyframes p8Glow{50%{box-shadow:0 0 0 4px #3fcf6a}}
+.p8-float{position:absolute;right:14px;top:4px;font:700 16px var(--cl-pixel,monospace);text-shadow:0 2px 0 rgba(0,0,0,.5);pointer-events:none;animation:p8Float .9s ease-out forwards;z-index:5}
+@keyframes p8Float{to{transform:translateY(-26px);opacity:0}}
+
+/* cartões de evolução e progresso */
+html body #page1 #sumScreen :is(.evo7-card,.ppg7-card){border-radius:12px!important;box-shadow:0 4px 0 var(--cl-ink)!important;transition:transform .15s}
+html body #page1 #sumScreen :is(.evo7-card,.ppg7-card)>header{padding-bottom:6px;border-bottom:2px dashed color-mix(in srgb,var(--cl-ink) 25%,transparent)}
+html body #page1 #sumScreen .evo7-card{background:linear-gradient(135deg,color-mix(in srgb,var(--p8t2) 18%,var(--cl-card)),var(--cl-card) 60%)!important}
+html body #page1 #sumScreen .ppg7-card{background:linear-gradient(135deg,color-mix(in srgb,#ffd23f 16%,var(--cl-card)),var(--cl-card) 60%)!important}
+html body #page1 #sumScreen .ppg7-bar{border-radius:8px!important}
+html body #page1 #sumScreen .ppg7-btn.up:not(:disabled){animation:p8Ready 1.6s ease-in-out infinite}
+@keyframes p8Ready{50%{filter:brightness(1.15);box-shadow:0 0 0 3px color-mix(in srgb,#ffd23f 60%,transparent)}}
+
+html body #page1 #sumScreen .sum-left-actions{gap:8px}
+html body #page1 #sumScreen .sum-left-actions>button{display:grid!important;justify-items:center;align-content:center;gap:3px;border-radius:12px!important;transition:transform .12s}
+html body #page1 #sumScreen .sum-left-actions>button:hover{transform:translateY(-2px)}
+html body #page1 #sumScreen .p8-ai{display:grid;place-items:center;width:28px;height:28px;border:2px solid var(--cl-ink);border-radius:8px;background:color-mix(in srgb,var(--p8t1) 35%,var(--cl-paper,#fff))}
+html body #page1 #sumScreen .sum-left-actions>button[aria-pressed="true"] .p8-ai,html body #page1 #sumScreen .shiny7-btn.on .p8-ai{background:#ffe58a}
+
+/* ======================= NATURE & PROGRESSÃO ======================= */
+html body #page1 .np-wrap{gap:14px}
+html body #page1 .np-step{border-radius:14px!important;box-shadow:0 4px 0 var(--cl-ink)!important;overflow:hidden}
+html body #page1 .np-step>header{margin:-1px -1px 10px;padding:10px 14px!important;background:linear-gradient(90deg,color-mix(in srgb,var(--sum-t1,#8aa0c0) 30%,var(--cl-card)),transparent)}
+html body #page1 .np-num{box-shadow:0 2px 0 var(--cl-ink)}
+/* a tabela substitui o seletor e os dois cartões antigos (ficam escondidos, mas funcionando) */
+html body #page1 .np-nature .nature-grid{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.p8-nat{display:grid;grid-template-columns:minmax(200px,260px) minmax(0,1fr);gap:14px;align-items:start}
+.p8-natnow{display:grid;gap:8px;padding:14px;border:3px solid var(--cl-ink);border-radius:12px;background:var(--cl-paper,#fff);color:var(--cl-text);box-shadow:0 3px 0 var(--cl-ink)}
+.p8-natnow small{font:700 9px var(--cl-pixel);color:var(--cl-muted);letter-spacing:.08em}
+.p8-natnow>b{font:700 22px var(--cl-pixel);color:var(--cl-title,var(--cl-text))}
+.p8-natnow span{display:flex;flex-wrap:wrap;gap:5px}
+.p8-natnow em{font:800 12px system-ui;font-style:normal;padding:4px 9px;border:2px solid var(--cl-ink);border-radius:8px;background:var(--cl-card);color:var(--cl-text)}
+.p8-natnow em.up{background:color-mix(in srgb,var(--c) 45%,#fff);color:#1a2a1a}
+.p8-natnow em.down{background:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--c) 30%,#fff) 0 5px,color-mix(in srgb,var(--c) 18%,#fff) 5px 10px);color:#3a1a1a}
+.p8-natnow p{margin:0;font:600 12px/1.4 system-ui;color:var(--cl-muted)}
+.p8-natnow p b{color:var(--cl-text)}
+.p8-natgrid{display:grid;grid-template-columns:62px repeat(6,minmax(0,1fr));gap:3px;padding:8px;border:3px solid var(--cl-ink);border-radius:12px;background:var(--cl-card);box-shadow:0 3px 0 var(--cl-ink)}
+.p8-natgrid .corner{display:grid;align-content:center;font:700 8px var(--cl-pixel);color:var(--cl-muted);line-height:1.6}
+.p8-natgrid .corner i{font-style:normal}.p8-natgrid .corner .up{color:#2a9a44}.p8-natgrid .corner .down{color:#d03030}
+.p8-natgrid .ch,.p8-natgrid .rh{display:grid;place-items:center;padding:4px 2px;border:2px solid var(--cl-ink);border-radius:7px;background:color-mix(in srgb,var(--c) 55%,var(--cl-paper,#fff));color:#1d1f28;font:700 8.5px var(--cl-pixel);transition:transform .1s}
+.p8-natgrid .hl{transform:scale(1.08);box-shadow:0 0 0 2px #ffd23f}
+.p8-natgrid .cell{min-height:30px;border-radius:7px;font:700 9px var(--cl-pixel)}
+.p8-natgrid .cell.diag{background:repeating-linear-gradient(45deg,transparent 0 4px,color-mix(in srgb,var(--cl-ink) 10%,transparent) 4px 6px)}
+.p8-natgrid .cell.none{background:color-mix(in srgb,var(--cl-ink) 5%,transparent)}
+.p8-natgrid button.cell{border:2px solid color-mix(in srgb,var(--cl-ink) 30%,transparent);background:var(--cl-paper,#fff);color:var(--cl-text);cursor:pointer;padding:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:transform .12s,background .12s}
+.p8-natgrid button.cell:hover{transform:scale(1.08);border-color:var(--cl-ink);background:#fff8d0;color:#232633;z-index:1}
+.p8-natgrid button.cell.on{border-color:var(--cl-ink);background:linear-gradient(#fff3b8,#ffd23f);color:#3a2a08;box-shadow:0 0 0 2px var(--cl-ink),0 3px 0 var(--cl-ink);animation:p8Pick .5s}
+@keyframes p8Pick{40%{transform:scale(1.2)}}
+.p8-neutral{grid-column:2;display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:-6px}
+.p8-neutral small{font:700 9px var(--cl-pixel);color:var(--cl-muted)}
+.p8-neutral button{border:2px solid color-mix(in srgb,var(--cl-ink) 30%,transparent);border-radius:99px;padding:3px 10px;background:var(--cl-paper,#fff);color:var(--cl-text);font:700 9px var(--cl-pixel);cursor:pointer}
+.p8-neutral button.on{border-color:var(--cl-ink);background:linear-gradient(#fff3b8,#ffd23f);color:#3a2a08}
+
+/* modo de crescimento */
+html body #page1 .np-switch button{border-radius:12px!important;transition:transform .15s}
+html body #page1 .np-switch button:hover{transform:translateY(-2px)}
+html body #page1 .np-switch button.on{box-shadow:0 0 0 3px color-mix(in srgb,var(--sum-t1,#4cbf6a) 70%,transparent),0 4px 0 var(--cl-ink)!important}
+/* fichas da prioridade (os seletores originais ficam escondidos) */
+html body #page1 .np-slot[data-slot="auto"] #priorityGrid{display:none!important}
+.p8-prio{display:grid;gap:8px;margin:8px 0}
+.p8-prtip{margin:0;font:600 12px system-ui;color:var(--cl-muted)}
+.p8-prio ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;counter-reset:p}
+.p8-chip{position:relative;width:100%;display:grid;justify-items:center;gap:4px;padding:10px 6px 8px;border:3px solid var(--cl-ink);border-radius:12px;cursor:grab;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c) 70%,#fff),color-mix(in srgb,var(--c) 85%,#000 0%));color:#1d1f28;box-shadow:0 4px 0 var(--cl-ink);transition:transform .15s,box-shadow .15s}
+.p8-chip:hover{transform:translateY(-3px);box-shadow:0 7px 0 var(--cl-ink)}
+.p8-chip:active{cursor:grabbing}
+.p8-chip .n{position:absolute;top:-10px;left:-8px;width:26px;height:26px;display:grid;place-items:center;border:2px solid var(--cl-ink);border-radius:50%;background:#fff;font:700 10px var(--cl-pixel)}
+.p8-chip b{font:700 10px var(--cl-pixel);text-align:center}
+.p8-chip .mv{display:flex;gap:4px;min-height:18px}
+.p8-chip .mv i{font-style:normal;display:grid;place-items:center;width:20px;height:18px;border:2px solid var(--cl-ink);border-radius:5px;background:rgba(255,255,255,.7);font-size:9px;cursor:pointer}
+.p8-chip .mv i:hover{background:#fff}
+.p8-chip.pick{outline:3px dashed #ffd23f;outline-offset:3px;animation:p8Ready 1s infinite}
+.p8-chip.drag{opacity:.45}.p8-chip.over{transform:scale(1.06);box-shadow:0 0 0 4px #ffd23f,0 4px 0 var(--cl-ink)}
+.p8-prio li:first-child .p8-chip .n{background:linear-gradient(#fff3b8,#ffd23f)}
+/* subir de nível */
+html body #page1 .np-level .level-training-console{border-radius:12px!important}
+html body #page1 .np-level :is(button){transition:transform .12s}
+html body #page1 .np-level button:hover{transform:translateY(-2px)}
+
+/* ======================= VÍNCULO ======================= */
+html body #page1 #sumScreen #generalHappinessStrip{position:relative;display:grid!important;grid-template-columns:minmax(200px,240px) minmax(0,1fr)!important;gap:16px!important;align-items:center;padding:16px 18px!important;
+  border:3px solid var(--cl-ink)!important;border-radius:16px!important;box-shadow:0 4px 0 var(--cl-ink)!important;overflow:hidden;
+  background:radial-gradient(circle at 12% 50%,color-mix(in srgb,#ff6fa8 28%,transparent),transparent 45%),linear-gradient(90deg,color-mix(in srgb,#ff6fa8 12%,var(--cl-card)),var(--cl-card) 55%)!important}
+html body #page1 #sumScreen #generalHappinessStrip::before{content:"♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥";position:absolute;right:-10px;top:-6px;font-size:22px;letter-spacing:14px;color:color-mix(in srgb,#ff6fa8 14%,transparent);transform:rotate(-8deg);pointer-events:none;white-space:nowrap}
+html body #page1 #sumScreen .general-happiness-label{display:grid!important;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;width:auto!important}
+html body #page1 #sumScreen .general-happiness-symbol{grid-row:span 2;width:64px!important;height:64px!important;border-radius:16px!important;border:3px solid var(--cl-ink)!important;display:grid!important;place-items:center;
+  background:radial-gradient(circle at 50% 40%,#fff,color-mix(in srgb,#ff6fa8 25%,var(--cl-paper,#fff)))!important;box-shadow:0 4px 0 var(--cl-ink)!important;animation:p8Beat 1.6s ease-in-out infinite}
+html body #page1 #sumScreen .general-happiness-symbol.p8-pop{animation:p8Pop .5s}
+@keyframes p8Beat{0%,60%,100%{transform:scale(1)}70%{transform:scale(1.1)}80%{transform:scale(.97)}}
+@keyframes p8Pop{40%{transform:scale(1.3) rotate(-8deg)}}
+html body #page1 #sumScreen .general-happiness-label>span:not(.general-happiness-symbol){display:grid;gap:2px;width:auto!important}
+html body #page1 #sumScreen .general-happiness-label small{font:700 8.5px var(--cl-pixel)!important;color:#d0457e!important;letter-spacing:.08em}
+html body #page1 #sumScreen .general-happiness-label b{font:700 18px var(--cl-pixel)!important;color:var(--cl-title,var(--cl-text))!important}
+html body #page1 #sumScreen .general-happiness-label .hv-line{grid-column:1/-1;font:600 12px/1.35 system-ui!important;text-transform:none!important;letter-spacing:0!important;color:var(--cl-muted)!important}
+.p8-pet{position:relative;grid-column:1/-1;justify-self:start;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:2px solid var(--cl-ink);border-radius:99px;
+  background:linear-gradient(#ffd0e2,#ff8fbd);color:#4a1028;font:700 10px var(--cl-pixel);cursor:pointer;box-shadow:0 3px 0 var(--cl-ink)}
+.p8-pet:hover{transform:translateY(-1px)}.p8-pet:active{transform:translateY(2px);box-shadow:0 1px 0 var(--cl-ink)}
+.p8-heart{position:absolute;left:50%;top:0;font-style:normal;color:#ff4f7e;font-size:16px;pointer-events:none;animation:p8HeartUp 1.1s ease-out forwards;text-shadow:0 1px 0 #6a1030}
+@keyframes p8HeartUp{0%{transform:translate(-50%,0) scale(.6);opacity:1}100%{transform:translate(calc(-50% + var(--x)),-60px) scale(1.2);opacity:0}}
+html body #page1 #sumScreen #generalHappinessStrip .general-happiness-content{min-width:0}
+html body #page1 #sumScreen #generalHappinessStrip .hv-track{height:26px!important;border-radius:13px!important;border-width:3px!important;box-shadow:inset 0 3px 0 rgba(0,0,0,.25)}
+html body #page1 #sumScreen #generalHappinessStrip .hv-marker{filter:drop-shadow(0 2px 0 rgba(0,0,0,.4));transition:left .4s cubic-bezier(.3,1.4,.5,1)}
+html body #page1 #sumScreen #generalHappinessStrip .hv-step{border-radius:8px!important;min-width:34px;transition:transform .1s}
+html body #page1 #sumScreen #generalHappinessStrip .hv-step:hover{transform:translateY(-2px)}
+html body #page1 #sumScreen #generalHappinessStrip .happiness-number{border-radius:10px!important;font-size:15px!important}
+html body #page1 #sumScreen #generalHappinessStrip .hv-tier{border-radius:99px!important;box-shadow:0 2px 0 var(--cl-ink)}
+
+/* ======================= ITEM SEGURADO ======================= */
+html body #page1 #sumScreen [data-slot="item"]{position:relative;padding:16px 18px 12px;border:3px solid var(--cl-ink);border-radius:16px;box-shadow:0 4px 0 var(--cl-ink);
+  background:radial-gradient(circle at 6% 40%,color-mix(in srgb,#ffd23f 30%,transparent),transparent 40%),linear-gradient(90deg,color-mix(in srgb,#ffd23f 10%,var(--cl-card)),var(--cl-card) 55%)}
+html body #page1 #sumScreen [data-slot="item"] .general-held-strip{display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;gap:16px!important;align-items:center!important;padding:0!important;border:0!important;box-shadow:none!important;background:none!important}
+html body #page1 #sumScreen [data-slot="item"] #generalHeldItemPixelIcon{position:relative;width:64px!important;height:64px!important;display:grid!important;place-items:center!important;border:3px solid var(--cl-ink)!important;border-radius:50%!important;
+  background:radial-gradient(circle at 50% 35%,#fffbe8,#ffe07a 60%,#e0a420)!important;box-shadow:0 4px 0 var(--cl-ink),inset 0 -4px 0 rgba(0,0,0,.15)!important;font-size:24px!important;animation:p8Float2 3s ease-in-out infinite}
+@keyframes p8Float2{50%{transform:translateY(-3px)}}
+html body #page1 #sumScreen [data-slot="item"] #generalHeldItemPixelIcon :is(img,svg){width:42px!important;height:42px!important;image-rendering:pixelated;filter:drop-shadow(0 2px 0 rgba(0,0,0,.3))}
+html body #page1 #sumScreen [data-slot="item"] .general-held-strip label{font:700 10px var(--cl-pixel)!important;letter-spacing:.08em;color:#b07a10!important}
+html body #page1 #sumScreen [data-slot="item"] #heldItem{height:40px!important;border-radius:10px!important;font-size:13px!important}
+html body #page1 #sumScreen [data-slot="item"] #heldItemOfficialBtn{height:40px!important;border-radius:10px!important}
+html body #page1 #sumScreen [data-slot="item"] .it7-heldfx{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0 80px}
+html body #page1 #sumScreen [data-slot="item"] .it7-heldfx>*{border-radius:99px!important;box-shadow:0 2px 0 var(--cl-ink)}
+
+/* ======================= DIÁRIO ======================= */
+html body #page1 #sumScreen #lf7Diary{position:relative;border:3px solid var(--cl-ink)!important;border-radius:16px!important;box-shadow:0 4px 0 var(--cl-ink)!important;overflow:hidden;
+  background:linear-gradient(90deg,#8a3a2a 0 14px,#5e2418 14px 17px,transparent 17px),repeating-linear-gradient(180deg,transparent 0 23px,color-mix(in srgb,#4f8de8 14%,transparent) 23px 24px),linear-gradient(180deg,#fffaf0,#f6ecd6)!important;
+  padding-left:28px!important;color:#3a2e1e!important}
+html body #page1 #sumScreen #lf7Diary::after{content:"";position:absolute;left:54px;top:0;bottom:0;width:2px;background:rgba(224,57,62,.35);pointer-events:none}
+html body #page1 #sumScreen #lf7Diary .lf7-book{animation:p8Book 4s ease-in-out infinite;transform-origin:left center}
+@keyframes p8Book{0%,85%,100%{transform:rotateY(0)}90%{transform:rotateY(-25deg)}}
+html body #page1 #sumScreen #lf7Diary .lf7-side b{color:#3a2e1e!important;font-family:var(--cl-pixel)!important}
+html body #page1 #sumScreen #lf7Diary .lf7-side :is(small,em){color:#8a6a40!important}
+html body #page1 #sumScreen #lf7Diary .lf7-tl li{position:relative;border:2px solid #3a2e1e!important;border-radius:10px!important;background:#fff!important;color:#3a2e1e!important;box-shadow:3px 3px 0 rgba(58,46,30,.25)!important;transform:rotate(-.6deg);transition:transform .2s}
+html body #page1 #sumScreen #lf7Diary .lf7-tl li:hover{transform:rotate(0) translateY(-2px)}
+html body #page1 #sumScreen #lf7Diary .lf7-tl li::before{content:"";position:absolute;top:-8px;left:50%;width:44px;height:14px;transform:translateX(-50%) rotate(-3deg);background:color-mix(in srgb,#ffd23f 55%,transparent);border:1px solid rgba(0,0,0,.1)}
+html body #page1 #sumScreen #lf7Diary .lf7-tl li :is(b,strong){color:#2a1e10!important}
+html body #page1 #sumScreen #lf7Diary .lf7-tl li :is(small,p,span,em){color:#6a5a40!important}
+html body #page1 #sumScreen #lf7Diary .lf7-bond{color:#d0457e!important}
+html body #page1 #sumScreen #lf7Diary .lf7-bond small{color:#8a6a40!important}
+html body #page1 #sumScreen #lf7Diary .lf7-btn{border-radius:10px!important;transition:transform .12s}
+html body #page1 #sumScreen #lf7Diary .lf7-btn:not(.go){background:#fff!important;color:#3a2e1e!important;border:2px solid #3a2e1e!important}
+html body #page1 #sumScreen #lf7Diary .lf7-btn:hover{transform:translateY(-2px)}
+
+@media (max-width:900px){
+  .p8-nat{grid-template-columns:1fr}.p8-neutral{grid-column:1}
+  .p8-prio ol{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}
+  html body #page1 #sumScreen #generalHappinessStrip{grid-template-columns:1fr!important}
+  html body #page1 #sumScreen [data-slot="item"] .it7-heldfx{margin-left:0}
+}
+@media (max-width:560px){.p8-natgrid{grid-template-columns:40px repeat(6,minmax(0,1fr));gap:2px;padding:5px}.p8-natgrid .cell{font-size:7px;min-height:26px}.p8-natgrid .ch,.p8-natgrid .rh{font-size:7px}}
+@media (prefers-reduced-motion:reduce){html body #page1 #sumScreen :is(#sumSprite,.p8-shadow,.general-happiness-symbol,#generalHeldItemPixelIcon,.lf7-book){animation:none!important}}
+html body #page1 #sumScreen #generalHeldItemPixelIcon .p8-itemimg{display:none}
+html body #page1 #sumScreen #generalHeldItemPixelIcon.p8-has{font-size:0!important;color:transparent}
+html body #page1 #sumScreen #generalHeldItemPixelIcon.p8-has .p8-itemimg{display:block;width:44px!important;height:44px!important}
+html body #page1 #sumScreen #generalHeldItemPixelIcon.p8-has>:not(.p8-itemimg){display:none}
+html body #page1 #sumScreen #lf7Diary .lf7-tl li>button{background:#fffdf6!important;color:#3a2e1e!important;border-radius:9px}
+html body #page1 #sumScreen #lf7Diary .lf7-tl .lf7-txt time{color:#8a6a40!important}
+html body #page1 #sumScreen #lf7Diary .lf7-tl .lf7-txt b{color:#2a1e10!important}
+html body #page1 #sumScreen #lf7Diary .lf7-tl .lf7-txt em{color:#6a5a40!important}
+html body #page1 #sumScreen #lf7Diary .lf7-dot{background:#fff3c8!important;border-color:#3a2e1e!important}
