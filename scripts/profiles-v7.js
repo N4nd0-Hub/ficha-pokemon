@@ -233,7 +233,9 @@
     if(document.getElementById("hhProfilesBtn"))return;
     const html=`<button type="button" id="hhProfilesBtn" class="pf7-open-btn" title="Fichas de jogador: vários treinadores" aria-label="Fichas de jogador">${window.hhIcons?window.hhIcons.svg("cards",18,"px-ico"):(PX("people",18)||"👥")}<span>Fichas</span></button>`;
     const arena=document.getElementById("hhArenaBtn");
+    const tools=document.getElementById("mobileToolsPanel");
     if(arena)arena.insertAdjacentHTML("afterend",html);
+    else if(tools&&matchMedia("(min-width:901px)").matches)tools.insertAdjacentHTML("afterbegin",html);
     else document.querySelector(".topbar .brand")?.insertAdjacentHTML("afterend",html);
     document.getElementById("hhProfilesBtn").addEventListener("click",open);
   }

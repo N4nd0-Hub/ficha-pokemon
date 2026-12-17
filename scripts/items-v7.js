@@ -545,7 +545,8 @@
       btn=document.getElementById("hhBagBtn");
     }
     const arena=document.getElementById("hhArenaBtn");
-    if(arena&&arena.nextElementSibling!==btn)arena.after(btn);
+    if(arena){if(arena.nextElementSibling!==btn)arena.after(btn);}
+    else{const tools=document.getElementById("mobileToolsPanel");if(tools&&matchMedia("(min-width:901px)").matches&&btn.parentElement!==tools)tools.prepend(btn);}
   }
   // a Arena muda de lugar entre computador e celular: a Mochila vai junto
   matchMedia("(min-width:901px)").addEventListener?.("change",()=>setTimeout(mountTop,0));

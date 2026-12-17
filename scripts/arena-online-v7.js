@@ -11,6 +11,20 @@
    ============================================================ */
 (function(){
   "use strict";
+  /* Botão Aventura no topo, criado antes de tudo: mesmo que algo abaixo falhe,
+     a barra superior continua no lugar (as outras peças se posicionam atrás dele). */
+  (function mountArenaBtn(){
+    const brand=document.querySelector(".topbar .brand");
+    if(!brand||document.getElementById("hhArenaBtn"))return;
+    brand.insertAdjacentHTML("afterend",`<button type="button" id="hhArenaBtn" class="ar7-open-btn" aria-label="Aventura: Exploração e Arena" title="Aventura: Exploração, Arena e desafios">
+      <span class="ar7-open-ico" aria-hidden="true">${window.hhArenaPix?window.hhArenaPix.svg("compass",20):"🧭"}</span><span class="ar7-open-txt">Aventura</span><i class="ar7-open-dot" hidden></i></button>`);
+    const btn=document.getElementById("hhArenaBtn");
+    btn.addEventListener("click",()=>{if(window.hhArena?.open)window.hhArena.open();else{try{showToast("A Aventura não carregou. Recarregando a página…");}catch(e){}setTimeout(()=>location.reload(),900);}});
+    // No computador o botão fica junto das ferramentas; no celular, ao lado do ⋮.
+    const mq=matchMedia("(min-width:901px)"),tools=document.getElementById("mobileToolsPanel");
+    const place=()=>{if(mq.matches&&tools)tools.prepend(btn);else brand.after(btn);};
+    place();mq.addEventListener?.("change",place);
+  })();
   if(typeof state==="undefined"||!window.hhArenaEngine)return;
 
   const SB_URL="https://eoteckuikfmhfmkbbndc.supabase.co";
@@ -339,18 +353,7 @@
   document.addEventListener("hh:pokemonchange",onFichaChange);
   window.hhArena={open,close,wild:o=>startWild(o),get busy(){return !!B;},get battle(){return B;},get rank(){return RANK;}};
 
-  /* Botão ⚔ Arena no topo (computador e celular) */
-  const brand=document.querySelector(".topbar .brand");
-  if(brand&&!document.getElementById("hhArenaBtn")){
-    brand.insertAdjacentHTML("afterend",`<button type="button" id="hhArenaBtn" class="ar7-open-btn" aria-label="Aventura: Exploração e Arena" title="Aventura: Exploração, Arena e desafios">
-      <span class="ar7-open-ico" aria-hidden="true">${window.hhArenaPix?window.hhArenaPix.svg("compass",20):"🧭"}</span><span class="ar7-open-txt">Aventura</span><i class="ar7-open-dot" hidden></i></button>`);
-    const btn=document.getElementById("hhArenaBtn");
-    btn.addEventListener("click",open);
-    // No computador o botão fica junto das ferramentas; no celular, ao lado do ⋮.
-    const mq=matchMedia("(min-width:901px)"),tools=document.getElementById("mobileToolsPanel");
-    const place=()=>{if(mq.matches&&tools)tools.prepend(btn);else brand.after(btn);};
-    place();mq.addEventListener?.("change",place);
-  }
+  /* Botão ⚔ Arena no topo: já foi criado no começo do arquivo (mountArenaBtn) */
 
   /* ---------- Rede: lobby ---------- */
   let connecting=false,status="off",lastTrackedName="";
