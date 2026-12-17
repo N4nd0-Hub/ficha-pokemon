@@ -688,6 +688,7 @@
   const DOM_UI={fire:{ico:"🔥",sum:"Golpes Fire +30%, Burn em quem entrar e 40% de Deep Burn."},
     wind:{ico:"🌀",sum:"Vento a favor (Speed ×2) para o time, golpes Flying +30% e prioridade bloqueada."},
     rock:{ico:"🪨",sum:"O campo vira tempestade de areia, os perigos ficam mais fortes e fragmentos cortam quem entra."},
+    poison:{ico:"🧪",sum:"Golpes Poison +30%, veneno em quem entrar, Toxic escala em dobro e o veneno não pode ser curado enquanto durar."},
     water:{ico:"🌊",sum:"Golpes Water +30%, Fire/Ground/Rock −30%, perigos lavados e inimigos com −10 de Precisão."}};
   const W_ICON={rain:"🌧",sun:"☀",sand:"🌪",hail:"🧊",snow:"❄"};
   const SRC_LABEL={evade:"o cansaço de tanto esquivar",psn:"o veneno",tox:"o veneno (Toxic)",brn:"a queimadura",dbrn:"a queimadura profunda",sand:"a tempestade de areia",hail:"o granizo",cnf:"a confusão",recoil:"o recuo"};

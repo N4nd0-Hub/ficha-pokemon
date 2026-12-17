@@ -101,3 +101,25 @@ test("Tidefall: lava perigos, enfraquece Fire/Ground/Rock, dissipa Sol e segura 
   for (let i = 0; i < 6; i++) { e.submit(bt, "p1", M(1)); e.submit(bt, "p2", M(0)); e.resolve(bt); }
   assert.equal(bt.weather?.kind, "rain", "a chuva não acaba enquanto o Domínio durar");
 });
+
+test("Miasma Reign: Poison ao invocar e ao entrar, Toxic escala em dobro e o veneno não sai enquanto o Domínio durar", () => {
+  const sludge = mv("Sludge Bomb", "Poison", "Special", 90);
+  const e = E(() => 0.1);
+  const bt = e.newBattle({ id: "t", format: 6, p1: { id: "A", name: "Ana", team: [mon("Peste", ["Poison"], { spe: 120 }, [sludge, splash], "Miasma Reign"), mon("Outro", ["Water"], {}, [splash])] }, p2: { id: "B", name: "Beto", team: [mon("Alvo", ["Normal"], { hp: 900 }, [splash]), mon("Reserva", ["Normal"], { hp: 900 }, [splash])] } });
+  assert.equal(bt.domain?.kind, "poison");
+  const t = e.activeState(bt, "p2");
+  assert.equal(t.status, "psn", "50% ao invocar (rolagem baixa)");
+  assert.ok(t.stLock, "veneno do Domínio fica travado");
+  // golpe Poison com rolagem baixa transforma em Toxic
+  e.submit(bt, "p1", M(0)); e.submit(bt, "p2", M(0)); e.resolve(bt);
+  assert.equal(t.status, "tox");
+  const before = t.tox; e.submit(bt, "p1", M(1)); e.submit(bt, "p2", M(0)); e.resolve(bt);
+  assert.equal(t.tox - before, 2, "o contador do Toxic sobe de 2 em 2");
+  // quem entra é envenenado
+  e.submit(bt, "p1", M(1)); e.submit(bt, "p2", S(1)); e.resolve(bt);
+  assert.equal(e.activeState(bt, "p2").status, "psn");
+  // o dono sai: o Domínio acaba e a trava some
+  e.submit(bt, "p1", S(1)); e.submit(bt, "p2", M(0)); e.resolve(bt);
+  assert.equal(bt.domain, null);
+  assert.equal(e.activeState(bt, "p2").stLock, false);
+});
