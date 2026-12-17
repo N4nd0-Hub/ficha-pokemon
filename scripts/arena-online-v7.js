@@ -245,8 +245,9 @@
     const invested=k=>Math.max(0,Number(stats[k]||0)-Number(baseStats[k]||0));
     const withPoints=b=>Object.fromEntries(["hp","atk","def","spa","spd","spe"].map(k=>[k,Number(b?.[k]||0)+invested(k)]));
     const forms=[];
+    const stoneOk=!window.hhMegaStone||window.hhMegaStone.holds(p);
     if(cur.megaNow)forms.push(cur.megaNow);
-    else{
+    else if(stoneOk){
       for(const f of (mg.customForms||[]).slice(0,3)){
         if(!f?.name||!f.baseStats)continue;
         const st=withPoints(f.baseStats);

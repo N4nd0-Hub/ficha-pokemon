@@ -302,3 +302,8 @@ html body .modal.gx-modal .btn.primary:not(.small),html body .modal.gx-modal .gi
 .gx-modal-tera .gx-picked i{width:24px;height:24px;border:0;border-radius:0;transform:none;background:url("../assets/gimmicks/tera-crystals.png?v=1") calc(var(--gx,0)*-24px) calc(var(--gy,0)*-24px)/144px 72px no-repeat;image-rendering:pixelated}
 @media (prefers-reduced-motion:reduce){.gx-modal-tera .gx-gem.on i{animation:none}}
 @media (max-width:640px){.gx-modal-tera .gx-gem i{width:40px;height:40px;background-position:calc(var(--gx,0)*-40px) calc(var(--gy,0)*-40px);background-size:240px 120px}.gx-modal-tera .gx-gem::before{top:26px}}
+/* Mega Stone universal */
+.ms8-note{display:flex;align-items:center;gap:10px;box-sizing:border-box;margin:0 0 12px;padding:8px 12px;border:2px solid #181a24;border-radius:10px;background:#fbe9e9;color:#5a1a1a;box-shadow:0 3px 0 #181a24}
+.ms8-note.on{background:linear-gradient(90deg,#efe2ff,#fff);color:#2a1a4a}
+.ms8-note img{image-rendering:pixelated;flex:none}
+.ms8-note span{display:grid;gap:2px}.ms8-note b{font:700 10px var(--cl-pixel,monospace);text-transform:uppercase}.ms8-note small{font:500 12px system-ui,sans-serif}
