@@ -81,13 +81,25 @@
         </div>
       </div>
       ${editing?`<div class="tp7-editbar"><span>✎ Editando os dados do treinador. As mudanças salvam sozinhas.</span><button type="button" data-tp-done>✓ Concluir edição</button></div>`
-        :`<nav class="tp7-tabs" role="tablist">${VIEWS.map(([k,i,l,s])=>`<button type="button" role="tab" aria-selected="${view===k}" class="${view===k?"on":""}" data-tpv="${k}"><span class="tp7-tico">${PX(i,20)}</span><span><b>${l}</b><small>${s}</small></span></button>`).join("")}</nav>`}`;
-    page.dataset.tpView=editing?"edit":view;
+        :`<nav class="tp7-tabs" role="tablist">${VIEWS.map(([k,i,l,s])=>`<button type="button" role="tab" aria-selected="${view===k}" class="${view===k?"on":""}" data-tpv="${k}"><span class="tp7-tico">${PX(i,20)}</span><span><b>${l}</b><small>${s}</small></span>${tabCount(k)}</button>`).join("")}<i class="tp7-ind" aria-hidden="true"></i></nav>`}`;
+    page.dataset.tpView=editing?"edit":view;requestAnimationFrame(placeInd);
     const n=Math.min(5,Math.floor(earned/2)+(team>=6?1:0));
     const sr=side?.querySelector(".tp7-starrow");if(sr)sr.innerHTML=Array.from({length:5},(_,i)=>`<i class="${i<n?"on":""}">★</i>`).join("");
     const ob=side?.querySelector('[data-tp="order"]');if(ob)ob.classList.toggle("on",!page.querySelector(".tc-order")?.hidden);
   }
-  function boot(){if(!mount())return setTimeout(boot,300);paint();}
+  /* contador pequeno em algumas abas */
+  function tabCount(k){try{const t=ensureTrainerData();
+    if(k==="insignias"){const n=(t.badges||[]).filter(b=>b&&b.earned).length;return `<em class="tp7-count${n?" on":""}">${n}/18</em>`;}
+    if(k==="card"||k==="cartao"){const n=(state.pokemon||[]).filter(p=>(p.storageGroup||"team")==="team").length;return `<em class="tp7-count${n?" on":""}">${Math.min(6,n)}/6</em>`;}
+  }catch(e){}return "";}
+  /* setas do teclado trocam de aba; o indicador desliza até a aba ativa */
+  function placeInd(){const nav=document.querySelector("#pageTrainer .tp7-tabs");const on=nav?.querySelector("button.on");const ind=nav?.querySelector(".tp7-ind");if(!on||!ind)return;
+    ind.style.width=on.offsetWidth+"px";ind.style.transform=`translate(${on.offsetLeft}px,${on.offsetTop+on.offsetHeight-4}px)`;}
+  document.addEventListener("keydown",e=>{const b=e.target.closest?.("#pageTrainer .tp7-tabs button");if(!b||!/^Arrow(Left|Right)$/.test(e.key))return;
+    const all=[...b.parentElement.querySelectorAll("button")];const i=all.indexOf(b);const nb=all[(i+(e.key==="ArrowRight"?1:-1)+all.length)%all.length];e.preventDefault();nb.click();setTimeout(()=>document.querySelector(`#pageTrainer .tp7-tabs [data-tpv="${nb.dataset.tpv}"]`)?.focus(),0);});
+  window.addEventListener("resize",()=>requestAnimationFrame(placeInd));
+  new MutationObserver(()=>requestAnimationFrame(placeInd)).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:["data-tp-view"]});
+  function boot(){if(!mount())return setTimeout(boot,300);paint();setTimeout(placeInd,50);}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(boot,200));else setTimeout(boot,200);
   window.hhTrainerPage={setView};
 })();
