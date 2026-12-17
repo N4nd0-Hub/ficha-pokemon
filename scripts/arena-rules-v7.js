@@ -494,7 +494,9 @@
   }
   /* Domínios: um por tipo. Ficam ativos enquanto o dono estiver em campo. */
   const DOMAINS={
-    "firestorm":{kind:"fire",type:"Fire",name:"Domínio das Chamas",powerPct:30,burnOnInvoke:50,burnOnEntry:true,status:"brn",upgrade:{st:"dbrn",chance:40}}
+    "firestorm":{kind:"fire",type:"Fire",name:"Domínio das Chamas",powerPct:30,burnOnInvoke:50,burnOnEntry:true,status:"brn",upgrade:{st:"dbrn",chance:40},
+      // climas: convive com Sol e Areia; Chuva e Granizo (e Neve, o granizo novo) não acontecem
+      blockWeather:["rain","hail","snow"]}
   };
   function parseAbility(name,text){
     const a=emptyAbility(name);

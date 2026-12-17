@@ -58,7 +58,7 @@
     tspikes:"Toxic Spikes: envenena quem entra em campo deste lado.",
     web:"Sticky Web: quem entra em campo deste lado perde Velocidade.",
     royal:"Campo Real: o time está sob a proteção real.",
-    domain:"Domínio das Chamas (Firestorm): dura enquanto o dono estiver em campo. Golpes Fire +30% de Power, 40% de chance de Deep Burn, e quem entrar em campo é queimado."
+    domain:"Domínio das Chamas (Firestorm): dura enquanto o dono estiver em campo. Golpes Fire +30% de Power, 40% de chance de Deep Burn, e quem entrar em campo é queimado. Impede Chuva e Granizo."
   };
   function chipKey(ch){const c=ch.className,t=ch.textContent;if(/\bdom-/.test(c))return "domain";
     const w=(c.match(/\bw-(\w+)/)||[])[1];if(w)return w;
