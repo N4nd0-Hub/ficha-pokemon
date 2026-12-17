@@ -142,7 +142,13 @@
     const lv=Math.max(1,Math.min(100,Number(p.level||1)));
     const dex=String(p.dex||"").replace(/\D/g,"").padStart(4,"0")||"----";
     const tr=window.hhTrainerSprites?.byName?.(trainer);let trImg="";try{if(tr)trImg=window.hhTrainerSprites.url(tr.id,"down",0);}catch(e){}
+    const tData=state.trainer||{};const tPhoto=typeof tData.photo==="string"&&tData.photo?tData.photo:"";const tRegion=String(tData.region||"").trim(),tAge=String(tData.age||"").trim();
+    const badgesWon=(Array.isArray(tData.badges)?tData.badges:[]).filter(b=>b&&b.earned).length;
+    const team=(state.pokemon||[]).filter(x=>(x.storageGroup||"team")==="team");const teamPos=team.indexOf(p)+1;
+    const hap=Math.max(0,Math.min(255,Number(p.happiness||0)));
+    const tier=hap>=255?["Melhores amigos","#ff3d6e"]:hap>=200?["Apegado","#ec4f86"]:hap>=150?["Muito amigável","#f27aa5"]:hap>=100?["Amigável","#f6a6c1"]:hap>=50?["Neutro","#9fb4d8"]:["Desconfiado","#7f8aa3"];tier[2]=tier[1];
     const since=(Array.isArray(p.diary)&&p.diary.length)?Math.min(...p.diary.map(d=>Number(d.at)||Infinity)):0;
+    const days=since&&isFinite(since)?Math.max(1,Math.floor((Date.now()-since)/864e5)+1):0;const daysTxt=days?String(days):"—";
     const sinceTxt=since&&isFinite(since)?new Date(since).toLocaleDateString("pt-BR",{day:"2-digit",month:"short",year:"numeric"}):"";
     const bars=keys.map(k=>{const v=Number(stats[k]||0),w=Math.max(3,Math.min(100,v/180*100));
       const cls=nat&&nat.plus===k?"up":nat&&nat.minus===k?"down":"";
@@ -173,11 +179,20 @@
           <div class="si8-bars">${bars}</div>
           <small class="si8-hint">Ver gráfico completo ›</small>
         </button>
-        <div class="si8-tile si8-trainer">
-          <span class="si8-tl">${ico("trainer",14)} TREINADOR</span>
-          <div class="si8-tr">${trImg?`<img src="${trImg}" alt="">`:`<span class="si8-trball"></span>`}<div><b>${esc(trainer)}</b><small>${sinceTxt?`Na equipe desde ${esc(sinceTxt)}`:"Parceiro de jornada"}</small></div></div>
-          <span class="si8-ot">${ico("heart",12)} Treinador original</span>
-        </div>
+        <button type="button" class="si8-tile si8-trainer" data-sum-act="trainer" title="Abrir a página do Treinador">
+          <span class="si8-tl">${ico("trainer",14)} TREINADOR <i class="si8-ot">${ico("heart",11)} Original</i></span>
+          <div class="si8-tr">
+            <span class="si8-pic ${tPhoto?"photo":trImg?"sprite":"init"}">${tPhoto?`<img src="${esc(tPhoto)}" alt="">`:trImg?`<img src="${trImg}" alt="">`:`<b>${esc(trainer.trim().charAt(0).toUpperCase()||"?")}</b>`}<span class="si8-ball" aria-hidden="true"></span></span>
+            <div class="si8-trtxt"><b>${esc(trainer)}</b><small>${esc([tRegion,tAge?tAge+" anos":""].filter(Boolean).join(" · ")||"Treinador Pokémon")}</small></div>
+          </div>
+          <div class="si8-trstats">
+            <span title="Insígnias conquistadas">${ico("medal",13)}<b>${badgesWon}</b><small>insígnias</small></span>
+            <span title="${teamPos?"Posição na equipe":"Fora da equipe"}">${ico("pokeball",13)}<b>${teamPos?teamPos+"º":"—"}</b><small>${teamPos?"na equipe":"no PC"}</small></span>
+            <span title="${sinceTxt?"Juntos desde "+esc(sinceTxt):"Dias juntos"}">${ico("sun",13)}<b>${daysTxt}</b><small>${days===1?"dia junto":"dias juntos"}</small></span>
+          </div>
+          <div class="si8-bond" style="--hc:${tier[2]};--hp:${Math.round(hap/255*100)}%" title="Felicidade ${hap}/255"><span class="si8-bheart">♥</span><div><small>${esc(tier[0])}</small><span class="si8-bbar"><i></i></span></div><b>${hap}</b></div>
+          <small class="si8-hint">Ver ficha do treinador ›</small>
+        </button>
       </div>
     </div>`;
   }
@@ -309,6 +324,7 @@
     const go=event.target.closest("[data-sum-goto]");
     if(go){setTab(go.dataset.sumGoto);return;}
     const act=event.target.closest("[data-sum-act]")?.dataset.sumAct;
+    if(act==="trainer"){document.querySelector('.tab[data-page="pageTrainer"]')?.click();sfx("page");return;}
     if(act==="nature"){const sel=page.querySelector(".general-stack-nature select");if(sel){sel.scrollIntoView({behavior:reduceMotion()?"auto":"smooth",block:"center"});setTimeout(()=>{sel.focus();sel.closest(".np-panel,.panel")?.classList.add("si8-flash");setTimeout(()=>sel.closest(".np-panel,.panel")?.classList.remove("si8-flash"),1200);},350);}sfx("select");return;}
     if(act==="cry"||event.target.closest("#sumStage"))playCry();
     if(act==="tools"){
