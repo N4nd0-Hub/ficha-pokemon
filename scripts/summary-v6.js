@@ -29,8 +29,7 @@
   const TABS=[
     {id:"info",label:"INFO"},
     {id:"status",label:"STATUS"},
-    {id:"moves",label:"GOLPES"},
-    {id:"ability",label:"HABILIDADE"},
+    {id:"moves",label:"GOLPES & HABILIDADE"},
     {id:"types",label:"TIPOS"}
   ];
   let tab=null;
@@ -78,12 +77,18 @@
           <div class="sum-slot" data-slot="nature"></div>
         </div>
         <div class="sum-page" data-sum-page="status"><div class="sum-slot" data-slot="radar"></div></div>
-        <div class="sum-page" data-sum-page="moves">
-          <ol class="sum-moves" id="sumMoves"></ol>
-          <div class="sum-move-detail" id="sumMoveDetail"></div>
-          <button type="button" class="sum-link" data-sum-act="memory">▼ GERENCIAR GOLPES NA MEMÓRIA</button>
+        <div class="sum-page mv8-page" data-sum-page="moves">
+          <section class="mv8-ability" id="mv8Ability"></section>
+          <div class="sum-slot mv8-abedit" data-slot="ability"></div>
+          <div class="mv8-moves">
+            <div class="mv8-list">
+              <div class="mv8-listhead"><b>GOLPES EQUIPADOS</b><small id="mv8Count"></small></div>
+              <ol class="sum-moves" id="sumMoves"></ol>
+              <button type="button" class="sum-link mv8-mem" data-sum-act="memory">▼ Gerenciar golpes na memória</button>
+            </div>
+            <div class="sum-move-detail mv8-detail" id="sumMoveDetail"></div>
+          </div>
         </div>
-        <div class="sum-page" data-sum-page="ability"><div class="sum-slot" data-slot="ability"></div></div>
         <div class="sum-page" data-sum-page="types"><div class="sum-slot" data-slot="types"></div></div>
       </div>
     </div>`;
@@ -203,19 +208,25 @@
   }
   const CAT={physical:"FÍSICO",special:"ESPECIAL",status:"STATUS"};
   const catOf=m=>{const c=String(m.category||"").toLowerCase();return c.startsWith("phys")?"physical":c.startsWith("spec")?"special":"status"};
+  const CAT_ICO={physical:"✸",special:"◎",status:"◐"};
+  const pTypes=p=>[norm(p.type1),norm(p.type2)].filter(Boolean);
   function movesHtml(p){
     const list=activeMoves(p);
-    if(!list.length)return `<li class="sum-move empty">Nenhum golpe equipado. Use a Memória de Moves para equipar.</li>`;
-    if(!list.some(m=>String(m.id)===String(selectedMove)))selectedMove=list[0].id;
-    return list.map(m=>{
-      const t=norm(m.type)||"Normal";
-      const on=String(m.id)===String(selectedMove);
-      return `<li><button type="button" class="sum-move${on?" active":""}" data-move="${esc(m.id)}" style="--t:${TYPE_TINT[t]||"#888"}">
-        ${typeBadge(t)}
-        <b>${esc(m.name||"—")}</b>
-        <span class="sum-move-pow">${Number(m.power)>0?`PODER ${Number(m.power)}`:"—"}</span>
+    const cnt=screen.querySelector("#mv8Count");if(cnt)cnt.textContent=`${list.length}/5`;
+    if(list.length&&!list.some(m=>String(m.id)===String(selectedMove)))selectedMove=list[0].id;
+    const types=pTypes(p);
+    const cards=list.map((m,i)=>{
+      const t=norm(m.type)||"Normal";const cat=catOf(m);
+      const on=String(m.id)===String(selectedMove);const stab=cat!=="status"&&types.includes(t);
+      return `<li style="--i:${i}"><button type="button" class="sum-move mv8-card${on?" active":""}" data-move="${esc(m.id)}" style="--t:${TYPE_TINT[t]||"#888"}" aria-pressed="${on}">
+        <span class="mv8-ty">${typeBadge(t)}</span>
+        <b class="mv8-name">${esc(m.name||"—")}</b>
+        <span class="mv8-meta"><i class="mv8-cat ${cat}" title="${CAT[cat]}">${CAT_ICO[cat]}</i>${Number(m.power)>0?`<em>${Number(m.power)}</em><small>poder</small>`:`<small>sem dano</small>`}${Number(m.accuracy)>0?`<span class="mv8-acc">${Number(m.accuracy)}%</span>`:""}</span>
+        ${stab?`<span class="mv8-stab" title="Mesmo tipo do Pokémon (STAB)">STAB</span>`:""}
       </button></li>`;
-    }).join("");
+    });
+    for(let i=list.length;i<5;i++)cards.push(`<li style="--i:${i}"><button type="button" class="mv8-card empty" data-sum-act="memory" title="Equipar um golpe pela Memória de Moves"><span>+</span><small>Espaço livre</small></button></li>`);
+    return cards.join("");
   }
   function moveDetailHtml(p){
     const m=(p.moves||[]).find(x=>String(x.id)===String(selectedMove));
@@ -225,7 +236,18 @@
     const desc=typeof translateMoveEffectPt==="function"?translateMoveEffectPt(m.description||""):(m.description||"");
     let bonus="";
     try{bonus=typeof moveOffensiveBonus==="function"?moveOffensiveBonus(m):""}catch(e){}
+    const t=norm(m.type)||"Normal";const stab=cat!=="status"&&pTypes(p).includes(t);
+    const pw=Number(m.power)||0,acc=Number(m.accuracy)||0;
     return `
+      <header class="mv8-dhead" style="--t:${TYPE_TINT[t]||"#888"}">
+        <div><small>${CAT[cat]}${stab?" · STAB":""}</small><b>${esc(m.name||"—")}</b></div>
+        <span class="mv8-dty">${typeBadge(t)}</span>
+        <i class="mv8-dcat ${cat}">${CAT_ICO[cat]}</i>
+      </header>
+      <div class="mv8-gauges">
+        <div class="mv8-g"><small>PODER</small><span class="mv8-gb"><i style="width:${Math.min(100,pw/150*100)}%"></i></span><b>${pw>0?pw:"—"}</b></div>
+        <div class="mv8-g"><small>PRECISÃO</small><span class="mv8-gb acc"><i style="width:${acc>0?Math.min(100,acc):100}%"></i></span><b>${acc>0?acc+"%":"Sempre acerta"}</b></div>
+      </div>
       <div class="sum-move-stats">
         <span class="cl-move-cat ${cat}">${CAT[cat]}</span>
         <span><small>PODER</small><b>${Number(m.power)>0?Number(m.power):"—"}</b></span>
@@ -241,10 +263,25 @@
           return (sc?`<span title="Na Arena: calculado na hora com o valor atual em batalha"><small>ESCALA</small><b>${esc(sc)}</b></span>`:"")+(lab?`<span title="${esc(tip)}"><small>MECÂNICA</small><b>${esc(lab)}</b></span>`:"")+(fx.priority?`<span><small>PRIORIDADE</small><b>${fx.priority>0?"+":""}${fx.priority}</b></span>`:"");}catch(e){return "";}})()}
         ${bonus&&!window.hhDamageMatrix?.enabled()?`<span><small>BÔNUS</small><b>${esc(bonus)}</b></span>`:""}
       </div>
-      <p class="sum-dialog">${esc(desc||"Sem descrição registrada.")}${Number(m.effectChance)>0?` <em>(Efeito ${Number(m.effectChance)}%)</em>`:""}</p>`;
+      <p class="sum-dialog mv8-desc">${esc(desc||"Sem descrição registrada.")}${Number(m.effectChance)>0?` <em>(Efeito ${Number(m.effectChance)}%)</em>`:""}</p>
+      ${stab?`<p class="mv8-note">✦ Mesmo tipo do Pokémon: este golpe recebe o bônus de STAB.</p>`:""}`;
   }
 
-  let lastId=null;
+  let lastId=null,abEdit=false;
+  function renderAbility(p){
+    const box=screen.querySelector("#mv8Ability");if(!box)return;
+    screen.querySelector(".mv8-page")?.classList.toggle("ab-editing",abEdit);
+    const name=p.abilityName||document.getElementById("abilityName")?.value||"";
+    const text=p.abilityText||document.getElementById("abilityText")?.value||"";
+    const src=document.getElementById("activeAbilitySource")?.textContent?.trim()||"";
+    const t1=pTypes(p)[0];
+    box.innerHTML=`<div class="mv8-abcard" style="--t:${TYPE_TINT[t1]||"#8aa0c0"}">
+      <span class="mv8-abic" aria-hidden="true">✦</span>
+      <div class="mv8-abtop"><small>HABILIDADE</small><b>${esc(name||"Sem habilidade")}</b>${src?`<span class="mv8-absrc">${esc(src)}</span>`:""}</div>
+      <button type="button" class="mv8-abbtn" data-sum-act="abedit">${abEdit?"✔ Pronto":"✎ Editar"}</button>
+      <p class="mv8-abtext">${esc(text||"Nenhuma descrição. Toque em Editar para escrever o efeito.")}</p>
+    </div>`;
+  }
   function render(){
     if(window.hhDefer?.("page1",render))return;
     const p=typeof current!=="undefined"&&current?current:getCurrent();
@@ -283,6 +320,7 @@
     if(!table.contains(document.activeElement))table.innerHTML=infoRows(p);
     if(isNew)selectedMove=null;
     screen.querySelector("#sumMoves").innerHTML=movesHtml(p);
+    renderAbility(p);
     screen.querySelector("#sumMoveDetail").innerHTML=moveDetailHtml(p);
   }
 
@@ -303,7 +341,9 @@
     if(mv){
       selectedMove=mv.dataset.move;
       screen.querySelectorAll("[data-move]").forEach(b=>b.classList.toggle("active",b===mv));
-      screen.querySelector("#sumMoveDetail").innerHTML=moveDetailHtml(current);
+      screen.querySelectorAll("[data-move]").forEach(b=>b.setAttribute("aria-pressed",String(b===mv)));
+      const dt=screen.querySelector("#sumMoveDetail");dt.innerHTML=moveDetailHtml(current);
+      dt.classList.remove("mv8-in");void dt.offsetWidth;dt.classList.add("mv8-in");sfx("select");
       return;
     }
     const step=event.target.closest("[data-level-step]");
@@ -324,6 +364,7 @@
     const go=event.target.closest("[data-sum-goto]");
     if(go){setTab(go.dataset.sumGoto);return;}
     const act=event.target.closest("[data-sum-act]")?.dataset.sumAct;
+    if(act==="abedit"){abEdit=!abEdit;sfx("select");render();if(abEdit)setTimeout(()=>{const ta=document.getElementById("abilityText");if(ta){ta.closest(".sum-slot")?.scrollIntoView({behavior:"smooth",block:"nearest"});}try{fitGeneralAbilityText();}catch(e){}},50);return;}
     if(act==="trainer"){document.querySelector('.tab[data-page="pageTrainer"]')?.click();sfx("page");return;}
     if(act==="nature"){const sel=page.querySelector(".general-stack-nature select");if(sel){sel.scrollIntoView({behavior:reduceMotion()?"auto":"smooth",block:"center"});setTimeout(()=>{sel.focus();sel.closest(".np-panel,.panel")?.classList.add("si8-flash");setTimeout(()=>sel.closest(".np-panel,.panel")?.classList.remove("si8-flash"),1200);},350);}sfx("select");return;}
     if(act==="cry"||event.target.closest("#sumStage"))playCry();
@@ -343,6 +384,9 @@
   });
   screen.addEventListener("keydown",event=>{
     if(event.target.closest("input,textarea,select"))return;
+    if((event.key==="ArrowDown"||event.key==="ArrowUp")&&event.target.closest(".sum-moves")){
+      const bs=[...screen.querySelectorAll(".sum-moves [data-move]")];const i=bs.indexOf(event.target.closest("[data-move]"));
+      const nb=bs[(i+(event.key==="ArrowDown"?1:-1)+bs.length)%bs.length];if(nb){event.preventDefault();nb.click();nb.focus();}return;}
     if(event.key==="ArrowRight"){event.preventDefault();stepTab(1);}
     if(event.key==="ArrowLeft"){event.preventDefault();stepTab(-1);}
   });
@@ -379,11 +423,11 @@
       const w=Math.round(entries[0].contentRect.width);
       if(w===lastW)return;
       lastW=w;
-      if(w)requestAnimationFrame(()=>{if(tab==="ability")fitGeneralAbilityText();});
+      if(w)requestAnimationFrame(()=>{if(tab==="moves"&&abEdit)fitGeneralAbilityText();});
     }).observe(abilityText);
   }
 
-  const savedTab=store.get("hh_sum_tab","info");
+  let savedTab=store.get("hh_sum_tab","info");if(savedTab==="ability")savedTab="moves";
   setTab(TABS.some(t=>t.id===savedTab)?savedTab:"info",{sound:false});
   render();
 })();

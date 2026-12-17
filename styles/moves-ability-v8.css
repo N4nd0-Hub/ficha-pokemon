@@ -1,0 +1,86 @@
+/* Resumo do Pokémon — aba GOLPES & HABILIDADE (V8). Cores do tema (--cl-*) e dos tipos (--t). */
+html body #page1 #sumScreen .mv8-page{display:grid;gap:14px}
+html body #page1 #sumScreen .mv8-page:not([hidden]){display:grid}
+
+/* ---------- Habilidade ---------- */
+html body #page1 #sumScreen .mv8-abcard{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:14px 16px;
+  border:3px solid var(--cl-ink);border-radius:16px;box-shadow:0 4px 0 var(--cl-ink);overflow:hidden;color:var(--cl-text);
+  background:radial-gradient(circle at 6% 30%,color-mix(in srgb,var(--t) 40%,transparent),transparent 40%),linear-gradient(100deg,color-mix(in srgb,var(--t) 18%,var(--cl-card)),var(--cl-card) 60%)}
+html body #page1 #sumScreen .mv8-abcard::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.18) 48%,transparent 56%);background-size:250% 100%;animation:mv8Shine 5s infinite}
+@keyframes mv8Shine{0%,70%{background-position:130% 0}100%{background-position:-130% 0}}
+html body #page1 #sumScreen .mv8-abic{grid-row:span 2;align-self:start;width:52px;height:52px;display:grid;place-items:center;border:3px solid var(--cl-ink);border-radius:14px;
+  background:radial-gradient(circle at 50% 35%,#fff,color-mix(in srgb,var(--t) 60%,#fff));color:color-mix(in srgb,var(--t) 70%,#000);font-size:26px;box-shadow:0 3px 0 var(--cl-ink);animation:mv8Spin 6s linear infinite}
+@keyframes mv8Spin{0%,85%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+html body #page1 #sumScreen .mv8-abtop{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;min-width:0}
+html body #page1 #sumScreen .mv8-abtop small{width:100%;font:700 9px var(--cl-pixel);letter-spacing:.1em;color:var(--cl-muted)}
+html body #page1 #sumScreen .mv8-abtop b{font:400 20px var(--cl-title);color:var(--cl-text);line-height:1.1}
+html body #page1 #sumScreen .mv8-absrc{padding:2px 8px;border:2px solid var(--cl-ink);border-radius:99px;background:var(--cl-paper,#fff);font:700 9px var(--cl-pixel);color:var(--cl-text)}
+html body #page1 #sumScreen .mv8-abbtn{align-self:start;border:2px solid var(--cl-ink);border-radius:10px;padding:7px 12px;background:var(--cl-paper,#fff);color:var(--cl-text);font:700 10px var(--cl-pixel);cursor:pointer;box-shadow:0 3px 0 var(--cl-ink);position:relative;z-index:1}
+html body #page1 #sumScreen .mv8-abbtn:hover{transform:translateY(-1px)}
+html body #page1 #sumScreen .mv8-abtext{grid-column:2/-1;margin:2px 0 0;padding:10px 12px;border:2px solid color-mix(in srgb,var(--cl-ink) 40%,transparent);border-radius:10px;background:color-mix(in srgb,var(--cl-paper,#fff) 75%,transparent);
+  font:600 13.5px/1.5 system-ui;color:var(--cl-text);white-space:pre-line;position:relative;z-index:1}
+/* o painel original só aparece ao editar */
+html body #page1 #sumScreen .mv8-page:not(.ab-editing) .mv8-abedit{display:none!important}
+html body #page1 #sumScreen .mv8-page.ab-editing .mv8-abtext{display:none}
+html body #page1 #sumScreen .mv8-abedit .general-stack-ability{border-radius:14px!important;box-shadow:0 4px 0 var(--cl-ink)!important}
+
+/* ---------- Golpes ---------- */
+html body #page1 #sumScreen .mv8-moves{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:start}
+html body #page1 #sumScreen .mv8-list{display:grid;gap:8px}
+html body #page1 #sumScreen .mv8-listhead{display:flex;align-items:center;justify-content:space-between;padding:0 4px}
+html body #page1 #sumScreen .mv8-listhead b{font:700 10px var(--cl-pixel);letter-spacing:.08em;color:var(--cl-muted)}
+html body #page1 #sumScreen .mv8-listhead small{font:700 11px var(--cl-pixel);color:var(--cl-text)}
+html body #page1 #sumScreen .mv8-list .sum-moves{gap:8px}
+html body #page1 #sumScreen .mv8-list .sum-moves li{animation:mv8In .35s cubic-bezier(.3,1.3,.5,1) both;animation-delay:calc(var(--i)*50ms)}
+@keyframes mv8In{from{opacity:0;transform:translateX(-12px)}}
+html body #page1 #sumScreen .mv8-card{position:relative;width:100%;display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:10px 12px 10px 16px!important;min-height:58px;
+  border:3px solid var(--cl-ink)!important;border-radius:12px!important;cursor:pointer;text-align:left;color:var(--cl-text);overflow:hidden;
+  background:linear-gradient(90deg,var(--t) 0 7px,color-mix(in srgb,var(--t) 14%,var(--cl-card)) 7px,var(--cl-card) 75%)!important;box-shadow:0 3px 0 var(--cl-ink)!important;transition:transform .15s,box-shadow .15s}
+html body #page1 #sumScreen .mv8-card:hover{transform:translateX(4px);box-shadow:0 3px 0 var(--cl-ink),-4px 0 0 var(--t)!important}
+html body #page1 #sumScreen .mv8-card.active{background:linear-gradient(90deg,var(--t) 0 7px,color-mix(in srgb,var(--t) 34%,var(--cl-card)) 7px,color-mix(in srgb,var(--t) 10%,var(--cl-card)))!important;box-shadow:0 3px 0 var(--cl-ink),0 0 0 3px #ffd040!important;transform:translateX(6px)}
+html body #page1 #sumScreen .mv8-card.active::before{left:-2px!important;top:50%;transform:translateY(-50%);color:#ffd040!important;z-index:2}
+html body #page1 #sumScreen .mv8-ty{grid-row:span 2}
+html body #page1 #sumScreen .mv8-name{font:400 13px var(--cl-title)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #page1 #sumScreen .mv8-meta{grid-column:2/-1;display:flex;align-items:center;gap:6px;font:700 9px var(--cl-pixel);color:var(--cl-muted)}
+html body #page1 #sumScreen .mv8-meta em{font-style:normal;font-size:12px;color:var(--cl-text)}
+html body #page1 #sumScreen .mv8-acc{margin-left:auto;padding:1px 6px;border:2px solid color-mix(in srgb,var(--cl-ink) 40%,transparent);border-radius:99px}
+html body #page1 #sumScreen .mv8-cat{display:inline-grid;place-items:center;width:20px;height:20px;border:2px solid var(--cl-ink);border-radius:6px;font-style:normal;font-size:12px;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.5)}
+html body #page1 #sumScreen .mv8-cat.physical,html body #page1 #sumScreen .mv8-dcat.physical{background:#e8613a}
+html body #page1 #sumScreen .mv8-cat.special,html body #page1 #sumScreen .mv8-dcat.special{background:#4f6fe0}
+html body #page1 #sumScreen .mv8-cat.status,html body #page1 #sumScreen .mv8-dcat.status{background:#8a8f9c}
+html body #page1 #sumScreen .mv8-stab{grid-row:1;grid-column:3;padding:2px 7px;border:2px solid var(--cl-ink);border-radius:99px;background:linear-gradient(#fff3b8,#ffd23f);color:#4a3008;font:700 8.5px var(--cl-pixel)}
+html body #page1 #sumScreen .mv8-card.empty{grid-template-columns:auto 1fr;border-style:dashed!important;background:color-mix(in srgb,var(--cl-card) 60%,transparent)!important;box-shadow:none!important;color:var(--cl-muted);opacity:.8}
+html body #page1 #sumScreen .mv8-card.empty span{display:grid;place-items:center;width:28px;height:28px;border:2px dashed currentColor;border-radius:8px;font:700 16px var(--cl-pixel)}
+html body #page1 #sumScreen .mv8-card.empty small{font:700 10px var(--cl-pixel)}
+html body #page1 #sumScreen .mv8-card.empty:hover{opacity:1;color:var(--cl-text);transform:translateX(4px)}
+html body #page1 #sumScreen .mv8-mem{justify-self:start;border-radius:10px!important}
+
+/* detalhe do golpe */
+html body #page1 #sumScreen .mv8-detail{position:sticky;top:76px;display:grid;gap:10px;padding:0 0 12px;border:3px solid var(--cl-ink);border-radius:16px;background:var(--cl-card);box-shadow:0 4px 0 var(--cl-ink);overflow:hidden}
+html body #page1 #sumScreen .mv8-detail:empty{display:none}
+html body #page1 #sumScreen .mv8-detail.mv8-in{animation:mv8Pop .35s cubic-bezier(.3,1.4,.5,1)}
+@keyframes mv8Pop{from{opacity:.3;transform:translateY(8px) scale(.98)}}
+html body #page1 #sumScreen .mv8-detail>:not(.mv8-dhead){margin-left:14px;margin-right:14px}
+html body #page1 #sumScreen .mv8-dhead{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:14px 16px;border-bottom:3px solid var(--cl-ink);overflow:hidden;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--t) 80%,#fff),var(--t) 60%,color-mix(in srgb,var(--t) 70%,#000));color:#fff}
+html body #page1 #sumScreen .mv8-dhead::before{content:"";position:absolute;inset:0;opacity:.2;background:repeating-linear-gradient(-45deg,transparent 0 10px,#fff 10px 12px);pointer-events:none}
+html body #page1 #sumScreen .mv8-dhead>*{position:relative}
+html body #page1 #sumScreen .mv8-dhead small{font:700 9px var(--cl-pixel);letter-spacing:.1em;opacity:.9;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+html body #page1 #sumScreen .mv8-dhead b{display:block;font:400 20px var(--cl-title);text-shadow:0 2px 0 rgba(0,0,0,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #page1 #sumScreen .mv8-dcat{display:grid;place-items:center;width:40px;height:40px;border:3px solid var(--cl-ink);border-radius:12px;font-style:normal;font-size:22px;color:#fff;box-shadow:0 3px 0 var(--cl-ink);animation:mv8Bounce 2.4s ease-in-out infinite}
+@keyframes mv8Bounce{0%,80%,100%{transform:translateY(0)}90%{transform:translateY(-4px)}}
+html body #page1 #sumScreen .mv8-gauges{display:grid;gap:6px}
+html body #page1 #sumScreen .mv8-g{display:grid;grid-template-columns:72px minmax(0,1fr) auto;align-items:center;gap:8px}
+html body #page1 #sumScreen .mv8-g small{font:700 9px var(--cl-pixel);color:var(--cl-muted)}
+html body #page1 #sumScreen .mv8-g b{font:700 12px var(--cl-pixel);color:var(--cl-text);min-width:40px;text-align:right}
+html body #page1 #sumScreen .mv8-gb{height:12px;border:2px solid var(--cl-ink);border-radius:7px;background:color-mix(in srgb,var(--cl-ink) 12%,transparent);overflow:hidden}
+html body #page1 #sumScreen .mv8-gb i{display:block;height:100%;background:linear-gradient(90deg,#ffb347,#ff5f3a);box-shadow:inset 0 2px 0 rgba(255,255,255,.35);transform-origin:left;animation:mv8Grow .6s cubic-bezier(.3,1.3,.5,1) both}
+html body #page1 #sumScreen .mv8-gb.acc i{background:linear-gradient(90deg,#7fd6ff,#3f8fe8)}
+@keyframes mv8Grow{from{transform:scaleX(0)}}
+html body #page1 #sumScreen .mv8-detail .sum-move-stats>span:not(.cl-move-cat){border-radius:10px!important}
+html body #page1 #sumScreen .mv8-desc{margin-top:0!important;border-radius:12px!important}
+html body #page1 #sumScreen .mv8-note{margin:0;padding:6px 10px;border-left:4px solid #ffd23f;border-radius:6px;background:color-mix(in srgb,#ffd23f 14%,transparent);font:600 12px system-ui;color:var(--cl-text)}
+
+@media (max-width:980px){html body #page1 #sumScreen .mv8-moves{grid-template-columns:1fr}html body #page1 #sumScreen .mv8-detail{position:static}}
+@media (max-width:560px){html body #page1 #sumScreen .mv8-dhead b{white-space:normal;font-size:17px}html body #page1 #sumScreen .mv8-abcard{grid-template-columns:auto minmax(0,1fr)}html body #page1 #sumScreen .mv8-abbtn{grid-column:1/-1;justify-self:start}html body #page1 #sumScreen .mv8-abtext{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){html body #page1 #sumScreen :is(.mv8-abic,.mv8-dcat,.mv8-abcard::after,.mv8-list .sum-moves li){animation:none!important}}
