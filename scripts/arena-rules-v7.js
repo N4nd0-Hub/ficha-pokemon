@@ -503,6 +503,7 @@
     "firestorm":{kind:"fire",type:"Fire",name:"Domínio das Chamas",powerPct:30,burnOnInvoke:50,burnOnEntry:true,status:"brn",upgrade:{st:"dbrn",chance:40},
       // climas: convive com Sol e Areia; Chuva e Granizo (e Neve, o granizo novo) não acontecem
       blockWeather:["rain","hail","snow"]},
+    "miasma reign":{kind:"poison",type:"Poison",name:"Domínio do Miasma",powerPct:30,burnOnInvoke:50,burnOnEntry:true,status:"psn",upgrade:{st:"tox",chance:40},lockStatus:true,toxDouble:true},
     "skyward reign":{kind:"wind",type:"Flying",name:"Domínio dos Ventos Altos",powerPct:30,rainPowerPct:50,tailwind:true,windSure:true,prioShield:true,sweep:"own",blockHazards:"own",
       blockWeather:["sand"],holdWeather:["rain"]},
     "shardstorm bastion":{kind:"rock",type:"Rock",name:"Domínio de Pedra",sand:true,hazardBoost:true,shards:true,dust:10,bastion:true},

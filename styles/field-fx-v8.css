@@ -46,3 +46,7 @@
 /* golpes em pixel art */
 .ar7-field .afx8{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges}
 .ar7-p.s-label.terrain{color:#fff;font-size:18px}
+.ar7-p.s-domain.k-poison{border-color:#c8f070;background:linear-gradient(90deg,#1e0a28,#6a2a8a 45%,#a050c8);box-shadow:0 0 0 3px #1e0a28,0 0 34px rgba(180,90,230,.7)}
+.ar7-p.s-domain.k-poison i{border-color:#c8f070;background:radial-gradient(circle at 50% 60%,#e8ffb0 0 14%,#8ad83a 28%,#8a3aa8 55%,#2a0a3a 76%);box-shadow:0 0 14px #b060d8}
+.ar7-p.s-domain.k-poison b{color:#e8ffb0;text-shadow:0 2px 0 #1e0a28}.ar7-p.s-domain.k-poison small{color:#e0c0ff}
+.ar7-chip.dom-poison{background:linear-gradient(90deg,#3a1050,#8a3aa8);border-color:#c8f070;color:#f4e8ff;box-shadow:0 0 10px rgba(180,90,230,.6)}

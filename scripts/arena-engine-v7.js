@@ -262,10 +262,11 @@
       if(st==="cnf")ms.cnf=d(3);
       else{ms.status=st;if(st==="slp")ms.slp=d(3);if(st==="tox")ms.tox=1;}
       events.push({k:"status",side:s,mon:mon.name,st,src});
+      ms.stLock=!!(b.domain?.lockStatus&&src===b.domain.name);
       // bagas que curam status na hora (Lum, Cheri…) e Mental Herb (confusão)
       const it=itemOf(b,s);
       if(st==="cnf"&&it?.mentalHerb){ms.cnf=0;useUpItem(b,s,events,"curou a confusão");events.push({k:"statusEnd",side:s,mon:mon.name,st});return true;}
-      if(it?.cure&&(it.cure==="any"||it.cure.includes(st))){
+      if(it?.cure&&(it.cure==="any"||it.cure.includes(st))&&!statusLocked(b,ms)){
         if(st==="cnf")ms.cnf=0;else{ms.status=null;ms.slp=0;ms.tox=0;}
         useUpItem(b,s,events,`curou ${st==="cnf"?"a confusão":"o status"}`);events.push({k:"statusEnd",side:s,mon:mon.name,st});
       }
@@ -291,8 +292,10 @@
       for(const x of posOf(b)){if(x===s||!upAt(b,x))continue;
         if(D.burnOnInvoke&&d(100)<=D.burnOnInvoke)giveStatus(b,x,D.status,events,D.name);}
     }
+    function statusLocked(b,ms){return !!(ms?.stLock&&b.domain?.lockStatus);}
     function endDomain(b,events,why){
       const D=b.domain;if(!D)return;b.domain=null;
+      if(D.lockStatus)for(const x of Object.keys(b.sides))for(const t of b.sides[x].team||[])t.stLock=false;
       events.push({k:"domain",kind:D.kind,side:D.side,mon:D.owner,name:D.name,end:true,why});
     }
     /* ---------- Entrada em campo ---------- */
@@ -342,7 +345,7 @@
       // Fragmentos do Domínio de Pedra
       if(!start&&!ms.fainted&&b.domain?.shards&&!domAlly(b,s)&&!itemOf(b,s)?.boots){const m=rules.typeMultiplier("Rock",typesOf(b,s));
         if(m>0){const dmg=Math.max(1,Math.floor(sum(roll(1))*m));events.push({k:"info",text:`Fragmentos do ${b.domain.name} cortaram ${mon.name}!`});hurt(b,s,dmg,events,b.domain.name);}}
-      if(side.healWish&&!ms.fainted){side.healWish=false;ms.status=null;ms.slp=0;ms.tox=0;events.push({k:"info",text:`O desejo de cura envolveu ${mon.name}!`});heal(b,s,ms.maxHp,events,"Healing Wish");}
+      if(side.healWish&&!ms.fainted&&!statusLocked(b,ms)){side.healWish=false;ms.status=null;ms.slp=0;ms.tox=0;events.push({k:"info",text:`O desejo de cura envolveu ${mon.name}!`});heal(b,s,ms.maxHp,events,"Healing Wish");}
       // Campo Real do outro lado: −1 Speed em quem entra
       if(!start&&b.sides[foe].field.royal>0)addStage(b,s,"spe",-1,events,{src:"Campo Real",fromFoe:true});
       // entrou com um Domínio já ativo: recebe o efeito na hora
@@ -528,7 +531,7 @@
       const ev={k:"item",side:s,idx:a.target,mon:mon.name,item:a.name,slug:a.slug};
       const isActive=a.target===side.active;
       const healTo=n=>{const before=ms.hp;ms.hp=Math.min(ms.maxHp,ms.hp+Math.max(0,Math.floor(n)));ev.healed=ms.hp-before;};
-      const cure=(codes)=>{let did=false;if(ms.status&&(!codes||codes.includes(ms.status))){ms.status=null;ms.slp=0;ms.tox=0;did=true;}if((!codes||codes.includes("cnf"))&&ms.cnf>0){ms.cnf=0;did=true;}if(did)ev.cured=true;};
+      const cure=(codes)=>{let did=false;if(ms.status&&(!codes||codes.includes(ms.status))&&!statusLocked(b,ms)){ms.status=null;ms.slp=0;ms.tox=0;did=true;}if((!codes||codes.includes("cnf"))&&ms.cnf>0){ms.cnf=0;did=true;}if(did)ev.cured=true;};
       if(e.kind==="reviveFraction"||e.kind==="reviveFull"){
         if(!ms.fainted){ev.fail=true;events.push(ev);return;}
         ms.fainted=false;ms.status=null;ms.hp=e.kind==="reviveFull"?ms.maxHp:Math.max(1,Math.floor(ms.maxHp*(e.num||1)/(e.den||2)));ev.revived=true;
@@ -1249,7 +1252,7 @@
       const fainted=checkFaint(b,tSide,events);
       if(!fainted&&amount>0&&b.domain?.upgrade&&mtype===b.domain.type&&d(100)<=b.domain.upgrade.chance){
         const up=b.domain.upgrade.st;
-        if(tS.status===b.domain.status&&canStatus(b,tSide,up)==="already"&&!abil(b,tSide).immune.status.has(up)){tS.status=up;events.push({k:"status",side:tSide,mon:T.name,st:up,src:b.domain.name});}
+        if(tS.status===b.domain.status&&canStatus(b,tSide,up)==="already"&&!abil(b,tSide).immune.status.has(up)){tS.status=up;if(up==="tox")tS.tox=1;if(b.domain.lockStatus)tS.stLock=true;events.push({k:"status",side:tSide,mon:T.name,st:up,src:b.domain.name});}
         else giveStatus(b,tSide,up,events,b.domain.name);
       }
       if(fx.recoil&&amount>0)hurt(b,s,Math.max(1,Math.floor(amount*fx.recoil/100)),events,"recoil");
@@ -1379,7 +1382,7 @@
         if(ms.status==="brn")hurt(b,s,sum(roll(1,6))+lv,events,"brn");
         else if(ms.status==="dbrn")hurt(b,s,sum(roll(1,10))+lv,events,"dbrn");
         else if(ms.status==="psn")hurt(b,s,sum(roll(1,8))+lv,events,"psn");
-        else if(ms.status==="tox"){hurt(b,s,sum(roll(Math.max(1,ms.tox),8))+lv,events,"tox");ms.tox++;}
+        else if(ms.status==="tox"){hurt(b,s,sum(roll(Math.max(1,ms.tox),8))+lv,events,"tox");ms.tox+=b.domain?.toxDouble?2:1;}
         if(ms.fainted)continue;
         // clima
         if(b.weather){

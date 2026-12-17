@@ -64,6 +64,7 @@
     "ter-misty":"Misty Terrain: quem está no chão não recebe status nem confusão, e golpes Dragon contra quem está no chão perdem 1 QD.",
     "domain-wind":"Domínio dos Ventos Altos (Skyward Reign): o time do dono tem Speed ×2, golpes Flying +30% (+50% na Chuva), golpes de vento não erram, prioridade contra o time falha e perigos não ficam desse lado. Dissipa a Tempestade de areia; a Chuva não acaba enquanto durar.",
     "domain-rock":"Domínio de Pedra (Shardstorm Bastion): o campo conta como Tempestade de areia, os perigos do lado inimigo ficam mais fortes, fragmentos cortam quem entra, −10 de Precisão para quem não é Rock/Ground/Steel e aliados Rock ignoram perigos e levam −1 QD de dano físico.",
+    "domain-poison":"Domínio do Miasma (Miasma Reign): golpes Poison +30% de Power e 40% de chance de virar Toxic; ao surgir, 50% de envenenar cada um em campo, e quem entra é envenenado. O Toxic escala em dobro, e o veneno do Domínio não pode ser curado enquanto ele durar.",
     "domain-water":"Domínio das Marés (Tidefall): golpes Water +30%, Fire/Ground/Rock −30%, nenhum perigo no campo, inimigos com −10 de Precisão. Dissipa o Sol forte; na Chuva, aliados Water levam −1 QD e a chuva não acaba.",
     domain:"Domínio das Chamas (Firestorm): dura enquanto o dono estiver em campo. Golpes Fire +30% de Power, 40% de chance de Deep Burn, e quem entrar em campo é queimado. Impede Chuva e Granizo."
   };
@@ -137,7 +138,8 @@
       if(dk==="fire"){burst(st,x,y,14,"up","#ffb02a");burst(st,x,y,8,"up","#ffe070");}
       else if(dk==="wind"){for(let i=0;i<24;i++){const a=R(0,6.3),r=R(2,8);st.parts.push({k:"swirl",cx:x,cy:y,a,r,life:RI(20,40),age:0,c:"#e8fbff",side:1});}}
       else if(dk==="rock"){burst(st,x,y,12,"up","#c8a060");burst(st,x,y,6,"up","#6a5038");}
-      else if(dk==="water"){burst(st,x,y,14,"up","#bfeaff");}}
+      else if(dk==="water"){burst(st,x,y,14,"up","#bfeaff");}
+      else if(dk==="poison"){burst(st,x,y,10,"up","#c8f070");burst(st,x,y,8,"up","#b060d8");}}
     if(w==="rain"){st.parts.push({k:"spl",x,y,t:0,big:1,side:1});burst(st,x,y,10,"up","#d6e8ff");}
     else if(w==="sun"){burst(st,x,y,16,"",Math.random()<.5?"#fff2a8":"#ffd35a");st.flash=Math.max(st.flash,.18);}
     else if(w==="sand"){for(let i=0;i<30;i++){const a=R(0,6.3),r=R(2,10);st.parts.push({k:"swirl",cx:x,cy:y,a,r,life:RI(30,60),age:0,c:"#e8cf96",side:1});}}
@@ -275,6 +277,21 @@
     let n=0;for(const q of st.parts)if(q.k==="grit")n++;
     for(;n<Math.round(150*dens(st));n++)st.parts.push({k:"grit",side:1,x:R(-10,W),y:R(0,H),vx:R(1.5,4),vy:R(-.2,.2),c:Math.random()<.5?"#e2c690":"#b08850",a:R(.4,.85)});
   }
+  function domainPoison(st,ctx,now,side){
+    const W=st.W,H=st.H,f=domFocus(st,"poison")?1.5:1,t=now/600;
+    ctx.fillStyle=`rgba(70,20,90,${.2*f})`;ctx.fillRect(0,0,W,H);
+    const g=ctx.createLinearGradient(0,H*.45,0,H);g.addColorStop(0,"rgba(120,200,60,0)");g.addColorStop(1,`rgba(110,40,150,${.35*f})`);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    // nuvens de miasma
+    for(let i=0;i<8;i++){const x=((i*83+now/(70+i*11))%(W+60))-30,y=H*(.25+((i*29)%55)/100)+Math.sin(t+i)*4,r=8+(i%3)*4;
+      for(let dy=-r;dy<=r;dy+=1){const w=Math.round(Math.sqrt(r*r-dy*dy)*1.6);if(((dy+i)&1))continue;ctx.globalAlpha=.1*f;ctx.fillStyle=i%2?"#b060d8":"#7ac83a";ctx.fillRect(Math.round(x-w),Math.round(y+dy),w*2,1);}}
+    // poças borbulhando na borda de baixo
+    for(let x=0;x<W;x++){const h=Math.round(3+2*Math.sin(x*.09+t*2)+Math.sin(x*.23-t));for(let i=0;i<h;i++){ctx.globalAlpha=.8*f;ctx.fillStyle=i===h-1?"#c8f070":i<2?"#4a1a5a":"#8a3aa8";ctx.fillRect(x,H-1-i,1,1);}}
+    ctx.globalAlpha=1;
+    const c=sigilRing(st,ctx,now,side,["#b060d8","#c8f070"],1600,5);
+    for(let i=0;i<5;i++){const a=i/5*Math.PI*2-now/1800;const x=c.cx+Math.cos(a)*c.rx*.85,y=c.cy+Math.sin(a)*c.ry*.85;ringPx(ctx,x,y,1.5,1.5,"#c8f070",.8);}
+    let n=0;for(const q of st.parts)if(q.k==="tbub")n++;
+    for(;n<Math.round(36*dens(st));n++)st.parts.push({k:"tbub",side:1,x:R(0,W),y:R(H*.55,H+4),vy:-R(.15,.45),ph:R(0,6.3),age:0,life:RI(60,160),r:Math.random()<.3?2:1,c:Math.random()<.5?"#c8f070":"#d090ff"});
+  }
   function domainWater(st,ctx,now,side){
     const W=st.W,H=st.H,f=domFocus(st,"water")?1.5:1,t=now/400;
     ctx.fillStyle=`rgba(20,90,200,${.16*f})`;ctx.fillRect(0,0,W,H);
@@ -376,6 +393,10 @@
         case "grit":{if(ptr){const dx=p.x-ptr.x,dy=p.y-ptr.y,d2=dx*dx+dy*dy;if(d2<300){const d=Math.sqrt(d2)||1;p.x+=dx/d*2;p.y+=dy/d*2;}}
           p.x+=p.vx;p.y+=p.vy+Math.sin((p.x+now/25)*.06)*.25;ctx.globalAlpha=p.a;ctx.fillStyle=p.c;ctx.fillRect(Math.round(p.x),Math.round(p.y),2,1);
           if(p.x>W+3){p.x=-3;p.y=R(0,H);}alive=st.fx.domain?.kind==="rock";break;}
+        case "tbub":{p.age++;p.y+=p.vy;p.x+=Math.sin(p.age/12+p.ph)*.25;const a=Math.min(1,p.age/15,(p.life-p.age)/20);
+          if(p.r>1)ringPx(ctx,p.x,p.y,2,2,p.c,a*.85);else{ctx.globalAlpha=a*.85;ctx.fillStyle=p.c;ctx.fillRect(Math.round(p.x),Math.round(p.y),1,1);}
+          if(p.age===p.life-1&&p.r>1)burst(st,p.x,p.y,3,"",p.c);
+          alive=p.age<p.life&&p.y>-3&&st.fx.domain?.kind==="poison";break;}
         case "bubble":{p.age++;if(ptr){const dx=p.x-ptr.x,dy=p.y-ptr.y;if(dx*dx+dy*dy<200){p.x+=dx>0?1:-1;}}
           p.y+=p.vy;p.x+=Math.sin(p.age/10+p.ph)*.3;const a=Math.min(1,p.age/15,(p.life-p.age)/20);
           if(p.r>1)ringPx(ctx,p.x,p.y,2,2,"#dff4ff",a*.8);else{ctx.globalAlpha=a*.8;ctx.fillStyle="#dff4ff";ctx.fillRect(Math.round(p.x),Math.round(p.y),1,1);}
@@ -406,7 +427,7 @@
     if(st.fx.terrain)terrainFx(st,ctx,now,st.fx.terrain);
     if(st.fx.trick)trick(st,ctx,now);
     {const dm=st.fx.domain,ds=dm?.side==="foe"?"foe":"me";
-      if(dm?.kind==="fire")domainFire(st,ctx,now,ds);else if(dm?.kind==="wind")domainWind(st,ctx,now,ds);else if(dm?.kind==="rock")domainRock(st,ctx,now,ds);else if(dm?.kind==="water")domainWater(st,ctx,now,ds);}
+      if(dm?.kind==="fire")domainFire(st,ctx,now,ds);else if(dm?.kind==="wind")domainWind(st,ctx,now,ds);else if(dm?.kind==="rock")domainRock(st,ctx,now,ds);else if(dm?.kind==="water")domainWater(st,ctx,now,ds);else if(dm?.kind==="poison")domainPoison(st,ctx,now,ds);}
     hazards(st,ctx,now,"foe",st.fx.foe);hazards(st,ctx,now,"me",st.fx.me);
     sideFx(st,ctx,now,"foe",st.fx.foe);sideFx(st,ctx,now,"me",st.fx.me);
     step(st,ctx,now);
