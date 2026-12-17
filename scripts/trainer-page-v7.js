@@ -29,15 +29,21 @@
     scene.before(grid);grid.append(scene);
     side=document.createElement("aside");side.className="tp7-side";grid.append(side);
     const custom=wrap.querySelector(".tc-custom");
-    side.innerHTML=`<section class="tp7-box"><h4>${PX("ball",18)} Cartão</h4>
+    side.innerHTML=`<section class="tp7-box tp7-dock-tools"><h4>${PX("ball",18)} Ações do cartão</h4>
         <div class="tp7-tools">
-          <button type="button" data-tp="flip"><span class="tp7-ti">⟲</span><b>Virar</b><small>Frente e verso</small></button>
-          <button type="button" data-tp="order"><span class="tp7-ti">⇅</span><b>Organizar equipe</b><small>Ordem dos 6</small></button>
-          <button type="button" data-tp="edit"><span class="tp7-ti">✎</span><b>Editar dados</b><small>Nome, foto, insígnias…</small></button>
-          <button type="button" data-tp="custom"><span class="tp7-ti">🎨</span><b>Visual</b><small>Cores e textura</small></button>
+          <button type="button" data-tp="flip"><span class="tp7-ti">⟲</span><span><b>Virar</b><small>Frente e verso</small></span></button>
+          <button type="button" data-tp="order"><span class="tp7-ti">⇅</span><span><b>Organizar equipe</b><small>Ordem dos 6</small></span></button>
+          <button type="button" data-tp="edit"><span class="tp7-ti">✎</span><span><b>Editar dados</b><small>Nome, foto, insígnias…</small></span></button>
+          <button type="button" data-tp="custom"><span class="tp7-ti">🎨</span><span><b>Visual</b><small>Cores e textura</small></span></button>
         </div>
         <div class="tp7-custom" hidden></div></section>
-      <section class="tp7-box tp7-stars"><h4>★ Estrelas do cartão</h4><p>Cada <b>2 insígnias</b> acendem uma estrela, e a <b>equipe completa</b> (6 Pokémon) vale mais uma. Máximo 5.</p><div class="tp7-starrow"></div></section>`;
+      <section class="tp7-box tp7-stars"><h4>★ Estrelas do cartão <em class="tp7-starnum"></em></h4>
+        <div class="tp7-starrow"></div>
+        <div class="tp7-starsrc">
+          <span class="tp7-src-b"><i>🏅</i><span><b>Insígnias</b><small></small></span><u><s></s></u></span>
+          <span class="tp7-src-t"><i>⚪</i><span><b>Equipe completa</b><small></small></span><u><s></s></u></span>
+        </div>
+        <p class="tp7-starhint"></p></section>`;
     if(custom){custom.open=true;side.querySelector(".tp7-custom").append(custom);}
     side.addEventListener("click",e=>{
       const b=e.target.closest("[data-tp]");if(!b)return;
@@ -84,7 +90,14 @@
         :`<nav class="tp7-tabs" role="tablist">${VIEWS.map(([k,i,l,s])=>`<button type="button" role="tab" aria-selected="${view===k}" class="${view===k?"on":""}" data-tpv="${k}"><span class="tp7-tico">${PX(i,20)}</span><span><b>${l}</b><small>${s}</small></span>${tabCount(k)}</button>`).join("")}<i class="tp7-ind" aria-hidden="true"></i></nav>`}`;
     page.dataset.tpView=editing?"edit":view;requestAnimationFrame(placeInd);
     const n=Math.min(5,Math.floor(earned/2)+(team>=6?1:0));
-    const sr=side?.querySelector(".tp7-starrow");if(sr)sr.innerHTML=Array.from({length:5},(_,i)=>`<i class="${i<n?"on":""}">★</i>`).join("");
+    const sr=side?.querySelector(".tp7-starrow");if(sr){const prev=+(sr.dataset.n??-1);sr.dataset.n=n;
+      sr.innerHTML=Array.from({length:5},(_,i)=>`<i class="${i<n?"on":""}${prev>=0&&i>=prev&&i<n?" pop":""}" style="--d:${i*70}ms" title="${i<n?"Estrela acesa":"Estrela apagada"}">★</i>`).join("");}
+    if(side){const bs=Math.min(4,Math.floor(earned/2)),q=(sel,txt,pct)=>{const el=side.querySelector(sel);if(!el)return;el.querySelector("small").textContent=txt;el.querySelector("s").style.width=pct+"%";el.classList.toggle("done",pct>=100);};
+      q(".tp7-src-b",`${earned} conquistada${earned===1?"":"s"} · ${bs} de 4 estrelas`,bs/4*100);
+      q(".tp7-src-t",`${Math.min(team,6)}/6 Pokémon · ${team>=6?"1 de 1 estrela":"0 de 1 estrela"}`,Math.min(team,6)/6*100);
+      const num=side.querySelector(".tp7-starnum");if(num)num.textContent=`${n}/5`;
+      const h=side.querySelector(".tp7-starhint");if(h)h.innerHTML=n>=5?"✨ Cartão no nível máximo!":
+        (bs<4?`Falta${earned%2?"":"m"} <b>${2-earned%2} insígnia${earned%2?"":"s"}</b> para a próxima estrela.`:"")+(team<6?` ${bs<4?"Ou c":"C"}omplete a equipe (<b>faltam ${6-team}</b>).`:"");}
     const ob=side?.querySelector('[data-tp="order"]');if(ob)ob.classList.toggle("on",!page.querySelector(".tc-order")?.hidden);
   }
   /* contador pequeno em algumas abas */
