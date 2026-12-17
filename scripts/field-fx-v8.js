@@ -58,9 +58,12 @@
     tspikes:"Toxic Spikes: envenena quem entra em campo deste lado.",
     web:"Sticky Web: quem entra em campo deste lado perde Velocidade.",
     royal:"Campo Real: o time está sob a proteção real.",
+    "domain-wind":"Domínio dos Ventos Altos (Skyward Reign): o time do dono tem Speed ×2, golpes Flying +30% (+50% na Chuva), golpes de vento não erram, prioridade contra o time falha e perigos não ficam desse lado. Dissipa a Tempestade de areia; a Chuva não acaba enquanto durar.",
+    "domain-rock":"Domínio de Pedra (Shardstorm Bastion): o campo conta como Tempestade de areia, os perigos do lado inimigo ficam mais fortes, fragmentos cortam quem entra, −10 de Precisão para quem não é Rock/Ground/Steel e aliados Rock ignoram perigos e levam −1 QD de dano físico.",
+    "domain-water":"Domínio das Marés (Tidefall): golpes Water +30%, Fire/Ground/Rock −30%, nenhum perigo no campo, inimigos com −10 de Precisão. Dissipa o Sol forte; na Chuva, aliados Water levam −1 QD e a chuva não acaba.",
     domain:"Domínio das Chamas (Firestorm): dura enquanto o dono estiver em campo. Golpes Fire +30% de Power, 40% de chance de Deep Burn, e quem entrar em campo é queimado. Impede Chuva e Granizo."
   };
-  function chipKey(ch){const c=ch.className,t=ch.textContent;if(/\bdom-/.test(c))return "domain";
+  function chipKey(ch){const c=ch.className,t=ch.textContent;{const dm=c.match(/\bdom-(\w+)/);if(dm)return dm[1]==="fire"?"domain":"domain-"+dm[1];}
     const w=(c.match(/\bw-(\w+)/)||[])[1];if(w)return w;
     if(/Reflect/i.test(t))return "reflect";if(/Light Screen/i.test(t))return "light";if(/Aurora/i.test(t))return "veil";
     if(/Tailwind/i.test(t))return "tailwind";if(/Trick Room/i.test(t))return "trick";if(/Stealth/i.test(t))return "rocks";
@@ -126,7 +129,11 @@
   function poke(st,x,y){
     st.ripples.push({x,y,t:performance.now()});if(st.ripples.length>6)st.ripples.shift();
     const w=st.w;
-    if(st.fx.domain?.kind==="fire"){burst(st,x,y,14,"up","#ffb02a");burst(st,x,y,8,"up","#ffe070");}
+    {const dk=st.fx.domain?.kind;
+      if(dk==="fire"){burst(st,x,y,14,"up","#ffb02a");burst(st,x,y,8,"up","#ffe070");}
+      else if(dk==="wind"){for(let i=0;i<24;i++){const a=R(0,6.3),r=R(2,8);st.parts.push({k:"swirl",cx:x,cy:y,a,r,life:RI(20,40),age:0,c:"#e8fbff",side:1});}}
+      else if(dk==="rock"){burst(st,x,y,12,"up","#c8a060");burst(st,x,y,6,"up","#6a5038");}
+      else if(dk==="water"){burst(st,x,y,14,"up","#bfeaff");}}
     if(w==="rain"){st.parts.push({k:"spl",x,y,t:0,big:1,side:1});burst(st,x,y,10,"up","#d6e8ff");}
     else if(w==="sun"){burst(st,x,y,16,"",Math.random()<.5?"#fff2a8":"#ffd35a");st.flash=Math.max(st.flash,.18);}
     else if(w==="sand"){for(let i=0;i<30;i++){const a=R(0,6.3),r=R(2,10);st.parts.push({k:"swirl",cx:x,cy:y,a,r,life:RI(30,60),age:0,c:"#e8cf96",side:1});}}
@@ -215,7 +222,7 @@
 
   /* Domínio das Chamas: chão em brasa, labaredas na borda, selo girando sob o dono e brasas subindo */
   function domainFire(st,ctx,now,side){
-    const W=st.W,H=st.H,f=st.focus==="domain"?1.5:1,t=now/120;
+    const W=st.W,H=st.H,f=domFocus(st,"fire")?1.5:1,t=now/120;
     const g=ctx.createLinearGradient(0,H*.35,0,H);g.addColorStop(0,"rgba(255,90,20,0)");g.addColorStop(1,`rgba(255,80,10,${.32*f})`);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
     ctx.fillStyle=`rgba(120,20,0,${.1*f})`;ctx.fillRect(0,0,W,H);
     // labaredas em pixel na borda de baixo
@@ -232,6 +239,54 @@
     // brasas
     let n=0;for(const q of st.parts)if(q.k==="ember")n++;
     const want=Math.round(70*dens(st));for(;n<want;n++)st.parts.push({k:"ember",side:1,x:R(0,W),y:R(H*.5,H+4),vy:-R(.25,.9),ph:R(0,6.3),age:0,life:RI(60,160),c:Math.random()<.5?"#ffb02a":(Math.random()<.5?"#ff6a1a":"#ffe070")});
+  }
+
+  const domFocus=(st,kind)=>st.focus==="domain"||st.focus==="domain-"+kind;
+  function sigilRing(st,ctx,now,side,cols,spin,dash){
+    const p=st.geo[side].plat,cx=p.x+p.w/2,cy=p.y+p.h*.45,rx=p.w*.46,ry=Math.max(5,p.h*.34);
+    for(let k=0;k<2;k++){const r=k?.72:1,n=Math.round((rx+ry)*2.2*r),off=(k?-1:1)*now/spin;
+      for(let i=0;i<n;i++){const a=i/n*Math.PI*2+off;if(((i+Math.floor(now/90))%dash)<(k?2:dash-2)){ctx.globalAlpha=.55+.35*Math.sin(now/200+i);ctx.fillStyle=cols[k];ctx.fillRect(Math.round(cx+Math.cos(a)*rx*r),Math.round(cy+Math.sin(a)*ry*r),1,1);}}}
+    ctx.globalAlpha=1;return {cx,cy,rx,ry};
+  }
+  function domainWind(st,ctx,now,side){
+    const W=st.W,H=st.H,f=domFocus(st,"wind")?1.5:1,dir=side==="me"?1:-1;
+    const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,`rgba(170,235,255,${.22*f})`);g.addColorStop(1,"rgba(170,235,255,0)");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    for(let j=0;j<6;j++){const y0=H*(.12+j*.15),sp=(now/18)*(1+j*.15)*dir;
+      for(let x=0;x<W;x++){const ph=((x-sp)%22+22)%22;if(ph>11)continue;const y=Math.round(y0+Math.sin(x*.035+now/900+j*1.7)*5);
+        ctx.globalAlpha=(.3+.4*(1-ph/11))*f;ctx.fillStyle=j%2?"#ffffff":"#bfeeff";ctx.fillRect(x,y,1,1);}}
+    ctx.globalAlpha=1;
+    const c=sigilRing(st,ctx,now,side,["#8fe0ff","#ffffff"],700,5);
+    for(let i=0;i<3;i++){const a=now/300+i*2.1,r=c.rx*.35;ctx.fillStyle="#e8fbff";ctx.globalAlpha=.7;ctx.fillRect(Math.round(c.cx+Math.cos(a)*r),Math.round(c.cy-6+Math.sin(a)*r*.4),2,1);}ctx.globalAlpha=1;
+    let n=0;for(const q of st.parts)if(q.k==="feather")n++;
+    for(;n<Math.round(24*dens(st));n++)st.parts.push({k:"feather",side:1,dir,x:dir>0?R(-30,W*.6):R(W*.4,W+30),y:R(H*.05,H*.9),vx:dir*R(1.2,2.6),ph:R(0,6.3),age:0,life:RI(90,200)});
+  }
+  function domainRock(st,ctx,now,side){
+    const W=st.W,H=st.H,f=domFocus(st,"rock")?1.5:1;
+    ctx.fillStyle=`rgba(150,112,62,${.2*f})`;ctx.fillRect(0,0,W,H);
+    const g=ctx.createLinearGradient(0,H*.5,0,H);g.addColorStop(0,"rgba(170,130,70,0)");g.addColorStop(1,`rgba(170,130,70,${.3*f})`);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    const c=sigilRing(st,ctx,now,side,["#e8c888","#fff0c8"],2600,7);
+    for(let i=0;i<6;i++){const a=i/6*Math.PI*2+now/2600;spr(ctx,"rock",c.cx+Math.cos(a)*c.rx*.95,c.cy-c.ry*.4+Math.sin(a)*c.ry*.9+Math.sin(now/350+i)*1.5,.95);}
+    // fragmentos grandes flutuando pelo campo
+    for(let i=0;i<7;i++){const x=((i*71+now/(40+i*6))%(W+40))-20,y=H*(.18+((i*37)%60)/100)+Math.sin(now/500+i)*3;spr(ctx,"rock",x,y,.85*f);}
+    let n=0;for(const q of st.parts)if(q.k==="grit")n++;
+    for(;n<Math.round(150*dens(st));n++)st.parts.push({k:"grit",side:1,x:R(-10,W),y:R(0,H),vx:R(1.5,4),vy:R(-.2,.2),c:Math.random()<.5?"#e2c690":"#b08850",a:R(.4,.85)});
+  }
+  function domainWater(st,ctx,now,side){
+    const W=st.W,H=st.H,f=domFocus(st,"water")?1.5:1,t=now/400;
+    ctx.fillStyle=`rgba(20,90,200,${.16*f})`;ctx.fillRect(0,0,W,H);
+    // luz cáustica
+    for(let j=0;j<5;j++){ctx.globalAlpha=.08*f;ctx.fillStyle="#bfeaff";for(let y=0;y<H;y+=2){const x=Math.round((j*W/5+y*.6+Math.sin(y*.08+t+j)*6+now/60)%(W+20))-10;ctx.fillRect(x,y,2,1);}}
+    ctx.globalAlpha=1;
+    // ondas na borda de baixo
+    for(let x=0;x<W;x++){const h1=Math.round(7+3*Math.sin(x*.07+t)+2*Math.sin(x*.19-t*1.3)),h2=Math.round(4+2*Math.sin(x*.11-t*1.1+1));
+      for(let i=0;i<h1;i++){ctx.globalAlpha=.75*f;ctx.fillStyle=i<h2?"#0a3a8a":"#2a7ad8";ctx.fillRect(x,H-1-i,1,1);}
+      ctx.globalAlpha=.9*f;ctx.fillStyle="#dff4ff";ctx.fillRect(x,H-1-h1,1,1);if((x+Math.floor(now/120))%9===0)ctx.fillRect(x,H-2-h1,1,1);}
+    ctx.globalAlpha=1;
+    const c=sigilRing(st,ctx,now,side,["#6ac0ff","#dff4ff"],1800,6);
+    const k=(now%1400)/1400;ringPx(ctx,c.cx,c.cy,c.rx*(.3+k*.9),c.ry*(.3+k*.9),"#bfeaff",.6*(1-k));
+    for(const r of st.ripples){const age=(now-r.t)/900;if(age<1)ringPx(ctx,r.x,r.y,age*18,age*7,"#dff4ff",.8*(1-age));}
+    let n=0;for(const q of st.parts)if(q.k==="bubble")n++;
+    for(;n<Math.round(40*dens(st));n++)st.parts.push({k:"bubble",side:1,x:R(0,W),y:R(H*.4,H+6),vy:-R(.2,.6),ph:R(0,6.3),age:0,life:RI(80,200),r:Math.random()<.2?2:1});
   }
   function sideFx(st,ctx,now,side,s){
     if(!s)return;
@@ -282,6 +337,17 @@
           ctx.globalAlpha=a;ctx.fillStyle=p.hot>0?"#fff6c0":p.c;ctx.fillRect(Math.round(p.x),Math.round(p.y),1,1);if(p.hot>0)p.hot--;
           if(p.age%20<3){ctx.globalAlpha=a*.5;ctx.fillRect(Math.round(p.x),Math.round(p.y)+1,1,1);}
           alive=p.age<p.life&&p.y>-3&&st.fx.domain?.kind==="fire";break;}
+        case "feather":{p.age++;let vx=p.vx;if(ptr){const dx=p.x-ptr.x,dy=p.y-ptr.y;if(dx*dx+dy*dy<300)vx+=p.dir*3;}
+          p.x+=vx;p.y+=Math.sin(p.age/14+p.ph)*.5;const a=Math.min(1,p.age/15,(p.life-p.age)/20);
+          ctx.globalAlpha=a;ctx.fillStyle="#ffffff";const fl=Math.floor(p.age/10)%2;ctx.fillRect(Math.round(p.x),Math.round(p.y),fl?3:2,1);ctx.fillStyle="#9fdcff";ctx.fillRect(Math.round(p.x)+(fl?1:0),Math.round(p.y)+1,fl?1:2,1);
+          alive=p.age<p.life&&p.x>-40&&p.x<W+40&&st.fx.domain?.kind==="wind";break;}
+        case "grit":{if(ptr){const dx=p.x-ptr.x,dy=p.y-ptr.y,d2=dx*dx+dy*dy;if(d2<300){const d=Math.sqrt(d2)||1;p.x+=dx/d*2;p.y+=dy/d*2;}}
+          p.x+=p.vx;p.y+=p.vy+Math.sin((p.x+now/25)*.06)*.25;ctx.globalAlpha=p.a;ctx.fillStyle=p.c;ctx.fillRect(Math.round(p.x),Math.round(p.y),2,1);
+          if(p.x>W+3){p.x=-3;p.y=R(0,H);}alive=st.fx.domain?.kind==="rock";break;}
+        case "bubble":{p.age++;if(ptr){const dx=p.x-ptr.x,dy=p.y-ptr.y;if(dx*dx+dy*dy<200){p.x+=dx>0?1:-1;}}
+          p.y+=p.vy;p.x+=Math.sin(p.age/10+p.ph)*.3;const a=Math.min(1,p.age/15,(p.life-p.age)/20);
+          if(p.r>1)ringPx(ctx,p.x,p.y,2,2,"#dff4ff",a*.8);else{ctx.globalAlpha=a*.8;ctx.fillStyle="#dff4ff";ctx.fillRect(Math.round(p.x),Math.round(p.y),1,1);}
+          alive=p.age<p.life&&p.y>-3&&st.fx.domain?.kind==="water";break;}
         case "bub":{p.age++;p.y-=.3;ringPx(ctx,p.x,p.y,1.5,1.5,"#d88cff",Math.max(0,1-p.age/p.life));alive=p.age<p.life;break;}
         case "wind":case "leaf":{p.age++;p.x+=p.vx;const on=st.fx?.[p.sd]?.tailwind,a=Math.min(1,p.age/10,(p.life-p.age)/10)*(st.focus==="tailwind"?1:.75);
           if(p.k==="leaf"){p.y+=Math.sin(p.age/6+p.ph)*.6;spr(ctx,p.age%16<8?"leaf":"leaf2",p.x,p.y,a);}
@@ -306,7 +372,8 @@
     st.ripples=st.ripples.filter(r=>now-r.t<900);
     overlay(st,ctx,now);
     if(st.fx.trick)trick(st,ctx,now);
-    if(st.fx.domain?.kind==="fire")domainFire(st,ctx,now,st.fx.domain.side==="foe"?"foe":"me");
+    {const dm=st.fx.domain,ds=dm?.side==="foe"?"foe":"me";
+      if(dm?.kind==="fire")domainFire(st,ctx,now,ds);else if(dm?.kind==="wind")domainWind(st,ctx,now,ds);else if(dm?.kind==="rock")domainRock(st,ctx,now,ds);else if(dm?.kind==="water")domainWater(st,ctx,now,ds);}
     hazards(st,ctx,now,"foe",st.fx.foe);hazards(st,ctx,now,"me",st.fx.me);
     sideFx(st,ctx,now,"foe",st.fx.foe);sideFx(st,ctx,now,"me",st.fx.me);
     step(st,ctx,now);

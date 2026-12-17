@@ -679,6 +679,10 @@
   const STAT_PT={atk:"Attack",def:"Defense",spa:"Sp.Atk",spd:"Sp.Def",spe:"Speed",acc:"Precisão",eva:"Evasão"};
   const STAT_SHORT={atk:"ATK",def:"DEF",spa:"SPA",spd:"SPD",spe:"SPE",acc:"PRE",eva:"EVA"};
   const W_LABEL={rain:"Chuva",sun:"Sol forte",sand:"Tempestade de areia",hail:"Granizo",snow:"Neve"};
+  const DOM_UI={fire:{ico:"🔥",sum:"Golpes Fire +30%, Burn em quem entrar e 40% de Deep Burn."},
+    wind:{ico:"🌀",sum:"Vento a favor (Speed ×2) para o time, golpes Flying +30% e prioridade bloqueada."},
+    rock:{ico:"🪨",sum:"O campo vira tempestade de areia, os perigos ficam mais fortes e fragmentos cortam quem entra."},
+    water:{ico:"🌊",sum:"Golpes Water +30%, Fire/Ground/Rock −30%, perigos lavados e inimigos com −10 de Precisão."}};
   const W_ICON={rain:"🌧",sun:"☀",sand:"🌪",hail:"🧊",snow:"❄"};
   const SRC_LABEL={evade:"o cansaço de tanto esquivar",psn:"o veneno",tox:"o veneno (Toxic)",brn:"a queimadura",dbrn:"a queimadura profunda",sand:"a tempestade de areia",hail:"o granizo",cnf:"a confusão",recoil:"o recuo"};
   const CANT={slp:"está dormindo.",frz:"está congelado!",par:"está paralisado e não conseguiu se mover!",flinch:"hesitou e não atacou!",cnf:"está confuso e se feriu!",powder:"é imune a golpes de pó.",recharge:"precisa recarregar!"};
@@ -736,7 +740,7 @@
       else if(ev.k==="statusEnd")line=`${esc(ev.mon)} ${ev.st==="slp"?"acordou!":ev.st==="frz"?"descongelou!":ev.st==="cnf"?"saiu da confusão.":"se recuperou."}`;
       else if(ev.k==="cant"){line=`${esc(ev.mon)} ${CANT[ev.reason]||"não conseguiu agir."}${ev.src&&ev.reason==="powder"?` <small class="ar7-src">${esc(ev.src)}</small>`:""}`;cls="miss";}
       else if(ev.k==="weather")line=ev.end?`${W_ICON[ev.kind]||""} ${W_LABEL[ev.kind]||ev.kind} acabou.`:`${W_ICON[ev.kind]||""} <b>${W_LABEL[ev.kind]||ev.kind}</b> por ${ev.turns} turnos!${ev.src?` <small class="ar7-src">${esc(ev.src)}</small>`:""}`;
-      else if(ev.k==="domain")line=ev.end?`🔥 O <b>${esc(ev.name)}</b> se apagou: ${esc(ev.mon)} ${esc(ev.why||"saiu de campo")}.`:`🔥 ${esc(ev.mon)} invocou o <b>${esc(ev.name)}</b>! Golpes Fire +30%, Burn em quem entrar e 40% de Deep Burn.`;
+      else if(ev.k==="domain"){const U=DOM_UI[ev.kind]||DOM_UI.fire;line=ev.end?`${U.ico} O <b>${esc(ev.name)}</b> se desfez: ${esc(ev.mon)} ${esc(ev.why||"saiu de campo")}.`:`${U.ico} ${esc(ev.mon)} invocou o <b>${esc(ev.name)}</b>! ${U.sum}`;}
       else if(ev.k==="field")line=ev.end?`👑 O Campo Real de ${esc(sideName(ev.side))} acabou.`:`👑 <b>Campo Real</b> ${ev.extended?"estendido":"ativo"}: ${ev.turns} turnos.`;
       else if(ev.k==="ability"){line=`✦ <b>${esc(ev.mon)}</b>: <b class="ar7-ab">${esc(ev.name)}</b>${ev.text?` ${esc(ev.text)}`:""}`;cls="ability";}
       else if(ev.k==="hazard")line=ev.cleared?`${esc(ev.mon)} absorveu os Toxic Spikes.`:`Toxic Spikes no lado de ${esc(sideName(ev.side))} (${ev.layers} camada${ev.layers>1?"s":""}).`;
@@ -1605,7 +1609,7 @@
     const dm=v.domain;return JSON.stringify({me:S(mine),foe:S(foe),trick:(v.sides.p1?.trick||0)>0,domain:dm?{kind:dm.kind,side:String(dm.side||"").startsWith(mine)?"me":"foe"}:null});}catch(e){return "{}";}}
   function fieldChips(){
     const v=B.view;let h="";
-    if(v.domain)h+=`<b class="ar7-chip dom-${esc(v.domain.kind)}">🔥 ${esc(v.domain.name)} · ${esc(v.domain.owner||"")}</b>`;
+    if(v.domain)h+=`<b class="ar7-chip dom-${esc(v.domain.kind)}">${(DOM_UI[v.domain.kind]||DOM_UI.fire).ico} ${esc(v.domain.name)} · ${esc(v.domain.owner||"")}</b>`;
     if(v.weather)h+=`<b class="ar7-chip w-${v.weather.kind}">${W_ICON[v.weather.kind]||""} ${W_LABEL[v.weather.kind]||""} <small>${v.weather.turns}</small></b>`;
     for(const k of ["p1","p2"]){const f=v.sides[k].field||{},hz=v.sides[k].hazards||{},nm=esc(sideName(k));
       if(f.royal>0)h+=`<b class="ar7-chip royal">👑 Campo Real · ${nm} <small>${f.royal}</small></b>`;

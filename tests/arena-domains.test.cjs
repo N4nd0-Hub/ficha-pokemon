@@ -61,3 +61,43 @@ test("o Domínio das Chamas convive com Sol e Areia, mas impede e dissipa Chuva 
     assert.equal(tryW(1), "sun", "Sunny Day funciona");
     assert.equal(tryW(2), "sand", "Sandstorm funciona"); }
 });
+
+test("Skyward Reign: Tailwind no lado do dono, bloqueia prioridade, varre perigos e dissipa areia", () => {
+  const quick = { ...mv("Quick Attack", "Normal", "Physical", 40), priority: 1 };
+  const sand = { ...mv("Sandstorm", "Rock", "Status", 0), desc: "Invoca uma tempestade de areia por 5 turnos." };
+  const e = E(() => 0.5);
+  const bt = e.newBattle({ id: "t", format: 6, p1: { id: "A", name: "Ana", team: [mon("Ave", ["Flying"], { spe: 50 }, [splash], "Skyward Reign")] }, p2: { id: "B", name: "Beto", team: [mon("Rato", ["Normal"], { spe: 90 }, [quick, sand], "Sand Stream")] } });
+  assert.equal(bt.domain?.kind, "wind");
+  assert.equal(bt.weather, null, "Sand Stream não consegue invocar a areia");
+  assert.equal(e.effStat(bt, "p1", "spe"), 100, "Speed ×2 pelo vento a favor");
+  const ev = (() => { e.submit(bt, "p1", M(0)); e.submit(bt, "p2", M(0)); return e.resolve(bt); })();
+  assert.ok(ev.some(x => x.k === "move" && x.side === "p2" && x.fail), "Quick Attack falha contra o lado do dono");
+  e.submit(bt, "p1", M(0)); e.submit(bt, "p2", M(1)); e.resolve(bt);
+  assert.equal(bt.weather, null, "Sandstorm falha");
+});
+
+test("Shardstorm Bastion: conta como areia, perigos mais fortes e fragmentos em quem entra", () => {
+  const rocks = { ...mv("Stealth Rock", "Rock", "Status", 0), desc: "Espalha pedras no lado do alvo." };
+  const e = E(() => 0.5);
+  const bt = e.newBattle({ id: "t", format: 6, p1: { id: "A", name: "Ana", team: [mon("Rocha", ["Rock"], { spe: 120 }, [rocks, splash], "Shardstorm Bastion")] }, p2: { id: "B", name: "Beto", team: [mon("Alvo", ["Normal"], {}, [splash]), mon("Voador", ["Fire", "Flying"], {}, [splash])] } });
+  assert.equal(bt.domain?.kind, "rock");
+  assert.equal(e.effStat(bt, "p1", "spd"), 120, "Rock ganha +50% de Sp. Def como na areia");
+  e.submit(bt, "p1", M(0)); e.submit(bt, "p2", M(0)); const ev1 = e.resolve(bt);
+  assert.ok(ev1.some(x => x.k === "sdmg" && x.side === "p2"), "dano de areia no fim da rodada");
+  e.submit(bt, "p1", M(1)); e.submit(bt, "p2", S(1)); const ev2 = e.resolve(bt);
+  const sr = ev2.find(x => x.k === "sdmg" && x.src === "Stealth Rock");
+  assert.equal(sr.amount, Math.floor(300 * 0.25), "Stealth Rock dobra (¼ do HP em vez de ⅛)");
+  assert.ok(ev2.some(x => x.k === "sdmg" && x.src === "Domínio de Pedra"), "fragmentos ao entrar");
+});
+
+test("Tidefall: lava perigos, enfraquece Fire/Ground/Rock, dissipa Sol e segura a Chuva", () => {
+  const ember = mv("Flamethrower", "Fire", "Special", 90), rainD = { ...mv("Rain Dance", "Water", "Status", 0), desc: "Invoca chuva por 5 turnos." };
+  const hit = ab => { const e = E(() => 0.5); const bt = e.newBattle({ id: "t", format: 6, p1: { id: "A", name: "Ana", team: [mon("Mar", ["Water"], { spe: 10 }, [splash], ab)] }, p2: { id: "B", name: "Beto", team: [mon("Chama", ["Normal"], { spe: 120 }, [ember])] } }); e.submit(bt, "p1", M(0)); e.submit(bt, "p2", M(0)); return e.resolve(bt).find(x => x.k === "hit")?.amount || 0; };
+  assert.ok(hit("Tidefall") < hit(""), "Fire perde Power");
+  const e = E(() => 0.5);
+  const bt = e.newBattle({ id: "t", format: 6, p1: { id: "A", name: "Ana", team: [mon("Mar", ["Water"], { spe: 120 }, [rainD, splash], "Tidefall")] }, p2: { id: "B", name: "Beto", team: [mon("Sol", ["Fire"], {}, [splash], "Drought")] } });
+  assert.equal(bt.weather, null, "Drought não consegue trazer o Sol");
+  e.submit(bt, "p1", M(0)); e.submit(bt, "p2", M(0)); e.resolve(bt);
+  for (let i = 0; i < 6; i++) { e.submit(bt, "p1", M(1)); e.submit(bt, "p2", M(0)); e.resolve(bt); }
+  assert.equal(bt.weather?.kind, "rain", "a chuva não acaba enquanto o Domínio durar");
+});

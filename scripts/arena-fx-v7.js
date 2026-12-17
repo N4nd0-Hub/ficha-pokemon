@@ -383,10 +383,13 @@
     }
     if(ev.k==="domain"){
       const at=center(field,P(ev.side));
+      const K={fire:{t:"Fire",tint:"rgba(255,70,10,.5)",flash:"#ffb060"},wind:{t:"Flying",tint:"rgba(120,220,255,.45)",flash:"#e8fbff"},
+        rock:{t:"Rock",tint:"rgba(150,110,60,.55)",flash:"#e8d2a0"},water:{t:"Water",tint:"rgba(30,110,220,.5)",flash:"#a8e0ff"}}[ev.kind]||{t:"Normal",tint:"rgba(255,255,255,.4)",flash:"#fff"};
       if(ev.end){tint(field,"rgba(20,10,10,.5)",700);burst(l,at,{shape:"wisp",colors:["#5a4a44","#8a7a70","#c8b8a8"],glow:"#444"},{n:14,size:14,dur:900});return 700;}
-      tint(field,"rgba(255,70,10,.5)",1700);flash(field,"#ffb060",320);shake(field,7);
-      burst(l,at,look("Fire"),{n:30,spread:2.4,size:20,dur:1200});rings(l,at,look("Fire"),3,2.2);
-      const ban=document.createElement("div");ban.className="ar7-p s-domain";
+      tint(field,K.tint,1700);flash(field,K.flash,320);shake(field,ev.kind==="rock"?10:7);
+      burst(l,at,look(K.t),{n:30,spread:2.4,size:20,dur:1200});rings(l,at,look(K.t),3,2.2);
+      if(ev.kind==="rock")rocks(l,at,look("Rock"),8);
+      const ban=document.createElement("div");ban.className="ar7-p s-domain k-"+(ev.kind||"fire");
       ban.innerHTML=`<i aria-hidden="true"></i><span><small></small><b></b></span>`;ban.querySelector("small").textContent=`${ev.mon} · Domínio`;ban.querySelector("b").textContent=ev.name;
       l.appendChild(ban);
       anim(ban,[{transform:"translate(-50%,-50%) scaleX(0)",opacity:0},{transform:"translate(-50%,-50%) scaleX(1.08)",opacity:1,offset:.14},{transform:"translate(-50%,-50%) scaleX(1)",opacity:1,offset:.22},{transform:"translate(-50%,-50%) scaleX(1)",opacity:1,offset:.82},{transform:"translate(-50%,-60%) scaleX(1)",opacity:0}],{duration:2100,easing:"cubic-bezier(.2,.8,.3,1)"});
