@@ -215,6 +215,8 @@
       const side=b.sides[s],idx=monIdx??side.active,ms=side.team[idx],mon=b.teams[s][idx];
       if(!n||ms.fainted)return 0;
       if(stat==="all"){let t=0;for(const x of ["atk","def","spa","spd","spe"])t+=addStage(b,s,x,n,events,{src,cap,rounds,persist,fromFoe,monIdx,noMirror});return t;}
+      // Contrary inverte as mudanças de estágio; Simple dobra
+      {const ak=key(mon.abil?.name||"");if(ak==="contrary")n=-n;else if(ak==="simple")n=Math.max(-6,Math.min(6,n*2));}
       if(n<0&&fromFoe&&idx===side.active&&itemOf(b,s)?.clearAmulet){heldSay(b,s,events,"impediu a redução");return 0;}
       if(n<0&&fromFoe){
         if(mon.abil.immune.statDrop||(ms.swagger>0&&mon.abil.critMode?.immuneDrops?.includes(stat))){

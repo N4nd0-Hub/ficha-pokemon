@@ -233,3 +233,18 @@ test("Escala por atributo/estágio e bônus no turno de entrada (Overdrive Crash
   const n2 = (evs2.find(x => x.k === "hit" && x.side === "p2").notes || []).join(" | ");
   assert.ok(!/acabou de entrar/.test(n2), n2);
 });
+
+test("Contrary inverte estágios (Close Combat sobe as defesas) e Simple dobra", () => {
+  const cc = mv("Close Combat", "Fighting", "Physical", 120, "Reduz a Defense e a Sp. Def do usuário em 1 estágio.");
+  const growl = mv("Growl", "Normal", "Status", 0, "Reduz o Attack do alvo em 1 estágio.", null);
+  const { e, bt } = duel([mon("Mega Staraptor", ["Fighting", "Flying"], { spe: 120 }, [cc], "Contrary")], [mon("B", ["Normal"], { hp: 900 }, [growl])]);
+  turn(e, bt, M(0), M(0));
+  const s = e.activeState(bt, "p1");
+  assert.equal(e.stageTotal(s, "def"), 1);
+  assert.equal(e.stageTotal(s, "spd"), 1);
+  assert.equal(e.stageTotal(s, "atk"), 1, "o Growl vira +1 de Attack");
+  const bulk = mv("Bulk Up", "Fighting", "Status", 0, "Aumenta Attack e Defense do usuário em 1 estágio.");
+  const r = duel([mon("Simples", ["Normal"], { spe: 120 }, [bulk], "Simple")], [mon("B", ["Normal"], {}, [tackle])]);
+  turn(r.e, r.bt, M(0), M(0));
+  assert.equal(r.e.stageTotal(r.e.activeState(r.bt, "p1"), "atk"), 2);
+});
