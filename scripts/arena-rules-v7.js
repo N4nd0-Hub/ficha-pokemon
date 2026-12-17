@@ -520,6 +520,12 @@
       const low=s.toLowerCase();
       // fora de combate: ignora
       if(/fora de combate|fora da batalha|outside of battle/i.test(s))continue;
+      // golpes do usuário que não teriam efeito (imunidade) causam uma fração do dano
+      {const m=/golpes?\s+(?:n[ãa]o[-\s]+efetivos?|sem efeito|que\s+n[ãa]o\s+(?:afetam|t[êe]m\s+efeito)|contra\s+(?:alvos?\s+)?imunes?)[^.]*?(?:causam|d[ãa]o|fazem)\s+(metade|um\s+quarto|1\s*\/\s*2|1\s*\/\s*4|\d+\s*%)/i.exec(s);
+        if(m){const w=m[1].toLowerCase();a.pierceImmune=/quarto|1\s*\/\s*4/.test(w)?.25:/%/.test(w)?Number(w.replace(/\D/g,""))/100:.5;continue;}}
+      // cura ao receber um golpe ao qual é imune
+      {const m=/(?:receber|for atingido por|levar|sofrer)\s+(?:um\s+)?golpe\s+(?:ao\s+qual\s+|que\s+(?:[ée]\s+)?|de\s+que\s+)?[ée]?\s*imune[^.]*?(?:cura|recupera)\w*\s*(?:em\s*)?(?:(\d+)\s*\/\s*(\d+)|(\d+)\s*%)/i.exec(s);
+        if(m){a.immuneHeal=m[3]?Number(m[3]):Math.round(100*Number(m[1])/Number(m[2]));continue;}}
       // aura que reduz um atributo de todos os outros (Sword of Ruin e afins)
       {const rx=/(?:reduz|diminui|abaixa|corta)\w*\s+(?:em\s+)?(\d+)\s*%\s+(?:d[oa]s?\s+|[oa]s?\s+)?(ataque especial|defesa especial|sp\.?\s*atk|sp\.?\s*def|ataque|defesa|velocidade|speed|attack|defense)\b[^.]*?(todos os outros|outros pok[eé]mon|dos? inimigos?|dos? advers[aá]rios?|dos? oponentes?|do alvo|dos? rivais?)/i.exec(s)
           ||/(?:lowers?|reduces?)\s+the\s+(sp\.?\s*atk|sp\.?\s*def|attack|defense|speed)\s+of\s+all\s+(?:other\s+)?pok[eé]mon/i.exec(s);

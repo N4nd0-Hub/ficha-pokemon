@@ -558,6 +558,7 @@
       if(mult===0&&itemOf(b,other(atkSide))?.ringTarget)mult=defTypes.reduce((x,t)=>{const v=rules.typeMultiplier(mtype,[t]);return x*(v===0?1:v);},1);
       if(abil(b,other(atkSide)).immune.types.has(mtype))mult=0;
       if(mtype==="Ground"&&itemOf(b,other(atkSide))?.groundImmune)mult=0;
+      if(mult===0&&abil(b,atkSide).pierceImmune)mult=abil(b,atkSide).pierceImmune;
       if(abil(b,atkSide).tinted&&mult>0&&mult<1)mult=Math.min(1,mult*2);
       return mult;
     }
@@ -971,7 +972,7 @@
       if(M.breakScreens){const F=b.sides[tSide].field;if(F.reflect>0||F.light>0||F.veil>0){F.reflect=0;F.light=0;F.veil=0;events.push({k:"info",text:`${A.name} quebrou as barreiras de ${T.name}!`});}}
       // dano fixo, nocaute e golpes que custam a vida
       if(M.fixed||M.ohko||M.gambit||M.endeavor){
-        if(typeMult(b,s,normT(move.type))===0){events.push({k:"hit",side:tSide,crit:false,mult:0,amount:0,immune:true,hp:tS.hp});return;}
+        if(typeMult(b,s,normT(move.type))===0){events.push({k:"hit",side:tSide,crit:false,mult:0,amount:0,immune:true,hp:tS.hp});if(abil(b,tSide).immuneHeal)heal(b,tSide,Math.ceil(tS.maxHp*abil(b,tSide).immuneHeal/100),events,abil(b,tSide).name);return;}
         let amount=0;
         if(M.ohko){
           const al=Number(A.level||1),tl=Number(T.level||1);
@@ -1027,6 +1028,7 @@
           if(h.immune){h.amount=0;h.hp=tS.hp;events.push(h);
             const ab=abil(b,tSide);const mt=normT(move.type);
             if(ab.absorb?.[mt])heal(b,tSide,Math.ceil(tS.maxHp*ab.absorb[mt]/100),events,ab.name);
+            else if(ab.immuneHeal)heal(b,tSide,Math.ceil(tS.maxHp*ab.immuneHeal/100),events,ab.name);
             return;}
           void pw;
           if(abil(b,tSide).sturdy&&tS.hp>=tS.maxHp&&a>=tS.hp){a=tS.hp-1;h.notes=[...(h.notes||[]),abil(b,tSide).name];}
@@ -1055,6 +1057,7 @@
       if(hit.immune){hit.amount=0;hit.hp=tS.hp;events.push(hit);
         const ab=abil(b,tSide);const mt=normT(move.type);
         if(ab.absorb?.[mt])heal(b,tSide,Math.ceil(tS.maxHp*ab.absorb[mt]/100),events,ab.name);
+        else if(ab.immuneHeal)heal(b,tSide,Math.ceil(tS.maxHp*ab.immuneHeal/100),events,ab.name);
         return;}
       if(opt.spread&&amount>0){amount=Math.max(1,Math.floor(amount*.75));hit.notes=[...(hit.notes||[]),"vários alvos ×0,75"];}
       if(fx.falseSwipe&&amount>=tS.hp)amount=Math.max(0,tS.hp-1);
