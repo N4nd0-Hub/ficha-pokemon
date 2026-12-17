@@ -523,6 +523,10 @@
       // golpes do usuário que não teriam efeito (imunidade) causam uma fração do dano
       {const m=/golpes?\s+(?:n[ãa]o[-\s]+efetivos?|sem efeito|que\s+n[ãa]o\s+(?:afetam|t[êe]m\s+efeito)|contra\s+(?:alvos?\s+)?imunes?)[^.]*?(?:causam|d[ãa]o|fazem)\s+(metade|um\s+quarto|1\s*\/\s*2|1\s*\/\s*4|\d+\s*%)/i.exec(s);
         if(m){const w=m[1].toLowerCase();a.pierceImmune=/quarto|1\s*\/\s*4/.test(w)?.25:/%/.test(w)?Number(w.replace(/\D/g,""))/100:.5;continue;}}
+      // golpes neutros (×1) recebidos causam só uma fração do dano
+      {const m=/golpes?\s+(?:que\s+(?:forem|sejam|for)\s+)?neutros?(?:\s+recebidos?)?[^.]*?(?:causam|d[ãa]o|fazem|causar[ãa]o)\s+(?:apenas\s+|s[óo]\s+|somente\s+)?(metade|um\s+quarto|tr[êe]s\s+quartos|\d+\s*\/\s*\d+|\d+\s*%)/i.exec(s);
+        if(m){const w=m[1].toLowerCase().replace(/\s+/g,"");let f=w==="metade"?.5:/umquarto/.test(w)?.25:/tr[êe]squartos/.test(w)?.75:/%/.test(w)?Number(w.replace(/\D/g,""))/100:Number(w.split("/")[0])/Number(w.split("/")[1]);
+          if(f>0&&f<1){a.neutralGuard=f;continue;}}}
       // cura ao receber um golpe ao qual é imune
       {const m=/(?:receber|for atingido por|levar|sofrer)\s+(?:um\s+)?golpe\s+(?:ao\s+qual\s+|que\s+(?:[ée]\s+)?|de\s+que\s+)?[ée]?\s*imune[^.]*?(?:cura|recupera)\w*\s*(?:em\s*)?(?:(\d+)\s*\/\s*(\d+)|(\d+)\s*%)/i.exec(s);
         if(m){a.immuneHeal=m[3]?Number(m[3]):Math.round(100*Number(m[1])/Number(m[2]));continue;}}

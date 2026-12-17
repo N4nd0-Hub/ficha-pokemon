@@ -263,3 +263,13 @@ test("Ability escrita: golpe sem efeito causa metade e imune cura 1/4 (Unbound E
     e.activeState(bt, "p2").hp = 100;
     const ev = turn(e, bt, M(0), M(0)); assert.ok(ev.some(x => x.k === "heal" && x.side === "p2" && x.amount === 50)); }
 });
+
+test("Ability escrita: golpes neutros recebidos causam só 2/4 do dano", () => {
+  const R = require("../scripts/arena-rules-v7.js");
+  const txt = "Golpes que forem neutros causam apenas 2/4 do dano. E ao receber um golpe que é imune cura em 1/4 o HP.";
+  const ue = R.parseAbility("Unbound Energy", txt);
+  assert.equal(ue.neutralGuard, 0.5); assert.equal(ue.immuneHeal, 25);
+  const hit = (ab, t) => { const { e, bt } = duel([mon("A", ["Normal"], { spe: 120 }, [tackle])], [mon("B", ["Normal"], { hp: 900 }, [tackle], ab, t)], () => 0.5); return turn(e, bt, M(0), M(0)).find(x => x.k === "hit" && x.side === "p2"); };
+  const with_ = hit("Unbound Energy", txt), without = hit("", "");
+  assert.ok(with_.amount < without.amount, "o dano neutro cai pela metade");
+});

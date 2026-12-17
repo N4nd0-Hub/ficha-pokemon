@@ -590,7 +590,7 @@
       if(dice<=0&&!critFixed)dice=1;
       const rolls=roll(dice);
       let total=Math.max(1,sum(rolls)+fixed+critFixed-defFixed);
-      total=finalMods(b,atkSide,cat,physical,total+(ex.flat||0),notes);
+      total=finalMods(b,atkSide,cat,physical,total+(ex.flat||0),notes,mult);
       ev.dice=(ev.dice||0)+dice;ev.rolls=[...(ev.rolls||[]),...rolls];ev.fixed=(ev.fixed||0)+fixed+critFixed-defFixed;
       if(notes.length)ev.notes=[...new Set([...(ev.notes||[]),...notes])];
       return total;
@@ -663,8 +663,9 @@
       if(D.abil.seFlat&&typeMult(b,atkSide,mtype)>=2){flat-=D.abil.seFlat;notes.push(`${D.abil.name} −${D.abil.seFlat}`);}
       return {add,pen,notes,qa,qp,flat,qs};
     }
-    function finalMods(b,atkSide,cat,physical,total,notes){
+    function finalMods(b,atkSide,cat,physical,total,notes,mult){
       const aS=activeState(b,atkSide),dS=activeState(b,other(atkSide));
+      {const DA=abil(b,other(atkSide));if(DA.neutralGuard&&mult===1){total=Math.max(1,Math.floor(total*DA.neutralGuard));notes.push(`${DA.name} ×${+DA.neutralGuard.toFixed(2)}`);}}
       if(physical&&aS.status==="dbrn"){total=Math.max(1,Math.floor(total/2));notes.push("Deep Burn ½");}
       if(aS.nextDouble&&(aS.nextDouble==="any"||aS.nextDouble===cat)){total*=2;notes.push("dano dobrado");aS.nextDouble=null;}
       if(dS.nextHalf){total=Math.max(1,Math.floor(total/2));notes.push("defesa reforçada ½");dS.nextHalf=false;}
@@ -732,7 +733,7 @@
         rolls.push(v);total+=v;
       }
       const d6=roll(extra);rolls.push(...d6);total+=sum(d6)+level+(ex.flat||0);
-      total=Math.max(1,finalMods(b,atkSide,cat,physical,total,ex.notes));
+      total=Math.max(1,finalMods(b,atkSide,cat,physical,total,ex.notes,mult));
       if(stab)ex.notes.unshift(`STAB +${stab} QD`);
       ev.stab=stab>0;ev.qd=qd;ev.count=count;ev.extra=extra;ev.level=level;ev.gap=gap;ev.offQ=offQ;ev.defQ=defQ;
       ev.expr=`${QD_SIDES[qd].map(x=>`${count}d${x}`).join("+")}${extra?` +${extra}d6`:""}${level?` +${level}`:""}`;
