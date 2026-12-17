@@ -381,6 +381,17 @@
       anim(pop,[{transform:`translateX(${String(pos).startsWith("foe")?"-110%":"110%"})`,opacity:0},{transform:"translateX(0)",opacity:1,offset:.18},{transform:"translateX(0)",opacity:1,offset:.82},{transform:`translateX(${pos==="foe"?"-110%":"110%"})`,opacity:0}],{duration:1500,easing:"cubic-bezier(.2,.8,.3,1)"});
       return 1100;
     }
+    if(ev.k==="domain"){
+      const at=center(field,P(ev.side));
+      if(ev.end){tint(field,"rgba(20,10,10,.5)",700);burst(l,at,{shape:"wisp",colors:["#5a4a44","#8a7a70","#c8b8a8"],glow:"#444"},{n:14,size:14,dur:900});return 700;}
+      tint(field,"rgba(255,70,10,.5)",1700);flash(field,"#ffb060",320);shake(field,7);
+      burst(l,at,look("Fire"),{n:30,spread:2.4,size:20,dur:1200});rings(l,at,look("Fire"),3,2.2);
+      const ban=document.createElement("div");ban.className="ar7-p s-domain";
+      ban.innerHTML=`<i aria-hidden="true"></i><span><small></small><b></b></span>`;ban.querySelector("small").textContent=`${ev.mon} · Domínio`;ban.querySelector("b").textContent=ev.name;
+      l.appendChild(ban);
+      anim(ban,[{transform:"translate(-50%,-50%) scaleX(0)",opacity:0},{transform:"translate(-50%,-50%) scaleX(1.08)",opacity:1,offset:.14},{transform:"translate(-50%,-50%) scaleX(1)",opacity:1,offset:.22},{transform:"translate(-50%,-50%) scaleX(1)",opacity:1,offset:.82},{transform:"translate(-50%,-60%) scaleX(1)",opacity:0}],{duration:2100,easing:"cubic-bezier(.2,.8,.3,1)"});
+      return 1900;
+    }
     if(ev.k==="weather"&&!ev.end){
       const C={rain:"rgba(60,110,200,.45)",sun:"rgba(255,200,80,.55)",sand:"rgba(200,160,90,.55)",hail:"rgba(200,240,255,.6)"}[ev.kind]||"rgba(255,255,255,.4)";
       flash(field,C,700);return 900;
