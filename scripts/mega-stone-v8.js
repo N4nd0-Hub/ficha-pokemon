@@ -18,7 +18,9 @@
     if(typeof POKEAPI_ITEM_BY_SLUG!=="undefined")POKEAPI_ITEM_BY_SLUG.set("mega-stone",ITEM);
   }catch(e){}
   // o ícone não existe na PokéAPI: troca pelo nosso em qualquer lugar do site
-  document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&/\/items\/mega-stone\.png/.test(t.src||"")&&!t.dataset.ms){t.dataset.ms="1";t.src=ICON;}},true);
+  document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&/\/items\/(mega-stone|pedra-mega|megastone)\.png/.test(t.src||"")&&!t.dataset.ms){
+    // troca antes que o próprio <img> trate o erro (e se remova)
+    e.stopImmediatePropagation();t.dataset.ms="1";t.src=ICON;}},true);
   try{const orig=window.pokeApiItemSpriteUrl;if(typeof orig==="function")window.pokeApiItemSpriteUrl=function(x){const s=norm(typeof x==="string"?x:(x?.apiName||x?.name||""));return s==="mega-stone"||s==="pedra-mega"?ICON:orig.apply(this,arguments);};}catch(e){}
 
   /* o Pokémon está segurando alguma pedra que libera a Mega? */
