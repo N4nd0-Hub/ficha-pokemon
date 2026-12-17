@@ -582,3 +582,27 @@ body.ex7-open #hhLocalSaveButton{display:none!important}
   .ex9-head{grid-template-columns:1fr}.ex9-acts{flex-wrap:wrap}.ex9-acts .ex7-campbtns{flex:1}
   .ex9-head .ex7-logo{width:40px;height:40px}
 }
+
+/* V10 — Terras de Typhon (segundo mapa) */
+.t-lava{background:linear-gradient(135deg,#ff9a3a,#9a2414)}
+.t-tech{background:linear-gradient(135deg,#9fdcff,#4a6aa8)}
+.ex10-maptabs{display:inline-flex;gap:4px;margin-left:8px;padding:3px;border-radius:9px;background:rgba(0,0,0,.18)}
+.ex10-maptabs button{padding:3px 8px;border:2px solid transparent;border-radius:7px;background:none;color:inherit;font:700 8.5px var(--cl-pixel,monospace);text-transform:uppercase;cursor:pointer;opacity:.75}
+.ex10-maptabs button.on{opacity:1;background:#fff;color:#181a24;border-color:#181a24;box-shadow:0 2px 0 #181a24}
+.ex10-goto{position:absolute;z-index:4;transform:translate(-100%,-50%);padding:4px 9px;border:2px solid #181a24;border-radius:8px;background:#ffd23f;color:#2a1a00;font:700 8.5px var(--cl-pixel,monospace);text-transform:uppercase;box-shadow:0 3px 0 #181a24;cursor:pointer;animation:ex10nudge 1.6s ease-in-out infinite}
+.ex10-goto.back{transform:translate(0,-50%);background:#fff;animation:none}
+.ex10-goto:hover{filter:brightness(1.08)}
+@keyframes ex10nudge{50%{margin-left:4px}}
+.ex10-gym{display:flex;align-items:center;gap:8px;margin:6px 0 0;padding:7px 10px;border:2px solid #181a24;border-radius:10px;background:linear-gradient(90deg,color-mix(in srgb,var(--g) 30%,#fff),#fff);color:#181a24;box-shadow:0 3px 0 #181a24}
+.ex10-gym span{font-size:18px}.ex10-gym b{font:700 10px var(--cl-pixel,monospace);text-transform:uppercase}.ex10-gym small{margin-left:auto;font:600 11px system-ui,sans-serif;opacity:.75}
+/* vida no mapa: calor do vulcão, poeira do deserto, campo de força */
+.ex10-map-typhon{overflow:hidden}
+.ex10-heat{position:absolute;left:42%;top:4%;width:16%;height:22%;pointer-events:none;background:radial-gradient(ellipse at 50% 80%,rgba(255,150,60,.55),transparent 65%);mix-blend-mode:screen;animation:ex10glow 2.4s ease-in-out infinite}
+@keyframes ex10glow{50%{opacity:.45;transform:scale(1.08)}}
+.ex10-dust{position:absolute;inset:0;pointer-events:none}
+.ex10-dust i{position:absolute;left:-30%;width:30%;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,rgba(255,240,200,.7),transparent);animation:ex10wind 5s linear infinite}
+.ex10-dust i:nth-child(1){top:40%}.ex10-dust i:nth-child(2){top:62%;animation-delay:1.7s;animation-duration:6s}.ex10-dust i:nth-child(3){top:82%;animation-delay:3.1s}
+@keyframes ex10wind{to{left:110%}}
+.ex10-shield{position:absolute;left:72.4%;top:2%;width:20.6%;height:21%;border-radius:50% 50% 0 0/100% 100% 0 0;pointer-events:none;box-shadow:inset 0 0 0 2px rgba(160,230,255,.0);background:radial-gradient(ellipse at 50% 100%,transparent 60%,rgba(140,220,255,.35) 80%,transparent 82%);animation:ex10shield 3s ease-in-out infinite}
+@keyframes ex10shield{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.ex10-heat,.ex10-dust i,.ex10-shield,.ex10-goto{animation:none}}

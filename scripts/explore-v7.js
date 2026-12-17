@@ -61,6 +61,8 @@
     key:["..kkk.......",".kyyyk......","kyk.kyk.....","kyk.kykkkkkk","kyyyyyyyyyyk",".kyyyk.kYkYk","..kkk...k.k."],
     meat:["......kk....",".....kwwk...","....kwkkk...","...koook....","..kooooRk...",".koooooRk...","koooooRRk...","kooooRRk....",".kRRRRk.....","..kkkk......"],
     tent:[".....k......","....kyk.....","...kyyYk....","..kyyyYYk...",".kyyyKKYYk..","kyyyyKKYYYk.","kyyyKKKKYYk.","kkkkkkkkkkkk"],
+    lava:["....kk....","...kRRk...","..kRryRk..",".kRryyrRk.","kRryyyyrRk","kkkkkkkkkk"],
+    tech:["kkkkk.kkk.","kbwbk.kbk.","kbbbkkkbk.","kbwbkwbbk.","kbbbkbbbk.","kkkkkkkkkk"],
     pin:["...kkkk...","..krrrrk..",".krrwwrrk.",".krwkkwrk.",".krrwwrrk.","..krrrrk..","...krrk...","....kk...."]
   };
   const PIX=()=>window.hhArenaPix;
@@ -127,7 +129,43 @@
         {id:"cume",name:"Cume de Aelora",types:["Dragon","Steel","Psychic"],scene:"temple",tiles:{rock:4,snow:3,path:3,cloud:1}}
       ]}
   };
-  const ORDER=["sylphora","nerona","altamuralha","frostrine","aelora"];
+  /* Terras de Typhon: a área depois de Dragons Peak (mapa próprio, escondida até a senha) */
+  Object.assign(REGIONS,{
+    typhon:{id:"typhon",name:"Monte Typhon",biome:"Vulcão",icon:"lava",lv:[48,62],bst:620,color:"#e0602a",pos:[160,104],secret:true,map:"typhon",
+      gym:{type:"Fire",label:"Ginásio de Fogo",city:"Cidade de Typhon"},
+      hash:"d52118eb346339abd75907dd2c10db33508d78ac0104b4ef4c139bb70caa6e26",
+      desc:"Um vulcão gigantesco no centro das Terras de Typhon, maior que Dragons Peak e que a montanha de Altamuralha. Rios de magma descem pelas encostas, e na base sudeste fica a cidade com o Ginásio de Fogo.",
+      areas:[
+        {id:"encostas",name:"Encostas de Cinza",types:["Fire","Ground","Rock"],scene:"volcanic",tiles:{rock:4,lava:3,sand:2,path:2}},
+        {id:"magma",name:"Rios de Magma",types:["Fire","Dragon","Steel"],scene:"volcanic",tiles:{lava:6,rock:3,cave:1}},
+        {id:"obsidiana",name:"Câmaras de Obsidiana",types:["Fire","Rock","Dark"],scene:"cave",dusk:true,tiles:{cave:5,lava:3,rock:3}},
+        {id:"cratera",name:"Cratera de Typhon",types:["Fire","Dragon","Flying"],scene:"volcanic",tiles:{lava:5,rock:3,cloud:2}}
+      ]},
+    lethe:{id:"lethe",name:"Deserto de Lethe",biome:"Deserto de ventos fortes",icon:"sand",lv:[45,58],bst:600,color:"#d8a446",pos:[60,128],secret:true,map:"typhon",
+      gym:{type:"Ground",label:"Ginásio de Terra",city:"Oásis de Lethe"},
+      hash:"882e77cd7a8e7d841979907384deb2f6744bacc52a33f2ac7e533496d7e47121",
+      desc:"Um deserto enorme que cerca o Monte Typhon por todos os lados. Ventos fortes apagam trilhas e lembranças; no oásis do oeste fica o Ginásio de Terra.",
+      areas:[
+        {id:"dunas",name:"Dunas Cantantes",types:["Ground","Bug","Normal"],scene:"desert",tiles:{sand:7,rock:2,path:1}},
+        {id:"oasis",name:"Oásis Esquecido",types:["Water","Grass","Ground"],scene:"desert",tiles:{sand:4,water:3,grass:2,path:2}},
+        {id:"tempestades",name:"Vale das Tempestades",types:["Ground","Flying","Rock"],scene:"desert",tiles:{sand:5,rock:3,cloud:2}},
+        {id:"ruinas",name:"Ruínas Soterradas",types:["Ground","Ghost","Psychic"],scene:"temple",dusk:true,tiles:{cave:4,sand:3,rock:3}}
+      ]},
+    neoastra:{id:"neoastra",name:"Neo Astra",biome:"Metrópole futurista",icon:"tech",lv:[50,64],bst:620,color:"#4fb8f0",pos:[263,30],secret:true,map:"typhon",
+      gym:{type:"Electric",label:"Ginásio Elétrico",city:"Neo Astra"},
+      hash:"b2c8875770c9501b6fb94b83ca4d1e52ef36c2dcdcdf0f1e3762f5945251ce5d",
+      desc:"No extremo norte, junto ao mar, uma grande cidade futurista protegida por um campo de força. Torres de vidro, usinas de plasma e o Ginásio Elétrico.",
+      areas:[
+        {id:"avenidas",name:"Avenidas de Neon",types:["Electric","Steel","Normal"],scene:"city",tiles:{tech:6,path:2,grass:1}},
+        {id:"usina",name:"Usina de Plasma",types:["Electric","Fire","Steel"],scene:"city",tiles:{tech:5,cave:2,water:1}},
+        {id:"laboratorios",name:"Laboratórios do Domo",types:["Electric","Psychic","Poison"],scene:"city",dusk:true,tiles:{tech:5,water:2,flower:1}},
+        {id:"porto",name:"Porto do Campo de Força",types:["Electric","Water","Flying"],scene:"ocean",tiles:{water:4,tech:3,sand:2}}
+      ]}
+  });
+  const ORDER=["sylphora","nerona","altamuralha","frostrine","aelora","typhon","lethe","neoastra"];
+  const MAPS={elysius:{name:"Elysius",img:"assets/explore/elysius-map.png?v=20261214f1",alt:"Mapa em pixel art de Elysius"},
+    typhon:{name:"Terras de Typhon",img:"assets/explore/typhon-map.png?v=20261218c1",alt:"Mapa em pixel art das Terras de Typhon"}};
+  const mapOf=id=>REGIONS[id]?.map||"elysius";
   const START="altamuralha";
 
   /* Terrenos: custo de Vida por passo e o que costuma ter */
@@ -141,10 +179,12 @@
     water:{label:"Água",cost:2,ev:{poke:50,item:15,none:30,hazard:5}},
     cave:{label:"Caverna",cost:2,ev:{poke:45,item:25,none:20,hazard:10}},
     cloud:{label:"Penhasco",cost:2,ev:{poke:40,item:20,none:28,hazard:12}},
-    snow:{label:"Neve funda",cost:3,ev:{poke:35,item:20,none:30,hazard:15}}
+    snow:{label:"Neve funda",cost:3,ev:{poke:35,item:20,none:30,hazard:15}},
+    lava:{label:"Rocha vulcânica",cost:3,ev:{poke:38,item:24,none:23,hazard:15}},
+    tech:{label:"Ruas de metal",cost:1,ev:{poke:35,item:30,none:30,hazard:5}}
   };
-  const T_ICON={path:"path",grass:"grass",flower:"flower",sand:"sand",tree:"tree",rock:"rock",water:"wave",cave:"cave",cloud:"cloud",snow:"snow"};
-  const T_PREFER={water:["Water","Ice"],cave:["Rock","Ghost","Dark","Steel"],tree:["Bug","Grass"],cloud:["Flying","Dragon"],snow:["Ice"],flower:["Fairy","Bug","Grass"],rock:["Rock","Ground","Fighting"],sand:["Ground","Water"]};
+  const T_ICON={path:"path",grass:"grass",flower:"flower",sand:"sand",tree:"tree",rock:"rock",water:"wave",cave:"cave",cloud:"cloud",snow:"snow",lava:"lava",tech:"tech"};
+  const T_PREFER={lava:["Fire","Dragon","Rock"],tech:["Electric","Steel"],water:["Water","Ice"],cave:["Rock","Ghost","Dark","Steel"],tree:["Bug","Grass"],cloud:["Flying","Dragon"],snow:["Ice"],flower:["Fairy","Bug","Grass"],rock:["Rock","Ground","Fighting"],sand:["Ground","Water"]};
   const HAZARD={
     path:["Uma ponte de cordas balançou e você quase caiu.","Você torceu o pé numa raiz."],
     grass:["Um enxame de Beedrill passou zunindo: você correu.","Espinhos escondidos no mato arranharam suas pernas."],
@@ -155,7 +195,9 @@
     water:["A correnteza te puxou: você nadou de volta com esforço."],
     cave:["Você bateu a cabeça numa estalactite.","Um desabamento bloqueou o caminho e você teve de cavar."],
     cloud:["Uma rajada de vento te jogou contra as pedras."],
-    snow:["Você afundou na neve até a cintura.","Uma nevasca curta te gelou até os ossos."]
+    snow:["Você afundou na neve até a cintura.","Uma nevasca curta te gelou até os ossos."],
+    lava:["Uma rocha cedeu e o calor da lava queimou suas botas.","Uma chuva de cinzas quentes te obrigou a se abrigar."],
+    tech:["Um drone de segurança te seguiu e disparou um alarme.","Uma porta automática travou e você teve que dar a volta."]
   };
   /* ---------- Clima e hora do dia ----------
      A hora é a do relógio de verdade; o clima de cada região muda a cada
@@ -191,7 +233,10 @@
     nerona:{praia:"carracosta",recifes:"toxapex",falesias:"gyarados",grutas:"jellicent"},
     altamuralha:{trilhas:"conkeldurr",vale:"staraptor",quartzo:"aggron",rio:"swampert",encostas:"venusaur"},
     frostrine:{floresta:"weavile",encostas:"avalugg",lago:"lapras"},
-    aelora:{escarpas:"salamence",ninho:"dragonite",cume:"metagross"}};
+    aelora:{escarpas:"salamence",ninho:"dragonite",cume:"metagross"},
+    typhon:{encostas:"magmortar",magma:"coalossal",obsidiana:"houndoom",cratera:"volcarona"},
+    lethe:{dunas:"flygon",oasis:"hippowdon",tempestades:"garchomp",ruinas:"runerigus"},
+    neoastra:{avenidas:"magnezone",usina:"electivire",laboratorios:"porygon-z",porto:"lanturn"}};
   const BOSS_BACK=3*24*60*60*1000;
   const bossKey=(e)=>`${e.region}:${e.area}`;
   function bossRecord(e){const x=X();x.bosses=x.bosses||{};return x.bosses[bossKey(e)]||null;}
@@ -869,7 +914,9 @@
   }
   function mapView(){
     const x=X(),r=region();
-    const pins=ORDER.map(id=>{const g=REGIONS[id];const k=known(id),here=id===x.region;
+    const typhonOpen=gm.on||["typhon","lethe","neoastra"].some(known);
+    let mp=ui.mapSel||mapOf(x.region);if(mp==="typhon"&&!typhonOpen)mp="elysius";
+    const pins=ORDER.filter(id=>mapOf(id)===mp).map(id=>{const g=REGIONS[id];const k=known(id),here=id===x.region;
       return `<div class="ex7-pin${here?" here":""}${k?"":" unknown"}${gm.on?" gm":""}" ${gm.on&&!here?`data-ex="gmgo" data-v="${id}" role="button" tabindex="0"`:""} style="left:${(g.pos[0]/MAP_W*100).toFixed(2)}%;top:${(g.pos[1]/MAP_H*100).toFixed(2)}%;--c:${g.color}" title="${k?esc(g.name+" · "+g.biome):"Região desconhecida"}">
         <span class="ex7-pin-name"><span class="ex7-pin-ico">${k?px(g.icon,14):"<b>?</b>"}</span>${k?esc(g.name):"???"}</span>${here?`<span class="ex7-here">${px("pin",16)} você está aqui</span>`:""}</div>`;}).join("");
     return `<div class="ex7-body ex9${ui.mapBig?" big":""}">
@@ -878,7 +925,7 @@
           <span class="ex8-bico">${px(r.icon,40)}</span>
           <div class="ex8-btxt"><small>Região atual</small><b>${esc(r.name)}</b><span>${esc(r.biome)} · <em>Lv. ${r.lv[0]}–${r.lv[1]}</em></span></div>
         </header>
-        <p class="ex8-desc">${esc(r.desc)}</p>
+        <p class="ex8-desc">${esc(r.desc)}</p>${r.gym?`<p class="ex10-gym" style="--g:${typeof TYPE_COLORS!=="undefined"&&TYPE_COLORS[r.gym.type]||r.color}"><span>🏟</span><b>${esc(r.gym.label)}</b><small>${esc(r.gym.city)}</small></p>`:""}
         ${(()=>{const c=cond(),x2=X(),bossN=r.areas.filter(a=>BOSSES[r.id]?.[a.id]).length,won=r.areas.filter(a=>{const b=(x2.bosses||{})[`${r.id}:${a.id}`];return b&&Date.now()-b.at<BOSS_BACK;}).length;
           return `<div class="ex8-stats"><span><b>${r.areas.length}</b><small>áreas</small></span><span><b>${won}/${bossN}</b><small>chefes vencidos</small></span><span class="ex8-wx wx-${c.wk} tod-${c.tk}" title="${esc(c.w.tip)}"><b>${c.t.ico}${c.w.ico}</b><small>${c.t.label} · ${c.w.label}</small></span></div>`;})()}
         <h3 class="ex9-h">${I8("compass",16)} Áreas</h3>
@@ -890,11 +937,11 @@
             <span class="ex8-boss${beat?" beat":""}" title="${beat?"Chefe vencido":"Chefe da área"}">${beat?"🏆":"👑"}</span>
             <i class="ex8-strip">${Object.entries(a.tiles).map(([k,n])=>`<i class="t-${k}" style="flex:${n}" title="${esc(TERRAIN[k].label)}"></i>`).join("")}</i></button>`;}).join("")}</div>
       </aside>
-      <section class="ex9-center" aria-label="Mapa de Elysius">
+      <section class="ex9-center" aria-label="Mapa de ${MAPS[mp].name}">
         <div class="ex9-mapframe">
-          <div class="ex9-plaque"><span>${I8("compass",18)}</span><b>Mapa de Elysius</b><button type="button" class="ex9-travel" data-ex="pwd" title="Viajar com a senha do Mestre">${px("key",16)} Viajar</button><button type="button" class="ex9-zoom" data-ex="mapzoom" title="${ui.mapBig?"Diminuir o mapa":"Ampliar o mapa"}">${ui.mapBig?"⤡":"⤢"}</button></div>
-          <div class="ex7-mapimg"><img src="assets/explore/elysius-map.png?v=20261214f1" alt="Mapa em pixel art de Elysius" draggable="false">
-            <span class="ex7-waves" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <div class="ex9-plaque"><span>${I8("compass",18)}</span><b>Mapa de ${MAPS[mp].name}</b>${typhonOpen?`<span class="ex10-maptabs" role="tablist">${Object.entries(MAPS).map(([k,m])=>`<button type="button" role="tab" aria-selected="${k===mp}" class="${k===mp?"on":""}" data-ex="mapsel" data-v="${k}">${esc(m.name)}</button>`).join("")}</span>`:""}<button type="button" class="ex9-travel" data-ex="pwd" title="Viajar com a senha do Mestre">${px("key",16)} Viajar</button><button type="button" class="ex9-zoom" data-ex="mapzoom" title="${ui.mapBig?"Diminuir o mapa":"Ampliar o mapa"}">${ui.mapBig?"⤡":"⤢"}</button></div>
+          <div class="ex7-mapimg ex10-map-${mp}"><img src="${MAPS[mp].img}" alt="${MAPS[mp].alt}" draggable="false">
+            ${mp==="elysius"?`<span class="ex7-waves" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
             <span class="ex7-maplabel" style="left:47%;top:93%">Rota do Dragão</span>
             <span class="ex7-maplabel" style="left:14%;top:63%">Cidade de Helikon</span>
             <span class="ex7-maplabel" style="left:6%;top:76%">Grande Concha</span>
@@ -902,6 +949,18 @@
             ${known("frostrine")?"":`<span class="ex7-fog" style="left:-2%;top:-4%;width:68%;height:48%"></span>`}
             ${known("aelora")?"":`<span class="ex7-fog" style="left:69%;top:0%;width:33%;height:86%"></span>`}
             <span class="ex7-maplabel peak" style="left:88%;top:52%">Dragons Peak</span>
+            ${typhonOpen?`<button type="button" class="ex10-goto" style="left:96%;top:14%" data-ex="mapsel" data-v="typhon" title="Ver as Terras de Typhon">Terras de Typhon ➜</button>`:""}`
+            :`<span class="ex10-heat" aria-hidden="true"></span><span class="ex10-dust" aria-hidden="true"><i></i><i></i><i></i></span><span class="ex10-shield" aria-hidden="true"></span>
+            <span class="ex7-maplabel big" style="left:50%;top:94%">T E R R A S &nbsp; D E &nbsp; T Y P H O N</span>
+            <span class="ex7-maplabel" style="left:58%;top:7%">Monte Typhon</span>
+            <span class="ex7-maplabel" style="left:16%;top:47%">Deserto de Lethe</span>
+            <span class="ex7-maplabel peak" style="left:82%;top:5%">Neo Astra</span>
+            <span class="ex7-maplabel" style="left:70%;top:66%">🔥 Cidade de Typhon</span>
+            <span class="ex7-maplabel" style="left:14%;top:72%">Oásis de Lethe</span>
+            <button type="button" class="ex10-goto back" style="left:3%;top:86%" data-ex="mapsel" data-v="elysius" title="Voltar para Elysius">⬅ Dragons Peak</button>
+            ${known("typhon")?"":`<span class="ex7-fog" style="left:26%;top:8%;width:48%;height:84%"></span>`}
+            ${known("lethe")?"":`<span class="ex7-fog" style="left:0%;top:30%;width:30%;height:62%"></span>`}
+            ${known("neoastra")?"":`<span class="ex7-fog" style="left:68%;top:-6%;width:30%;height:36%"></span>`}`}
             ${pins}
           </div>
           <p class="ex9-note">${px("key",14)} A região só muda com a senha que o Mestre entrega na história.</p>
@@ -1099,6 +1158,7 @@
     const b=e.target.closest("[data-ex]");if(!b||b.disabled)return;
     const a=b.dataset.ex,v=b.dataset.v;
     if(a==="mapzoom"){ui.mapBig=!ui.mapBig;sfx("select");render();return;}
+    if(a==="mapsel"){ui.mapSel=v;sfx("page");render();return;}
     if(a==="guide"){ui.guide=v;sfx("select");render();return;}
     if(a==="close")close();
     else if(a==="gm"){ui.gm=true;render();setTimeout(()=>root.querySelector("#ex7Gm")?.focus(),30);}
@@ -1158,7 +1218,7 @@
     const x=X();
     if(r.id===x.region){if(msg){msg.textContent=`Vocês já estão em ${r.name}.`;msg.classList.remove("bad");}return;}
     const first=!x.known.includes(r.id);
-    x.region=r.id;if(first)x.known.push(r.id);x.exp=null;save();
+    x.region=r.id;if(first)x.known.push(r.id);ui.mapSel=null;x.exp=null;save();
     ui.pwd=false;ui.view="map";sfx("level");render();
     toast(first?`🗺 Nova região descoberta: ${r.name}!`:`🧭 O grupo viajou para ${r.name}.`);
   });
