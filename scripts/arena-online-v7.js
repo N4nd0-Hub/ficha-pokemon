@@ -551,7 +551,7 @@
     return {id:s.id,format:s.format,turn:s.turn,phase:s.phase,winner:s.winner,reason:s.reason,events:s.events||[],dbl:!!s.dbl,
       sides:Object.fromEntries((s.dbl?["p1","p1b","p2","p2b"]:["p1","p2"]).map(k=>[k,{name:s.sides[k].name,active:s.sides[k].active,needSwitch:s.sides[k].needSwitch,ready:!!s.sides[k].pending,empty:!!s.sides[k].empty,
         team:s.sides[k].team.map(t=>({hp:t.hp,maxHp:t.maxHp,fainted:t.fainted,status:t.status||null})),...(engine.view?engine.view(s,k):{})}])),
-      weather:s.weather?{...s.weather}:null,domain:s.domain?{kind:s.domain.kind,side:s.domain.side,owner:s.domain.owner,name:s.domain.name}:null};
+      weather:s.weather?{...s.weather}:null,terrain:s.terrain?{...s.terrain}:null,domain:s.domain?{kind:s.domain.kind,side:s.domain.side,owner:s.domain.owner,name:s.domain.name}:null};
   }
   function broadcastState(waitingOnly){
     const p=pub(B.state);if(waitingOnly)p.events=[];
@@ -656,6 +656,7 @@
     if(ev.k==="statusEnd"&&sd){if(ev.st==="cnf")sd.cnf=false;else if(t)t.status=null;}
     if(ev.k==="stage"&&sd&&ev.applied){sd.stg=sd.stg||{};sd.stg[ev.stat]=ev.total;if(!ev.total)delete sd.stg[ev.stat];}
     if(ev.k==="weather")v.weather=ev.end?null:{kind:ev.kind,turns:ev.turns};
+    if(ev.k==="terrain")v.terrain=ev.end?null:{kind:ev.kind,turns:ev.turns};
     if(ev.k==="domain")v.domain=ev.end?null:{kind:ev.kind,side:ev.side,owner:ev.mon,name:ev.name};
     if(ev.k==="field"&&sd){sd.field=sd.field||{};sd.field[ev.kind]=ev.end?0:ev.turns;}
     if(ev.k==="switch"&&sd){sd.stg={};sd.cnf=false;}
@@ -679,6 +680,10 @@
   const STAT_PT={atk:"Attack",def:"Defense",spa:"Sp.Atk",spd:"Sp.Def",spe:"Speed",acc:"Precisão",eva:"Evasão"};
   const STAT_SHORT={atk:"ATK",def:"DEF",spa:"SPA",spd:"SPD",spe:"SPE",acc:"PRE",eva:"EVA"};
   const W_LABEL={rain:"Chuva",sun:"Sol forte",sand:"Tempestade de areia",hail:"Granizo",snow:"Neve"};
+  const TER_UI={electric:{ico:"⚡",name:"Electric Terrain",sum:"Golpes Electric +1 QD e ninguém no chão dorme."},
+    grassy:{ico:"🌿",name:"Grassy Terrain",sum:"Golpes Grass +1 QD, cura 1/16 no fim da rodada e Earthquake pela metade."},
+    psychic:{ico:"🔮",name:"Psychic Terrain",sum:"Golpes Psychic +1 QD e prioridade não acerta quem está no chão."},
+    misty:{ico:"🌸",name:"Misty Terrain",sum:"Ninguém no chão recebe status e golpes Dragon −1 QD."}};
   const DOM_UI={fire:{ico:"🔥",sum:"Golpes Fire +30%, Burn em quem entrar e 40% de Deep Burn."},
     wind:{ico:"🌀",sum:"Vento a favor (Speed ×2) para o time, golpes Flying +30% e prioridade bloqueada."},
     rock:{ico:"🪨",sum:"O campo vira tempestade de areia, os perigos ficam mais fortes e fragmentos cortam quem entra."},
@@ -740,6 +745,7 @@
       else if(ev.k==="statusEnd")line=`${esc(ev.mon)} ${ev.st==="slp"?"acordou!":ev.st==="frz"?"descongelou!":ev.st==="cnf"?"saiu da confusão.":"se recuperou."}`;
       else if(ev.k==="cant"){line=`${esc(ev.mon)} ${CANT[ev.reason]||"não conseguiu agir."}${ev.src&&ev.reason==="powder"?` <small class="ar7-src">${esc(ev.src)}</small>`:""}`;cls="miss";}
       else if(ev.k==="weather")line=ev.end?`${W_ICON[ev.kind]||""} ${W_LABEL[ev.kind]||ev.kind} acabou.`:`${W_ICON[ev.kind]||""} <b>${W_LABEL[ev.kind]||ev.kind}</b> por ${ev.turns} turnos!${ev.src?` <small class="ar7-src">${esc(ev.src)}</small>`:""}`;
+      else if(ev.k==="terrain"){const U=TER_UI[ev.kind]||{ico:"✨",name:ev.kind,sum:""};line=ev.end?`${U.ico} O <b>${U.name}</b> se desfez.`:`${U.ico} <b>${U.name}</b> por ${ev.turns} turnos! ${U.sum}${ev.src?` <small class="ar7-src">${esc(ev.src)}</small>`:""}`;}
       else if(ev.k==="domain"){const U=DOM_UI[ev.kind]||DOM_UI.fire;line=ev.end?`${U.ico} O <b>${esc(ev.name)}</b> se desfez: ${esc(ev.mon)} ${esc(ev.why||"saiu de campo")}.`:`${U.ico} ${esc(ev.mon)} invocou o <b>${esc(ev.name)}</b>! ${U.sum}`;}
       else if(ev.k==="field")line=ev.end?`👑 O Campo Real de ${esc(sideName(ev.side))} acabou.`:`👑 <b>Campo Real</b> ${ev.extended?"estendido":"ativo"}: ${ev.turns} turnos.`;
       else if(ev.k==="ability"){line=`✦ <b>${esc(ev.mon)}</b>: <b class="ar7-ab">${esc(ev.name)}</b>${ev.text?` ${esc(ev.text)}`:""}`;cls="ability";}
@@ -1606,9 +1612,10 @@
   /* estado do campo para os efeitos em pixel art (field-fx-v8.js) */
   function fxData(){try{const v=B.view,mine=mySide(),foe=mine==="p1"?"p2":"p1";
     const S=k=>{const f=v.sides[k]?.field||{},h=v.sides[k]?.hazards||{};return {reflect:f.reflect>0,light:f.light>0,veil:f.veil>0,tailwind:f.tailwind>0,royal:f.royal>0,rocks:!!h.rocks,spikes:h.spikes||0,web:!!h.web,tspikes:h.tspikes||0};};
-    const dm=v.domain;return JSON.stringify({me:S(mine),foe:S(foe),trick:(v.sides.p1?.trick||0)>0,domain:dm?{kind:dm.kind,side:String(dm.side||"").startsWith(mine)?"me":"foe"}:null});}catch(e){return "{}";}}
+    const dm=v.domain;return JSON.stringify({me:S(mine),foe:S(foe),trick:(v.sides.p1?.trick||0)>0,terrain:v.terrain?.kind||"",domain:dm?{kind:dm.kind,side:String(dm.side||"").startsWith(mine)?"me":"foe"}:null});}catch(e){return "{}";}}
   function fieldChips(){
     const v=B.view;let h="";
+    if(v.terrain){const U=TER_UI[v.terrain.kind];if(U)h+=`<b class="ar7-chip ter-${esc(v.terrain.kind)}">${U.ico} ${U.name} <small>${v.terrain.turns}</small></b>`;}
     if(v.domain)h+=`<b class="ar7-chip dom-${esc(v.domain.kind)}">${(DOM_UI[v.domain.kind]||DOM_UI.fire).ico} ${esc(v.domain.name)} · ${esc(v.domain.owner||"")}</b>`;
     if(v.weather)h+=`<b class="ar7-chip w-${v.weather.kind}">${W_ICON[v.weather.kind]||""} ${W_LABEL[v.weather.kind]||""} <small>${v.weather.turns}</small></b>`;
     for(const k of ["p1","p2"]){const f=v.sides[k].field||{},hz=v.sides[k].hazards||{},nm=esc(sideName(k));

@@ -58,12 +58,16 @@
     tspikes:"Toxic Spikes: envenena quem entra em campo deste lado.",
     web:"Sticky Web: quem entra em campo deste lado perde Velocidade.",
     royal:"Campo Real: o time está sob a proteção real.",
+    "ter-electric":"Electric Terrain: golpes Electric de quem está no chão ganham +1 QD, e ninguém no chão pode dormir. Rising Voltage dobra e Quark Drive ativa.",
+    "ter-grassy":"Grassy Terrain: golpes Grass de quem está no chão ganham +1 QD, quem está no chão recupera 1/16 da vida no fim da rodada e Earthquake/Bulldoze/Magnitude causam metade. Grassy Glide ganha prioridade.",
+    "ter-psychic":"Psychic Terrain: golpes Psychic de quem está no chão ganham +1 QD, e golpes de prioridade não acertam quem está no chão. Expanding Force fica mais forte.",
+    "ter-misty":"Misty Terrain: quem está no chão não recebe status nem confusão, e golpes Dragon contra quem está no chão perdem 1 QD.",
     "domain-wind":"Domínio dos Ventos Altos (Skyward Reign): o time do dono tem Speed ×2, golpes Flying +30% (+50% na Chuva), golpes de vento não erram, prioridade contra o time falha e perigos não ficam desse lado. Dissipa a Tempestade de areia; a Chuva não acaba enquanto durar.",
     "domain-rock":"Domínio de Pedra (Shardstorm Bastion): o campo conta como Tempestade de areia, os perigos do lado inimigo ficam mais fortes, fragmentos cortam quem entra, −10 de Precisão para quem não é Rock/Ground/Steel e aliados Rock ignoram perigos e levam −1 QD de dano físico.",
     "domain-water":"Domínio das Marés (Tidefall): golpes Water +30%, Fire/Ground/Rock −30%, nenhum perigo no campo, inimigos com −10 de Precisão. Dissipa o Sol forte; na Chuva, aliados Water levam −1 QD e a chuva não acaba.",
     domain:"Domínio das Chamas (Firestorm): dura enquanto o dono estiver em campo. Golpes Fire +30% de Power, 40% de chance de Deep Burn, e quem entrar em campo é queimado. Impede Chuva e Granizo."
   };
-  function chipKey(ch){const c=ch.className,t=ch.textContent;{const dm=c.match(/\bdom-(\w+)/);if(dm)return dm[1]==="fire"?"domain":"domain-"+dm[1];}
+  function chipKey(ch){const c=ch.className,t=ch.textContent;{const tm=c.match(/\bter-(\w+)/);if(tm)return "ter-"+tm[1];}{const dm=c.match(/\bdom-(\w+)/);if(dm)return dm[1]==="fire"?"domain":"domain-"+dm[1];}
     const w=(c.match(/\bw-(\w+)/)||[])[1];if(w)return w;
     if(/Reflect/i.test(t))return "reflect";if(/Light Screen/i.test(t))return "light";if(/Aurora/i.test(t))return "veil";
     if(/Tailwind/i.test(t))return "tailwind";if(/Trick Room/i.test(t))return "trick";if(/Stealth/i.test(t))return "rocks";
@@ -288,6 +292,34 @@
     let n=0;for(const q of st.parts)if(q.k==="bubble")n++;
     for(;n<Math.round(40*dens(st));n++)st.parts.push({k:"bubble",side:1,x:R(0,W),y:R(H*.4,H+6),vy:-R(.2,.6),ph:R(0,6.3),age:0,life:RI(80,200),r:Math.random()<.2?2:1});
   }
+
+  /* Terrenos: o chão muda de cor e ganha vida (eletricidade, grama, runas, névoa) */
+  function terrainFx(st,ctx,now,kind){
+    const W=st.W,H=st.H,f=st.focus==="ter-"+kind?1.6:1,G=H*.5;
+    const C={electric:["255,220,60","#fff27a","#ffe23f"],grassy:["90,200,90","#9cf07a","#3fae4a"],psychic:["240,90,170","#ff9ccb","#c04aa0"],misty:["250,190,230","#ffe6f6","#f8a8d8"]}[kind];if(!C)return;
+    const g=ctx.createLinearGradient(0,G,0,H);g.addColorStop(0,`rgba(${C[0]},0)`);g.addColorStop(1,`rgba(${C[0]},${.32*f})`);ctx.fillStyle=g;ctx.fillRect(0,G,W,H-G);
+    if(kind==="electric"){
+      ctx.fillStyle="#fff27a";for(let y=Math.ceil(G);y<H;y+=6){ctx.globalAlpha=.08*f*(y-G)/(H-G)*3;ctx.fillRect(0,y,W,1);}
+      if(!st.zaps)st.zaps=[];if(Math.random()<.35)st.zaps.push({x:R(0,W),y:R(G+8,H-2),n:RI(5,12),t:now,s:Math.random()*1e4});
+      st.zaps=st.zaps.filter(z=>now-z.t<160);
+      for(const z of st.zaps){let x=z.x,y=z.y;ctx.globalAlpha=.9*f;for(let i=0;i<z.n;i++){x+=(Math.sin(z.s+i*7)>0?1:-1);y+=(i%3===0?(Math.sin(z.s*i)>0?1:-1):0);ctx.fillStyle=i%2?"#ffffff":"#ffe23f";ctx.fillRect(Math.round(x+i),Math.round(y),1,1);}}
+      if(Math.random()<.3)st.parts.push({k:"bit",x:R(0,W),y:R(G+6,H),vx:R(-.6,.6),vy:-R(.6,1.4),g:.08,life:RI(8,16),age:0,c:Math.random()<.5?"#fff27a":"#ffffff",side:1});
+    }else if(kind==="grassy"){
+      for(let x=0;x<W;x+=2){const base=H-1,h=2+((x*37)%5)+Math.round(Math.sin(now/400+x*.2)),sw=Math.round(Math.sin(now/500+x*.15)*1);
+        ctx.globalAlpha=.85*f;ctx.fillStyle=(x/2)%3?"#3fae4a":"#7bd65a";for(let i=0;i<h;i++)ctx.fillRect(x+(i>h/2?sw:0),base-i,1,1);
+        if((x*13)%23===0){ctx.fillStyle=(x%4)?"#ffd8f0":"#fff27a";ctx.fillRect(x+sw,base-h-1,1,1);}}
+      if(Math.random()<.25)st.parts.push({k:"bit",x:R(0,W),y:R(G+10,H),vx:R(-.2,.2),vy:-R(.2,.5),g:0,life:RI(30,60),age:0,c:"#c6f29a",side:1});
+    }else if(kind==="psychic"){
+      if(!st.runes||now-st.runeT>420){st.runeT=now;(st.runes=st.runes||[]).push({x:R(W*.05,W*.95),y:R(G+10,H-6),t:now});st.runes=st.runes.filter(r=>now-r.t<1600);}
+      for(const r of st.runes){const a=(now-r.t)/1600;ringPx(ctx,r.x,r.y,4+a*16,2+a*6,a<.5?"#ff9ccb":"#c04aa0",.7*(1-a)*f);ringPx(ctx,r.x,r.y,2+a*8,1+a*3,"#ffd6e8",.5*(1-a)*f);}
+      for(let i=0;i<3;i++){const x=(i*W/3+now/30)%W,y=G+(H-G)*(.3+.2*i)+Math.sin(now/400+i)*2;spr(ctx,"spark",x,y,.5*f);}
+    }else if(kind==="misty"){
+      for(let i=0;i<6;i++){const y=Math.round(G+(H-G)*(i/6)+Math.sin(now/1200+i)*3),x0=((i*97+now/(50+i*9))%(W+80))-40,len=40+(i%3)*18;
+        for(let r=0;r<3;r++){ctx.globalAlpha=(.12+.06*(1-r/3))*f;ctx.fillStyle=r?"#ffe6f6":"#ffffff";ctx.fillRect(Math.round(x0+r*4),y+r,len-r*8,1);}}
+      if(Math.random()<.2)st.parts.push({k:"glint",x:R(0,W),y:R(G,H-4),age:0,life:18,c:"#ffd8f0",side:1});
+    }
+    ctx.globalAlpha=1;
+  }
   function sideFx(st,ctx,now,side,s){
     if(!s)return;
     if(s.veil)dome(st,ctx,now,side,"veil",1.18);
@@ -371,6 +403,7 @@
     geo(st,now);
     st.ripples=st.ripples.filter(r=>now-r.t<900);
     overlay(st,ctx,now);
+    if(st.fx.terrain)terrainFx(st,ctx,now,st.fx.terrain);
     if(st.fx.trick)trick(st,ctx,now);
     {const dm=st.fx.domain,ds=dm?.side==="foe"?"foe":"me";
       if(dm?.kind==="fire")domainFire(st,ctx,now,ds);else if(dm?.kind==="wind")domainWind(st,ctx,now,ds);else if(dm?.kind==="rock")domainRock(st,ctx,now,ds);else if(dm?.kind==="water")domainWater(st,ctx,now,ds);}
