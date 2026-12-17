@@ -271,7 +271,8 @@
       const pos=P(ev.side),tpos=ev.target?P(ev.target):other(pos);
       const from=center(field,pos),to=center(field,tpos);
       const lk=look(ev.type),cat=String(ev.category||"").toLowerCase();
-      lastMove={lk,cat,side:ev.side,type:norm(ev.type)};
+      lastMove={lk,cat,side:ev.side,type:norm(ev.type),move:ev.move||""};
+      const AFX=window.hhAttackFx;
       if(ev.semiStart){const t=semiOut(field,l,pos,ev.semiStart,lk);setTimeout(()=>{setSemi(field,pos,ev.semiStart,lk);monEl(field,pos)?.getAnimations().forEach(a=>a.cancel());},t);label(field,{...from,y:from.y+from.s*.55},{dig:"Cavou!",fly:"Subiu!",dive:"Mergulhou!",phantom:"Sumiu!"}[ev.semiStart]||"Sumiu!","weak");return t+150;}
       if(ev.chargeStart)return chargeUp(field,l,pos,lk);
       if(ev.fromSemi&&!ev.fail){
@@ -285,7 +286,7 @@
       if(ev.protect){shield(l,from,lk);return 900;}
       if(HEAL.test(ev.move||"")){aura(l,from,look("Grass"));return 700;}
       if(cat==="status"){
-        aura(l,from,lk);
+        if(AFX)AFX.status(field,{type:lastMove.type,at:from});else aura(l,from,lk);
         if(lk.tint)tint(field,lk.tint,800);
         return 950;
       }
@@ -293,6 +294,7 @@
       // ataque físico: investida até o alvo
       if(cat==="physical"){
         const dx=(to.x-from.x)*.55,dy=(to.y-from.y)*.55,flip=String(pos).startsWith("me")?" scaleX(-1)":"";
+        if(AFX)AFX.dash(field,{from,to,type:lastMove.type});
         monAnim(field,pos,[{transform:"translate(0,0)"},{transform:`translate(${-dx*.12}px,${-dy*.12}px)`,offset:.25},{transform:`translate(${dx}px,${dy}px)`,offset:.55},{transform:"translate(0,0)"}],{duration:560,easing:"cubic-bezier(.5,0,.4,1)"});
         if(ev.miss){setTimeout(()=>{monAnim(field,tpos,[{transform:"translateX(0)"},{transform:`translateX(${String(tpos).startsWith("foe")?28:-28}px)`},{transform:"translateX(0)"}],{duration:420,easing:"ease-out"});label(field,to,"Errou!","miss");},300);return 900;}
         return 420;
@@ -300,7 +302,8 @@
       // ataque especial: projétil, raio, raio elétrico…
       let t=480;
       const sp=lk.special;
-      if(sp==="bolt"){setTimeout(()=>bolt(l,to,lk),120);t=420;}
+      if(AFX){t=AFX.cast(field,{type:lastMove.type,from,to,move:ev.move,cat});if(sp==="quake"||AFX.styleOf(lastMove.type,ev.move)==="wide"){shake(field,8);setTimeout(()=>shake(field,6),220);}}
+      else if(sp==="bolt"){setTimeout(()=>bolt(l,to,lk),120);t=420;}
       else if(sp==="beam"||sp==="stream"){t=beam(l,from,to,lk,{width:Math.max(16,from.s*(sp==="stream"?.2:.15)),dur:700});if(sp==="stream")for(let i=0;i<6;i++)setTimeout(()=>travel(l,from,to,lk,{size:12,dur:380,shape:"bubble",trail:false}),i*60);}
       else if(sp==="rings"){for(let i=0;i<4;i++)setTimeout(()=>travel(l,from,to,lk,{size:from.s*.5,dur:520,shape:"ringwave",trail:false}),i*90);t=600;}
       else if(sp==="leaves"||sp==="swarm"||sp==="sparkles"||sp==="wisps"){for(let i=0;i<8;i++)setTimeout(()=>travel(l,{x:from.x+R(-20,20),y:from.y+R(-20,20),s:from.s},to,lk,{size:Math.max(12,from.s*R(.1,.17)),dur:520,shape:lk.shape,trail:false}),i*45);t=640;}
@@ -323,13 +326,16 @@
       const big=ev.crit||ev.mult>=2;
       if(ev.crit)flash(field,"#fff",300);
       else if(ev.mult>=2)flash(field,lk.glow,220);
+      if(window.hhAttackFx){window.hhAttackFx.impact(field,{type:lm.type||"Normal",at,big,physical:lm.cat==="physical",move:lm.move});if(lk.tint&&lm.cat!=="physical")tint(field,lk.tint,600);}
+      else{
       if(lm.cat==="physical"&&lk.special==="slash")slashes(l,at,lk,3);
       else if(lm.cat==="physical")impact(l,at,lk,big);
       if(lm.cat!=="physical"&&lk.special==="slash")slashes(l,at,lk,4);
       if(lk.special==="rings")rings(l,at,lk,3,1.6);
       if(lk.tint&&lm.cat!=="physical")tint(field,lk.tint,600);
       burst(l,at,lk,{n:big?24:16,spread:big?1.3:1,size:Math.max(12,at.s*.16)});
-      if(lk.frost){const f=el(l,"s-frost",{width:at.s*1.2+"px",height:at.s*1.2+"px"});anim(f,[{transform:`translate(${at.x-at.s*.6}px,${at.y-at.s*.6}px)`,opacity:0},{opacity:.9,offset:.3},{transform:`translate(${at.x-at.s*.6}px,${at.y-at.s*.6}px)`,opacity:0}],{duration:900});}
+      }
+      if(!window.hhAttackFx&&lk.frost){const f=el(l,"s-frost",{width:at.s*1.2+"px",height:at.s*1.2+"px"});anim(f,[{transform:`translate(${at.x-at.s*.6}px,${at.y-at.s*.6}px)`,opacity:0},{opacity:.9,offset:.3},{transform:`translate(${at.x-at.s*.6}px,${at.y-at.s*.6}px)`,opacity:0}],{duration:900});}
       if(big)shake(field,ev.crit?9:6);
       if(ev.crit)label(field,at,"Crítico!","crit");
       else if(ev.mult>=2)label(field,at,ev.mult>=4?"Extremamente efetivo!":"Super efetivo!","super");
@@ -380,6 +386,16 @@
       l.appendChild(pop);
       anim(pop,[{transform:`translateX(${String(pos).startsWith("foe")?"-110%":"110%"})`,opacity:0},{transform:"translateX(0)",opacity:1,offset:.18},{transform:"translateX(0)",opacity:1,offset:.82},{transform:`translateX(${pos==="foe"?"-110%":"110%"})`,opacity:0}],{duration:1500,easing:"cubic-bezier(.2,.8,.3,1)"});
       return 1100;
+    }
+    if(ev.k==="terrain"){
+      if(ev.end)return 400;
+      const K={electric:["Electric","rgba(255,220,60,.4)","⚡ Electric Terrain"],grassy:["Grass","rgba(90,200,90,.4)","🌿 Grassy Terrain"],psychic:["Psychic","rgba(240,90,170,.4)","🔮 Psychic Terrain"],misty:["Fairy","rgba(250,190,230,.45)","🌸 Misty Terrain"]}[ev.kind];
+      if(!K)return 0;
+      tint(field,K[1],1100);
+      const W=field.clientWidth,H=field.clientHeight;
+      for(let i=0;i<5;i++)burst(l,{x:W*(.1+i*.2),y:H*.86,s:W*.12},look(K[0]),{n:10,size:12,dur:900,delay:i*70});
+      label(field,{x:W/2,y:H*.62,s:W*.1},K[2],"terrain");
+      return 1000;
     }
     if(ev.k==="domain"){
       const at=center(field,P(ev.side));

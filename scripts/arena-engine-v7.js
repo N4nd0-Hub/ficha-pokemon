@@ -112,7 +112,7 @@
       const side=(info)=>({id:info.id,name:info.name,active:0,needSwitch:false,pending:null,hazards:{tspikes:0,rocks:false,spikes:0,web:false},field:{},faintedLastTurn:false,
         gim:{mega:null,tera:null,z:false},items:!!info.items,healMult:info.healMult??1,
         team:info.team.map(monState)});
-      const b={id,format,turn:1,phase:"choose",winner:null,reason:"",weather:null,trickRoom:0,damage:dmgMode==="matrix"?"matrix":"classic",
+      const b={id,format,turn:1,phase:"choose",winner:null,reason:"",weather:null,terrain:null,trickRoom:0,damage:dmgMode==="matrix"?"matrix":"classic",
         sides:{p1:side(p1),p2:side(p2)},teams:{p1:p1.team.map(prepMon),p2:p2.team.map(prepMon)},events:[],dbl:slots===2,_tg:{}};
       if(b.dbl){
         // segundo Pokémon de cada treinador: herda time, perigos, campo e gimmicks do lado
@@ -204,6 +204,7 @@
         if(ms.status==="par")v=Math.floor(v/2);
         if(b.weather&&(m.abil.weatherSpeed===b.weather.kind||(m.abil.weatherSpeed==="hail"&&b.weather.kind==="snow")))v*=2;
         else if(m.abil.weatherSpeed==="sand"&&b.domain?.sand)v*=2;
+        if(m.abil.terrainSpeed&&b.terrain?.kind===m.abil.terrainSpeed)v*=2;
         if(b.sides[s].field.tailwind>0||(b.domain?.tailwind&&domAlly(b,s)))v*=2;
       }
       return v;
@@ -242,6 +243,8 @@
       const ms=activeState(b,s),mon=activeMon(b,s),types=typesOf(b,s);
       if(ms.fainted)return "fainted";
       if(mon.abil.immune.status.has(st))return "ability";
+      if(b.terrain?.kind==="misty"&&grounded(b,s)&&(MAJOR.has(st)||st==="cnf"))return "terrain";
+      if(b.terrain?.kind==="electric"&&st==="slp"&&grounded(b,s))return "terrain";
       if((st==="brn"||st==="dbrn")&&types.includes("Fire"))return "type";
       if(st==="par"&&types.includes("Electric"))return "type";
       if((st==="psn"||st==="tox")&&(types.includes("Poison")||types.includes("Steel")))return "type";
@@ -252,7 +255,8 @@
     }
     function giveStatus(b,s,st,events,src){
       const why=canStatus(b,s,st);const ms=activeState(b,s),mon=activeMon(b,s);
-      if(why){if(why==="ability"||why==="type")events.push({k:"status",side:s,mon:mon.name,st,fail:why,src:why==="ability"?mon.abil.name:""});return false;}
+      if(why){if(why==="ability"||why==="type")events.push({k:"status",side:s,mon:mon.name,st,fail:why,src:why==="ability"?mon.abil.name:""});
+        else if(why==="terrain")events.push({k:"info",text:`O ${T_LABEL()[b.terrain.kind]} protegeu ${mon.name}!`});return false;}
       if(st==="cnf")ms.cnf=d(3);
       else{ms.status=st;if(st==="slp")ms.slp=d(3);if(st==="tox")ms.tox=1;}
       events.push({k:"status",side:s,mon:mon.name,st,src});
@@ -298,6 +302,16 @@
       events.push({k:"weather",kind,turns,src});
       for(const x of posOf(b))if(b.sides[x].active!=null)paradoxCheck(b,x,events);
     }
+    const T_LABEL=()=>RULES.TERRAIN_LABEL||{electric:"Electric Terrain",grassy:"Grassy Terrain",psychic:"Psychic Terrain",misty:"Misty Terrain"};
+    const onTerrain=(b,s,kind)=>b.terrain?.kind===kind&&grounded(b,s);
+    function setTerrain(b,kind,turns,events,src,s){
+      if(s&&/terrain extender/i.test(itemOf(b,s)?.name||""))turns=Math.max(turns,8);
+      if(b.terrain&&b.terrain.kind===kind){b.terrain.turns=Math.max(b.terrain.turns,turns);}
+      else b.terrain={kind,turns};
+      events.push({k:"terrain",kind,turns:b.terrain.turns,src});
+      for(const x of posOf(b))if(b.sides[x].active!=null)paradoxCheck(b,x,events);
+      return true;
+    }
     function onEnter(b,s,events,start){
       const side=b.sides[s],ms=activeState(b,s),mon=activeMon(b,s),A=mon.abil,foe=other(s);
       ms.part=true;
@@ -336,6 +350,7 @@
       const say=()=>{if(!shown.length){shown.push(1);events.push({k:"ability",side:s,mon:mon.name,name:A.name});}};
       if(A.domain&&!ms.fainted){say();invokeDomain(b,s,A.domain,events);}
       if(A.onEnter.weather){say();setWeather(b,A.onEnter.weather.kind,A.onEnter.weather.turns,events,A.name,s);}
+      if(A.onEnter.terrain){say();setTerrain(b,A.onEnter.terrain.kind,A.onEnter.terrain.turns,events,A.name,s);}
       if(A.onEnter.field?.kind==="royal"){say();side.field.royal=A.onEnter.field.turns;side.field.royalOwner=side.active;events.push({k:"field",side:s,kind:"royal",turns:side.field.royal});
         if(!activeState(b,foe).fainted)addStage(b,foe,"spe",-1,events,{src:"Campo Real",fromFoe:true});}
       for(const st of A.onEnter.stages){
@@ -366,7 +381,7 @@
       const ms=activeState(b,s);if(!ms||ms.fainted)return;
       const mon=activeMon(b,s),P=mon.abil?.proto;
       if(P){
-        const on=!!((P.weather&&b.weather?.kind===P.weather)||ms.boosterOn);
+        const on=!!((P.weather&&b.weather?.kind===P.weather)||(P.terrain&&b.terrain?.kind===P.terrain)||ms.boosterOn);
         if(on&&!ms.protoOn){
           ms.protoOn=true;ms.protoStat=bestStat(mon);
           events.push({k:"ability",side:s,mon:mon.name,name:mon.abil.name});
@@ -593,6 +608,9 @@
         if((w==="rain"&&mtype==="Fire")||(w==="sun"&&mtype==="Water")){pen+=1;notes.push(RULES.WEATHER_LABEL[w]+" −1 QD");}
         for(const wb of A.abil.weatherBoost)if((wb.weather===w||(wb.weather==="hail"&&w==="snow"))&&(!wb.types?.length||wb.types.includes(mtype)))q(wb.dice,`${A.abil.name} +${wb.dice} QD`);
       }
+      if(b.terrain){const tk=b.terrain.kind,TT={electric:"Electric",grassy:"Grass",psychic:"Psychic"}[tk],L=T_LABEL()[tk];
+        if(TT===mtype&&grounded(b,atkSide)){add+=1;notes.push(`${L} +1 QD`);}
+        if(tk==="misty"&&mtype==="Dragon"&&grounded(b,defSide)){pen+=1;notes.push(`${L} −1 QD`);}}
       if(b.domain?.sand&&b.weather?.kind!=="sand")for(const wb of A.abil.weatherBoost)if(wb.weather==="sand"&&(!wb.types?.length||wb.types.includes(mtype)))q(wb.dice,`${A.abil.name} +${wb.dice} QD`);
       // abilities e efeitos do atacante
       if(A.abil.pinch===mtype&&aS.hp*3<=aS.maxHp)q(1,`${A.abil.name} +1 QD`);
@@ -833,6 +851,7 @@
         const ok=fm&&!ctx.acted.has(tSide)&&(M.needFoePriority?movePriority(fm)>0:String(fm.category||"").toLowerCase()!=="status");
         if(!ok){fail(M.needFoePriority?"só funciona contra um golpe de prioridade":"só funciona se o alvo for atacar");return;}
       }
+      if(b.terrain?.kind==="psychic"&&grounded(b,tSide)&&baseSide(tSide)!==baseSide(s)&&movePriority(move)>0&&cat!=="status"){fail("o Psychic Terrain protegeu o alvo de golpes de prioridade");return;}
       if(b.domain?.prioShield&&domAlly(b,tSide)&&!domAlly(b,s)&&movePriority(move)>0&&cat!=="status"){fail(`o ${b.domain.name} desviou o golpe de prioridade`);return;}
       if(M.selfKO)ctx.selfKO.add(s);
       // falhas de condição
@@ -878,6 +897,7 @@
         if(fx.rest){aS.status="slp";aS.slp=2;heal(b,s,aS.maxHp,events,move.name);events.push({k:"status",side:s,mon:A.name,st:"slp",src:move.name});}
         if(fx.selfCrit){aS.crit+=fx.selfCrit;events.push({k:"info",text:`${A.name} se concentrou: crítico aumentado em ${fx.selfCrit} estágio${fx.selfCrit>1?"s":""}.`});}
         if(fx.weather)setWeather(b,fx.weather.kind,fx.weather.turns,events,move.name,s);
+        if(fx.terrain)setTerrain(b,fx.terrain.kind,fx.terrain.turns,events,move.name,s);
         if(fx.hazard==="tspikes"&&hazardBlocked(b,tSide))events.push({k:"info",text:`O ${b.domain.name} não deixa perigos ali.`});
         else if(fx.hazard==="tspikes"){const h=b.sides[tSide].hazards;h.tspikes=Math.min(2,h.tspikes+1);events.push({k:"hazard",side:tSide,kind:"tspikes",layers:h.tspikes});}
         if(fx.haze){for(const x of posOf(b)){activeState(b,x).stages=[];}events.push({k:"info",text:"Todos os estágios foram zerados."});}
@@ -891,7 +911,7 @@
           heal(b,s,Math.max(1,Math.floor(aS.maxHp/16)),events,"Royal Command");
         }else if(A.abil.royal&&side.field.royal>0&&k==="quiver dance"){side.field.royal+=2;events.push({k:"field",side:s,kind:"royal",turns:side.field.royal,extended:true});}
         if(isSound(move))throatSpray(b,s,events);
-        if(!fx.stages.length&&!fx.status.length&&!fx.heal&&!fx.rest&&!fx.selfCrit&&!fx.weather&&!fx.hazard&&!fx.haze&&!fx.field&&!fx.nextDouble&&!fx.nextHalf&&!(A.abil.royal&&k==="quiver dance")){
+        if(!fx.stages.length&&!fx.status.length&&!fx.heal&&!fx.rest&&!fx.selfCrit&&!fx.weather&&!fx.terrain&&!fx.hazard&&!fx.haze&&!fx.field&&!fx.nextDouble&&!fx.nextHalf&&!(A.abil.royal&&k==="quiver dance")){
           ev.status=true;ev.desc=String(move.desc||"").slice(0,160);
         }
         return;
@@ -932,6 +952,12 @@
       if(M.power==="boosts")power=20+20*["atk","def","spa","spd","spe","acc","eva"].reduce((t,x)=>t+Math.max(0,stageTotal(aS,x)),0);
       if(M.power==="acrobatics"&&!itemOf(b,s))power*=2;
       if(M.power==="brine"&&tS.hp*2<=tS.maxHp)power*=2;
+      if(b.terrain){const tk=b.terrain.kind,TT={electric:"Electric",grassy:"Grass",psychic:"Psychic",misty:"Fairy"}[tk];
+        if(k==="terrain pulse"&&grounded(b,s)){power*=2;move={...move,type:TT};}
+        if(k==="rising voltage"&&tk==="electric"&&grounded(b,tSide))power*=2;
+        if(k==="expanding force"&&tk==="psychic"&&grounded(b,s))power=Math.floor(power*1.5);
+        if(k==="misty explosion"&&tk==="misty"&&grounded(b,s))power=Math.floor(power*1.5);
+        if(tk==="grassy"&&/^(earthquake|bulldoze|magnitude)$/.test(k)&&grounded(b,tSide))power=Math.floor(power/2);}
       if(M.power==="weather"&&!b.weather&&b.domain?.sand){power*=2;move={...move,type:"Rock"};}
       if(M.power==="weather"&&b.weather){power*=2;const wt={sun:"Fire",rain:"Water",sand:"Rock",hail:"Ice",snow:"Ice"}[b.weather.kind];if(wt)move={...move,type:wt};}
       if(M.knockOff&&itemOf(b,tSide))power=Math.floor(power*1.5);
@@ -1346,6 +1372,7 @@
           else if(b.weather.kind==="sand"&&!t.some(x=>["Rock","Ground","Steel"].includes(x)))hurt(b,s,sum(roll(1)),events,"sand");
           else if(b.weather.kind==="hail"&&!t.includes("Ice"))hurt(b,s,sum(roll(1)),events,"hail");
         }
+        if(!ms.fainted&&b.terrain?.kind==="grassy"&&grounded(b,s)&&ms.hp<ms.maxHp)heal(b,s,Math.max(1,Math.floor(ms.maxHp/16)),events,"Grassy Terrain");
         if(!ms.fainted&&b.domain?.sand&&b.weather?.kind!=="sand"&&!itemOf(b,s)?.goggles&&!typesOf(b,s).some(x=>["Rock","Ground","Steel"].includes(x)))hurt(b,s,sum(roll(1)),events,b.domain.name);
         if(ms.fainted)continue;
         // item segurado no fim da rodada
@@ -1395,6 +1422,7 @@
         if(side.field.royal>0){side.field.royal--;if(side.field.royal===0)events.push({k:"field",side:s,kind:"royal",turns:0,end:true});}
         side.faintedLastTurn=!!side.faintedThisTurn;side.faintedThisTurn=false;
       }
+      if(b.terrain){b.terrain.turns--;if(b.terrain.turns<=0){events.push({k:"terrain",kind:b.terrain.kind,turns:0,end:true});b.terrain=null;for(const x of posOf(b))if(b.sides[x].active!=null)paradoxCheck(b,x,events);}}
       if(b.weather&&!b.domain?.holdWeather?.includes(b.weather.kind)){b.weather.turns--;if(b.weather.turns<=0){events.push({k:"weather",kind:b.weather.kind,turns:0,end:true});b.weather=null;for(const x of posOf(b))paradoxCheck(b,x,events);}}
     }
 
@@ -1461,7 +1489,8 @@
         else if(quick)heldSay(b,s,events,"agiu primeiro");
         const slow=!quick&&itemOf(b,s)?.slow;
         const ap=(mon.abil?.prio||[]).filter(x=>condOk(x.cond,b,s,s,mv,normT(mv.type)||"Normal",String(mv.category||"").toLowerCase()==="physical")).reduce((m,x)=>Math.max(m,x.n),0);
-        return {s,prio:movePriority(mv)+ap+(quick?.5:slow?-.5:0),spe:effSpeed(b,s),tie:ties[s]};
+        const gg=key(mv.name)==="grassy glide"&&b.terrain?.kind==="grassy"&&grounded(b,s)?1:0;
+        return {s,prio:movePriority(mv)+ap+gg+(quick?.5:slow?-.5:0),spe:effSpeed(b,s),tie:ties[s]};
       }).sort((x,y)=>y.prio-x.prio||(b.trickRoom>0?x.spe-y.spe:y.spe-x.spe)||y.tie-x.tie);
       for(const o of order){
         if(b.phase==="end")break;

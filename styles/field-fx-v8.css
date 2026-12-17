@@ -39,3 +39,10 @@
 .ar7-chip.dom-wind{background:linear-gradient(90deg,#0a4a70,#3aa8e0);border-color:#e8fbff;color:#fff;box-shadow:0 0 10px rgba(140,230,255,.6)}
 .ar7-chip.dom-rock{background:linear-gradient(90deg,#4a3420,#a07a48);border-color:#f0d8a0;color:#fff4d8;box-shadow:0 0 10px rgba(220,180,110,.5)}
 .ar7-chip.dom-water{background:linear-gradient(90deg,#0a2a6a,#2a7ad8);border-color:#bfeaff;color:#fff;box-shadow:0 0 10px rgba(80,170,255,.6)}
+.ar7-chip.ter-electric{background:linear-gradient(90deg,#b88a00,#f0c020);border-color:#fff27a;color:#2a1a00}
+.ar7-chip.ter-grassy{background:linear-gradient(90deg,#2a7a32,#5ab84a);border-color:#c6f29a;color:#fff}
+.ar7-chip.ter-psychic{background:linear-gradient(90deg,#8a2a78,#e05aa8);border-color:#ffd6e8;color:#fff}
+.ar7-chip.ter-misty{background:linear-gradient(90deg,#c070a8,#f0b0d8);border-color:#fff0f8;color:#3a1030}
+/* golpes em pixel art */
+.ar7-field .afx8{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges}
+.ar7-p.s-label.terrain{color:#fff;font-size:18px}

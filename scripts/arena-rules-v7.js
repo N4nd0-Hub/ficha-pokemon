@@ -55,6 +55,8 @@
     ["snow",/\bneve\b|\bsnow\b|nevasca|snowscape/i]
   ];
   const WEATHER_LABEL={rain:"Chuva",sun:"Sol forte",sand:"Tempestade de areia",hail:"Granizo",snow:"Neve"};
+  const TERRAIN_MOVES={"electric terrain":"electric","grassy terrain":"grassy","psychic terrain":"psychic","misty terrain":"misty"};
+  const TERRAIN_LABEL={electric:"Electric Terrain",grassy:"Grassy Terrain",psychic:"Psychic Terrain",misty:"Misty Terrain"};
   const WEATHER_MOVES={"rain dance":"rain","sunny day":"sun","sandstorm":"sand","hail":"hail","snowscape":"snow","chilly reception":"snow"};
   function weatherKey(s){for(const [k,re] of WEATHER)if(re.test(s))return k;return null;}
 
@@ -223,7 +225,7 @@
   let ALIAS=null;
   function canon(s){
     const k=key(String(s||"").replace(/[’‘`´]/g,"'"));
-    if(!ALIAS){ALIAS=new Map();for(const t of [PROTECT,POWDER,new Set(Object.keys(PRIORITY)),new Set(Object.keys(KNOWN)),new Set(Object.keys(MULTI)),new Set(Object.keys(MECH)),new Set(Object.keys(WEATHER_MOVES)),...Object.values(SEMI_HIT).map(o=>new Set(Object.keys(o)))])for(const x of t)if(flat(x)!==x)ALIAS.set(flat(x),x);}
+    if(!ALIAS){ALIAS=new Map();for(const t of [PROTECT,POWDER,new Set(Object.keys(PRIORITY)),new Set(Object.keys(KNOWN)),new Set(Object.keys(MULTI)),new Set(Object.keys(MECH)),new Set(Object.keys(WEATHER_MOVES)),new Set(Object.keys(TERRAIN_MOVES)),...Object.values(SEMI_HIT).map(o=>new Set(Object.keys(o)))])for(const x of t)if(flat(x)!==x)ALIAS.set(flat(x),x);}
     return ALIAS.get(flat(k))||k;
   }
   /* Golpe exclusivo: mecânica escolhida no formulário (move.mechanic) ou escrita
@@ -265,6 +267,7 @@
     fx.priority=pm?(pm[1]==="+"?1:-1)*Number(pm[2]):(PRIORITY[name]||0);
     if(HEAL50.has(name))fx.heal=50;
     if(WEATHER_MOVES[name])fx.weather={kind:WEATHER_MOVES[name],turns:5};
+    if(TERRAIN_MOVES[name]){fx.terrain={kind:TERRAIN_MOVES[name],turns:5};fx.stages=[];fx.status=[];}
     for(const s of sentences(text)){
       const low=s.toLowerCase();
       if(/prioridade|priority/i.test(s)&&!/estágio|stage|chance|dano|power|poder/i.test(s.replace(/prioridade\s*[+\-−–]\s*\d/i,"")))continue;
@@ -369,7 +372,7 @@
 
   /* ---------------- Abilities ---------------- */
   function emptyAbility(name){
-    return {name:String(name||""),onEnter:{stages:[],weather:null,field:null,foeAccFirstTurn:0},onHit:[],onKO:{stages:[],healPct:0,nextPhys:0},
+    return {name:String(name||""),onEnter:{stages:[],weather:null,terrain:null,field:null,foeAccFirstTurn:0},onHit:[],onKO:{stages:[],healPct:0,nextPhys:0},
       lowHp:null,weatherSpeed:null,weatherBoost:[],pinch:null,immune:{status:new Set(),flinch:false,powder:false,drain:false,types:new Set(),intimidate:false,statDrop:false},
       absorb:{},onHurtContact:[],dmgTaken:[],tinted:false,maxHits:false,endTurn:{stages:[],healPct:0},sturdy:false,guts:false,
       critMode:null,aerial:false,keepOnMiss:false,ruin:[],notes:[],dmgBoost:[],guard:[],autoCrit:[],prio:[],seFlat:0,scale:[],entryTurn:null};
@@ -380,6 +383,9 @@
     "tablets of ruin":a=>a.ruin.push({stat:"atk",pct:25}),"vessel of ruin":a=>a.ruin.push({stat:"spa",pct:25}),
     "drizzle":a=>a.onEnter.weather={kind:"rain",turns:5},"drought":a=>a.onEnter.weather={kind:"sun",turns:5},
     "sand stream":a=>a.onEnter.weather={kind:"sand",turns:5},"snow warning":a=>a.onEnter.weather={kind:"snow",turns:5},
+    "electric surge":a=>a.onEnter.terrain={kind:"electric",turns:5},"grassy surge":a=>a.onEnter.terrain={kind:"grassy",turns:5},
+    "psychic surge":a=>a.onEnter.terrain={kind:"psychic",turns:5},"misty surge":a=>a.onEnter.terrain={kind:"misty",turns:5},
+    "hadron engine":a=>a.onEnter.terrain={kind:"electric",turns:5},"surge surfer":a=>a.terrainSpeed="electric",
     "swift swim":a=>a.weatherSpeed="rain","chlorophyll":a=>a.weatherSpeed="sun","sand rush":a=>a.weatherSpeed="sand","slush rush":a=>a.weatherSpeed="hail",
     "speed boost":a=>a.endTurn.stages.push({who:"self",stat:"spe",n:1}),
     "static":a=>a.onHurtContact.push({st:"par",chance:30}),"poison point":a=>a.onHurtContact.push({st:"psn",chance:30}),"flame body":a=>a.onHurtContact.push({st:"brn",chance:30}),
@@ -398,7 +404,7 @@
      e bônus escritos: "+1QD em golpes físicos Ground e Fighting", "+20 de Speed",
      "na primeira vez … reduz em −1QD o dano físico recebido até o fim do turno". */
   function parseParadox(a,nm,T){
-    a.proto={weather:nm==="protosynthesis"?"sun":null,mult:1.3,speMult:1.5,boost:null,speedFlat:0,firstGuard:null};
+    a.proto={weather:nm==="protosynthesis"?"sun":null,terrain:nm==="quark drive"?"electric":null,mult:1.3,speMult:1.5,boost:null,speedFlat:0,firstGuard:null};
     for(const s of sentences(T)){
       const b=/golpes\s+(f[íi]sicos|especiais)?\s*([^.]*?)\s+(?:recebem|ganham|causam)\s*\+\s*(\d)\s*(?:QD|dados? da QD)/i.exec(s);
       if(b){a.proto.boost={cat:b[1]?(/f[íi]s/i.test(b[1])?"physical":"special"):null,types:typesIn(b[2]),dice:Number(b[3])};continue;}
@@ -629,7 +635,7 @@
     "water veil":a=>{a.immune.status.add("brn");a.immune.status.add("dbrn");}
   };
 
-  const api={parseScale,parseEntryTurn,canon,moveCond,MECHANICS,parseMove,parseAbility,parseStages,statusKeys,weatherKey,STAT_LABEL,STATUS_LABEL,WEATHER_LABEL,key,SEMI_HIT,MECH};
+  const api={parseScale,parseEntryTurn,canon,moveCond,MECHANICS,parseMove,parseAbility,parseStages,statusKeys,weatherKey,STAT_LABEL,STATUS_LABEL,WEATHER_LABEL,TERRAIN_LABEL,TERRAIN_MOVES,key,SEMI_HIT,MECH};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;
   else root.hhArenaRules=api;
 })(typeof window!=="undefined"?window:globalThis);
