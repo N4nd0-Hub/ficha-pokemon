@@ -496,7 +496,12 @@
   const DOMAINS={
     "firestorm":{kind:"fire",type:"Fire",name:"Domínio das Chamas",powerPct:30,burnOnInvoke:50,burnOnEntry:true,status:"brn",upgrade:{st:"dbrn",chance:40},
       // climas: convive com Sol e Areia; Chuva e Granizo (e Neve, o granizo novo) não acontecem
-      blockWeather:["rain","hail","snow"]}
+      blockWeather:["rain","hail","snow"]},
+    "skyward reign":{kind:"wind",type:"Flying",name:"Domínio dos Ventos Altos",powerPct:30,rainPowerPct:50,tailwind:true,windSure:true,prioShield:true,sweep:"own",blockHazards:"own",
+      blockWeather:["sand"],holdWeather:["rain"]},
+    "shardstorm bastion":{kind:"rock",type:"Rock",name:"Domínio de Pedra",sand:true,hazardBoost:true,shards:true,dust:10,bastion:true},
+    "tidefall":{kind:"water",type:"Water",name:"Domínio das Marés",powerPct:30,weaken:{types:["Fire","Ground","Rock"],pct:30},sweep:"all",blockHazards:"all",foeAcc:10,
+      blockWeather:["sun"],holdWeather:["rain"],rainGuard:1}
   };
   function parseAbility(name,text){
     const a=emptyAbility(name);
