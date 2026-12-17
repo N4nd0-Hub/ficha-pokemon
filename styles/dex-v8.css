@@ -1,0 +1,86 @@
+/* Enciclopédia Pokédex — V8 (visor novo, índice colorido, alfabeto compacto) */
+
+/* alfabeto: uma faixa de teclas pequenas */
+#page4 .encyclopedia-alphabet{display:flex!important;flex-wrap:wrap;gap:4px!important;padding:8px 10px!important}
+#page4 .encyclopedia-letter{flex:1 0 30px;min-width:30px!important;height:30px!important;padding:0!important;border-radius:8px!important;font-size:11px!important;
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 2px 0 rgba(0,0,0,.35)!important;transition:transform .1s}
+#page4 .encyclopedia-letter[data-ency-letter="all"]{flex:0 0 72px}
+#page4 .encyclopedia-letter:hover{transform:translateY(-2px)}
+#page4 .encyclopedia-letter.active{transform:translateY(1px);box-shadow:inset 0 3px 0 rgba(0,0,0,.25)!important}
+
+/* índice */
+#page4 .encyclopedia-index-head{display:flex;align-items:center;gap:8px}
+#page4 .encyclopedia-index-head #encyclopediaResultCount{margin-left:auto}
+#page4 .dx8-rand{width:30px;height:30px;border:2px solid rgba(255,255,255,.35);border-radius:8px;background:rgba(255,255,255,.08);cursor:pointer;font-size:15px;transition:transform .2s}
+#page4 .dx8-rand:hover{transform:rotate(20deg) scale(1.1)}
+#page4 .encyclopedia-entry{--tc:#4fb0e8;position:relative;border-left:5px solid var(--tc)!important;transition:transform .12s,background .12s!important;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 18%,transparent),transparent 60%)!important}
+#page4 .encyclopedia-entry:hover{transform:translateX(4px)}
+#page4 .encyclopedia-entry.active{background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 40%,transparent),color-mix(in srgb,var(--tc) 10%,transparent))!important;box-shadow:0 0 0 2px var(--tc),0 0 14px color-mix(in srgb,var(--tc) 50%,transparent)!important}
+#page4 .encyclopedia-entry-code{border-color:var(--tc)!important;color:#fff!important;background:color-mix(in srgb,var(--tc) 55%,#10141e)!important}
+#page4 .encyclopedia-entry-code.dx8-code{font-size:15px!important}
+
+/* visor */
+#page4 .encyclopedia-reader{padding:14px!important}
+.dx8{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:16px;align-items:start;color:#e8f4ff}
+.dx8.in{animation:dx8Boot .45s steps(6)}
+@keyframes dx8Boot{0%{opacity:0;filter:brightness(2) saturate(0)}50%{opacity:1;filter:brightness(1.6)}100%{filter:none}}
+.dx8-empty{display:grid;place-items:center;min-height:260px;font:700 12px var(--cl-pixel,monospace);color:#9fd8ff;letter-spacing:.08em}
+.dx8-blink{animation:dx8Blink 1s steps(1) infinite;margin-right:6px}
+@keyframes dx8Blink{50%{opacity:0}}
+
+/* tela de identificação */
+.dx8 .dx8-id{position:relative;display:grid;justify-items:center;gap:10px;padding:14px 14px 16px;border:3px solid #0b0f18;border-radius:16px;overflow:hidden;
+  background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--tc) 55%,#fff) 0%,color-mix(in srgb,var(--tc) 70%,#0b1220) 45%,#0b1220 100%);
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.12),0 5px 0 #0b0f18}
+.dx8-id::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+.dx8-id::after{content:"";position:absolute;left:-40%;top:-20%;width:60%;height:140%;transform:rotate(18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);animation:dx8Sweep 4.5s ease-in-out infinite;pointer-events:none}
+@keyframes dx8Sweep{0%,60%{left:-60%}100%{left:130%}}
+.dx8-id>*{position:relative;z-index:1}
+.dx8-top{width:100%;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.dx8-kind{padding:3px 8px;border:2px solid rgba(0,0,0,.5);border-radius:6px;background:rgba(0,0,0,.35);font:700 9px var(--cl-pixel,monospace);letter-spacing:.08em}
+.dx8-no{font:700 12px var(--cl-pixel,monospace);text-shadow:0 2px 0 rgba(0,0,0,.5)}.dx8-no i{font-style:normal;opacity:.6;font-size:9px}
+#page4 .dx8 .dx8-emblem{width:118px;height:118px;display:grid;place-items:center;border-radius:50%!important;border:4px solid #0b0f18;
+  background:radial-gradient(circle at 38% 30%,color-mix(in srgb,var(--tc) 30%,#fff) 0%,var(--tc) 55%,color-mix(in srgb,var(--tc) 60%,#000) 100%)!important;
+  box-shadow:0 0 0 6px rgba(255,255,255,.12),0 0 28px color-mix(in srgb,var(--tc) 70%,transparent),inset 0 -8px 0 rgba(0,0,0,.2);animation:dx8Float 3s ease-in-out infinite}
+@keyframes dx8Float{50%{transform:translateY(-5px)}}
+.dx8-emblem span,.dx8-emblem .dx8-cat{font-style:normal;font-size:54px;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.4);animation:dx8Spin 8s linear infinite}
+@keyframes dx8Spin{to{transform:rotate(360deg)}}
+.dx8-emblem .dx8-cat.status{animation:none}
+.dx8-name{margin:0;max-width:100%;text-align:center;font:400 clamp(15px,1.5vw,21px) var(--cl-title,var(--cl-pixel,monospace));color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.5);line-height:1.15;word-break:break-word}
+.dx8-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+.dx8-tags>span{padding:3px 9px;border:2px solid rgba(0,0,0,.45);border-radius:99px;background:rgba(255,255,255,.88);color:#1a2030;font:700 9.5px var(--cl-pixel,monospace)}
+.dx8-tags>span.gold{background:linear-gradient(#fff3b8,#ffd23f)}
+.dx8-tags>span.ty{padding:0;border:0;background:none}
+.dx8-tags>span.cat{color:#fff}.dx8-tags .cat.physical{background:#e8613a}.dx8-tags .cat.special{background:#4f6fe0}.dx8-tags .cat.status{background:#8a8f9c}
+
+/* dados */
+.dx8-data{display:grid;gap:12px;min-width:0}
+.dx8-box{padding:12px 14px;border:3px solid #0b0f18;border-radius:14px;background:linear-gradient(180deg,#0f2a20,#0b1d17);box-shadow:inset 0 0 0 2px rgba(120,255,170,.12),0 4px 0 #0b0f18;position:relative;overflow:hidden}
+.dx8-box::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px)}
+.dx8-box h4{position:relative;margin:0 0 8px;font:700 10px var(--cl-pixel,monospace);letter-spacing:.1em;color:#7dffb0;text-shadow:0 0 6px rgba(125,255,176,.5)}
+.dx8-box p{position:relative;margin:0;font:600 14px/1.55 system-ui,sans-serif;color:#d9ffe8;white-space:pre-line}
+.dx8-box.small p{font-size:12.5px;color:#b9e8cc}
+.dx8-text.typing::after{content:"▌";animation:dx8Blink .5s steps(1) infinite;color:#7dffb0}
+.dx8-loading{color:#9fd8ff!important}
+.dx8-dots i{font-style:normal;animation:dx8Blink 1s steps(1) infinite}.dx8-dots i:nth-child(2){animation-delay:.33s}.dx8-dots i:nth-child(3){animation-delay:.66s}
+.dx8-gauges{display:grid;gap:8px;padding:12px 14px;border:3px solid #0b0f18;border-radius:14px;background:#111826;box-shadow:0 4px 0 #0b0f18}
+.dx8-gauges>div{display:grid;grid-template-columns:78px minmax(0,1fr) auto;align-items:center;gap:10px}
+.dx8-gauges small{font:700 9.5px var(--cl-pixel,monospace);color:#9fb3cc;letter-spacing:.08em}
+.dx8-gauges b{font:700 13px var(--cl-pixel,monospace);color:#fff;min-width:52px;text-align:right}
+.dx8-gb{height:14px;border:2px solid #000;border-radius:8px;background:#232c3e;overflow:hidden}
+.dx8-gb i{display:block;height:100%;background:linear-gradient(90deg,#ffb347,#ff5f3a);box-shadow:inset 0 3px 0 rgba(255,255,255,.3);transform-origin:left;animation:dx8Grow .7s cubic-bezier(.3,1.3,.5,1) both}
+.dx8-gb.acc i{background:linear-gradient(90deg,#7fd6ff,#3f8fe8)}
+@keyframes dx8Grow{from{transform:scaleX(0)}}
+.dx8-chips{display:flex;flex-wrap:wrap;gap:5px}
+.dx8-chips span{padding:3px 9px;border:2px solid #0b0f18;border-radius:99px;background:#1d2a40;color:#cfe6ff;font:700 9.5px var(--cl-pixel,monospace)}
+.dx8-actions{display:flex;flex-wrap:wrap;gap:8px}
+#page4 .dx8-btn{display:inline-flex!important;align-items:center;gap:6px;min-height:38px;padding:8px 14px!important;border:3px solid #0b0f18!important;border-radius:12px!important;font:700 10.5px var(--cl-pixel,monospace)!important;cursor:pointer;
+  background:linear-gradient(#2f3a52,#1d2538)!important;color:#e8f4ff!important;box-shadow:0 4px 0 #0b0f18!important;transition:transform .12s}
+#page4 .dx8-btn:hover{transform:translateY(-2px)}#page4 .dx8-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0b0f18!important}
+#page4 .dx8-btn.go{background:linear-gradient(#5fe08a,#2fae58)!important;color:#08210f!important}
+#page4 .dx8-btn.ghost{background:linear-gradient(#e8eef8,#c4cedd)!important;color:#1a2030!important}
+#page4 .dx8-btn:disabled{opacity:.5;cursor:wait}
+
+@media (max-width:980px){.dx8{grid-template-columns:1fr}#page4 .dx8 .dx8-emblem{width:96px;height:96px}.dx8-emblem span,.dx8-emblem .dx8-cat{font-size:44px}}
+@media (prefers-reduced-motion:reduce){.dx8 *{animation:none!important}}
