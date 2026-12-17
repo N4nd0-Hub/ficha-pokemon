@@ -19,3 +19,11 @@
 .ar7-field.ff8-on .ar7-spot{z-index:auto}
 .ar7-field.ff8-on .ar7-spot>*{z-index:3}
 .ar7-field.ff8-on .ar7-spot>.ar7-hud{z-index:6}
+/* Domínios: faixa de abertura e selo */
+.ar7-p.s-domain{left:50%;top:42%;display:flex;align-items:center;gap:12px;padding:10px 26px 10px 14px;border:3px solid #ffd23f;border-radius:6px;background:linear-gradient(90deg,#3a0a04,#a8200c 45%,#ff6a1a);color:#fff;box-shadow:0 0 0 3px #3a0a04,0 0 34px rgba(255,120,30,.75);z-index:4;white-space:nowrap}
+.ar7-p.s-domain i{width:34px;height:34px;flex:none;border:2px solid #ffd23f;border-radius:50%;background:radial-gradient(circle at 50% 65%,#fff6c0 0 18%,#ffb02a 30%,#ff5a10 55%,#7a1004 75%);animation:ff8sigil 1s linear infinite;box-shadow:0 0 14px #ff8a2a}
+.ar7-p.s-domain span{display:grid;gap:2px}
+.ar7-p.s-domain small{font:700 8px var(--cl-pixel,monospace);text-transform:uppercase;letter-spacing:.12em;color:#ffe2a8}
+.ar7-p.s-domain b{font:900 17px var(--cl-pixel,monospace);text-transform:uppercase;letter-spacing:.1em;color:#ffd23f;text-shadow:0 2px 0 #3a0a04}
+@keyframes ff8sigil{to{transform:rotate(360deg)}}
+.ar7-chip.dom-fire{background:linear-gradient(90deg,#7a1004,#e0501e);border-color:#ffd23f;color:#fff3c4;box-shadow:0 0 10px rgba(255,110,30,.6)}

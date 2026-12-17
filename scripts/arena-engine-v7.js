@@ -265,6 +265,19 @@
       return true;
     }
 
+    /* ---------- Domínios ---------- */
+    function invokeDomain(b,s,D,events){
+      const side=b.sides[s],mon=activeMon(b,s);
+      if(b.domain&&!(b.domain.side===s&&b.domain.idx===side.active))endDomain(b,events,"foi substituído");
+      b.domain={...D,side:s,idx:side.active,owner:mon.name};
+      events.push({k:"domain",kind:D.kind,side:s,mon:mon.name,name:D.name});
+      for(const x of posOf(b)){if(x===s||!upAt(b,x))continue;
+        if(D.burnOnInvoke&&d(100)<=D.burnOnInvoke)giveStatus(b,x,D.status,events,D.name);}
+    }
+    function endDomain(b,events,why){
+      const D=b.domain;if(!D)return;b.domain=null;
+      events.push({k:"domain",kind:D.kind,side:D.side,mon:D.owner,name:D.name,end:true,why});
+    }
     /* ---------- Entrada em campo ---------- */
     function setWeather(b,kind,turns,events,src,s){
       if(s&&itemOf(b,s)?.weatherTurns)turns=Math.max(turns,itemOf(b,s).weatherTurns);
@@ -296,8 +309,12 @@
       if(side.healWish&&!ms.fainted){side.healWish=false;ms.status=null;ms.slp=0;ms.tox=0;events.push({k:"info",text:`O desejo de cura envolveu ${mon.name}!`});heal(b,s,ms.maxHp,events,"Healing Wish");}
       // Campo Real do outro lado: −1 Speed em quem entra
       if(!start&&b.sides[foe].field.royal>0)addStage(b,s,"spe",-1,events,{src:"Campo Real",fromFoe:true});
+      // entrou com um Domínio já ativo: recebe o efeito na hora
+      if(!start&&b.domain&&!(b.domain.side===s&&b.domain.idx===side.active)&&b.domain.burnOnEntry&&!ms.fainted){
+        events.push({k:"info",text:`${mon.name} entrou no ${b.domain.name}!`});giveStatus(b,s,b.domain.status,events,b.domain.name);}
       const shown=[];
       const say=()=>{if(!shown.length){shown.push(1);events.push({k:"ability",side:s,mon:mon.name,name:A.name});}};
+      if(A.domain&&!ms.fainted){say();invokeDomain(b,s,A.domain,events);}
       if(A.onEnter.weather){say();setWeather(b,A.onEnter.weather.kind,A.onEnter.weather.turns,events,A.name,s);}
       if(A.onEnter.field?.kind==="royal"){say();side.field.royal=A.onEnter.field.turns;side.field.royalOwner=side.active;events.push({k:"field",side:s,kind:"royal",turns:side.field.royal});
         if(!activeState(b,foe).fainted)addStage(b,foe,"spe",-1,events,{src:"Campo Real",fromFoe:true});}
@@ -704,7 +721,8 @@
     }
     function checkFaint(b,s,events){
       const ms=activeState(b,s);
-      if(ms.hp<=0&&!ms.fainted){ms.fainted=true;ms.status=null;events.push({k:"faint",side:s,mon:activeMon(b,s).name});b.sides[s].faintedThisTurn=true;return true;}
+      if(ms.hp<=0&&!ms.fainted){ms.fainted=true;ms.status=null;events.push({k:"faint",side:s,mon:activeMon(b,s).name});b.sides[s].faintedThisTurn=true;
+        if(b.domain&&b.domain.side===s&&b.domain.idx===b.sides[s].active)endDomain(b,events,"desmaiou");return true;}
       return false;
     }
     function lowHpCheck(b,s,events){
@@ -892,6 +910,7 @@
       if(M.knockOff&&itemOf(b,tSide))power=Math.floor(power*1.5);
       if(semiMult>1)power*=semiMult;
       if((k==="solar beam"||k==="solar blade")&&b.weather&&b.weather.kind!=="sun"){power=Math.floor(power/2);}
+      if(b.domain&&normT(move.type)===b.domain.type&&b.domain.powerPct)power=Math.round(power*(1+b.domain.powerPct/100));
       if(M.breakScreens){const F=b.sides[tSide].field;if(F.reflect>0||F.light>0||F.veil>0){F.reflect=0;F.light=0;F.veil=0;events.push({k:"info",text:`${A.name} quebrou as barreiras de ${T.name}!`});}}
       // dano fixo, nocaute e golpes que custam a vida
       if(M.fixed||M.ohko||M.gambit||M.endeavor){
@@ -1154,6 +1173,11 @@
         else heal(b,s,Math.max(1,Math.floor(amount*fx.drain/100*(itemOf(b,s)?.bigRoot||1))),events,move.name);
       }
       const fainted=checkFaint(b,tSide,events);
+      if(!fainted&&amount>0&&b.domain?.upgrade&&mtype===b.domain.type&&d(100)<=b.domain.upgrade.chance){
+        const up=b.domain.upgrade.st;
+        if(tS.status===b.domain.status&&canStatus(b,tSide,up)==="already"&&!abil(b,tSide).immune.status.has(up)){tS.status=up;events.push({k:"status",side:tSide,mon:T.name,st:up,src:b.domain.name});}
+        else giveStatus(b,tSide,up,events,b.domain.name);
+      }
       if(fx.recoil&&amount>0)hurt(b,s,Math.max(1,Math.floor(amount*fx.recoil/100)),events,"recoil");
       // efeitos secundários
       let flinched=false;
@@ -1253,6 +1277,7 @@
       const pass=fromMs.baton?{stages:fromMs.stages.map(x=>({...x})),persist:{...fromMs.persist},sub:fromMs.sub,crit:fromMs.crit}:null;
       if(fromMs.formOn&&fromMs.formBase){b.teams[s][side.active]=fromMs.formBase;fromMs.formOn=false;fromMs.formBase=null;}
       resetVolatile(fromMs);
+      if(b.domain&&b.domain.side===s&&b.domain.idx===side.active)endDomain(b,events,"saiu de campo");
       side.active=idx;side.needSwitch=false;
       events.push({k:"switch",side:s,from,to:activeMon(b,s).name,hp:activeState(b,s).hp});
       {const ns=activeState(b,s);
@@ -1464,7 +1489,7 @@
       const stg={};STAT_KEYS.forEach(k=>{const v=stageTotal(ms,k);if(v)stg[k]=v;});
       return {stg,cnf:ms.cnf>0,crit:ms.crit||0,swagger:ms.swagger>0,field:{...side.field},hazards:{...side.hazards},gim:{...side.gim},items:side.items,evadeStreak:ms.evadeStreak||0,lock:itemOf(b,s)?.choiceLock?ms.lock:null,itemGone:!!ms.itemGone,
         semi:ms.semi||null,forced:ms.recharge?"recharge":ms.charge?ms.charge.name:null,forcedIdx:ms.charge?ms.charge.idx:null,sub:ms.sub||0,perish:ms.perish>0?ms.perish:0,
-        cursed:!!ms.cursed,seeded:!!ms.seeded,taunt:ms.taunt||0,encore:ms.encore?ms.encore.idx:null,disable:ms.disable?ms.disable.idx:null,yawn:ms.yawn||0,trick:b.trickRoom||0,revivalUsed:!!b.revivalUsed?.[String(s).replace(/b$/,"")]};
+        cursed:!!ms.cursed,seeded:!!ms.seeded,taunt:ms.taunt||0,encore:ms.encore?ms.encore.idx:null,disable:ms.disable?ms.disable.idx:null,yawn:ms.yawn||0,trick:b.trickRoom||0,domain:b.domain?{kind:b.domain.kind,side:b.domain.side,owner:b.domain.owner,name:b.domain.name}:null,revivalUsed:!!b.revivalUsed?.[String(s).replace(/b$/,"")]};
     }
 
     const W=f=>(b,...a)=>{CB=b;return f(b,...a);};

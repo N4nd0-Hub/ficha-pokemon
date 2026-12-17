@@ -492,11 +492,17 @@
     }
     return hit;
   }
+  /* Domínios: um por tipo. Ficam ativos enquanto o dono estiver em campo. */
+  const DOMAINS={
+    "firestorm":{kind:"fire",type:"Fire",name:"Domínio das Chamas",powerPct:30,burnOnInvoke:50,burnOnEntry:true,status:"brn",upgrade:{st:"dbrn",chance:40}}
+  };
   function parseAbility(name,text){
     const a=emptyAbility(name);
     const nm=key(name);
     const T=String(text||"");
     if(nm==="protosynthesis"||nm==="quark drive")return parseParadox(a,nm,T);
+    // Domínios (exclusivos dos Pokémon Apex): o motor cuida de tudo, o texto não é lido
+    if(DOMAINS[nm]){a.domain={...DOMAINS[nm]};a.notes.push(a.domain.name);return a;}
     for(const s of sentences(T)){
       const low=s.toLowerCase();
       // fora de combate: ignora

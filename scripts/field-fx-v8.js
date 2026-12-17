@@ -57,9 +57,10 @@
     spikes:"Spikes: fere quem entra em campo deste lado (não afeta quem voa).",
     tspikes:"Toxic Spikes: envenena quem entra em campo deste lado.",
     web:"Sticky Web: quem entra em campo deste lado perde Velocidade.",
-    royal:"Campo Real: o time está sob a proteção real."
+    royal:"Campo Real: o time está sob a proteção real.",
+    domain:"Domínio das Chamas (Firestorm): dura enquanto o dono estiver em campo. Golpes Fire +30% de Power, 40% de chance de Deep Burn, e quem entrar em campo é queimado."
   };
-  function chipKey(ch){const c=ch.className,t=ch.textContent;
+  function chipKey(ch){const c=ch.className,t=ch.textContent;if(/\bdom-/.test(c))return "domain";
     const w=(c.match(/\bw-(\w+)/)||[])[1];if(w)return w;
     if(/Reflect/i.test(t))return "reflect";if(/Light Screen/i.test(t))return "light";if(/Aurora/i.test(t))return "veil";
     if(/Tailwind/i.test(t))return "tailwind";if(/Trick Room/i.test(t))return "trick";if(/Stealth/i.test(t))return "rocks";
@@ -125,6 +126,7 @@
   function poke(st,x,y){
     st.ripples.push({x,y,t:performance.now()});if(st.ripples.length>6)st.ripples.shift();
     const w=st.w;
+    if(st.fx.domain?.kind==="fire"){burst(st,x,y,14,"up","#ffb02a");burst(st,x,y,8,"up","#ffe070");}
     if(w==="rain"){st.parts.push({k:"spl",x,y,t:0,big:1,side:1});burst(st,x,y,10,"up","#d6e8ff");}
     else if(w==="sun"){burst(st,x,y,16,"",Math.random()<.5?"#fff2a8":"#ffd35a");st.flash=Math.max(st.flash,.18);}
     else if(w==="sand"){for(let i=0;i<30;i++){const a=R(0,6.3),r=R(2,10);st.parts.push({k:"swirl",cx:x,cy:y,a,r,life:RI(30,60),age:0,c:"#e8cf96",side:1});}}
@@ -210,6 +212,27 @@
     if(Math.random()<.06)st.parts.push({k:"glint",x:cx+R(-rx,rx)*.8,y:cy-ry*R(.2,.9),age:0,life:18,c:col?`rgb(${col})`:"#ffffff",side:1});
   }
 
+
+  /* Domínio das Chamas: chão em brasa, labaredas na borda, selo girando sob o dono e brasas subindo */
+  function domainFire(st,ctx,now,side){
+    const W=st.W,H=st.H,f=st.focus==="domain"?1.5:1,t=now/120;
+    const g=ctx.createLinearGradient(0,H*.35,0,H);g.addColorStop(0,"rgba(255,90,20,0)");g.addColorStop(1,`rgba(255,80,10,${.32*f})`);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    ctx.fillStyle=`rgba(120,20,0,${.1*f})`;ctx.fillRect(0,0,W,H);
+    // labaredas em pixel na borda de baixo
+    const C=["#5a0c04","#b8200c","#f0501e","#ff9a3a","#ffe070"];
+    for(let x=0;x<W;x++){const h=Math.max(1,Math.round(5+3*Math.sin(x*.35+t*.9)+2*Math.sin(x*.13-t*.6)+(Math.sin(x*12.9898)*43758%1)*2));
+      for(let i=0;i<h;i++){ctx.globalAlpha=.85*f*(1-i/(h+2));ctx.fillStyle=C[Math.min(4,Math.floor(i/h*5))];ctx.fillRect(x,H-1-i,1,1);}}
+    ctx.globalAlpha=1;
+    // selo sob o dono
+    const p=st.geo[side].plat,cx=p.x+p.w/2,cy=p.y+p.h*.45,rx=p.w*.46,ry=Math.max(5,p.h*.34);
+    for(let k=0;k<2;k++){const r=k?.72:1,n=Math.round((rx+ry)*2.2*r),off=(k?-1:1)*now/1500;
+      for(let i=0;i<n;i++){const a=i/n*Math.PI*2+off;if(((i+Math.floor(now/90))%6)<(k?2:4)){ctx.globalAlpha=(.55+.35*Math.sin(now/200+i))*f;ctx.fillStyle=k?"#ffe070":"#ff7a1a";ctx.fillRect(Math.round(cx+Math.cos(a)*rx*r),Math.round(cy+Math.sin(a)*ry*r),1,1);}}}
+    for(let i=0;i<6;i++){const a=i/6*Math.PI*2+now/2200;const x=cx+Math.cos(a)*rx*.86,y=cy+Math.sin(a)*ry*.86;ctx.globalAlpha=.8*f;ctx.fillStyle="#fff2a8";ctx.fillRect(Math.round(x),Math.round(y)-1,1,3);ctx.fillRect(Math.round(x)-1,Math.round(y),3,1);}
+    ctx.globalAlpha=1;
+    // brasas
+    let n=0;for(const q of st.parts)if(q.k==="ember")n++;
+    const want=Math.round(70*dens(st));for(;n<want;n++)st.parts.push({k:"ember",side:1,x:R(0,W),y:R(H*.5,H+4),vy:-R(.25,.9),ph:R(0,6.3),age:0,life:RI(60,160),c:Math.random()<.5?"#ffb02a":(Math.random()<.5?"#ff6a1a":"#ffe070")});
+  }
   function sideFx(st,ctx,now,side,s){
     if(!s)return;
     if(s.veil)dome(st,ctx,now,side,"veil",1.18);
@@ -254,6 +277,11 @@
         case "swirl":{p.age++;p.a+=.18;p.r+=.25;ctx.globalAlpha=Math.max(0,1-p.age/p.life);ctx.fillStyle=p.c;ctx.fillRect(Math.round(p.cx+Math.cos(p.a)*p.r),Math.round(p.cy+Math.sin(p.a)*p.r*.6),2,1);alive=p.age<p.life;break;}
         case "glint":{p.age++;spr(ctx,"spark",p.x,p.y,Math.sin(p.age/p.life*Math.PI));alive=p.age<p.life;break;}
         case "gold":{p.age++;p.y+=p.vy;const a=Math.sin(p.age/p.life*Math.PI);if(p.age%10<5)spr(ctx,"gold",p.x,p.y,a);else{ctx.globalAlpha=a;ctx.fillStyle="#ffd23a";ctx.fillRect(Math.round(p.x),Math.round(p.y),1,1);}alive=p.age<p.life;break;}
+        case "ember":{p.age++;if(ptr){const dx=p.x-ptr.x,dy=p.y-ptr.y;if(dx*dx+dy*dy<180){p.vy-=.08;p.hot=8;}}
+          p.y+=p.vy;p.x+=Math.sin(p.age/12+p.ph)*.35;const a=Math.min(1,p.age/15,(p.life-p.age)/25);
+          ctx.globalAlpha=a;ctx.fillStyle=p.hot>0?"#fff6c0":p.c;ctx.fillRect(Math.round(p.x),Math.round(p.y),1,1);if(p.hot>0)p.hot--;
+          if(p.age%20<3){ctx.globalAlpha=a*.5;ctx.fillRect(Math.round(p.x),Math.round(p.y)+1,1,1);}
+          alive=p.age<p.life&&p.y>-3&&st.fx.domain?.kind==="fire";break;}
         case "bub":{p.age++;p.y-=.3;ringPx(ctx,p.x,p.y,1.5,1.5,"#d88cff",Math.max(0,1-p.age/p.life));alive=p.age<p.life;break;}
         case "wind":case "leaf":{p.age++;p.x+=p.vx;const on=st.fx?.[p.sd]?.tailwind,a=Math.min(1,p.age/10,(p.life-p.age)/10)*(st.focus==="tailwind"?1:.75);
           if(p.k==="leaf"){p.y+=Math.sin(p.age/6+p.ph)*.6;spr(ctx,p.age%16<8?"leaf":"leaf2",p.x,p.y,a);}
@@ -278,6 +306,7 @@
     st.ripples=st.ripples.filter(r=>now-r.t<900);
     overlay(st,ctx,now);
     if(st.fx.trick)trick(st,ctx,now);
+    if(st.fx.domain?.kind==="fire")domainFire(st,ctx,now,st.fx.domain.side==="foe"?"foe":"me");
     hazards(st,ctx,now,"foe",st.fx.foe);hazards(st,ctx,now,"me",st.fx.me);
     sideFx(st,ctx,now,"foe",st.fx.foe);sideFx(st,ctx,now,"me",st.fx.me);
     step(st,ctx,now);
