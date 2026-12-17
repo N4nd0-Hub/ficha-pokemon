@@ -248,3 +248,18 @@ test("Contrary inverte estágios (Close Combat sobe as defesas) e Simple dobra",
   turn(r.e, r.bt, M(0), M(0));
   assert.equal(r.e.stageTotal(r.e.activeState(r.bt, "p1"), "atk"), 2);
 });
+
+test("Ability escrita: golpe sem efeito causa metade e imune cura 1/4 (Unbound Energy)", () => {
+  const R = require("../scripts/arena-rules-v7.js");
+  const ue = R.parseAbility("Unbound Energy", "Golpes não Efetivos causam metade do dano. E ao receber um golpe que é imune cura em 1/4 o HP.");
+  assert.equal(ue.pierceImmune, 0.5);
+  assert.equal(ue.immuneHeal, 25);
+  const shock = mv("Thunder Shock", "Electric", "Special", 40, "", 100);
+  // atacante com Unbound Energy acerta um Ground (imune a Electric)
+  { const { e, bt } = duel([mon("Ue", ["Electric"], { spe: 120 }, [shock], "Unbound Energy", "Golpes não Efetivos causam metade do dano.")], [mon("Chão", ["Ground"], {}, [tackle])]);
+    const ev = turn(e, bt, M(0), M(0)); const h = ev.find(x => x.k === "hit" && x.side === "p2"); assert.ok(h && h.amount > 0 && !h.immune, "o golpe passa pela imunidade"); }
+  // defensor com a cura: Ground é imune a Electric
+  { const { e, bt } = duel([mon("Raio", ["Electric"], { spe: 120 }, [shock])], [mon("Ue", ["Ground"], { hp: 200 }, [tackle], "Unbound Energy", "E ao receber um golpe que é imune cura em 1/4 o HP.")]);
+    e.activeState(bt, "p2").hp = 100;
+    const ev = turn(e, bt, M(0), M(0)); assert.ok(ev.some(x => x.k === "heal" && x.side === "p2" && x.amount === 50)); }
+});
