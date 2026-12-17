@@ -266,11 +266,13 @@
     }
 
     /* ---------- Domínios ---------- */
+    const WX_PT={rain:"a Chuva",sun:"o Sol forte",sand:"a Tempestade de areia",hail:"o Granizo",snow:"a Neve"};
     function invokeDomain(b,s,D,events){
       const side=b.sides[s],mon=activeMon(b,s);
       if(b.domain&&!(b.domain.side===s&&b.domain.idx===side.active))endDomain(b,events,"foi substituído");
       b.domain={...D,side:s,idx:side.active,owner:mon.name};
       events.push({k:"domain",kind:D.kind,side:s,mon:mon.name,name:D.name});
+      if(b.weather&&D.blockWeather?.includes(b.weather.kind)){const w=b.weather.kind;b.weather=null;events.push({k:"weather",kind:w,turns:0,end:true});events.push({k:"info",text:`O ${D.name} dissipou ${WX_PT[w]||w}!`});for(const x of posOf(b))if(b.sides[x].active!=null)paradoxCheck(b,x,events);}
       for(const x of posOf(b)){if(x===s||!upAt(b,x))continue;
         if(D.burnOnInvoke&&d(100)<=D.burnOnInvoke)giveStatus(b,x,D.status,events,D.name);}
     }
@@ -280,6 +282,7 @@
     }
     /* ---------- Entrada em campo ---------- */
     function setWeather(b,kind,turns,events,src,s){
+      if(b.domain?.blockWeather?.includes(kind)){events.push({k:"info",text:`O ${b.domain.name} impede ${WX_PT[kind]||kind}!`});return false;}
       if(s&&itemOf(b,s)?.weatherTurns)turns=Math.max(turns,itemOf(b,s).weatherTurns);
       if(b.weather&&b.weather.kind===kind){b.weather.turns=Math.max(b.weather.turns,turns);}
       else b.weather={kind,turns};

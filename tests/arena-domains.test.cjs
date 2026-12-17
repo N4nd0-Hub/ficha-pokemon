@@ -48,3 +48,16 @@ test("o +30% de Power aumenta o dano dos golpes Fire", () => {
   const hit = ab => { const { e, bt } = duel([mon("Apex", ["Fire"], { spe: 120 }, [ember], ab)], [mon("Alvo", ["Normal"], {}, [splash])], () => 0.5); return turn(e, bt, M(0), M(0)).find(x => x.k === "hit").amount; };
   assert.ok(hit("Firestorm") > hit(""), "com o Domínio o golpe sobe de faixa de dados");
 });
+
+test("o Domínio das Chamas convive com Sol e Areia, mas impede e dissipa Chuva e Granizo", () => {
+  const rain = mv("Rain Dance", "Water", "Status", 0), sunny = mv("Sunny Day", "Fire", "Status", 0), sand = mv("Sandstorm", "Rock", "Status", 0), hail = mv("Hail", "Ice", "Status", 0);
+  rain.desc = "Invoca chuva por 5 turnos."; sunny.desc = "Invoca sol forte por 5 turnos."; sand.desc = "Invoca uma tempestade de areia por 5 turnos."; hail.desc = "Invoca granizo por 5 turnos.";
+  // Drizzle chega primeiro e o Domínio dissipa a chuva
+  { const e = E(() => 0.99); const bt = e.newBattle({ id: "t", format: 6, p1: { id: "A", name: "Ana", team: [mon("Apex", ["Fire"], { spe: 120 }, [splash], "Firestorm")] }, p2: { id: "B", name: "Beto", team: [mon("Kyo", ["Water"], { spe: 10 }, [rain, sunny, sand, hail], "Drizzle")] } });
+    assert.equal(bt.weather, null, "a chuva some com o Domínio");
+    const tryW = i => { e.submit(bt, "p1", M(0)); e.submit(bt, "p2", M(i)); e.resolve(bt); return bt.weather?.kind || null; };
+    assert.equal(tryW(0), null, "Rain Dance falha");
+    assert.equal(tryW(3), null, "Hail falha");
+    assert.equal(tryW(1), "sun", "Sunny Day funciona");
+    assert.equal(tryW(2), "sand", "Sandstorm funciona"); }
+});
