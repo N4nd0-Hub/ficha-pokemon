@@ -72,7 +72,7 @@
       </nav>
       <div class="sum-pages">
         <div class="sum-page" data-sum-page="info">
-          <dl class="sum-table" id="sumInfoTable"></dl>
+          <div class="sum-table si8-host" id="sumInfoTable"></div>
           <div class="sum-slot" data-slot="item"></div>
           <div class="sum-slot" data-slot="happiness"></div>
           <div class="sum-slot" data-slot="nature"></div>
@@ -127,21 +127,59 @@
 
   /* ---------- Conteúdo ---------- */
   const val=v=>v==null||v===""?"—":v;
+  /* INFO: cartão de identificação + blocos (Nature, status base, treinador) */
+  const STAT_PT={hp:"Vida",atk:"Ataque",def:"Defesa",spa:"Atq. Esp.",spd:"Def. Esp.",spe:"Velocidade"};
+  const STAT_AB={hp:"HP",atk:"ATK",def:"DEF",spa:"SPA",spd:"SPD",spe:"SPE"};
+  const ico=(n,sz=16)=>window.hhIcons?.has?.(n)?window.hhIcons.svg(n,sz):"";
   function infoRows(p){
     const types=[norm(p.type1),norm(p.type2)].filter(Boolean);
-    const bst=Object.values(p.baseStats||p.stats||{}).reduce((a,b)=>a+Number(b||0),0);
-    const source=p.apiData?.custom?"Fakemon / Banco H&H":p.apiData?.source==="PokeAPI"?"Oficial (PokéAPI)":"Registro manual";
-    const trainer=state.trainer?.name||"—";
-    return [
-      ["Nº POKÉDEX",esc(String(p.dex||"—").padStart(4,"0"))],
-      ["NOME",`<input class="sum-inline" data-proxy="pokemonName" value="${esc(p.name||"")}" aria-label="Nome">`],
-      ["TIPO",types.map(typeBadge).join(" ")||"—"],
-      ["NÍVEL",`<span class="sum-stepper"><button type="button" data-level-step="-1" aria-label="Baixar nível">−</button><input class="sum-inline num" data-proxy="level" type="number" min="1" max="100" value="${Number(p.level||1)}" aria-label="Nível"><button type="button" data-level-step="1" aria-label="Subir nível">+</button></span>`],
-      ["NATURE",esc(val(p.natureName))],
-      ["BST",String(bst)],
-      ["TREINADOR",esc(trainer)],
-      ["ORIGEM",esc(source)]
-    ].map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("");
+    const stats=p.baseStats||p.stats||{};const keys=["hp","atk","def","spa","spd","spe"];
+    const bst=keys.reduce((a,k)=>a+Number(stats[k]||0),0);
+    const custom=!!p.apiData?.custom,official=p.apiData?.source==="PokeAPI";
+    const source=custom?"Fakemon · Banco H&H":official?"Oficial · PokéAPI":"Registro manual";
+    const trainer=state.trainer?.name||"Treinador";
+    const nat=(typeof POKEMON_NATURES!=="undefined"?POKEMON_NATURES:[]).find(n=>String(n.name).toLowerCase()===String(p.natureName||"").toLowerCase());
+    const lv=Math.max(1,Math.min(100,Number(p.level||1)));
+    const dex=String(p.dex||"").replace(/\D/g,"").padStart(4,"0")||"----";
+    const tr=window.hhTrainerSprites?.byName?.(trainer);let trImg="";try{if(tr)trImg=window.hhTrainerSprites.url(tr.id,"down",0);}catch(e){}
+    const since=(Array.isArray(p.diary)&&p.diary.length)?Math.min(...p.diary.map(d=>Number(d.at)||Infinity)):0;
+    const sinceTxt=since&&isFinite(since)?new Date(since).toLocaleDateString("pt-BR",{day:"2-digit",month:"short",year:"numeric"}):"";
+    const bars=keys.map(k=>{const v=Number(stats[k]||0),w=Math.max(3,Math.min(100,v/180*100));
+      const cls=nat&&nat.plus===k?"up":nat&&nat.minus===k?"down":"";
+      return `<div class="si8-bar ${cls}" title="${STAT_PT[k]}: ${v}"><small>${STAT_AB[k]}</small><span><i style="width:${w}%;--h:${Math.round(Math.min(v,180)/180*120)}"></i></span><b>${v}</b></div>`;}).join("");
+    return `<div class="si8">
+      <div class="si8-id">
+        <div class="si8-dex" title="Número na Pokédex"><span class="si8-dexball" aria-hidden="true"></span><small>Nº</small><b>${esc(dex)}</b></div>
+        <div class="si8-main">
+          <label class="si8-namefield" title="Clique para renomear">${ico("note",14)}<input class="sum-inline si8-name" data-proxy="pokemonName" value="${esc(p.name||"")}" maxlength="40" aria-label="Nome" spellcheck="false"></label>
+          <div class="si8-types">${types.map(t=>`<button type="button" class="si8-type" data-sum-goto="types" title="Ver fraquezas e resistências">${typeBadge(t)}</button>`).join("")||"<span class='si8-muted'>Sem tipo</span>"}</div>
+          <span class="si8-origin ${custom?"fk":official?"of":"mn"}">${ico(custom?"sprout":official?"pokeball":"note",14)}${esc(source)}</span>
+        </div>
+        <div class="si8-level" style="--p:${lv}">
+          <button type="button" data-level-step="-1" aria-label="Baixar nível">−</button>
+          <div class="si8-ring"><div><small>NÍVEL</small><input class="sum-inline num" data-proxy="level" type="number" min="1" max="100" value="${lv}" aria-label="Nível"></div></div>
+          <button type="button" data-level-step="1" aria-label="Subir nível">+</button>
+        </div>
+      </div>
+      <div class="si8-tiles">
+        <button type="button" class="si8-tile si8-nature" data-sum-act="nature" title="Trocar a Nature">
+          <span class="si8-tl">${ico("sprout",14)} NATURE</span>
+          <b>${esc(p.natureName||"—")}</b>
+          ${nat&&nat.plus?`<span class="si8-mods"><em class="up">▲ ${STAT_PT[nat.plus]}</em><em class="down">▼ ${STAT_PT[nat.minus]}</em></span>`:`<span class="si8-mods"><em>Neutra: nenhum atributo muda</em></span>`}
+          <small class="si8-hint">Trocar Nature ›</small>
+        </button>
+        <button type="button" class="si8-tile si8-bst" data-sum-goto="status" title="Ver o gráfico de status">
+          <span class="si8-tl">${ico("dumbbell",14)} STATUS BASE <i>BST ${bst}</i></span>
+          <div class="si8-bars">${bars}</div>
+          <small class="si8-hint">Ver gráfico completo ›</small>
+        </button>
+        <div class="si8-tile si8-trainer">
+          <span class="si8-tl">${ico("trainer",14)} TREINADOR</span>
+          <div class="si8-tr">${trImg?`<img src="${trImg}" alt="">`:`<span class="si8-trball"></span>`}<div><b>${esc(trainer)}</b><small>${sinceTxt?`Na equipe desde ${esc(sinceTxt)}`:"Parceiro de jornada"}</small></div></div>
+          <span class="si8-ot">${ico("heart",12)} Treinador original</span>
+        </div>
+      </div>
+    </div>`;
   }
 
   function activeMoves(p){
@@ -268,7 +306,10 @@
       }
       return;
     }
+    const go=event.target.closest("[data-sum-goto]");
+    if(go){setTab(go.dataset.sumGoto);return;}
     const act=event.target.closest("[data-sum-act]")?.dataset.sumAct;
+    if(act==="nature"){const sel=page.querySelector(".general-stack-nature select");if(sel){sel.scrollIntoView({behavior:reduceMotion()?"auto":"smooth",block:"center"});setTimeout(()=>{sel.focus();sel.closest(".np-panel,.panel")?.classList.add("si8-flash");setTimeout(()=>sel.closest(".np-panel,.panel")?.classList.remove("si8-flash"),1200);},350);}sfx("select");return;}
     if(act==="cry"||event.target.closest("#sumStage"))playCry();
     if(act==="tools"){
       const on=!page.classList.contains("sum-tools");
