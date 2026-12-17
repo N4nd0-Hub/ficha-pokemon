@@ -194,3 +194,15 @@ test("Sistema de QD: bônus de ability vira dado da QD no dano experimental", ()
   // Tackle (40) = 2 dados de Poder +1 do Guts +1 do STAB (Normal) = 4 dados da QD
   assert.equal(hit.count, 4);
 });
+
+test("Ability da forma Mega entra em ação ao Mega Evoluir (All Glamour reduz tudo do alvo)", () => {
+  const form = { name: "Mega Milotic", types: ["Water", "Fairy"], stats: { hp: 220, atk: 80, def: 100, spa: 120, spd: 140, spe: 90 }, maxHp: 220, ability: "All Glamour",
+    abilityText: "Ao entrar na mega Evolução e ao entrar em campo reduz todos os status do alvo inimigo em 1 Estágio." };
+  const { e, bt } = battle(() => 0.5,
+    [mon("Milotic", ["Water"], { spe: 200 }, [tackle], { gimmick: { megaForms: [form] } })],
+    [mon("Alvo", ["Normal"], { spe: 10 }, [tackle])]);
+  e.submit(bt, "p1", { kind: "move", idx: 0, gimmick: "mega" }); e.submit(bt, "p2", { kind: "move", idx: 0 });
+  e.resolve(bt);
+  const t = e.activeState(bt, "p2");
+  for (const st of ["atk", "def", "spa", "spd", "spe"]) assert.equal(e.stageTotal(t, st), -1, st);
+});

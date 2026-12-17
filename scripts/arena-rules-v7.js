@@ -23,7 +23,7 @@
     ["acc",/precis[ãa]o|accuracy|\bacc\b/i],
     ["eva",/evas[ãa]o|evasion|evasiva/i]
   ];
-  const STAT_RE=/(?:especial|special) (?:ataque|attack|defesa|defense)|sp\.?\s*atk|sp\.?\s*attack|special attack|ataque especial|sp\.?\s*def(?:ense)?|special defense|defesa especial|\battack\b|\bataque\b|\bdefense\b|\bdefesa\b|\bspeed\b|\bvelocidade\b|precis[ãa]o|accuracy|evas[ãa]o|evasion|evasiva|todos os (?:seus )?atributos|all stats/gi;
+  const STAT_RE=/(?:especial|special) (?:ataque|attack|defesa|defense)|sp\.?\s*atk|sp\.?\s*attack|special attack|ataque especial|sp\.?\s*def(?:ense)?|special defense|defesa especial|\battack\b|\bataque\b|\bdefense\b|\bdefesa\b|\bspeed\b|\bvelocidade\b|precis[ãa]o|accuracy|evas[ãa]o|evasion|evasiva|todos os (?:seus )?(?:atributos|status|stats)|all stats/gi;
   const STAT_LABEL={atk:"Attack",def:"Defense",spa:"Sp.Atk",spd:"Sp.Def",spe:"Speed",acc:"Precisão",eva:"Evasão"};
   function statKey(s){
     if(/todos os|all stats/i.test(s))return "all";

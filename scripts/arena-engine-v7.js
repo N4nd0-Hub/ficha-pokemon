@@ -495,7 +495,17 @@
       b.teams[s][idx]=next;side.gim.mega=idx;
       events.push({k:"gimmick",kind:"mega",side:s,idx,mon:from,to:next.name,img:next.img,types:next.types,ability:next.ability,hp:ms.hp,maxHp:ms.maxHp});
       const A=next.abil;
-      if(A.onEnter.weather){events.push({k:"ability",side:s,mon:next.name,name:A.name});setWeather(b,A.onEnter.weather.kind,A.onEnter.weather.turns,events,A.name);}
+      let said=false;const say=()=>{if(!said){said=true;events.push({k:"ability",side:s,mon:next.name,name:A.name});}};
+      if(A.onEnter.weather){say();setWeather(b,A.onEnter.weather.kind,A.onEnter.weather.turns,events,A.name);}
+      if(A.onEnter.terrain){say();setTerrain(b,A.onEnter.terrain.kind,A.onEnter.terrain.turns,events,A.name,s);}
+      // a Ability nova também "entra em campo" ao Mega Evoluir (Intimidate, All Glamour…)
+      for(const st of A.onEnter.stages){
+        if(st.who==="self"){say();addStage(b,s,st.stat,st.n,events,{src:A.name,cap:st.cap});}
+        else if(st.who==="foe")for(const foe of (b.dbl?foesOf(b,s).filter(x=>upAt(b,x)):[other(s)])){
+          if(activeState(b,foe).fainted)continue;say();const F=abil(b,foe);
+          if(F.immune.intimidate&&st.n<0)events.push({k:"stage",side:foe,mon:activeMon(b,foe).name,stat:st.stat,n:st.n,applied:0,blocked:true,total:stageTotal(activeState(b,foe),st.stat),src:F.name});
+          else addStage(b,foe,st.stat,st.n,events,{src:A.name,fromFoe:true,rounds:st.rounds});}
+      }
     }
     function terastallize(b,s,events){
       const side=b.sides[s],idx=side.active,mon=activeMon(b,s);
