@@ -82,18 +82,28 @@
     const p=fetch(url,opt).then(r=>{if(!r.ok)throw new Error("PokéAPI "+r.status);return r.json();});
     cache.set(url,p);try{return await p;}catch(e){cache.delete(url);throw e;}
   }
+  const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error("tempo esgotado")),ms))]);
   async function loadList(){
     if(list||loading)return;loading=true;loadError="";render();
     try{
       let rows;
+      // 1) lista guardada no próprio site: abre na hora, mesmo se a PokéAPI estiver fora
       try{
-        const q='query{pokemon(order_by:{id:asc}){id name is_default pokemon_species_id pokemontypes(order_by:{slot:asc}){type{name}} pokemonspecy{generation_id}}}';
-        const r=await getJSON(GQL,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({query:q})});
-        rows=(r.data?.pokemon||[]).map(p=>({id:p.id,name:p.name,dex:p.pokemon_species_id,def:p.is_default,types:(p.pokemontypes||[]).map(t=>capT(t.type?.name)),gen:p.pokemonspecy?.generation_id||genOfId(p.pokemon_species_id)}));
+        const TN=["Normal","Fire","Water","Electric","Grass","Ice","Fighting","Poison","Ground","Flying","Psychic","Bug","Rock","Ghost","Dragon","Dark","Steel","Fairy"];
+        const r=await withTimeout(fetch("assets/pokemon-list.json?v=1").then(x=>{if(!x.ok)throw new Error(x.status);return x.json();}),8000);
+        rows=r.map(([id,name,dex,def,ty])=>({id,name,dex,def:!!def,types:(String(ty).match(/\d\d/g)||[]).map(n=>TN[+n]),gen:genOfId(dex)}));
         if(!rows.length)throw new Error("vazio");
-      }catch(e){
-        const r=await getJSON(REST+"pokemon?limit=1400");
-        rows=(r.results||[]).map(x=>{const id=Number(x.url.split("/").filter(Boolean).pop());return {id,name:x.name,dex:id<10000?id:0,def:id<10000,types:[],gen:genOfId(id)};});
+      }catch(e0){
+        // 2) PokéAPI GraphQL (com tempo limite), 3) PokéAPI REST
+        try{
+          const q='query{pokemon(order_by:{id:asc}){id name is_default pokemon_species_id pokemontypes(order_by:{slot:asc}){type{name}} pokemonspecy{generation_id}}}';
+          const r=await withTimeout(getJSON(GQL,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({query:q})}),7000);
+          rows=(r.data?.pokemon||[]).map(p=>({id:p.id,name:p.name,dex:p.pokemon_species_id,def:p.is_default,types:(p.pokemontypes||[]).map(t=>capT(t.type?.name)),gen:p.pokemonspecy?.generation_id||genOfId(p.pokemon_species_id)}));
+          if(!rows.length)throw new Error("vazio");
+        }catch(e){
+          const r=await withTimeout(getJSON(REST+"pokemon?limit=1400"),12000);
+          rows=(r.results||[]).map(x=>{const id=Number(x.url.split("/").filter(Boolean).pop());return {id,name:x.name,dex:id<10000?id:0,def:id<10000,types:[],gen:genOfId(id)};});
+        }
       }
       apiRows=rows;list=[...rows,...gmRows()];
       // criações da Pokédex GM (Fakemon e Reworks publicados)
