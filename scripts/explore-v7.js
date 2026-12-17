@@ -163,7 +163,7 @@
       ]}
   });
   const ORDER=["sylphora","nerona","altamuralha","frostrine","aelora","typhon","lethe","neoastra"];
-  const MAPS={elysius:{name:"Elysius",img:"assets/explore/elysius-map.png?v=20261214f1",alt:"Mapa em pixel art de Elysius"},
+  const MAPS={elysius:{name:"Elysius",img:"assets/explore/elysius-map.png?v=20261218e1",alt:"Mapa em pixel art de Elysius"},
     typhon:{name:"Terras de Typhon",img:"assets/explore/typhon-map.png?v=20261218d1",alt:"Mapa em pixel art das Terras de Typhon"}};
   const mapOf=id=>REGIONS[id]?.map||"elysius";
   const START="altamuralha";
