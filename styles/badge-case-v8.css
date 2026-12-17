@@ -187,3 +187,86 @@ html[data-cl-scheme="dark"] .hbx{background:var(--panel,#262a36);color:#eef0f6}
 .hbx-slot.locked:hover .hbx-img{filter:grayscale(.3) brightness(.7);opacity:.9}
 .hbx-slot.extra .hbx-hole{border:2px dashed rgba(255,255,255,.25)}
 @media (max-width:860px){.hbx-hole{width:60px;height:60px}.hbx-img{width:56px}}
+
+/* ===================== V8.2 — visual mais caprichado e que segue o tema ===================== */
+.hbx{background:var(--cl-card,#fffaf0);color:var(--cl-text,#232633)}
+.hbx-ttl small{color:var(--cl-muted)}
+/* progresso: 18 bolinhas na cor do tipo */
+.hbx-pips{display:grid;grid-template-columns:repeat(9,10px);gap:3px}
+.hbx-pips i{width:10px;height:10px;border-radius:50%;border:2px solid var(--ink);background:color-mix(in srgb,var(--tc) 22%,transparent);transition:transform .2s}
+.hbx-pips i.on{background:radial-gradient(circle at 35% 30%,#fff 0 18%,var(--tc) 22%);box-shadow:0 0 6px color-mix(in srgb,var(--tc) 70%,transparent)}
+.hbx-pips i:hover{transform:scale(1.4)}
+.hbx-btn{background:var(--cl-paper,#fff);color:var(--cl-text,#232633)}
+
+/* bandeja: brilhos e cadeado */
+.hbx-slot.won .hbx-img{animation:hbxGlint 6s ease-in-out infinite;animation-delay:calc(var(--d,0)*1s)}
+.hbx-slot:nth-child(3n) {--d:1.3}.hbx-slot:nth-child(3n+1){--d:2.6}.hbx-slot:nth-child(4n){--d:4}
+@keyframes hbxGlint{0%,92%,100%{filter:drop-shadow(0 4px 0 rgba(0,0,0,.45))}95%{filter:drop-shadow(0 4px 0 rgba(0,0,0,.45)) brightness(1.5)}}
+.hbx-slot.locked::after{content:"🔒";position:absolute;top:30px;left:50%;transform:translateX(-50%) scale(.6);opacity:0;font-size:18px;transition:.2s;pointer-events:none;filter:drop-shadow(0 2px 0 #000)}
+.hbx-slot.locked:hover::after{opacity:1;transform:translateX(-50%) scale(1)}
+.hbx-slot.won:active .hbx-img{transform:scale(.9)}
+.hbx-slot.sel .hbx-hole{animation:hbxRing 1.6s ease-in-out infinite}
+@keyframes hbxRing{50%{box-shadow:inset 0 5px 8px rgba(0,0,0,.65),0 0 0 3px var(--gold),0 0 22px var(--gold)}}
+.hbx-slot.won small{color:#fff6d0}
+
+/* lado de dentro da tampa */
+.hbx-face.back{background:radial-gradient(120% 140% at 50% 100%,color-mix(in srgb,var(--velvet) 85%,#fff),var(--velvet) 60%,color-mix(in srgb,var(--velvet) 60%,#000))!important}
+.hbx-face.back::before{content:"";position:absolute;inset:10px;border:2px dashed rgba(255,230,170,.4);border-radius:12px}
+
+/* ficha: palco com raios de luz e pedestal */
+.hbx-card{background:var(--cl-card)!important;color:var(--cl-text)!important;border-color:var(--ink)!important;padding:0 0 14px!important;overflow:hidden}
+.hbx-card>*:not(.hbx-hero){margin-left:14px;margin-right:14px}
+.hbx-hero{position:relative;display:grid;justify-items:center;padding:18px 10px 14px;margin:0!important;border-bottom:3px solid var(--ink);overflow:hidden;
+  background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--tc) 55%,#fff) 0%,var(--tc) 35%,color-mix(in srgb,var(--td) 85%,#000) 100%)}
+.hbx-hero.locked{background:radial-gradient(circle at 50% 45%,#5a6070,#2a2e3a 70%,#1a1d26)}
+.hbx-rays{position:absolute;left:50%;top:44%;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;pointer-events:none;opacity:.35;
+  background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.9) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 10%,transparent 62%);mask:radial-gradient(circle,#000 10%,transparent 62%);animation:hbxRays 18s linear infinite}
+.hbx-hero.locked .hbx-rays{opacity:.08}
+@keyframes hbxRays{to{transform:rotate(360deg)}}
+.hbx-hero .hbx-big{position:relative;z-index:2;width:150px;height:150px;cursor:grab}
+.hbx-hero .hbx-big:active{cursor:grabbing}
+.hbx-hero .hbx-big::before{display:none}
+.hbx-hero .hbx-bigimg{width:140px;transform:rotateY(var(--spin,0deg));transition:transform .08s}
+.hbx-hero .hbx-big:not(.won) .hbx-bigimg{filter:grayscale(1) brightness(.35) drop-shadow(0 0 1px rgba(255,255,255,.6));opacity:.85}
+.hbx-pedestal{position:relative;z-index:1;width:150px;height:22px;margin-top:-16px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.45),transparent 70%)}
+.hbx-ribbon,.hbx-lockmark{position:relative;z-index:2;margin-top:6px;padding:4px 16px;border:2px solid var(--ink);font:700 10px var(--cl-pixel,monospace);box-shadow:0 3px 0 var(--ink)}
+.hbx-ribbon{background:linear-gradient(#fff3b8,#e0b44a);color:#4a3008;clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%);padding:5px 22px;border:0;box-shadow:none}
+.hbx-lockmark{border-radius:99px;background:rgba(0,0,0,.45);color:#e8ecf4;border-color:rgba(255,255,255,.25)}
+.hbx-name{color:var(--cl-text)!important;border-bottom-color:color-mix(in srgb,var(--cl-text) 30%,transparent)!important}
+.hbx-won{font-size:13px!important;padding:9px 18px!important;background:var(--cl-paper,#fff)!important;color:var(--cl-text)!important}
+.hbx-won:not(.on){background:linear-gradient(#fff3b8,#ffd23f)!important;color:#4a3008!important;position:relative;overflow:hidden}
+.hbx-won:not(.on)::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.7) 50%,transparent 65%);background-size:250% 100%;animation:hbxShine2 2.4s infinite}
+@keyframes hbxShine2{0%{background-position:130% 0}100%{background-position:-130% 0}}
+.hbx-won.on{background:color-mix(in srgb,#3fae5a 25%,var(--cl-card))!important}
+.hbx-fields span,.hbx-memo span,.hbx-teamhead small,.hbx-mon small{color:var(--cl-muted)!important}
+.hbx-fields input,.hbx-memo textarea,.hbx-in{background:color-mix(in srgb,var(--cl-ink) 8%,var(--cl-card))!important;color:var(--cl-text)!important;border-color:color-mix(in srgb,var(--cl-text) 25%,transparent)!important}
+.hbx-teamhead b{color:var(--cl-text)}
+.hbx-mini{background:var(--cl-paper,#fff);color:var(--cl-text)}
+.hbx-mon{background:color-mix(in srgb,var(--tc) 10%,var(--cl-card))!important;color:var(--cl-text)}
+.hbx-mon.add{background:transparent!important;color:var(--cl-muted)}
+.hbx-mon.add:hover{background:color-mix(in srgb,var(--tc) 14%,transparent)!important;color:var(--cl-text)}
+.hbx-mon img{transition:transform .2s}.hbx-mon:hover img{transform:translateY(-3px) scale(1.08)}
+.hbx-stamp{color:var(--cl-text)!important;background:color-mix(in srgb,var(--tc) 12%,transparent)!important}
+
+/* linha do tempo e personalizar seguem o tema */
+.hbx-tl,.hbx-style{background:var(--cl-card)!important;color:var(--cl-text)!important}
+.hbx-tl button{background:color-mix(in srgb,var(--tc) 8%,var(--cl-card))!important;color:var(--cl-text)!important}
+.hbx-tl button:hover,.hbx-tl button.sel{background:color-mix(in srgb,var(--tc) 22%,var(--cl-card))!important}
+.hbx-tlc small,.hbx-tip,.hbx-tl.empty p{color:var(--cl-muted)!important}
+.hbx-chips button{background:var(--cl-paper,#fff);color:var(--cl-text)}
+
+/* comemoração ao conquistar */
+.hbx-win{position:fixed;inset:0;z-index:9500;display:grid;place-items:center;background:rgba(8,10,20,.6);animation:hbxFade .25s;overflow:hidden;cursor:pointer}
+.hbx-win.out{animation:hbxFade .45s reverse forwards}
+@keyframes hbxFade{from{opacity:0}}
+.hbx-wincard{position:relative;display:grid;justify-items:center;gap:6px;padding:28px 40px 22px;border:4px solid #181a24;border-radius:20px;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--tc) 50%,#fff),var(--tc) 50%,color-mix(in srgb,var(--tc) 60%,#000));box-shadow:0 8px 0 #181a24;animation:hbxPopIn .6s cubic-bezier(.3,1.6,.5,1);overflow:hidden}
+@keyframes hbxPopIn{from{transform:scale(.3) rotate(-10deg);opacity:0}}
+.hbx-wincard .hbx-rays{opacity:.5}
+.hbx-wincard .hbx-bigimg{position:relative;width:150px;image-rendering:pixelated;animation:hbxSpin .9s .2s cubic-bezier(.3,1.3,.5,1)}
+.hbx-wincard small{position:relative;font:700 12px var(--cl-pixel,monospace);color:#fff;text-shadow:0 2px 0 #000;letter-spacing:.12em}
+.hbx-wincard b{position:relative;font:700 20px var(--cl-pixel,monospace);color:#fff;text-shadow:0 3px 0 #000}
+.hbx-cf{position:absolute;top:-12px;width:9px;height:14px;border:1px solid #181a24;animation:hbxFall 1.8s ease-in forwards}
+@keyframes hbxFall{to{transform:translateY(110vh) rotate(var(--r))}}
+.hbx-stage{padding-top:54px}
+.hbx[data-open="1"] .hbx-lid{transform:rotateX(-96deg)}
+@media (max-width:860px){.hbx-stage{padding-top:40px}.hbx-hero .hbx-big{width:120px;height:120px}.hbx-hero .hbx-bigimg{width:112px}.hbx-pips{grid-template-columns:repeat(9,8px)}.hbx-pips i{width:8px;height:8px}}
