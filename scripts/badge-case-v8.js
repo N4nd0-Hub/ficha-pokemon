@@ -17,6 +17,7 @@
   const VELVETS=["#5a1830","#1f2f6a","#1d4a32","#3a1f5a","#2a2a35","#7a1f1f","#0f4a52","#6a4a1a"];
   const SHINE={sim:"Com brilho",nao:"Sem brilho"};
   const sfx=k=>{try{window.hhClassicSfx?.[k]?.();}catch(e){}};
+  const reduce=()=>matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   const T=()=>typeof ensureTrainerData==="function"?ensureTrainerData():null;
   const save=()=>{try{debouncedSave();}catch(e){}};
   const typePt=t=>(typeof TYPE_PT_LABEL!=="undefined"&&TYPE_PT_LABEL[t])||t||"Sem tipo";
@@ -77,7 +78,7 @@
     root.innerHTML=`
       <header class="hbx-head">
         <div class="hbx-ttl"><span class="hbx-ico" aria-hidden="true">${window.hhIcons?.svg?.("medal",20)||"🏅"}</span><div><h2>Estojo de Insígnias</h2><small>Uma insígnia para cada uma das 18 tipagens. Clique para ver a ficha da vitória</small></div></div>
-        <div class="hbx-prog" title="${earned} de ${total} conquistadas"><b>${earned}<i>/${total}</i></b><span class="hbx-bar"><i style="width:${Math.round(earned/total*100)}%"></i></span></div>
+        <div class="hbx-prog" title="${earned} de ${total} conquistadas"><b>${earned}<i>/${total}</i></b><span class="hbx-pips">${slots.slice(0,18).map(x=>{const bb=x.i!=null?badges[x.i]:null;return `<i class="${bb&&bb.earned?"on":""}" style="--tc:${pal(x.type).main}" title="${E(typePt(x.type))}"></i>`;}).join("")}</span></div>
         <div class="hbx-acts"><button type="button" class="hbx-btn" data-hbx="toggle">${c.open===false?"Abrir":"Fechar"}</button><button type="button" class="hbx-btn ${ui.tab==="estilo"?"on":""}" data-hbx="tab" data-v="${ui.tab==="estilo"?"ficha":"estilo"}">${ui.tab==="estilo"?"Ver ficha":"Personalizar"}</button></div>
       </header>
       <div class="hbx-body">
@@ -106,9 +107,13 @@
     const team=[0,1,2,3,4,5].map(k=>{const m=b.team[k];if(!m)return `<button type="button" class="hbx-mon add" data-hbx="pick" title="Escolher Pokémon">+</button>`;
       const im=monImg(m);return `<div class="hbx-mon ${m.mvp?"mvp":""}"><button type="button" class="hbx-mvp" data-hbx="mvp" data-k="${k}" title="${m.mvp?"MVP da batalha":"Marcar como MVP"}">★</button>${im?`<img src="${E(im)}" alt="" loading="lazy">`:"<span>◓</span>"}<b>${E(m.name)}</b><small>Lv.${Number(m.lv||1)}</small><button type="button" class="hbx-x" data-hbx="unmon" data-k="${k}" title="Tirar">×</button></div>`;}).join("");
     return `<div class="hbx-card" style="--tc:${p.main};--td:${p.dark}">
-      <div class="hbx-big ${b.earned?"won":""}" data-hbx="spin" title="Clique para girar">${art(b,1)}<i class="hbx-glare"></i></div>
+      <div class="hbx-hero ${b.earned?"won":"locked"}"><i class="hbx-rays" aria-hidden="true"></i>
+        <div class="hbx-big ${b.earned?"won":""}" data-hbx="spin" title="Clique para girar · arraste para virar">${art(b,1)}<i class="hbx-glare"></i></div>
+        <i class="hbx-pedestal" aria-hidden="true"></i>
+        ${b.earned?(b.date?`<span class="hbx-ribbon">Conquistada em ${fmtDate(b.date)}</span>`:`<span class="hbx-ribbon">Conquistada</span>`):`<span class="hbx-lockmark">🔒 Ainda não conquistada</span>`}
+      </div>
       <div class="hbx-nameblk"><input class="hbx-name" data-hbf="name" value="${E(b.name)}" maxlength="40" aria-label="Nome da insígnia"><span class="hbx-type">${E(typePt(b.type))}</span></div>
-      <button type="button" class="hbx-won ${b.earned?"on":""}" data-hbx="earn">${b.earned?"✔ Conquistada":"Marcar como conquistada"}</button>
+      <button type="button" class="hbx-won ${b.earned?"on":""}" data-hbx="earn">${b.earned?"✔ Conquistada · desmarcar":"🏅 Conquistar insígnia"}</button>
       <div class="hbx-fields">
         <label><span>Ginásio</span><input data-hbf="gym" value="${E(b.gym||b.note)}" maxlength="60" placeholder="Ex.: Ginásio de Altamuralha"></label>
         <label><span>Líder</span><input data-hbf="leader" value="${E(b.leader)}" maxlength="40" placeholder="Quem você venceu"></label>
@@ -150,7 +155,7 @@
       case "velvet":c.velvet=v;save();break;
       case "shine":c.shine=v;save();break;
       case "earn":b=W();b.earned=!b.earned;if(b.earned&&!b.date)b.date=new Date().toISOString().slice(0,10);save();syncOthers();sfx(b.earned?"page":"cancel");if(b.earned)celebrate();break;
-      case "spin":el.classList.remove("spin");void el.offsetWidth;el.classList.add("spin");sfx("select");return;
+      case "spin":if(el.dataset.dragged)return;el.classList.remove("spin");void el.offsetWidth;el.classList.add("spin");sfx("select");return;
       case "pick":ui.pick=true;break;
       case "close":ui.pick=false;break;
       case "addmon":{b=W();const id=el.dataset.id,i=b.team.findIndex(m=>m.pid===id);if(i>=0)b.team.splice(i,1);else{if(b.team.length>=6){toastMsg("A equipe tem no máximo 6 Pokémon.");return;}const p=allMons().find(x=>String(x.id)===id);if(p)b.team.push(snap(p));}save();break;}
@@ -172,9 +177,19 @@
       if(f==="title"){c.title=String(el.value).slice(0,36);save();const r=$("#hbxCase");r.querySelectorAll(".hbx-engr,.hbx-plate span").forEach(x=>x.textContent=c.title||`Estojo de ${t.name||"Treinador"}`);return;}
       if(HEX.test(el.value)){c[f]=el.value;$("#hbxCase").style.setProperty(f==="color"?"--case":"--velvet",el.value);save();if(e.type==="change")render(true);}}
   }
+  let drag=null;
+  document.addEventListener("pointerdown",e=>{const c=e.target.closest?.("#hbxCase .hbx-big");if(!c)return;drag={x:e.clientX,a:Number(c.dataset.rot||0),c,moved:false};});
+  document.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>4)drag.moved=true;const a=drag.a+dx*1.2;drag.c.dataset.rot=a;drag.c.style.setProperty("--spin",a+"deg");});
+  document.addEventListener("pointerup",()=>{if(drag&&drag.moved){const c=drag.c;c.dataset.dragged="1";setTimeout(()=>{delete c.dataset.dragged;},50);}drag=null;});
   function onTilt(e){const c=e.target.closest?.(".hbx-big");if(!c)return;const r=c.getBoundingClientRect();
     c.style.setProperty("--ry",`${((e.clientX-r.left)/r.width-.5)*30}deg`);c.style.setProperty("--rx",`${-((e.clientY-r.top)/r.height-.5)*30}deg`);}
-  function celebrate(){requestAnimationFrame(()=>{const big=$("#hbxCase .hbx-big");if(!big)return;big.classList.add("spin");
+  function celebrate(){
+    const b=selected().b;
+    if(!reduce()){const ov=document.createElement("div");ov.className="hbx-win";ov.innerHTML=`<div class="hbx-wincard" style="--tc:${pal(b.type).main}"><i class="hbx-rays"></i>${art(b,1)}<small>NOVA INSÍGNIA!</small><b>${E(b.name)}</b></div>`;
+      document.body.appendChild(ov);for(let i=0;i<40;i++){const c=document.createElement("i");c.className="hbx-cf";c.style.left=Math.random()*100+"vw";c.style.background=["#ffd23f","#fff","#9ff0b8","#9fd8ff",pal(b.type).main][i%5];c.style.animationDelay=Math.random()*.5+"s";c.style.setProperty("--r",(Math.random()*720-360)+"deg");ov.appendChild(c);}
+      ov.addEventListener("click",()=>ov.remove());setTimeout(()=>ov.classList.add("out"),1900);setTimeout(()=>ov.remove(),2400);}
+    celebrate2();}
+  function celebrate2(){requestAnimationFrame(()=>{const big=$("#hbxCase .hbx-big");if(!big)return;big.classList.add("spin");
     for(let i=0;i<14;i++){const s=document.createElement("i");s.className="hbx-conf";s.style.setProperty("--a",`${i*360/14}deg`);s.style.setProperty("--d",`${50+Math.random()*40}px`);s.style.background=["#ffd23f","#fff","#9ff0b8","#9fd8ff"][i%4];big.appendChild(s);setTimeout(()=>s.remove(),900);}});}
   function toastMsg(m){try{showToast(m);}catch(e){}}
 
