@@ -307,3 +307,24 @@ html body .modal.gx-modal .btn.primary:not(.small),html body .modal.gx-modal .gi
 .ms8-note.on{background:linear-gradient(90deg,#efe2ff,#fff);color:#2a1a4a}
 .ms8-note img{image-rendering:pixelated;flex:none}
 .ms8-note span{display:grid;gap:2px}.ms8-note b{font:700 10px var(--cl-pixel,monospace);text-transform:uppercase}.ms8-note small{font:500 12px system-ui,sans-serif}
+
+/* V8 — Z-Stones em pixel art */
+.gx-modal-z .gx-gems{gap:8px}
+.gx-modal-z .gx-gem{gap:2px;padding:6px 2px 6px;overflow:hidden}
+.gx-modal-z .gx-gem i{width:48px;height:48px;border:0;clip-path:none;background:url("../assets/gimmicks/z-stones.png?v=1") calc(var(--gx,0)*-48px) calc(var(--gy,0)*-48px)/288px 144px no-repeat;image-rendering:pixelated;filter:drop-shadow(0 3px 0 rgba(0,0,0,.18));transition:transform .25s cubic-bezier(.3,1.7,.5,1),filter .2s}
+.gx-modal-z .gx-gem::before{content:"";position:absolute;left:50%;top:30px;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--t) 55%,transparent),transparent 65%);opacity:0;transform:scale(.6);transition:opacity .2s,transform .3s;pointer-events:none}
+.gx-modal-z .gx-gem::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 48%,transparent 60%);transform:translateX(-120%);pointer-events:none}
+.gx-modal-z .gx-gem:hover i{transform:translateY(-4px) rotate(-6deg) scale(1.08)}
+.gx-modal-z .gx-gem:hover::before,.gx-modal-z .gx-gem.on::before{opacity:1;transform:scale(1)}
+.gx-modal-z .gx-gem:hover::after{transition:transform .55s;transform:translateX(120%)}
+.gx-modal-z .gx-gem.on i{animation:gxZBob 1.6s ease-in-out infinite;filter:drop-shadow(0 0 6px var(--t)) drop-shadow(0 3px 0 rgba(0,0,0,.2))}
+.gx-modal-z .gx-gem span{position:relative;z-index:1}
+@keyframes gxZBob{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-3px) rotate(-5deg)}75%{transform:translateY(-3px) rotate(5deg)}}
+.gx-modal-z .gx-picked i{width:24px;height:24px;border:0;border-radius:0;transform:none;background:url("../assets/gimmicks/z-stones.png?v=1") calc(var(--gx,0)*-24px) calc(var(--gy,0)*-24px)/144px 72px no-repeat;image-rendering:pixelated}
+@media (prefers-reduced-motion:reduce){.gx-modal-z .gx-gem.on i{animation:none}}
+@media (max-width:640px){.gx-modal-z .gx-gem i{width:40px;height:40px;background-position:calc(var(--gx,0)*-40px) calc(var(--gy,0)*-40px);background-size:240px 120px}.gx-modal-z .gx-gem::before{top:26px}}
+/* Z: brilho dourado e faíscas na pedra escolhida */
+.gx-modal-z .gx-gem.on{box-shadow:0 0 0 2px #f2c230,0 4px 0 #181a24,0 0 18px rgba(242,194,48,.55)!important}
+.gx-modal-z .gx-gem.on::after{transform:none;background:radial-gradient(circle at 20% 25%,#fff 0 1.5px,transparent 2.5px),radial-gradient(circle at 80% 30%,#fff6c0 0 1.5px,transparent 2.5px),radial-gradient(circle at 70% 75%,#fff 0 1px,transparent 2px);animation:gxZspark 1.2s steps(3) infinite}
+@keyframes gxZspark{50%{opacity:.2}}
+@media (prefers-reduced-motion:reduce){.gx-modal-z .gx-gem.on::after{animation:none}}
