@@ -1,0 +1,13 @@
+/* V8 — Modo Leve */
+/* Animações terminam na hora (em vez de "none"), para quem espera o fim delas continuar funcionando */
+html.hh-lite:not(#_#_#_),html.hh-lite:not(#_#_#_) *,html.hh-lite:not(#_#_#_) *::before,html.hh-lite:not(#_#_#_) *::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;will-change:auto!important}
+.appearance-split-body>.lite8-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;box-sizing:border-box;width:100%;margin:0 0 12px;padding:10px 12px;border:3px solid #1b1d2a;border-radius:12px;background:#fff;color:#1b1d2a;text-align:left;cursor:pointer;box-shadow:0 4px 0 #1b1d2a}
+.lite8-card:focus-visible{outline:3px solid #1f9bb5;outline-offset:2px}
+.lite8-ico{font-size:22px}
+.lite8-txt{display:grid;gap:3px}
+.lite8-txt b{font:700 11px var(--cl-pixel,monospace);text-transform:uppercase}
+.lite8-txt small{font:500 12px/1.35 system-ui,sans-serif;color:#4d5060}
+.lite8-sw{position:relative;width:46px;height:24px;border:3px solid #1b1d2a;border-radius:99px;background:#d9d5c8;box-sizing:border-box}
+.lite8-sw::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#1b1d2a;transition:left .15s}
+.lite8-card[aria-checked="true"] .lite8-sw{background:#3fcf6a}
+.lite8-card[aria-checked="true"] .lite8-sw::after{left:24px}

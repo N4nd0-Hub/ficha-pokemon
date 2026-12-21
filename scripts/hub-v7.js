@@ -100,6 +100,9 @@
       <section><h4>Compartilhar</h4>
         ${tile("share",ICO.share,"Imagem / PDF","Cartões da equipe e de cada Pokémon para o Discord.",null)}
       </section>
+      ${window.hhLite?`<section><h4>Desempenho</h4>
+        ${tile("lite",'<span style="font-size:22px">🪶</span>',"Modo Leve",window.hhLite.on?"Animações e efeitos pesados desligados neste aparelho.":"A ficha está travando? Desliga animações e efeitos pesados.",window.hhLite.on?["ligado","ok"]:["desligado","off"])}
+      </section>`:""}
       <p class="hub7-foot">PC de Troca e Pokémon extras agora ficam no <b>PC de Pokémon</b> (Box & Bolsa).</p>`;
     // só mexe no que mudou: nada de redesenhar (e piscar) a janela a cada atualização
     if(html===lastHtml)return;lastHtml=html;
@@ -110,7 +113,8 @@
   let lastHtml="";
   function act(k){
     if(k==="close")return close();
-    if(k==="mesa"){close();window.hhMesa?.open();}
+    if(k==="lite"){window.hhLite?.toggle();render();}
+    else if(k==="mesa"){close();window.hhMesa?.open();}
     else if(k==="gm"){close();window.hhGmPanel?.open();}
     else if(k==="backup"){close();window.hhBackup?.open("backup");}
     else if(k==="share"){close();window.hhBackup?.open("share");}
