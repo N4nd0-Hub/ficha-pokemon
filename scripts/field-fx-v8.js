@@ -16,7 +16,7 @@
    ============================================================ */
 (function(){
   "use strict";
-  const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const rmq=matchMedia("(prefers-reduced-motion: reduce)"),RM=()=>rmq.matches,LITE=()=>!!window.hhLite?.on;
   const R=(a,b)=>a+Math.random()*(b-a),RI=(a,b)=>Math.floor(R(a,b+1));
   const fields=new Map();
   const HSL=[];for(let h=0;h<360;h++){const f=n=>{const k=(n+h/30)%12,a=.75*Math.min(.6,1-.6);return Math.round(255*(.6-a*Math.max(-1,Math.min(k-3,9-k,1))));};HSL.push([f(0),f(8),f(4)]);}
@@ -93,7 +93,7 @@
 
   function size(st){
     const r=st.field.getBoundingClientRect();if(!r.width)return false;
-    const ps=r.width<640?2:3,W=Math.ceil(r.width/ps),H=Math.ceil(r.height/ps);
+    const ps=(r.width<640?2:3)+(LITE()?1:0),W=Math.ceil(r.width/ps),H=Math.ceil(r.height/ps);
     if(W!==st.W||H!==st.H||ps!==st.ps){st.W=W;st.H=H;st.ps=ps;st.c.width=W;st.c.height=H;st.frost=null;st.geo=null;}
     return true;
   }
@@ -113,7 +113,7 @@
     if(w!==st.w){const first=st.w===null;st.w=w;seed(st,first);}
     const s=st.field.dataset.fx||"";if(s!==st.fxs){st.fxs=s;try{st.fx=JSON.parse(s)||{};}catch(e){st.fx={};}}
   }
-  const dens=st=>(RM?.35:1)*Math.max(.5,st.W/440);
+  const dens=st=>(LITE()?.2:RM()?.35:1)*Math.max(.5,st.W/440);
   function seed(st){
     // ao mudar o clima, o céu já começa cheio (não só a partir do topo)
     st.parts=st.parts.filter(p=>p.side);
@@ -173,7 +173,7 @@
         for(let y=0;y<H;y++)for(let x=0;x<W;x++){const d=Math.min(x,y,W-1-x,H-1-y),p=d<2?.85:d<14?.5*(1-d/14)**2:0;if(p&&Math.random()<p)c.fillRect(x,y,1,1);}st.frost=o;}
       ctx.globalAlpha=.7;ctx.drawImage(st.frost,0,0);ctx.globalAlpha=1;}
     // relâmpago
-    if(w==="rain"&&!RM&&now>st.nextBolt){st.nextBolt=now+R(5000,11000);st.flash=.45;
+    if(w==="rain"&&!RM()&&now>st.nextBolt){st.nextBolt=now+R(5000,11000);st.flash=.45;
       let x=R(W*.15,W*.85),y=0;const pts=[[x,y]];while(y<H*R(.35,.6)){y+=R(4,9);x+=R(-6,6);pts.push([x,y]);}st.bolt={pts,until:now+220};}
     if(st.bolt&&now<st.bolt.until){ctx.fillStyle="#ffffff";const p=st.bolt.pts;for(let i=1;i<p.length;i++){const [x0,y0]=p[i-1],[x1,y1]=p[i],n=Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0)));
       for(let s=0;s<=n;s++){ctx.fillRect(Math.round(x0+(x1-x0)*s/n),Math.round(y0+(y1-y0)*s/n),1+(i<3?1:0),1);}}}
@@ -434,7 +434,7 @@
     if(st.flash>0){ctx.fillStyle=`rgba(255,255,255,${st.flash})`;ctx.fillRect(0,0,st.W,st.H);st.flash=Math.max(0,st.flash-.03);}
   }
   let last=0;
-  function loop(now){requestAnimationFrame(loop);if(document.hidden||!fields.size)return;if(now-last<(RM?66:31))return;last=now;fields.forEach(st=>frame(st,now));}
+  function loop(now){requestAnimationFrame(loop);if(document.hidden||!fields.size)return;if(now-last<(LITE()?110:RM()?66:31))return;last=now;fields.forEach(st=>frame(st,now));}
   requestAnimationFrame(loop);
   function scan(){document.querySelectorAll(".ar7-field").forEach(attach);}
   new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true});
