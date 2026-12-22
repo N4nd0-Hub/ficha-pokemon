@@ -34,7 +34,7 @@
           <button type="button" data-tp="flip"><span class="tp7-ti">⟲</span><span><b>Virar</b><small>Frente e verso</small></span></button>
           <button type="button" data-tp="order"><span class="tp7-ti">⇅</span><span><b>Organizar equipe</b><small>Ordem dos 6</small></span></button>
           <button type="button" data-tp="edit"><span class="tp7-ti">✎</span><span><b>Editar dados</b><small>Nome, foto, insígnias…</small></span></button>
-          <button type="button" data-tp="custom"><span class="tp7-ti">🎨</span><span><b>Visual</b><small>Cores e textura</small></span></button>
+          <button type="button" data-tp="custom"><span class="tp7-ti">🎨</span><span><b>Personalizar</b><small>Cores, foto, texto…</small></span></button>
         </div>
         <div class="tp7-custom" hidden></div></section>
       <section class="tp7-box tp7-stars"><h4>★ Estrelas do cartão <em class="tp7-starnum"></em></h4>
@@ -48,7 +48,7 @@
     side.addEventListener("click",e=>{
       const b=e.target.closest("[data-tp]");if(!b)return;
       const k=b.dataset.tp,tool=page.querySelector(`.tc-toolbar [data-tc="${k}"]`);
-      if(k==="custom"){const box=side.querySelector(".tp7-custom");box.hidden=!box.hidden;b.classList.toggle("on",!box.hidden);sfx("select");return;}
+      if(k==="custom"){const box=side.querySelector(".tp7-custom");box.hidden=!box.hidden;b.classList.toggle("on",!box.hidden);grid.classList.toggle("tcl-open",!box.hidden);sfx("select");return;}
       if(k==="edit"){setView("edit");return;}
       tool?.click();
       if(k==="order")b.classList.toggle("on",!page.querySelector(".tc-order")?.hidden);
