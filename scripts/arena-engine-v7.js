@@ -806,6 +806,7 @@
     function useMove(b,s,idx,events,ctx,opt={}){
       const A=activeMon(b,s),aS=activeState(b,s);
       if(aS.fainted)return;
+      if(!opt.follow)ctx.selfDone=null;
       const tSide=other(s);
       let move=A.moves[idx]||{name:"Struggle",type:"Normal",category:"Physical",power:50,accuracy:null,fx:RULES.parseMove({name:"Struggle",category:"Physical"})};
       const isZ=ctx.z?.has(s)&&zMoveOk(A,move,A.gimmick?.zType);
@@ -1264,8 +1265,8 @@
       if(fx.recoil&&amount>0)hurt(b,s,Math.max(1,Math.floor(amount*fx.recoil/100)),events,"recoil");
       // efeitos secundários
       let flinched=false;
+      if(!aS.fainted||!fainted){applySecondary(b,s,move,events,{hit:true,fainted,follow:ctx.selfDone===s});ctx.selfDone=s;}
       if(!fainted){
-        applySecondary(b,s,move,events,{hit:true});
         if(fx.flinch&&!itemOf(b,tSide)?.cloak&&!ctx.acted.has(tSide)&&!abil(b,tSide).immune.flinch&&chance(fx.flinch)){tS.flinch=true;flinched=true;}
         lowHpCheck(b,tSide,events);
       }
@@ -1334,19 +1335,21 @@
       }
     }
     /* estágios e status do texto do golpe */
-    function applySecondary(b,s,move,events){
+    function applySecondary(b,s,move,events,o={}){
       const fx=move.fx,tSide=other(s);
       const rollFor=new Map();// mesma chance = mesma rolagem (ex.: "10% de reduzir Sp.Def")
       const happens=c=>{if(c>=100)return true;if(!rollFor.has(c))rollFor.set(c,d(100)<=c);return rollFor.get(c);};
       const cloak=itemOf(b,tSide)?.cloak&&move.category&&String(move.category).toLowerCase()!=="status";
       for(const st of fx.stages){
         if(cloak&&st.who==="foe")continue;
+        // com o alvo derrotado só valem os efeitos em quem usou; em área, uma vez por golpe
+        if(o.fainted&&st.who==="foe"||st.onKO&&!o.fainted||o.follow&&st.who!=="foe")continue;
         if(!happens(st.chance??100))continue;
         if(st.who==="foe"){if(!activeState(b,tSide).fainted)addStage(b,tSide,st.stat,st.n,events,{src:move.name,fromFoe:true,cap:st.cap});}
         else addStage(b,s,st.stat,st.n,events,{src:move.name,cap:st.cap});
       }
       for(const st of fx.status){
-        if(cloak&&st.who!=="self")continue;
+        if(cloak&&st.who!=="self"||o.fainted&&st.who!=="self"||o.follow&&st.who==="self")continue;
         if(!happens(st.chance??100))continue;
         const target=st.who==="self"?s:tSide;
         if(!activeState(b,target).fainted)giveStatus(b,target,st.st,events,move.name);
