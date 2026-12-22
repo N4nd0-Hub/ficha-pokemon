@@ -102,6 +102,8 @@
     const gem=e.target.closest(".gx-gem");if(!gem)return;
     const sel=document.getElementById(gem.closest(".gx-gems").dataset.gxSelect);if(!sel)return;
     sel.value=gem.dataset.type;sel.dispatchEvent(new Event("change",{bubbles:true}));
+    // guarda o Tera Type escolhido mesmo sem ligar: é ele que a Arena oferece
+    if(sel.id==="teraTypeSelect"){const T=g().tera;if(T){T.choice=sel.value;try{debouncedSave();}catch(err){}}}
     syncGems();sfx("select");
     if(!reduce())gem.animate([{transform:"scale(1)"},{transform:"scale(1.18) rotate(-6deg)"},{transform:"scale(1)"}],{duration:280});
   });

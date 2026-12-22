@@ -86,7 +86,7 @@
     function prepMon(m){
       const moves=(m.moves||[]).map(mv=>({...mv,fx:RULES.parseMove(mv)}));
       const g=m.gimmick||{};
-      const gimmick={megaForms:(g.megaForms||[]).filter(f=>f&&f.name&&f.stats).slice(0,3),teraType:normT(g.teraType)||"",zType:normT(g.zType)||""};
+      const gimmick={megaForms:(g.megaForms||[]).filter(f=>f&&f.name&&f.stats).slice(0,3),teraType:normT(g.teraType)||"",teraOn:!!g.teraOn,zType:normT(g.zType)||""};
       // item segurado: o leitor de itens transforma o texto em efeito de batalha
       let item=null;
       if(m.item&&m.item.name&&ITEMS){
@@ -320,6 +320,8 @@
     function onEnter(b,s,events,start){
       const side=b.sides[s],ms=activeState(b,s),mon=activeMon(b,s),A=mon.abil,foe=other(s);
       ms.part=true;
+      // Tera já ligada na ficha: entra em campo Terastalizado (gasta a Tera do time)
+      if(mon.gimmick?.teraOn&&mon.gimmick.teraType&&!mon.tera&&!mon.mega&&side.gim.tera==null&&side.gim.mega!==side.active)terastallize(b,s,events);
       ms.enteredTurn=start?1:(b.phase==="switch"?b.turn:b.turn+1);
       // Domínio de Pedra: aliados Rock ignoram perigos; inimigos sofrem perigos mais fortes
       const bastion=!!(b.domain?.bastion&&domAlly(b,s)&&typesOf(b,s).includes("Rock"));
@@ -485,6 +487,8 @@
       p=Number(p||0);
       return p<=55?100:p<=65?120:p<=75?140:p<=85?160:p<=95?175:p<=100?180:p<=110?185:p<=125?190:p<=130?195:200;
     }
+    /* Dados do Z-Move: 1 a cada 20 de Power, sem o limite de 6 dos golpes comuns */
+    const zDice=p=>Math.max(1,Math.ceil(Number(p||0)/20));
     function megaEvolve(b,s,formIdx,events){
       const side=b.sides[s],idx=side.active,mon=activeMon(b,s),ms=activeState(b,s);
       const f=(mon.gimmick.megaForms||[])[formIdx]||mon.gimmick.megaForms[0];if(!f)return;
@@ -584,7 +588,7 @@
       const mult=typeMult(b,atkSide,mtype);
       ev.mult=mult;
       if(mult===0){ev.amount=0;ev.immune=true;return 0;}
-      let base=powerDice(power);
+      let base=move.zBase?zDice(power):powerDice(power);
       const bonusStat=rules.statDice(effStat(b,atkSide,physical?"atk":"spa"));
       const sd=stabDice(b,atkSide,mtype),stab=sd>0;
       let bonusDice=bonusStat.dice+sd,fixed=bonusStat.fixed;
@@ -723,7 +727,7 @@
       if(ab==="technician"&&bp<=60)bp=Math.floor(bp*1.5);
       if(ab==="tough claws"&&physical)bp=Math.floor(bp*1.3);
       if(ab==="mega launcher"&&/(pulse|aura)/i.test(move.name||""))bp=Math.floor(bp*1.5);
-      const bpDice=pdice(bp*hits);
+      const bpDice=move.zBase?zDice(bp):pdice(bp*hits);
       const offQ=quality(effStat(b,atkSide,physical?"atk":"spa")),defQ=quality(effStat(b,defSide,physical?"def":"spd"));
       const gap=offQ-defQ;
       let qi=gap<0?0:Math.min(7,gap+1),count=bpDice;
@@ -805,7 +809,9 @@
       const tSide=other(s);
       let move=A.moves[idx]||{name:"Struggle",type:"Normal",category:"Physical",power:50,accuracy:null,fx:RULES.parseMove({name:"Struggle",category:"Physical"})};
       const isZ=ctx.z?.has(s)&&zMoveOk(A,move,A.gimmick?.zType);
-      if(isZ){b.sides[s].gim.z=true;move={...move,name:"Z-"+move.name,power:zPower(move.power),accuracy:null,alwaysHits:true,zBase:move.name};}
+      if(isZ){b.sides[s].gim.z=true;move={...move,name:"Z-"+move.name,power:zPower(move.power),accuracy:null,alwaysHits:true,zBase:move.name,
+        // golpe único e limpo: sem carregar, recarregar, vários acertos ou efeitos do golpe original
+        fx:RULES.parseMove({name:"Z-Move",type:move.type,category:move.category,power:zPower(move.power),desc:""})};}
       const fx=move.fx;
       const cat=String(move.category||"").toLowerCase();
       const k=key(move.name);
@@ -1574,7 +1580,7 @@
     }
 
     const W=f=>(b,...a)=>{CB=b;return f(b,...a);};
-    return {newBattle,submit:W(submit),resolve:W(resolve),walkover:W(walkover),canAct:W(canAct),movePriority,activeMon,activeState,view:W(view),stageTotal,effStat:W(effStat),gimmickOptions:W(gimmickOptions),zMoveOk,zPower,
+    return {newBattle,submit:W(submit),resolve:W(resolve),walkover:W(walkover),canAct:W(canAct),movePriority,activeMon,activeState,view:W(view),stageTotal,effStat:W(effStat),gimmickOptions:W(gimmickOptions),zMoveOk,zPower,zDice,
       posOf,foesOf,allyOf,benchOf:W(benchOf),targetsOf:W(targetsOf),baseOf,
       spreadKind:name=>{const k=key(name);return SPREAD_FOES.has(k)?"foes":SPREAD_ALL.has(k)?"all":null;}};
   }
