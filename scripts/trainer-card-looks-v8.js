@@ -1,7 +1,7 @@
 /* ============================================================
    V8 — Modelos e personalização do Trainer Card
    • 8 modelos para a frente: Clássico, Passaporte, Pôster, Liga,
-     Colecionável, Hall da Fama, Jornal e Portátil.
+     Colecionável, Hall da Fama, Pokédex e Portátil.
    • Paletas, texturas, acabamento, enquadramento da foto, moldura
      da equipe, parceiro, título, frase e o que aparece no cartão.
    • Até 3 visuais salvos. Tudo fica em trainer.cardAppearance;
@@ -24,7 +24,7 @@
     liga:{label:"Liga",desc:"Transmissão de torneio",svg:R(0,0,64,44,"d",4)+`<path d="M0 4Q0 0 4 0H30L18 44H4Q0 44 0 40Z" class="f"/>`+R(33,4,26,6,"p")+[0,1,2].map(r=>[0,1].map(c=>`<path d="M${33-r*2.6+c*14} ${14+r*9}h12l-1.8 7h-12z" class="${c?"g":"f"}"/>`).join("")).join("")},
     colecionavel:{label:"Colecionável",desc:"Carta em pé com moldura",svg:R(16,0,32,44,"g",4)+R(18.5,2.5,27,39,"f",2)+R(21,5,22,3,"p")+R(21,10,22,15,"k")+R(21,27,22,7,"p")+dots(23.5,38,6,3.4,"p",1.4)},
     hall:{label:"Hall da Fama",desc:"Palco, holofotes e pódio",svg:R(0,0,64,44,"d",4)+`<path d="M10 0L24 40H40L54 0Z" class="lt"/>`+R(25,7,14,22,"g",7)+R(27,9,10,18,"k",5)+[4,11,18].map((x,i)=>R(x,30-i*4,6,14+i*4,"f")).join("")+[54,47,40].map((x,i)=>R(x,30-i*4,6,14+i*4,"f")).join("")+R(18,34,28,6,"g")},
-    jornal:{label:"Jornal",desc:"Primeira página do dia",svg:R(0,0,64,44,"p",2)+R(5,4,54,6,"k")+R(5,12,54,1,"k")+R(5,16,24,17,"k")+[16,20,24,28,32].map(y=>R(32,y,27,1.8,"l")).join("")+dots(8,39,6,9,"l",2.6)},
+    pokedex:{label:"Pokédex",desc:"Registro no aparelho",svg:R(0,0,64,44,"r",4)+`<circle cx="8" cy="7" r="4.5" class="p"/><circle cx="8" cy="7" r="3.2" class="bl"/>`+dots(17,5,3,5,"g",1.5)+R(31,12,2,32,"k",0)+R(4,14,24,18,"p",2)+R(6.5,16.5,19,13,"k",1)+R(4,36,7,4,"k")+R(14,35,13,6,"lc")+R(36,5,24,18,"k",2)+R(39,8,14,2,"lc")+R(39,12,18,1.5,"l")+R(39,16,16,1.5,"l")+[0,1,2].map(c=>R(36+c*8.3,26,7,5,"bl")+R(36+c*8.3,33,7,5,"bl")).join("")},
     portatil:{label:"Portátil",desc:"Tela de 4 tons",svg:R(8,0,48,44,"d",4)+R(12,4,40,32,"f",1)+R(15,7,12,13,"k")+R(30,7,19,3,"k")+R(30,12,14,2,"k")+R(30,16,16,2,"k")+dots(18,28,5,7,"k",2.5)+R(12,39,14,2,"l")}
   };
   const PALETTES=[
@@ -44,7 +44,7 @@
   function read(a){
     a=a&&typeof a==="object"?a:{};
     const c=k=>HEX.test(a[k]||"")?a[k]:null;
-    return {front:c("front"),back:c("back"),border:c("border"),layout:pick(LAYOUTS,a.layout,"classico"),pattern:pick(PATTERNS,a.pattern,"listras"),finish:pick(FINISHES,a.finish,"brilho"),
+    return {front:c("front"),back:c("back"),border:c("border"),layout:pick(LAYOUTS,a.layout==="jornal"?"pokedex":a.layout,"classico"),pattern:pick(PATTERNS,a.pattern,"listras"),finish:pick(FINISHES,a.finish,"brilho"),
       frame:pick(FRAMES,a.frame,"circulo"),names:!!a.names,partner:String(a.partner||""),title:String(a.title||"").slice(0,40),phrase:String(a.phrase||"").slice(0,140),
       px:num(a.px,0,100,50),py:num(a.py,0,100,50),pz:num(a.pz,100,250,100),hide:a.hide&&typeof a.hide==="object"?a.hide:{}};
   }
@@ -113,13 +113,16 @@
         <div class="tcl-row">${p.show("party")?`<div class="tcl-pods">${order.slice(0,3).map(pod).join("")}</div>`:""}<div class="tcl-arch">${p.photo}${p.partner}</div>${p.show("party")?`<div class="tcl-pods">${order.slice(3).map(pod).join("")}</div>`:""}</div>
         <div class="tcl-plate"><h3>${esc(p.name)}</h3>${p.title}${p.stars}</div>${p.phrase}</div>
         <ul class="tcl-chips">${[["id","IDNo.",p.idno],...p.fields].map(([k,l,v])=>`<li><small>${l}</small><b${k==="money"?' class="tc-money"':""}>${v}</b></li>`).join("")}</ul>${p.stats}${p.badges}${p.hint}`;},
-    jornal:p=>{const nm=p.party.map(x=>x.name),d=new Date().toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"});
-      const head=p.a.title?`${p.name}, ${p.a.title}`:p.earned?`${p.name} já soma ${p.earned} ${p.earned===1?"insígnia":"insígnias"}`:`${p.name} começa a jornada`;
-      const list=nm.length>1?nm.slice(0,-1).join(", ")+" e "+nm[nm.length-1]:nm[0]||"";
-      return `<header class="tcl-mast"><b>Gazeta ${p.region?`de ${esc(p.region)}`:"do Treinador"}</b><div><span>Edição nº ${p.idno}</span><span>${d}</span>${p.stars}</div></header>
-        <h3 class="tcl-headline">${esc(head)}</h3><div class="tcl-news"><figure><div class="tcl-pw">${p.photo}${p.partner}</div><figcaption>${esc(p.name)}${p.show("region")&&p.region?`, de ${esc(p.region)}`:""}</figcaption></figure>
-        <div class="tcl-col">${p.phrase||""}${list&&p.show("party")?`<p>Na equipe ${nm.length>1?"estão":"está"} ${esc(list)}.</p>`:""}<h5>PERFIL</h5>${p.dl(true)}</div></div>
-        ${p.show("party")?`<h5 class="tcl-h">A EQUIPE</h5>${p.partyRow(true)}`:""}${p.stats}${p.badges}${p.hint}`;},
+    pokedex:p=>{
+      // sem frase escrita, o registro se descreve com o que está à mostra
+      const n=p.party.length,auto=[p.show("region")&&p.region?`Treinador de ${p.region}.`:"Treinador em jornada.",[p.show("party")&&n?`viaja com ${n} Pokémon na equipe`:"",p.show("badges")&&p.earned?`já soma ${p.earned} ${p.earned===1?"insígnia":"insígnias"}`:""].filter(Boolean).join(" e ")].filter(Boolean);
+      if(auto[1])auto[1]=auto[1][0].toUpperCase()+auto[1].slice(1)+".";
+      return `<div class="tcl-dx"><div class="tcl-dtop"><i class="lens" aria-hidden="true"></i><span aria-hidden="true"><i></i><i></i><i></i></span><b>POKÉDEX</b><small>REGISTRO DE TREINADOR</small></div>
+        <div class="tcl-dl"><div class="tcl-dscreen"><div class="tcl-dview">${p.photo}${p.partner}<em aria-hidden="true"></em></div><div class="tcl-dvent" aria-hidden="true"><i></i><span></span></div></div>
+          <div class="tcl-dctl"><i class="knob" aria-hidden="true"></i><div class="tcl-dlcd"><small>Nº ${p.idno}</small><b>${esc(p.name)}</b></div><i class="pad" aria-hidden="true"></i></div></div>
+        <i class="tcl-hinge" aria-hidden="true"></i>
+        <div class="tcl-dr"><div class="tcl-ddata"><header><div><h3>${esc(p.name)}</h3>${p.title||'<span class="tcl-title">Treinador</span>'}</div>${p.stars}</header>${p.dl(false)}<p class="tcl-dtxt">${p.a.phrase?esc(p.a.phrase):esc(auto.join(" "))}</p></div>
+          ${p.show("party")?`<div class="tc-party tcl-keys">${p.slots(true).join("")}</div>`:""}</div></div>${p.stats}${p.badges}${p.hint}`;},
     portatil:p=>`<div class="tcl-gb"><div class="tcl-lcd"><div class="tcl-gt">${p.photo}<div><h3>${esc(p.name)}</h3>${p.title}${p.stars}<small>IDNo. ${p.idno}</small></div>${p.partner}</div>${p.dl(false)}${p.phrase}${p.partyRow()}${p.stats}</div>
         <div class="tcl-pad" aria-hidden="true"><i class="d"></i><span></span><i></i><i></i></div></div>${p.badges}${p.hint}`
   };
@@ -135,7 +138,7 @@
     const cur=()=>getT().cardAppearance||{};
     const set=(patch,o={})=>{const t=getT();t.cardAppearance={...cur(),...patch};changed(o.light);if(!o.keep){draw();drawStrip();}};
     const thumb=k=>`<svg viewBox="0 0 64 44" aria-hidden="true">${LAYOUTS[k].svg}</svg>`;
-    const vars=a=>`--f:${a.front||DEF.front};--d:${a.border||DEF.border}`;
+    const vars=a=>`--f:${a.front||DEF.front};--d:${a.border||DEF.border}${a.front?`;--r:${a.front}`:""}`;
     function drawStrip(){
       const a=read(cur()),had=strip.contains(document.activeElement),old=strip.querySelector(".tcl-models")?.scrollLeft||0;
       strip.innerHTML=`<div class="tcl-models" role="radiogroup" aria-label="Modelo do cartão" style="${vars(a)}">${Object.entries(LAYOUTS).map(([k,l])=>`<button type="button" role="radio" aria-checked="${k===a.layout}" tabindex="${k===a.layout?0:-1}" data-l="${k}" title="${l.desc}">${thumb(k)}<b>${l.label}</b><small>${l.desc}</small></button>`).join("")}</div>`;
