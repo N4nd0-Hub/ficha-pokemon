@@ -206,3 +206,27 @@ test("Ability da forma Mega entra em ação ao Mega Evoluir (All Glamour reduz t
   const t = e.activeState(bt, "p2");
   for (const st of ["atk", "def", "spa", "spd", "spe"]) assert.equal(e.stageTotal(t, st), -1, st);
 });
+
+test("Tera ligada na ficha entra em campo Terastalizada, com o STAB de Tera", () => {
+  const { e, bt } = battle(() => 0.5,
+    [mon("T", ["Normal"], { spe: 200 }, [rock], { gimmick: { teraType: "Rock", teraOn: true } }), mon("T2", ["Normal"], {}, [rock], { gimmick: { teraType: "Rock", teraOn: true } })],
+    [mon("Alvo", ["Normal"], { spe: 10 }, [tackle])]);
+  assert.equal(bt.sides.p1.gim.tera, 0);
+  assert.deepEqual(bt.teams.p1[0].types, ["Rock"]);
+  assert.ok(!bt.teams.p1[1].tera, "só uma Tera por time");
+  assert.ok(bt.events.some(x => x.k === "gimmick" && x.kind === "tera"));
+  e.submit(bt, "p1", { kind: "move", idx: 0 }); e.submit(bt, "p2", { kind: "move", idx: 0 });
+  assert.equal(e.resolve(bt).find(x => x.k === "hit" && x.side === "p2").tera, true);
+});
+
+test("Z-Move sempre passa do golpe normal: 1 dado a cada 20 de Power e um acerto só", () => {
+  const big = { name: "Stone Edge", type: "Rock", category: "Physical", power: 120, accuracy: 80, desc: "" };
+  const multi = { name: "Rock Blast", type: "Rock", category: "Physical", power: 25, accuracy: 90, desc: "" };
+  const go = (mv, gimmick) => {
+    const { e, bt } = battle(() => 0.5, [mon("Z", ["Rock"], { spe: 200 }, [mv], { gimmick: { zType: "Rock" } })], [mon("Alvo", ["Normal"], { spe: 10 }, [tackle])]);
+    bt.damage = "matrix"; e.submit(bt, "p1", { kind: "move", idx: 0, gimmick }); e.submit(bt, "p2", { kind: "move", idx: 0 });
+    return e.resolve(bt).filter(x => x.k === "hit" && x.side === "p2");
+  };
+  assert.equal(go(big, "z")[0].count - go(big, "")[0].count, 4, "190 de Power = 10 dados, contra 6");
+  assert.equal(go(multi, "z").length, 1);
+});

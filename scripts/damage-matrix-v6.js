@@ -75,14 +75,21 @@
     const type=normType(m?.type);
     const tera=p?.gimmicks?.tera;
     if(tera?.active&&normType(tera.type)===type)return 2;
-    const types=[normType(p?.type1),normType(p?.type2)].filter(Boolean);
+    // com Tera ligada, os tipos originais continuam dando STAB
+    const sn=tera?.active?tera.snapshot:null;
+    const types=[p?.type1,p?.type2,sn?.type1,sn?.type2].map(normType).filter(Boolean);
     if(!types.includes(type))return 0;
     void bpDice;
     return hasAbility(p,"Adaptability")?2:1;
   }
 
   /* Perfil completo do golpe, ou null para golpes sem dano. */
-  function profile(m,p=(typeof current!=="undefined"?current:null)){
+  /* Power do Z-Move (tabela oficial) e se este golpe pode virar Z agora */
+  const zPower=x=>{x=Number(x||0);return x<=55?100:x<=65?120:x<=75?140:x<=85?160:x<=95?175:x<=100?180:x<=110?185:x<=125?190:x<=130?195:200;};
+  function zReady(m,p=(typeof current!=="undefined"?current:null)){
+    const z=p?.gimmicks?.zMove;return !!(z?.prepared&&!z.used&&(isPhysical(m)||isSpecial(m))&&normType(z.type)&&normType(m?.type)===normType(z.type));
+  }
+  function profile(m,p=(typeof current!=="undefined"?current:null),{z=false}={}){
     if(!m||!p)return null;
     if(!(isPhysical(m)||isSpecial(m))||!(Number(m.power)>0))return null;
     const cfg=settings();
@@ -91,9 +98,9 @@
     const offStat=offensiveStat(p,offKey);
     const defStat=defKey==="def"?cfg.targetDef:cfg.targetSpd;
     const offQ=quality(offStat),defQ=quality(defStat),gap=offQ-defQ;
-    const hits=hitCount(p,m);
-    const effectiveBP=effectivePower(p,m)*hits;
-    const bpDice=powerDice(effectiveBP);
+    const hits=z?1:hitCount(p,m);
+    const effectiveBP=z?zPower(m.power):effectivePower(p,m)*hits;
+    const bpDice=z?Math.ceil(effectiveBP/20):powerDice(effectiveBP);
     let count=bpDice,qd=qdFromGap(gap);
     const eff=cfg.effectiveness,index=QDS.indexOf(qd);
     const steps=eff>=4?2:eff>=2?1:eff>0&&eff<=.25?-2:eff>0&&eff<1?-1:0;
@@ -283,7 +290,7 @@
   document.addEventListener("hh:matrixchange",()=>{if(typeof window.updateDerived==="function"&&typeof current!=="undefined"&&current)window.updateDerived();else paintDerived();});
 
   settings();
-  window.hhDamageMatrix={enabled,settings,set,profile,roll,quality,mountPanel,ladderHtml,QDS,QD_DICE};
+  window.hhDamageMatrix={enabled,settings,set,profile,zReady,roll,quality,mountPanel,ladderHtml,QDS,QD_DICE};
   paintDerived();
   // Telas que já desenharam antes deste script carregar se atualizam.
   document.dispatchEvent(new CustomEvent("hh:matrixchange"));

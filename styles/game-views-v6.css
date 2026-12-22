@@ -1025,3 +1025,4 @@ html body #pageTrainer.tc-editing .tc-dossier{display:none}
 .tc-order-btns button:disabled{opacity:.35;cursor:default}
 .tc-order-ghost{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;opacity:.92;box-shadow:0 10px 24px rgba(0,0,0,.35);list-style:none}
 .tc-order-empty{font-size:13px;color:var(--cl-muted,#666)}
+.bt-roll-actions .bt-z{background:linear-gradient(180deg,#ffe58a,#f2b21f)!important;color:#2a1a00!important}

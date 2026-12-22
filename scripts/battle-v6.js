@@ -198,6 +198,7 @@
       <div class="bt-roll-actions">
         <button type="button" data-bt-roll="acc">🎯 ACERTO (d100 ≤ ${plan.acc||"—"})</button>
         ${pr&&!pr.immune?`<button type="button" data-bt-roll="dmg">🎲 DANO (${esc(pr.short)})</button><button type="button" data-bt-roll="crit">💥 CRÍTICO</button>`:""}
+        ${pr&&!pr.immune&&DM().zReady?.(m)?`<button type="button" class="bt-z" data-bt-roll="z" title="Não erra e gasta o Z-Move da batalha">⚡ Z-MOVE (${esc(DM().profile(m,current,{z:true}).short)})</button>`:""}
         <button type="button" data-bt-roll="edit">✎ EDITAR GOLPE</button>
       </div>
       <div class="bt-dice" id="btDice"></div>`;
@@ -244,16 +245,16 @@
     animateDice([v],{sides:100,label:"Acerto",total:v,verdict:{cls:hit?"hit":"miss",text:hit?"ACERTOU!":"ERROU!"}});
     setTimeout(()=>say(hit?`O ataque de ${name()} acertou!`:`O ataque de ${name()} errou!`),reduceMotion()?0:700);
   }
-  function rollMatrix(m,critical){
-    const pr=DM().profile(m);
+  function rollMatrix(m,critical,z=false){
+    const pr=DM().profile(m,current,{z});
     if(!pr)return;
     const r=DM().roll(pr,{critical:critical?"natural":"none"});
     const values=r.dice.map(x=>x.value);
     const maxes=r.dice.filter(x=>x.value===x.sides).length;
-    const label=`Dano${critical?" crítico":""}${pr.levelBonus?` (inclui +${pr.levelBonus} fixos)`:""}`;
+    const label=`${z?"Z-Move":"Dano"}${critical?" crítico":""}${pr.levelBonus?` (inclui +${pr.levelBonus} fixos)`:""}`;
     animateDice(values,{sides:r.dice.map(x=>x.sides),groups:r.dice.map(x=>x.group),label,total:r.total,
       verdict:critical?{cls:"hit",text:"CRÍTICO!"}:maxes?{cls:"hit",text:`${maxes}× máximo`}:null});
-    setTimeout(()=>say(`${(m.name||"").toUpperCase()} causou ${r.total} de dano${critical?" com um acerto crítico":""}!`),reduceMotion()?0:700);
+    setTimeout(()=>say(`${z?"Z-":""}${(m.name||"").toUpperCase()} causou ${r.total} de dano${critical?" com um acerto crítico":""}!`),reduceMotion()?0:700);
   }
   function rollDamage(m){
     if(matrixOn()){rollMatrix(m,false);return;}
@@ -309,6 +310,11 @@
       if(r.dataset.btRoll==="acc")rollAccuracy(move);
       if(r.dataset.btRoll==="dmg")rollDamage(move);
       if(r.dataset.btRoll==="crit")rollMatrix(move,true);
+      if(r.dataset.btRoll==="z"&&DM().zReady(move)){
+        // gasta primeiro (a ficha se redesenha e levaria os dados embora) e só então rola
+        window.consumeZMove?.(move.name);
+        setTimeout(()=>{box.querySelector('[data-bt-roll="z"]')?.remove();rollMatrix(move,false,true);},60);
+      }
       if(r.dataset.btRoll==="edit")document.querySelector(`#activeMoves .move-card[data-move-id="${CSS.escape(String(move.id))}"] .btn.edit`)?.click();
     }
   });

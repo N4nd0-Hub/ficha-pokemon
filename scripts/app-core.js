@@ -4290,7 +4290,7 @@ function renderGimmickUI(){
 
   if(overlay){
     const chips=[];
-    if(tera.active)chips.push(`<span class="gimmick-status-chip">✦ Tera ${esc(tera.type)} • STAB +2d6</span>`);
+    if(tera.active)chips.push(`<span class="gimmick-status-chip">✦ Tera ${esc(tera.type)} • STAB +2 dados</span>`);
     if(z.prepared)chips.push(`<span class="gimmick-status-chip">Z ${esc(z.type)} • ${z.used?"Usado":"Pronto"}</span>`);
     if(mega.active){
       const customId=String(mega.formName||"").startsWith("custom:")?String(mega.formName).slice(7):"";
@@ -4344,7 +4344,7 @@ function renderGimmickModalState(){
 
   const teraSelect=document.getElementById("teraTypeSelect");
   const zSelect=document.getElementById("zMoveTypeSelect");
-  if(teraSelect)teraSelect.value=tera.type||normalizeTypeName(current.type1)||"Normal";
+  if(teraSelect)teraSelect.value=tera.type||normalizeTypeName(tera.choice)||normalizeTypeName(current.type1)||"Normal";
   if(zSelect)zSelect.value=z.type||"Normal";
 
   const teraStatus=document.getElementById("teraGimmickStatus");
@@ -4356,7 +4356,7 @@ function renderGimmickModalState(){
 
   if(teraStatus){
     teraStatus.textContent=tera.active
-      ? `Ativa: ${tera.type}. O Pokémon está como monotipo ${tera.type}; golpes ${tera.type} recebem STAB +2d6.`
+      ? `Ativa: ${tera.type}. O Pokémon está como monotipo ${tera.type}; golpes ${tera.type} recebem STAB +2 dados.`
       : `Inativa. Tipagem atual: ${current.type1}${current.type2?` / ${current.type2}`:""}.`;
   }
   if(deactivateTeraBtn)deactivateTeraBtn.disabled=!tera.active;
@@ -4421,12 +4421,13 @@ function activateTera(){
 
   tera.active=true;
   tera.type=selected;
+  tera.choice=selected;
   current.type1=selected;
   current.type2="";
 
   renderAll();
   saveState();
-  showToast(`${current.name} Terastalizou para ${selected}. STAB do tipo: +2d6.`);
+  showToast(`${current.name} Terastalizou para ${selected}. STAB do tipo: +2 dados.`);
 }
 
 function deactivateTera({silent=false}={}){
@@ -4478,11 +4479,14 @@ function consumeZMove(moveName=""){
     return;
   }
 
+  // valor do golpe Z antes de marcar como usado (aparece no aviso)
+  let zText="";
+  try{const mv=(current.moves||[]).find(m=>m.name===moveName),pr=mv&&window.hhDamageMatrix?.profile(mv,current,{z:true});if(pr)zText=` Dano: ${pr.short}, não erra.`;}catch(e){}
   z.used=true;
   renderAll();
   saveState();
   showToast(moveName
-    ? `Z-Move ${z.type} utilizado através de ${moveName}.`
+    ? `Z-Move ${z.type} utilizado através de ${moveName}.${zText}`
     : `Z-Move ${z.type} marcado como utilizado.`);
 }
 
