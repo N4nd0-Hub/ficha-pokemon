@@ -15,12 +15,6 @@
   const reduceMotion=()=>window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   const ATTRS=typeof TRAINER_ATTRIBUTES!=="undefined"?TRAINER_ATTRIBUTES:[];
   const ATTR_COLOR={life:"#e85a5a",body:"#f09030",mind:"#4aa0e0",presence:"#e8c030",spirit:"#a070e0"};
-  const BADGE_TINT={
-    Normal:"#a8a77a",Fire:"#ee8130",Water:"#6390f0",Electric:"#f7d02c",Grass:"#7ac74c",Ice:"#96d9d6",
-    Fighting:"#c22e28",Poison:"#a33ea1",Ground:"#e2bf65",Flying:"#a98ff3",Psychic:"#f95587",Bug:"#a6b91a",
-    Rock:"#b6a136",Ghost:"#735797",Dragon:"#6f35fc",Dark:"#705746",Steel:"#b7b7ce",Fairy:"#d685ad"
-  };
-
   function trainerId(t){
     // ID estável de 5 dígitos a partir do nome, como o "IDNo." dos jogos.
     const src=String(t.name||"")+String(t.player||"");
@@ -33,9 +27,6 @@
   }
   const team=()=>state.pokemon.filter(p=>(p.storageGroup||"team")==="team").slice(0,6);
   const img=p=>typeof displayPokemonImage==="function"?displayPokemonImage(p):(p.imageUrl||"");
-
-  const CARD_COLORS={front:"#4aa078",back:"#4a70b8",border:"#181a24"};
-  const CARD_PATTERNS=["listras","quadriculado","liso"];
 
   const wrap=document.createElement("section");
   wrap.className="tc-wrap";
@@ -51,18 +42,9 @@
     </section>
     <details class="tc-custom">
       <summary>⚙ PERSONALIZAR VISUAL</summary>
-      <div class="tc-custom-fields">
-        <label>Frente <input type="color" name="front"></label>
-        <label>Verso <input type="color" name="back"></label>
-        <label>Moldura <input type="color" name="border"></label>
-        <label>Textura <select name="pattern">
-          <option value="listras">Listras clássicas</option>
-          <option value="quadriculado">Quadriculado</option>
-          <option value="liso">Liso</option>
-        </select></label>
-        <button type="button" data-tc-reset>Restaurar padrão</button>
-      </div>
+      <div class="tc-custom-fields"></div>
     </details>
+    <div class="tcl-strip"></div>
     <div class="tc-scene">
       <div class="tc-card" id="tcCard" tabindex="0" role="button" aria-label="Trainer Card — clique para virar">
         <div class="tc-face tc-front"></div>
@@ -73,47 +55,9 @@
   page.prepend(wrap);
   page.classList.add("tc-active");
 
-  function front(t){
-    const photo=t.photo
-      ?`<img src="${esc(t.photo)}" alt="" draggable="false">`
-      :`<span class="tc-photo-empty">${esc(String(t.name||"TR").slice(0,2).toUpperCase())}</span>`;
-    const party=team();
-    const n=stars(t);
-    const badges=(t.badges||[]).slice(0,8);
-    return `
-      <header class="tc-head">
-        <b>TRAINER CARD</b>
-        <span class="tc-stars" aria-label="${n} estrelas">${"★".repeat(n)}<i>${"★".repeat(5-n)}</i></span>
-        <span class="tc-idno">IDNo. ${trainerId(t)}</span>
-      </header>
-      <div class="tc-body">
-        <dl class="tc-lines">
-          <dt>NOME</dt><dd>${esc(t.name||"—")}</dd>
-          <dt>JOGADOR</dt><dd>${esc(t.player||"—")}</dd>
-          <dt>ORIGEM</dt><dd>${esc(t.region||"—")}</dd>
-          <dt>IDADE</dt><dd>${esc(t.age||"—")}</dd>
-          <dt>DINHEIRO</dt><dd class="tc-money">₽ ${Number(t.money||0).toLocaleString("pt-BR")}</dd>
-          <dt>POKÉMON</dt><dd>${state.pokemon.length}</dd>
-        </dl>
-        <div class="tc-photo">${photo}</div>
-      </div>
-      <div class="tc-party">${Array.from({length:6},(_,i)=>{
-        const p=party[i];
-        if(!p)return `<span class="tc-ball" aria-hidden="true"></span>`;
-        const src=img(p);
-        return `<span class="tc-mon" title="${esc(p.name)} • Lv. ${Number(p.level||1)}">${src?`<img src="${esc(src)}" alt="${esc(p.name)}" loading="lazy" draggable="false">`:"◓"}</span>`;
-      }).join("")}</div>
-      <div class="tc-stats">${(()=>{const dex=t.dex||{},seen=Object.keys(dex.seen||{}).length,caught=Object.keys(dex.caught||{}).length,earned=(t.badges||[]).filter(b=>b.earned).length,best=Number(state.arenaSurvivalBest||0);
-        return [["POKÉDEX",`${caught}<small>/${seen}</small>`],["INSÍGNIAS",`${earned}<small>/${Math.max(8,(t.badges||[]).length)}</small>`],["RECORDE",`${best}<small> ondas</small>`],["EQUIPE",`${party.length}<small>/6</small>`]].map(([k,v])=>`<span><small>${k}</small><b>${v}</b></span>`).join("");})()}</div>
-      <div class="tc-badgecase">
-        <small>ESTOJO DE INSÍGNIAS</small>
-        <div>${badges.map(b=>{
-          const tint=BADGE_TINT[b.type]||"#c0c4d0";
-          return `<span class="tc-badge${b.earned?" earned":""}" style="--b:${tint}" title="${esc(b.name)}${b.type?` • ${esc(b.type)}`:""}${b.earned?" • conquistada":" • não conquistada"}"></span>`;
-        }).join("")}</div>
-      </div>
-      <footer class="tc-hint">Clique no cartão para ver o verso ▶</footer>`;
-  }
+  // os modelos da frente ficam em trainer-card-looks-v8.js
+  const LOOKS=window.hhCardLooks;
+  const front=t=>LOOKS.front(t,{team:team(),img,id:trainerId(t),stars:stars(t)});
 
   function back(t){
     const attrs=ATTRS.map(a=>{
@@ -222,19 +166,6 @@
       ${cmds.length?`<section class="tcd-block"><h4>Comandos Exclusivos</h4><div class="tcd-abilities">${cmds.map(a=>abilityCard(a,true)).join("")}</div></section>`:""}`;
   }
 
-  function renderAppearance(appearance){
-    Object.entries(CARD_COLORS).forEach(([key,fallback])=>{
-      const saved=appearance?.[key];
-      const color=typeof saved==="string"&&/^#[0-9a-f]{6}$/i.test(saved)?saved:null;
-      if(color)card.style.setProperty(`--tc-${key}`,color);
-      else card.style.removeProperty(`--tc-${key}`);
-      custom.querySelector(`[name="${key}"]`).value=color||fallback;
-    });
-    const pattern=CARD_PATTERNS.includes(appearance?.pattern)?appearance.pattern:"listras";
-    card.dataset.pattern=pattern;
-    custom.querySelector('select[name="pattern"]').value=pattern;
-  }
-
   /* ---------- Ordem da equipe ----------
      Reordena os Pokémon da Equipe dentro de state.pokemon, mantendo os
      da Caixa onde estão; assim todas as telas seguem a nova ordem. */
@@ -306,8 +237,9 @@
     if(window.hhDefer?.("pageTrainer",render))return;
     renderOrder();
     const t=typeof ensureTrainerData==="function"?ensureTrainerData():state.trainer||{};
-    renderAppearance(t.cardAppearance);
+    LOOKS.apply(card,t.cardAppearance);
     wrap.querySelector(".tc-front").innerHTML=front(t);
+    looks.sync();
     const backEl=wrap.querySelector(".tc-back");
     if(window.hhCardBack)window.hhCardBack.render(backEl,t);else backEl.innerHTML=back(t);
     wrap.querySelector(".tc-dossier").innerHTML=dossier(t);
@@ -321,20 +253,9 @@
 
   const card=wrap.querySelector("#tcCard");
   const custom=wrap.querySelector(".tc-custom");
-  custom.addEventListener("input",event=>{
-    const control=event.target;
-    const key=control.name;
-    if(!Object.hasOwn(CARD_COLORS,key)&&key!=="pattern")return;
-    const t=ensureTrainerData();
-    t.cardAppearance={...t.cardAppearance,[key]:control.value};
-    renderAppearance(t.cardAppearance);
-    debouncedSave();
-  });
-  custom.querySelector("[data-tc-reset]").addEventListener("click",()=>{
-    delete ensureTrainerData().cardAppearance;
-    renderAppearance();
-    debouncedSave();
-  });
+  const looks=LOOKS.mount({custom,strip:wrap.querySelector(".tcl-strip"),getT:ensureTrainerData,team,img,
+    // light = só cor ou enquadramento: muda variáveis, sem redesenhar a frente
+    changed(light){const t=ensureTrainerData();LOOKS.apply(card,t.cardAppearance);if(!light)wrap.querySelector(".tc-front").innerHTML=front(t);debouncedSave();}});
 
   function flip(){
     card.classList.toggle("flipped");
