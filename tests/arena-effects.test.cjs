@@ -273,3 +273,41 @@ test("Ability escrita: golpes neutros recebidos causam só 2/4 do dano", () => {
   const with_ = hit("Unbound Energy", txt), without = hit("", "");
   assert.ok(with_.amount < without.amount, "o dano neutro cai pela metade");
 });
+
+test("golpe de dano que aumenta atributos vale para quem usa (Ancient Power, Silver Wind, Metal Claw…)", () => {
+  const all = ["atk", "def", "spa", "spd", "spe"];
+  const p = (name, desc, extra) => R.parseMove({ name, category: "Special", desc, ...extra }).stages;
+  for (const name of ["Ancient Power", "Silver Wind", "Golpe Autoral"]) for (const desc of [
+    "10% de chance de ganhar +1 Estágio em todos os atributos.\n",
+    "Tem 10% chance de raise all of o usuário’s stats em 1 estágio.",
+    "Possui 10% de chance de aumentar Attack, Defense, Sp.Atk, Sp.Def e Speed do usuário em +1 Estágio.",
+    "Atinge o alvo e tem 10% de chance de aumentar todos os atributos em 1 estágio."]) {
+    const st = p(name, desc);
+    assert.ok(st.length && st.every(x => x.who === "self" && x.n === 1 && x.chance === 10), name + ": " + desc + JSON.stringify(st));
+    assert.deepEqual(st.flatMap(x => x.stat === "all" ? all : [x.stat]), all);
+  }
+  assert.equal(p("Ancient Power", "Tem chance de aumentar todos os atributos do usuário em 1 estágio.")[0].chance, 10);
+  assert.equal(p("Metal Claw", "10% de chance de ganhar +1 Estágio de Attack.")[0].who, "self");
+  assert.deepEqual(p("Overheat", "Reduz Sp. Atk em 2 estágios.").map(x => [x.who, x.stat, x.n]), [["self", "spa", -2]]);
+  assert.deepEqual(p("Scale Shot", "Boosts o usuário’s Velocidade and reduz their Defesa em 1 estágio after inflicting dano.").map(x => [x.who, x.stat, x.n]).sort(), [["self", "def", -1], ["self", "spe", 1]]);
+  // continuam no alvo
+  assert.equal(p("Psychic", "10% de chance de reduzir Sp. Def em 1 estágio.")[0].who, "foe");
+  assert.equal(p("Autoral", "Aumenta o Attack do alvo em 1 estágio.")[0].who, "foe");
+});
+
+test("Ancient Power em batalha: o usuário sobe, o inimigo não; vale mesmo derrotando o alvo", () => {
+  const anc = mv("Ancient Power", "Rock", "Special", 60, "10% de chance de ganhar +1 Estágio em todos os atributos.");
+  for (const hp of [300, 1]) {
+    const { e, bt } = duel([mon("A", ["Rock"], { spe: 200 }, [anc])], [mon("B", ["Normal"], { hp, spe: 1 }, [tackle]), mon("C", ["Normal"], {}, [tackle])], () => 0.05);
+    const st = turn(e, bt, M(0), M(0)).filter(x => x.k === "stage" && x.applied > 0);
+    assert.equal(st.length, 5); assert.ok(st.every(x => x.side === "p1"), JSON.stringify(st));
+  }
+});
+
+test("Fell Stinger só aumenta Attack quando derrota o alvo", () => {
+  const fs = mv("Fell Stinger", "Bug", "Physical", 50, "Aumenta o Ataque do usuário em 2 estágios se ele nocautear o alvo.");
+  for (const [hp, n] of [[400, 0], [1, 1]]) {
+    const { e, bt } = duel([mon("A", ["Bug"], { spe: 200 }, [fs])], [mon("B", ["Normal"], { hp, spe: 1 }, [tackle]), mon("C", ["Normal"], {}, [tackle])]);
+    assert.equal(turn(e, bt, M(0), M(0)).filter(x => x.k === "stage" && x.side === "p1").length, n);
+  }
+});

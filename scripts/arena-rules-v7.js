@@ -23,10 +23,10 @@
     ["acc",/precis[ãa]o|accuracy|\bacc\b/i],
     ["eva",/evas[ãa]o|evasion|evasiva/i]
   ];
-  const STAT_RE=/(?:especial|special) (?:ataque|attack|defesa|defense)|sp\.?\s*atk|sp\.?\s*attack|special attack|ataque especial|sp\.?\s*def(?:ense)?|special defense|defesa especial|\battack\b|\bataque\b|\bdefense\b|\bdefesa\b|\bspeed\b|\bvelocidade\b|precis[ãa]o|accuracy|evas[ãa]o|evasion|evasiva|todos os (?:seus )?(?:atributos|status|stats)|all stats/gi;
+  const STAT_RE=/(?:especial|special) (?:ataque|attack|defesa|defense)|sp\.?\s*atk|sp\.?\s*attack|special attack|ataque especial|sp\.?\s*def(?:ense)?|special defense|defesa especial|\battack\b|\bataque\b|\bdefense\b|\bdefesa\b|\bspeed\b|\bvelocidade\b|precis[ãa]o|accuracy|evas[ãa]o|evasion|evasiva|todos (?:os )?(?:seus )?(?:atributos|status|stats)|all\s+(?:of\s+)?(?:(?:the|its|his|o|do)\s+)*(?:user|usu[áa]rio)?(?:[’']s)?\s*stats/gi;
   const STAT_LABEL={atk:"Attack",def:"Defense",spa:"Sp.Atk",spd:"Sp.Def",spe:"Speed",acc:"Precisão",eva:"Evasão"};
   function statKey(s){
-    if(/todos os|all stats/i.test(s))return "all";
+    if(/^todos\b|^all\b/i.test(s))return "all";
     for(const [k,re] of STATS)if(re.test(s))return k;
     return null;
   }
@@ -102,6 +102,7 @@
       else if(/aliad/i.test(before))w="team";
       else if(/\b(ganha|recebe|usu[áa]rio)\b/i.test(before)&&!/inimig/i.test(before))w=w==="foe"&&/recebem/i.test(before)?"foe":"self";
       if(sign<0&&w==="self"&&!/usu[áa]rio|si mesmo|pr[óo]pri/i.test(s)&&/inimig|alvo/i.test(s))w="foe";
+      if(!w)w=sign>0?"self":"foe";
       (stats.length?stats:[]).forEach(st=>out.push({who:w,stat:st,n:sign*n,cap}));
     }
     if(out.length)return out;
@@ -117,13 +118,33 @@
       if(/do alvo|dos alvos|o alvo|dos inimigos|deles|do oponente|target|foe|opponent/i.test(seg))w="foe";
       if(/do usu[áa]rio|o usu[áa]rio|user|de si/i.test(seg))w="self";
       if(!w)w=sign>0?"self":"foe";
+      // "aumenta a Speed e reduz a Defense": cada verbo com o próprio sinal
+      const down=/(reduz\w*|diminu\w*|abaix\w*|baix\w*|lower[sd]?|decrease[sd]?)\b/i,dm=sign>0?down.exec(seg):null;
+      const lost=new Set(dm?(seg.slice(dm.index).match(STAT_RE)||[]).map(statKey):[]);STAT_RE.lastIndex=0;
+      const kept=new Set(dm?(seg.slice(0,dm.index).match(STAT_RE)||[]).map(statKey):[]);STAT_RE.lastIndex=0;
       stats.forEach(st=>{
+        if(kept.size&&lost.has(st)&&!kept.has(st)){out.push({who:w,stat:st,n:-n,cap});return;}
         if(st==="all")["atk","def","spa","spd","spe"].forEach(x=>out.push({who:w,stat:x,n:sign*n,cap}));
         else out.push({who:w,stat:st,n:sign*n,cap});
       });
     }
     return out;
   }
+
+  /* Golpes de dano que mexem nos atributos de QUEM USA (dados oficiais da PokéAPI).
+     a=Attack d=Defense A=Sp.Atk D=Sp.Def s=Speed e=Evasão */
+  const SELF_STAT={"steel wing":"d+1","rapid spin":"s+1","metal claw":"a+1","ancient power":"a+1d+1A+1D+1s+1","superpower":"a-1d-1","meteor mash":"a+1","overheat":"A-2","silver wind":"a+1d+1A+1D+1s+1","psycho boost":"A-2","hammer arm":"s-1","close combat":"d-1D-1","draco meteor":"A-2","leaf storm":"A-2","charge beam":"A+1","ominous wind":"a+1d+1A+1D+1s+1","flame charge":"s+1","fiery dance":"A+1","v-create":"d-1D-1s-1","diamond storm":"d+2","power-up punch":"a+1","dragon ascent":"d-1D-1","hyperspace fury":"d-1","ice hammer":"s-1","clanging scales":"d-1","fleur cannon":"A-2","clangorous soulblaze":"a+1d+1A+1D+1s+1","zippy zap":"e+1","aura wheel":"s+1","trailblaze":"s+1","aqua step":"s+1","esper wing":"s+1","torch song":"A+1","psyshield bash":"d+1","mystical power":"A+1","scale shot":"s+1d-1","headlong rush":"d-1D-1","armor cannon":"d-1D-1","make it rain":"A-1","spin out":"s-2"};
+  const selfStages=name=>[...String(SELF_STAT[name]||"").matchAll(/([adADse])([+-]\d)/g)].map(m=>({who:"self",stat:{a:"atk",d:"def",A:"spa",D:"spd",s:"spe",e:"eva"}[m[1]],n:Number(m[2]),cap:null}));
+  /* chance oficial do efeito: usada quando o texto diz só "tem chance de…", sem número */
+  const OFF_CHANCE={};
+  Object.entries({
+    10:"acid|ancient power|aurora beam|blaze kick|blizzard|bone club|bubble|bubble beam|bug buzz|confusion|constrict|cross poison|earth power|ember|energy ball|extrasensory|fire blast|fire fang|fire punch|flame wheel|flamethrower|flare blitz|flash cannon|focus blast|freeze-dry|freezing glare|heat wave|hyper fang|ice beam|ice fang|ice punch|metal claw|ominous wind|play rough|poison tail|powder snow|psybeam|psychic|pyro ball|relic song|shadow bolt|shadow chill|shadow fire|signal beam|silver wind|sludge wave|steel wing|thunder fang|thunder punch|thunder shock|thunderbolt|volt tackle",
+    30:"air slash|astonish|bite|body slam|bounce|discharge|double iron bash|dragon breath|floaty fall|force palm|freeze shock|gunk shot|headbutt|heart stamp|hurricane|ice burn|icicle crash|iron head|iron tail|lava plume|lick|mirror shot|moonblast|mud bomb|muddy water|needle arm|poison jab|poison sting|rock slide|rolling kick|scald|scorching sands|searing shot|secret power|sky attack|sludge|sludge bomb|snore|spark|splishy splash|steam eruption|steamroller|stomp|thunder|zing zap",
+    20:"blue flare|bolt strike|crunch|dark pulse|dizzy punch|dragon rush|fiery wrath|liquidation|meteor mash|rock climb|shadow ball|shadow bone|shell side arm|strange steam|tri attack|twineedle|twister|water pulse|waterfall|zen headbutt",
+    40:"night daze|seed flare|smog",
+    50:"crush claw|diamond storm|fiery dance|leaf tornado|luster purge|mist ball|octazooka|poison fang|razor shell|rock smash|sacred fire",
+    70:"charge beam"
+  }).forEach(([c,l])=>l.split("|").forEach(n=>{OFF_CHANCE[n]=Number(c);}));
 
   const PROTECT=new Set(["protect","detect","spiky shield","king's shield","baneful bunker","silk trap","burning bulwark","obstruct","max guard"]);
   const HEAL50=new Set(["recover","roost","soft-boiled","slack off","synthesis","moonlight","morning sun","milk drink","heal order","shore up","lunar blessing","cpr"]);
@@ -262,6 +283,9 @@
       protect:PROTECT.has(name),firstTurnOnly:false,falseSwipe:false,counter:null,doubleIf:[],hazard:null,
       powder:POWDER.has(name),sound:/\bmove de som\b|sound/i.test(text),contact:cat==="physical",priority:0,
       field:null,haze:false,rest:false,neverMiss:false,special:[]};
+    const offChance=Math.min(100,Number(move?.effectChance)||0)||OFF_CHANCE[name]||0;
+    // "tem chance de" sem número: chance da ficha ou a oficial, nunca 100%
+    const chance=s=>{const c=chanceIn(s);return c===100&&cat!=="status"&&offChance&&!/\d\s*%/.test(s)&&/chance|probabilidade|\bpode\b|\bmay\b/i.test(s)?offChance:c;};
     // prioridade
     const pm=/prioridade\s*([+\-−–])\s*(\d)/i.exec(text)||/priority\s*([+\-−–])\s*(\d)/i.exec(text);
     fx.priority=pm?(pm[1]==="+"?1:-1)*Number(pm[2]):(PRIORITY[name]||0);
@@ -325,18 +349,33 @@
       // descrevem o que quebra o golpe, não um status que ele causa
       const cond=/se o usu[áa]rio (?:ficar|for|estiver|sofrer)|antes de atacar|efeito [ée] perdido|perde o efeito|o efeito termina/i.test(s);
       // flinch
-      if(!cond&&/flinch|hesitar|recuar de medo|vacilar/i.test(s)&&!/imune|immune/i.test(s)){fx.flinch=Math.max(fx.flinch,chanceIn(s));}
+      if(!cond&&/flinch|hesitar|recuar de medo|vacilar/i.test(s)&&!/imune|immune/i.test(s)){fx.flinch=Math.max(fx.flinch,chance(s));}
       // status
       const sts=statusKeys(s);
       if(sts.length&&!cond&&!/imune|immune|remove|cura |cures?|se o alvo estiver|if the target is|usu[áa]rio estiver|alvo com|enquanto/i.test(s)){
-        const ch=chanceIn(s);
+        const ch=chance(s);
         const self=/o usu[áa]rio (?:fica|adormece|dorme)|user (?:falls asleep|becomes)/i.test(s);
         sts.forEach(st=>{if(!(st==="psn"&&/toxic/i.test(name)))fx.status.push({who:self?"self":"foe",st,chance:ch});});
       }
       // estágios
       const st=parseStages(s,cat==="status"?null:"foe");
-      st.forEach(x=>{x.chance=chanceIn(s);if(cat!=="status"&&x.chance===100&&!/depois do ataque|ap[óo]s o ataque|after/i.test(s)&&x.who==="foe"&&/chance/i.test(s))x.chance=chanceIn(s);fx.stages.push(x);});
+      if(cat!=="status"&&st.length){
+        // golpe de dano: aumento é de quem usa, a não ser que o texto diga que é do alvo;
+        // queda oficial do próprio usuário (Close Combat, Overheat…) também
+        const user=/usu[áa]rio|\buser/i.test(s),mine=new Set(selfStages(name).filter(x=>x.n<0).map(x=>x.stat));
+        const foeUp=!user&&/(?:aument|elev|sobe|rais|boost|increas)[^.;]*?(?:\b(?:do|dos|da|das|no|nos|ao|aos) (?:alvo|inimig|oponent|advers)|target[’']?s)|(?:alvo|inimig|oponent|advers)\w*\s+(?:ganha|recebe)/i.test(s);
+        const foeDown=/\b(?:do|dos|no|nos|ao|aos) (?:alvo|inimig|oponent|advers)|target[’']?s|inimigos? (?:perde|recebe)/i.test(s);
+        for(const x of st){
+          if(x.who!=="foe")continue;
+          if(x.n>0?!foeUp:mine.has(x.stat)&&!foeDown)x.who="self";
+        }
+        if(/\bKOs?\b|nocaut|\bderrot|knocks? out|faints?\b/i.test(s))st.forEach(x=>{if(x.who==="self"&&x.n>0)x.onKO=true;});
+      }
+      st.forEach(x=>{x.chance=chance(s);fx.stages.push(x);});
     }
+    // texto fala de atributos mas não deu para ler (descrição em inglês do jogo): usa o oficial
+    if(cat!=="status"&&!fx.stages.length&&SELF_STAT[name]&&(!text.trim()||/\bstats?\b|atributo|\b(?:raise|lower|boost)/i.test(text)))
+      fx.stages=selfStages(name).map(x=>({...x,chance:offChance||100}));
     const kn=KNOWN[name];
     if(kn){
       if(kn.stages&&!fx.stages.length&&!fx.nextDouble&&!fx.nextHalf)fx.stages=kn.stages.map(x=>({...x,chance:100}));
