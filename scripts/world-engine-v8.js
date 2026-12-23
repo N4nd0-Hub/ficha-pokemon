@@ -8,7 +8,7 @@
   "use strict";
   const G=window.hhWorldGround,A=window.hhWorldAtlas,BD=window.hhWorldBuilder,DEF=window.hhWorldDefs;
   if(!G||!A||!BD||!DEF)return;
-  const T=24,V="20261223w1",{canGo,canGoS,TALL_NAME,TALL_K,DIRS}=BD;
+  const T=24,V="20261223x1",{canGo,canGoS,TALL_NAME,TALL_K,DIRS}=BD;
   const atlas=new Image(),npcs=new Image();let loaded=false;
   function load(){if(loaded)return;loaded=true;atlas.src="assets/world/atlas.png?v="+V;npcs.src="assets/world/npcs.png?v="+V;TS()?.loadPoses?.();}
   const NPC=["enfermeira","vendedor","ferreiro","guarda","senhora","menino","moca","minerador","anciao","encapuzado","viuva","caseiro","coveiro","crianca","cavaleira"];
@@ -85,7 +85,7 @@
     return true;
   }
   function size(){const r=el.getBoundingClientRect();if(!r.width||!r.height)return;const dpr=Math.min(3,window.devicePixelRatio||1),W=r.width*dpr,Hh=r.height*dpr;Z=Math.max(1,Math.round(Math.min(W/(r.width<560?300:620),Hh/(r.width<560?320:350))));if(m?.kind==="in"&&m.w*T<W/Z*.62&&m.h*T<Hh/Z*.72)Z++;vw=Math.ceil(W/Z);vh=Math.ceil(Hh/Z);if(cv.width!==vw||cv.height!==vh){cv.width=lc.width=vw;cv.height=lc.height=vh;g.imageSmoothingEnabled=false;}cv.style.width=vw*Z/dpr+"px";cv.style.height=vh*Z/dpr+"px";}
-  function snap(){const W=m.w*T,Hh=m.h*T,cx=P.px+T/2-vw/2,cy=P.py-vh/2-4;cam.x=Math.round(W<=vw?(W-vw)/2:Math.max(0,Math.min(W-vw,cx)));cam.y=Math.round(Hh<=vh?(Hh-vh)/2:Math.max(0,Math.min(Hh-vh,cy)));}
+  function snap(){const W=m.w*T,Hh=m.h*T,cx=Math.round(P.px)+T/2-Math.floor(vw/2),cy=Math.round(P.py)-Math.floor(vh/2)-4;cam.x=Math.round(W<=vw?(W-vw)/2:Math.max(0,Math.min(W-vw,cx)));cam.y=Math.round(Hh<=vh?(Hh-vh)/2:Math.max(0,Math.min(Hh-vh,cy)));}
 
   /* ---------- Pokémon que segue ---------- */
   function follower(){
@@ -217,6 +217,8 @@
   function gest(o,e){const q=GEST[e];if(q&&!o.surf&&o.act!=="fish"){o.act=q[0];o.at=t;o.au=t+q[1];}}
   function got(img,lines,cb){stand();P.act="item";P.im=img;P.at=t;P.dir="down";sfx("coin");send(true);say("",lines,v=>{stand();send(true);cb?.(v);});}
   /* quadro, direção e altura do boneco conforme o que ele está fazendo */
+  /* corrida: uma passada completa (8 quadros) a cada 2,4 quadrados andados; o corpo sobe no impulso */
+  const STRIDE=2.4,RISE=[-1,0,0,-2];
   function pose(o,moving,run,ph,sea){
     const Q=TS()?.POSE||{},a=o.act,k=t-(o.at||0);let d=o.dir,f=0,y=0;
     if(a==="item")return ["down",Q.up,0];if(a==="fish")return [d,Q.rod,0];if(a==="sleep"&&!moving)return [d==="up"?"down":d,Q.sleep,0];
@@ -224,7 +226,7 @@
     if(!moving&&a==="cheer")return ["down",Q.up,-Math.abs(Math.sin(k*8))*7];
     if(!moving&&a==="dance"){const i=Math.floor(k*5);return [["down","left","up","right"][i%4],i%2?Q.up:Q.wave1,i%2?-3:0];}
     if(sea)return [d,Math.floor(moving?ph*2:t*1.6)%2?Q.swim1:Q.swim2,lite()?0:Math.sin(t*2.2)*2-3];
-    if(moving&&run)return [d,Math.floor(ph*2)%2?Q.run2:Q.run1,Math.floor(ph*4)%2?-1:0];
+    if(moving&&run){const i=Math.floor((o.rd||0)/STRIDE*8)%8;return [d,Q.run+i,lite()?0:RISE[i%4]];}
     if(moving)f=FR[Math.floor(ph*2)%4];else f=t%3.6<.12?3:0;return [d,f,y];
   }
   function talk(n){const f={up:"down",down:"up",left:"right",right:"left"}[P.dir];n.dir=f;n.wait=3;sfx("select");say(H.npcName?.(n)||"",n.say,()=>{if(n.act)H.npcAct?.(n.act,m);});}
@@ -341,16 +343,20 @@
   /* ---------- laço ---------- */
   function frame(dt){
     t+=dt;if(!m)return;
-    if(P.mv){const v=P.mv;v.t+=dt;const k=Math.min(1,v.t/v.dur);P.px=(v.fx+(v.x-v.fx)*k)*T;P.py=(v.fy+(v.y-v.fy)*k)*T;if(F.to&&!F.hide){F.px=(F.from.x+(F.to.x-F.from.x)*k)*T;F.py=(F.from.y+(F.to.y-F.from.y)*k)*T;}if(k>=1)arrive();}
+    let carry=0;
+    if(P.mv){const v=P.mv;if(P.run)P.rd=((P.rd||0)+Math.min(dt,Math.max(0,v.dur-v.t))/v.dur)%STRIDE;v.t+=dt;carry=v.t-v.dur;const k=Math.min(1,v.t/v.dur);P.px=(v.fx+(v.x-v.fx)*k)*T;P.py=(v.fy+(v.y-v.fy)*k)*T;if(F.to&&!F.hide){F.px=(F.from.x+(F.to.x-F.from.x)*k)*T;F.py=(F.from.y+(F.to.y-F.from.y)*k)*T;}if(k>=1)arrive();}
     if(FI)fishStep(dt);else if(P.act&&P.au&&t>P.au){P.au=0;if(P.act!=="item")stand();}
     if(!P.mv&&!FI&&P.act!=="item"){if(keys.length||path){P.idle=0;if(P.act)stand();if(keys.length)P.fol="";}else if((P.idle+=dt)>38&&!P.act&&!P.surf&&!m.fundo&&dlg.hidden){P.act="sleep";P.au=0;send(true);}}
     if(P.fol&&!P.mv&&!path&&!paused()&&t-(P.ft||0)>.12){P.ft=t;chase();}hint();
     if(!P.mv&&!FI&&!paused()){const d=keys[keys.length-1];if(d){path=null;goal=null;if(P.dir!==d&&performance.now()-(keys.t||0)<70&&!holdRun)P.dir=d;else tryMove(d);}else if(path){const n=path.shift();if(n){if(!tryMove(n,1)){path=null;}}else{path=null;if(goal){const q=goal;goal=null;const dx=q[0]-P.x,dy=q[1]-P.y;P.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up");act();}}}}
+    // o tempo que sobrou do passo anterior entra no próximo: sem isso o boneco dá um tranco a cada quadrado
+    if(P.mv&&P.mv.t===0&&carry>0){const v=P.mv,k=Math.min(.9,carry/v.dur);v.t=k*v.dur;P.px=(v.fx+(v.x-v.fx)*k)*T;P.py=(v.fy+(v.y-v.fy)*k)*T;if(P.run)P.rd=((P.rd||0)+k)%STRIDE;if(F.to&&!F.hide){F.px=(F.from.x+(F.to.x-F.from.x)*k)*T;F.py=(F.from.y+(F.to.y-F.from.y)*k)*T;}}
+    if(!P.mv)P.rd=0;
     // moradores
     if(!lite()&&dlg.hidden)for(const n of walkers){if(n.mv){n.mv.t+=dt;const k=Math.min(1,n.mv.t/.36);n.px=(n.x+(n.mv.x-n.x)*k)*T;n.py=(n.y+(n.mv.y-n.y)*k)*T;if(k>=1){n.x=n.mv.x;n.y=n.mv.y;n.mv=null;n.wait=rnd(1,4);}}else if(n.walk){n.wait-=dt;if(n.wait<0){n.wait=rnd(1,4);const d=["up","down","left","right"][Math.random()*4|0];n.dir=d;const to=canGo(m,n.x,n.y,d);if(to&&!to.hop&&!to.warp&&!m.warps.has(to.y*m.w+to.x)&&Math.abs(to.x-n.sx)<=n.walk&&Math.abs(to.y-n.sy)<=n.walk&&!npcAt(to.x,to.y)&&!(to.x===P.x&&to.y===P.y)&&!(P.mv&&P.mv.x===to.x&&P.mv.y===to.y)&&!m.tall[to.y*m.w+to.x])n.mv={x:to.x,y:to.y,t:0};}}}
     for(const c of crows){if(!c.fly&&Math.hypot(c.x-P.px,c.y-P.py)<64){c.fly=1;c.vx=c.x<P.px?-70:70;c.vy=-50;}if(c.fly){c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy-=40*dt;}}crows=crows.filter(c=>c.y>P.py-500);
     if(ghost){ghost.t+=dt;if(ghost.t>2.6)ghost=null;}
-    for(const o of others.values()){const tx=o.x*T,ty=o.y*T,dx=tx-o.px,dy=ty-o.py,ds=Math.abs(dx)+Math.abs(dy);if(ds>T*7){o.px=tx;o.py=ty;}else if(ds>.01){const v=T/(o.run||o.surf?.115:.19)*(ds>T*1.4?1.7:1)*dt,k=Math.min(1,v/ds);o.px+=dx*k;o.py+=dy*k;o.mvT=t+.09;}
+    for(const o of others.values()){const tx=o.x*T,ty=o.y*T,dx=tx-o.px,dy=ty-o.py,ds=Math.abs(dx)+Math.abs(dy);if(ds>T*7){o.px=tx;o.py=ty;}else if(ds>.01){const v=T/(o.run||o.surf?.115:.19)*(ds>T*1.4?1.7:1)*dt,k=Math.min(1,v/ds);o.px+=dx*k;o.py+=dy*k;o.mvT=t+.09;if(o.run)o.rd=((o.rd||0)+Math.min(v,ds)/T)%STRIDE;}
       if(o.tr){const a=o.tr[0]*T-o.tx,b=o.tr[1]*T-o.ty,q=Math.abs(a)+Math.abs(b);if(q>T*7){o.tx=o.tr[0]*T;o.ty=o.tr[1]*T;}else if(q>.01){const k=Math.min(1,T/.15*dt/q);o.tx+=a*k;o.ty+=b*k;}}
       if(Date.now()-o.at0>20000){others.delete(o.id);H.onPeers?.([...others.values()]);}}
     // fumaça das chaminés

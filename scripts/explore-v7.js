@@ -1083,7 +1083,7 @@
   function introShow(){
     clearInterval(introT);if(!ui.intro)return;TS().loadPoses?.();
     const Q=TS().POSE,W=[1,0,2,0],still=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||document.documentElement.classList.contains("hh-lite");
-    const L=[...["down","left","up","right"].flatMap(d=>[...W,...W].map(f=>[d,f])),...Array.from({length:8},(_,i)=>["left",i%2?Q.run2:Q.run1]),...Array.from({length:8},(_,i)=>["down",i%2?Q.wave2:Q.wave1])];let i=0;
+    const L=[...["down","left","up","right"].flatMap(d=>[...W,...W].map(f=>[d,f])),...Array.from({length:16},(_,i)=>["left",Q.run+i%8]),...Array.from({length:8},(_,i)=>["down",i%2?Q.wave2:Q.wave1])];let i=0;
     const f=()=>{const c=root.querySelector("[data-introcv]");if(!c||root.hidden){clearInterval(introT);return;}const [d,fr]=still?["down",0]:L[i++%L.length],g=c.getContext("2d");g.clearRect(0,0,c.width,c.height);g.drawImage(TS().canvas(ui.pick||myLook(),d,fr),0,0);};
     f();introT=setInterval(f,still?600:150);
   }
