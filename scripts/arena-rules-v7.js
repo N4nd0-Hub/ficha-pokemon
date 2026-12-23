@@ -429,7 +429,7 @@
     "speed boost":a=>a.endTurn.stages.push({who:"self",stat:"spe",n:1}),
     "static":a=>a.onHurtContact.push({st:"par",chance:30}),"poison point":a=>a.onHurtContact.push({st:"psn",chance:30}),"flame body":a=>a.onHurtContact.push({st:"brn",chance:30}),
     "levitate":a=>a.immune.types.add("Ground"),"flash fire":a=>{a.immune.types.add("Fire");},
-    "water absorb":a=>{a.immune.types.add("Water");a.absorb.Water=25;},"volt absorb":a=>{a.immune.types.add("Electric");a.absorb.Electric=25;},
+    "water absorb":a=>{a.immune.types.add("Water");a.absorb.Water??=25;},"volt absorb":a=>{a.immune.types.add("Electric");a.absorb.Electric??=25;},
     "sap sipper":a=>{a.immune.types.add("Grass");},"lightning rod":a=>a.immune.types.add("Electric"),"storm drain":a=>a.immune.types.add("Water"),"motor drive":a=>a.immune.types.add("Electric"),
     "inner focus":a=>{a.immune.flinch=true;a.immune.intimidate=true;},"own tempo":a=>a.immune.status.add("cnf"),"insomnia":a=>a.immune.status.add("slp"),"vital spirit":a=>a.immune.status.add("slp"),
     "limber":a=>a.immune.status.add("par"),"immunity":a=>{a.immune.status.add("psn");a.immune.status.add("tox");},"water veil":a=>{a.immune.status.add("brn");a.immune.status.add("dbrn");},
@@ -519,6 +519,9 @@
         else a.dmgBoost.push({dice:Number(m[2]),cond});
         hit=true;continue;
       }
+      // "Moves Fire causam +1 dado da QD de dano contra ele"
+      m=/^(?:golpes|moves|ataques)\b(.*?)causam\s*\+\s*(\d)\s*dados?\s+da\s+QD(?:\s+de dano)?\s+contra (?:o usu[áa]rio|ele|ela)/i.exec(c.trim());
+      if(m&&!STATEFUL.test(c)){a.guard.push({dice:-Number(m[2]),cond:moveCond(m[1])});hit=true;continue;}
       // golpes contra o usuário com −N dados da QD
       m=/(?:golpes|moves|ataques)\b(.*?)contra (?:o usu[áa]rio|ele|ela|\w+)\s+(?:sofrem|causam|recebem|t[êe]m)\s*[−\-–]\s*(\d)\s*dados?\s+da\s+QD/i.exec(c)
         ||/(?:golpes|moves|ataques)\b(.*?)(?:causam|sofrem)\s*[−\-–]\s*(\d)\s*dados?\s+da\s+QD(?:\s+de dano)?\s+contra (?:o usu[áa]rio|ele|ela)/i.exec(c)
@@ -576,9 +579,17 @@
         if(rx){const pct=rx.length>3?Number(rx[1]):25,word=(rx.length>3?rx[2]:rx[1]).toLowerCase().replace(/\s+/g," ");
           const stat=/ataque especial|sp\.? ?atk/.test(word)?"spa":/defesa especial|sp\.? ?def/.test(word)?"spd":/ataque|attack/.test(word)?"atk":/defesa|defense/.test(word)?"def":"spe";
           if(pct>0&&pct<100){a.ruin.push({stat,pct});continue;}}}
+      // "Moves Ground não causam dano nem efeitos ao usuário e restauram 25% do HP máximo, enquanto Moves Fire…"
+      {const m=/^(?:golpes|moves|ataques)\s+(?:do tipo\s+)?(\w+)\b[^.]*?n[ãa]o causam dano/i.exec(s),t=m&&TYPES.find(x=>x.toLowerCase()===m[1].toLowerCase());
+        if(t){const [head,...rest]=s.split(/,\s*enquanto\s+/i),h=/(?:restauram?|recuperam?)\s+(?:(\d+)\s*%|1\s*\/\s*(\d+))/i.exec(head);
+          a.immune.types.add(t);if(h)a.absorb[t]=h[1]?Number(h[1]):100/Number(h[2]);
+          if(rest.length)parseGeneric(a,rest.join(", enquanto "));continue;}}
       // imunidades
       if(/imune|immune|n[ãa]o pode ser|cannot be|impede/i.test(s)){
         if(!/de p[óo]|powder/i.test(s))statusKeys(s).forEach(k=>{a.immune.status.add(k);if(k==="psn")a.immune.status.add("tox");if(k==="brn")a.immune.status.add("dbrn");});
+        // "imune a Burn e Deep Burn": as duas formas, não só a mais forte
+        if(a.immune.status.has("dbrn")&&/(?<!deep )\bburn(?:ed)?\b/i.test(s))a.immune.status.add("brn");
+        if(a.immune.status.has("tox")&&/(?<!badly )\bpoison(?:ed)?\b(?!\s*(?:type|$))/i.test(s)&&!/(?:golpes|moves) (?:do tipo )?poison/i.test(s))a.immune.status.add("psn");
         if(/flinch|hesit/i.test(s))a.immune.flinch=true;
         if(/de p[óo]|powder/i.test(s))a.immune.powder=true;
         if(/drenam|leech seed|drain/i.test(s))a.immune.drain=true;
@@ -586,6 +597,8 @@
         if(/redu[çc][õo]es de (attack|ataque)|stat drops?|redu[çc][õo]es de atributos/i.test(s))a.immune.statDrop=true;
         const tm=/(?:imune a|immune to) (?:golpes |moves |ataques )?(?:do tipo )?(\w+)/i.exec(s);
         if(tm){const t=TYPES.find(x=>x.toLowerCase()===tm[1].toLowerCase())||TYPE_PT[tm[1].toLowerCase()];if(t)a.immune.types.add(t);}
+        // a mesma frase pode trazer um redutor: "é imune a Burn, e Moves Fire causam −2 dados da QD contra ele"
+        {const g=/,\s*(?:e|mas)\s+((?:moves|golpes)\s[^.]*dados?\s+da\s+QD[^.]*contra (?:o usu[áa]rio|ele|ela)[^.]*)/i.exec(s);if(g)parseGeneric(a,g[1]);}
         continue;
       }
       // bônus em clima: "Durante chuva ..., seus ataques do tipo Water causam +1d6"
