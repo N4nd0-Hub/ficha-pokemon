@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="hh-build" content="20261222j1">
+<meta name="hh-build" content="20261223a1">
 <meta charset="UTF-8" />
 <script src="scripts/lite-mode-v8.js?v=20261221a1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -40,7 +40,7 @@
 <link rel="stylesheet" href="styles/capture-v6.css?v=20261124b" />
 <link rel="stylesheet" href="styles/trade-pc-v6.css?v=20261211a1" />
 <link rel="stylesheet" href="styles/special-themes-v6.css?v=20261124b" />
-<link rel="stylesheet" href="styles/gimmicks-v6.css?v=20261222j1" />
+<link rel="stylesheet" href="styles/gimmicks-v6.css?v=20261223a1" />
 <link rel="stylesheet" href="styles/badges-v6.css?v=20261214m1" />
 <link rel="stylesheet" href="styles/badge-case-v8.css?v=20261217i1" />
 <link rel="stylesheet" href="styles/nature-progress-v6.css?v=20261124d" />
@@ -85,6 +85,7 @@
 <link rel="stylesheet" href="styles/moves-ability-v8.css?v=20261217e1" />
 <link rel="stylesheet" href="styles/sheet-v8-extra.css?v=20261222i1" />
 <link rel="stylesheet" href="styles/types-v8.css?v=20261222i1" />
+<link rel="stylesheet" href="styles/mega-v8.css?v=20261223a1" />
 <link rel="stylesheet" href="styles/dex-v8.css?v=20261217h1" />
 <link rel="stylesheet" href="styles/lite-mode-v8.css?v=20261221a1">
 </head>
@@ -2019,118 +2020,35 @@
     </div>
 
     <div class="modal-body gimmick-modern-body mega-modern-body">
-      <section class="gimmick-modern-hero mega-modern-hero">
-        <div class="gimmick-modern-hero-symbol">M</div>
-        <div>
-          <small>MEGA SYSTEM</small>
-          <h3>Formas Disponíveis</h3>
-          <p>Megas oficiais e formas personalizadas já salvas ficam prontas para uso. A criação de uma nova forma permanece abaixo, separada do fluxo de batalha.</p>
+      <!-- desenhado por scripts/mega-v8.js; os campos do criador ficam aqui porque o app-core os usa -->
+      <div class="mg8" id="mg8">
+        <div class="mg8-stage" id="mg8Stage"></div>
+        <div class="mg8-act">
+          <div class="mg8-stone" id="mg8Stone"></div>
+          <div class="mg8-go"><button type="button" id="evolveMegaBtn">Mega Evoluir</button><button type="button" id="revertMegaBtn">Voltar à forma normal</button></div>
         </div>
-        <span class="gimmick-modern-tag">MEGA</span>
-      </section>
-
-      <div class="mega-modern-toolbar">
-        <div class="gimmick-status-box gimmick-modern-status" id="megaGimmickStatus">Escolha uma Mega Evolução disponível.</div>
-        <div class="gimmick-actions mega-modern-toolbar-actions">
-          <button class="btn" id="refreshMegaOptionsBtn">↻ ATUALIZAR OFICIAIS</button>
-          <button class="btn" id="revertMegaBtn">↩ REVERTER MEGA</button>
-        </div>
+        <section class="mg8-pick"><div class="mg8-h"><h3>Formas Mega</h3><button type="button" id="refreshMegaOptionsBtn">Buscar de novo</button></div><div class="mg8-forms" id="mg8Forms"></div><p class="mg8-status" id="megaGimmickStatus" aria-live="polite"></p></section>
+        <form class="mg8-build" id="mg8Build" hidden autocomplete="off" onsubmit="return false">
+          <div class="mg8-h"><h3 id="mg8BuildTitle">Nova forma Mega</h3><button type="button" id="fillCustomMegaFromCurrentBtn">Copiar da forma atual</button></div>
+          <p class="mg8-tip">O que você muda aqui já aparece na prévia lá em cima.</p>
+          <div class="mg8-fields">
+            <label class="wide"><span>Nome</span><input class="input" id="customMegaName" placeholder="Ex.: Mega Flygon"></label>
+            <label><span>Tipo 1</span><select class="input" id="customMegaType1"></select></label>
+            <label><span>Tipo 2</span><select class="input" id="customMegaType2"></select></label>
+            <div class="wide mg8-art"><label><span>Arte (link)</span><input class="input" id="customMegaImage" placeholder="https://..."></label>
+              <button type="button" id="megaPortableImageBtn">Enviar imagem</button><input type="file" id="megaPortableImageInput" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" hidden>
+              <small id="megaPortableImageNote">A arte da Mega será incluída no JSON.</small></div>
+          </div>
+          <div class="mg8-nums"><label class="mg8-num" data-k="hp"><span>HP</span><input class="input" id="customMegaHp" type="number" min="1" max="999" value="100" inputmode="numeric"><input type="range" min="1" max="255" data-for="customMegaHp" aria-label="HP: controle deslizante"></label><label class="mg8-num" data-k="atk"><span>Attack</span><input class="input" id="customMegaAtk" type="number" min="1" max="999" value="100" inputmode="numeric"><input type="range" min="1" max="255" data-for="customMegaAtk" aria-label="Attack: controle deslizante"></label><label class="mg8-num" data-k="def"><span>Defense</span><input class="input" id="customMegaDef" type="number" min="1" max="999" value="100" inputmode="numeric"><input type="range" min="1" max="255" data-for="customMegaDef" aria-label="Defense: controle deslizante"></label><label class="mg8-num" data-k="spa"><span>Sp. Atk</span><input class="input" id="customMegaSpa" type="number" min="1" max="999" value="100" inputmode="numeric"><input type="range" min="1" max="255" data-for="customMegaSpa" aria-label="Sp. Atk: controle deslizante"></label><label class="mg8-num" data-k="spd"><span>Sp. Def</span><input class="input" id="customMegaSpd" type="number" min="1" max="999" value="100" inputmode="numeric"><input type="range" min="1" max="255" data-for="customMegaSpd" aria-label="Sp. Def: controle deslizante"></label><label class="mg8-num" data-k="spe"><span>Speed</span><input class="input" id="customMegaSpe" type="number" min="1" max="999" value="100" inputmode="numeric"><input type="range" min="1" max="255" data-for="customMegaSpe" aria-label="Speed: controle deslizante"></label></div>
+          <p class="mg8-bst" id="mg8Bst"></p>
+          <div class="mg8-fields">
+            <label class="wide"><span>Ability</span><input class="input" id="customMegaAbilityName" placeholder="Nome da Ability"></label>
+            <label class="wide"><span>O que ela faz</span><textarea class="textarea" id="customMegaAbilityText" rows="3" placeholder="Descreva o efeito da Ability da Mega"></textarea></label>
+          </div>
+          <div class="mg8-save"><button type="button" id="saveCustomMegaBtn">Salvar forma</button><button type="button" id="mg8Cancel">Cancelar</button></div>
+        </form>
+        <div class="mg8-info" id="mg8Info"></div>
       </div>
-
-      <section class="mega-library-section official">
-        <div class="mega-library-head">
-          <span class="mega-library-index">01</span>
-          <div>
-            <small>POKÉAPI / FORMAS CANÔNICAS</small>
-            <b>Mega Evoluções Oficiais</b>
-          </div>
-          <span class="eyebrow">OFICIAL</span>
-        </div>
-        <div class="mega-options-list mega-modern-list" id="megaOptionsList"></div>
-      </section>
-
-      <section class="mega-library-section saved">
-        <div class="mega-library-head">
-          <span class="mega-library-index">02</span>
-          <div>
-            <small>BANCO LOCAL / SISTEMA</small>
-            <b>Megas Personalizadas Salvas</b>
-          </div>
-          <span class="eyebrow">SALVAS</span>
-        </div>
-        <div class="mega-options-list mega-modern-list" id="customMegaOptionsList"></div>
-      </section>
-
-      <details class="custom-mega-builder mega-modern-builder">
-        <summary class="mega-builder-summary">
-          <span class="mega-library-index">＋</span>
-          <span>
-            <small>CRIADOR DE FORMAS</small>
-            <b>Criar Nova Mega Personalizada</b>
-          </span>
-          <span class="mega-builder-chevron">⌄</span>
-        </summary>
-
-        <div class="mega-builder-content">
-          <div class="custom-mega-builder-title">
-            <div>
-              <div class="gimmick-section-title">Configuração da Nova Forma</div>
-              <div class="gimmick-section-sub">Defina aparência, tipos, Base Stats e Ability antes de salvar.</div>
-            </div>
-            <span class="eyebrow">CUSTOM</span>
-          </div>
-
-          <div class="custom-mega-grid">
-            <div class="field">
-              <label>Nome da Mega</label>
-              <input class="input" id="customMegaName" placeholder="Ex.: Mega Flygon" />
-            </div>
-            <div class="field">
-              <label>Tipo 1</label>
-              <select class="input" id="customMegaType1"></select>
-            </div>
-            <div class="field">
-              <label>Tipo 2</label>
-              <select class="input" id="customMegaType2"></select>
-            </div>
-
-            <div class="field wide">
-              <label>URL da Imagem</label>
-              <input class="input" id="customMegaImage" placeholder="https://..." />
-              <div class="portable-image-row">
-                <button class="btn small" type="button" id="megaPortableImageBtn">📁 Arte da Mega</button>
-                <input type="file" id="megaPortableImageInput" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" hidden />
-                <small class="portable-image-note" id="megaPortableImageNote">A arte da Mega será incluída no JSON.</small>
-              </div>
-            </div>
-          </div>
-
-          <div class="custom-mega-stats">
-            <div class="field"><label>HP</label><input class="input" id="customMegaHp" type="number" min="1" value="80" /></div>
-            <div class="field"><label>ATK</label><input class="input" id="customMegaAtk" type="number" min="1" value="100" /></div>
-            <div class="field"><label>DEF</label><input class="input" id="customMegaDef" type="number" min="1" value="100" /></div>
-            <div class="field"><label>SP.ATK</label><input class="input" id="customMegaSpa" type="number" min="1" value="100" /></div>
-            <div class="field"><label>SP.DEF</label><input class="input" id="customMegaSpd" type="number" min="1" value="100" /></div>
-            <div class="field"><label>SPEED</label><input class="input" id="customMegaSpe" type="number" min="1" value="100" /></div>
-          </div>
-
-          <div class="custom-mega-grid" style="margin-top:8px">
-            <div class="field">
-              <label>Ability</label>
-              <input class="input" id="customMegaAbilityName" placeholder="Nome da Ability" />
-            </div>
-            <div class="field wide">
-              <label>Descrição da Ability</label>
-              <textarea class="textarea" id="customMegaAbilityText" placeholder="Descreva o efeito da Ability da Mega..."></textarea>
-            </div>
-          </div>
-
-          <div class="gimmick-actions gimmick-modern-actions">
-            <button class="btn primary" id="saveCustomMegaBtn">💾 SALVAR MEGA PERSONALIZADA</button>
-            <button class="btn" id="fillCustomMegaFromCurrentBtn">COPIAR DADOS ATUAIS</button>
-          </div>
-        </div>
-      </details>
     </div>
   </div>
 </div>
@@ -2485,11 +2403,11 @@
 
 <script src="scripts/qd-text-v7.js?v=20261127r1"></script>
 <script src="scripts/item-rules-v7.js?v=20261209a1"></script>
-<script src="scripts/app-core.js?v=20261222f1"></script>
+<script src="scripts/app-core.js?v=20261223a1"></script>
 <script src="scripts/effects-pt-data-v8.js?v=20261217h1"></script>
 <script src="scripts/effects-pt-v8.js?v=20261217h1"></script>
 <script src="scripts/domains-v8.js?v=20261218o1"></script>
-<script src="scripts/mega-stone-v8.js?v=20261218n1"></script>
+<script src="scripts/mega-stone-v8.js?v=20261223a1"></script>
 
   <!-- Catálogo público: Pokédex GM V5.0 -->
   <script src="scripts/pokedex-gm-bridge.js?v=20261127r1" defer></script>
@@ -2506,7 +2424,7 @@
   <script src="scripts/shiny-v7.js?v=20261126t4" defer></script>
   <script src="scripts/trigger-forms-v7.js?v=20261127q3" defer></script>
   <script src="scripts/update-check-v7.js?v=20261126u1" defer></script>
-  <script src="scripts/items-v7.js?v=20261222h1" defer></script>
+  <script src="scripts/items-v7.js?v=20261223a1" defer></script>
   <script src="scripts/tm-gift-v7.js?v=20261203a1" defer></script>
   <script src="scripts/archive-v8.js?v=20261222f1" defer></script>
   <script src="scripts/stat-chart-v7.js?v=20261127q3" defer></script>
@@ -2525,7 +2443,7 @@
   <script src="scripts/special-themes-v6.js?v=20261124b" defer></script>
   <script src="scripts/arena-picker-v6.js?v=20261214g2" defer></script>
   <script src="scripts/tera-fx-v8.js?v=20261222e1" defer></script>
-  <script src="scripts/gimmicks-v6.js?v=20261222j1" defer></script>
+  <script src="scripts/gimmicks-v6.js?v=20261223a1" defer></script>
   <script src="scripts/badges-v6.js?v=20261215a1" defer></script>
   <script src="scripts/badge-case-v8.js?v=20261217i1" defer></script>
   <script src="scripts/nature-progress-v6.js?v=20261124d" defer></script>
@@ -2549,6 +2467,7 @@
   <script src="scripts/pokemon-v8-ui.js?v=20261217c1" defer></script>
   <script src="scripts/sheet-v8-extra.js?v=20261222i1" defer></script>
   <script src="scripts/types-v8.js?v=20261222j1" defer></script>
+  <script src="scripts/mega-v8.js?v=20261223a1" defer></script>
   <script src="scripts/dex-v8.js?v=20261217h1" defer></script>
   <script src="scripts/mesa-v7.js?v=20261209c1" defer></script>
   <script src="scripts/gm-panel-v7.js?v=20261209c1" defer></script>
