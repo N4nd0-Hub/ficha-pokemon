@@ -32,7 +32,7 @@
 
   /* ---------- Contas ---------- */
   const typesOf=p=>[...new Set([norm(p.type1),norm(p.type2)].filter(Boolean))];
-  const teraOf=p=>{const t=p.gimmicks?.tera;return t&&!t.active?norm(t.choice||t.type||""):"";};
+  const teraOf=p=>{const t=p.gimmicks?.tera;return t&&!t.active?norm(t.fixed||t.choice||t.type||""):"";};
   const abilOf=p=>{try{return window.hhArenaRules.parseAbility(p.abilityName||"",p.abilityText||"");}catch(e){return null;}};
   const itemOf=p=>{try{const r=window.hhItemsUI?.recordOf?.(p,p.heldItem);return r&&window.hhItemRules?.interpret?window.hhItemRules.interpret(r):null;}catch(e){return null;}};
   /* defesa completa: tabela + Ability + item */
