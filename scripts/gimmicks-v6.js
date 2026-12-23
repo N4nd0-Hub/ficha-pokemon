@@ -39,7 +39,7 @@
   Object.entries(INFO).forEach(([k,info])=>{
     const b=document.getElementById(info.id);if(!b)return;
     b.classList.add("gx-orb",`gx-${k}`);
-    const art=PXI(info.px,32);if(art){const im=b.querySelector("img");if(im)im.outerHTML=`<span class="gx-tile">${art}</span>`;}
+    const art=k==="mega"?`<img class="gx-px" src="${window.hhMegaStone?.icon||"assets/items/mega-stone.png?v=2"}" width="32" height="32" alt="">`:PXI(info.px,32);if(art){const im=b.querySelector("img");if(im)im.outerHTML=`<span class="gx-tile">${art}</span>`;}
     b.style.setProperty("--gx",info.color);
     b.insertAdjacentHTML("afterbegin",`<span class="gx-ring" aria-hidden="true"></span>`);
     b.insertAdjacentHTML("beforeend",`<span class="gx-label"><b>${info.name}</b><small class="gx-state">PRONTO</small></span><span class="gx-led" aria-hidden="true"></span>`);
@@ -49,7 +49,7 @@
     const G=g();
     const st={
       tera:G.tera?.active?["on",`${G.tera.type||"ATIVO"}`]:["ready",String(norm1(G.tera?.fixed)||"PRONTO").toUpperCase()],
-      z:G.zMove?.prepared?(G.zMove.used?["used","USADO"]:["on",`Z ${G.zMove.type||""}`]):["ready","SEM CRISTAL"],
+      z:G.zMove?.prepared?(G.zMove.used?["used","USADO"]:["on",`Z ${G.zMove.type||""}`]):["ready","VAZIO"],
       mega:G.mega?.active?["on","ATIVA"]:["ready","PRONTO"]
     };
     Object.entries(INFO).forEach(([k,info])=>{
