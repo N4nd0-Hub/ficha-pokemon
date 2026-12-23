@@ -43,7 +43,7 @@
     typhon:["magmortar 4","turtonator 4","houndoom 4","charizard 5","camerupt 3","infernape 4","dragapult 5","coalossal 4"],
     lethe:["krookodile 4","garchomp 5","claydol 3","flygon 4","alakazam 4","cofagrigus 3","hippowdon 4","dusknoir 4"],
     neoastra:["ampharos 4","electivire 4","metagross 5","rotom 3","porygon-z 4","magnezone 4","toxtricity 4","aegislash 5"]};
-  const HOUR=36e5,SLOT=2*HOUR,MUL={3:2.2,4:2.9,5:3.7};
+  const HOUR=36e5,SLOT=2*HOUR,MUL={3:4,4:5.5,5:7},PLATE={3:.2,4:.25,5:.3};
   const hash=(...a)=>{let h=2166136261;for(const c of a.join("|")){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}h^=h>>>13;h=Math.imul(h,1274126177);return ((h^h>>>16)>>>0)/4294967296;};
   const at=(L,q)=>L[Math.min(L.length-1,Math.floor(q*L.length))];
 
@@ -90,7 +90,7 @@
   const robOdds=tk=>tk==="night"?.0075:tk==="dusk"?.003:.0016;
   /* raid desta hora: mesma para todos. 70% das janelas de 2 horas têm uma */
   function raidOf(m,now=Date.now(),force=false){if(!m?.den||!RAID[m.region])return null;const slot=Math.floor(now/SLOT);if(!force&&hash(m.id,"raid",slot)>.7)return null;const [sp,st]=at(RAID[m.region],hash(m.id,"sp",slot)).split(" ");return {key:`${m.id}:${slot}`,map:m.id,sp,stars:+st,end:(slot+1)*SLOT};}
-  const raidHp=(base,stars,n)=>Math.round(base*MUL[stars]*(1+.85*(Math.max(1,Math.min(4,n))-1)));
+  const raidHp=(base,stars,n)=>Math.round(base*MUL[stars]*(1+.95*(Math.max(1,Math.min(4,n))-1)));
   /* o treinador enxerga (x,y)? até 5 quadrados em linha reta, sem nada no meio */
   function sees(m,n,x,y,block=()=>false,range=5){const [dx,dy]=BD.DIRS[n.dir||n.face];for(let i=1;i<=range;i++){const X=n.x+dx*i,Y=n.y+dy*i,k=Y*m.w+X;if(X===x&&Y===y)return m.lvl[k]===m.lvl[n.y*m.w+n.x]?i:0;if(X<0||Y<0||X>=m.w||Y>=m.h||m.solid[k]||m.ledge[k]||m.stair[k]||m.lvl[k]!==m.lvl[n.y*m.w+n.x]||block(X,Y))return 0;}return 0;}
   /* cerco: quadrados a 3–5 passos de onde os capangas saem, com o caminho até a vítima */
@@ -101,6 +101,6 @@
     for(const [a,b] of far){if(out.length>=n)break;const path=[];let c=[a,b];while(c&&!(c[0]===x&&c[1]===y)){path.push(c);c=prev.get(K(c[0],c[1]));}const e=path[path.length-1],k=K(e[0],e[1]);if(ends.has(k)||out.some(o=>o.path[0][0]===a&&o.path[0][1]===b))continue;ends.add(k);out.push({path});}
     return out;
   }
-  root.hhWorldLife={CLASSES:C,BAL,BSAY,RAID,SLOT,decorate,people,grunt,robOdds,raidOf,raidHp,sees,ambush,hash,openAt};
+  root.hhWorldLife={CLASSES:C,BAL,BSAY,RAID,SLOT,decorate,people,grunt,robOdds,raidOf,raidHp,PLATE,sees,ambush,hash,openAt};
   if(typeof module!=="undefined")module.exports=root.hhWorldLife;
 })(typeof window!=="undefined"?window:globalThis);

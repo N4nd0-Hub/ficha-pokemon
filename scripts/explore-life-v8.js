@@ -131,7 +131,7 @@
     }
 
     /* ---------- raids ---------- */
-    const forced={},LIM=12*6e4,DEXC={};let RD=null,beatT=0;
+    const forced={},LIM=20*6e4,DEXC={};let RD=null,beatT=0;
     const raidNow=m=>m?.den&&(forced[m.id]&&forced[m.id].end>Date.now()?forced[m.id]:L.raidOf(m))||null;
     const raidOpen=m=>{const r=raidNow(m);return r&&!st().raids[r.key]?r:null;};
     async function dex(sp){if(DEXC[sp])return DEXC[sp];try{const d=await (await fetch(`https://pokeapi.co/api/v2/pokemon/${sp}`)).json();return DEXC[sp]={name:d.species.name.replace(/(^|-)./g,x=>x.toUpperCase()).replace("-Z"," Z"),img:d.sprites?.other?.["official-artwork"]?.front_default||d.sprites?.front_default||"",types:d.types.map(t=>t.type.name[0].toUpperCase()+t.type.name.slice(1))};}catch(e){return {name:sp[0].toUpperCase()+sp.slice(1),img:"",types:[]};}}
@@ -150,23 +150,25 @@
       const M=mem();if(!RD||RD.phase!=="lobby"||M[0]?.id!==myId())return;RD.phase="load";c.render();const r=c.region(),S=window.hhArenaSurvival,n=M.length,level=clamp(Math.round(M.reduce((a,q)=>a+q.lv,0)/n)+RD.stars,r.lv[0],r.lv[1]+3);let foe=null;
       try{foe=await S.makeSpecies(RD.sp,level,Math.round((level-r.lv[0])*1.8)+RD.stars*3);}catch(e){}
       if(!RD)return;if(!foe){RD.phase="lobby";c.toast("A PokéAPI não respondeu. Tente de novo.");c.render();return;}
-      foe.base=foe.maxHp;foe.maxHp=L.raidHp(foe.base,RD.stars,n);foe.stats={...foe.stats,hp:foe.maxHp};foe.shiny=false;foe.rarity="veryrare";
+      foe.base=foe.maxHp;foe.maxHp=L.raidHp(foe.base,RD.stars,n);foe.stats={...foe.stats,hp:foe.maxHp};foe.raid={base:foe.base,dr:L.PLATE[RD.stars]||.2};foe.shiny=false;foe.rarity="veryrare";
       const ids=M.map(q=>q.id);say("go",{foe,ids});begin(foe,ids);
     }
     async function begin(foe,ids){
       const K=RD;if(!K||K.phase==="fight")return;K.phase="fight";K.foe=foe;for(const k in K.mem)if(!ids.includes(k))delete K.mem[k];for(const k in K.mem)if(k!==myId())K.mem[k].seen=Date.now()+15000;
       const me=myId(),oth=()=>Object.entries(K.mem).filter(([k])=>k!==me).map(([,q])=>q);let last=0,ld=-1;ui.raid=null;c.render();
-      const ok=await fight({foe,raid:{stars:K.stars,end:Date.now()+LIM,others:()=>oth().reduce((a,q)=>a+q.d,0),isWon:()=>K.won,alive:()=>oth().some(q=>q.st==="f"&&Date.now()-q.seen<15000),mates:()=>mem().map(q=>({name:q.id===me?"Você":q.name,d:q.d,st:q.st})),
-        report(d,s){const q=K.mem[me];q.d=d;q.st=s;if(d!==ld||Date.now()-last>3000){ld=d;last=Date.now();say("d",{d,s});}},onWon(){if(!K.won){K.won=true;}say("win");}}},"boss",res=>raidEnd(K,res));
+      const ok=await fight({foe,raid:{stars:K.stars,end:Date.now()+LIM,others:()=>oth().reduce((a,q)=>a+q.d,0),party:()=>mem().filter(q=>q.id!==me).map(q=>({id:q.id,name:q.name,look:c.TS().url(q.look),d:q.d,st:q.st,on:Date.now()-q.seen<15000,a:q.a||null})),solo:Object.keys(K.mem).length<2,isWon:()=>K.won,alive:()=>oth().some(q=>q.st==="f"&&Date.now()-q.seen<15000),mates:()=>mem().map(q=>({name:q.id===me?"Você":q.name,d:q.d,st:q.st})),
+        report(d,s,a){const q=K.mem[me],k=d+s+JSON.stringify(a||0);q.d=d;q.st=s;if(k!==ld||Date.now()-last>3000){ld=k;last=Date.now();say("d",{d,s,a});}},onWon(){if(!K.won){K.won=true;}say("win");}}},"boss",res=>raidEnd(K,res));
       if(!ok){RD=null;c.render();}
     }
     function raidEnd(K,res){
-      RD=null;clearInterval(beatT);const f=K.foe,foe={...f,maxHp:f.base,stats:{...f.stats,hp:f.base}},won=!!res.won;grace=5;
+      RD=null;clearInterval(beatT);const f=K.foe,foe={...f,maxHp:f.base,stats:{...f.stats,hp:f.base},raid:undefined},won=!!res.won;grace=5;
       if(!won){c.setHp(c.hpNow()-5);const msg=res.outcome==="timeout"?`O tempo acabou e ${f.name} foi embora.`:`${f.name} foi forte demais desta vez.`;c.log(msg,"bad");refresh();c.render();if(!fall(`${msg} O time foi curado no Centro Pokémon.`))W().say("",[msg,"Dá para tentar de novo enquanto a toca estiver brilhando."]);return;}
       st().raids={[K.key]:1,...Object.fromEntries(Object.entries(st().raids).slice(-20))};const n=Math.round(f.level*K.stars*30*(window.hhFood?.has("ouro")?1.5:1));money(n);const O=[];for(let i=0;i<K.stars-1;i++){const l=c.rollLoot("boss",f.types);if(l.slug){c.giveItem(l.slug,l.n);O.push({...l,name:c.itemName(l.slug)});}}
       c.team().forEach(p=>{if(!c.exp().teamHp[p.id]?.fainted)window.hhLife?.addHappy(p,3);});c.log(`Raid vencida: ${f.name}! ${br(n)}${O.length?` e ${O.map(l=>`${l.name} ×${l.n}`).join(", ")}`:""}.`,"good");ui.drop={L:[...O,{money:n,name:br(n)}],text:"A raid deu"};refresh();lights(W().cur);
       if(res.outcome==="catch")c.openCapture({foe,info:{...(res.foe||{}),pct:0,fainted:true},inBattle:false});else c.render();
     }
+    /* arte do Pokémon do amigo: só dos endereços que o site já usa */
+    const okImg=u=>/^https:\/\/(raw\.githubusercontent\.com\/PokeAPI|eoteckuikfmhfmkbbndc\.supabase\.co|play\.pokemonshowdown\.com|n4nd0-hub\.github\.io)\/[^\s"'<>()]{1,260}$/.test(String(u||""))?String(u):"";
     /* mensagens do grupo */
     function peer(p,o){
       const op=p.op;if(op==="inv"){const m=W().maps().includes(p.m)&&W().map(p.m);if(!m?.den||!c.known(m.region)||RD||!/^[a-z-]{3,20}$/.test(p.sp||""))return;const r={key:String(p.key).slice(0,60),map:m.id,sp:p.sp,stars:clamp(p.stars|0,3,5),end:Date.now()+clamp(p.left|0,6e4,L.SLOT)};if(st().raids[r.key])return;sfx("level");W().call(`<b>${esc(o.name)}</b> chamou você para uma raid ${"★".repeat(r.stars)} em ${esc(m.name)}`,"Ir",()=>join(m,r),40000);return;}
@@ -174,7 +176,7 @@
       if(op==="hi"&&RD.phase==="lobby"){const nw=!q;if(nw&&Object.keys(RD.mem).length>=8)return;RD.mem[o.id]={name:String(o.name).slice(0,18),look:c.okLook(p.lk)||"ranger",lv:clamp(p.lv|0,1,100),at:Number(p.at)||Date.now(),seen:Date.now(),d:0,st:"f"};if(nw){hi();sfx("select");c.render();}}
       else if(op==="bye"&&q){if(RD.phase==="lobby")delete RD.mem[o.id];else q.st="o";c.render();}
       else if(op==="go"&&RD.phase==="lobby"&&Array.isArray(p.ids)&&p.ids.includes(myId())&&p.ids[0]===o.id&&p.foe?.moves)begin(p.foe,p.ids.slice(0,4));
-      else if(op==="d"&&q){q.d=Math.max(q.d,Math.max(0,p.d|0));q.st=p.s==="o"?"o":"f";q.seen=Date.now();}
+      else if(op==="d"&&q){q.d=Math.max(q.d,Math.max(0,p.d|0));q.st=p.s==="o"?"o":"f";q.seen=Date.now();const a=p.a;if(a&&typeof a==="object")q.a={n:String(a.n||"").slice(0,24),i:okImg(a.i),h:clamp(a.h|0,0,100),lv:clamp(a.lv|0,1,100),up:clamp(a.up|0,0,6),mv:String(a.mv||"").slice(0,28),t:/^[A-Z][a-z]{2,8}$/.test(a.t||"")?a.t:"Normal",k:a.k|0};}
       else if(op==="win"&&RD.phase==="fight")RD.won=true;
     }
     async function join(m,r){

@@ -5,3 +5,9 @@ const bt=(t=[mon("B")])=>e.newBattle({id:"x",format:6,p1:{id:"A",name:"A",team:[
 test("raid: o dano do grupo tira Vida do chefe e pode encerrar a batalha",()=>{const b=bt();e.allied(b,100,"grupo");assert.equal(b.sides.p2.team[0].hp,200);assert.equal(b.phase,"choose");e.allied(b,900,"grupo");assert.equal(b.phase,"end");assert.equal(b.winner,"p1");assert.equal(e.allied(b,5,"grupo"),null);});
 test("ajuda de amigo nunca derruba: sobra 1 de HP",()=>{const b=bt([mon("B"),mon("C")]);e.allied(b,900,"ajuda",false);assert.equal(b.sides.p2.team[0].hp,1);assert.equal(b.phase,"choose");});
 test("fúria: +1 de Attack e Sp.Atk para o chefe",()=>{const b=bt();e.rage(b);const v=e.view(b,"p2").stg;assert.equal(v.atk,1);assert.equal(v.spa,1);});
+const boss=(o={})=>({...mon("Chefe"),stats:{...mon("x").stats,hp:3000},maxHp:3000,raid:{base:300,dr:.5},...o});
+const mv=(name,x={})=>({name,type:"Normal",category:"Physical",power:40,accuracy:100,...x});
+const fight=(m,b=boss())=>{const A={...mon("A"),stats:{...mon("A").stats,spe:200},moves:[m]},B=e.newBattle({id:"r",format:6,p1:{id:"A",name:"A",team:[A]},p2:{id:"B",name:"B",team:[b]}});e.submit(B,"p1",{kind:"move",idx:0});e.submit(B,"p2",{kind:"move",idx:0});const ev=e.resolve(B);return {B,ev,lost:3000-B.sides.p2.team[0].hp};};
+test("couraça da raid corta o dano dos golpes",()=>{const a=fight(mv("Tackle"),boss({raid:{base:300,dr:0}})),c=fight(mv("Tackle"));assert.ok(a.lost>0);assert.ok(Math.abs(c.lost-a.lost/2)<=1,`${a.lost} ${c.lost}`);assert.ok(c.ev.some(q=>q.k==="hit"&&(q.notes||[]).some(n=>/Couraça/.test(n))));});
+test("golpes de porcentagem e de nocaute não furam a Vida da raid",()=>{assert.ok(fight(mv("Super Fang")).lost<=150);for(const n of ["Endeavor","Pain Split"]){const r=fight(mv(n,n==="Pain Split"?{category:"Status",power:0}:{}));assert.equal(r.lost,0,n);}});
+test("dano do grupo entra inteiro no chefe",()=>{const b=bt([boss()]);e.allied(b,700,"grupo");assert.equal(b.sides.p2.team[0].hp,2300);});
