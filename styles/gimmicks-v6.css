@@ -197,6 +197,8 @@ html body .combat-screen .gx-dock .gimmick-fab.gx-orb:active{transform:translate
   background:radial-gradient(circle at 35% 30%,#fff,color-mix(in srgb,var(--gx) 30%,#fff) 70%);box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
 .gx-px{image-rendering:pixelated;display:block}
 .gx-tile .gx-px{width:32px;height:32px;transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
+html body .combat-screen .gx-dock .gimmick-fab.gx-orb .gx-tile img.gx-px{width:32px!important;height:32px!important;min-width:0!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;filter:none;object-fit:contain!important;image-rendering:pixelated!important}
+html body .combat-screen .gx-dock .gimmick-fab.gx-orb[data-gx-state="used"] .gx-tile img.gx-px{filter:grayscale(.9) brightness(.85)}
 .gx-orb:hover .gx-tile .gx-px{transform:translateY(-2px) rotate(-6deg) scale(1.08)}
 .gx-ring{width:52px!important;height:52px!important;-webkit-mask:radial-gradient(circle,transparent 0 23px,#000 24px)!important;mask:radial-gradient(circle,transparent 0 23px,#000 24px)!important}
 .gx-label b{font:700 9px var(--cl-pixel,monospace)!important;color:#181a24!important;text-shadow:none!important;letter-spacing:.06em}
