@@ -804,7 +804,9 @@
 
   /* ---------- Explorar em grupo (precisa estar na mesma Mesa) ---------- */
   const mesaOn=()=>!!window.hhMesa?.joined?.();
-  const myName=()=>window.hhMesa?.state?.name||trainer().name||"Treinador";
+  const PT=()=>window.hhParty;
+  const myName=()=>PT()?.name?.()||window.hhMesa?.state?.name||trainer().name||"Treinador";
+  const netOn=()=>!!PT()?.session?.();
   const myId=()=>window.hhMesa?.state?.player||"";
   async function groupOpen(){
     const e=exp();if(!e||!mesaOn())return;
@@ -867,7 +869,7 @@
     ui.glBusy=false;
   }
   function groupsHtml(){
-    if(worldOn())return `<section class="ex7-group"><h3>👥 Explorar em grupo</h3><p class="ex7-hint">${mesaOn()?"Quem está na mesma Mesa aparece andando no mapa com você. Lá, o botão <b>Grupo</b> mostra onde cada um está.":"Entrem na mesma <b>Mesa</b> (botão no topo da ficha) para se verem no mapa."}</p></section>`;
+    if(worldOn())return `<section class="ex7-group"><h3>👥 Explorar em grupo</h3><p class="ex7-hint">No mapa, o botão <b>Grupo</b> mostra quem está com você, cria uma sessão, convida os amigos e entra com código.</p></section>`;
     if(!mesaOn())return `<section class="ex7-group"><h3>👥 Explorar em grupo</h3><p class="ex7-hint">Entre na <b>Mesa</b> (botão no topo da ficha) para explorar junto com os outros jogadores.</p></section>`;
     const l=ui.groups||[];
     return `<section class="ex7-group"><h3>👥 Expedições do grupo</h3>${l.length?`<ul>${l.map(g=>`<li><span><b>${esc(g.areaName||g.area)}</b><small>${esc(REGIONS[g.region]?.name||g.region)} · ${Object.values(g.members||{}).map(m=>esc(m.name)).join(", ")}</small></span><button type="button" class="ex7-btn primary" data-ex="gjoin" data-v="${esc(g.id)}">Entrar</button></li>`).join("")}</ul>`
@@ -885,12 +887,13 @@
     root.classList.remove("settled");clearTimeout(root._st);root._st=setTimeout(()=>root.classList.add("settled"),400);
     ui.view=worldOn()?"world":exp()?"area":"map";if(ui.view==="world")startWorld();
     ui.intro=!X().intro&&!!TS()&&!ui.cap&&ui.view!=="area";ui.pick="";render();
+    setTimeout(()=>PT()?.hello(),600);
     clearInterval(tick);tick=setInterval(()=>{if(root.hidden){clearInterval(tick);return;}paintHp();if(ui.view==="area"&&!ui.busy)groupSync();},1000);
   }
   function close(){
     if(ui.cap&&ui.cap.C.inBattle){captureBack();return;}
     if(ui.busy)return;
-    if(ui.view==="world"&&W8()){keepPos(true);W8().stop();W8().bye();}
+    if(ui.view==="world"&&W8()){keepPos(true);W8().stop();W8().bye();setTimeout(()=>PT()?.hello(),50);}
     root.hidden=true;document.body.classList.remove("ex7-open");clearInterval(tick);
     refreshHub();
   }
@@ -930,7 +933,7 @@
     GUIDE.find(g=>g.k==="captura"),
     {k:"achados",ico:"it_potion",t:"Achados",s:"Trouxinhas, baús, ninhos e fontes estão espalhados.",f:[["Trouxinha","volta em 6 horas"],["Baú","volta em 20 horas"],["Ninho","um Pokémon mais raro, a cada 6 horas"],["Selvagens","às vezes deixam cair um item ao perder"],["Fonte","cura metade do time, a cada 1 hora"]]},
     {k:"agua",ico:"ex_wave",t:"Água",s:"Olhe para a água e aperte Z (ou A).",f:[["Pescar","custa 1 Vida; puxe quando a boia afundar. Pescando mais, a vara melhora"],["Surf","com um Pokémon que sabe Surf no time, você anda sobre a água"],["Dive","nas manchas escuras, quem sabe Dive leva você a lugares secretos"],["Barris boiando","itens que só dá para pegar surfando"]]},
-    {k:"grupo",ico:"star",t:"Grupo",s:"Quem está na mesma Mesa anda no mesmo mapa.",f:[["Falar com um amigo","siga, dê itens, divida Vida ou toque aqui"],["Juntos","achados melhores, baús divididos e névoa revelada para todos"],["Chefe","cada amigo por perto tira parte do HP dele"]]},
+    {k:"grupo",ico:"star",t:"Grupo",s:"Botão Grupo: ande junto com os amigos.",f:[["Sessão","quem está na mesma Mesa já aparece; ou crie uma com código e mande o convite"],["Convidar","chama quem está online na Mesa, mesmo fora da Aventura"],["Falar com um amigo","siga, dê itens, divida Vida ou toque aqui"],["Juntos","achados melhores, baús divididos e névoa revelada para todos"],["Chefe","cada amigo por perto tira parte do HP dele"]]},
     {k:"chefe",ico:"crown",t:"Chefe",s:"Um Pokémon forte guarda cada área.",f:[["Acorda","com 70% da área explorada"],["Força","dobro de HP"],["Volta","3 dias depois de vencido"]]},
     {k:"cidade",ico:"house",t:"Cidade",s:"Entre nas portas e fale com as pessoas.",f:[["Centro e Refúgio","curam o time"],["Loja","compra e vende"],["Estalagem","cura o time e metade da Vida, 1 vez por hora"]]},
     GUIDE.find(g=>g.k==="clima")
@@ -1245,8 +1248,8 @@
   /* o baú de um é festa de todos: amigos por perto ganham um achado também */
   function shareFind(what){W8().near(14).forEach(o=>W8().tell("find",{m:W8().cur.id,w:what},o.id));}
   const placeName=o=>{const m=W8().maps().includes(o.map)&&W8().map(o.map);return !m?"":known(m.region)?m.name:"um lugar que você ainda não conhece";};
-  const mayGo=o=>{const m=W8().maps().includes(o.map)&&W8().map(o.map);if(!m)return "Não dá para chegar lá.";if(!known(m.region))return "Você ainda não descobriu essa região.";if(m.fundo&&!knows("dive"))return "É debaixo d'água: você precisa de um Pokémon com Dive.";return true;};
-  async function goTo(id){const o=(W8().peers||[]).find(q=>q.id===id);if(!o){toast("Seu amigo saiu do mapa.");return;}const k=mayGo(o);if(k!==true){toast(k);return;}ui.wgroup=false;W8().stop();render();ui.busy=true;await window.hhEncFx?.cover("tech");const m=W8().map(o.map),at=[[-1,0,"right"],[1,0,"left"],[0,1,"up"],[0,-1,"down"]].map(([a,b2,d])=>[o.x+a,o.y+b2,d]).find(([x,y])=>{const k=y*m.w+x;return x>=0&&y>=0&&x<m.w&&y<m.h&&m.reachS[k]&&!!m.wet[k]===!!m.wet[o.y*m.w+o.x]&&!m.warps.has(k)&&m.lvl[k]===m.lvl[o.y*m.w+o.x];})||[o.x,o.y,o.dir];await W8().enter(o.map,...at,{now:1});ui.busy=false;await reveal();}
+  const mayGo=o=>{const m=W8().maps().includes(o.map)&&W8().map(o.map);if(!m)return "Não dá para chegar lá.";if(!known(m.region)&&!gm.on)return PT()?.isGm()?"Ligue o Modo Mestre (♛) para ir a uma região que você não abriu aqui.":"Você ainda não descobriu essa região.";if(m.fundo&&!knows("dive"))return "É debaixo d'água: você precisa de um Pokémon com Dive.";return true;};
+  async function goTo(id){const o=(W8().peers||[]).find(q=>q.id===id);if(!o){toast("Seu amigo saiu do mapa.");return;}const k=mayGo(o);if(k!==true){toast(k);return;}ui.wgroup=false;W8().stop();render();ui.busy=true;await window.hhEncFx?.cover("tech");const m=W8().map(o.map);if(m.region!==X().region)goRegion(m.region);const at=[[-1,0,"right"],[1,0,"left"],[0,1,"up"],[0,-1,"down"]].map(([a,b2,d])=>[o.x+a,o.y+b2,d]).find(([x,y])=>{const k=y*m.w+x;return x>=0&&y>=0&&x<m.w&&y<m.h&&m.reachS[k]&&!!m.wet[k]===!!m.wet[o.y*m.w+o.x]&&!m.warps.has(k)&&m.lvl[k]===m.lvl[o.y*m.w+o.x];})||[o.x,o.y,o.dir];await W8().enter(o.map,...at,{now:1});ui.busy=false;await reveal();}
   const pend={},seenG=new Set();let findAt=0;
   /* tudo que dá para dar de presente: Bolsa e Inventário de Viagem */
   function giftable(){const out=[];try{BAG_CONSUMABLE_BY_SLUG.forEach((it,slug)=>{const q=bagQuantity(slug);if(q>0)out.push({slug,name:it.name,q});});}catch(e){}for(const i of invItems())if(i.apiName&&Number(i.qty||0)>0&&CATALOG()?.has(i.apiName)&&!out.some(o=>o.slug===i.apiName))out.push({slug:i.apiName,name:i.name,q:Math.floor(i.qty)});return out;}
@@ -1254,10 +1257,42 @@
   function sendGift(slug){const to=ui.wgift;if(!to||!giftable().some(g=>g.slug===slug))return;const g=Math.random().toString(36).slice(2,10);pend[g]={slug,name:to.name};ui.wgift=null;if(!W8().tell("gift",{g,i:slug},to.id)){delete pend[g];toast("Sem conexão com a mesa.");}else setTimeout(()=>{if(pend[g]){delete pend[g];toast(`${to.name} não recebeu. O item continua com você.`);}},9000);render();}
   function giftModal(){const L=giftable();return `<div class="ex7-modal" role="dialog" aria-label="Dar item"><div class="ex7-card w8-gift"><b>Dar para ${esc(ui.wgift.name)}</b>${L.length?`<div class="w8-gifts">${L.map(g=>`<button type="button" data-ex="wgive" data-v="${esc(g.slug)}"><img src="${esc(itemSprite(g.slug))}" alt="" width="34" height="34" loading="lazy"><span>${esc(g.name)}</span><small>×${g.q}</small></button>`).join("")}</div>`:"<p>Você não tem itens para dar.</p>"}<button type="button" class="ex7-btn ghost" data-ex="wgift-close">Cancelar</button></div></div>`;}
   function groupPanel(){
-    if(!mesaOn())return `<aside class="w8-team w8-group"><b>Explorar junto</b><p>Entrem na mesma <b>Mesa</b> (botão no topo da ficha) para se verem no mapa.</p></aside>`;
-    const L=W8().peers||[];return `<aside class="w8-team w8-group"><b>Grupo</b>${L.length?L.map(o=>`<div class="w8-pal"><img src="${TS().url(okLook(o.look)||"ranger")}" alt=""><span><b>${esc(o.name)}</b><small>${o.st==="b"?"Em batalha · ":""}${esc(placeName(o))}</small>${o.v!=null?`<i class="ex7-hp"><i style="width:${o.v}%" class="${o.v<=25?"low":o.v<=50?"mid":""}"></i></i>`:""}</span><nav><button type="button" data-ex="wgoto" data-v="${esc(o.id)}">Ir até lá</button><button type="button" data-ex="wfollow" data-v="${esc(o.id)}">${W8().following===o.id?"Parar":"Seguir"}</button><button type="button" data-ex="wgift" data-v="${esc(o.id)}">Dar item</button></nav></div>`).join("")+`<button type="button" class="w8-callall" data-ex="wcall">Chamar todos para cá</button><p>Juntos no mesmo mapa: achados melhores, névoa dividida e chefes mais fracos.</p>`:`<p>Ninguém da mesa está andando agora.</p>`}</aside>`;
+    const T=PT();if(!T)return "";const s=T.session(),priv=T.isPrivate(),peers=W8().peers||[],inIds=new Set(peers.map(o=>o.id));
+    const off=T.list().filter(o=>!inIds.has(o.id)),opn=T.open(),homes=T.mesas().map(c=>`@${c}`).filter(c=>c!==s),mesaNm=c=>{const q=window.hhMesa?.state||{};return c.slice(1)===String(q.gmCode)&&q.gmName?q.gmName:c.slice(1)===String(q.mesa)&&q.mesaName?q.mesaName:"da Mesa";};
+    const head=!s?`<p>Crie uma sessão e mande o convite, ou entre com o código de um amigo.</p>`
+      :priv?`<div class="w8-sess"><small>Código da sessão</small><b>${esc(s)}</b><nav><button type="button" data-ex="scopy" data-v="link">Copiar convite</button><button type="button" data-ex="scopy" data-v="code">Copiar código</button></nav></div>`
+      :`<div class="w8-sess"><small>Sessão da Mesa</small><b class="nm">${esc(mesaNm(s))}</b></div>`;
+    const pal=o=>`<div class="w8-pal"><img src="${TS().url(okLook(o.look)||"ranger")}" alt=""><span><b>${esc(o.name)}</b><small>${o.st==="b"?"Em batalha · ":""}${esc(placeName(o))}</small>${o.v!=null?`<i class="ex7-hp"><i style="width:${o.v}%" class="${o.v<=25?"low":o.v<=50?"mid":""}"></i></i>`:""}</span><nav><button type="button" data-ex="wgoto" data-v="${esc(o.id)}">Ir até lá</button><button type="button" data-ex="wfollow" data-v="${esc(o.id)}">${W8().following===o.id?"Parar":"Seguir"}</button><button type="button" data-ex="wgift" data-v="${esc(o.id)}">Dar item</button></nav></div>`;
+    return `<aside class="w8-team w8-group"><b>Grupo</b>${head}
+      ${s?peers.length?peers.map(pal).join("")+(T.hidden?"":`<button type="button" class="w8-callall" data-ex="wcall">Chamar todos para cá</button>`)+`<p>Juntos no mesmo mapa: achados melhores, névoa dividida e chefes mais fracos.</p>`:`<p>Ninguém mais nesta sessão agora.</p>`:""}
+      ${off.length?`<h4>Online na Mesa</h4>${off.map(o=>`<div class="w8-on"><span><b>${o.gm?"♛ ":""}${esc(o.name)}</b><small>${o.on?o.s===s?"Entrando…":"Em outra sessão":"Fora da Aventura"}</small></span><button type="button" data-ex="sinvite" data-v="${esc(o.id)}" ${ui.inv?.[o.id]>Date.now()?"disabled":""}>${ui.inv?.[o.id]>Date.now()?"Convidado":"Convidar"}</button></div>`).join("")}`:""}
+      ${opn.length?`<h4>Sessões abertas</h4>${opn.map(o=>`<div class="w8-on"><span><b>${esc(o.names.join(", "))}</b><small>${esc(o.s)}</small></span><button type="button" data-ex="sjoin" data-v="${esc(o.s)}">Entrar</button></div>`).join("")}`:""}
+      ${homes.map(c=>`<button type="button" class="w8-callall plain" data-ex="sjoin" data-v="${esc(c)}">${priv?"Voltar para a":"Entrar na"} sessão ${mesaNm(c)==="da Mesa"?"da Mesa":`da mesa ${esc(mesaNm(c))}`}</button>`).join("")}
+      ${priv&&!homes.length?`<button type="button" class="w8-callall plain" data-ex="sjoin" data-v="">Sair da sessão</button>`:""}
+      ${priv?"":`<button type="button" class="w8-callall${s?" plain":""}" data-ex="screate">Criar sessão com código</button>`}
+      <form class="w8-code" data-ex-form="sess"><input id="w8Code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Código" aria-label="Código da sessão"><button type="submit">Entrar</button></form>
+      ${gm.on||T.isGm()?`<label class="w8-hide"><input type="checkbox" data-party="hide" ${T.hidden?"checked":""}> ♛ Ficar invisível para os jogadores</label>`:""}</aside>`;
   }
-  const paintGroup=()=>{const q=root.querySelector(".w8-group");if(q)q.outerHTML=groupPanel();};
+  /* entra numa sessão (convite, código, link ou lista) e, se veio de alguém, vai até a pessoa */
+  function enterSession(s,from=""){
+    if(ui.fighting||ui.ev){toast("Termine a batalha antes de trocar de sessão.");return false;}
+    if(!PT().join(s)){toast("Esse código não é válido. São 5 letras ou números.");return false;}
+    ui.joinTo=from||"";ui.joinAt=Date.now();W8().connect();render();clearTimeout(ui.joinT);
+    ui.joinT=setTimeout(()=>{if(PT().session()&&!(W8().peers||[]).length&&PT().isPrivate())toast("Ninguém nesta sessão ainda. Quando alguém entrar, aparece aqui.");},6000);return true;
+  }
+  function joinedPeer(){const id=ui.joinTo;if(!id||ui.intro||ui.busy||ui.fighting||ui.ev||Date.now()-ui.joinAt>60000)return;if(!(W8().peers||[]).some(o=>o.id===id))return;ui.joinTo="";goTo(id);}
+  function accept(q){
+    if(window.hhArena?.battle||ui.fighting){toast("Termine a batalha antes de entrar na sessão.");return;}
+    if(root.hidden)open();if(ui.view!=="world"&&worldOn()){ui.view="world";startWorld();}
+    if(enterSession(q.s,q.id)&&!q.id)toast("Você entrou na sessão "+q.s+".");
+  }
+  async function copy(v,ok){try{await navigator.clipboard.writeText(v);toast(ok);}catch(e){prompt("Copie:",v);}}
+  const paintGroup=()=>{const q=root.querySelector(".w8-group");if(!q)return;const i=q.querySelector("#w8Code"),v=i?.value||"",f=document.activeElement===i,y=q.scrollTop;q.outerHTML=groupPanel();const n=root.querySelector(".w8-group"),k=n?.querySelector("#w8Code");if(n)n.scrollTop=y;if(k){k.value=v;if(f)k.focus({preventScroll:true});}};
+  if(PT()){
+    PT().on(()=>{if(!root.hidden&&ui.view==="world")paintGroup();});
+    PT().setWorld(()=>({on:HOOKS.open(),map:W8()?.cur?.id||"",look:TS()?myLook():""}));
+    PT().onInvite(q=>{if(root.hidden||ui.view!=="world"||ui.intro)return false;sfx("level");W8().call(`<b>${esc(q.name)}</b> chamou você para a sessão ${q.s[0]==="@"?"da Mesa":esc(q.s)}`,"Entrar",()=>accept(q),30000);return true;});
+  }
   const PEER={
     find(p,o){if(p.m!==W8().cur?.id||Date.now()-findAt<15000)return;findAt=Date.now();const l=gain("ground",1,{quiet:true,text:`${o.name} dividiu com você:`})[0];W8().call(`<b>${esc(o.name)}</b> ${p.w==="abriu uma ostra"?"abriu uma ostra":"abriu um baú"} e dividiu com você: ${esc(l.money?l.name:`${l.name} ×${l.n}`)}`);},
     boss(p,o){if(p.m!==W8().cur?.id||Date.now()-(PEER.at||0)<60000)return;PEER.at=Date.now();const n=clamp(Number(p.l)||1,1,80)*50,tr=trainer();tr.money=Number(tr.money||0)+n;const l=gain("chest",1,{quiet:true,text:"Ajudando contra o chefe, você ganhou"})[0];W8().call(`Vocês venceram o chefe <b>${esc(String(p.b||"").slice(0,24))}</b>! Sua parte: ₽ ${n.toLocaleString("pt-BR")} e ${esc(l.money?l.name:`${l.name} ×${l.n}`)}`);W8().emote("😄");},
@@ -1269,6 +1304,7 @@
     say(p,o){W8().call(`<b>${esc(o.name)}</b>: ${esc(String(p.s||"").slice(0,70))}`,"",null,7000);}
   };
   const HOOKS={
+    ghost:()=>!!PT()?.hidden,gm:()=>gm.on||(!!PT()?.isGm()&&!mesaOn()),
     open:()=>ui.view==="world"&&(!root.hidden||!!ui.fighting),fighting:()=>!!ui.fighting,life:()=>Math.round(100*hpNow()/maxHp()),
     surfer:()=>knows("surf"),used:(m,t,x,y)=>spotLeft(t,m,x,y)>0,mayGo,
     lost(o){toast(o?`Você perdeu ${o.name} de vista.`:"");},
@@ -1337,7 +1373,7 @@
     leave(to){W8().say("",to==="helikon"?["A Rota do Dragão desce até Helikon.","As cidades de lá ainda não dá para percorrer a pé."]:["O caminho sobe até Aelora.","Lá em cima ainda não dá para percorrer a pé."],v=>{if(v==="map"){ui.view="map";render();}},[["map","Abrir o mapa"],["no","Ficar aqui"]]);},
     pet(){const p=teamState().find(x=>!x.fainted)?.p;if(p)toast(`${p.name} ${pick(["ficou feliz com o carinho.","encostou em você.","está atento a tudo em volta.","quer continuar andando."])}`);},
     onRun(v){const b=root.querySelector("[data-ex=wrun]");if(b)b.setAttribute("aria-pressed",v);sfx("select");toast(v?"Corrida ligada":"Corrida desligada");},
-    onMini(){},onPeers(L,o,nw){paintWorld();paintGroup();if(o&&HOOKS.open())W8().call(nw?`<b>${esc(o.name)}</b> está em ${esc(placeName(o))}`:`<b>${esc(o.name)}</b> foi para ${esc(placeName(o))}`,"",null,3800);}
+    onMini(){},onPeers(L,o,nw){paintWorld();paintGroup();if(o)setTimeout(joinedPeer,300);if(o&&HOOKS.open())W8().call(nw?`<b>${esc(o.name)}</b> está em ${esc(placeName(o))}`:`<b>${esc(o.name)}</b> foi para ${esc(placeName(o))}`,"",null,3800);}
   };
   document.addEventListener("click",()=>{if(ui.view==="world"&&!root.hidden)setTimeout(()=>{if(!HOOKS.blocked()&&!document.activeElement?.matches?.("input,textarea,select,[data-o]"))W8()?.focus();},30);});
   function worldInfo(){
@@ -1350,7 +1386,7 @@
     const c=cond(),ts=teamState();
     return `<div class="w8-wrap"><span data-worldslot></span>
       <div class="w8-top"><div class="w8-info">${worldInfo()}</div><span class="w8-sky" title="${esc(c.w.tip)}">${c.t.ico} ${c.w.ico}</span>${hpBar()}
-        <nav class="w8-bar" aria-label="Exploração"><button type="button" data-ex="wmap" title="Mapa-múndi">${px("compass",20)}<span>Mundo</span></button><button type="button" data-ex="wmini" aria-pressed="${!!W8()?.miniOn()}" title="Mapinha (M)">${px("pin",20)}<span>Mapa</span></button><button type="button" data-ex="wteam" aria-pressed="${!!ui.wteam}" title="Equipe">${I8("pokeball",20)}<span>Equipe</span></button><button type="button" data-ex="wgroup" aria-pressed="${!!ui.wgroup}" title="Grupo"><i>👥</i><span>Grupo</span></button><button type="button" data-ex="wbag" title="Mochila">${I8("bag",20)}<span>Mochila</span></button><button type="button" data-ex="camp" data-v="eat" title="Comer">${px("meat",20)}<span>Comer</span></button><button type="button" data-ex="camp" data-v="rest" title="Descansar">${px("tent",20)}<span>Dormir</span></button>${mesaOn()?`<button type="button" data-ex="wemote" title="Falar e gesticular"><i>💬</i><span>Falar</span></button>`:""}<button type="button" class="opt" data-ex="wrun" aria-pressed="${!!W8()?.running}" title="Correr sempre (toque no Shift)"><i>👟</i><span>Correr</span></button><button type="button" class="opt" data-ex="looks" title="Trocar boneco"><img src="${TS().url(myLook())}" alt=""><span>Boneco</span></button>${document.documentElement.requestFullscreen?`<button type="button" class="opt" data-ex="wfull" aria-pressed="${!!document.fullscreenElement}" title="Tela cheia"><i>⛶</i><span>Tela</span></button>`:""}<button type="button" data-ex="close" title="Sair">${px("door",20)}<span>Sair</span></button></nav></div>
+        <nav class="w8-bar" aria-label="Exploração"><button type="button" data-ex="wmap" title="Mapa-múndi">${px("compass",20)}<span>Mundo</span></button><button type="button" data-ex="wmini" aria-pressed="${!!W8()?.miniOn()}" title="Mapinha (M)">${px("pin",20)}<span>Mapa</span></button><button type="button" data-ex="wteam" aria-pressed="${!!ui.wteam}" title="Equipe">${I8("pokeball",20)}<span>Equipe</span></button><button type="button" data-ex="wgroup" aria-pressed="${!!ui.wgroup}" title="Grupo"><i>👥</i><span>Grupo</span></button><button type="button" data-ex="wbag" title="Mochila">${I8("bag",20)}<span>Mochila</span></button><button type="button" data-ex="camp" data-v="eat" title="Comer">${px("meat",20)}<span>Comer</span></button><button type="button" data-ex="camp" data-v="rest" title="Descansar">${px("tent",20)}<span>Dormir</span></button>${netOn()?`<button type="button" data-ex="wemote" title="Falar e gesticular"><i>💬</i><span>Falar</span></button>`:""}<button type="button" class="opt" data-ex="wrun" aria-pressed="${!!W8()?.running}" title="Correr sempre (toque no Shift)"><i>👟</i><span>Correr</span></button><button type="button" class="opt" data-ex="looks" title="Trocar boneco"><img src="${TS().url(myLook())}" alt=""><span>Boneco</span></button>${document.documentElement.requestFullscreen?`<button type="button" class="opt" data-ex="wfull" aria-pressed="${!!document.fullscreenElement}" title="Tela cheia"><i>⛶</i><span>Tela</span></button>`:""}<button type="button" data-ex="close" title="Sair">${px("door",20)}<span>Sair</span></button></nav></div>
       ${ui.wteam?`<aside class="w8-team">${ts.length?`<ul class="ex7-team">${ts.map(x=>`<li class="${x.fainted?"out":""}"><img src="${esc(pImg(x.p))}" alt="" width="34" height="34"><span><b>${esc(x.p.name)}</b><small>Lv. ${Number(x.p.level||1)}</small><i class="ex7-hp"><i style="width:${Math.round(x.pct*100)}%" class="${x.pct<=.25?"low":x.pct<=.5?"mid":""}"></i></i></span></li>`).join("")}</ul>`:`<p class="ex7-empty">Ponha Pokémon na Equipe para batalhar.</p>`}</aside>`:""}
       ${ui.wgroup?groupPanel():""}${ui.wgift?giftModal():""}${ui.ev&&ui.ev.kind!=="alert"?evModal():""}${ui.pwd?pwdModal():""}</div>`;
   }
@@ -1383,7 +1419,7 @@
     const b=e.target.closest("[data-ex]");if(!b||b.disabled)return;
     const a=b.dataset.ex,v=b.dataset.v;
     if(a==="intro-pick"){ui.pick=v;sfx("select");const c=TS().all.find(q=>q.id===v),me=root.querySelector(".w8-introme");root.querySelectorAll(".w8-intrgrid button").forEach(q=>q.setAttribute("aria-pressed",q===b));me.style.setProperty("--k",c.color);me.querySelector("b").textContent=c.n;introShow();return;}
-    if(a==="intro-go"){const x=X();x.look=ui.pick||myLook();x.intro=1;ui.intro=false;clearInterval(introT);save();sfx("level");render();W8()?.redraw?.();W8()?.focus?.();if(ui.view==="world")W8().emote("👋");return;}
+    if(a==="intro-go"){const x=X();x.look=ui.pick||myLook();x.intro=1;ui.intro=false;clearInterval(introT);save();sfx("level");render();setTimeout(joinedPeer,900);W8()?.redraw?.();W8()?.focus?.();if(ui.view==="world")W8().emote("👋");return;}
     if(a==="looks"||a==="looks-close"){ui.looks=a==="looks";sfx("select");render();return;}
     if(a==="look"){X().look=v;ui.looks=false;save();sfx("level");render();try{groupSync(true);}catch(e2){}return;}
     if(a==="mapsel")ui.pin="";
@@ -1395,6 +1431,10 @@
     if(a==="wmini"){W8().toggleMini();b.setAttribute("aria-pressed",W8().miniOn());W8().focus();return;}
     if(a==="wrun"){W8().toggleRun();W8().focus();return;}
     if(a==="wgroup"){ui.wgroup=!ui.wgroup;ui.wteam=false;sfx("select");render();return;}
+    if(a==="screate"){if(ui.fighting)return;PT().create();ui.joinTo="";W8().connect();sfx("level");render();return;}
+    if(a==="sjoin"){enterSession(v);return;}
+    if(a==="scopy"){copy(v==="link"?PT().link():PT().session(),v==="link"?"Convite copiado. É só mandar para os amigos.":"Código copiado.");return;}
+    if(a==="sinvite"){if(PT().invite(v)){(ui.inv=ui.inv||{})[v]=Date.now()+15000;sfx("select");paintGroup();setTimeout(paintGroup,15200);}return;}
     if(a==="wgoto"){goTo(v);return;}
     if(a==="wfollow"){W8().follow1(W8().following===v?"":v);ui.wgroup=false;render();W8().focus();return;}
     if(a==="wgift"){const o=(W8().peers||[]).find(q=>q.id===v);if(o){ui.wgift={id:o.id,name:o.name};render();}return;}
@@ -1449,9 +1489,11 @@
     else if(a==="capback")captureBack();
   });
   root.addEventListener("change",async e=>{const lp=e.target.closest("[data-life-pick]");if(lp){if(lp.value){await window.hhLife?.handle(`in:${lp.dataset.lifePick}:${lp.value}`);render();}return;}
+    const h=e.target.closest("[data-party=hide]");if(h){PT().hide(h.checked);h.checked?W8().vanish():W8().show();toast(h.checked?"Você está invisível. Os jogadores não veem você.":"Os jogadores voltaram a ver você.");return;}
     const c=e.target.closest("[data-gm]");if(!c)return;gm[c.dataset.gm]=c.checked;gmSave();if(c.dataset.gm==="life"&&!c.checked){X().at=Date.now();}render();});
   root.addEventListener("submit",async e=>{
     const f=e.target.closest("[data-ex-form]");if(!f)return;e.preventDefault();
+    if(f.dataset.exForm==="sess"){const v=f.querySelector("input").value.trim();if(v)enterSession(v);return;}
     if(f.dataset.exForm==="gm"){
       const val=root.querySelector("#ex7Gm")?.value||"",m=root.querySelector("#ex7GmMsg");
       let h="";try{h=await sha("hh-gm:"+val);}catch(err){}
@@ -1482,5 +1524,5 @@
   function refreshHub(){try{if(!document.getElementById("hhArena")?.hidden)document.dispatchEvent(new CustomEvent("hh:render"));}catch(e){}}
   /* Modo Mestre compartilhado com a Mochila (Baú do Mestre) */
   window.hhGm={isOn:()=>!!gm.on,async unlock(pwd){let h="";try{h=await sha("hh-gm:"+pwd);}catch(e){}if(h!==GM_HASH)return false;gm.on=true;gmSave();try{render();}catch(e){}return true;},lock(){gm.on=false;gmSave();}};
-  window.hhExplore={open,close,REGIONS,hpNow,maxHp,get state(){return X();}};
+  window.hhExplore={open,close,accept,REGIONS,hpNow,maxHp,get state(){return X();}};
 })();

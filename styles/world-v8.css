@@ -136,3 +136,18 @@ body.ex7-open .it8-fly,body.ex7-open .it8-float{z-index:10095!important}
 .w8-intro button:focus-visible{outline:4px solid #ffd23f;outline-offset:2px}
 @media (max-width:640px){.w8-intro{padding:8px;place-items:start center}.w8-introcard{gap:11px;padding:15px 14px}.w8-introcard h2{font-size:22px}.w8-introcard header p{font-size:15px;line-height:1.4}.w8-intropick{grid-template-columns:1fr;gap:10px}.w8-introme{grid-template-columns:auto auto;justify-content:center;align-items:center;gap:16px;padding:6px 10px;background:color-mix(in srgb,var(--k) 30%,#fff)}.w8-introme canvas{width:64px;height:96px}.w8-intrgrid{gap:6px}.w8-intrgrid button{padding:5px 2px}.w8-intrgrid img{width:40px;height:60px}.w8-intrgrid span{font-size:11.5px;letter-spacing:-.02em}.w8-introgo{width:100%}}
 @media (max-height:760px) and (min-width:641px){.w8-introcard{gap:11px;padding:15px 22px}.w8-introme canvas{width:96px;height:144px}.w8-intrgrid img{width:40px;height:60px}.w8-introgo{min-height:46px}}
+
+/* ---------- sessões da Aventura ---------- */
+.w8-group{max-height:calc(100% - 90px);overflow:auto;scrollbar-width:thin}
+.w8-group h4{margin:4px 0 -2px;font:800 14px var(--s)!important;color:#1d1f29}
+.w8-sess{display:grid;justify-items:center;gap:3px;padding:10px;border:2px solid #181a24;border-radius:10px;background:#fff}.w8-sess small{font-size:12.5px;color:#4a4f60}.w8-sess b{font:800 27px/1.15 var(--s)!important;letter-spacing:.14em;user-select:all}.w8-sess b.nm{font-size:17px!important;letter-spacing:0;text-align:center}
+.w8-sess nav{display:flex;gap:6px;width:100%;margin-top:5px}.w8-sess nav button,.w8-on button,.w8-code button{min-height:38px;padding:4px 10px;border:2px solid #181a24;border-radius:8px;background:#ffd23f;color:#2a1a00;font:700 13px var(--s);cursor:pointer}.w8-sess nav button{flex:1;padding:4px}.w8-sess nav button+button{background:#fffdf3}
+.w8-on{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:10px;background:#f3ecd8}.w8-on>span{flex:1;display:grid;min-width:0}.w8-on small{color:#4a4f60;font-size:12.5px}.w8-on button:disabled{background:#e4dcc6;color:#5a5648;cursor:default}
+.w8-callall{width:100%;font-size:13.5px}.w8-callall.plain{background:#fffdf3}
+.w8-code{display:flex;gap:6px}.w8-code input{flex:1;min-width:0;height:40px;padding:0 10px;border:2px solid #181a24;border-radius:8px;background:#fff;color:#1d1f29;font:700 16px var(--s);text-transform:uppercase}.w8-code input::placeholder{text-transform:none;font-weight:500;color:#686d7c}
+.w8-hide{display:flex;align-items:center;gap:8px;min-height:36px;font:600 13.5px/1.3 var(--s);cursor:pointer}.w8-hide input{width:18px;height:18px;flex:none}
+.w8-group :is(button,input):focus-visible{outline:3px solid #2f7de0;outline-offset:1px}
+.w8-invite{--s:system-ui,-apple-system,"Segoe UI",sans-serif;position:fixed;right:16px;bottom:16px;z-index:10200;display:flex;flex-wrap:wrap;align-items:center;gap:9px;width:min(380px,calc(100vw - 32px));padding:14px 16px;border:3px solid #181a24;border-radius:14px;background:#fffdf3;color:#1d1f29;box-shadow:0 5px 0 rgba(0,0,0,.45);animation:w8call .25s ease-out}
+.w8-invite p{flex:1 1 100%;margin:0;font:600 15.5px/1.4 var(--s);color:#1d1f29}.w8-invite button{flex:1;min-height:42px;border:2px solid #181a24;border-radius:10px;background:#e0564a;color:#fff;font:700 15px var(--s);cursor:pointer}.w8-invite button.no{background:#f3ecd8;color:#1d1f29}
+@media (max-width:860px){.w8-group{max-height:62%}}@media (prefers-reduced-motion:reduce){.w8-invite{animation:none}}
+@media (max-width:860px){.w8-bar{flex-wrap:nowrap!important;gap:2px!important}.w8-bar button{flex:1 1 0;min-width:0!important;padding:3px 1px!important;overflow:hidden}.w8-bar span{font-size:10.5px!important;letter-spacing:-.02em}}

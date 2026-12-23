@@ -406,15 +406,19 @@
   function toggleMini(v){mini.hidden=v==null?!mini.hidden:!v;miniPaint();H.onMini?.(!mini.hidden);}
 
   /* ---------- outros jogadores (mesma mesa) ---------- */
-  let ch=null,lastSend=0;const me=()=>window.hhMesa?.state?.player||"",num=(v,a,b)=>Math.max(a,Math.min(b,Math.floor(+v)||0));
-  const cast=(event,payload)=>{if(!ch||ch==="…")return false;try{ch.send({type:"broadcast",event,payload:{id:me(),...payload}})?.catch?.(()=>{});return true;}catch(e){return false;}};
+  let ch=null,lastSend=0;const me=()=>window.hhParty?.id?.()||window.hhMesa?.state?.player||"",num=(v,a,b)=>Math.max(a,Math.min(b,Math.floor(+v)||0));
+  let chName="",beat=0;
+  const cast=(event,payload)=>{if(!ch||ch==="…"||(H.ghost?.()&&event!=="bye"))return false;try{ch.send({type:"broadcast",event,payload:{id:me(),...payload}})?.catch?.(()=>{});return true;}catch(e){return false;}};
   /* recado para a mesa toda ou só para um amigo (to) */
   const tell=(k,d={},to="")=>cast("x",{k,to,n:H.name?.()||"",...d});
-  async function connect(){const M=window.hhMesa;if(ch||!M?.channel||!M.joined?.())return;ch="…";try{const c=await M.channel(`hh-world-${M.state.mesa||M.state.gmCode||M.state.player}`);
+  /* liga na sessão atual (hhParty); trocar de sessão sai da antiga */
+  async function connect(){const M=window.hhMesa,nm=window.hhParty?.channel?.()||"";if(!M?.channel||nm===chName)return;
+    if(ch&&ch!=="…"){cast("bye",{});try{ch.unsubscribe?.();}catch(e){}}others.clear();P.fol="";chName=nm;ch=null;H.onPeers?.([]);if(!nm)return;ch="…";
+    try{const c=await M.channel(nm);if(chName!==nm)return;const on=c.on.bind(c);c.on=(a,b,f)=>on(a,b,q=>{if(chName===nm)f(q);});
       c.on("broadcast",{event:"p"},({payload:p})=>{
         if(!p||!p.id||p.id===me()||!DEF[p.m])return;let o=others.get(p.id);const nw=!o;if(nw){if(others.size>=24)return;o={id:p.id,px:p.x*T,py:p.y*T,tx:p.x*T,ty:p.y*T};others.set(p.id,o);}
         const x=num(p.x,0,400),y=num(p.y,0,400),ot=o.map;if(ot!==p.m){o.px=o.tx=x*T;o.py=o.ty=y*T;o.tr=null;}else if(o.x!==x||o.y!==y)o.tr=[o.x,o.y];
-        Object.assign(o,{name:String(p.n||"").slice(0,18)||"Amigo",look:String(p.l||"ranger").slice(0,20),map:p.m,x,y,dir:DIRS[p.d]?p.d:"down",run:!!p.r,f:num(p.f,0,1400),fs:!!p.fs,v:p.v==null?null:num(p.v,0,100),st:p.st==="b"?"b":"",ph:String(p.ph||""),at0:Date.now()});
+        Object.assign(o,{name:(p.g?"♛ ":"")+(String(p.n||"").slice(0,18)||"Amigo"),gm:!!p.g,look:String(p.l||"ranger").slice(0,20),map:p.m,x,y,dir:DIRS[p.d]?p.d:"down",run:!!p.r,f:num(p.f,0,1400),fs:!!p.fs,v:p.v==null?null:num(p.v,0,100),st:p.st==="b"?"b":"",ph:String(p.ph||""),at0:Date.now()});
         if(p.s!=null){if(!o.surf||o.surf.id!==num(p.s,0,1400))o.surf={id:num(p.s,0,1400),shiny:!!p.ss,img:null};}else o.surf=null;
         const a=/^(fish|sleep|item)$/.test(p.a)?p.a:"";if(a)o.act=a;else if(/^(fish|sleep|item)$/.test(o.act))o.act="";
         if(nw){send(true);shareSeen(1);}if(nw||ot!==p.m)H.onPeers?.([...others.values()],o,nw);});
@@ -424,8 +428,8 @@
         if(p.k==="seen"){const M2=DEF[p.m]&&Array.isArray(p.s)&&getMap(p.m);if(!M2||!H.known?.(M2.region))return;const S=H.seen?.(M2)||{};let ch2=0;for(const k of p.s.slice(0,400)){const v=num(k,0,2000);if(!S[v]){S[v]=1;ch2=1;}}if(ch2&&m?.id===p.m&&m.sec){miniPaint();H.onSeen?.(m,m.sec.filter(k=>S[k]).length/Math.max(1,m.sec.length));}return;}
         H.peer?.(String(p.k),p,o||{id:p.id,name:String(p.n||"Amigo").slice(0,18)});});
       c.on("broadcast",{event:"bye"},({payload:p})=>{const o=others.get(p?.id);others.delete(p?.id);H.onPeers?.([...others.values()]);if(o&&P.fol===o.id)P.fol="";});
-      c.subscribe(s=>{if(s==="SUBSCRIBED")send(true);});ch=c;setInterval(()=>{if(m&&H.open?.())send(true);},5000);}catch(e){ch=null;}}
-  function send(force){if(!ch||ch==="…"||!m)return;const n=performance.now();if(!force&&n-lastSend<90)return;lastSend=n;const q=P.mv||P,f=P.surf?null:H.follow?.();cast("p",{n:H.name?.()||"",l:H.look?.()||"ranger",m:m.id,x:q.x,y:q.y,d:P.dir,r:P.run&&P.mv?1:0,f:F.ok&&f?.id||0,fs:f?.shiny?1:0,...(P.surf&&!P.mv?.land?{s:P.surf.id||0,ss:P.surf.shiny?1:0}:{}),a:/^(fish|sleep|item)$/.test(P.act)?P.act:"",ph:FI?.ph||"",v:H.life?.(),st:H.fighting?.()?"b":""});}
+      c.subscribe(s=>{if(s==="SUBSCRIBED")send(true);});ch=c;beat=beat||setInterval(()=>{if(m&&H.open?.())send(true);},5000);}catch(e){if(chName===nm){ch=null;chName="";}}}
+  function send(force){if(!ch||ch==="…"||!m)return;const n=performance.now();if(!force&&n-lastSend<90)return;lastSend=n;const q=P.mv||P,f=P.surf?null:H.follow?.();cast("p",{n:H.name?.()||"",g:H.gm?.()?1:0,l:H.look?.()||"ranger",m:m.id,x:q.x,y:q.y,d:P.dir,r:P.run&&P.mv?1:0,f:F.ok&&f?.id||0,fs:f?.shiny?1:0,...(P.surf&&!P.mv?.land?{s:P.surf.id||0,ss:P.surf.shiny?1:0}:{}),a:/^(fish|sleep|item)$/.test(P.act)?P.act:"",ph:FI?.ph||"",v:H.life?.(),st:H.fighting?.()?"b":""});}
   /* a névoa do mapa some para todo o grupo */
   function shareSeen(all,ks){if(!m?.sec||!others.size||![...others.values()].some(o=>o.map===m.id))return;const s=ks||Object.keys(H.seen?.(m)||{}).map(Number);if(s.length)tell("seen",{m:m.id,s});}
   /* seguir um amigo, inclusive pelas portas */
@@ -444,6 +448,7 @@
   window.hhWorld={el,setup(h){H=h;},has:r=>!!HOME[r]&&!!DEF[HOME[r]],home:HOME,center:{altamuralha:["alta-centro",6,7],frostrine:["frost-refugio",6,7],sylphora:["syl-centro",6,7],nerona:["ner-centro",6,7],aelora:["ael-centro",6,7],typhon:["typ-centro",6,7],lethe:["let-centro",6,7],neoastra:["neo-centro",6,7]},
     enter,say,map:id=>getMap(id),maps:()=>Object.keys(DEF),get pos(){return m?{map:m.id,x:P.x,y:P.y,face:P.dir}:null;},get cur(){return m;},get moving(){return !!P.mv;},
     mount(slot){load();slot.replaceWith(el);size();if(m){snap();draw();}go();connect();},focus(){cv.focus({preventScroll:true});},alert(s=.9){P.alert=t+s;draw();},stop(){keys.length=0;path=null;goal=null;P.fol="";},
+    connect,vanish(){cast("bye",{});},show(){send(true);},get online(){return !!ch&&ch!=="…";},
     toggleRun,get running(){return padRun;},spin,toggleMini,miniOn:()=>!mini.hidden,emotes(){const q=$(".w8-emotes");q.hidden=!q.hidden;if(!q.hidden)H.onMini?.(null);},surf,fish,got,call,tell,chat,emote,stand(){stand();},follow1(id){P.fol=id;P.ft=0;go();},get surfing(){return !!P.surf;},get following(){return P.fol;},near:(n=14)=>[...others.values()].filter(o=>o.map===m?.id&&Math.abs(o.x-P.x)+Math.abs(o.y-P.y)<=n),redraw(){if(m)draw();},follow:follower,bye(){cast("bye",{});},get peers(){return [...others.values()];},
     _:{P,F,get FI(){return FI;},hook,frame,draw,others,findPath,set t(v){t=v;},get chunks(){return chunks.size;}}};
 })();
