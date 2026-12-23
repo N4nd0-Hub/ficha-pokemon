@@ -156,3 +156,4 @@ html body .it7 .it7-q{flex:1;min-width:0;min-height:40px;padding:0;border:0!impo
   .it8-shut{position:absolute;left:24px;top:26px;z-index:2;display:grid;place-items:center;width:42px;height:42px;border:2px solid var(--i);border-radius:11px;background:#fff;color:#1b1d2a;font:800 16px var(--ui);cursor:pointer}
 }
 @media (prefers-reduced-motion:reduce){.it7 *,.it8-float{animation:none!important;transition:none!important}}
+.it8-emoji{font-size:30px;line-height:1}.it7-pedestal .it8-emoji{font-size:58px}
