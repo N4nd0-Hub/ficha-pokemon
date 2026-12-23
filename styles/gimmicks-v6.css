@@ -59,10 +59,9 @@ html body .combat-screen .gx-dock .gimmick-fab.gx-orb::after{display:none!import
 
 /* Aura do Pokémon enquanto o poder está ativo */
 html body .combat-screen.gx-tera-on #combatPortraitImg{filter:drop-shadow(0 0 5px var(--gx-tera,#5fd8ea)) drop-shadow(0 0 13px color-mix(in srgb,var(--gx-tera,#5fd8ea) 70%,transparent)) saturate(1.1)!important}
-html body .combat-screen.gx-z-on #combatPortraitImg{filter:drop-shadow(0 0 5px #ffe066) drop-shadow(0 0 14px rgba(255,200,40,.8))!important;animation:gxAuraZ 1.6s ease-in-out infinite}
+html body .combat-screen.gx-z-on #combatPortraitImg{filter:drop-shadow(0 0 5px #ffe066) drop-shadow(0 0 14px rgba(255,200,40,.8))!important;}
 html body .combat-screen.gx-mega-on #combatPortraitImg{filter:drop-shadow(-3px 0 5px #ff6fc8) drop-shadow(3px 0 5px #66d4ff) saturate(1.08)!important}
 @keyframes gxFloat{50%{transform:translateY(-6px)}}
-@keyframes gxAuraZ{50%{filter:drop-shadow(0 0 8px #fff3a0) drop-shadow(0 0 22px rgba(255,200,40,.95))}}
 
 /* ---------- Cenas de ativação ---------- */
 .gx-fx{position:absolute;inset:0;z-index:9;pointer-events:none;overflow:hidden;border-radius:inherit}
@@ -76,17 +75,6 @@ html body .combat-screen.gx-mega-on #combatPortraitImg{filter:drop-shadow(-3px 0
 .gx-title small{font:700 8px var(--cl-pixel,monospace);letter-spacing:.12em;color:#5a607a}
 .gx-title b{font:400 18px var(--cl-title,monospace);color:var(--c,#10131c);text-shadow:1px 1px 0 rgba(0,0,0,.25)}
 @keyframes gxTitle{0%{opacity:0;transform:translateX(-50%) scale(.4)}25%{opacity:1;transform:translateX(-50%) scale(1.1)}35%,80%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) translateY(-10px)}}
-/* Z: raios dourados e o Z cortando a tela */
-.gx-rays{position:absolute;width:900px;height:900px;margin:-450px 0 0 -450px;opacity:0;
-  background:repeating-conic-gradient(from 0deg,rgba(255,224,102,.75) 0 6deg,transparent 6deg 18deg);
-  -webkit-mask:radial-gradient(circle,#000 8%,transparent 55%);mask:radial-gradient(circle,#000 8%,transparent 55%);
-  animation:gxRays 1.8s ease forwards}
-@keyframes gxRays{0%{opacity:0;transform:rotate(0) scale(.4)}20%,70%{opacity:1}100%{opacity:0;transform:rotate(90deg) scale(1.2)}}
-.gx-bigz{position:absolute;left:50%;top:50%;font:400 170px/1 var(--cl-title,monospace);color:#ffe066;
-  -webkit-text-stroke:6px #10131c;text-shadow:0 0 30px var(--c),0 0 60px #ffcc33;opacity:0;transform:translate(-50%,-50%) scale(3) rotate(-20deg);
-  animation:gxZ 1.6s cubic-bezier(.2,.9,.3,1.1) .15s forwards}
-@keyframes gxZ{0%{opacity:0;transform:translate(-50%,-50%) scale(3) rotate(-20deg)}25%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}70%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}100%{opacity:0;transform:translate(-50%,-50%) scale(.6)}}
-.gx-fx.z .gx-title b{color:#c08a00}
 /* ---------- Menus ---------- */
 html body .modal-backdrop .modal.gx-modal{
   --gx-a:#5fd8ea;--gx-b:#1b6a8a;--gx-pick:var(--gx-a);

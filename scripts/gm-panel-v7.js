@@ -19,7 +19,7 @@
   const STATUS=()=>{try{return STATUS_BUTTON_ORDER.slice();}catch(e){return ["Queimado","Envenenado","Toxic","Paralisado","Dormindo","Congelado","Confuso","Deep Burn","Exaustão"];}};
   const ST_ICON={Queimado:"🔥",Envenenado:"☠",Toxic:"☣",Paralisado:"⚡",Dormindo:"💤",Congelado:"❄",Confuso:"💫","Deep Burn":"🌋",Exaustão:"🥵"};
   const itemName=k=>(typeof BAG_CONSUMABLE_BY_SLUG!=="undefined"&&BAG_CONSUMABLE_BY_SLUG.get(k)?.name)||(typeof POKEAPI_ITEM_BY_SLUG!=="undefined"&&POKEAPI_ITEM_BY_SLUG.get(k)?.name)||k;
-  const itemSprite=k=>`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${encodeURIComponent(k)}.png`;
+  const itemSprite=k=>window.hhZ?.info(k)?window.pokeApiItemSpriteUrl(k):`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${encodeURIComponent(k)}.png`;
   const ago=t=>{const s=Math.max(0,Math.round((Date.now()-new Date(t).getTime())/1000));return s<60?"agora":s<3600?`há ${Math.round(s/60)} min`:s<86400?`há ${Math.round(s/3600)} h`:`há ${Math.round(s/86400)} d`;};
   const money=n=>"₽ "+Number(n||0).toLocaleString("pt-BR");
   const online=p=>Date.now()-new Date(p.updatedAt).getTime()<150000;

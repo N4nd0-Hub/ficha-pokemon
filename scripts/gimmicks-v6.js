@@ -49,7 +49,7 @@
     const G=g();
     const st={
       tera:G.tera?.active?["on",`${G.tera.type||"ATIVO"}`]:["ready",String(norm1(G.tera?.fixed)||"PRONTO").toUpperCase()],
-      z:G.zMove?.prepared?(G.zMove.used?["used","USADO"]:["on",`Z ${G.zMove.type||""}`]):["ready","PRONTO"],
+      z:G.zMove?.prepared?(G.zMove.used?["used","USADO"]:["on",`Z ${G.zMove.type||""}`]):["ready","SEM CRISTAL"],
       mega:G.mega?.active?["on","ATIVA"]:["ready","PRONTO"]
     };
     Object.entries(INFO).forEach(([k,info])=>{
@@ -154,8 +154,7 @@
     b.setAttribute("aria-label",`${label} (segure para ativar)`);
   }
   holdButton("activateTeraBtn",()=>window.activateTera(),"Terastalizar");
-  holdButton("prepareZMoveBtn",()=>window.prepareZMove(),"Preparar Z-Stone");
-  holdButton("usePreparedZMoveBtn",()=>window.consumeZMove(),"Consumir Z-Move");
+  holdButton("usePreparedZMoveBtn",()=>window.hhZUse?window.hhZUse():window.consumeZMove(),"Usar Z-Move");
 
   /* ---------- Cenas de ativação na arena ---------- */
   const fx=document.createElement("div");fx.className="gx-fx";fx.setAttribute("aria-hidden","true");screen.appendChild(fx);
@@ -181,13 +180,10 @@
     window.hhTera.attach(document.getElementById("sumSprite"),type,{crest:T?.crest});
   }
   ["combatPortraitImg","sumSprite"].forEach(id=>{const im=document.getElementById(id);if(im)new MutationObserver(()=>syncCrest()).observe(im,{attributes:true,attributeFilter:["src","hidden"]});});
-  async function cinematicZ(type,used){
-    if(reduce())return;
-    const c=stageCenter(),col=color(type);
-    clear();fx.classList.add("gx-play","z");fx.style.setProperty("--c",col);
-    fx.insertAdjacentHTML("beforeend",`<div class="gx-dim"></div><div class="gx-rays" style="left:${c.x}px;top:${c.y}px"></div><div class="gx-bigz">Z</div><div class="gx-title"><small>${used?"Z-MOVE!":"Z-STONE PREPARADA"}</small><b>${esc(type)}</b></div><div class="gx-flash"></div>`);
-    sfx("page");
-    await wait(1800);clear();
+  /* Z-Move: cena em z-fx-v8.js. Sem alvo na ficha, o golpe explode à direita do Pokémon */
+  function cinematicZ(type,used,name){
+    const img=document.getElementById("combatPortraitImg");if(reduce()||!window.hhZFx||!img?.offsetWidth)return;
+    clear();used?window.hhZFx.play(screen,{user:img,type,title:name||window.hhZ?.title(null,type)}):window.hhZFx.equip(screen,{user:img,type});
   }
   /* Mega: a cena fica em mega-fx-v8.js. Começa no aperto do botão e espera a forma chegar */
   let megaRun=null;
@@ -213,8 +209,7 @@
     };
   }
   wrap("activateTera",before=>{const G=g();if(G.tera?.active&&(!before.tera?.active||before.tera.type!==G.tera.type)){closeModals();say(`${(current.name||"").toUpperCase()} Terastalizou! Agora é tipo ${G.tera.type}.`);cinematicTera(G.tera.type);}});
-  wrap("prepareZMove",before=>{const G=g();if(G.zMove?.prepared&&!G.zMove.used){closeModals();say(`Z-Stone ${G.zMove.type} preparada! O poder Z está pronto.`);cinematicZ(G.zMove.type,false);}});
-  wrap("consumeZMove",before=>{const G=g();if(G.zMove?.used&&!before.zMove?.used){closeModals();say(`${(current.name||"").toUpperCase()} libera todo o poder Z!`);cinematicZ(G.zMove.type,true);}});
+  wrap("consumeZMove",before=>{const G=g();if(G.zMove?.used&&!before.zMove?.used){closeModals();const c=window.hhZ?.crystalOf(current),n=window.hhZ?.title(c,G.zMove.type);say(`${(current.name||"").toUpperCase()} usou ${n}!`);cinematicZ(G.zMove.type,true,n);}});
   ["activateMegaEvolution","activateCustomMegaEvolution"].forEach(name=>{
     const orig=window[name];if(typeof orig!=="function")return;
     window[name]=function(){

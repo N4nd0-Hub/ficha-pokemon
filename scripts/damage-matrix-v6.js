@@ -87,7 +87,7 @@
   /* Power do Z-Move (tabela oficial) e se este golpe pode virar Z agora */
   const zPower=x=>{x=Number(x||0);return x<=55?100:x<=65?120:x<=75?140:x<=85?160:x<=95?175:x<=100?180:x<=110?185:x<=125?190:x<=130?195:200;};
   function zReady(m,p=(typeof current!=="undefined"?current:null)){
-    const z=p?.gimmicks?.zMove;return !!(z?.prepared&&!z.used&&(isPhysical(m)||isSpecial(m))&&normType(z.type)&&normType(m?.type)===normType(z.type));
+    const z=p?.gimmicks?.zMove;return !!(z?.prepared&&!z.used&&(isPhysical(m)||isSpecial(m))&&normType(z.type)&&normType(m?.type)===normType(z.type)&&(!window.hhZ||window.hhZ.ok(p,m)));
   }
   function profile(m,p=(typeof current!=="undefined"?current:null),{z=false}={}){
     if(!m||!p)return null;

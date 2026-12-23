@@ -56,7 +56,7 @@
     el.className="mg8-stage"+(live?" live":"")+(b?"":" none");
     el.innerHTML=`<div class="mg8-bg" aria-hidden="true"><i class="sky"></i><i class="aur"></i><i class="scn"></i><i class="rk"></i><i class="rk b"></i><span class="mg8-sparks">${[-30,-19,-8,3,14,25,-24,9,31].map((d,n)=>`<i style="--n:${n};--d:${d}"></i>`).join("")}</span></div>
       <div class="mg8-side"><span class="mg8-mon">${a.img?`<img src="${E(a.img)}" alt="">`:""}</span><b>${E(a.name)}</b><span class="mg8-types">${chips(a.types)}</span></div>
-      <div class="mg8-core">${helix()}<span class="mg8-orb"><img src="${E(window.hhMegaStone?.icon||"assets/items/mega-stone.png?v=1")}" alt=""></span><small>${live?"Mega ativa":b?"Mega Evolução":""}</small></div>
+      <div class="mg8-core">${helix()}<span class="mg8-orb"><img src="${E(window.hhMegaStone?.icon||"assets/items/mega-stone.png?v=2")}" alt=""></span><small>${live?"Mega ativa":b?"Mega Evolução":""}</small></div>
       <div class="mg8-side mega">${b?`<span class="mg8-mon">${b.img?`<img src="${E(b.img)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'mg8-q',textContent:'?'}))">`:`<i class="mg8-q">?</i>`}</span><b>${E(b.name)}</b><span class="mg8-types">${chips(b.types,a.types)}</span>`
         :`<span class="mg8-mon"><i class="mg8-q">?</i></span><b>${ui.load?"Procurando formas":"Nenhuma forma ainda"}</b><span class="mg8-types"><small>${ui.load?"Consultando a PokéAPI e o Pokédex GM":"Crie a primeira logo abaixo"}</small></span>`}</div>`;
   }
