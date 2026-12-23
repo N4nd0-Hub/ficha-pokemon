@@ -12,8 +12,24 @@ def R(*c): return ramp(*c)
 BROWN = R("#b88458", "#8a5a3a", "#684028", "#4a2c20", "#22120e"); GREYH = R("#f4f6fc", "#ccd2e0", "#a4acc2", "#7c84a0", "#3a4060"); PINKH = R("#ffd0e4", "#f490ba", "#cc6496", "#984674", "#481e3c"); REDH = R("#ff9a6c", "#dc5c34", "#aa3e28", "#7c2c22", "#381210"); DARKH = R("#6c6684", "#46405c", "#322e44", "#232032", "#0e0c18"); BLOND = R("#fff0a8", "#f0cc64", "#cca040", "#98742e", "#4c3418")
 LEATH = R("#c89468", "#94643e", "#6e4830", "#503424", "#24140e"); STEEL = R("#eef2fa", "#b4bcd0", "#848ca8", "#5c6484", "#242a44"); TEALR = R("#7ce0d0", "#38a8a0", "#287c80", "#1c5862", "#0a2830"); NAVY = R("#7c90c8", "#4c609c", "#364674", "#263254", "#0e1428"); NIGHTR = R("#5c648c", "#3c4264", "#2a2e4a", "#1c2036", "#0a0c1a"); GREENR = R("#a8d47c", "#6ca454", "#4c7c44", "#365a38", "#14281c"); FUR = R("#f8ecdc", "#dcc8ac", "#b49c80", "#887058", "#40302a")
 
+def tips(L, h, x0, x1, y0, lens, dy):
+    """pontas desiguais: cada coluna de mechas termina numa altura"""
+    n = len(lens)
+    for x in range(x0, x1 + 1):
+        k = (x - x0) * n // (x1 - x0 + 1); a = x0 + k * (x1 - x0 + 1) / n; w = (x1 - x0 + 1) / n; q = abs((x + .5 - a) / w - .5) * 2
+        for y in range(y0, y0 + round(lens[k] * (1 - q * .55))): L.p[(x, y + dy)] = h[1 if q < .45 else 2]
+    return L
+def lock(h, pts, dy):
+    """mecha que cai na frente do ombro, afinando até a ponta"""
+    L = Lay(h)
+    for y, (a, b) in pts:
+        for x in range(a, b + 1): L.p[(x, y + dy)] = h[1 if x < b or a == b else 2]
+    return L
+
 def npc(F, d, f, c, dy, bl):
     h = c["hair"]; st = c.get("st", "short"); o = c.get
+    if st == "long" and d == "d":   # o cabelo comprido fica atrás do corpo
+        F.add(tips(Lay([h[1], h[2], h[2], h[3], h[4]]).spans(12 + dy, [(5, 26)] * 12, [h[1], h[2], h[2], h[3], h[4]], 1, 3), [h[2], h[2], h[3]], 5, 26, 24, [4, 6, 5, 6, 4], dy))
     if d in "du" :
         if o("robe"): pass
         legs_front(F, c, f)
@@ -41,24 +57,44 @@ def npc(F, d, f, c, dy, bl):
         else: F.add(Lay(cloak).spans(23 + dy, [(8, 12), (7, 11), (6, 10)] + [(5, 9)] * 12, cloak, sh=1)); F.add(Lay(cloak).spans(23 + dy, [(19, 23), (20, 24), (21, 25)] + [(22, 26)] * 12, cloak, sh=2))
         F.add(Lay(cloak).spans(22 + dy, [(9, 22), (8, 23), (9, 22)] if not side else [(10, 21), (10, 21), (11, 20)], cloak))
     if o("scarf"): F.add(Lay(o("scarf")).spans(22 + dy, [(10, 21), (10, 21), (12, 19)] if not side else [(10, 19), (10, 20), (10, 15)], o("scarf")))
-    if st == "long" and d != "u": F.add(Lay(h).spans(12 + dy, [(5, 26)] * 14 + [(6, 25)] if not side else [(14, 25)] * 15 + [(15, 24)], h, 1, 3))
+    if st == "long" and side:   # de lado: cai pelas costas, sem cobrir o ombro
+        L = Lay(h).spans(12 + dy, [(17, 25)] * 8 + [(18, 25)] * 4, h, 1, 3); tips(L, h, 18, 25, 24, [3, 6, 5], dy); F.add(L.streak([(21, 14 + dy), (21, 27 + dy)], h[2]))
     if d == "u":
-        T = Lay(h).ell(15.5, 13 + dy, 9.4, 9.4, h)
-        if st == "long": T.spans(14 + dy, [(6, 25)] * 14 + [(7, 24), (9, 22)], h, 1, 3).streak([(12, 14 + dy), (11, 27 + dy)], h[2]).streak([(19, 14 + dy), (20, 27 + dy)], h[2])
+        # nuca, orelhas e fios: sem isso o cabelo vira touca
+        k = SKIN[c["skin"]]; F.add(Lay(k).box(13, 20 + dy, 18, 23 + dy, k, base=False)); F.add(Lay(k).ell(6.6, 16.5 + dy, 1.6, 2.2, k).ell(24.4, 16.5 + dy, 1.6, 2.2, k))
+        T = Lay(h).ell(15.5, 11.5 + dy, 9.4, 8.6, h, y1=15 + dy)
+        if st == "long":
+            T.spans(13 + dy, [(6, 25)] * 6 + [(7, 24)] * 6, h, 1, 3); tips(T, h, 7, 24, 25, [3, 6, 5, 7, 4], dy)
+            for x, y0, x1, y1 in ((15, 4, 15, 12), (12, 10, 11, 28), (19, 10, 20, 28), (15, 16, 16, 30), (9, 15, 8, 24), (22, 15, 23, 24)): T.streak([(x, y0 + dy), (x1, y1 + dy)], h[2] if x != 15 else h[3])
+        else:
+            T.spans(13 + dy, [(7, 24)] * 4 + [(8, 23)], h, 1, 3); tips(T, h, 8, 23, 18, [2, 4, 3, 5, 3, 4, 2], dy)
+            for x, y0, x1, y1 in ((15, 5, 13, 12), (12, 8, 10, 17), (18, 9, 20, 17), (15, 13, 15, 20)): T.streak([(x, y0 + dy), (x1, y1 + dy)], h[2])
+        T.streak([(10, 7 + dy), (13, 5 + dy)], h[0])
         if st == "bald": T = Lay(SKIN[c["skin"]]).ell(15.5, 13.5 + dy, 8.8, 9, SKIN[c["skin"]]); T.box(7, 16 + dy, 24, 19 + dy, h, base=False)
         F.add(T)
     else:
         (head_side if side else head_front)(F, c, dy, bl, h[3])
         if o("beard"):
             b = o("beard"); L = Lay(b)
-            if side: L.spans(18 + dy, [(8, 17), (7, 17), (7, 16), (8, 15), (9, 14)][: 5 if not o("bigb") else 5] + ([(9, 14), (9, 13), (10, 12)] if o("bigb") else []), b)
-            else: L.spans(18 + dy, [(8, 23), (8, 23), (9, 22), (10, 21), (12, 19)] + ([(12, 19), (13, 18), (14, 17)] if o("bigb") else []), b); [L.p.pop((x, y + dy), None) for x in range(11, 21) for y in (18,)]
-            F.add(L); F.add(Lay(b).dots([(15, 20 + dy), (16, 20 + dy)] if not side else [(9, 20 + dy)], b[3]), False)
+            # costeletas, bigode e queixo, com a boca aparecendo
+            if side: L.spans(18 + dy, [(15, 17), (12, 17), (8, 16), (10, 16), (9, 15)] + ([(8, 14), (9, 13), (10, 12)] if o("bigb") else []), b)
+            else:
+                L.spans(18 + dy, [(8, 9), (8, 22), (9, 22), (10, 21), (12, 19)] + ([(12, 19), (13, 18), (14, 17)] if o("bigb") else []), b); L.box(22, 18 + dy, 23, 18 + dy, b, base=False)
+                for x in (10, 11, 12, 19, 20, 21): L.p.pop((x, 19 + dy), None)
+                for x in range(13, 19): L.p.pop((x, 21 + dy), None)
+            F.add(L, False); F.add(Lay(b).dots([(15, 21 + dy), (16, 21 + dy)] if not side else [(9, 21 + dy)], SKIN[c["skin"]][3]), False)
         if st not in ("bald", "hood"):
             if side:
                 T = Lay(h).ell(16, 10.4 + dy, 9.2, 8.4, h, y1=10 + dy).spans(11 + dy, [(17, 24)] * 6 + [(18, 23), (19, 22)], h, 1, 3); bang(T, [(7, 11 + dy, 3), (10, 11 + dy, 4), (13, 11 + dy, 5)], h)
             else:
                 T = Lay(h).ell(15.5, 10 + dy, 9.8, 8.2, h, y1=10 + dy).box(6, 10 + dy, 7, 17 + dy, h, sh=1).box(24, 10 + dy, 25, 17 + dy, h, sh=1); bang(T, [(8, 11 + dy, 4), (12, 11 + dy, 3), (15, 11 + dy, 3), (19, 11 + dy, 4)], h)
+            # risca e fios no alto da cabeça
+            if side: T.streak([(15, 3 + dy), (19, 8 + dy)], h[2]).streak([(20, 5 + dy), (22, 12 + dy)], h[2])
+            else: T.streak([(17, 3 + dy), (13, 9 + dy)], h[2]).streak([(18, 4 + dy), (21, 9 + dy)], h[2])
+            if st == "long":   # mechas soltas na frente, com o pescoço e a roupa à mostra
+                if side: T.p.update(lock(h, [(y, (16, 18)) for y in range(13, 19)] + [(19, (16, 17)), (20, (17, 17))], dy).p)
+                else:
+                    T.p.update(lock(h, [(y, (5, 7)) for y in range(12, 22)] + [(22, (6, 8)), (23, (6, 8)), (24, (7, 8)), (25, (7, 8)), (26, (8, 8))], dy).p); T.p.update(lock(h, [(y, (24, 26)) for y in range(12, 22)] + [(22, (23, 25)), (23, (23, 25)), (24, (23, 24)), (25, (23, 24)), (26, (23, 23))], dy).p)
             F.add(T)
         if st == "bald" and not side: F.add(Lay(SKIN[c["skin"]]).dots([(11, 7 + dy), (12, 6 + dy), (13, 6 + dy)], SKIN[c["skin"]][0]), False)
     if st == "bun": F.add(Lay(h).ell(15.5 if not side else 22, 3.6 + dy if not side else 6 + dy, 4.2, 3.8, h))
