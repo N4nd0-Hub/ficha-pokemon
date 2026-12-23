@@ -143,9 +143,19 @@
   }
   const shade=(c,k)=>{const r=c&255,g=c>>8&255,b=c>>16&255;return (255<<24|Math.min(255,b*k)<<16|Math.min(255,g*k)<<8|Math.min(255,r*k))>>>0;};
   /* pinta x0..x0+w, y0..y0+h (pixels do mapa) em um Uint32Array RGBA */
+  /* encosta: em terreno natural, dá para subir andando de lado ou por trás do morro.
+     A frente continua paredão; muros e paredes de caverna também. */
+  const STEEP=new Set([MAT.rocktop,MAT.void,MAT.water,MAT.lava]);
+  const slope=(m,a,b)=>m.lvl[a]!==m.lvl[b]&&!m.fs[a]&&!m.fs[b]&&!STEEP.has(m.mat[a])&&!STEEP.has(m.mat[b]);
+  /* queda para baixo em (x, linha r): em terreno natural só vira paredão com pelo menos 2 quadrados de largura;
+     um degrau solto na lateral do morro é encosta */
+  function drop(m,x,r){
+    const w=m.w,a=(r-1)*w+x,b=r*w+x;if(r<1||r>=m.h||m.lvl[a]<=m.lvl[b])return false;if(m.stair[b]||m.fs[a]||m.fs[b]||STEEP.has(m.mat[a])||STEEP.has(m.mat[b]))return true;
+    for(const c of [x-1,x+1]){if(c<0||c>=w)return true;for(let q=r-1;q<=r+1;q++)if(q>0&&q<m.h&&m.lvl[(q-1)*w+c]>m.lvl[q*w+c])return true;}return false;
+  }
   function paint(m,x0,y0,w,h){
-    const X=textures(),R=ramps(m.biome||"altam"),mx=Math.max(1,m.maxLvl||0),MT=FH*mx+12,SX=7;
-    const W=w+SX*2,HH=h+MT+4,L=new Uint8Array(W*HH),A=new Uint8Array(W*HH),mw=m.w,mh=m.h,out=new Uint32Array(w*h);
+    const X=textures(),R=ramps(m.biome||"altam"),mx=Math.max(1,m.maxLvl||0),MT=FH*mx+12,SX=12;
+    const W=w+SX*2,HH=h+MT+12,L=new Uint8Array(W*HH),A=new Uint8Array(W*HH),mw=m.w,mh=m.h,out=new Uint32Array(w*h);
     const mat=m.mat,lvl=m.lvl,fs=m.fs,cl=(v,a,b)=>v<a?a:v>b?b:v;
     for(let j=0;j<HH;j++){const y=y0-MT+j;for(let i=0;i<W;i++){const x=x0-SX+i;
       const ti=((y%TS+TS)%TS)*TS+((x%TS+TS)%TS);
@@ -169,12 +179,18 @@
         const la=lvl[a],lb=lvl[b],lc=lvl[c],ld=lvl[d];let top=Math.max(la,lb,lc,ld);const low=Math.min(la,lb,lc,ld);
         while(top>low){if((la>=top?wa:0)+(lb>=top?wb:0)+(lc>=top?wc:0)+(ld>=top?wd:0)>.5)break;top--;}L[k]=top;}
     }}
-    const stair=m.stair;
+    const stair=m.stair,lift=shade;
+    // casas perto de um desnível (só nelas vale procurar a borda) e perto de muro
+    const near3=new Uint8Array(mw*mh),t0=Math.max(0,Math.floor((y0-MT)/T)-1),t1=Math.min(mh-1,Math.floor((y0+h)/T)+1),c0=Math.max(0,Math.floor(x0/T)-1),c1=Math.min(mw-1,Math.floor((x0+w)/T)+1);
+    if(mx)for(let y=t0;y<=t1;y++)for(let x=c0;x<=c1;x++){const q=lvl[y*mw+x];for(let b=-1;b<2&&!near3[y*mw+x];b++)for(let a=-1;a<2;a++){const X2=x+a,Y2=y+b;if(X2>=0&&Y2>=0&&X2<mw&&Y2<mh&&lvl[Y2*mw+X2]!==q){near3[y*mw+x]=1;break;}}}
+    // só é paredão onde o mapa tem mesmo uma queda para baixo; o tremido da lateral não vira lasca de pedra
+    const front=(x,y)=>{for(let r0=Math.ceil((y-14)/T);r0<=Math.floor((y+14)/T);r0++){if(r0<1||r0>=mh)continue;for(const q of [x-8,x+8]){const c=cl(Math.floor(q/T),0,mw-1);if(drop(m,c,r0))return true;}}return false;};
+    const castle=k=>{const x=k%mw,y=k/mw|0;return fs[k]||(x&&fs[k-1])||(x<mw-1&&fs[k+1])||(y&&fs[k-mw])||(y<mh-1&&fs[k+mw]);};
     for(let i=0;i<w;i++){
       const ii=i+SX,x=x0+i;let rim=-1e6,len=0,rimK=0;
-      for(let j=1;j<HH-3;j++){
+      for(let j=1;j<HH-11;j++){
         const k=j*W+ii,y=y0-MT+j,l=L[k],up=L[k-W];
-        if(l<up){const n=FH*(up-l);if(!(rim+len>j+n)){rim=j;len=n;rimK=k-W;}else{rim=j;len=n;rimK=k-W;}}else if(l>up&&j<rim+len)len=0;
+        if(l<up&&(near3[Math.max(0,Math.min(mh-1,Math.floor(y/T)))*mw+cl(Math.floor(x/T),0,mw-1)]!==1||A[k-W]===MAT.rocktop||front(x,y))){const n=FH*(up-l);if(!(rim+len>j+n)){rim=j;len=n;rimK=k-W;}else{rim=j;len=n;rimK=k-W;}}else if(l>up&&j<rim+len)len=0;
         const oy=y-y0;if(oy<0||oy>=h)continue;
         const txx=cl(Math.floor(x/T),0,mw-1),tyy=cl(Math.floor(y/T),0,mh-1),tk=tyy*mw+txx;
         const ti=((y%TS+TS)%TS)*TS+((x%TS+TS)%TS);
@@ -231,9 +247,22 @@
         else if(!info.hard&&j>3&&INFO[A[k-W*2]].pr>pr&&INFO[A[k-W*2]].pr>4)col=shade(col,.80);
         else if(!info.hard&&j>4&&INFO[A[k-W*3]].pr>pr&&INFO[A[k-W*3]].pr>4)col=shade(col,.90);
         // desníveis vistos de lado e de trás
-        const lw=L[k-1],le=L[k+1],ln=L[k-W],l5=L[k-6],l3=L[k-3];const cp=R.face[fs[tk]===1?1:fs[tk]===2?2:0];
+        const lw=L[k-1],le=L[k+1],ln=L[k-W],l5=L[k-6],l3=L[k-3];
+        // encosta suave (dá para passar): só luz, sombra e tufos, sem beirada de pedra
+        let soft=0;
+        if(near3[tk]&&am!==MAT.rocktop&&am!==MAT.void&&!fs[tk]){
+          let dW=99,dE=99,dN=99,uW=99,uE=99,uS=99,deep=0;const sd=q=>{const g=L[q]-l;if(g&&(A[q]===MAT.rocktop||A[q]===MAT.void))deep=1;return g;};
+          for(let q=1;q<=10;q++){let g=sd(k-q);if(g<0&&dW>q)dW=q;else if(g>0&&uW>q)uW=q;g=sd(k+q);if(g<0&&dE>q)dE=q;else if(g>0&&uE>q)uE=q;g=sd(k-W*q);if(g<0&&dN>q)dN=q;if(q<9){g=sd(k+W*q);if(g>0&&uS>q)uS=q;}}
+          const edge=Math.min(dW,dE,dN,uW,uE,uS);
+          if(edge<=10&&!deep&&!castle(tk)){soft=1;const nq=X.N3[ti],j2=(X.W1[ti]-.5)*3;
+            if(dE+j2<4)col=shade(col,.80);else if(dE+j2<9)col=shade(col,.90);
+            else if(Math.min(dW,dN)+j2<3)col=lift(col,1.13);else if(Math.min(dW,dN)+j2<8)col=lift(col,1.06);
+            if(uW+j2<3)col=shade(col,.78);else if(uW+j2<7)col=shade(col,.89);else if(Math.min(uE,uS)+j2<3)col=shade(col,.90);
+            if(Math.min(dW,dE,dN)<=1&&nq>.60)col=row[4];else if(Math.min(dW,dE,dN)===2&&nq>.80)col=row[3];}
+        }
+        const cp=R.face[fs[tk]===1?1:fs[tk]===2?2:0];
         const top=am===MAT.rocktop||am===MAT.void;
-        if(lw<l||le<l||ln<l){col=top?R.mat[am][0][0]:cp[ln<l?4:lw<l?4:5];}
+        if(soft){}else if(lw<l||le<l||ln<l){col=top?R.mat[am][0][0]:cp[ln<l?4:lw<l?4:5];}
         else if(!top&&(L[k-2]<l||L[k+2]<l||L[k-3]<l||L[k+3]<l||L[k-W*2]<l||(j>3&&L[k-W*3]<l))){const q=X.N3[ti]>.5?1:0;col=cp[(L[k+2]<l||L[k+3]<l)?3+q:1+q];}
         else if(!top&&(L[k-4]<l||L[k+4]<l||(j>4&&L[k-W*4]<l)))col=cp[4];
         else if(lw>l||le>l){col=top?col:cp[5];}
@@ -248,9 +277,9 @@
   /* ---------- colisão do relevo ---------- */
   function faceAt(m,x,y){
     if(m.stair[y*m.w+x])return false;const l=m.lvl[y*m.w+x];
-    for(let d=1;d<=2*(m.maxLvl||0);d++){const yy=y-d;if(yy<0)break;const u=m.lvl[yy*m.w+x];if(u>l&&d<=2*(u-l))return true;if(m.lvl[yy*m.w+x]<l)break;}
+    for(let d=1;d<=2*(m.maxLvl||0);d++){const yy=y-d;if(yy<0)break;const u=m.lvl[yy*m.w+x];if(u>l&&d<=2*(u-l)&&drop(m,x,yy+1))return true;if(m.lvl[yy*m.w+x]<l)break;}
     return false;
   }
-  root.hhWorldGround={T,FH,MAT,INFO,PAL,BIOME,rng,pnoise,textures,ramps,paint,faceAt};
+  root.hhWorldGround={slope,drop,T,FH,MAT,INFO,PAL,BIOME,rng,pnoise,textures,ramps,paint,faceAt};
   if(typeof module!=="undefined")module.exports=root.hhWorldGround;
 })(typeof window!=="undefined"?window:globalThis);
