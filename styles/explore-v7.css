@@ -591,3 +591,19 @@ body.ex7-open #hhLocalSaveButton{display:none!important}
 /* em uma coluna, os painéis não grudam nem encolhem: a lista de áreas cobria o botão Explorar */
 @media (max-width:860px){.ex9 .ex8-region,.ex9 .ex9-left,.ex9 .ex9-right{position:static}.ex9{grid-auto-rows:max-content}}
 @media (max-width:700px){.ex7-alert{top:-38%;min-width:16px;padding:0 4px;border-width:2px;border-radius:6px;font-size:12px}.ex7-alert::after{bottom:-6px;border-width:4px 4px 0;border-color:#1b1d2a transparent transparent}}
+
+/* mapa novo de Elysius: nomes dos continentes e nuvens das regiões desconhecidas */
+.ex9 .ex7-mapimg{container-type:inline-size}
+.ex10-map-elysius .ex7-maplabel{font-size:clamp(7px,1.12cqw,13px)}
+.ex10-map-elysius .ex7-pin-name{font-size:clamp(7.5px,1.3cqw,14px)}
+.ex7-maplabel.big.land,.ex7-maplabel.big.peak{font:400 clamp(10px,2.5cqw,34px)/1 var(--cl-title,monospace);letter-spacing:.12em;opacity:1}
+.ex7-maplabel.big.land{color:#fffbe0}.ex7-maplabel.big.peak{color:#fff}
+.ex9-fogimg{position:absolute!important;inset:0;width:100%!important;height:100%!important;z-index:1;pointer-events:none;image-rendering:pixelated;animation:ex9-fogm 9s ease-in-out infinite alternate}
+.ex9-fogimg.f-aelora{animation-duration:12s;animation-direction:alternate-reverse}
+@keyframes ex9-fogm{from{transform:translateX(-.5%)}to{transform:translateX(.6%)}}
+@media (prefers-reduced-motion:reduce){.ex9-fogimg{animation:none}}
+.ex7-waves i:nth-child(1){left:9%;top:5%}.ex7-waves i:nth-child(2){left:52%;top:88%}.ex7-waves i:nth-child(3){left:18%;top:97%}.ex7-waves i:nth-child(4){left:97%;top:80%}.ex7-waves i:nth-child(5){left:58%;top:8%}.ex7-waves i:nth-child(6){left:36%;top:27%}
+@container (max-width:520px){.ex10-map-elysius .ex7-maplabel:not(.big){display:none}.ex10-map-elysius .ex7-pin-name{padding:1px 4px 1px 2px;gap:3px;border-width:1px}.ex10-map-elysius .ex7-pin-ico{width:12px;height:12px;border-width:1px}.ex10-map-elysius .ex10-goto{padding:3px 5px;font-size:7px;border-width:2px;max-width:58px}}
+@media (max-width:700px){.ex9-plaque:has(.ex10-maptabs)>b,.ex9-plaque:has(.ex10-maptabs)>span:first-child{display:none}}
+.ex7-maplabel.big.peak{text-align:center;line-height:1.25}
+@container (max-width:520px){.ex10-map-elysius .ex7-maplabel.big.peak,.ex10-map-elysius .ex10-goto{display:none}}
