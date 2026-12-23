@@ -576,8 +576,18 @@
   function emote(e){P.emote=e;P.emoteT=Date.now();try{G.chan?.send({type:"broadcast",event:"emote",payload:{id:myId(),e}});}catch(e2){}}
 
   /* ---------------- tela ---------------- */
-  function open(map){
-    const a=A();if(map==="in")Object.assign(P,{map:"in",x:1.6*T,y:FRONT.y*T+12,dir:"right",trail:[]});if(!a?.state){toast("Abra o chalé primeiro.");return;}
+  /* foto de um quarto como ele está agora (menu do chalé) */
+  const shots=new Map();
+  function roomShot(n,z=1){
+    if(!A()?.state)return "";if(!sheetsReady()){clearTimeout(roomShot.t);roomShot.t=setTimeout(()=>document.dispatchEvent(new CustomEvent("hh:sitio-icons")),500);return "";}
+    const i=[0,1,2,3,4,5,6,7].find(q=>roomName(q)===n);if(i==null)return "";const key=JSON.stringify([n,z,roomData(n)]);const old=shots.get(n+z);if(old?.key===key)return old.u;
+    const sp=FLOOR.up,r=sp.rooms[i],top=isTop(r),X=r.x*T-2,Y=(r.y-(top?2:1))*T,w=sp.rw*T+4,h=(sp.rh+(top?2:1))*T,c=document.createElement("canvas");c.width=w*z;c.height=h*z;const gg=c.getContext("2d");gg.imageSmoothingEnabled=false;gg.scale(z,z);gg.translate(-X,-Y);gg.drawImage(ground("up"),0,0);
+    const L=objects("up").filter(o=>o.k==="furn"&&o.room===i).sort((p,q)=>(q.flat?1:0)-(p.flat?1:0)||p.base-q.base);for(const o of L)try{drawFurn(gg,o.f,o.x,o.y,o.c,o.o,0);}catch(e){}
+    let u="";try{u=c.toDataURL();}catch(e){return "";}shots.set(n+z,{key,u});return u;
+  }
+  function open(map,who,build){
+    const a=A();if(map==="room"){const i=[0,1,2,3,4,5,6,7].find(q=>roomName(q)===who),r=FLOOR.up.rooms[i??0],top=isTop(r);Object.assign(P,{map:"up",x:(r.door.x+.5)*T,y:(top?r.y+FLOOR.up.rh-.4:r.y+.9)*T,dir:top?"up":"down",trail:[]});}
+    if(map==="in")Object.assign(P,{map:"in",x:1.6*T,y:FRONT.y*T+12,dir:"right",trail:[]});if(!a?.state){toast("Abra o chalé primeiro.");return;}
     OUT=OUT||outGrid();TREES=TREES||trees();objKey="";refreshObjects();syncNpcs();
     if(!root){
       root=document.createElement("div");root.className="cg7";root.innerHTML=`<canvas class="cg7-cv"></canvas>
@@ -601,10 +611,13 @@
     addEventListener("keydown",kd);addEventListener("keyup",ku);
     connect().then(()=>send(true));
     cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(loop);sfx("page");
+    if(map==="room"&&build){setTimeout(()=>{if(!G.build&&!root.hidden)toggleBuild(true);},250);return;}
     say(P.map==="out"?"Bem-vindo à fazenda do chalé! Ande com WASD/setas (ou o direcional) e use E/Espaço (ou A) para interagir.":"");
   }
   /* a porta da frente leva para o sítio (sitio-v8.js) */
-  function leaveHome(){if(window.hhSitio?.on){sfx("select");close();window.hhSitio.back();}else go("out",HOUSE.spawn.x,HOUSE.spawn.y,"down");}
+  function leaveHome(){if(window.hhSitio?.on){sfx("select");close();window.hhSitio.back();}else if(window.hhSitio){close();window.hhSitio.open();}else go("out",HOUSE.spawn.x,HOUSE.spawn.y,"down");}
+  /* sair pelo botão: volta para onde estava (sítio ou menu) */
+  function quit(){if(window.hhSitio?.on)leaveHome();else{close();window.hhChalet?.open();}}
   function close(){
     if(!root||root.hidden)return;root.hidden=true;document.body.classList.remove("cg7-open");cancelAnimationFrame(raf);G.build=null;G.dialog=null;
     removeEventListener("keydown",kd);removeEventListener("keyup",ku);keys.clear();
@@ -620,7 +633,7 @@
     if(root.hidden)return;if(e.target.closest?.("input,textarea,select"))return;
     if(kmap[e.code]){keys.add(kmap[e.code]);e.preventDefault();}
     if(["KeyE","Space","Enter"].includes(e.code)){e.preventDefault();if(!e.repeat)interact();}
-    if(e.code==="Escape"){e.preventDefault();if(G.dialog)closeDialog();else if(G.build)toggleBuild(false);else if(window.hhSitio?.on)leaveHome();else close();}
+    if(e.code==="Escape"){e.preventDefault();if(G.dialog)closeDialog();else if(G.build)toggleBuild(false);else quit();}
     if(e.code==="KeyB"&&(inMyRoom()||G.build))toggleBuild();
     if(G.build&&G.build.cur){if(e.code==="Delete"||e.code==="Backspace"){e.preventDefault();buildCmd("pdel");}if(e.code==="KeyR")buildCmd("pflip");}
   }
@@ -757,7 +770,7 @@
     const b=e.target.closest("[data-cg]");
     if(!b){if(e.target.closest(".cg7-dialog")&&!e.target.closest("input,button"))closeDialog();return;}
     const a=A(),k=b.dataset.cg,v=b.dataset.v;a.ui.rect=b.getBoundingClientRect();
-    if(k==="close")return window.hhSitio?.on?leaveHome():close();
+    if(k==="close")return quit();
     if(k==="act")return interact();
     if(k==="ok")return closeDialog();
     if(k==="emote"){const el=root.querySelector(".cg7-emotes");el.hidden=!el.hidden;return;}
@@ -1041,6 +1054,6 @@
     if(map==="out"){g.fillStyle=`rgba(255,196,90,${Math.min(.85,dark*1.1).toFixed(2)})`;for(const [x,y,w,h] of HOUSE_WINS)g.fillRect(HOUSE.x+x-cam.x,HOUSE.y+y-cam.y,w,h);}
   }
 
-  window.hhChaletGame={open,close,notify,get open_(){return !!root&&!root.hidden;}};
+  window.hhChaletGame={roomShot,open,close,notify,get open_(){return !!root&&!root.hidden;}};
   if(/[?&]cgdebug/.test(location.search)){window.__cgP=P;window.__cgCam=camera;}
 })();
