@@ -181,7 +181,7 @@
      ============================================================ */
   const PAGE_LABEL={page1:"Pokémon",pageTrainer:"Treinador",page2:"Batalha",page3:"Arquivo",page4:"Pokédex"};
   const PAGE_SHORT={page1:"Pokémon",pageTrainer:"Trein.",page2:"Batalha",page3:"Arquivo",page4:"Dex"};
-  const PAGE_SUB={page1:"Ficha",pageTrainer:"Card",page2:"Combate",page3:"Treino e itens",page4:"Enciclopédia"};
+  const PAGE_SUB={page1:"Ficha",pageTrainer:"Card",page2:"Combate",page3:"Treinos e notas",page4:"Enciclopédia"};
   function labelTabs(){
     document.querySelectorAll(".sheet-navigation .tab.pokedex-hardware-key").forEach(tab=>{
       const label=PAGE_LABEL[tab.dataset.page]||String(tab.title||"").split("•").pop().trim();
