@@ -781,5 +781,5 @@
   ["hh:render","hh:pokemonchange"].forEach(ev=>document.addEventListener(ev,()=>{if(reconcileAll())return;mountEntry();if(ui.open)render();}));
   setTimeout(reconcileAll,1200);
   if(document.readyState!=="loading")setTimeout(mountEntry,0);
-  window.hhItemsUI={giveTo,takeZ,recordOf,reconcile,reconcileAll,open,close,interpret:read,groupOf,owned,altPrice,shopItems,ALT,addOfficial,ownedQty,removeEntry,render:()=>{if(ui.open)render();},ico,sprite,inv,esc,fmtMoney,get tab(){return ui.tab;}};
+  window.hhItemsUI={giveTo,takeFrom,basePrice,takeZ,recordOf,reconcile,reconcileAll,open,close,interpret:read,groupOf,owned,altPrice,shopItems,ALT,addOfficial,ownedQty,removeEntry,render:()=>{if(ui.open)render();},ico,sprite,inv,esc,fmtMoney,get tab(){return ui.tab;}};
 })();

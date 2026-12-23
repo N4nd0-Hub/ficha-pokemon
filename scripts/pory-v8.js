@@ -1,0 +1,200 @@
+/* ============================================================
+   V8 — Pory: o aparelho que atende o jogador na exploração. Aparece em pixel no
+   mapa e abre o PC (trocar a equipe), a cura com itens e a venda.
+   explore-v7.js chama hhPory(ctx). As regras de preço também rodam no Node
+   (tests/pory.test.cjs). Arte: scripts/build-pory-sprites.py.
+   ============================================================ */
+(function(root){
+  "use strict";
+  /* ---------- preços ---------- */
+  const LEGEND=new Set([144,145,146,150,151,243,244,245,249,250,251,377,378,379,380,381,382,383,384,385,386,480,481,482,483,484,485,486,487,488,489,490,491,492,493,494,638,639,640,641,642,643,644,645,646,647,648,649,716,717,718,719,720,721,772,773,785,786,787,788,789,790,791,792,793,794,795,796,797,798,799,800,801,802,803,804,805,806,807,808,809,888,889,890,891,892,893,894,895,896,897,898,905,1001,1002,1003,1004,1007,1008,1009,1010,1014,1015,1016,1017,1020,1021,1022,1023,1024,1025]);
+  const RAR={common:{n:"Comum",s:1,base:100,lv:12},uncommon:{n:"Incomum",s:2,base:200,lv:22},rare:{n:"Raro",s:3,base:400,lv:40},veryrare:{n:"Muito Raro",s:4,base:900,lv:75},legendary:{n:"Lendário",s:5,base:5000,lv:200}};
+  /* mesma régua da captura (soma dos atributos base). Sem atributos base, vale como Raro */
+  function rarityOf(p,dex=0){if(LEGEND.has(Number(dex)))return "legendary";const b=Object.values(p?.baseStats||{}).reduce((a,v)=>a+(Number(v)||0),0);return b<150?"rare":b<=330?"common":b<=420?"uncommon":b<=480?"rare":"veryrare";}
+  function monPrice(p,dex=0){const r=RAR[rarityOf(p,dex)],lv=Math.max(1,Math.min(100,Math.floor(Number(p?.level)||1)));return Math.round((r.base+lv*r.lv)*(p?.shiny?2:1)/10)*10;}
+  /* metade do valor oficial; sem valor oficial, metade da base da loja (até ₽ 5.000) */
+  const NOSELL=new Set(["master-ball"]);
+  function itemPrice({slug="",cost=0,base=0,price=0}={}){if(NOSELL.has(slug))return 0;const v=slug?(Number(cost)>0?Number(cost):Math.min(10000,Number(base)||0)):Number(price)||0;return Math.floor(v/20)*10;}
+  /* quanto de Vida (0 a 1) o item devolve; null = não serve agora */
+  function healed(spec,{pct=1,fainted=false,max=1}={}){
+    const k=spec?.kind||"",rev=/^revive/.test(k);if(rev!==!!fainted)return null;if(rev)return k==="reviveFull"?1:Math.max(.01,Number(spec.num||1)/Number(spec.den||2));
+    if(pct>=1)return null;if(k==="healFull"||k==="fullRestore")return 1;if(k==="healFlat")return Math.min(1,pct+Number(spec.amount||0)/Math.max(1,max));if(k==="healFraction")return Math.min(1,pct+Number(spec.num||0)/Number(spec.den||1));return null;
+  }
+  const rules={rarityOf,monPrice,itemPrice,healed,RAR,LEGEND};
+  if(typeof module!=="undefined"&&module.exports){module.exports=rules;return;}
+  if(typeof document==="undefined")return;
+
+  const VER="20261223ai1",CW=176,CH=144,ROW={idle:0,talk:1,happy:2,scan:3},big=new Image(),mini=new Image();let loaded=false;
+  const load=()=>{if(loaded)return;loaded=true;big.src="assets/pory/pory.png?v="+VER;mini.src="assets/pory/pory-mini.png?v="+VER;};
+  const lite=()=>document.documentElement.classList.contains("hh-lite")||!!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  const noise=(x,y)=>{const n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n);};
+  const ease=q=>1-(1-q)**3;
+
+  root.hhPory=Object.assign(function(c){
+    const W=()=>window.hhWorld,C=window.hhPcCore,{ui,esc,sfx}=c;if(!C)return null;load();
+    const br=n=>"₽ "+Math.round(n).toLocaleString("pt-BR"),T=()=>c.trainer(),cash=()=>Number(T().money||0),byId=id=>state.pokemon.find(p=>String(p.id)===String(id)),dex=p=>c.dexOf(p);
+    const hpOf=p=>{const h=c.exp()?.teamHp?.[p.id];return {pct:h?h.pct:1,fainted:h?!!h.fainted:false,max:Math.max(1,Number(p.maxHp||1))};};
+    const changed=()=>{c.save();try{c.renderAll();}catch(e){}W()?.follow();};
+    const price=p=>monPrice(p,dex(p)),SAY={hello:["Bip! Pory na área. Do que você precisa?","Conexão com o PC: ótima. Humor: melhor ainda.","Chamou? Eu já estava a caminho!"],bye:["Bip bip! Até mais.","Qualquer coisa, é só chamar."]},pick=l=>l[Math.floor(Math.random()*l.length)];
+
+    /* ================= no mapa: o Pory se monta pixel por pixel ================= */
+    let M=null;                       // {x,y,at,ph:"in"|"on"|"out"}
+    const IN=1.15,OUT=.7,now=()=>performance.now()/1000;
+    function spotNear(){const p=W().pos,m=W().cur,F=W().people(),ok=(x,y)=>{const k=y*m.w+x;return x>0&&y>0&&x<m.w&&y<m.h&&!m.solid[k]&&!m.warps.has(k)&&m.lvl[k]===m.lvl[p.y*m.w+p.x]&&!F.some(n=>n.x===x&&n.y===y);};
+      const d={up:[[1,0],[-1,0]],down:[[1,0],[-1,0]],left:[[-1,0],[1,0]],right:[[1,0],[-1,0]]}[p.face]||[[1,0],[-1,0]];return [...d,[0,-1],[0,1]].map(([a,b])=>[p.x+a,p.y+b]).find(q=>ok(...q))||[p.x+1,p.y];}
+    /* desenha o quadro com q de 0 (nada) a 1 (inteiro): sobe uma linha de luz e os pixels chegam voando */
+    function assemble(g,im,sx,sy,w,h,X,Y,q,cell=2){
+      if(q>=1){g.drawImage(im,sx,sy,w,h,X,Y,w,h);return;}if(q<=0)return;const edge=h*(1-q*1.25);
+      for(let y=0;y<h;y+=cell){const d=(y-edge)/(h*.25);if(d<=0)continue;if(d>=1){g.drawImage(im,sx,sy+y,w,cell,X,Y+y,w,cell);continue;}
+        for(let x=0;x<w;x+=cell)if(noise(x+sx,y)<d){const f=(1-d)*(noise(y,x)-.5)*26;g.drawImage(im,sx+x,sy+y,cell,cell,Math.round(X+x+f),Math.round(Y+y-(1-d)*14*noise(x,y+9)),cell,cell);}}
+    }
+    function ents(E,q,m){
+      const {px,g,T:S,cam,shadow}=q,t=now();
+      const body=(x,y,k,at,ph)=>{const cx=x*S+12,by=(y+1)*S,fr=Math.floor(t*9)%8,bob=q.L?0:Math.round(Math.sin(t*3.2)*2);
+        const e=ph==="in"?Math.min(1,k/IN):ph==="out"?1-Math.min(1,k/OUT):1,pop=ph==="in"&&k>IN*.8?Math.max(0,Math.sin((k-IN*.8)*11))*Math.max(0,1-(k-IN*.8)*1.6)*7:0;
+        if(e<1&&!q.L){for(let i=0;i<3;i++){const r=((t*1.6+i/3)%1)*22;g.globalAlpha=(1-r/22)*.9;for(let a=0;a<20;a++){const A=a/20*6.283;px(cx+Math.cos(A)*r,by-4+Math.sin(A)*r*.36,2,1,"#7ce4f8");}}g.globalAlpha=.5*(1-e)+.15;px(cx-13,by-64,26,62,"#8fe6ff");g.globalAlpha=1;
+          const yy=by-6-56*Math.min(1,e*1.25);px(cx-19,yy,38,1,"#ffffff");px(cx-15,yy+1,30,1,"#7ce4f8");for(let i=0;i<10;i++){const z=(t*1.3+i*.137)%1;px(cx-20+(i*17)%40,by-z*66,2,2,i%3?"#7ce4f8":"#fdca69");}}
+        else shadow(cx,by-3,8);
+        if(mini.naturalWidth)assemble(g,mini,fr*60,0,60,56,Math.round(cx-30-cam.x),Math.round(by-62+bob-pop-cam.y),q.L?1:e);};
+      if(M&&M.map===m.id){const k=t-M.at;if(M.ph==="out"&&k>OUT)M=null;else E.push({z:(M.y+1)*S-.5,fn(){body(M.x,M.y,k,M.at,M.ph);}});}
+      const s=m._pory===undefined?(m._pory=[...m.acts].find(([,a])=>a.t==="pory")?.[0]??null):m._pory;if(s!=null){const x=s%m.w,y=s/m.w|0;E.push({z:(y+1)*S+.3,fn(){body(x,y-.35,9,0,"on");}});}
+    }
+    async function call(){
+      if(ui.pory||ui.busy||ui.fighting||c.blocked()||W().moving||W().talking)return;const p=W().pos,[x,y]=spotNear();W().stop();ui.pory={ph:"call"};
+      M={x,y,at:now(),ph:"in",map:W().cur.id};W().face(x>p.x?"right":x<p.x?"left":y<p.y?"up":"down");sfx("throw");W().redraw();
+      const kick=setInterval(()=>W().redraw(),40);setTimeout(()=>sfx("level"),lite()?0:850);await new Promise(r=>setTimeout(r,lite()?80:1500));clearInterval(kick);if(M)M.ph="on";open();
+    }
+
+    /* ================= painel ================= */
+    const el=document.createElement("section");el.className="py";el.setAttribute("role","dialog");el.setAttribute("aria-label","Pory");
+    el.innerHTML=`<div class="py-win"><div class="py-stage"><canvas></canvas><p aria-live="polite"></p></div><div class="py-main"><nav></nav><div class="py-body"></div></div><button type="button" class="py-x" data-py="close" aria-label="Fechar">✕</button></div>`;
+    const cv=el.querySelector("canvas"),g=cv.getContext("2d"),line=el.querySelector("p"),nav=el.querySelector("nav"),body=el.querySelector(".py-body");
+    let S=null,raf=0,A={m:"idle",until:0,in:0,fx:[]},typeT=0;
+    const TABS=[["pc","Equipe e PC"],["heal","Curar"],["items","Vender itens"],["mons","Vender Pokémon"]];
+    function open(){S={tab:"pc",box:0,sel:null,item:"",qty:{},cat:"",ask:null,sort:"price"};ui.pory={ph:"open"};W().el.append(el);A={m:"idle",until:0,in:now(),fx:[]};size();paint();loop();setTimeout(()=>S&&speak(pick(SAY.hello)),lite()?0:750);el.querySelector("nav button")?.focus({preventScroll:true});}
+    function close(){if(!S)return;S=null;ui.pory=null;cancelAnimationFrame(raf);clearInterval(typeT);el.remove();sfx("select");if(M){M.ph="out";M.at=now();const k=setInterval(()=>{W().redraw();if(!M)clearInterval(k);},50);W().emote("👋");}c.render();W().focus();}
+    function speak(s,mood="talk",ms){clearInterval(typeT);let i=0;const n=s.length;A.m=mood;A.until=now()+(ms||Math.max(1.1,n*.045));if(lite()){line.textContent=s;return;}line.textContent="";typeT=setInterval(()=>{i+=2;line.textContent=s.slice(0,i);if(i>=n)clearInterval(typeT);},26);}
+    function size(){const r=cv.parentElement.getBoundingClientRect();if(!r.width)return;const d=Math.min(3,devicePixelRatio||1),k=Math.max(1,Math.floor(Math.min(r.width/170,r.height/136)*d));cv.width=Math.ceil(r.width*d/k);cv.height=Math.ceil(r.height*d/k);cv.style.width=cv.width*k/d+"px";cv.style.height=cv.height*k/d+"px";g.imageSmoothingEnabled=false;}
+    new ResizeObserver(()=>{if(S){size();draw();}}).observe(el.querySelector(".py-stage"));
+    function loop(){if(!S)return;draw();raf=requestAnimationFrame(loop);}
+    const box=(x,y,w,h,k)=>{g.fillStyle=k;g.fillRect(Math.round(x),Math.round(y),w,h);};
+    function ballAt(x,y,k=0){box(x-4,y-5,8,10,"#161c2e");box(x-5,y-4,10,8,"#161c2e");box(x-4,y-4,8,4,k?"#50a4c9":"#dd5a6c");box(x-4,y,8,4,"#f6fafc");box(x-4,y-1,8,1,"#161c2e");box(x-1,y-2,2,3,"#f6fafc");}
+    function draw(){
+      const w=cv.width,h=cv.height,t=now(),L=lite(),cx=w>>1,fl=h-14-Math.round(Math.max(0,Math.min(80,(h-170)*.35)));
+      // sala digital: grade em perspectiva e dados subindo
+      box(0,0,w,h,"#16283c");for(let y=0;y<fl-22;y+=12)for(let x=(y/12%2)*6;x<w;x+=12)box(x,y+4,1,1,"#28506c");box(0,fl-22,w,h,"#1d3a52");box(0,fl-22,w,1,"#50a4c9");
+      for(let i=-9;i<=9;i++){const a=cx+i*14,b=cx+i*34;for(let y=0;y<h-fl+22;y+=2)box(a+(b-a)*(y/(h-fl+22)),fl-22+y,1,2,"#2a5a78");}for(const y of [5,13,25,42,64,90])if(fl-22+y<h)box(0,fl-22+y,w,1,"#2a5a78");
+      if(!L)for(let i=0;i<14;i++){const z=(t*.12+i*.173)%1;box((i*53)%w,fl-24-z*(h-40),i%3?1:2,i%3?3:2,i%4?"#3c84a8":"#fdca69");}
+      const k=t-A.in,e=L?1:Math.min(1,k/.75),hap=A.m==="happy",bob=L?0:Math.sin(t*(hap?7:2.6))*(hap?5:3),pop=e>=1&&k<1.4&&!L?Math.sin((k-.75)*9)*Math.exp(-(k-.75)*5)*9:0;
+      for(let i=0;i<4;i++){box(cx-26+i*3+(bob>1?2:0),fl-1-i,52-i*6-(bob>1?4:0),1+i%2,"#10202f");}
+      if(t>A.until&&A.m!=="idle")A.m="idle";const fr=L?0:Math.floor(t*(A.m==="talk"?9:hap?13:8))%8;
+      const X=Math.round(cx-CW/2+2),Y=Math.round(fl-CH-2+bob-pop);
+      if(e<1){g.globalAlpha=.35;box(cx-34,0,68,fl,"#7ce4f8");g.globalAlpha=1;const yy=Y+CH*(1-Math.min(1,e*1.25));box(cx-60,yy,120,1,"#fff");box(cx-50,yy+2,100,1,"#7ce4f8");}
+      if(big.naturalWidth)assemble(g,big,fr*CW,ROW[A.m]*CH,CW,CH,X,Y,e,4);
+      // efeitos: bolas trocando de lado, cura e moedas
+      A.fx=A.fx.filter(f=>t-f.at<f.d);for(const f of A.fx){const q=(t-f.at)/f.d;if(q<0)continue;
+        if(f.k==="ball"){const z=ease(q),x=f.r?cx+62-124*z:cx-62+124*z,y=fl-46-Math.sin(z*3.14)*62;if(q>.05&&q<.95)for(let i=1;i<4;i++)box(x-(f.r?-1:1)*i*7,y+i*2,2,2,"#7ce4f8");ballAt(x,y,f.r);}
+        else if(f.k==="heal"){for(let i=0;i<9;i++){const z=(q*1.5+i*.11)%1,x=cx-46+(i*37)%92,y=fl-10-z*96;g.globalAlpha=1-z;box(x-1,y-3,2,7,"#a4f4cc");box(x-3,y-1,7,2,"#a4f4cc");g.globalAlpha=1;}}
+        else if(f.k==="coin"){for(let i=0;i<11;i++){const a=(i-5)*9,z=q*1.1,x=cx+a*z*1.7,y=fl-70-Math.sin(Math.min(1,z)*3.14)*(38+i%3*12)+z*46,s=Math.abs(Math.cos(t*9+i))*4+1;box(x-s,y-5,s*2,10,"#94682c");box(x-s+1,y-4,Math.max(1,s*2-2),8,"#fdca69");}}}
+    }
+    const fx=(k,d=.9,o={})=>{if(!lite())A.fx.push({k,d,at:now()+(o.w||0),...o});};
+
+    /* ---------- peças ---------- */
+    const bar=h=>`<i class="py-hp${h.fainted?" ko":h.pct<=.25?" low":h.pct<=.5?" mid":""}"><u style="width:${h.fainted?0:Math.max(3,Math.round(h.pct*100))}%"></u></i>`,img=p=>{const u=c.pImg(p);return u?`<img src="${esc(u)}" alt="" loading="lazy" draggable="false">`:`<b>?</b>`;};
+    const same=(a,b)=>a!=null&&String(a)===String(b);
+    const tile=(p,o="")=>`<button type="button" class="py-mon${same(S.sel,p.id)?" on":""}" data-py="mon" data-id="${esc(p.id)}" ${o}><span>${img(p)}</span><b>${esc(p.name||"Sem nome")}${p.shiny?" ✦":""}</b><small>Lv. ${Number(p.level||1)}</small>${bar(hpOf(p))}</button>`;
+    function pcHtml(){
+      const G=C.layout(state),B=C.boxes(state);S.box=Math.min(S.box,G.length-1);const tm=C.team(state),s=byId(S.sel),mine=s&&C.inTeam(s);
+      return `<h3>Equipe <small>${tm.length} de 6</small></h3><div class="py-team">${Array.from({length:6},(_,i)=>tm[i]?tile(tm[i],`data-t="${i}"`):`<button type="button" class="py-mon free" data-py="slot" data-t="${i}" aria-label="Espaço livre na equipe">+</button>`).join("")}</div>
+        <div class="py-bh"><button type="button" class="py-b" data-py="box" data-v="-1" aria-label="Caixa anterior">◀</button><b>${esc(B[S.box].n)}</b><small>${G[S.box].filter(Boolean).length} de ${C.SIZE}</small><button type="button" class="py-b" data-py="box" data-v="1" aria-label="Próxima caixa">▶</button></div>
+        <div class="py-box" style="background-image:url(assets/pc/${esc(B[S.box].w)}.png)">${G[S.box].map((p,i)=>p?`<button type="button" class="py-slot${same(S.sel,p.id)?" on":""}${hpOf(p).fainted?" ko":""}" data-py="mon" data-id="${esc(p.id)}" data-s="${i}" title="${esc(p.name)}, Lv. ${Number(p.level||1)}">${img(p)}<small>${Number(p.level||1)}</small></button>`:`<button type="button" class="py-slot" data-py="slot" data-s="${i}" ${s?"":"disabled"} aria-label="Espaço livre"></button>`).join("")}</div>
+        <footer>${s?`<b>${esc(s.name)} <small>Lv. ${Number(s.level||1)}</small></b><button type="button" class="py-b go" data-py="${mine?"store":"join"}">${mine?"Guardar no PC":tm.length<6?"Pôr na equipe":"Escolha quem sai"}</button><button type="button" class="py-b" data-py="unsel">Cancelar</button>`:`<span>Toque em dois Pokémon para trocar um pelo outro.</span>`}${window.hhTradePc?`<button type="button" class="py-b" data-py="trade">PC de Troca</button>`:""}</footer>`;
+    }
+    const meds=()=>{try{return window.hhArena?.bag({between:true})||[];}catch(e){return [];}};
+    const icon=(slug,ic)=>slug?`<img src="${esc(c.itemSprite(slug))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:`<i>${esc(/^[a-z:]+$/i.test(ic||"")?"◆":ic||"◆")}</i>`;
+    function healHtml(){
+      const L=meds(),it=L.find(q=>q.slug===S.item)||null;if(!it)S.item="";const tm=C.team(state);
+      return `<h3>Itens de cura</h3>${L.length?`<div class="py-meds">${L.map(q=>`<button type="button" class="${q.slug===S.item?"on":""}" data-py="med" data-v="${esc(q.slug)}" title="${esc(q.desc)}">${q.slug.startsWith("inv:")?(q.img?`<img src="${esc(q.img)}" alt="">`:`<i>${esc(q.icon||"◆")}</i>`):icon(q.slug)}<b>${esc(q.name)}</b><small>×${q.qty}</small></button>`).join("")}</div>`:`<p class="py-none">Você não tem itens de cura.</p>`}
+        <h3>Equipe</h3><div class="py-team">${tm.map(p=>{const h=hpOf(p),n=it?healed(it.spec,h):null;return `<button type="button" class="py-mon${it&&n==null?" dim":""}" data-py="use" data-id="${esc(p.id)}" ${n==null?"disabled":""}><span>${img(p)}</span><b>${esc(p.name)}</b><small>${h.fainted?"Desmaiado":`${Math.max(1,Math.round(h.pct*h.max))}/${h.max}`}${n!=null?` <em>→ ${Math.round(n*h.max)}</em>`:""}</small>${bar(h)}</button>`;}).join("")}</div>`;
+    }
+    /* tudo que dá para vender: Bolsa e Inventário de Viagem */
+    function wares(){
+      const o=[],U=window.hhItemsUI,cat=c.catalog();const val=(it,x={})=>itemPrice({slug:it?.apiName||"",cost:it?.cost,base:it?U?.basePrice?.(it):0,...x});
+      try{BAG_CONSUMABLE_BY_SLUG.forEach((it,slug)=>{const q=bagQuantity(slug);if(q>0)o.push({id:"bag:"+slug,slug,name:it.name,q,v:val(cat?.get(slug)||it),kind:it.bagGroup==="balls"?"ball":"use"});});}catch(e){}
+      for(const i of c.invItems()){const q=Math.floor(Number(i.qty||0));if(q<1)continue;let it=i.apiName?cat?.get(i.apiName):null;if(!it)try{it=officialItemByQuery(i.name);if(it&&String(it.name).toLowerCase()!==String(i.name).toLowerCase())it=null;}catch(e){}
+        o.push({id:"inv:"+i.id,slug:it?.apiName||"",ic:i.icon,name:i.name,q,v:it?val(it):itemPrice({price:i.price}),kind:i.category==="balls"?"ball":i.category==="consumables"?"use":"etc"});}
+      return o.sort((a,b)=>(b.v>0)-(a.v>0)||a.name.localeCompare(b.name,"pt-BR"));
+    }
+    function itemsHtml(){
+      const all=wares(),L=all.filter(w=>!S.cat||w.kind===S.cat);
+      return `<div class="py-cats">${[["","Tudo"],["use","Consumíveis"],["ball","Poké Balls"],["etc","Outros"]].map(([k,l])=>`<button type="button" class="py-b${S.cat===k?" go":""}" data-py="cat" data-v="${k}">${l}</button>`).join("")}</div>
+        ${L.length?`<ul class="py-list">${L.map(w=>{const n=Math.min(w.q,S.qty[w.id]||1);return `<li class="qt${w.v?"":" off"}">${icon(w.slug,w.ic)}<span><b>${esc(w.name)}</b><small>×${w.q}${w.v?` · ${br(w.v)} cada`:" · não vendo por aqui"}</small></span>${w.v?`<div class="py-q"><button type="button" class="py-b" data-py="q" data-v="${esc(w.id)}" data-d="-1" aria-label="Menos">−</button><b>${n}</b><button type="button" class="py-b" data-py="q" data-v="${esc(w.id)}" data-d="1" aria-label="Mais">+</button><button type="button" class="py-b" data-py="q" data-v="${esc(w.id)}" data-d="all">Tudo</button></div><button type="button" class="py-b go" data-py="sell" data-v="${esc(w.id)}">${br(w.v*n)}</button>`:""}</li>`;}).join("")}</ul>`:`<p class="py-none">Nada para vender aqui.</p>`}`;
+    }
+    /* por que este Pokémon não pode ser vendido ("" = pode) */
+    function why(p){if(state.pokemon.length<2)return "É o seu único Pokémon.";if(C.inTeam(p)&&C.team(state).length<2)return "A equipe não pode ficar vazia.";if(p.favorite)return "É um favorito.";if((T().daycare?.ids||[]).some(i=>same(i,p.id)))return "Está na creche.";return "";}
+    const sold=()=>{const x=c.X();x.pory=x.pory||{};return x.pory.sold=Array.isArray(x.pory.sold)?x.pory.sold:[];};
+    function monsHtml(){
+      const L=state.pokemon.map(p=>({p,v:price(p),r:RAR[rarityOf(p,dex(p))]})),f={price:(a,b)=>a.v-b.v,level:(a,b)=>Number(a.p.level||1)-Number(b.p.level||1),rar:(a,b)=>a.r.s-b.r.s||a.v-b.v}[S.sort];L.sort(f);const a=S.ask&&byId(S.ask),av=a&&price(a),K=sold();
+      return `<div class="py-cats">${[["price","Preço"],["level","Nível"],["rar","Raridade"]].map(([k,l])=>`<button type="button" class="py-b${S.sort===k?" go":""}" data-py="sort" data-v="${k}">${l}</button>`).join("")}</div>
+        ${a?`<div class="py-ask"><span>${img(a)}</span><p><b>Vender ${esc(a.name)} por ${br(av)}?</b><small>${"★".repeat(RAR[rarityOf(a,dex(a))].s)} ${RAR[rarityOf(a,dex(a))].n} · Lv. ${Number(a.level||1)}${a.shiny?" · Shiny":""}${a.heldItem?` · ${esc(a.heldItem)} volta para a Mochila`:""}</small></p><button type="button" class="py-b go" data-py="monyes">Vender</button><button type="button" class="py-b" data-py="monno">Não</button></div>`:""}
+        ${K.length?`<h3>Comprar de volta</h3><div class="py-back">${K.map((q,i)=>`<button type="button" data-py="back" data-v="${i}" ${cash()<q.v?"disabled":""}>${img(q.p)}<b>${esc(q.p.name)}</b><small>${br(q.v)}</small></button>`).join("")}</div>`:""}
+        <ul class="py-list">${L.map(({p,v,r})=>{const w=why(p);return `<li class="${w?"off":""}"><span class="py-im">${img(p)}</span><span><b>${esc(p.name||"Sem nome")}${p.shiny?" ✦":""}</b><small>Lv. ${Number(p.level||1)} · <em>${"★".repeat(r.s)}</em> ${r.n}${C.inTeam(p)?" · Equipe":""}</small></span>${w?`<small class="py-why">${w}</small>`:`<button type="button" class="py-b go" data-py="monask" data-id="${esc(p.id)}">${br(v)}</button>`}</li>`;}).join("")}</ul>`;
+    }
+    function paint(top){
+      if(!S)return;const y=body.scrollTop;nav.innerHTML=TABS.map(([k,l])=>`<button type="button" data-py="tab" data-v="${k}" aria-pressed="${S.tab===k}">${l}</button>`).join("")+`<b class="py-cash">${br(cash())}</b>`;
+      body.innerHTML={pc:pcHtml,heal:healHtml,items:itemsHtml,mons:monsHtml}[S.tab]();body.scrollTop=top?0:y;
+    }
+
+    /* ---------- ações ---------- */
+    function move(p,dest){
+      const wasTeam=C.inTeam(p),before=C.team(state).length;if(wasTeam&&!("team" in dest)&&before<2&&!(dest.s!=null&&C.layout(state)[dest.b][dest.s])){speak("Alguém precisa ficar com você!");sfx("error");return;}
+      const r=C.place(state,p,dest);S.sel=null;if(!r.ok){if(r.why){speak(r.why);sfx("error");}paint();return;}
+      const now2=C.inTeam(p),cross=wasTeam!==now2;if(cross){fx("ball",.8,{r:!now2});if(r.swap)fx("ball",.8,{r:now2,w:.12});}
+      sfx(cross?"throw":"select");changed();paint();speak(r.swap?`${p.name} e ${r.swap.name} trocaram de lugar.`:cross?now2?`${p.name} entrou na equipe!`:`${p.name} foi para o PC.`:"Pronto!",cross?"happy":"talk");
+    }
+    function sellMon(){
+      const p=byId(S.ask);S.ask=null;if(!p||why(p)){paint();return;}const v=price(p);
+      try{if(p.heldItem)window.hhItemsUI?.takeFrom(p);if(p.gimmicks?.zMove?.crystal)window.hhItemsUI?.takeZ(p);}catch(e){}
+      const K=sold();K.unshift({p:JSON.parse(JSON.stringify(p)),v,at:Date.now()});K.length=Math.min(5,K.length);
+      state.pokemon=state.pokemon.filter(x=>x!==p);if(state.currentId===p.id)state.currentId=state.pokemon[0].id;try{current=getCurrent();}catch(e){}
+      if(c.exp()?.teamHp)delete c.exp().teamHp[p.id];T().money=cash()+v;fx("ball",.8,{r:true});fx("coin",1.2,{w:.4});sfx("coin");changed();paint();speak(`Vendido! ${br(v)} na sua conta. Vou cuidar bem de ${p.name}.`,"happy");
+    }
+    function buyBack(i){
+      const K=sold(),q=K[i];if(!q||cash()<q.v)return;K.splice(i,1);T().money=cash()-q.v;const p=q.p;if(byId(p.id))p.id="p"+Date.now().toString(36);p.storageGroup="box";delete p.pc;state.pokemon.push(p);C.layout(state);fx("ball",.8);sfx("throw");changed();paint();speak(`${p.name} voltou! Está no PC.`,"happy");
+    }
+    function sellItem(id){
+      const w=wares().find(q=>q.id===id);if(!w||!w.v)return;const n=Math.min(w.q,S.qty[id]||1);delete S.qty[id];
+      if(id.startsWith("bag:"))setBagQuantity(w.slug,bagQuantity(w.slug)-n,{render:false,save:false});else{const I=T().inventory.items,i=I.find(x=>"inv:"+x.id===id);i.qty=Number(i.qty)-n;if(i.qty<1)I.splice(I.indexOf(i),1);}
+      T().money=cash()+w.v*n;fx("coin",1.2);sfx("coin");changed();paint();speak(`${w.name} ×${n}: ${br(w.v*n)}!`,"happy");
+    }
+    function useMed(id){
+      const it=meds().find(q=>q.slug===S.item),p=byId(id),e=c.exp();if(!it||!p||!e)return;const h=hpOf(p),n=healed(it.spec,h);if(n==null)return;
+      if(it.slug.startsWith("inv:")){const i=c.invItems().find(x=>"inv:"+x.id===it.slug);if(!i||!(i.qty>0))return;i.qty=Number(i.qty)-1;}else setBagQuantity(it.slug,bagQuantity(it.slug)-1,{render:false,save:false});
+      e.teamHp[p.id]={...(e.teamHp[p.id]||{}),pct:n,fainted:false};fx("heal",1.3);sfx("heal");changed();paint();speak(h.fainted?`${p.name} está de pé de novo!`:n>=1?`${p.name}: energia em 100%.`:`${p.name} recuperou ${Math.round((n-h.pct)*h.max)} HP.`,"scan",1.5);
+    }
+    el.addEventListener("click",e=>{
+      e.stopPropagation();if(!S)return;const b=e.target.closest("[data-py]");if(!b)return;const a=b.dataset.py,v=b.dataset.v,id=b.dataset.id,s=byId(S.sel);
+      if(a==="close")return close();
+      if(a==="tab"){S.tab=v;S.sel=S.ask=null;sfx("select");paint(true);const hurt=C.team(state).some(p=>hpOf(p).pct<1);speak({pc:"Quem vai com você agora?",heal:hurt?"Escolha o item e depois quem vai receber.":"O time está inteiro!",items:"Pago metade do preço de tabela.",mons:"O preço depende do nível e da raridade."}[v]);nav.querySelector(`[data-v="${v}"]`)?.focus({preventScroll:true});return;}
+      if(a==="box"){const n=C.boxes(state).length;S.box=(S.box+Number(v)+n)%n;sfx("select");paint();return;}
+      if(a==="mon"){if(!s){S.sel=id;sfx("select");paint();return;}if(same(s.id,id)){S.sel=null;paint();return;}const q=byId(id);if(b.dataset.t!=null)return move(s,{team:Number(b.dataset.t)});if(C.inTeam(s))return move(s,{b:S.box,s:Number(b.dataset.s)});if(!C.inTeam(q)){S.sel=id;sfx("select");paint();return;}}
+      if(a==="slot"){if(!s){if(b.dataset.t!=null)speak("Escolha alguém do PC para entrar.");return;}return move(s,b.dataset.t!=null?{team:Number(b.dataset.t)}:{b:S.box,s:Number(b.dataset.s)});}
+      if(a==="store"&&s){const G=C.layout(state);let bx=G[S.box].includes(null)?S.box:G.findIndex(q=>q.includes(null));if(bx<0)bx=C.addBox(state);if(bx<0){speak("O PC está cheio!");return;}S.box=bx;return move(s,{b:bx});}
+      if(a==="join"&&s){const n=C.team(state).length;if(n>=6){speak(`Toque em quem vai dar lugar a ${s.name}.`);return;}return move(s,{team:n});}
+      if(a==="unsel"){S.sel=null;paint();return;}
+      if(a==="trade"){window.hhTradePc.open();return;}
+      if(a==="med"){S.item=S.item===v?"":v;sfx("select");paint();return;}
+      if(a==="use")return useMed(id);
+      if(a==="cat"){S.cat=v;sfx("select");paint(true);return;}
+      if(a==="q"){const w=wares().find(q=>q.id===v);if(!w)return;const n=Math.min(w.q,S.qty[v]||1);S.qty[v]=b.dataset.d==="all"?w.q:Math.max(1,Math.min(w.q,n+Number(b.dataset.d)));sfx("select");paint();[...body.querySelectorAll('[data-py="q"]')].find(q=>q.dataset.v===v&&q.dataset.d===b.dataset.d)?.focus({preventScroll:true});return;}
+      if(a==="sell")return sellItem(v);
+      if(a==="sort"){S.sort=v;sfx("select");paint(true);return;}
+      if(a==="monask"){S.ask=id;sfx("select");paint(true);speak("Tem certeza? Dá para comprar de volta depois.");body.querySelector('[data-py="monno"]')?.focus({preventScroll:true});return;}
+      if(a==="monno"){S.ask=null;paint();return;}
+      if(a==="monyes")return sellMon();
+      if(a==="back")return buyBack(Number(v));
+    });
+    window.addEventListener("keydown",e=>{if(S&&e.key==="Escape"&&!document.body.classList.contains("tp-open")){e.preventDefault();e.stopPropagation();if(S.sel||S.ask){S.sel=S.ask=null;paint();}else close();}},true);
+    return {call,ents,station(){if(ui.pory)return;W().stop();open();},onMap(){M=null;},hint:a=>a?.t==="pory"?"Falar com o Pory":""};
+  },{rules});
+})(typeof window!=="undefined"?window:globalThis);

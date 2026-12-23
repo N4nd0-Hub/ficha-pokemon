@@ -205,7 +205,7 @@
   // Centro Pokémon e loja servem para as duas regiões
   root.hhWorldCentro=(id,name,ret,cold,who,say)=>{const b=inn(id,name,14,11,{sx:6,ret,floor:"tile",region:cold?"frostrine":R,biome:"casa"});
     b.obj("balcao",4,5).obj("maquina",9,4).npc(who,5,4,say,{act:"heal",counter:1}).act(5,5,{t:"npc",i:0}).act(6,5,{t:"npc",i:0}).act(9,4,{t:"npc",i:0}).act(10,4,{t:"npc",i:0});
-    b.obj("planta",1,3).obj("planta",12,3).obj("estante",1,8).obj("mesa",10,7).obj("banqueta",9,7).obj("banqueta",12,7).obj("janela",3,2).obj("quadro0",11,2).obj("planta",1,9);if(cold)b.obj("lareira",1,3,{});return b;};
+    b.obj("planta",1,3).obj("planta",12,3).obj("estante",1,8).obj("mesa",10,7).obj("banqueta",9,7).obj("banqueta",12,7).obj("janela",3,2).obj("quadro0",11,2).obj("planta",1,9).obj("postopory",3,7).act(3,7,{t:"pory"});if(cold)b.obj("lareira",1,3,{});return b;};
   root.hhWorldLoja=(id,name,ret,cold,who,say)=>{const b=inn(id,name,12,10,{sx:5,ret,floor:cold?"wood":"tile",region:cold?"frostrine":R,biome:cold?"casafria":"casa"});
     b.obj(cold?"fbalcao":"balcao",1,5).npc(who,3,4,say,{act:"shop",counter:1}).act(4,5,{t:"npc",i:0}).act(1,5,{t:"npc",i:0}).act(2,5,{t:"npc",i:0}).act(3,5,{t:"npc",i:0});b.obj("prateleira",7,3).obj("prateleira",9,3).obj("prateleira",7,6).obj("prateleira",9,6).obj("sacos",10,8).obj("barril",1,8).obj("janela",5,2);return b;};
   DEF["alta-centro"]=()=>root.hhWorldCentro("alta-centro","Centro Pokémon",["altamuralha",29,74],0,"enfermeira",["Oi! Deixa que eu cuido dos seus Pokémon."]).npc("menino",10,9,["Meu Pokémon já está bem. Eu é que estou com fome."],{walk:2}).done();
