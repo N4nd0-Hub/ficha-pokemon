@@ -70,8 +70,8 @@
     el.innerHTML=`<div class="py-win"><div class="py-stage"><canvas></canvas><p aria-live="polite"></p></div><div class="py-main"><nav></nav><div class="py-body"></div></div><button type="button" class="py-x" data-py="close" aria-label="Fechar">✕</button></div>`;
     const cv=el.querySelector("canvas"),g=cv.getContext("2d"),line=el.querySelector("p"),nav=el.querySelector("nav"),body=el.querySelector(".py-body");
     let S=null,raf=0,A={m:"idle",until:0,in:0,fx:[]},typeT=0;
-    const TABS=[["pc","Equipe e PC"],["heal","Curar"],["items","Vender itens"],["mons","Vender Pokémon"]];
-    function open(){S={tab:"pc",box:0,sel:null,item:"",qty:{},cat:"",ask:null,sort:"price"};ui.pory={ph:"open"};W().el.append(el);A={m:"idle",until:0,in:now(),fx:[]};size();paint();loop();setTimeout(()=>S&&speak(pick(SAY.hello)),lite()?0:750);el.querySelector("nav button")?.focus({preventScroll:true});}
+    const TR=()=>window.hhTrade,SH=()=>window.hhStash,tabs=()=>[["pc","Equipe e PC"],["heal","Curar"],["stash","Chalé"],...(TR()?.S.on?[["trade","Trocas"]]:[]),["items","Vender itens"],["mons","Vender Pokémon"]];
+    function open(){S={tab:"pc",box:0,sel:null,item:"",qty:{},cat:"",ask:null,sort:"price",g:"",tr:null};TR()?.sync();ui.pory={ph:"open"};W().el.append(el);A={m:"idle",until:0,in:now(),fx:[]};size();paint();loop();setTimeout(()=>S&&speak(pick(SAY.hello)),lite()?0:750);el.querySelector("nav button")?.focus({preventScroll:true});}
     function close(){if(!S)return;S=null;ui.pory=null;cancelAnimationFrame(raf);clearInterval(typeT);el.remove();sfx("select");if(M){M.ph="out";M.at=now();const k=setInterval(()=>{W().redraw();if(!M)clearInterval(k);},50);W().emote("👋");}c.render();W().focus();}
     function speak(s,mood="talk",ms){clearInterval(typeT);let i=0;const n=s.length;A.m=mood;A.until=now()+(ms||Math.max(1.1,n*.045));if(lite()){line.textContent=s;return;}line.textContent="";typeT=setInterval(()=>{i+=2;line.textContent=s.slice(0,i);if(i>=n)clearInterval(typeT);},26);}
     function size(){const r=cv.parentElement.getBoundingClientRect();if(!r.width)return;const d=Math.min(3,devicePixelRatio||1),k=Math.max(1,Math.floor(Math.min(r.width/170,r.height/136)*d));cv.width=Math.ceil(r.width*d/k);cv.height=Math.ceil(r.height*d/k);cv.style.width=cv.width*k/d+"px";cv.style.height=cv.height*k/d+"px";g.imageSmoothingEnabled=false;}
@@ -130,6 +130,35 @@
       return `<div class="py-cats">${[["","Tudo"],["use","Consumíveis"],["ball","Poké Balls"],["etc","Outros"]].map(([k,l])=>`<button type="button" class="py-b${S.cat===k?" go":""}" data-py="cat" data-v="${k}">${l}</button>`).join("")}</div>
         ${L.length?`<ul class="py-list">${L.map(w=>{const n=Math.min(w.q,S.qty[w.id]||1);return `<li class="qt${w.v?"":" off"}">${icon(w.slug,w.ic)}<span><b>${esc(w.name)}</b><small>×${w.q}${w.v?` · ${br(w.v)} cada`:" · não vendo por aqui"}</small></span>${w.v?`<div class="py-q"><button type="button" class="py-b" data-py="q" data-v="${esc(w.id)}" data-d="-1" aria-label="Menos">−</button><b>${n}</b><button type="button" class="py-b" data-py="q" data-v="${esc(w.id)}" data-d="1" aria-label="Mais">+</button><button type="button" class="py-b" data-py="q" data-v="${esc(w.id)}" data-d="all">Tudo</button></div><button type="button" class="py-b go" data-py="sell" data-v="${esc(w.id)}">${br(w.v*n)}</button>`:""}</li>`;}).join("")}</ul>`:`<p class="py-none">Nada para vender aqui.</p>`}`;
     }
+    /* ---------- depósito do Chalé: a despensa, o cesto e o celeiro da mesa, de qualquer lugar ---------- */
+    const pic=q=>q.a?icon(q.a):(u=>u?`<img src="${u}" alt="">`:`<i>${esc(q.i.icon)}</i>`)(window.hhSitio?.icon("ic_"+q.k));
+    function stashHtml(){
+      if(S.st==null){S.st="…";SH()?.load().then(e=>{if(S){S.st=e||"ok";if(S.tab==="stash")paint();}});}
+      if(S.st==="…")return `<p class="py-none">Abrindo o depósito…</p>`;if(S.st!=="ok")return `<p class="py-none">${esc(S.st)}</p>`;
+      const H=SH(),L=H.LIST.map(q=>({q,a:H.store(q),b:H.mine(q)})).filter(o=>(o.a||o.b)&&(!S.g||o.q.g===S.g)),any=H.LIST.some(q=>H.mine(q));
+      return `<div class="py-cats">${[["","Tudo"],["fruta","Frutas"],["apricorn","Apricorns"],["cozinha","Cozinha"],["material","Materiais"]].map(([k,l])=>`<button type="button" class="py-b${S.g===k?" go":""}" data-py="sg" data-v="${k}">${l}</button>`).join("")}${any?`<button type="button" class="py-b" data-py="sall">Guardar tudo que é do Chalé</button>`:""}</div>
+        ${L.length?`<ul class="py-list">${L.map(({q,a,b})=>{const n=Math.max(1,Math.min(Math.max(a,b),S.qty["s:"+q.k]||1));return `<li class="qt st">${pic(q)}<span><b>${esc(H.name(q))}</b><small>Chalé ${a} · com você ${b}</small></span><div class="py-q"><button type="button" class="py-b" data-py="sq" data-v="${q.k}" data-d="-1" aria-label="Menos">−</button><b>${n}</b><button type="button" class="py-b" data-py="sq" data-v="${q.k}" data-d="1" aria-label="Mais">+</button><button type="button" class="py-b" data-py="sq" data-v="${q.k}" data-d="10">+10</button></div><button type="button" class="py-b go" data-py="sget" data-v="${q.k}" ${a?"":"disabled"}>Pegar</button><button type="button" class="py-b go" data-py="sput" data-v="${q.k}" ${b?"":"disabled"}>Guardar</button></li>`;}).join("")}</ul>`:`<p class="py-none">Nada aqui ainda.</p>`}`;
+    }
+    async function stashMove(k,dir){const H=SH(),q=H.LIST.find(z=>z.k===k);if(!q||S.wait)return;const n=Math.max(1,Math.min(Math.max(H.store(q),H.mine(q)),S.qty["s:"+k]||1));S.wait=1;let r=0;try{r=await H[dir](q,n);}catch(e){}if(!S)return;S.wait=0;delete S.qty["s:"+k];sfx(r?"coin":"error");paint();speak(r?dir==="get"?`${H.name(q)} ×${r} na sua Mochila.`:`${H.name(q)} ×${r} guardado no Chalé.`:"Não consegui agora. Confira o depósito.",r?"happy":"talk");}
+    async function stashAll(){const H=SH();if(S.wait)return;S.wait=1;let n=0;for(const q of H.LIST){const b=H.mine(q);if(b)try{n+=await H.give(q,b);}catch(e){}}if(!S)return;S.wait=0;sfx(n?"coin":"error");paint();speak(n?`Guardei ${n} ${n===1?"item":"itens"} no Chalé.`:"Não consegui guardar agora.",n?"happy":"talk");}
+
+    /* ---------- trocas entre jogadores ---------- */
+    const itm=q=>`<span class="py-it">${q.a==="money"?"<i>₽</i>":q.a?icon(q.a):icon(q.i.sprite||"",/^(px|ball):/.test(q.i.icon)?"":q.i.icon)}<b>${esc(TR().nameOf(q))}</b>${q.a==="money"?"":`<small>×${q.n}</small>`}</span>`,side=(who,L,none)=>`<div><small>${esc(who)}</small>${L?.length?L.map(itm).join(""):`<p>${none}</p>`}</div>`;
+    /* da linha da Mochila para o formato da troca */
+    function pack(id,n){const w=wares().find(q=>q.id===id);if(!w)return null;n=Math.min(n,w.q,999);if(id.startsWith("bag:"))return {a:w.slug,n};const r=T().inventory.items.find(x=>"inv:"+x.id===id);if(w.slug&&TR().okSlug(w.slug))return {a:w.slug,n};const i=TR().custom(r);return i?{i,n}:null;}
+    const picked=()=>[...Object.entries(S.tr.sel).map(([id,n])=>pack(id,n)).filter(Boolean),...(S.tr.money>0?[{a:"money",n:Math.min(cash(),S.tr.money)}]:[])].filter(q=>q.n>0);
+    function tradeHtml(){
+      const H=TR(),X=H.S,me=X.me;if(S.tr){const o=S.tr,L=wares(),n=Object.keys(o.sel).length;return `<h3>${o.id?`Responder a ${esc(o.name)}`:`Troca com ${esc(o.name)}`}</h3>
+          <div class="py-pick">${L.map(w=>{const k=o.sel[w.id]||0;return `<div class="${k?"on":""}"><button type="button" data-py="tp" data-v="${esc(w.id)}" data-d="1" title="${esc(w.name)}">${icon(w.slug,w.ic)}<b>${esc(w.name)}</b><small>${k?`${k} de ${w.q}`:`×${w.q}`}</small></button>${k?`<span><button type="button" class="py-b" data-py="tp" data-v="${esc(w.id)}" data-d="-1" aria-label="Menos">−</button><button type="button" class="py-b" data-py="tp" data-v="${esc(w.id)}" data-d="all">Tudo</button></span>`:""}</div>`;}).join("")||`<p class="py-none">Sua Mochila está vazia.</p>`}</div>
+          <div class="py-form"><label>Dinheiro <input type="number" min="0" max="${cash()}" step="50" inputmode="numeric" data-tf="money" value="${o.money||""}" placeholder="0"></label>${o.id?"":`<label>Recado <input maxlength="80" data-tf="note" value="${esc(o.note)}" placeholder="Queria uma Ultra Ball"></label>`}</div>
+          <footer><span>${n||o.money?`${n} ${n===1?"item":"itens"}${o.money?` e ${br(o.money)}`:""}`:"Toque nos itens que você vai dar."}</span>${o.id?`<button type="button" class="py-b go" data-py="tsend">Enviar resposta</button>`:`<button type="button" class="py-b" data-py="tsend" data-v="gift">Dar de presente</button><button type="button" class="py-b go" data-py="tsend">Propor troca</button>`}<button type="button" class="py-b" data-py="tback">Voltar</button></footer>`;}
+      return `${X.err?`<p class="py-none">${esc(X.err)}</p>`:""}${X.trades.length?`<h3>Em andamento</h3><div class="py-trs">${X.trades.map(t=>{const mine=t.from===me,o=mine?t.toName:t.fromName,a=H.mineTurn(t);return `<article class="${a?"now":""}"><div class="py-sides">${side(mine?"Você dá":`${t.fromName} dá`,t.give,"Nada")}<i>⇄</i>${side(mine?`${t.toName} dá`:"Você dá",t.back,mine?"Ainda não respondeu":"Sua vez de escolher")}</div>${t.note?`<p>“${esc(t.note)}”</p>`:""}<footer>${a?t.status==="open"?`<button type="button" class="py-b go" data-py="treply" data-v="${esc(t.id)}">Escolher meus itens</button>`:`<button type="button" class="py-b go" data-py="tok" data-v="${esc(t.id)}">Aceitar a troca</button>`:`<small>Esperando ${esc(o)}</small>`}<button type="button" class="py-b" data-py="tno" data-v="${esc(t.id)}">${a?"Recusar":"Cancelar"}</button></footer></article>`;}).join("")}</div>`:""}
+        <h3>Nova troca</h3>${X.players.length?`<div class="py-cats">${X.players.map(p=>`<button type="button" class="py-b" data-py="tnew" data-v="${esc(p.id)}">${esc(p.name)}</button>`).join("")}</div>`:`<p class="py-none">Ainda não tem outro jogador na sua mesa.</p>`}`;
+    }
+    async function trade(f,ok,no){if(S.wait)return;S.wait=1;line.textContent="…";let e=null;try{await f();}catch(x){e=x;}if(!S)return;S.wait=0;if(!e){S.tr=null;fx("ball",.8);fx("ball",.8,{r:true,w:.12});}sfx(e?"error":"level");if(S.tab==="trade")paint(true);speak(e?e.message||no:ok,e?"talk":"happy");}
+    TR()?.on(()=>{if(S){if(S.tab==="trade"&&!S.tr&&!S.wait)paint();else if(!body.contains(document.activeElement))paintNav();}});
+    el.addEventListener("input",e=>{const k=e.target.dataset?.tf;if(!k||!S?.tr)return;S.tr[k]=k==="money"?Math.max(0,Math.min(cash(),Math.floor(Number(e.target.value)||0))):e.target.value;});
+    el.addEventListener("keydown",e=>{if(e.target.dataset?.tf&&e.key!=="Escape")e.stopPropagation();});
     /* por que este Pokémon não pode ser vendido ("" = pode) */
     function why(p){if(state.pokemon.length<2)return "É o seu único Pokémon.";if(C.inTeam(p)&&C.team(state).length<2)return "A equipe não pode ficar vazia.";if(p.favorite)return "É um favorito.";if((T().daycare?.ids||[]).some(i=>same(i,p.id)))return "Está na creche.";const A8=window.hhChalet?.api;if((A8?.state?.residents||[]).some(r=>same(r.mon,p.id)&&r.owner===A8.me()))return "Mora no Chalé.";return "";}
     const sold=()=>{const x=c.X();x.pory=x.pory||{};return x.pory.sold=Array.isArray(x.pory.sold)?x.pory.sold:[];};
@@ -140,9 +169,11 @@
         ${K.length?`<h3>Comprar de volta</h3><div class="py-back">${K.map((q,i)=>`<button type="button" data-py="back" data-v="${i}" ${cash()<q.v?"disabled":""}>${img(q.p)}<b>${esc(q.p.name)}</b><small>${br(q.v)}</small></button>`).join("")}</div>`:""}
         <ul class="py-list">${L.map(({p,v,r})=>{const w=why(p);return `<li class="${w?"off":""}"><span class="py-im">${img(p)}</span><span><b>${esc(p.name||"Sem nome")}${p.shiny?" ✦":""}</b><small>Lv. ${Number(p.level||1)} · <em>${"★".repeat(r.s)}</em> ${r.n}${C.inTeam(p)?" · Equipe":""}</small></span>${w?`<small class="py-why">${w}</small>`:`<button type="button" class="py-b go" data-py="monask" data-id="${esc(p.id)}">${br(v)}</button>`}</li>`;}).join("")}</ul>`;
     }
+    document.addEventListener("hh:sitio-icons",()=>{if(S?.tab==="stash")paint();});
+    function paintNav(){nav.innerHTML=tabs().map(([k,l])=>`<button type="button" data-py="tab" data-v="${k}" aria-pressed="${S.tab===k}">${l}${k==="trade"&&TR().count()?`<em class="py-dot">${TR().count()}</em>`:""}</button>`).join("")+`<b class="py-cash">${br(cash())}</b>`;}
     function paint(top){
-      if(!S)return;const y=body.scrollTop;nav.innerHTML=TABS.map(([k,l])=>`<button type="button" data-py="tab" data-v="${k}" aria-pressed="${S.tab===k}">${l}</button>`).join("")+`<b class="py-cash">${br(cash())}</b>`;
-      body.innerHTML={pc:pcHtml,heal:healHtml,items:itemsHtml,mons:monsHtml}[S.tab]();body.scrollTop=top?0:y;
+      if(!S)return;const y=body.scrollTop;paintNav();
+      body.innerHTML={pc:pcHtml,heal:healHtml,stash:stashHtml,trade:tradeHtml,items:itemsHtml,mons:monsHtml}[S.tab]();body.scrollTop=top?0:y;
     }
 
     /* ---------- ações ---------- */
@@ -175,7 +206,7 @@
     el.addEventListener("click",e=>{
       e.stopPropagation();if(!S)return;const b=e.target.closest("[data-py]");if(!b)return;const a=b.dataset.py,v=b.dataset.v,id=b.dataset.id,s=byId(S.sel);
       if(a==="close")return close();
-      if(a==="tab"){S.tab=v;S.sel=S.ask=null;sfx("select");paint(true);const hurt=C.team(state).some(p=>hpOf(p).pct<1);speak({pc:"Quem vai com você agora?",heal:hurt?"Escolha o item e depois quem vai receber.":"O time está inteiro!",items:"Pago metade do preço de tabela.",mons:"O preço depende do nível e da raridade."}[v]);nav.querySelector(`[data-v="${v}"]`)?.focus({preventScroll:true});return;}
+      if(a==="tab"){S.tab=v;S.sel=S.ask=S.tr=null;if(v==="stash")S.st=null;if(v==="trade")TR()?.sync();sfx("select");paint(true);const hurt=C.team(state).some(p=>hpOf(p).pct<1);speak({pc:"Quem vai com você agora?",heal:hurt?"Escolha o item e depois quem vai receber.":"O time está inteiro!",stash:"O depósito do Chalé, direto daqui!",trade:"Trocas entre amigos. Eu seguro os itens até os dois toparem.",items:"Pago metade do preço de tabela.",mons:"O preço depende do nível e da raridade."}[v]);nav.querySelector(`[data-v="${v}"]`)?.focus({preventScroll:true});return;}
       if(a==="box"){const n=C.boxes(state).length;S.box=(S.box+Number(v)+n)%n;sfx("select");paint();return;}
       if(a==="mon"){if(!s){S.sel=id;sfx("select");paint();return;}if(same(s.id,id)){S.sel=null;paint();return;}const q=byId(id);if(b.dataset.t!=null)return move(s,{team:Number(b.dataset.t)});if(C.inTeam(s))return move(s,{b:S.box,s:Number(b.dataset.s)});if(!C.inTeam(q)){S.sel=id;sfx("select");paint();return;}}
       if(a==="slot"){if(!s){if(b.dataset.t!=null)speak("Escolha alguém do PC para entrar.");return;}return move(s,b.dataset.t!=null?{team:Number(b.dataset.t)}:{b:S.box,s:Number(b.dataset.s)});}
@@ -185,6 +216,16 @@
       if(a==="trade"){window.hhTradePc.open();return;}
       if(a==="med"){S.item=S.item===v?"":v;sfx("select");paint();return;}
       if(a==="use")return useMed(id);
+      if(a==="sg"){S.g=v;sfx("select");paint(true);return;}
+      if(a==="sq"){const H=SH(),q=H.LIST.find(z=>z.k===v),m=Math.max(H.store(q),H.mine(q));S.qty["s:"+v]=Math.max(1,Math.min(m,(S.qty["s:"+v]||1)+Number(b.dataset.d)));sfx("select");paint();return;}
+      if(a==="sget")return stashMove(v,"get");if(a==="sput")return stashMove(v,"give");if(a==="sall")return stashAll();
+      if(a==="tnew"){const p=TR().S.players.find(q=>q.id===v);if(p){S.tr={to:p.id,name:p.name,sel:{},money:0,note:""};sfx("select");paint(true);speak(`O que você quer oferecer para ${p.name}?`);}return;}
+      if(a==="treply"){const t=TR().S.trades.find(q=>q.id===v);if(t){S.tr={id:t.id,name:t.fromName,sel:{},money:0,note:""};sfx("select");paint(true);speak(`O que você dá em troca para ${t.fromName}?`);}return;}
+      if(a==="tback"){S.tr=null;sfx("select");paint(true);return;}
+      if(a==="tp"){const w=wares().find(q=>q.id===v),o=S.tr.sel;if(!w)return;let n=o[v]||0;if(!n&&Object.keys(o).length>=8){speak("Cabem 8 itens diferentes por troca.");return;}n=b.dataset.d==="all"?w.q:n+Number(b.dataset.d);n=Math.min(w.q,999,n);if(n<1)delete o[v];else o[v]=n;sfx("select");paint();return;}
+      if(a==="tsend"){const o=S.tr,L=picked(),gift=v==="gift";if(!L.length){speak("Escolha pelo menos um item.");sfx("error");return;}if(gift&&!confirm(`Dar ${L.map(TR().label).join(", ")} para ${o.name}? Não volta.`))return;return trade(()=>o.id?TR().reply(o.id,L):TR().make(o.to,L,{gift,note:o.note}),gift?`Presente entregue para ${o.name}!`:o.id?`Resposta enviada! Agora ${o.name} confirma.`:`Proposta enviada para ${o.name}! Seus itens ficam comigo até lá.`,"Não consegui enviar.");}
+      if(a==="tok"){const t=TR().S.trades.find(q=>q.id===v);if(!t||!confirm(`Trocar ${t.give.map(TR().label).join(", ")} por ${t.back.map(TR().label).join(", ")}?`))return;return trade(()=>TR().accept(v),"Troca feita!","Não consegui confirmar.");}
+      if(a==="tno")return trade(()=>TR().refuse(v),"Troca desfeita. Os itens voltaram para os donos.","Não consegui cancelar.");
       if(a==="cat"){S.cat=v;sfx("select");paint(true);return;}
       if(a==="q"){const w=wares().find(q=>q.id===v);if(!w)return;const n=Math.min(w.q,S.qty[v]||1);S.qty[v]=b.dataset.d==="all"?w.q:Math.max(1,Math.min(w.q,n+Number(b.dataset.d)));sfx("select");paint();[...body.querySelectorAll('[data-py="q"]')].find(q=>q.dataset.v===v&&q.dataset.d===b.dataset.d)?.focus({preventScroll:true});return;}
       if(a==="sell")return sellItem(v);
@@ -194,7 +235,7 @@
       if(a==="monyes")return sellMon();
       if(a==="back")return buyBack(Number(v));
     });
-    window.addEventListener("keydown",e=>{if(S&&e.key==="Escape"&&!document.body.classList.contains("tp-open")){e.preventDefault();e.stopPropagation();if(S.sel||S.ask){S.sel=S.ask=null;paint();}else close();}},true);
+    window.addEventListener("keydown",e=>{if(S&&e.key==="Escape"&&!document.body.classList.contains("tp-open")){e.preventDefault();e.stopPropagation();if(S.sel||S.ask||S.tr){S.sel=S.ask=S.tr=null;paint();}else close();}},true);
     return {call,ents,station(){if(ui.pory)return;W().stop();open();},onMap(){M=null;},hint:a=>a?.t==="pory"?"Falar com o Pory":""};
   },{rules});
 })(typeof window!=="undefined"?window:globalThis);
