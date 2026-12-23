@@ -1059,7 +1059,7 @@
   }
   /* treinador(a) no mapa: olha para onde andou; ao andar, desliza da casa anterior */
   const TS=()=>window.hhTrainerSprites;
-  /* Lyra e Kleon só aparecem para quem é Mestre */
+  /* Lyra, Kleon e Adrien só aparecem para quem é Mestre */
   const looks=()=>{const M=gm.on||!!window.hhMesa?.isGm?.()&&!window.hhMesa?.joined?.();return TS().all.filter(c=>!c.gm||M);};
   const okLook=id=>TS()?.all.some(c=>c.id===id)?id:"";
   /* visual do boneco: o escolhido aqui, o do Chalé, o do nome do treinador ou o Explorador */
