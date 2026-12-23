@@ -16,7 +16,7 @@ test("sítio: ponte e trilha abrem lugares novos",()=>{
 test("sítio: o mato não prende ninguém nos caminhos nem na porta",()=>{const m=make(all);for(const k of m.wild.keys())assert.ok(!m.keep[k]&&!m.warps.has(k)&&!m.solid[k]);assert.ok(!SM.open(m,52,31));});
 
 test("casa: todo cômodo e quarto tem entrada, e as escadas ligam os andares",()=>{
-  const MP=require("../scripts/world-maps-casa.js"),M={"sitio-casa":D["sitio-casa"](),"sitio-cima":D["sitio-cima"]()};assert.equal(MP.ROOMS.length,8);
+  const MP=require("../scripts/world-maps-casa.js"),M={"sitio-casa":D["sitio-casa"](),"sitio-cima":D["sitio-cima"]()};for(const z of Object.values(MP.ZONES))M[z.map]=M[z.map]||D[z.map]();assert.equal(MP.ROOMS.length,8);
   for(const z of [...Object.values(MP.ZONES),...MP.ROOMS]){const m=M[z.map];for(let y=0;y<z.h;y++)for(let x=0;x<z.w;x++){if((z.block||[]).some(b=>x>=b[0]&&x<b[0]+b[2]&&y>=b[1]&&y<b[1]+b[3]))continue;assert.ok(m.reach[(z.y+y)*m.w+z.x+x],`${z.n||z.i} ${x},${y}`);}for(const [x,y] of z.ins)assert.ok(x>=0&&y>=0&&x<z.w&&y<z.h);}
   assert.ok([...M["sitio-casa"].warps.values()].some(w=>w.to==="sitio-cima")&&[...M["sitio-casa"].warps.values()].some(w=>w.to==="#fora")&&[...M["sitio-cima"].warps.values()].some(w=>w.to==="sitio-casa"));
 });

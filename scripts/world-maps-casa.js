@@ -13,6 +13,12 @@
     oficina:{map:"sitio-casa",n:"Oficina",x:38,y:4,w:13,h:8,ins:[[0,4],[0,5],[0,6]]},
     ninho:{map:"sitio-casa",n:"Cantinho dos Pokémon",x:2,y:16,w:13,h:10,ins:[[12,4],[12,5],[12,6]]},
     biblioteca:{map:"sitio-casa",n:"Biblioteca",x:38,y:16,w:13,h:10,ins:[[0,4],[0,5],[0,6]]}};
+  /* Casa dos Pokémon (a do sítio e as dos lotes) e a Casa da Vila */
+  const SM=root.hhSitioMap,TOCAS=["sitio-toca",...(SM?.LOTS||[]).map((_,i)=>"sitio-toca-"+i)];
+  TOCAS.forEach((id,i)=>{ZONES["toca"+(i?i-1:"")]={map:id,n:i?`Casa dos Pokémon do lote ${i}`:"Casa dos Pokémon",x:2,y:4,w:17,h:10,ins:[[7,9],[8,9],[9,9]]};});
+  const V=(n,x,y,left,own)=>({map:"sitio-vila",n,x,y,w:9,h:7,own,ins:[3,4,5].map(q=>[left?8:0,q])});
+  ZONES.vsala={map:"sitio-vila",n:"Casa da Vila",x:12,y:4,w:11,h:18,ins:[...[3,4,5,14,15,16].flatMap(q=>[[0,q],[10,q]]),[4,17],[5,17],[6,17]]};
+  Object.assign(ZONES,{vlyra:V("Quarto da Lyra",2,4,1,"lyra"),vkleon:V("Quarto do Kleon",24,4,0,"kleon"),vadrien:V("Quarto do Adrien",2,15,1,"adrien"),vlivre:V("Quarto vago",24,15,0,"")});
   const RX=[2,13,30,41],RY=[4,21];
   /* quartos na mesma ordem de sempre: 6 jogadores e 2 livres */
   const ROOMS=[0,1,2,3,4,5,6,7].map(i=>({map:"sitio-cima",i,x:RX[i%4],y:RY[i>>2],w:10,h:8,ins:[[4,7],[5,7]]}));
@@ -31,6 +37,12 @@
     b.obj("h_descida",25,5);for(let x=25;x<28;x++){M.solid[b.K(x,5)]=1;M.warps.set(b.K(x,5),{to:"sitio-casa",x:x+6,y:6,face:"down",door:1});}
     ROOMS.forEach((r,i)=>M.acts.set(b.K(r.x+3,r.y+10),{t:"quarto",i}));
     M.fs.fill(2);const o=b.done();o.wild=new Map();o.casa=1;return o;};
-  root.hhCasaMap={ZONES,ROOMS,HALL};
+  /* Casa dos Pokémon: um salão só, com a porta embaixo */
+  TOCAS.forEach((id,i)=>{DEF[id]=()=>{const b=base(id,"Casa dos Pokémon",21,15,[10,13]),M=b.m,z=ZONES["toca"+(i?i-1:"")],[lx,ly]=i?[SM.LOTS[i-1][0],SM.LOTS[i-1][1]-1]:SM.TOCA,[dx,dy]=SM.doorOf("toca1",lx,ly);
+    b.room_(z.x,z.y,z.w,z.h);b.room_(9,14,3,1,0);b.warp(9,14,3,1,"sitio",dx,dy,"down",{same:1});M.fs.fill(2);const o=b.done();o.wild=new Map();o.casa=1;return o;};});
+  DEF["sitio-vila"]=()=>{const b=base("sitio-vila","Casa da Vila",35,23,[17,21]),M=b.m,[dx,dy]=SM.doorOf("vila",...SM.VILA);
+    for(const k of ["vsala","vlyra","vkleon","vadrien","vlivre"]){const z=ZONES[k];b.room_(z.x,z.y,z.w,z.h);}
+    for(const [x,y] of [[11,7],[23,7],[11,18],[23,18]])b.room_(x,y,1,3);b.room_(16,22,3,1,0);b.warp(16,22,3,1,"sitio",dx,dy,"down",{same:1});M.fs.fill(2);const o=b.done();o.wild=new Map();o.casa=1;return o;};
+  root.hhCasaMap={TOCAS,ZONES,ROOMS,HALL};
   if(typeof module!=="undefined")module.exports=root.hhCasaMap;
 })(typeof window!=="undefined"?window:globalThis);

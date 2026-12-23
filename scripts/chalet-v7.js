@@ -68,7 +68,10 @@
       {label:"Bosque de Apricorn",cost:11000,desc:"7 árvores: dá para ter todas as cores."}]},
     forge:{n:"Forja",icon:"forge",need:["apricorn",1],levels:[{label:"Sem forja",cost:0},
       {label:"Forja",cost:6000,desc:"Transforma Apricorns em Pokébolas especiais (Level, Moon, Lure, Friend, Love, Fast e Heavy Ball). 1 bancada."},
-      {label:"Forja reforçada",cost:12000,desc:"2 bancadas e receitas de Great Ball e Ultra Ball."}]}};
+      {label:"Forja reforçada",cost:12000,desc:"2 bancadas e receitas de Great Ball e Ultra Ball."}]},
+    toca:{n:"Casa dos Pokémon",icon:"home",levels:[{label:"Terreno vazio",cost:0},
+      {label:"Casa dos Pokémon",cost:18000,desc:"Uma casa só deles, ao lado do celeiro: mais 4 camas para moradores."},
+      {label:"Casa grande",cost:30000,desc:"Mais 4 camas, e cada posto de trabalho recebe mais 1 Pokémon."}]}};
   const PLOT_EXTRA=[0,3,3,3],ORCHARD_N=[0,0,3,6],APR_N=[0,3,5,7],FORGE_N=[0,1,2],GROW=[1,.9,.9,.75];
   const TREE_COST=300,TREE_FIRST=6,TREE_EVERY=4;
   const RECIPES=[...APRS.map(a=>({id:a.ball,need:{[a.k]:2},out:[a.ball,1],h:3,lvl:1})),
@@ -127,7 +130,9 @@
   /* ---------------- dados compartilhados ---------------- */
   let C={unlocked:false,state:null,rev:0,loaded:false,err:""};
   /* Prestígio: nível de cada melhoria, e as listas que crescem com elas (os extras ficam à parte) */
-  const pr=(s,k)=>Number(s?.prest?.[k]||0),bedsOf=s=>LEVELS[s.level].beds+(pr(s,"hospedes")?4:0),slotsOf=(s,k)=>(WK.POSTS[k]?.slots||1)+(WK.POSTS[k]&&pr(s,"guilda")?1:0);
+  const pr=(s,k)=>Number(s?.prest?.[k]||0),bedsOf=s=>LEVELS[s.level].beds+(pr(s,"hospedes")?4:0)+(WK.TOCA_BEDS[s.build?.toca||0]||0)+3*WK.lotN(s,"toca"),slotsOf=(s,k)=>(WK.POSTS[k]?.slots||1)+(WK.POSTS[k]&&pr(s,"guilda")?1:0)+(WK.POSTS[k]&&(s.build?.toca||0)>1?1:0);
+  /* bancadas: as da Forja e uma por Forja de lote */
+  const benches=s=>[...s.forge,...(s.forge2||[])],setBench=(s,i,v)=>{if(i<s.forge.length)s.forge[i]=v;else s.forge2[i-s.forge.length]=v;};
   const cooks=s=>[...s.cook,...(pr(s,"cozinha")?s.cook2||[]:[])],setCook=(s,i,v)=>{if(i<2)s.cook[i]=v;else s.cook2[i-2]=v;};
   const treesOf=s=>[...s.trees,...(pr(s,"matriz")?s.mtrees||[]:[])],setTree=(s,i,v)=>{if(i<s.trees.length)s.trees[i]=v;else s.mtrees[i-s.trees.length]=v;},treeH=s=>pr(s,"matriz")?TREE_EVERY/2:TREE_EVERY;
   const hera=s=>WK.HERA[pr(s,"heraldica")]||1;
@@ -137,7 +142,7 @@
     s.customCrops=Array.isArray(s.customCrops)?s.customCrops.slice(0,24):[];s.rooms=s.rooms&&typeof s.rooms==="object"?s.rooms:{};
     s.visits=s.visits&&typeof s.visits==="object"?s.visits:{};s.avatars=s.avatars&&typeof s.avatars==="object"?s.avatars:{};s.mural=Array.isArray(s.mural)?s.mural.slice(0,30):[];s.mail=s.mail&&typeof s.mail==="object"?s.mail:{};s.level=Math.max(0,Math.min(2,Number(s.level||0)));s.residents=Array.isArray(s.residents)?s.residents:[];
     const b=s.build=s.build&&typeof s.build==="object"?s.build:{};for(const k of Object.keys(BUILDS))b[k]=Math.max(0,Math.min(BUILDS[k].levels.length-1,Number(b[k]||0)));
-    const n=LEVELS[s.level].plots+PLOT_EXTRA[b.farm];s.plots=fit(s.plots,n);s.trees=fit(s.trees,APR_N[b.apricorn]);s.orchard=fit(s.orchard,ORCHARD_N[b.farm]);s.forge=fit(s.forge,FORGE_N[b.forge]);s.cook=fit(s.cook,2);s.prest=s.prest&&typeof s.prest==="object"?s.prest:{};s.fund=s.fund&&typeof s.fund==="object"?s.fund:{};if(pr(s,"cozinha"))s.cook2=fit(s.cook2,2);if(pr(s,"matriz"))s.mtrees=fit(s.mtrees,7);if(pr(s,"moinho"))s.mill=fit(s.mill,2);s.daycare=s.daycare||{a:"",b:""};s.log=Array.isArray(s.log)?s.log.slice(0,40):[];return s;}
+    const n=LEVELS[s.level].plots+PLOT_EXTRA[b.farm];s.plots=fit(s.plots,n);s.trees=fit(s.trees,APR_N[b.apricorn]);s.orchard=fit(s.orchard,ORCHARD_N[b.farm]);s.forge=fit(s.forge,FORGE_N[b.forge]);s.cook=fit(s.cook,2);s.prest=s.prest&&typeof s.prest==="object"?s.prest:{};s.fund=s.fund&&typeof s.fund==="object"?s.fund:{};if(pr(s,"cozinha"))s.cook2=fit(s.cook2,2);if(pr(s,"matriz"))s.mtrees=fit(s.mtrees,7);if(pr(s,"moinho"))s.mill=fit(s.mill,2);s.lots=s.lots&&typeof s.lots==="object"?s.lots:{};{const n=WK.lotN(s,"forja");if(n||s.forge2)s.forge2=fit(s.forge2,n);}s.daycare=s.daycare||{a:"",b:""};s.log=Array.isArray(s.log)?s.log.slice(0,40):[];return s;}
   async function load(){
     if(!inMesa())return;
     try{const r=gmMode()?await mesa().rpc("hh_gm_chalet",gmCred()):await mesa().prpc("hh_chalet_get",{});C.locked=!r.unlocked;C.unlocked=!!r.unlocked||gmMode();C.state=norm(r.state);C.rev=Number(r.rev||0);C.loaded=true;C.err="";}
@@ -361,7 +366,7 @@
     if(B.need&&(C.state?.build?.[B.need[0]]||0)<B.need[1]){toast(`Primeiro construa: ${BUILDS[B.need[0]].levels[B.need[1]].label}.`);return;}
     if(!pay(L.cost))return;if(!confirm(`Construir “${L.label}” por ₽ ${L.cost.toLocaleString("pt-BR")} (sai do seu dinheiro)?`))return;
     const ok=await mutate(s=>{if(s.build[key]!==cur)return false;s.build[key]=cur+1;norm(s);say(s,`${myName()} construiu: ${L.label}!`);});
-    if(ok===true){charge(L.cost);sfx("level");burst(ui.rect,["🔨","✨","🎉","⭐"],18);ui.celebrate={key,at:Date.now()};}
+    if(ok===true){charge(L.cost);sfx("level");burst(ui.rect,["🔨","✨","🎉","⭐"],18);ui.celebrate={key,at:Date.now()};ST()?.sync?.();ST()?.reflag?.();}
   }
   /* inventário: quanto o jogador tem e como gastar */
   const ownQ=api=>{try{return window.hhItemsUI?.ownedQty?.(api)||0;}catch(e){return 0;}};
@@ -405,6 +410,24 @@
     try{ok=await mutate(s=>{if(pr(s,k)!==lv||fundOf(s,k)<L.c)return false;s.prest[k]=lv+1;delete s.fund[k];norm(s);say(s,`A mesa concluiu uma melhoria de Prestígio: ${WK.PREST[k].n}${WK.PREST[k].lv.length>1?` ${lv+1}`:""}!`);});}catch(e){await S.stock(back);throw e;}
     if(ok!==true){await S.stock(back);return;}sfx("level");burst(ui.rect,["⭐","✨","🎉","🏆"],22);toast(`${WK.PREST[k].n}: concluído!`);S.sync?.();S.reflag?.();try{window.hhWorld?.tell?.("home",{});}catch(e){}
   }
+  /* ---------- lotes: cada terreno recebe uma construção, e dá para repetir ---------- */
+  async function lotBuild(i,o){
+    const L=WK.LOTES[o],S=ST();if(!L||!S||!(i>=0&&i<WK.LOTE_N)||C.state.lots?.[i])return false;if(L.need&&!C.state.build[L.need]){toast("Primeiro construa a Forja principal.");return false;}if(!pay(L.c))return false;
+    const c={},back={};for(const q in L.m){if(Number(S.store[q]||0)<L.m[q]){toast("Faltam materiais no celeiro.");return false;}c[q]=-L.m[q];back[q]=L.m[q];}
+    if(!confirm(`Construir ${L.n} no lote ${i+1} por ${rs(L.c)} (sai do seu dinheiro)?`))return false;
+    if(!await S.stock({...c})){toast("O celeiro mudou. Confira os materiais.");return false;}let ok=false;
+    try{ok=await mutate(s=>{if(s.lots?.[i])return false;s.lots={...(s.lots||{}),[i]:{o,by:myName().slice(0,18)}};norm(s);say(s,`${myName()} construiu no lote ${i+1}: ${L.n}!`);});}catch(e){await S.stock(back);throw e;}
+    if(ok!==true){await S.stock(back);toast("Alguém construiu nesse lote primeiro.");return false;}
+    charge(L.c);sfx("level");burst(ui.rect,["🔨","✨","🎉"],14);toast(`${L.n} pronta no lote ${i+1}!`);S.sync?.();S.reflag?.();try{window.hhWorld?.tell?.("home",{});}catch(e){}return true;
+  }
+  async function lotClear(i){
+    const o=C.state.lots?.[i]?.o,L=WK.LOTES[o],S=ST();if(!L||!S)return false;
+    const no=s=>o==="toca"&&s.residents.length>bedsOf(s)-3?"Tem morador demais para tirar estas camas.":o==="forja"&&(s.forge2||[]).filter(Boolean).length>WK.lotN(s,"forja")-1?"A bancada desta Forja está ocupada.":"";
+    const why=no(C.state)||(o==="estufa"&&S.lotCrops?.(i)?"Ainda tem planta dentro desta Estufa.":"");if(why){toast(why);return false;}
+    if(!confirm(`Desmontar ${L.n} do lote ${i+1}? Metade dos materiais volta para o celeiro. O dinheiro não volta.`))return false;
+    const ok=await mutate(s=>{if(s.lots?.[i]?.o!==o||no(s))return false;s.lots={...s.lots};delete s.lots[i];if(o==="forja")s.forge2=(s.forge2||[]).filter(Boolean);norm(s);say(s,`${myName()} liberou o lote ${i+1}.`);});
+    if(ok!==true)return false;const back={};for(const q in L.m)back[q]=Math.floor(L.m[q]/2);await S.stock(back);S.sync?.();S.reflag?.();try{window.hhWorld?.tell?.("home",{});}catch(e){}return true;
+  }
   /* ---------- Moinho ---------- */
   async function millStart(i,id,n){
     const q=WK.MILL.find(x=>x.id===id),S=ST();n=Math.max(1,Math.min(5,n|0));if(!q||!S||C.state.mill?.[i]||pr(C.state,"moinho")<q.lv)return;const c={},back={};for(const k in q.c){if(Number(S.store[k]||0)<q.c[k]*n){toast("Falta ingrediente na Despensa.");return;}c[k]=-q.c[k]*n;back[k]=q.c[k]*n;}
@@ -433,13 +456,13 @@
     const r=RECIPES.find(x=>x.id===id);if(!r)return;const need=recipeNeed(r);if(!need){toast("Faltam Apricorns para essa receita.");return;}
     // primeiro os seus; o que faltar sai do Cesto
     const own={},box={},back={};for(const k in need){own[k]=Math.min(need[k],ownQ(aprSlug(k)));if(need[k]>own[k]){box["ap"+k]=own[k]-need[k];back["ap"+k]=need[k]-own[k];}}if(Object.keys(box).length&&!await ST().stock(box)){toast("Alguém usou os Apricorns do Cesto primeiro.");return;}
-    const ok=await mutate(s=>{if(i>=s.forge.length||s.forge[i]||s.build.forge<r.lvl)return false;s.forge[i]={rec:id,out:r.out,by:me(),byName:myName(),start:Date.now(),end:Date.now()+r.h*H};say(s,`${myName()} começou a forjar ${itemName(r.out[0])} ×${r.out[1]}.`);});
+    const ok=await mutate(s=>{const L=benches(s);if(i>=L.length||L[i]||s.build.forge<r.lvl)return false;setBench(s,i,{rec:id,out:r.out,by:me(),byName:myName(),start:Date.now(),end:Date.now()+r.h*H});say(s,`${myName()} começou a forjar ${itemName(r.out[0])} ×${r.out[1]}.`);});
     if(ok!==true&&Object.keys(back).length)await ST().stock(back);
     if(ok===true){Object.entries(own).forEach(([k,n])=>n&&spendItem(aprSlug(k),n));try{saveState();renderAll();}catch(e){}sfx("select");burst(ui.rect,["🔥","🔨","✨"],10);}
   }
   async function forgeClaim(i){
     let got=null;
-    await mutate(s=>{const f=s.forge[i];if(!f||f.by!==me()||Date.now()<f.end)return false;got=f.out;s.forge[i]=null;say(s,`${myName()} pegou ${itemName(f.out[0])} ×${f.out[1]} na forja.`);});
+    await mutate(s=>{const f=benches(s)[i];if(!f||f.by!==me()||Date.now()<f.end)return false;got=f.out;setBench(s,i,null);say(s,`${myName()} pegou ${itemName(f.out[0])} ×${f.out[1]} na forja.`);});
     if(got){give(got[0],got[1]);toast(`⚒ ${itemName(got[0])} ×${got[1]} foi para a Bolsa!`);sfx("level");burst(ui.rect,[`<img src="${itemSprite(got[0])}" alt="">`,"✨","⭐"],14);}
   }
   /* creche */
@@ -554,6 +577,8 @@
       else if(a==="aprt")await aprTake(v);
       else if(a==="prfund"){const L=prNext(C.state,v),n=Math.min(Number(w),L?L.c-fundOf(C.state,v):0,money());if(n>0&&(n<=1000||confirm(`Pôr ${rs(n)} na vaquinha de ${WK.PREST[v].n}? O dinheiro não volta.`)))await prFund(v,n);}
       else if(a==="prbuild")await prBuild(v);
+      else if(a==="lote"){await lotBuild(Number(w),v);ui.picker=null;}
+      else if(a==="loteoff")await lotClear(Number(v));
       else if(a==="mill"){const [i,n]=w.split(":").map(Number);await millStart(i,v,n);ui.picker=null;}
       else if(a==="millget")await millClaim(Number(v));
       else if(a==="dish")window.hhFood?.eat(v);
@@ -580,7 +605,7 @@
   function readyCount(s){
     const now=Date.now(),f=farm();return {
       campo:f?.ripe||0,horta:s.plots.filter(p=>p&&now>=p.end).length+s.orchard.filter(t=>t&&now>=t.next).length,
-      apricorn:treesOf(s).filter(t=>t&&now>=t.next).length+s.forge.filter(f=>f&&f.by===me()&&now>=f.end).length,
+      apricorn:treesOf(s).filter(t=>t&&now>=t.next).length+benches(s).filter(f=>f&&f.by===me()&&now>=f.end).length,
       trabalho:s.residents.filter(r=>mine(r)&&r.job&&now>=r.job.end).length,creche:s.daycare.ok&&now>=s.daycare.start+EGG_H*H?1:0,
       inicio:s.mail[myKey()]!==BRT().day?1:0,cozinha:cooks(s).filter(c=>c&&now>=c.end&&(c.by===me()||c.rec==="banquete")).length+(s.meal?.day===BRT().day&&!s.meal.ate?.[myKey()]?1:0),obras:f?f.obras.filter(o=>!o.done&&o.can).length:0,prestigio:Object.keys(WK.PREST).filter(k=>{const L=prNext(s,k);return L&&fundOf(s,k)>=L.c&&Object.keys(L.m).every(q=>Number(ST()?.store?.[q]||0)>=L.m[q]);}).length+(s.mill||[]).filter(f=>f&&now>=f.end).length};
   }
@@ -659,7 +684,7 @@
     const stock=`<div class="cm8-pantry">${APRS.map(a=>`<div class="${aprQ(a.k)?"":"zero"}">${item(aprSlug(a.k),34)}<b>${aprStore(a.k)}</b><small>com você: ${ownQ(aprSlug(a.k))}</small><span>${btn("Pegar","aprt",a.k,{cls:"mini",off:!aprStore(a.k)})}</span></div>`).join("")}</div>${btn("Guardar todos os meus","aprp","",{cls:"gold",off:!APRS.some(a=>ownQ(aprSlug(a.k)))})}`;
     const rec=(r,i)=>{const need=r.any?{q:r.any}:r.need,lock=s.build.forge<r.lvl,can=!lock&&!!recipeNeed(r);
       return `<button type="button" class="cm8-rec" data-ch="forge" data-v="${r.id}" data-w="${i}" ${can?"":"disabled"}>${item(r.out[0],38)}<span><b>${esc(itemName(r.out[0]))}${r.out[1]>1?` ×${r.out[1]}`:""}</b><small>${lock?"Precisa da Forja reforçada":`${r.h}h`}</small></span><em>${Object.entries(need).map(([k,n])=>k==="q"?`${n} de qualquer cor`:`${item(aprSlug(k),24)}${aprQ(k)}/${n}`).join(" ")}</em></button>`;};
-    const forge=!s.build.forge?gate("forge","forja","Apricorn vira Level, Moon, Lure, Friend, Love, Fast e Heavy Ball."):s.forge.map((f,i)=>f?row(item(f.out[0],44),`${esc(itemName(f.out[0]))} ×${f.out[1]}`,now>=f.end?(f.by===me()?"Pronta!":`Pronta. Esperando ${esc(f.byName)}.`):`${esc(f.byName)} está forjando · ${timer_(f.end)}`,now>=f.end&&f.by===me()?btn("Pegar","fclaim",i,{cls:"gold"}):"",now>=f.end?"good":""):ui.picker===`f${i}`?`<div class="cm8-recs">${RECIPES.map(r=>rec(r,i)).join("")}</div>`:row(ic("bigorna",44),`Bancada ${i+1}`,"Livre",btn("Forjar","picker",`f${i}`,{cls:"gold"}))).join("");
+    const forge=!s.build.forge?gate("forge","forja","Apricorn vira Level, Moon, Lure, Friend, Love, Fast e Heavy Ball."):benches(s).map((f,i)=>f?row(item(f.out[0],44),`${esc(itemName(f.out[0]))} ×${f.out[1]}`,now>=f.end?(f.by===me()?"Pronta!":`Pronta. Esperando ${esc(f.byName)}.`):`${esc(f.byName)} está forjando · ${timer_(f.end)}`,now>=f.end&&f.by===me()?btn("Pegar","fclaim",i,{cls:"gold"}):"",now>=f.end?"good":""):ui.picker===`f${i}`?`<div class="cm8-recs">${RECIPES.map(r=>rec(r,i)).join("")}</div>`:row(ic("bigorna",44),`Bancada ${i+1}`,"Livre",btn("Forjar","picker",`f${i}`,{cls:"gold"}))).join("");
     return `${sec("Árvores",trees)}${s.build.apricorn?sec("Cesto de Apricorns",stock):""}<div id="cm8Forja">${sec("Forja",`<div class="cm8-list">${forge}</div>`)}</div>`;
   }
   /* ---- moradores, tarefas, creche ---- */
@@ -723,8 +748,13 @@
   function buildTab(s){
     const f=farm(),up=(key,icon,name,lvl,L,need)=>{const nx=L[lvl+1],no=need&&!s.build.apricorn;return `<article class="cm8-up">${ic(icon,52)}<div><b>${esc(name)}<span class="pips">${L.map((_,i)=>`<i class="${i<=lvl?"on":""}"></i>`).join("")}</span></b><small>${nx?`${esc(nx.label)}${nx.desc?`: ${esc(nx.desc)}`:""}`:"Completo"}</small>${no?`<small class="warn">Precisa do Pomar de Apricorn.</small>`:""}</div>${nx?btn(rs(nx.cost),key==="house"?"upgrade":"build",key,{cls:"gold",off:no||money()<nx.cost}):`<em>✓</em>`}</article>`;};
     return `${f?sec("Com material do celeiro",`<div class="cm8-list">${f.obras.map(o=>`<article class="cm8-up${o.done?" done":""}">${ic({ponte:"ctabua15",trilha:"rock1",poco:"poco",pier:"barco0",celeiro:"celeiro1"}[o.k]||"obra",52)}<div><b>${esc(o.n)}</b><small>${esc(o.d)}</small>${o.done?"":`<span class="mats">${o.c.map(q=>`<i class="${q.have>=q.n?"ok":""}">${ic("ic_"+q.k,22)}${Math.min(q.have,q.n)}/${q.n}</i>`).join("")}</span>`}</div>${o.done?`<em>✓</em>`:btn("Construir","obra",o.k,{cls:"gold",off:!o.can})}</article>`).join("")}</div>`):""}
-      ${sec("Com o seu dinheiro",`<div class="cm8-list">${up("house",`chale${Math.min(2,s.level+1)}`,"Casa",s.level,LEVELS.map(l=>({label:l.label,cost:l.cost,desc:`${l.beds} camas e ${l.plots} canteiros`})))}${up("farm","pl_sitrus4","Horta",s.build.farm,BUILDS.farm.levels)}${up("apricorn","tree4","Pomar de Apricorn",s.build.apricorn,BUILDS.apricorn.levels)}${up("forge","forja","Forja",s.build.forge,BUILDS.forge.levels,1)}</div>`,`<span>${rs(money())}</span>`)}`;
+      ${sec("Com o seu dinheiro",`<div class="cm8-list">${up("house",`chale${Math.min(2,s.level+1)}`,"Casa",s.level,LEVELS.map(l=>({label:l.label,cost:l.cost,desc:`${l.beds} camas e ${l.plots} canteiros`})))}${up("farm","pl_sitrus4","Horta",s.build.farm,BUILDS.farm.levels)}${up("apricorn","tree4","Pomar de Apricorn",s.build.apricorn,BUILDS.apricorn.levels)}${up("forge","forja","Forja",s.build.forge,BUILDS.forge.levels,1)}${up("toca",`toca${Math.min(2,s.build.toca+1)}`,"Casa dos Pokémon",s.build.toca,BUILDS.toca.levels)}</div>`,`<span>${rs(money())}</span>`)}
+      ${lotSec(s)}`;
   }
+  /* os 6 terrenos da Rua dos Lotes */
+  function lotSec(s){const st=ST()?.store||{};return sec("Rua dos Lotes",`<div class="cm8-list">${Array.from({length:WK.LOTE_N},(_,i)=>{const o=s.lots?.[i]?.o,L=WK.LOTES[o];
+    if(L)return row(ic(L.ic,48),`Lote ${i+1}: ${esc(L.n)}`,esc(L.d),btn("Desmontar","loteoff",i,{cls:"mini"}),"good");if(ui.picker!==`l${i}`)return row(ic("lote",48),`Lote ${i+1}`,"Terreno livre",btn("Construir","picker",`l${i}`,{cls:"gold"}));
+    return `<div class="cm8-recs"><header class="cm8-lot"><b>Lote ${i+1}</b>${btn("✕","picker",`l${i}`,{cls:"mini",ttl:"Fechar"})}</header>${Object.entries(WK.LOTES).map(([k,q])=>{const no=q.need&&!s.build[q.need];return `<button type="button" class="cm8-rec" data-ch="lote" data-v="${k}" data-w="${i}" ${!no&&money()>=q.c&&Object.entries(q.m).every(([a,n])=>Number(st[a]||0)>=n)?"":"disabled"}>${ic(q.ic,44)}<span><b>${esc(q.n)} · ${rs(q.c)}</b><small>${no?"Precisa da Forja principal":esc(q.d)}</small></span><em class="mats">${Object.entries(q.m).map(([a,n])=>`<i class="${Number(st[a]||0)>=n?"ok":""}">${ic("ic_"+a,24)}${n}</i>`).join("")}</em></button>`;}).join("")}</div>`;}).join("")}</div>`);}
   /* ---- prestígio e moinho ---- */
   function millCard(s){if(!pr(s,"moinho"))return "";const now=Date.now(),st=ST()?.store||{};return sec("Moinho",`<div class="cm8-list">${s.mill.map((f,i)=>{const q=f&&WK.MILL.find(x=>x.id===f.rec);if(q)return row(ic("ic_"+q.out[0],44),`${WK.PN[q.out[0]]} ×${q.out[1]*f.n}`,now>=f.end?"Pronto!":`${esc(f.byName)} · ${timer_(f.end)}`,now>=f.end?btn("Pegar","millget",i,{cls:"gold"}):"",now>=f.end?"good":"");
     return ui.picker===`m${i}`?`<div class="cm8-recs">${WK.MILL.map(q=>{const mx=Math.min(5,...Object.entries(q.c).map(([k,n])=>Math.floor(Number(st[k]||0)/n))),lock=pr(s,"moinho")<q.lv;return `<article class="cm8-row">${ic("ic_"+q.out[0],40)}<div><b>${WK.PN[q.out[0]]} ×${q.out[1]}</b><small>${lock?`Precisa do Moinho no nível ${q.lv}`:`${Object.entries(q.c).map(([k,n])=>`${n} ${WK.PN[k]} (tem ${Number(st[k]||0)})`).join(", ")}`}</small></div><span class="cm8-acts">${btn("1","mill",q.id,{w:`${i}:1`,cls:"mini",off:lock||mx<1})}${mx>1?btn(`${mx}`,"mill",q.id,{w:`${i}:${mx}`,cls:"mini",off:lock}):""}</span></article>`;}).join("")}</div>`:row(ic("moinho",44),`Mó ${i+1}`,"Livre",btn("Moer","picker",`m${i}`,{cls:"gold"}));}).join("")}</div>`);}
@@ -809,7 +839,7 @@
   async function summary(){if(inMesa()&&!C.loaded)await load();return {joined:!!mesa()?.joined?.(),unlocked:C.unlocked,residents:C.state?.residents?.length||0,
     ready:C.state?Object.values(readyCount(C.state)).reduce((a,n)=>a+n,0):0};}
   /* o jogo (scripts/chalet-game-v7.js) usa estas peças */
-  const api={pr:k=>pr(C.state,k),trees:()=>C.state?treesOf(C.state):[],harvestMatrix,aprPut,aprTake,aprStore,feed,eatMeal,settle,syncMine,setWork,cookStart,cookClaim,pantryTake,pantryPut,give,spendItem,pImg,waterPlot,openOver:t=>{ui.tab=t;open();},avatarOf,APRS,RECIPES,BUILDS,harvestTree,harvestOrchard,plantTree,plantOrchard,forgeStart,forgeClaim,recipeNeed,ownQ,aprSlug,TREE_COST,openTab:t=>{ui.tab=t;window.hhChaletGame?.close();open();},get state(){return C.state;},load,plant,harvest,openMail,likeRoom,postMural,mutate,cropOf,cropName,CROPS,LEVELS,ROOMS,myRoom,myKey,myName,me,BRT,skyAt,guestLook,itemSprite,itemName,ui,say,burst,TYPE_COLOR};
+  const api={lotBuild,lotClear,lots:()=>C.state?.lots||{},lotN:o=>WK.lotN(C.state,o),pr:k=>pr(C.state,k),trees:()=>C.state?treesOf(C.state):[],harvestMatrix,aprPut,aprTake,aprStore,feed,eatMeal,settle,syncMine,setWork,cookStart,cookClaim,pantryTake,pantryPut,give,spendItem,pImg,waterPlot,openOver:t=>{ui.tab=t;open();},avatarOf,APRS,RECIPES,BUILDS,harvestTree,harvestOrchard,plantTree,plantOrchard,forgeStart,forgeClaim,recipeNeed,ownQ,aprSlug,TREE_COST,openTab:t=>{ui.tab=t;window.hhChaletGame?.close();open();},get state(){return C.state;},load,plant,harvest,openMail,likeRoom,postMural,mutate,cropOf,cropName,CROPS,LEVELS,ROOMS,myRoom,myKey,myName,me,BRT,skyAt,guestLook,itemSprite,itemName,ui,say,burst,TYPE_COLOR};
   function play(){if(!C.unlocked||!C.state){toast("O chalé ainda está trancado.");return;}window.hhSitio?.open();}
   window.hhChalet={open,close,summary,get data(){return C;},load,api,play};
 })();

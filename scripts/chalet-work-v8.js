@@ -98,6 +98,15 @@
   const fruits=st=>FR.map(n=>[fk(n),Number(st[fk(n)]||0)]).filter(q=>q[1]>0).sort((a,b)=>b[1]-a[1]);
   /* troca "qualquer fruta" pelas frutas que mais sobram; null se faltar algo */
   function cost(c,st){const o={};for(const k in c){if(k!=="f"){if(Number(st[k]||0)<c[k])return null;o[k]=-c[k];continue;}let n=c.f;const L=fruits(st);if(L.reduce((a,q)=>a+q[1],0)<n)return null;while(n>0){L.sort((a,b)=>b[1]-a[1]);L[0][1]--;o[L[0][0]]=(o[L[0][0]]||0)-1;n--;}}return o;}
-  root.hhChaletWork={POSTS,SERV,FR,fk,abilOf,spOf,has,happy,perks,canDo,native,base,cap,overseer,cycle,settle,yieldOf,PANTRY,PANTRY2,PN,RECIPES,GRAINS,MILL,DISHES,PREST,HERA,fruits,cost,seed};
+  /* lotes: o que dá para construir (e repetir) em cada terreno. c = dinheiro de quem constrói, m = materiais do celeiro */
+  const LOTES={estufa:{n:"Estufa",ic:"estufa",c:15000,m:{madeira:80,pedra:60},d:"Terra sempre úmida, para plantar o que quiser. Mais 20 plantas no limite do sítio."},
+    toca:{n:"Casa dos Pokémon",ic:"toca1",c:20000,m:{madeira:140,fibra:80},d:"Mais 3 camas para moradores."},
+    forja:{n:"Forja",ic:"forja",c:15000,m:{madeira:40,pedra:140},d:"Mais 1 bancada na Forja.",need:"forge"},
+    silo:{n:"Silo",ic:"silo",c:10000,m:{madeira:60,pedra:60},d:"Mais 15 plantas no limite do sítio."},
+    apiario:{n:"Apiário",ic:"colmeia",c:8000,m:{madeira:50,fibra:60},d:"4 de mel por dia para a Despensa.",give:{mel:4}},
+    curral:{n:"Curral",ic:"cocho",c:8000,m:{madeira:90,fibra:40},d:"3 de leite e 3 ovos por dia para a Despensa.",give:{leite:3,ovo:3}},
+    praca:{n:"Praça",ic:"fonte",c:6000,m:{pedra:120,madeira:20,fibra:30},d:"Uma moeda na fonte por dia: Felicidade +2 para o seu time."}};
+  const LOTE_N=6,TOCA_BEDS=[0,4,8],lotN=(s,o)=>Object.values(s?.lots||{}).filter(q=>q?.o===o).length;
+  root.hhChaletWork={LOTES,LOTE_N,TOCA_BEDS,lotN,POSTS,SERV,FR,fk,abilOf,spOf,has,happy,perks,canDo,native,base,cap,overseer,cycle,settle,yieldOf,PANTRY,PANTRY2,PN,RECIPES,GRAINS,MILL,DISHES,PREST,HERA,fruits,cost,seed};
   if(typeof module!=="undefined")module.exports=root.hhChaletWork;
 })(typeof window!=="undefined"?window:globalThis);
