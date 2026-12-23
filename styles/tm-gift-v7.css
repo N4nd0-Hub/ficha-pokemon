@@ -53,5 +53,4 @@
 .gift7-custom textarea{grid-column:1/-1;resize:vertical}
 .gift7-custom .it7-btn{grid-column:1/-1}
 .it7 .tm7-types button.on{background:var(--t)!important;color:#fff!important}
-.it7 .it7-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
-@media (max-width:900px){.it7 .it7-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:900px){

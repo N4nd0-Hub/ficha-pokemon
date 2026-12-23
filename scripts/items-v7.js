@@ -1,7 +1,9 @@
 /* ============================================================
    V7 — 🎒 Mochila (área de itens)
    Uma tela só para os itens, aberta pela página 01 (botão 🎒 MOCHILA e
-   pelo item segurado da aba INFO). Junta tudo o que estava espalhado:
+   pelo item segurado da aba INFO). A janela é uma mochila aberta: bolsos
+   com zíper à esquerda, espaços com os itens no meio e a Equipe à direita,
+   para arrastar o item até o Pokémon. Junta tudo o que estava espalhado:
    • Bolsa: o que você tem (Bolsa de combate + inventário do treinador),
      por categoria, com busca e o efeito "lido" de cada item;
    • Equipe: o item segurado de cada Pokémon, para trocar ou tirar;
@@ -196,19 +198,38 @@
     try{renderAll();}catch(e){}
     save();sfx("select");toast(`${prev} voltou para a Mochila.`);
   }
-  function useOn(entry){
-    const p=cur();if(!p||!entry)return;
+  const specOf=e=>{try{const it=BAG_CONSUMABLE_BY_SLUG.get(e.src==="bag"?e.slug:e.apiName);return it?bagItemUseSpec(it):null;}catch(err){return null;}};
+  /* itens de atributo e doces mexem na tela da ficha: só no Pokémon aberto */
+  const REMOTE=/^(heal|full|cure|revive)/;
+  const usableIn=e=>{const s=(e?.src==="bag"||e?.src==="inv")&&groupOf(e)!=="ball"?specOf(e):null;return s&&s.kind!=="capture"?s:null;};
+  const HARD=["Paralisado","Dormindo","Envenenado","Queimado","Confuso","Congelado","Toxic","Deep Burn"];
+  /* este Pokémon precisa deste item agora? */
+  function needs(p,spec){
+    if(!spec)return false;const hp=Number(p.currentHp??p.maxHp??0),mx=Math.max(1,Number(p.maxHp||1)),c=(p.conditions||[]).filter(x=>HARD.includes(x));
+    if(/^revive/.test(spec.kind))return hp<=0;
+    if(hp<=0)return false;
+    if(spec.kind==="fullRestore")return hp<mx||c.length>0;
+    if(/^heal/.test(spec.kind))return hp<mx;
+    if(spec.kind==="cureAll")return c.length>0;
+    if(spec.kind==="cureCondition")return c.includes(spec.condition)||spec.condition==="Queimado"&&c.includes("Deep Burn")||spec.condition==="Envenenado"&&c.includes("Toxic");
+    return false;
+  }
+  function useOn(entry,p=cur()){
+    const now=cur();if(!p||!entry)return false;
     let slug=entry.src==="bag"?entry.slug:entry.apiName;
-    if(!slug||typeof BAG_CONSUMABLE_BY_SLUG==="undefined"||!BAG_CONSUMABLE_BY_SLUG.has(slug)){toast("Esse item não tem uso automático: aplique o efeito com o Mestre.");return;}
+    if(!slug||typeof BAG_CONSUMABLE_BY_SLUG==="undefined"||!BAG_CONSUMABLE_BY_SLUG.has(slug)){toast("Esse item não tem uso automático: aplique o efeito com o Mestre.");return false;}
+    if(p!==now&&!REMOTE.test(specOf(entry)?.kind||"")){toast(`Para usar ${entry.name} em ${p.name}, abra a ficha dele primeiro.`);return false;}
     // item do inventário do treinador: passa 1 unidade para a Bolsa e usa por lá
     let moved=false;
-    if(entry.src==="inv"){if(!spend(entry))return;setBagQuantity(slug,bagQuantity(slug)+1,{render:false,save:false});moved=true;}
+    if(entry.src==="inv"){if(!spend(entry))return false;setBagQuantity(slug,bagQuantity(slug)+1,{render:false,save:false});moved=true;}
     const before=bagQuantity(slug);
-    try{useBagItem(slug);}catch(e){console.error(e);}
-    if(bagQuantity(slug)<before){const L=log();L.unshift({id:"lg"+Math.random().toString(36).slice(2,9),at:Date.now(),name:entry.name,api:slug,src:"bag",qty:before-bagQuantity(slug),reason:"usado",note:`em ${p.name}`,snap:null});if(L.length>80)L.length=80;}
-    if(moved&&bagQuantity(slug)>=before){setBagQuantity(slug,bagQuantity(slug)-1,{render:false,save:false});const it=inv().items.find(i=>i.id===entry.invId);if(it)it.qty+=1;}
+    // useBagItem age no Pokémon aberto: troca só durante a chamada
+    try{current=p;useBagItem(slug);}catch(e){console.error(e);}finally{current=now;}
+    const ok=bagQuantity(slug)<before;
+    if(ok){const L=log();L.unshift({id:"lg"+Math.random().toString(36).slice(2,9),at:Date.now(),name:entry.name,api:slug,src:"bag",qty:before-bagQuantity(slug),reason:"usado",note:`em ${p.name}`,snap:null});if(L.length>80)L.length=80;}
+    if(moved&&!ok){setBagQuantity(slug,bagQuantity(slug)-1,{render:false,save:false});const it=inv().items.find(i=>i.id===entry.invId);if(it)it.qty+=1;}
     try{renderAll();}catch(e){}
-    save();render();
+    save();return ok;
   }
   const INV_CAT={ball:"balls",heal:"consumables",status:"consumables",battle:"consumables",held:"held",berry:"held",evo:"other",other:"other"};
   /* Item oficial (Itemdex) entra sempre no mesmo lugar, venha de qual loja vier:
@@ -332,7 +353,14 @@
   }
 
   /* ---------- Tela ---------- */
-  let ui={open:false,tab:"bag",group:"all",q:"",sel:null,page:1};
+  const PREF=(()=>{try{return JSON.parse(localStorage.getItem("hh_it8")||"{}")||{};}catch(e){return {};}})();
+  const setPref=o=>{Object.assign(PREF,o);try{localStorage.setItem("hh_it8",JSON.stringify(PREF));}catch(e){}};
+  const SORTS=[["cat","Por bolso"],["name","Nome"],["qty","Quantidade"]];
+  const pins=()=>{const I=inv();if(!Array.isArray(I.pins))I.pins=[];return I.pins;};
+  const pinned=e=>pins().includes(low(e.name));
+  const calm=()=>window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  const small=()=>matchMedia("(max-width:760px)").matches;
+  let ui={open:false,tab:"bag",group:"all",q:"",sel:null,page:1,mode:"use"},pour=true;
   let box=null;
   function ensure(){
     if(box)return box;
@@ -350,11 +378,13 @@
       ui.create=false;ui.draft={};ui.group="all";ui.q="";ui.sel="inv:"+id;save();try{renderAll();}catch(err){}sfx("level");toast(`＋ ${name} criado e guardado na Mochila.`);render();});
     box.addEventListener("submit",e=>{const ext=(window.hhItemsTabs||[]).find(t=>t.key===ui.tab);if(ext?.onSubmit){e.preventDefault();ext.onSubmit(e);}});
     box.addEventListener("input",e=>{const ext=(window.hhItemsTabs||[]).find(t=>t.key===ui.tab);if(ext?.onInput&&!e.target.matches("[data-it=q]")){ext.onInput(e);return;}if(e.target.matches("[data-it=q]")){ui.q=e.target.value;ui.page=1;renderList();}});
+    box.addEventListener("change",e=>{if(e.target.matches("[data-it=sort]")){setPref({sort:e.target.value});pour=true;renderList();}else if(e.target.matches("[data-it=buyn]")){ui.buyN=Math.max(1,Math.min(99,Number(e.target.value)||1));renderDetail();}});
+    bindDrag(box);bindKeys(box);
     return box;
   }
-  function open(tab){ensure();ui.open=true;if(tab)ui.tab=tab;box.hidden=false;box.classList.remove("settled");clearTimeout(box._st);box._st=setTimeout(()=>box.classList.add("settled"),400);document.body.classList.add("it7-open");sfx("page");render();setTimeout(()=>box.querySelector("[data-it=q]")?.focus({preventScroll:true}),60);}
+  function open(tab){ensure();ui.open=true;if(tab)ui.tab=tab;box.hidden=false;box.classList.remove("settled");clearTimeout(box._st);box._st=setTimeout(()=>box.classList.add("settled"),900);pour=true;document.body.classList.add("it7-open");sfx("page");render();setTimeout(()=>{if(!small())box.querySelector("[data-it=q]")?.focus({preventScroll:true});},60);}
   function close(){if(!box)return;ui.open=false;box.hidden=true;document.body.classList.remove("it7-open");}
-  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&ui.open)close();});
+  document.addEventListener("keydown",e=>{if(e.key!=="Escape"||!ui.open)return;if(small()&&(ui.sel||ui.create)){ui.sel=null;ui.create=false;render();}else close();});
 
   function tagChips(r,max=6){return r.tags.slice(0,max).map(t=>`<span class="it7-tag ${esc(t.kind)}">${esc(t.icon)} ${esc(t.label)}</span>`).join("");}
   function fallbackIco(e){const m=/^px:(\w+)/.exec(e.icon||"");if(m&&typeof window.hhInvPx==="function"&&window.hhInvPx(m[1]))return ico(m[1]);if(/^ball:/.test(e.icon||""))return ico("ball");return ico(GROUP_ICO[e.src?groupOf(e):"held"]||"box");}
@@ -368,45 +398,66 @@
   }
   function filtered(){
     const q=ui.q.trim().toLowerCase();
-    return listData().filter(e=>(ui.group==="all"||groupOf(e)===ui.group)&&(!q||`${e.name} ${e.description||""}`.toLowerCase().includes(q)));
+    const L=listData().filter(e=>(ui.group==="all"||groupOf(e)===ui.group)&&(!q||`${e.name} ${e.description||""}`.toLowerCase().includes(q)));
+    const how=PREF.sort||"cat",gi=e=>GROUPS.findIndex(g=>g[0]===groupOf(e)),pin=ui.tab==="bag"?e=>pinned(e)?0:1:()=>0;
+    if(how==="name")L.sort((a,b)=>a.name.localeCompare(b.name));
+    else if(how==="qty"&&ui.tab==="bag")L.sort((a,b)=>b.qty-a.qty||a.name.localeCompare(b.name));
+    else L.sort((a,b)=>pin(a)-pin(b)||gi(a)-gi(b)||(ui.tab==="shop"?a.cost-b.cost:0)||a.name.localeCompare(b.name));
+    return L;
   }
   function render(){
     ensure();
     const p=cur();
     const extra=(window.hhItemsTabs||[]);
-    const tabs=[["bag","bag","Bolsa","O que você tem"],["team","gem","Equipe","Itens segurados"],["shop","cart","Loja","Altamuralha"],["dex","book","Itemdex","Todos os itens"],["out","box","Saídas","Usados e perdidos"],...extra.map(t=>[t.key,t.icon,t.label,t.sub])];
-    const ext=extra.find(t=>t.key===ui.tab);
-    const all=ui.tab==="team"||ui.tab==="out"||ext?[]:listData();
+    const tabs=[["bag","bag","Bolsa","O que você tem"],["team","gem","Equipe","Itens segurados"],["shop","cart","Loja","Altamuralha"],["dex","book","Itemdex","Todos os itens"],...extra.map(t=>[t.key,t.icon,t.label,t.sub]),["out","box","Saídas","Usados e perdidos"]];
+    const ext=extra.find(t=>t.key===ui.tab),shelf=!ext&&ui.tab!=="team"&&ui.tab!=="out";
+    const all=shelf?listData():[];
     const count=k=>k==="all"?all.length:all.filter(e=>groupOf(e)===k).length;
-    box.innerHTML=`<div class="it7-win">
+    // o redesenho não pode perder a rolagem nem o foco
+    const keep=[".it7-list",".it7-detail",".it7-body"].map(q=>[q,box.querySelector(q)?.scrollTop||0]),f=box.contains(document.activeElement)?document.activeElement:null;
+    const fk=f&&["data-it","data-id","data-p","data-v"].filter(k=>f.hasAttribute(k)).map(k=>`[${k}="${CSS.escape(f.getAttribute(k))}"]`).join("");
+    box.innerHTML=`<div class="it7-win${shelf&&(ui.sel||ui.create)?" has-sel":""}">
       <header class="it7-head">
         <span class="it7-logo">${ico("bag")}</span>
-        <div class="it7-title"><b>Mochila</b><small>${p?`Usando em <b>${esc(p.name)}</b>`:"Itens do treinador"}</small></div>
+        <div class="it7-title"><b>Mochila</b><small>${p?`Ficha aberta: ${esc(p.name)}`:"Itens do treinador"}</small></div>
         <span class="it7-wallet" title="Carteira">${ico("coin")}<b>${fmtMoney(money())}</b></span>
         <button type="button" class="it7-x" data-it="close" aria-label="Fechar">✕</button>
       </header>
-      <nav class="it7-tabs" role="tablist">${tabs.map(([k,i,l,s])=>`<button type="button" role="tab" aria-selected="${ui.tab===k}" class="${ui.tab===k?"on":""}" data-it="tab" data-v="${k}">${ico(i)}<b>${l}</b><small>${s}</small></button>`).join("")}</nav>
-      <div class="it7-body" data-tab="${ui.tab}">${ext?`<div class="it7-ext">${ext.view()}</div>`:ui.tab==="team"?teamView():ui.tab==="out"?outView():`
-        <nav class="it7-pockets" aria-label="Bolsos">${GROUPS.map(([k,l])=>{const n=count(k);return `<button type="button" class="${ui.group===k?"on":""}${n?"":" empty"}" data-it="group" data-v="${k}">${ico(GROUP_ICO[k])}<span>${l}</span><em>${n}</em></button>`;}).join("")}</nav>
+      <nav class="it7-tabs" role="tablist">${tabs.map(([k,i,l,s])=>`<button type="button" role="tab" aria-selected="${ui.tab===k}" class="${ui.tab===k?"on":""}" data-it="tab" data-v="${k}" title="${s}">${ico(i)}<b>${l}</b></button>`).join("")}</nav>
+      <div class="it7-body${shelf?" shelf":""}" data-tab="${ui.tab}">${ext?`<div class="it7-ext">${ext.view()}</div>`:ui.tab==="team"?teamView():ui.tab==="out"?outView():`
+        <nav class="it7-pockets" aria-label="Bolsos">${GROUPS.map(([k,l])=>{const n=count(k);return `<button type="button" class="${ui.group===k?"on":""}${n?"":" empty"}" data-it="group" data-v="${k}" aria-pressed="${ui.group===k}"><i class="zip" aria-hidden="true"></i>${ico(GROUP_ICO[k])}<span>${l}</span><em>${n}</em></button>`;}).join("")}</nav>
         <div class="it7-listcol">
-          <div class="it7-tools">${ui.tab==="bag"?`<button type="button" class="it7-btn go it7-create" data-it="create">＋ Criar item</button>`:""}${ui.tab==="shop"?`<div class="it7-city">${ico("mart")}<div><b>Loja de Altamuralha</b><small>A Grande Cidade na montanha, lar do Rochedo Eterno. · ${shopItems().length} itens à venda</small></div></div>`:""}
-            <label class="it7-search"><span>⌕</span><input class="it7-q" data-it="q" type="search" placeholder="Buscar item ou efeito (Fire, cura, crítico…)" value="${esc(ui.q)}" aria-label="Buscar item"></label></div>
+          <div class="it7-tools">${ui.tab==="shop"?`<div class="it7-city">${ico("mart")}<div><b>Loja de Altamuralha</b><small>A Grande Cidade na montanha, lar do Rochedo Eterno. ${shopItems().length} itens à venda.</small></div></div>`:""}
+            <div class="it8-bar"><label class="it7-search"><span aria-hidden="true">⌕</span><input class="it7-q" data-it="q" type="search" placeholder="Buscar por nome ou efeito" value="${esc(ui.q)}" aria-label="Buscar item"></label>
+              <select class="it8-sort" data-it="sort" aria-label="Ordenar">${SORTS.filter(x=>x[0]!=="qty"||ui.tab==="bag").map(([k,l])=>`<option value="${k}"${(PREF.sort||"cat")===k?" selected":""}>${l}</option>`).join("")}</select>
+              <button type="button" class="it8-view" data-it="view" aria-pressed="${PREF.view==="list"}" title="${PREF.view==="list"?"Ver em espaços":"Ver em lista com o efeito"}" aria-label="${PREF.view==="list"?"Ver em espaços":"Ver em lista"}"><i class="${PREF.view==="list"?"g":"l"}"></i></button>
+              ${ui.tab==="bag"?`<button type="button" class="it7-btn go" data-it="create">Criar item</button>`:""}</div></div>
           <div class="it7-list" role="list"></div>
         </div>
         <aside class="it7-detail" aria-live="polite"></aside>`}</div>
     </div>`;
-    if(ui.tab!=="team"&&ui.tab!=="out"&&!ext){renderList();renderDetail();}
+    if(shelf){renderList();renderDetail();}
     if(ext)ext.after?.(box);
+    keep.forEach(([q,y])=>{const e=box.querySelector(q);if(e&&y)e.scrollTop=y;});
+    if(fk)box.querySelector(fk)?.focus({preventScroll:true});
   }
+  /* largura dos espaços: bolsos com poucos itens dividem a mesma linha */
+  function fit(){const el=box?.querySelector(".it7-list");if(!el)return;const c=getComputedStyle(el),w=el.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)-1;if(w<=0)return;const g=11,n=Math.max(1,Math.floor((w+g)/((small()?94:106)+g)));el.style.setProperty("--s",Math.floor((w-g*(n-1))/n)+"px");}
+  window.addEventListener("resize",()=>{if(ui.open)fit();});
   function renderList(){
     const el=box?.querySelector(".it7-list");if(!el)return;
-    const all=filtered();
+    const all=filtered(),list=PREF.view==="list",bySec=(PREF.sort||"cat")==="cat"&&ui.group==="all";
     const shown=all.slice(0,ui.page*60);
-    el.innerHTML=shown.length?shown.map(e=>{const r=read(e);return `<button type="button" role="listitem" class="it7-card${ui.sel===e.id?" on":""}" data-it="sel" data-id="${esc(e.id)}">
-      <span class="it7-face">${face(e)}</span>
-      <span class="it7-info"><b>${esc(e.name)}</b><small>${r.tags[0]?`${esc(r.tags[0].icon)} ${esc(r.tags[0].label)}`:esc(String(e.description||"").slice(0,60))}</small></span>
-      <span class="it7-qty">${e.src==="shop"?fmtMoney(e.cost):e.qty?`×${e.qty}`:""}</span></button>`;}).join("")+(all.length>shown.length?`<button type="button" class="it7-more" data-it="more">Mostrar mais (${all.length-shown.length})</button>`:"")
-      :`<p class="it7-empty">${ico(GROUP_ICO[ui.group]||"bag","it7-px big")}<span>${ui.tab==="bag"?"Nenhum item neste bolso. Compre na aba Loja.":"Nenhum item encontrado."}</span></p>`;
+    const sec=e=>ui.tab==="bag"&&pinned(e)?"pin":groupOf(e);
+    let last="";
+    el.className="it7-list"+(list?" rows":"")+(bySec?" secs":"")+(pour&&!calm()?" pour":"");pour=false;fit();
+    el.innerHTML=shown.length?shown.map((e,i)=>{
+      const k=sec(e),n=Math.min(i,26);let h="";
+      if(bySec&&k!==last){h=`${last?"</section>":""}<section class="it8-grp" style="--k:${shown.filter(x=>sec(x)===k).length}"><h3 class="it8-sec g-${k}">${k==="pin"?"Favoritos":esc(GROUPS.find(g=>g[0]===k)?.[1]||"Outros")}</h3>`;last=k;}
+      const r=list?read(e):null,tag=e.src==="shop"?fmtMoney(e.cost):e.qty?`×${e.qty}`:"";
+      return `${h}<button type="button" class="it8-slot g-${groupOf(e)}${ui.sel===e.id?" on":""}" style="--n:${n}" data-it="sel" data-id="${esc(e.id)}" ${ui.sel===e.id?'aria-current="true"':""} title="${esc(e.name)}">
+        <span class="it8-face">${face(e,48)}</span><span class="it8-name">${esc(e.name)}${r?`<small>${r.tags[0]?`${esc(r.tags[0].icon)} ${esc(r.tags[0].label)}`:esc(String(e.description||"").slice(0,90))}</small>`:""}</span>${tag?`<em>${tag}</em>`:""}${ui.tab==="bag"&&pinned(e)?`<i class="it8-star" aria-label="Favorito">★</i>`:""}</button>`;}).join("")+(last?"</section>":"")+(all.length>shown.length?`<button type="button" class="it7-more" data-it="more">Mostrar mais (${all.length-shown.length})</button>`:"")
+      :`<p class="it7-empty">${ico(GROUP_ICO[ui.group]||"bag","it7-px big")}<span>${ui.q?`Nada encontrado para “${esc(ui.q)}”.`:ui.tab==="bag"?"Este bolso está vazio. Compre itens na Loja.":"Nenhum item encontrado."}</span></p>`;
   }
   function findEntry(id){return listData().find(e=>e.id===id)||null;}
   /* criador de itens personalizados (vai para o inventário do treinador) */
@@ -427,34 +478,142 @@
       <div class="it7-acts"><button type="submit" class="it7-btn go">＋ Criar e guardar na Mochila</button><button type="button" class="it7-btn" data-it="createcancel">Cancelar</button></div>
     </form>`;
   }
+  const teamNow=()=>(state.pokemon||[]).filter(x=>(x.storageGroup||"team")==="team").slice(0,6);
+  const pic=x=>{try{return displayPokemonImage(x)||"";}catch(e){return "";}};
+  /* o que dá para fazer com o item: usar, segurar ou os dois */
+  function modes(e){const m=[];if(e&&usableIn(e))m.push("use");if(e&&(e.src==="bag"||e.src==="inv")&&canHold(e))m.push("hold");return m;}
+  function teamPanel(e){
+    const team=teamNow(),m=modes(e),mode=m.includes(ui.mode)?ui.mode:m[0],spec=mode==="use"?usableIn(e):null;
+    if(!team.length)return "";
+    const cap=!e?"Arraste um item até um Pokémon, ou toque no item primeiro.":!m.length?(groupOf(e)==="ball"?"Poké Balls são lançadas, não usadas na Equipe.":"Este item não age direto em um Pokémon."):mode==="use"?`Em quem usar ${e.name}?`:`Quem vai segurar ${e.name}?`;
+    return `<section class="it8-team${e&&m.length?" live":""}" aria-label="Equipe"><header><b>Equipe</b>${m.length>1?`<div class="it8-mode" role="group" aria-label="O que fazer">${[["use","Usar"],["hold","Segurar"]].map(([k,l])=>`<button type="button" data-it="mode" data-v="${k}" aria-pressed="${mode===k}">${l}</button>`).join("")}</div>`:""}</header><p>${esc(cap)}</p>
+      <div>${team.map(x=>{const hp=Math.max(0,Number(x.currentHp??x.maxHp??0)),mx=Math.max(1,Number(x.maxHp||1)),pc=Math.round(100*Math.min(hp,mx)/mx),im=pic(x),held=String(x.heldItem||"").trim(),rec=held?recordOf(x,held):null,need=spec&&needs(x,spec),c=(x.conditions||[]).filter(y=>HARD.includes(y));
+        return `<button type="button" class="it8-mon${need?" need":""}${hp<=0?" ko":""}" data-it="target" data-p="${esc(String(x.id))}" ${e&&!m.length?"disabled":""} title="${esc(x.name)}${held?` · segura ${esc(held)}`:""}">
+          <span class="it8-pic">${im?`<img src="${esc(im)}" alt="" draggable="false">`:ico("ball")}${held?`<i class="it8-held">${face({img:rec?.apiName?sprite(rec.apiName):"",icon:rec?.icon||"px:gem"},22)}</i>`:""}</span>
+          <b>${esc(x.name)}</b><span class="it7-slot-hp ${pc<=25?"low":pc<=50?"mid":""}"><i style="width:${pc}%"></i></span><small>${mode==="hold"&&held?esc(held):c.length?esc(c[0]):hp<=0?"Nocauteado":`${hp}/${mx} HP`}</small></button>`;}).join("")}</div></section>`;
+  }
+  /* Úteis agora: para cada Pokémon que precisa, o menor item que resolve */
+  function hints(){
+    const mine=owned().map(e=>({e,spec:usableIn(e)})).filter(x=>x.spec&&REMOTE.test(x.spec.kind)),out=[];
+    for(const p of teamNow()){
+      const hp=Number(p.currentHp??p.maxHp??0),mx=Math.max(1,Number(p.maxHp||1)),c=(p.conditions||[]).filter(y=>HARD.includes(y));
+      const gain=s=>s.kind==="healFlat"?Number(s.amount||0):s.kind==="healFraction"?mx*s.num/s.den:mx;
+      let pick=null,why="";
+      if(hp<=0){pick=mine.find(x=>/^revive(Fraction|Full)$/.test(x.spec.kind));why="Nocauteado";}
+      else if(c.length){pick=mine.find(x=>x.spec.kind==="cureCondition"&&needs(p,x.spec))||mine.find(x=>x.spec.kind==="cureAll");why=c[0];}
+      if(!pick&&hp>0&&hp/mx<=.6){const h=mine.filter(x=>/^heal/.test(x.spec.kind)).sort((a,b)=>gain(a.spec)-gain(b.spec));pick=h.find(x=>gain(x.spec)>=(mx-hp)*.8)||h[h.length-1];why=`${hp}/${mx} HP`;}
+      if(pick)out.push({p,e:pick.e,why});
+    }
+    return out.slice(0,3);
+  }
   function renderDetail(){
     const el=box?.querySelector(".it7-detail");if(!el)return;
-    if(ui.create){el.innerHTML=creator();return;}
-    const e=ui.sel&&findEntry(ui.sel);
-    if(!e){el.innerHTML=`<div class="it7-hint">${ico("bag","it7-px big")}<p>Escolha um item para ver o que ele faz${ui.tab==="bag"?", usar ou dar para um Pokémon segurar":ui.tab==="shop"?" e comprar":""}.</p></div>`;return;}
-    const r=read(e),p=cur(),g=groupOf(e);
-    const usable=(e.src==="bag"||e.src==="inv")&&e.apiName&&typeof BAG_CONSUMABLE_BY_SLUG!=="undefined"&&BAG_CONSUMABLE_BY_SLUG.has(e.apiName)&&g!=="ball";
-    const holdable=(e.src==="bag"||e.src==="inv")&&canHold(e);
-    const have=e.src==="shop"||e.src==="dex"?owned().filter(o=>o.apiName===e.apiName||o.name===e.name).reduce((a,o)=>a+o.qty,0):e.qty;
-    const team=(state.pokemon||[]).filter(x=>(x.storageGroup||"team")==="team").slice(0,6);
-    el.innerHTML=`<div class="it7-stage"><span class="it7-pedestal">${face(e,72)}</span>
+    const win=box.querySelector(".it7-win"),shut=`<button type="button" class="it8-shut" data-it="unsel" aria-label="Fechar detalhes">✕</button>`;
+    const e=!ui.create&&ui.sel?findEntry(ui.sel):null;win.classList.toggle("has-sel",!!(e||ui.create));
+    if(ui.create){el.innerHTML=shut+creator();return;}
+    if(!e){const h=ui.tab==="bag"?hints():[];
+      el.innerHTML=`${h.length?`<section class="it8-now"><b>Úteis agora</b>${h.map(x=>`<button type="button" data-it="quick" data-id="${esc(x.e.id)}" data-p="${esc(String(x.p.id))}"><span class="it8-face">${face(x.e,36)}</span><span><strong>Usar ${esc(x.e.name)} em ${esc(x.p.name)}</strong><small>${esc(x.why)}</small></span></button>`).join("")}</section>`
+        :`<div class="it7-hint">${ico("bag","it7-px big")}<p>${ui.tab==="shop"?"Escolha um item para ver o que ele faz e comprar.":ui.tab==="dex"?"Escolha um item para ver o que ele faz.":"Escolha um item para ver o que ele faz."}</p></div>`}${ui.tab==="bag"?teamPanel(null):""}`;return;}
+    const r=read(e),g=groupOf(e),mine=e.src==="bag"||e.src==="inv";
+    const have=mine?e.qty:owned().filter(o=>o.apiName===e.apiName||o.name===e.name).reduce((a,o)=>a+o.qty,0);
+    const n=Math.max(1,ui.buyN||1),can=Math.floor(money()/Math.max(1,e.cost||1)),star=mine&&pinned(e);
+    el.innerHTML=`${shut}<div class="it7-stage g-${g}"><button type="button" class="it7-pedestal" data-it="poke" aria-label="Examinar ${esc(e.name)}">${face(e,96)}</button>
+        ${mine?`<button type="button" class="it8-pin" data-it="pin" aria-pressed="${star}" title="${star?"Tirar dos favoritos":"Pôr nos favoritos"}" aria-label="Favorito">${star?"★":"☆"}</button>`:""}
         <b class="it7-name">${esc(e.name)}</b>
-        <small class="it7-sub">${ico(GROUP_ICO[g]||"box","it7-px sm")}${esc(GROUPS.find(x=>x[0]===g)?.[1]||"Item")}${e.src==="inv"?" · Inventário":e.src==="bag"?" · Bolsa":""}${have?` · <b>você tem ${have}</b>`:""}</small></div>
+        <small class="it7-sub">${esc(GROUPS.find(x=>x[0]===g)?.[1]||"Item")}${have?` · você tem <b>${have}</b>`:""}</small></div>
       ${r.tags.length?`<div class="it7-tags">${tagChips(r,10)}</div>`:""}
       <p class="it7-desc">${esc(e.description||"Sem descrição.")}</p>
-      ${r.usableInBattle&&r.held?`<p class="it7-note">⚔ Funciona sozinho nas batalhas da Arena quando o Pokémon segura o item.</p>`:""}
+      ${r.usableInBattle&&r.held?`<p class="it7-note">Funciona sozinho na Arena quando o Pokémon segura o item.</p>`:""}
+      ${mine?teamPanel(e):""}
       ${e.src==="inv"&&e.custom?fxEditor(e.fx||R.KNOWN.find(k=>k.rx.test(e.name))?.fx,`data-name="${esc(e.name)}"`):""}
       <div class="it7-acts">
-        ${usable&&p?`<button type="button" class="it7-btn go" data-it="use">Usar em ${esc(p.name)}</button>`:""}
-        ${holdable?`<div class="it7-give"><small>Dar para segurar:</small><div>${team.map(x=>{let im="";try{im=displayPokemonImage(x)||"";}catch(err){}return `<button type="button" data-it="give" data-p="${esc(String(x.id))}" title="${esc(x.name)}${x.heldItem?` (segura ${esc(x.heldItem)})`:""}">${im?`<img src="${esc(im)}" alt="" width="34" height="34">`:"◓"}<span>${esc(x.name)}</span>${x.heldItem?`<em>${esc(x.heldItem)}</em>`:""}</button>`;}).join("")}</div></div>`:""}
-        ${(e.src==="bag"||e.src==="inv")&&e.qty>0?`<details class="it7-out"${ui.outOpen?" open":""}><summary>${ico("box","it7-px sm")} Tirar da Mochila <small>usado fora da ficha, perdido, dado…</small></summary>
+        ${e.src==="bag"&&g==="ball"?`<button type="button" class="it7-btn go" data-it="throw">Lançar ${esc(e.name)}</button>`:""}
+        ${mine&&e.qty>0?`<details class="it7-out"${ui.outOpen?" open":""}><summary>Tirar da Mochila <small>usado fora da ficha, perdido, dado</small></summary>
           <div class="it7-out-row"><div class="it7-step"><button type="button" data-it="outq" data-d="-1" aria-label="Menos">−</button><input type="number" min="1" max="${e.qty}" value="${Math.min(ui.outQ||1,e.qty)}" data-it="outn" aria-label="Quantidade"><button type="button" data-it="outq" data-d="1" aria-label="Mais">＋</button></div><small>de ${e.qty}</small></div>
           <div class="it7-out-why">${REASONS.map(([k,l,i])=>`<button type="button" class="it7-btn r-${k}" data-it="out" data-v="${k}">${i} ${l}</button>`).join("")}</div>
           <input class="it7-out-note" data-it="outnote" maxlength="80" placeholder="Anotação (opcional): onde, com quem…">
         </details>`:""}
-        ${e.src==="shop"?`<div class="it7-buy"><button type="button" class="it7-btn go" data-it="buy" data-n="1" ${money()<e.cost?"disabled":""}>Comprar 1 · ${fmtMoney(e.cost)}</button><button type="button" class="it7-btn" data-it="buy" data-n="5" ${money()<e.cost*5?"disabled":""}>×5 · ${fmtMoney(e.cost*5)}</button></div>`:""}
-        ${e.src==="dex"?(e.cost?`<button type="button" class="it7-btn" data-it="toShop" data-id="${esc(e.apiName)}">Ver na Loja de Altamuralha · ${fmtMoney(e.cost)}</button>`:`<p class="it7-note off">Não é vendido em Altamuralha.</p>`):""}
+        ${e.src==="shop"?`<div class="it8-buy"><div class="it7-step"><button type="button" data-it="buyq" data-d="-1" aria-label="Menos">−</button><input type="number" min="1" max="99" value="${n}" data-it="buyn" aria-label="Quantidade"><button type="button" data-it="buyq" data-d="1" aria-label="Mais">＋</button></div><button type="button" class="it7-btn go" data-it="buy" data-n="${n}" ${can<n?"disabled":""}>Comprar por ${fmtMoney(e.cost*n)}</button></div><p class="it7-note${can<n?" off":""}">${can<n?`Faltam ${fmtMoney(e.cost*n-money())}.`:`Sobram ${fmtMoney(money()-e.cost*n)} na carteira.`}</p>`:""}
+        ${e.src==="dex"?(e.cost?`<button type="button" class="it7-btn" data-it="toShop" data-id="${esc(e.apiName)}">Ver na Loja por ${fmtMoney(e.cost)}</button>`:`<p class="it7-note off">Não é vendido em Altamuralha.</p>`):""}
       </div>`;
+  }
+
+  /* ---------- Movimento: o item voa até o Pokémon ---------- */
+  const monEl=p=>[...box.querySelectorAll(".it8-mon")].find(x=>x.dataset.p===String(p.id));
+  function fly(from,to,html){
+    if(calm()||!from||!to)return Promise.resolve();
+    const a=from.getBoundingClientRect?from.getBoundingClientRect():from,b=to.getBoundingClientRect(),d=document.createElement("span");
+    if(!a.width||!b.width)return Promise.resolve();
+    d.className="it8-fly";d.innerHTML=html;d.style.left=a.left+a.width/2-28+"px";d.style.top=a.top+a.height/2-28+"px";document.body.appendChild(d);
+    const dx=b.left+b.width/2-a.left-a.width/2,dy=b.top+b.height*.38-a.top-a.height/2,up=Math.min(-60,dy/2-70);
+    return d.animate([{transform:"scale(1)"},{transform:`translate(${dx*.5}px,${up}px) rotate(200deg) scale(1.35)`,offset:.5,easing:"ease-in"},{transform:`translate(${dx}px,${dy}px) rotate(360deg) scale(.5)`}],{duration:460,easing:"ease-out"}).finished.catch(()=>{}).then(()=>d.remove());
+  }
+  function burst(p,text,cls=""){
+    const el=monEl(p);if(!el)return;el.classList.add(cls==="no"?"nope":"yay");setTimeout(()=>el.classList.remove("nope","yay"),700);
+    if(!text)return;const r=el.getBoundingClientRect(),t=document.createElement("b");t.className="it8-float "+cls;t.textContent=text;t.style.left=r.left+r.width/2+"px";t.style.top=r.top+6+"px";document.body.appendChild(t);setTimeout(()=>t.remove(),1100);
+  }
+  let busy=false;
+  async function act(e,p,mode,from){
+    if(!e||!p||busy)return;busy=true;
+    try{
+      await fly(from||box.querySelector(".it7-pedestal")||box.querySelector(".it8-slot.on"),monEl(p),face(e,56));
+      if(mode==="hold"){giveTo(p,e);if(!findEntry(ui.sel))ui.sel=null;render();burst(p,"Segurando!");return;}
+      const h0=Number(p.currentHp||0),c0=(p.conditions||[]).length,l0=Number(p.level||1),ok=useOn(e,p);
+      if(!findEntry(ui.sel))ui.sel=null;render();
+      const dh=Number(p.currentHp||0)-h0,dc=c0-(p.conditions||[]).length;
+      burst(p,!ok?"":dh>0?`+${dh} HP`:dc>0?"Curado!":Number(p.level||1)>l0?"Subiu de nível!":"Usado!",ok?"":"no");if(ok)sfx("select");
+    }finally{busy=false;}
+  }
+  /* quando dá para usar e segurar, pergunta ali mesmo */
+  function ask(e,p,from){
+    const m=modes(e);if(!m.length){toast(`${e.name} não age direto em um Pokémon.`);burst(p,"","no");return;}
+    if(m.length===1){act(e,p,m[0],from);return;}
+    box.querySelector(".it8-ask")?.remove();const el=monEl(p);if(!el)return;
+    const w=box.querySelector(".it7-win"),a=el.getBoundingClientRect(),b=w.getBoundingClientRect(),d=document.createElement("div");d.className="it8-ask";d.style.left=Math.min(b.width-190,Math.max(8,a.left-b.left+a.width/2-90))+"px";d.style.top=a.top-b.top-54+"px";
+    d.innerHTML=`<button type="button">Usar</button><button type="button">Segurar</button>`;w.appendChild(d);
+    [...d.children].forEach((x,i)=>{x.onclick=ev=>{ev.stopPropagation();d.remove();act(e,p,i?"hold":"use",from);};});d.firstChild.focus();
+  }
+  function bindDrag(root){
+    let st=null;
+    const over=ev=>document.elementFromPoint(ev.clientX,ev.clientY)?.closest?.(".it8-mon");
+    root.addEventListener("pointerdown",ev=>{
+      const b=ev.target.closest(".it8-slot");if(!b||ui.tab!=="bag"||ev.button||ev.pointerType==="touch")return;
+      const e=findEntry(b.dataset.id);if(e)st={e,b,x:ev.clientX,y:ev.clientY,g:null,t:null};
+    });
+    window.addEventListener("pointermove",ev=>{
+      if(!st)return;
+      if(!st.g){if(Math.hypot(ev.clientX-st.x,ev.clientY-st.y)<7)return;
+        st.g=document.createElement("span");st.g.className="it8-fly drag";st.g.innerHTML=face(st.e,56);document.body.appendChild(st.g);st.b.classList.add("lifted");
+        // com o arrasto, a Equipe mostra quem precisa do item
+        const m=modes(st.e);root.querySelectorAll(".it8-mon").forEach(x=>{const p=teamNow().find(q=>String(q.id)===x.dataset.p);x.classList.toggle("need",!!p&&needs(p,usableIn(st.e)));x.classList.toggle("off",!m.length);x.disabled=false;});
+        root.querySelector(".it8-team")?.classList.add("live","drop");root.querySelector(".it8-team")?.scrollIntoView({block:"nearest"});sfx("type");}
+      st.g.style.left=ev.clientX-28+"px";st.g.style.top=ev.clientY-34+"px";
+      const t=over(ev);if(t!==st.t){st.t?.classList.remove("over");t?.classList.add("over");st.t=t;}
+      ev.preventDefault();
+    });
+    const end=ev=>{
+      if(!st)return;const s=st;st=null;if(!s.g)return;
+      const r=s.g.getBoundingClientRect();s.g.remove();s.b.classList.remove("lifted");s.t?.classList.remove("over");
+      const stop=x=>{x.stopPropagation();x.preventDefault();};window.addEventListener("click",stop,{capture:true,once:true});setTimeout(()=>window.removeEventListener("click",stop,true),0);
+      const p=ev.type==="pointerup"&&s.t?teamNow().find(q=>String(q.id)===s.t.dataset.p):null;
+      if(p)ask(s.e,p,r);else renderDetail();
+    };
+    window.addEventListener("pointerup",end);window.addEventListener("pointercancel",end);
+    root.addEventListener("dragstart",e=>{if(e.target.closest(".it7-win"))e.preventDefault();});
+    // o pedestal acompanha o mouse
+    root.addEventListener("pointermove",ev=>{const s=ev.target.closest?.(".it7-stage");if(!s||ev.pointerType==="touch"||calm())return;const r=s.getBoundingClientRect();s.style.setProperty("--rx",((ev.clientY-r.top)/r.height-.5)*-14+"deg");s.style.setProperty("--ry",((ev.clientX-r.left)/r.width-.5)*22+"deg");});
+  }
+  /* setas andam pelos espaços */
+  function bindKeys(root){
+    root.addEventListener("keydown",ev=>{
+      if(ev.key==="ArrowDown"&&ev.target.matches?.("[data-it=q]")){ev.preventDefault();root.querySelector(".it8-slot")?.focus();return;}
+      const b=ev.target.closest?.(".it8-slot");if(!b||!/^Arrow/.test(ev.key))return;ev.preventDefault();
+      const all=[...root.querySelectorAll(".it8-slot")],i=all.indexOf(b);let t=null;
+      if(ev.key==="ArrowRight")t=all[i+1];else if(ev.key==="ArrowLeft")t=all[i-1];
+      else{const r=b.getBoundingClientRect(),d=ev.key==="ArrowDown"?1:-1,c=all.map(x=>[x,x.getBoundingClientRect()]).filter(([,q])=>(q.top-r.top)*d>4);
+        const y=d>0?Math.min(...c.map(x=>x[1].top)):Math.max(...c.map(x=>x[1].top));t=c.filter(x=>Math.abs(x[1].top-y)<4).sort((m,n)=>Math.abs(m[1].left-r.left)-Math.abs(n[1].left-r.left))[0]?.[0];}
+      t?.focus();t?.scrollIntoView({block:"nearest"});
+    });
   }
   function outView(){
     const L=log(),f=ui.outF||"all",list=L.filter(x=>f==="all"||x.reason===f);
@@ -511,15 +670,22 @@
     const ext=(window.hhItemsTabs||[]).find(t=>t.key===ui.tab);
     if(ext?.onClick?.(a,b,e)===true)return;
     if(a==="close")close();
-    else if(a==="tab"){ui.tab=b.dataset.v;ui.sel=null;ui.page=1;if(ui.tab!=="bag")ui.group=ui.group==="held"&&ui.tab==="shop"?"held":"all";ui.q="";sfx("select");render();}
-    else if(a==="group"){ui.group=b.dataset.v;ui.page=1;box.querySelectorAll(".it7-pockets button").forEach(x=>x.classList.toggle("on",x===b));renderList();sfx("select");}
-    else if(a==="sel"){ui.create=false;ui.outQ=1;ui.sel=b.dataset.id;box.querySelectorAll(".it7-card").forEach(x=>x.classList.toggle("on",x===b));renderDetail();sfx("select");if(matchMedia("(max-width:760px)").matches)box.querySelector(".it7-detail")?.scrollIntoView({behavior:"smooth",block:"start"});}
+    else if(a==="tab"){ui.tab=b.dataset.v;ui.sel=null;ui.create=false;ui.page=1;if(ui.tab!=="bag")ui.group=ui.group==="held"&&ui.tab==="shop"?"held":"all";ui.q="";pour=true;sfx("select");render();}
+    else if(a==="group"){ui.group=b.dataset.v;ui.page=1;box.querySelectorAll(".it7-pockets button").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",String(x===b));});pour=true;renderList();const l=box.querySelector(".it7-list");if(l)l.scrollTop=0;sfx("select");}
+    else if(a==="sel"){ui.create=false;ui.outQ=1;ui.buyN=1;ui.outOpen=false;ui.sel=b.dataset.id;ui.mode="use";box.querySelectorAll(".it8-slot").forEach(x=>x.classList.toggle("on",x===b));renderDetail();const d=box.querySelector(".it7-detail");if(d){d.scrollTop=0;d.classList.remove("swap");void d.offsetWidth;d.classList.add("swap");clearTimeout(d._s);d._s=setTimeout(()=>d.classList.remove("swap"),500);}sfx("select");}
+    else if(a==="unsel"){ui.sel=null;ui.create=false;box.querySelectorAll(".it8-slot.on").forEach(x=>x.classList.remove("on"));renderDetail();}
+    else if(a==="view"){setPref({view:PREF.view==="list"?"grid":"list"});pour=true;render();sfx("select");}
+    else if(a==="mode"){ui.mode=b.dataset.v;renderDetail();sfx("select");}
+    else if(a==="poke"){if(!calm())b.firstElementChild?.animate([{transform:"none"},{transform:"translateY(-16px) rotate(-14deg) scale(1.12)"},{transform:"rotate(12deg)"},{transform:"none"}],{duration:480,easing:"ease-out"});sfx("type");}
+    else if(a==="pin"){const e2=findEntry(ui.sel);if(!e2)return;const k=low(e2.name),L=pins(),i=L.indexOf(k);if(i>=0)L.splice(i,1);else L.push(k);save();sfx("select");render();}
+    else if(a==="quick"){const e2=findEntry(b.dataset.id),p=teamNow().find(x=>String(x.id)===b.dataset.p);act(e2,p,"use",b.querySelector(".it8-face"));}
+    else if(a==="target"){const e2=ui.sel&&findEntry(ui.sel),p=teamNow().find(x=>String(x.id)===b.dataset.p);if(!e2){ui.tab="team";ui.sel=null;render();return;}const m=modes(e2);act(e2,p,m.includes(ui.mode)?ui.mode:m[0]);}
+    else if(a==="throw"){const e2=findEntry(ui.sel);if(e2?.slug){close();try{useBagItem(e2.slug);}catch(err){console.error(err);}}}
+    else if(a==="buyq"){ui.buyN=Math.max(1,Math.min(99,(ui.buyN||1)+Number(b.dataset.d)));renderDetail();box.querySelector(`[data-it=buyq][data-d="${b.dataset.d}"]`)?.focus();}
     else if(a==="more"){ui.page++;renderList();}
-    else if(a==="use"){useOn(findEntry(ui.sel));}
-    else if(a==="give"){const p=(state.pokemon||[]).find(x=>String(x.id)===b.dataset.p);giveTo(p,findEntry(ui.sel));render();}
     else if(a==="take"){const p=(state.pokemon||[]).find(x=>String(x.id)===b.dataset.p);takeFrom(p);render();}
-    else if(a==="pickFor"){ui.tab="bag";ui.group="held";ui.sel=null;render();toast("Escolha um item segurado e toque no Pokémon em “Dar para segurar”.");}
-    else if(a==="buy"){const e2=findEntry(ui.sel);if(e2?.item)buy(e2.item,Number(b.dataset.n||1));render();}
+    else if(a==="pickFor"){ui.tab="bag";ui.group="held";ui.sel=null;ui.mode="hold";pour=true;render();toast("Escolha um item e toque no Pokémon que vai segurar.");}
+    else if(a==="buy"){const e2=findEntry(ui.sel);if(!e2?.item)return;const m0=money();buy(e2.item,Number(b.dataset.n||1));const paid=money()<m0;if(paid)fly(box.querySelector(".it7-pedestal"),box.querySelector(".it7-logo"),face(e2,56));ui.buyN=1;render();if(paid)box.querySelector(".it7-wallet")?.classList.add("spent");}
     else if(a==="toShop"){ui.tab="shop";ui.sel="shop:"+b.dataset.id;ui.group="all";render();}
     else if(a==="outq"){const n=box.querySelector("[data-it=outn]");if(n){n.value=Math.max(1,Math.min(Number(n.max||1),Number(n.value||1)+Number(b.dataset.d)));ui.outQ=Number(n.value);}}
     else if(a==="out"){const e2=findEntry(ui.sel);if(!e2)return;const n=Math.max(1,Number(box.querySelector("[data-it=outn]")?.value||1));const note=box.querySelector("[data-it=outnote]")?.value||"";
@@ -527,7 +693,7 @@
       try{renderAll();}catch(err){}save();sfx("cancel");
       toast(`${RLAB[b.dataset.v][2]} ${e2.name} ×${took} saiu da Mochila (${RLAB[b.dataset.v][1].toLowerCase()}). Dá para devolver em Saídas.`);
       if(!findEntry(ui.sel))ui.sel=null;render();}
-    else if(a==="create"){ui.create=true;ui.draft={};ui.sel=null;renderDetail();sfx("page");if(matchMedia("(max-width:760px)").matches)box.querySelector(".it7-detail")?.scrollIntoView({behavior:"smooth",block:"start"});}
+    else if(a==="create"){ui.create=true;ui.draft={};ui.sel=null;renderDetail();sfx("page");}
     else if(a==="createcancel"){ui.create=false;renderDetail();}
     else if(a==="fxsave"){const scope=b.closest(".it7-fxed");const fx=readFx(scope);saveFx(b.dataset.name,fx);ui.fxOpen=true;sfx("select");toast(Object.keys(fx).length?`⚙ Efeito de ${b.dataset.name} salvo.`:`Efeito de ${b.dataset.name} removido.`);render();}
     else if(a==="fxfor"){ui.fxFor=ui.fxFor===b.dataset.p?null:b.dataset.p;render();}
