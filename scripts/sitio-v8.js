@@ -106,7 +106,7 @@
   let ROW=[],FLAT=[],OCC=new Map(),baseSolid=null,baseMap=null,fx=[],shake=new Map(),hits=new Map(),flagKey="",RS=[];
   const mask=(x,y,f)=>(f(cell(x,y-1))?1:0)|(f(cell(x+1,y))?2:0)|(f(cell(x,y+1))?4:0)|(f(cell(x-1,y))?8:0);
   const isSoil=v=>v&&(v.t==="q"||v.t==="c");
-  function flags(){const s=A()?.state;if(!s)return {};const o={lv:s.level||0,farm:s.build?.farm||0,apr:s.build?.apricorn||0,forge:s.build?.forge||0,toca:s.build?.toca||0,lotes:SM.LOTS.map((_,i)=>s.lots?.[i]?.o||"").join(","),beds:s.plots.length,trees:PR("matriz")?0:s.trees.length,orch:s.orchard.length,...Object.fromEntries(["moinho","matriz","termas","mina","farol","estatua","crcasa","crninho","crchoca","crlago","crsorte"].map(k=>[k,PR(k)]))};for(const k in OBRAS)o[k]=S.cells["o:"+k]?1:0;return o;}
+  function flags(){const s=A()?.state;if(!s)return {};const o={lv:s.level||0,farm:s.build?.farm||0,apr:s.build?.apricorn||0,forge:s.build?.forge||0,toca:s.build?.toca||0,academia:s.build?.academia||0,lotes:SM.LOTS.map((_,i)=>s.lots?.[i]?.o||"").join(","),beds:s.plots.length,trees:PR("matriz")?0:s.trees.length,orch:s.orchard.length,...Object.fromEntries(["moinho","matriz","termas","mina","farol","estatua","crcasa","crninho","crchoca","crlago","crsorte"].map(k=>[k,PR(k)]))};for(const k in OBRAS)o[k]=S.cells["o:"+k]?1:0;return o;}
   function refresh(){
     const m=W().cur;if(!on||!m||m.region!=="chale")return;
     {const q=/^sitio-(estufa|toca)-(\d)$/.exec(m.id);if(q&&A()?.state&&A().lots()[q[2]]?.o!==q[1]&&!W().moving){const [x,y]=SM.LOTS[q[2]];W().enter("sitio",x+3,y+2,"down",{now:1,quiet:1});return;}}
@@ -354,7 +354,7 @@
     if(a.t==="lote"){lotAsk(i);return true;}
     if(a.t==="coleta"){lotGet(i,x,y);return true;}
     if(a.t==="obra"){obra(a.v);return true;}
-    if(a.t==="terreno"){const B=c.BUILDS[a.v],L=B.levels;W().say("",[a.v==="toca"?`Aqui cabe a Casa dos Pokémon: ${L[1].desc}`:a.v==="farm"?"Aqui cabe uma estufa. Ela vem com a Horta no nível 4.":`Terreno da ${a.v==="forge"?"Forja":"fazenda de Apricorn"}: ${L[1].desc}`],v=>{if(v==="y")c.openOver("construir");},[["y","Ver melhorias"],["n","Agora não"]]);return true;}
+    if(a.t==="terreno"){const B=c.BUILDS[a.v],L=B.levels;W().say("",[a.v==="toca"?`Aqui cabe a Casa dos Pokémon: ${L[1].desc}`:a.v==="academia"?`Aqui cabe a Academia: ${L[1].desc}`:a.v==="farm"?"Aqui cabe uma estufa. Ela vem com a Horta no nível 4.":`Terreno da ${a.v==="forge"?"Forja":"fazenda de Apricorn"}: ${L[1].desc}`],v=>{if(v==="y")c.openOver("construir");},[["y","Ver melhorias"],["n","Agora não"]]);return true;}
     if(a.t==="canteiro"){if(i>=s.plots.length){W().say("",["Este canteiro ainda está coberto de mato. Uma reforma do chalé libera mais."]);return true;}
       const p=s.plots[i];if(!p){seedModal(v=>run(()=>c.plant(i,v)),1);return true;}
       if(now()>=p.end){W().swing("mao",()=>{noise("leaf");dust(x,y,DUST.leaf);});run(()=>c.harvest(i));return true;}
@@ -376,7 +376,7 @@
   const VILA=[{id:"lyra",n:"Lyra",z:"z-vlyra",say:["Fica à vontade. Só não mexe no meu violão.","A mesa anda caprichando neste sítio, hein?","Se cansar da estrada, tem sofá aqui."]},{id:"kleon",n:"Kleon",z:"z-vkleon",say:["As plantas daqui estão mais bonitas a cada dia.","Já deu água para a horta hoje?","Tem um quarto vago aqui. Quem será que vem?"]},{id:"adrien",n:"Adrien",z:"z-vadrien",say:["Eu estava lendo sobre os ventos de Helikon.","Aquela Rua dos Lotes vai longe, pode anotar.","Silêncio bom, o desta casa."]}];
   /* se o Mestre está jogando com um deles, ele não aparece em dobro */
   const asPlayer=id=>HOOKS.look()===id||(W().peers||[]).some(o=>o.look===id&&o.map);
-  function vilaPeople(m){if(m.id!=="sitio"&&m.id!=="sitio-vila")return [];const nt=dayTk()==="night",sl=Math.floor(now()/(2*H)),L=[];
+  function vilaPeople(m){if(m.id==="sitio-academia")return [{id:"carateca",nm:"Instrutor",x:13,y:6,face:"down",walk:0,say:[A().acad.all().length?"Postura firme! Eles estão indo bem.":"O tatame está vazio. Traga alguém para treinar!"],act:"academia"}];if(m.id!=="sitio"&&m.id!=="sitio-vila")return [];const nt=dayTk()==="night",sl=Math.floor(now()/(2*H)),L=[];
     VILA.forEach((q,i)=>{if(asPlayer(q.id))return;const r=h2(sl,i,55),at=nt||r<.3?q.z:r<.65?"z-vsala":"fora";let p=null;
       if(m.id==="sitio"){if(at!=="fora")return;const S_=[];for(let y=28;y<35;y++)for(let x=62;x<71;x++)if(m.reach[y*m.w+x]&&!m.solid[y*m.w+x]&&!m.warps.has(y*m.w+x)&&!L.some(o=>o.x===x&&o.y===y))S_.push([x,y]);p=S_[Math.floor(h2(sl,i,56)*S_.length)];}
       else if(at!=="fora"){const S_=(CA()?.spots(at)||[]).filter(([x,y])=>!L.some(o=>o.x===x&&o.y===y));p=S_[Math.floor(h2(sl,i,57)*S_.length)];}
@@ -391,14 +391,16 @@
 
   /* ---------- moradores: os Pokémon que moram no chalé passeiam e ajudam ---------- */
   function syncRes(){
-    const s=A()?.state;if(!s)return;const live=s.residents.filter(r=>!r.job),ids=new Set(live.map(r=>r.key));RS=RS.filter(q=>ids.has(q.key));
+    const s=A()?.state;if(!s)return;const AK=A().acad?.all?.()||[],live=[...s.residents.filter(r=>!r.job),...AK.filter(q=>!s.residents.some(r=>r.key===q.key)).map(q=>({...q,owner:q.by,ownerName:q.byName}))],ids=new Set(live.map(r=>r.key));RS=RS.filter(q=>ids.has(q.key));
     live.forEach((r,i)=>{const h=homeOf(r,i);let q=RS.find(z=>z.key===r.key);if(q&&q.map===h[0]&&q.at===h.join()){q.r=r;return;}
       if(!q){q={key:r.key,i,dir:"left",wait:Math.random()*3,job:20+Math.random()*30,im:null};const im=new Image();if(/^https?:/.test(r.img||""))im.crossOrigin="anonymous";im.onload=()=>{q.im=W().crop(im,38);};if(r.img)im.src=r.img;RS.push(q);}
       Object.assign(q,{r,at:h.join(),map:h[0],hx:h[1],hy:h[2],hr:h[3],tool:h[4]||"",box:h[5]||null,mv:null,x:h[1],y:h[2]});const m=W().map(h[0]),L=[];for(let y=h[2]-3;y<=h[2]+3;y++)for(let x=h[1]-4;x<=h[1]+4;x++)if(m&&x>0&&y>0&&x<m.w&&y<m.h&&m.reach[y*m.w+x]&&!m.solid[y*m.w+x]&&!m.warps.has(y*m.w+x)&&(!h[5]||x>=h[5][0]&&y>=h[5][1]&&x<=h[5][2]&&y<=h[5][3])&&!RS.some(z=>z!==q&&z.map===h[0]&&z.x===x&&z.y===y))L.push([x,y]);if(L.length)[q.x,q.y]=L[Math.floor(h2(i,h[1],41)*L.length)];q.px=q.x*T;q.py=q.y*T;});
   }
   /* onde cada morador fica: no posto, no campo, ou descansando dentro de casa */
   const POST={rancho:["sitio",16,55,3,"🥛"],pomar:["sitio",27,24,5,"🍎"],apiario:["sitio",38,26,3,"🍯"],mina:["sitio",29,19,3,"⛏️"],mata:["sitio",12,33,5,"🪵"],regar:["sitio",56,48,9,"💧"],colher:["sitio",56,48,9,"🧺"],plantar:["sitio",56,48,9,"🌱"],cozinha:["sitio-casa",7,6,3,"🍳"]};
-  function homeOf(r,i){const pn=A()?.pens?.().findIndex(d=>d.a===r.key||d.b===r.key);if(pn>=0)return ["sitio",pn?40:37,53,2,A().pens()[pn].ok?"❤️":"",SM.CRB];const k=r.trab?.k;if(POST[k])return POST[k];const q=h2(i+3,Math.floor(now()/(3*H)),9),nt=dayTk()==="night",L=[...(A()?.state?.build?.toca?["sitio-toca"]:[]),...SM.LOTS.map((_,j)=>A()?.state?.lots?.[j]?.o==="toca"?"sitio-toca-"+j:"").filter(Boolean)];return q<(nt?.8:.35)?(L.length?[L[i%L.length],10,9,7]:["sitio-casa",8,21,5]):["sitio",50,36,16];}
+  /* na Academia: quem vê TM senta na frente do telão, os outros ficam nos tatames */
+  const MATS_=[[10,9],[13,10],[16,9],[19,10],[12,11],[18,11]];
+  function homeOf(r,i){const ac=A()?.acad?.info?.(r.key);if(ac){const n=A().acad.all().filter(q=>(q.k==="tv")===(ac.k==="tv")).findIndex(q=>q.key===r.key);if(ac.k==="tv")return ["sitio-academia",3+n%3,8,1,"📺",[3,7,6,9]];const q=MATS_[n%6];return ["sitio-academia",q[0],q[1],2,ac.k==="abil"?"✨":"💪",[9,8,19,12]];}const pn=A()?.pens?.().findIndex(d=>d.a===r.key||d.b===r.key);if(pn>=0)return ["sitio",pn?40:37,53,2,A().pens()[pn].ok?"❤️":"",SM.CRB];const k=r.trab?.k;if(POST[k])return POST[k];const q=h2(i+3,Math.floor(now()/(3*H)),9),nt=dayTk()==="night",L=[...(A()?.state?.build?.toca?["sitio-toca"]:[]),...SM.LOTS.map((_,j)=>A()?.state?.lots?.[j]?.o==="toca"?"sitio-toca-"+j:"").filter(Boolean)];return q<(nt?.8:.35)?(L.length?[L[i%L.length],10,9,7]:["sitio-casa",8,21,5]):["sitio",50,36,16];}
   const leader=()=>{const me=window.hhParty?.id?.()||"";return !(W().peers||[]).some(o=>o.id<me);};
   function stepRes(dt,m){
     for(const q of RS){if(q.map!==m.id)continue;
@@ -411,7 +413,7 @@
   }
   function pet(q){q.joy=clock;q.e="❤️";q.et=clock;q.wait=2.5;sfx("select");const t=trainer(),d=today(),mine=q.r.owner===A().me();let more="";
     if(mine){const c=t.sitioPet=t.sitioPet?.d===d?t.sitioPet:{d,k:[]};if(!c.k.includes(q.r.mon)){c.k.push(q.r.mon);const p=(state.pokemon||[]).find(z=>z.id===q.r.mon);if(p){try{window.hhLife?.addHappy(p,1);more=" Felicidade +1.";}catch(e){}save();}}}
-    W().say(q.r.name,[pick([q.r.trab?`${q.r.name} parou o serviço um minutinho para te ver.`:`${q.r.name} está adorando o sítio.`,`${q.r.name} se encostou em você.`,`${q.r.name} fez uma dancinha!`])+more,...(z=>z?[`Próxima entrega: ${z.name} em ${time(Math.max(0,z.at-now()))}.`]:[])(A().nextOf(A().state.residents.find(z=>z.key===q.key)))]);}
+    W().say(q.r.name,[pick([q.r.trab?`${q.r.name} parou o serviço um minutinho para te ver.`:`${q.r.name} está adorando o sítio.`,`${q.r.name} se encostou em você.`,`${q.r.name} fez uma dancinha!`])+more,...(z=>z?[`Próxima entrega: ${z.name} em ${time(Math.max(0,z.at-now()))}.`]:[])(A().nextOf(A().state.residents.find(z=>z.key===q.key))),...(z=>z?[`${z.k==="tv"?"Assistindo ao TM de":"Treinando"} ${z.w}: aula ${z.n} de ${z.req}. Aprende em ${time(Math.max(0,z.end-now()))}.`]:[])(A().acad.info(q.key))]);}
 
   /* ---------- pedido do dia ---------- */
   function order(){const d=dayN(),q=h2(d,5,21),pr=PRIZE[Math.floor(h2(d,6,22)*PRIZE.length)];if(q<.5){const C=A().CROPS.slice(0,6),c=C[Math.floor(h2(d,7,23)*C.length)];return {slug:c.slug,n:4+Math.floor(h2(d,8,24)*5),pr,d};}const k=["madeira","pedra","fibra"][Math.floor(h2(d,7,23)*3)];return {mat:k,n:15+5*Math.floor(h2(d,8,24)*5),pr,d};}
@@ -488,7 +490,7 @@
     modal("Tempos",`<section class="st8-clk"><h4>Próximas entregas</h4>${L.length?L.map(q=>`<button type="button" data-st="clk" data-v="${q.tab}" class="${q.ok?"ok":""}">${q.h}<span><b>${esc(q.t)}</b><small>${esc(q.sub)}</small>${q.from&&!q.ok?`<i class="bar"><i style="width:${Math.max(2,Math.min(100,Math.round(100*(now()-q.from)/Math.max(1,q.at-q.from))))}%"></i></i>`:""}</span>${clkT(q)}</button>`).join(""):"<p>Nada em andamento agora.</p>"}</section>${tp?tp.html():""}`,temposModal);}
   function paintClk(){let d=false;for(const e of root.querySelectorAll(".st8-modal .ch7-t")){const t=Number(e.dataset.end)-now();if(t>0)e.textContent=time(t);else if(e.textContent!=="pronto")d=true;}if(d&&ui.modal==="Tempos"){const c=root.querySelector(".st8-card"),y=c.scrollTop;temposModal();root.querySelector(".st8-card").scrollTop=y;}}
   /* entregas dos postos chegando enquanto se joga */
-  async function deliverPosts(){const L=await A().settle();if(!on||!L?.length)return;for(const g of L){const q=RS.find(z=>z.key===g.key);if(q){q.joy=clock;q.e="🎁";q.et=clock;}}
+  async function deliverPosts(){const L=await A().settle();const K=await A().acad.sync();if(!on)return;if(K.length){syncRes();const F=K.filter(q=>q.end);if(F.length)W().call(F.map(q=>`<b>${esc(q.name)}</b> aprendeu ${esc(q.w)}!`).join("<br>"),"",null,9000);}if(!L?.length)return;for(const g of L){const q=RS.find(z=>z.key===g.key);if(q){q.joy=clock;q.e="🎁";q.et=clock;}}
     const nm=k=>WK.PN[k]||MN[k]||A().itemName(k.slice(1)+"-berry");W().call(L.slice(0,3).map(g=>`<b>${esc(g.name)}</b> trouxe ${[...Object.entries(g.store).map(([k,n])=>`${esc(nm(k))} ×${n}`),...Object.entries(g.items).map(([k,n])=>`${esc(A().itemName(k))} ×${n}`)].join(", ")}`).join("<br>"),"",null,6000);hud();}
   function barnModal(){modal("Celeiro",`<section><h4>Guardado</h4><div class="st8-store">${MATS.map(k=>`<span>${ico("ic_"+k,38)}<b>${S.store[k]||0}</b><small>${MN[k]}</small></span>`).join("")}</div></section><section><h4>Obras do sítio</h4><ul class="st8-obras">${Object.entries(OBRAS).map(([k,o])=>`<li class="${S.cells["o:"+k]?"ok":""}"><b>${o.n}</b><small>${S.cells["o:"+k]?"Pronta":Object.entries(o.c).map(([q,n])=>`${n} ${MN[q].toLowerCase()}`).join(", ")}</small></li>`).join("")}</ul></section>`,barnModal);}
   function click(e){
@@ -518,7 +520,7 @@
     pick(m,x,y){if(m.casa){const r=RS.find(q=>q.map===m.id&&Math.round(q.px/T)===x&&Math.abs(q.py/T-y-.5)<1.1);return r?[x,Math.round(r.py/T)]:CA().pick(m,x,y);}for(const j of [0,1,2]){const o=OCC.get((y+j)*m.w+x);if(o&&(j===0||o.a[3]>40+j*12))return [x,y+j];}const v=cell(x,y);if(v?.t==="c"||v?.t==="q"||(v&&/martelo|pa/.test(ui.tool)))return [x,y];if(RS.some(q=>q.map===m.id&&Math.round(q.px/T)===x&&Math.abs(q.py/T-y-.5)<1.1))return [x,Math.round(RS.find(q=>Math.round(q.px/T)===x).py/T)];return null;},
     water(m,{surf,fish}){const su=!surf&&surfer(),O=[];if(fish)O.push(["fish","Pescar"]);if(su)O.push(["surf",`Surfar com ${su.name}`]);const go=v=>{if(v==="fish")setTimeout(()=>W().fish(1.1),40);else if(v==="surf")setTimeout(()=>W().surf(su),40);};if(O.length===1){go(O[0][0]);return;}if(O.length)W().say("",["O que fazer?"],go,[...O,["no","Nada"]]);},
     onMap(m){PORY?.onMap();baseMap=null;refresh();hud();},tick(dt,m){stepRes(dt,m);},onMini:hud,onRun:hud,onPeers(){hud();vilaSync();},
-    people:vilaPeople,npcName:n=>n.nm||(n.id==="vendedor"?"Feirante":""),npcAct(a){if(a==="feira")fairModal();},
+    people:vilaPeople,npcName:n=>n.nm||(n.id==="vendedor"?"Feirante":""),npcAct(a){if(a==="feira")fairModal();else if(a==="academia")A().openOver("academia");},
     leave(k){if(k==="sair"){close();return;}if(k==="casa"){sfx("page");CA().go();}else if(k==="fora"){sfx("page");W().enter("sitio",52,31,"down",{door:1});}},
     friend(o){W().say(o.name,["Oi! Bora trabalhar?"],()=>{W().emote("👋");});},
     peer(k,p,o){if(k==="trade")window.hhTrade?.sync();else if(k==="farm")fromPeer(p);else if(k==="home"){A().load().then(()=>{syncRes();refresh();hud();}).catch(()=>{});}else if(k==="say")W().call(`<b>${esc(o.name)}</b>: ${esc(String(p.s||"").slice(0,70))}`,"",null,7000);},
