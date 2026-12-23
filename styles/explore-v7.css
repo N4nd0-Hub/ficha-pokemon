@@ -578,15 +578,7 @@ body.ex7-open #hhLocalSaveButton{display:none!important}
 .ex10-gym span{font-size:18px}.ex10-gym b{font:700 10px var(--cl-pixel,monospace);text-transform:uppercase}.ex10-gym small{margin-left:auto;font:600 11px system-ui,sans-serif;opacity:.75}
 /* vida no mapa: calor do vulcão, poeira do deserto, campo de força */
 .ex10-map-typhon{overflow:hidden}
-.ex10-heat{position:absolute;left:42%;top:4%;width:16%;height:22%;pointer-events:none;background:radial-gradient(ellipse at 50% 80%,rgba(255,150,60,.55),transparent 65%);mix-blend-mode:screen;animation:ex10glow 2.4s ease-in-out infinite}
-@keyframes ex10glow{50%{opacity:.45;transform:scale(1.08)}}
-.ex10-dust{position:absolute;inset:0;pointer-events:none}
-.ex10-dust i{position:absolute;left:-30%;width:30%;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,rgba(255,240,200,.7),transparent);animation:ex10wind 5s linear infinite}
-.ex10-dust i:nth-child(1){top:40%}.ex10-dust i:nth-child(2){top:62%;animation-delay:1.7s;animation-duration:6s}.ex10-dust i:nth-child(3){top:82%;animation-delay:3.1s}
-@keyframes ex10wind{to{left:110%}}
-.ex10-shield{position:absolute;left:72.4%;top:2%;width:20.6%;height:21%;border-radius:50% 50% 0 0/100% 100% 0 0;pointer-events:none;box-shadow:inset 0 0 0 2px rgba(160,230,255,.0);background:radial-gradient(ellipse at 50% 100%,transparent 60%,rgba(140,220,255,.35) 80%,transparent 82%);animation:ex10shield 3s ease-in-out infinite}
-@keyframes ex10shield{50%{opacity:.35}}
-@media (prefers-reduced-motion:reduce){.ex10-heat,.ex10-dust i,.ex10-shield,.ex10-goto{animation:none}}
+@media (prefers-reduced-motion:reduce){.ex10-goto{animation:none}}
 @media (max-width:700px){.ex9-acts>.ex7-lookbtn{display:none}}
 /* em uma coluna, os painéis não grudam nem encolhem: a lista de áreas cobria o botão Explorar */
 @media (max-width:860px){.ex9 .ex8-region,.ex9 .ex9-left,.ex9 .ex9-right{position:static}.ex9{grid-auto-rows:max-content}}
@@ -594,8 +586,8 @@ body.ex7-open #hhLocalSaveButton{display:none!important}
 
 /* mapa novo de Elysius: nomes dos continentes e nuvens das regiões desconhecidas */
 .ex9 .ex7-mapimg{container-type:inline-size}
-.ex10-map-elysius .ex7-maplabel{font-size:clamp(7px,1.12cqw,13px)}
-.ex10-map-elysius .ex7-pin-name{font-size:clamp(7.5px,1.3cqw,14px)}
+:is(.ex10-map-elysius,.ex10-map-typhon) .ex7-maplabel{font-size:clamp(7px,1.12cqw,13px)}
+:is(.ex10-map-elysius,.ex10-map-typhon) .ex7-pin-name{font-size:clamp(7.5px,1.3cqw,14px)}
 .ex7-maplabel.big.land,.ex7-maplabel.big.peak{font:400 clamp(10px,2.5cqw,34px)/1 var(--cl-title,monospace);letter-spacing:.12em;opacity:1}
 .ex7-maplabel.big.land{color:#fffbe0}.ex7-maplabel.big.peak{color:#fff}
 .ex9-fogimg{position:absolute!important;inset:0;width:100%!important;height:100%!important;z-index:1;pointer-events:none;image-rendering:pixelated;animation:ex9-fogm 9s ease-in-out infinite alternate}
@@ -603,7 +595,28 @@ body.ex7-open #hhLocalSaveButton{display:none!important}
 @keyframes ex9-fogm{from{transform:translateX(-.5%)}to{transform:translateX(.6%)}}
 @media (prefers-reduced-motion:reduce){.ex9-fogimg{animation:none}}
 .ex7-waves i:nth-child(1){left:9%;top:5%}.ex7-waves i:nth-child(2){left:52%;top:88%}.ex7-waves i:nth-child(3){left:18%;top:97%}.ex7-waves i:nth-child(4){left:97%;top:80%}.ex7-waves i:nth-child(5){left:58%;top:8%}.ex7-waves i:nth-child(6){left:36%;top:27%}
-@container (max-width:520px){.ex10-map-elysius .ex7-maplabel:not(.big){display:none}.ex10-map-elysius .ex7-pin-name{padding:1px 4px 1px 2px;gap:3px;border-width:1px}.ex10-map-elysius .ex7-pin-ico{width:12px;height:12px;border-width:1px}.ex10-map-elysius .ex10-goto{padding:3px 5px;font-size:7px;border-width:2px;max-width:58px}}
+@container (max-width:520px){:is(.ex10-map-elysius,.ex10-map-typhon) .ex7-maplabel:not(.big){display:none}:is(.ex10-map-elysius,.ex10-map-typhon) .ex7-pin-name{padding:1px 4px 1px 2px;gap:3px;border-width:1px}:is(.ex10-map-elysius,.ex10-map-typhon) .ex7-pin-ico{width:12px;height:12px;border-width:1px}:is(.ex10-map-elysius,.ex10-map-typhon) .ex10-goto{padding:3px 5px;font-size:7px;border-width:2px;max-width:58px}}
 @media (max-width:700px){.ex9-plaque:has(.ex10-maptabs)>b,.ex9-plaque:has(.ex10-maptabs)>span:first-child{display:none}}
 .ex7-maplabel.big.peak{text-align:center;line-height:1.25}
-@container (max-width:520px){.ex10-map-elysius .ex7-maplabel.big.peak,.ex10-map-elysius .ex10-goto{display:none}}
+@container (max-width:520px){:is(.ex10-map-elysius,.ex10-map-typhon) .ex7-maplabel.big.peak,:is(.ex10-map-elysius,.ex10-map-typhon) .ex10-goto{display:none}}
+
+/* camada viva e cartão da região */
+.ex11-life{position:absolute;inset:0;width:100%;height:100%;z-index:1;image-rendering:pixelated;cursor:pointer}
+.ex9-fogimg{z-index:2}.ex9 .ex7-maplabel{z-index:3}.ex9 .ex7-pin{z-index:4;cursor:pointer}.ex9 .ex7-pin:focus-visible{outline:3px solid #ffd23f;border-radius:8px}
+.ex11-card{--s:system-ui,-apple-system,"Segoe UI",sans-serif;position:absolute;z-index:6;width:min(270px,46%);padding:10px 12px 12px;border:3px solid #181a24;border-radius:14px;background:#fffdf3;color:#1d1f29;box-shadow:0 5px 0 rgba(0,0,0,.45);animation:ex11in .22s cubic-bezier(.2,1.4,.4,1)}
+@keyframes ex11in{from{transform:scale(.85);opacity:0}}
+.ex11-card.r{left:calc(var(--x) + 7%)}.ex11-card.l{right:calc(100% - var(--x) + 7%)}.ex11-card.up{bottom:max(2%,calc(100% - var(--y) - 14%))}.ex11-card.dn{top:max(2%,calc(var(--y) - 14%))}
+.ex11-card *{font-family:var(--s)!important;letter-spacing:normal!important;text-transform:none!important;font-style:normal}
+.ex11-card header{display:flex;align-items:center;gap:9px}.ex11-card header>span{display:grid;place-items:center;width:38px;height:38px;border:2px solid #181a24;border-radius:10px;background:color-mix(in srgb,var(--c) 45%,#fff);font-size:20px}
+.ex11-card header div{flex:1;min-width:0;display:grid}.ex11-card header b{font-size:17px;font-weight:800;line-height:1.15}.ex11-card header small{font-size:12.5px;color:#565b6b;line-height:1.25}
+.ex11-card header button{align-self:start;width:30px;height:30px;border:0;border-radius:8px;background:#ece6d3;color:#1d1f29;font-size:15px;cursor:pointer}
+.ex11-card p{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px;font-size:14px}.ex11-card p i{padding:1px 9px;border-radius:9px;background:color-mix(in srgb,var(--g) 40%,#fff);font-size:13px;font-weight:700}
+.ex11-card ul{display:grid;gap:5px;margin:0;padding:0;list-style:none}.ex11-card li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;font-size:13.5px;font-weight:600}.ex11-card li em{display:flex;gap:3px}.ex11-card .ex7-type{font-size:11px!important;padding:1px 6px}
+.ex11-card strong{display:block;margin-top:9px;font-size:13.5px;color:#a5621a}.ex11-card .go{width:100%;min-height:38px;margin-top:9px;border:2px solid #181a24;border-radius:10px;background:#ffd23f;color:#2a1a00;font-size:14px;font-weight:700;cursor:pointer}
+@container (max-width:520px){.ex11-card,.ex11-card.l,.ex11-card.r{inset:6px 6px auto 6px;width:auto;max-height:calc(100% - 12px);overflow:auto;padding:7px 9px 8px}.ex11-card li{font-size:12.5px}.ex11-card p{margin:5px 0 4px}}
+@media (prefers-reduced-motion:reduce){.ex11-card{animation:none}}
+/* nuvens encostadas na borda respiram sem descobrir o canto */
+.ex9-fogimg.f-aelora,.ex9-fogimg.f-neoastra{animation-name:ex11fog;transform-origin:100% 0}
+.ex9-fogimg.f-lethe{animation-name:ex11fog;transform-origin:0 60%}
+@keyframes ex11fog{to{transform:scale(1.015)}}
+@media (prefers-reduced-motion:reduce){.ex9-fogimg[class]{animation:none}}
