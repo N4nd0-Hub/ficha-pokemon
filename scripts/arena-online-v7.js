@@ -391,7 +391,7 @@
   };
   document.addEventListener("hh:render",onFichaChange);
   document.addEventListener("hh:pokemonchange",onFichaChange);
-  window.hhArena={open,close,wild:o=>startWild(o),aid:(t,p)=>wildAid(t,p),get busy(){return !!B;},get battle(){return B;},get rank(){return RANK;}};
+  window.hhArena={open,close,wild:o=>startWild(o),aid:(t,p)=>wildAid(t,p),bag:o=>bagList(o),get busy(){return !!B;},get battle(){return B;},get rank(){return RANK;}};
 
   /* Botão ⚔ Arena no topo: já foi criado no começo do arquivo (mountArenaBtn) */
 
