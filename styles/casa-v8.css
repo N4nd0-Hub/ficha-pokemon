@@ -1,5 +1,5 @@
 /* A casa por dentro (scripts/casa-v8.js) e o trabalho dos moradores no menu do chalé */
-.st8.inc .st8-hot,.st8.inc .st8-build,.st8.inc .st8-mats{display:none}@media(min-width:861px){.st8.inc .w8-hint{bottom:24px}}
+.st8.inc .st8-hot,.st8.inc .st8-build,.st8.inc .st8-cats,.st8.inc .st8-mats{display:none}@media(min-width:861px){.st8.inc .w8-hint{bottom:24px}}
 .st8.deco .w8-top,.st8.deco .w8-pad,.st8.deco .w8-emotes,.st8.deco .w8-hint,.st8.deco .w8-mini,.st8.deco .w8-place{display:none!important}.st8.deco .w8-cv{touch-action:none;cursor:grab}
 .cas8{position:absolute;z-index:12;right:0;top:0;bottom:0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:10px;width:390px;padding:14px;border-left:4px solid #181a24;background:#fffdf3;color:#1d1f29;box-shadow:inset 3px 0 0 #d9c49e;font:500 15px/1.4 var(--s)}
 .cas8 button{min-height:40px;padding:4px 11px;border:2px solid #d9c49e;border-radius:10px;background:#fff8e6;color:#1d1f29;font:700 14px/1.15 var(--s)!important;cursor:pointer}

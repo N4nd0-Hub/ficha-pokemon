@@ -103,7 +103,7 @@
   /* ---------- montar o mapa: chão, paredes e móveis ---------- */
   let base=null,baseMap=null,key_="",C=null,E=null,clock=0;
   const night=()=>ST()?.dayTk?.()==="night";
-  function refresh(){const m=W().cur;if(!m?.casa||!A()?.state)return;load();if(baseMap!==m){baseMap=m;base=m.solid.slice();key_="";}
+  function refresh(){const m=W().cur;if(!m?.casa||!A()?.state)return;load();if(baseMap!==m){baseMap=m;base=m.base0=m.base0||m.solid.slice();key_="";}
     const s=A().state,k=JSON.stringify([m.id,s.rooms,E&&[E.k,E.layout,E.deco,E.drag?1:0],night(),ready,s.cook,s.meal?.day,Object.entries(s.avatars).map(a=>a[1].id)]);if(k===key_)return;key_=k;C=compose(m,base);W().lights(C.L);W().redraw();}
   function fillTex(g,n,col,x,y,w,h,ox,oy,nt){const s=spr(n,col,nt);if(!s)return;g.save();g.beginPath();g.rect(x,y,w,h);g.clip();for(let j=oy+Math.floor((y-oy)/48)*48;j<y+h;j+=48)for(let i=ox+Math.floor((x-ox)/48)*48;i<x+w;i+=48)g.drawImage(s.c,i,j);g.restore();}
   const floorTex=d=>[AT["hf_"+(d.floor||"madeira")]?"hf_"+(d.floor||"madeira"):"hf_madeira",TINTF.has(d.floor)?d.floorColor||d.color:"x"],wallTex=(d,c)=>{const w=AT["hw_"+(d.wall||"listras")]?d.wall||"listras":"listras";return ["hw_"+w,TINTW.has(w)?(d.wallColor||(w==="lisa"?"#e8d7a8":c)):"x"];};
