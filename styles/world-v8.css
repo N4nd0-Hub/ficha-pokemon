@@ -43,3 +43,4 @@ body.ex7-open .it7{z-index:10090!important}
 body.ex7-open .it8-fly,body.ex7-open .it8-float{z-index:10095!important}
 .w8-sky,.w8-info{white-space:nowrap}
 @media (max-width:860px){.w8-top .w8-bar{order:5}.w8-top .ex7-life{width:auto!important;flex:0 0 auto!important;grid-column:auto!important}.w8-top .ex7-lifebar{flex:none!important}}
+.w8-tp div>b{grid-column:1/-1;margin-top:6px;font:800 13px system-ui}
