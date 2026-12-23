@@ -2,10 +2,10 @@ const test=require("node:test"),assert=require("node:assert");
 const {check}=require("../scripts/world-check.cjs"),B=require("../scripts/world-builder-v8.js"),G=require("../scripts/world-ground-v8.js");
 const {M,bad}=check();
 test("mundo: portas, saídas, moradores, achados e chefes são alcançáveis a pé",()=>assert.deepEqual(bad,[]));
-test("mundo: toda área de Altamuralha e Frostrine tem mapa, mato e chefe",()=>{
-  for(const [r,L] of [["altamuralha",["trilhas","vale","quartzo","rio","encostas"]],["frostrine",["floresta","encostas","lago"]]])for(const a of L){const m=Object.values(M).find(x=>x.region===r&&x.area===a);assert.ok(m,`${r}:${a}`);assert.ok(m.boss);assert.ok(m.items.length>=6);}
+test("mundo: toda área de todas as regiões tem mapa, mato e chefe",()=>{
+  for(const [r,L] of [["altamuralha",["trilhas","vale","quartzo","rio","encostas"]],["frostrine",["floresta","encostas","lago"]],["sylphora",["bosque","clareira","copa","riacho"]],["nerona",["praia","recifes","falesias","grutas"]],["aelora",["escarpas","ninho","cume"]],["lethe",["dunas","oasis","tempestades","ruinas"]],["typhon",["encostas","magma","obsidiana","cratera"]],["neoastra",["avenidas","usina","laboratorios","porto"]]])for(const a of L){const m=Object.values(M).find(x=>x.region===r&&x.area===a);assert.ok(m,`${r}:${a}`);assert.ok(m.boss);assert.ok(m.items.length>=6);}
 });
-test("mundo: Altamuralha e Frostrine estão ligadas a pé nos dois sentidos",()=>{
+test("mundo: todos os lugares estão ligados a pé, ida e volta",()=>{
   const seen=new Set(["altamuralha"]),q=["altamuralha"];while(q.length)for(const w of M[q.pop()].warps.values())if(M[w.to]&&!seen.has(w.to)){seen.add(w.to);q.push(w.to);}
   assert.equal(seen.size,Object.keys(M).length);const s2=new Set(["frost-castelo"]),q2=["frost-castelo"];while(q2.length)for(const w of M[q2.pop()].warps.values())if(M[w.to]&&!s2.has(w.to)){s2.add(w.to);q2.push(w.to);}assert.equal(s2.size,seen.size);
 });

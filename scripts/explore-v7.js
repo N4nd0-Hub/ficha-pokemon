@@ -205,7 +205,7 @@
     snow:{label:"Nevasca",ico:"❄️",types:["Ice"],battle:"snow",cost:{snow:1,path:1,grass:1},hazard:4,tip:"Pokémon de Gelo aparecem mais. Neve, trilha e mato custam +1."},
     sand:{label:"Ventos de areia",ico:"🏜️",types:["Ground","Rock","Steel"],battle:"sand",cost:{sand:1},hazard:3,tip:"Terra, Pedra e Aço aparecem mais. Areia custa +1."}
   };
-  const REGION_WX={sylphora:{clear:4,rain:4,fog:2,wind:1},nerona:{clear:4,rain:4,wind:3,fog:1},altamuralha:{clear:4,wind:3,rain:2,fog:1,sand:1},frostrine:{snow:5,fog:2,clear:2,wind:1},aelora:{wind:4,clear:3,fog:2,snow:1}};
+  const REGION_WX={sylphora:{clear:4,rain:4,fog:2,wind:1},nerona:{clear:4,rain:4,wind:3,fog:1},altamuralha:{clear:4,wind:3,rain:2,fog:1,sand:1},frostrine:{snow:5,fog:2,clear:2,wind:1},aelora:{wind:4,clear:3,fog:2,snow:1},typhon:{clear:5,sand:2,fog:1},lethe:{sand:4,clear:4,wind:2},neoastra:{clear:6,rain:2,fog:1}};
   const TOD={day:{label:"Dia",ico:"🌤️"},dusk:{label:"Entardecer",ico:"🌇",types:["Normal","Fire"]},night:{label:"Noite",ico:"🌙",types:["Ghost","Dark","Psychic"],hazard:3}};
   function timeOfDay(){if(gm.on&&gm.tod)return gm.tod;const h=new Date().getHours();return h>=19||h<6?"night":h>=17?"dusk":"day";}
   function weatherNow(){
@@ -254,7 +254,10 @@
     nerona:["mystic-water","water-stone","pearl","shoal-salt","heart-scale"],
     altamuralha:["hard-stone","everstone","moon-stone","soft-sand","smooth-rock"],
     frostrine:["never-melt-ice","ice-stone","icy-rock","snowball"],
-    aelora:["dragon-fang","dragon-scale","sharp-beak","star-piece"]
+    aelora:["dragon-fang","dragon-scale","sharp-beak","star-piece"],
+    typhon:["charcoal","fire-stone","heat-rock","hard-stone"],
+    lethe:["soft-sand","smooth-rock","sun-stone","rare-bone"],
+    neoastra:["magnet","thunder-stone","metal-coat","cell-battery"]
   };
 
   /* ---------- estado (fica na ficha: state.trainer.explore) ---------- */
@@ -397,7 +400,7 @@
   function dist(a,b){return Math.abs(a%W-b%W)+Math.abs(Math.floor(a/W)-Math.floor(b/W));}
   const exp=()=>{const e=X().exp;return e&&e.region===X().region&&(e.world||region().areas.some(a=>a.id===e.area))?e:null;};
   /* lugares do mundo que não são uma área de exploração */
-  const PLACES={cidade:r=>({id:"cidade",name:r.name,types:[],scene:"city",tiles:{}}),castelo:()=>({id:"castelo",name:"Castelo de Frostrine",types:["Ghost","Ice","Dark"],scene:"temple",dusk:true,tiles:{}})};
+  const PLACES={cidade:r=>({id:"cidade",name:r.name,types:[],scene:"city",tiles:{}}),castelo:()=>({id:"castelo",name:"Castelo de Frostrine",types:["Ghost","Ice","Dark"],scene:"temple",dusk:true,tiles:{}}),rota:()=>({id:"rota",name:"Rota do Dragão",types:["Normal","Flying","Dragon"],scene:"sky",tiles:{}})};
   const area=()=>{const e=exp();return e?region().areas.find(a=>a.id===e.area)||PLACES[e.area]?.(region())||null:null;};
   function log(t,c="info"){const e=exp();if(!e)return;e.log.unshift({t,c});e.log=e.log.slice(0,30);}
   function endExpedition(msg){
@@ -962,7 +965,7 @@
             <span data-maplife="${mp}"></span>
             ${pins}${pinCard(mp)}
           </div>
-          <p class="ex9-note">${px("key",14)} A região só muda com a senha que o Mestre entrega na história.</p>
+          <p class="ex9-note">${px("key",14)} As regiões novas só abrem com a senha que o Mestre entrega na história.</p>
         </div>
         ${guideHtml()}
       </section>
@@ -1002,7 +1005,7 @@
         <button type="button" class="ex7-btn" data-ex="gm-tod">${cond().t.ico} Hora: ${gm.tod?TOD[gm.tod].label:"relógio"}</button>
         ${e&&!e.world&&BOSSES[e.region]?.[e.area]?`<button type="button" class="ex7-btn" data-ex="gm-boss">👑 Chamar o chefe</button>`:""}
       </div>
-      ${worldOn()&&ui.view==="world"?`<details class="w8-tp"><summary>Ir direto para um lugar</summary><div>${W8().maps().map(id=>{const m2=W8().map(id);return `<button type="button" class="ex7-btn" data-ex="wtp" data-v="${id}">${esc(m2.name)}<small>${esc(REGIONS[m2.region].name)}</small></button>`;}).join("")}</div></details>`:""}
+      ${worldOn()&&ui.view==="world"?`<details class="w8-tp"><summary>Ir direto para um lugar</summary><div>${ORDER.filter(r=>W8().has(r)).map(r=>`<b>${esc(REGIONS[r].name)}</b>${W8().maps().filter(id=>W8().map(id).region===r&&!/-(casa|centro|loja)/.test(id)).map(id=>`<button type="button" class="ex7-btn" data-ex="wtp" data-v="${id}">${esc(W8().map(id).name)}</button>`).join("")}`).join("")}</div></details>`:""}
       <p class="ex7-hint">No mapa, clique numa região para viajar sem senha.</p>
       <div class="ex7-acts"><button type="button" class="ex7-btn ghost" data-ex="gm-off">Sair do Modo Mestre</button><button type="button" class="ex7-btn primary" data-ex="gm-close">Fechar</button></div></div></div>`;
   }
@@ -1193,6 +1196,7 @@
     canStep(m,to){if(!m.tall[to.y*m.w+to.x])return true;if(hpNow()>=1)return true;if(!HOOKS.tired||Date.now()-HOOKS.tired>4000){HOOKS.tired=Date.now();toast(`Você está exausto. Descanse antes de entrar no mato (cheia em ${fmtTime(fullIn())}).`);}return false;},
     async act(t,m,x,y){
       if(t==="throne"){W8().say("",["O trono é feito de gelo. Mas o assento está morno.","Você tem a sensação de que alguém acabou de levantar."]);sfx("error");return;}
+      if(t==="dive"){W8().say("",["Quer mergulhar até os Recifes Profundos?"],v=>{if(v==="yes")W8().enter("ner-recifes",36,4,"down");},[["yes","Mergulhar"],["no","Agora não"]]);return;}
       if(t==="spring"){const l=spotLeft(t,m,m.id,0);if(l){W8().say("",[`A água está parada. Ela volta a brilhar em ${fmtTime(l)}.`]);return;}spotUse(t,m,m.id,0);await special({special:"spring"});return;}
       if(t==="chest"){if(spotLeft(t,m,x,y)){W8().say("",["O baú está vazio."]);return;}spotUse(t,m,x,y);await special({special:"chest"});return;}
       if(t==="nest"){const l=spotLeft(t,m,x,y);if(l){W8().say("",["O ninho está vazio. Quem mora aqui saiu."]);return;}spotUse(t,m,x,y);await special({special:"nest",k:"grass"});}
@@ -1205,7 +1209,7 @@
         save();render();}
       if(a==="shop"){W8().stop();window.hhItemsUI?.open("shop");}
     },
-    locked(id){const r2=REGIONS[id];W8().say("",id==="frostrine"?["O Passo Gelado está fechado.","Só passa quem tem a senha da história."]:["O caminho continua, mas ainda não dá para passar.","Só passa quem tem a senha da história."],()=>{ui.pwd=true;render();});},
+    locked(id){const r2=REGIONS[id];W8().say("",id==="frostrine"?["O Passo Gelado está fechado.","Só passa quem tem a senha da história."]:id==="aelora"?["O vento lá em cima não deixa ninguém subir.","Só passa quem tem a senha da história."]:["O caminho continua, mas ainda não dá para passar.","Só passa quem tem a senha da história."],()=>{ui.pwd=true;render();});},
     leave(to){W8().say("",to==="helikon"?["A Rota do Dragão desce até Helikon.","As cidades de lá ainda não dá para percorrer a pé."]:["O caminho sobe até Aelora.","Lá em cima ainda não dá para percorrer a pé."],v=>{if(v==="map"){ui.view="map";render();}},[["map","Abrir o mapa"],["no","Ficar aqui"]]);},
     pet(){const p=teamState().find(x=>!x.fainted)?.p;if(p)toast(`${p.name} ${pick(["ficou feliz com o carinho.","encostou em você.","está atento a tudo em volta.","quer continuar andando."])}`);},
     onPeers:()=>paintWorld()

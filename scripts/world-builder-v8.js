@@ -8,7 +8,7 @@
   const node=typeof module!=="undefined"&&typeof require==="function";
   const G=root.hhWorldGround||(node?require("./world-ground-v8.js"):null),A=root.hhWorldAtlas||(node?require("./world-atlas-data.js"):null);
   const M=G.MAT;
-  const TALL={tg:1,tr:2,ts:3,tv:4,gv:5,gs:6,mist:7},TALL_NAME=["","tg","tr","ts","tv","gv","gs","mist"],TALL_K=["","grass","grass","snow","flower","cave","snow","cave"];
+  const TALL={tg:1,tr:2,ts:3,tv:4,gv:5,gs:6,mist:7,tk:8,td:9,tn:10,gl:11,tf:12},TALL_NAME=["","tg","tr","ts","tv","gv","gs","mist","tk","td","tn","gl","tf"],TALL_K=["","grass","grass","snow","flower","cave","snow","cave","water","sand","tech","lava","grass"];
   const DIRS={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
   function Builder(id,o){
     const w=o.w,h=o.h,n=w*h,r=G.rng(o.seed||id.split("").reduce((a,c)=>a*31+c.charCodeAt(0)|0,7));
@@ -28,7 +28,14 @@
       hill(cx,cy,rx,ry,l,rough=.3){each(Math.floor(cx-rx-2),Math.floor(cy-ry-2),Math.ceil(rx*2+5),Math.ceil(ry*2+5),(i,x,y)=>{if(Math.pow(Math.abs(x-cx)/rx,2.6)+Math.pow(Math.abs(y-cy)/ry,2.6)+(nz(x,y)-.5)*rough<1)m.lvl[i]=Math.max(m.lvl[i],l);});m.maxLvl=Math.max(m.maxLvl,l);return b;},
       /* escada: x,y = primeira linha do paredão; ocupa 2 linhas por nível */
       stairs(x,y,a,kind=1,lv=1){each(x,y,a,2*lv,i=>{m.stair[i]=kind;keep[i]=1;});each(x,y-1,a,1,i=>keep[i]=1);each(x,y+2*lv,a,1,i=>keep[i]=1);return b;},
-      free(x,y){return ok(x,y)&&!m.solid[K(x,y)]&&!keep[K(x,y)]&&m.mat[K(x,y)]!==M.water&&!m.stair[K(x,y)]&&!G.faceAt(m,x,y);},
+      /* escada natural no primeiro paredão abaixo de (x,y) */
+      climb(x,y,a=2,kind=2){let q=y;while(q<h&&!(m.lvl[K(x,q-1)]>m.lvl[K(x,q)]))q++;const hi=m.lvl[K(x,q-1)],lo=m.lvl[K(x,q)];each(x-1,q-2,a+2,2,i=>m.lvl[i]=hi);each(x-1,q,a+2,2*(hi-lo)+1,i=>m.lvl[i]=lo);b.stairs(x,q,a,kind,hi-lo);return b;},
+      /* cavernas: sala oval e túnel no nível do chão */
+      room(cx,cy,rx,ry,mat){each(Math.floor(cx-rx),Math.floor(cy-ry),Math.ceil(rx*2)+1,Math.ceil(ry*2)+1,(i,x,y)=>{if(Math.pow(Math.abs(x-cx)/rx,2.4)+Math.pow(Math.abs(y-cy)/ry,2.4)<1.02&&x>1&&y>3&&x<w-2&&y<h-2){m.lvl[i]=0;m.mat[i]=M[mat];}});return b;},
+      tunnel(pts,wd,mat){for(let q=1;q<pts.length;q++){const [x0,y0]=pts[q-1],[x1,y1]=pts[q],s=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))*2;for(let t=0;t<=s;t++)each(Math.round(x0+(x1-x0)*t/s)-1,Math.round(y0+(y1-y0)*t/s)-1,wd,wd+1,i=>{m.lvl[i]=0;if(m.mat[i]===M.rocktop)m.mat[i]=M[mat];});}return b;},
+      spot(kind,x,y){if(kind==="spring"){b.obj("fonteviva",x,y);b.act(x,y,{t:"spring"});b.act(x+1,y,{t:"spring"});}else{b.obj(kind==="nest"?"ninho":"bau",x,y);b.act(x,y,{t:kind});}return b;},
+      lamps(n2,L){for(const [x,y] of L)if(!m.solid[K(x,y)])b.obj(n2,x,y);return b;},
+      free(x,y){return ok(x,y)&&!m.solid[K(x,y)]&&!keep[K(x,y)]&&m.mat[K(x,y)]!==M.water&&m.mat[K(x,y)]!==M.lava&&!m.stair[K(x,y)]&&!G.faceAt(m,x,y);},
       obj(name,x,y,ex={}){const a=A[name];if(!a)throw new Error("sprite "+name);const [, , , , , ,fw,fd,d={}]=a;if(d.wall)ex={...ex,dy:a[3]-22};m.objs.push({n:name,x,y,...ex});
         if(!d.wall&&!d.flat&&!ex.ghost)each(x,y-fd+1,fw,fd,(i,xx)=>{if(d.gap&&xx-x>=d.gap[0]&&xx-x<d.gap[0]+d.gap[1])keep[i]=1;else m.solid[i]=1;});
         return b;},
@@ -40,7 +47,7 @@
       act(x,y,a){m.acts.set(K(x,y),a);return b;},
       sign(x,y,say,name="placa"){b.obj(name,x,y);m.acts.set(K(x,y),{t:"sign",say:[].concat(say)});return b;},
       npc(id2,x,y,say,ex={}){if(m.solid[K(x,y)])for(const o2 of m.objs.filter(q=>q.sc)){const [, , , , , ,fw,fd]=A[o2.n];if(x>=o2.x&&x<o2.x+fw&&y<=o2.y&&y>o2.y-fd){m.objs.splice(m.objs.indexOf(o2),1);each(o2.x,o2.y-fd+1,fw,fd,i=>m.solid[i]=0);}}m.npcs.push({id:id2,x,y,face:"down",say:[].concat(say),...ex});keep[K(x,y)]=1;return b;},
-      tall(kind,cx,cy,rx,ry,rough=.55){each(Math.floor(cx-rx-1),Math.floor(cy-ry-1),Math.ceil(rx*2+3),Math.ceil(ry*2+3),(i,x,y)=>{if(((x-cx)/rx)**2+((y-cy)/ry)**2+(nz(x+3,y+5)-.5)*rough*2<1&&!m.solid[i]&&m.mat[i]!==M.water&&!m.stair[i]&&!keep[i]&&!G.faceAt(m,x,y))m.tall[i]=TALL[kind];});return b;},
+      tall(kind,cx,cy,rx,ry,rough=.55){each(Math.floor(cx-rx-1),Math.floor(cy-ry-1),Math.ceil(rx*2+3),Math.ceil(ry*2+3),(i,x,y)=>{if(((x-cx)/rx)**2+((y-cy)/ry)**2+(nz(x+3,y+5)-.5)*rough*2<1&&!m.solid[i]&&m.mat[i]!==M.water&&m.mat[i]!==M.lava&&!(m.biome==="copa"&&m.mat[i]===M.rocktop)&&!m.stair[i]&&!keep[i]&&!G.faceAt(m,x,y))m.tall[i]=TALL[kind];});return b;},
       ledge(x,y,a,name="degrau"){for(let i=x;i<x+a;i++){m.ledge[K(i,y)]=1;m.objs.push({n:name,x:i,y,ghost:1,flat:1});keep[K(i,y)]=1;if(ok(i,y+1))keep[K(i,y+1)]=1;if(ok(i,y-1))keep[K(i,y-1)]=1;}return b;},
       /* espalha objetos: passo da grade, chance, filtro */
       scatter(names,x,y,a,c,{dx=2,dy=2,p=.8,test=null,pad=0,stag=1}={}){for(let j=y;j<y+c;j+=dy)for(let i=x+(stag&&((j-y)/dy)%2?Math.floor(dx/2):0);i<x+a;i+=dx){if(r()>p)continue;const n2=b.pick(names),[, , , , , ,fw,fd]=A[n2];let good=true;for(let q=-pad;q<fw+pad;q++)for(let v=0;v<fd;v++)if(!b.free(i+q,j-v)||m.tall[K(i+q,j-v)]&&r()<.7)good=false;if(!good||(test&&!test(i,j)))continue;b.obj(n2,i,j,{sc:1});for(let q=0;q<fw;q++)for(let v=0;v<fd;v++)m.tall[K(i+q,j-v)]=0;}return b;},
@@ -50,7 +57,7 @@
       decor(names,n2,test=null){for(let q=0;q<n2*6&&n2>0;q++){const x=b.R(1,w-2),y=b.R(1,h-2);if(!b.free(x,y)||m.tall[K(x,y)]||(test&&!test(x,y)))continue;m.objs.push({n:b.pick(names),x,y,ghost:1,flat:1});n2--;}return b;},
       done(){
         // casas bloqueadas pelo relevo e pela água
-        each(0,0,w,h,(i,x,y)=>{if(m.mat[i]===M.water||m.mat[i]===M.void||G.faceAt(m,x,y))m.solid[i]=1;if(m.solid[i])m.tall[i]=0;});
+        each(0,0,w,h,(i,x,y)=>{if(m.mat[i]===M.water||m.mat[i]===M.void||m.mat[i]===M.lava||(m.biome==="copa"&&m.mat[i]===M.rocktop)||G.faceAt(m,x,y))m.solid[i]=1;if(m.solid[i])m.tall[i]=0;});
         for(const [k] of m.warps)if(!m.warps.get(k).door)m.solid[k]=0;
         m.sectors=null;m.reach=reach(m);
         // achados: longe do caminho principal, espalhados

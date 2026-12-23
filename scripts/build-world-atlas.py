@@ -117,6 +117,9 @@ def flowers(seed, cols):
 for i, k in enumerate((["#ff7a8c", "#ffffff"], ["#ffd45c", "#ff9a4a"], ["#b48cff", "#ffffff"], ["#ff9ec4", "#ffe4f0"])): reg(f"fl{i}", flowers(i + 3, k), 1, 1, 1, 24, flat=1)
 
 exec(open(os.path.join(os.path.dirname(__file__), "world_builds.py")).read())
+for f_ in ("world_builds2.py", "world_builds3.py"):
+    f_ = os.path.join(os.path.dirname(__file__), f_)
+    if os.path.exists(f_): exec(open(f_).read())
 
 if __name__ == "__main__":
     items = sorted(S.items(), key=lambda t: (-t[1]["im"].height, -t[1]["im"].width)); AW = 1536; x = y = rh = 0; place = {}

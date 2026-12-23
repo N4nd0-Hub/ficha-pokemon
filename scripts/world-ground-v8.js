@@ -7,9 +7,9 @@
 (function(root){
   "use strict";
   const T=24,FH=48,TS=192;
-  const MAT={void:0,water:1,ice:2,dirt:3,sand:4,pave:5,grass:6,snow:7,cave:8,wood:9,slab:10,carpet:11,bridge:12,rocktop:13,frost:14,tile:15,meadow:16};
+  const MAT={void:0,water:1,ice:2,dirt:3,sand:4,pave:5,grass:6,snow:7,cave:8,wood:9,slab:10,carpet:11,bridge:12,rocktop:13,frost:14,tile:15,meadow:16,cloud:17,lava:18,neon:19};
   /* prioridade: quem é maior cobre a borda do menor; hard = borda reta */
-  const INFO=[{pr:0,hard:1},{pr:1,wet:1},{pr:2},{pr:4},{pr:3},{pr:5},{pr:8},{pr:9},{pr:3},{pr:6,hard:1},{pr:6,hard:1},{pr:7,hard:1},{pr:6,hard:1},{pr:8},{pr:4},{pr:6,hard:1},{pr:8}];
+  const INFO=[{pr:0,hard:1},{pr:1,wet:1},{pr:2},{pr:4},{pr:3},{pr:5},{pr:8},{pr:9},{pr:3},{pr:6,hard:1},{pr:6,hard:1},{pr:7,hard:1},{pr:6,hard:1},{pr:8},{pr:4},{pr:6,hard:1},{pr:8},{pr:9},{pr:1,wet:1},{pr:6,hard:1}];
 
   /* ---------- paletas: do claro para o escuro ---------- */
   const PAL={
@@ -29,12 +29,27 @@
     carpet:["#e26a5c","#c8433f","#a63038","#7e2230","#551726"],
     bridge:["#d6a366","#ba844c","#99683c","#74492c","#4b2f22"],
     tile:["#fbf3e6","#ecdcc8","#d9c2ac","#b89c8c","#87706a"],
+    cloud:["#ffffff","#f4f4ff","#e2e4fa","#c4c8ec","#9aa0d4"],
+    lava:["#fff6b0","#ffc23c","#ff7a28","#d8401c","#8a2018"],
+    neon:["#6c8cc8","#33406e","#2a355e","#212a4e","#54f0ff"],
     cliff:["#e4b67c","#c98f58","#a87044","#825236","#5a3829","#3d2722"],
     mason:["#efe0be","#d8c29a","#bda37c","#98805f","#6f5b48","#4a3c36"],
     wall:["#f6e7cc","#e6cfa8","#caa980","#9c7a5a","#6b4f40","#46332e"]
   };
   const BIOME={
     altam:{},
+    silva:{grass:["#9cd468","#74b852","#569c48","#3e7f42","#2a5f3a"],meadow:["#b4e078","#88c85c","#66aa4e","#4a8846","#33663c"],pave:["#d8ccc4","#bcaeac","#9c8e94","#7a6c78","#564a5c"],dirt:["#dcb884","#c49a64","#a87e4e","#866040","#5f4334"],cliff:["#b89a78","#96785c","#745a46","#564036","#3c2c2a","#261c20"],mason:["#e4d8dc","#c4b4c0","#a08ea0","#7c6a80","#584a60","#382e42"]},
+    noturna:{grass:["#6cb47c","#4c9468","#387a5a","#2a604c","#1d463c"],dirt:["#a89c84","#8a7e6c","#6e6458","#544c48","#3c3638"],water:["#c4f4f0","#5cb8c4","#30849c","#235f7c","#18425c"],cliff:["#8c8c8c","#6c6e76","#525660","#3e424e","#2c303c","#1c2028"]},
+    copa:{rocktop:["#5ea84e","#488e46","#35743e","#265a36","#17402c"],grass:["#bce87c","#90cc5c","#6cac4c","#4e8a44","#346a3a"],bridge:["#d8b07c","#b88c58","#966c42","#724e32","#4c3426"],cliff:["#7cb85a","#5a9a4c","#427c42","#30603a","#224830","#163024"]},
+    praia:{sand:["#fffae0","#f8eaba","#ecd59a","#d2b47a","#a08258"],water:["#e4fcff","#8ce4f0","#48bce0","#2c94cc","#2070ac"],pave:["#f4ecd8","#e2d6bc","#c8b89a","#a4947c","#786a5e"],slab:["#f8f2e4","#e8dec8","#d0c2a8","#a89a84","#7c7064"],mason:["#fffaf0","#ece2cc","#ccbea4","#a49680","#786c60","#483f44"],cliff:["#f0d8a8","#d8b880","#b8965f","#927248","#684f38","#403026"]},
+    mar:{sand:["#c8ecdc","#a4d6cc","#80bcbc","#5e9aa6","#42748c"],cave:["#7cb0c0","#5c92a8","#46768f","#345c78","#24435e"],rocktop:["#2f5c80","#254a6c","#1c3a58","#142c46","#0d2034"],cliff:["#8cc4c8","#64a0b0","#487f98","#345f7c","#244560","#162e44"],water:["#3a7ca8","#2a6490","#1e4c78","#163a60","#0f2a4a"]},
+    gruta:{cave:["#8ca0b0","#70859a","#586c82","#435469","#303d50"],rocktop:["#344258","#28344a","#1e283c","#161e2f","#0e1420"],cliff:["#8ca4b8","#6c849c","#50677f","#3b4e65","#2a394d","#1a2434"],water:["#c8f8f8","#5cc8d8","#2c94b4","#1f6c90","#164a6c"],sand:["#d8ccb0","#bcae94","#9c8f7a","#7c7064","#585050"]},
+    aelora:{grass:["#c4e8a4","#a0d08c","#80b47c","#62956e","#47735e"],pave:["#f4eefa","#dcd4ea","#beb4d4","#988cb4","#6e6290"],slab:["#ffffff","#f0ecf8","#d8d0ea","#b0a6cc","#7e749c"],dirt:["#dcc8dc","#c0a8c4","#a08aa8","#7e6a8a","#5a4a68"],cliff:["#d4b4ec","#ae88d0","#8864b0","#67478c","#482f68","#2c1c44"],mason:["#ffffff","#ece6f6","#ccc4e2","#a298c0","#746a94","#443c62"],meadow:["#dcf0b0","#b4dc98","#92c088","#729f78","#547c66"]},
+    typhon:{grass:["#a89a84","#8a7c6c","#70645a","#564c48","#3e3638"],dirt:["#a08c84","#84726c","#6a5a58","#504346","#383034"],pave:["#a09aa8","#847c8e","#6a6276","#4e4858","#322e3c"],slab:["#b0a8b8","#928a9e","#746c82","#544c62","#383244"],cave:["#7c6e78","#645862","#4e444e","#3a323c","#28222a"],rocktop:["#3c343c","#2e2830","#221e26","#18141c","#100e14"],cliff:["#a8745c","#845444","#643c38","#482a2e","#321e26","#1e121a"],mason:["#8c8498","#6a6276","#4e4858","#383440","#26232e","#12101a"],bridge:["#8c8494","#6c6474","#524a5a","#3c3644","#28242e"]},
+    lethe:{grass:["#c8d47c","#a4b45c","#84944a","#66743e","#4a5634"],dirt:["#e8c08c","#d0a26c","#b48454","#926842","#6c4c34"],pave:["#f4dcae","#e0c490","#c4a474","#a0825a","#765e44"],slab:["#fbe8c0","#ecd2a0","#d0b27e","#a88a5e","#7c6446"],cave:["#c8a47c","#ac8862","#8c6c4e","#6c523e","#4c3a30"],rocktop:["#6c5040","#543e34","#40302a","#2e2220","#201818"],cliff:["#ffc890","#ec9c64","#cc7444","#a05234","#74382c","#4c2424"],mason:["#fbe4b4","#ecc88a","#d0a464","#a67c48","#765436","#4c3426"],water:["#e4fcff","#8ce0ec","#48b4d8","#2c8cbc","#206898"]},
+    neo:{grass:["#a8ec9c","#7cd088","#58b078","#408c68","#2f6c58"],pave:["#f0f6ff","#d4e0f4","#b0c2e2","#8498c4","#5c6c9c"],slab:["#ffffff","#eaf0fc","#ccd8f0","#a0b0d4","#7080ac"],cliff:["#c4d4f0","#94a8d4","#6c80b4","#4a5c90","#33426c","#1e2844"],mason:["#ffffff","#dce8fa","#b0c4e6","#7c92c0","#50628e","#2c385c"],bridge:["#d4e0f4","#a8b8dc","#8090bc","#5c6a98","#3c4870"],cave:["#a4b0d0","#8492b8","#66749c","#4a567c","#343e5c"],wall:["#f4f8ff","#dce6f8","#b4c4e4","#8094c0","#54689a","#303e64"],carpet:["#6cc8f8","#3c94dc","#2c70b4","#20528c","#163a64"],rocktop:["#283254","#1e2744","#161d34","#101626","#0a0e1a"]},
+    fornalha:{slab:["#8c8498","#706880","#585068","#403a50","#282434"],wall:["#8a7c8c","#6a5e70","#524858","#3c3444","#28222e","#18141c"],carpet:["#f08848","#d05c30","#a84028","#7c2c22","#501c1c"],rocktop:["#2c2228","#201a20","#181218","#100c12","#0a080c"]},
+    palacio:{slab:["#f4ecfa","#dcd0ea","#bcaed0","#9486ac","#665a80"],wall:["#f0e6f8","#d4c4e6","#b09cc8","#8674a2","#5e4e78","#3a2e50"],carpet:["#c07ce0","#9850c0","#76389c","#582878","#3c1a54"],rocktop:["#2c2440","#221c34","#1a1528","#130f1e","#0c0a14"]},
     vale:{grass:["#b6e070","#96cf5c","#78ba4e","#5a9e46","#3d7a3e"]},
     trilha:{grass:["#b9c868","#9eb256","#82994a","#677f40","#4b6137"],dirt:["#eebf86","#dda66a","#c48c56","#a16d44","#744c34"]},
     encosta:{grass:["#b0e07c","#8fd06a","#70ba5c","#549e52","#3a7846"]},
@@ -105,12 +120,15 @@
     X.bridge=mk((x,y,i)=>{const lx=x%8,ly=y%24;if(lx===7)return 4;if(lx===0)return 0;if((ly===3||ly===20)&&lx===3)return 4;return N3[i]>.62?2:((x>>3)*5)%3===0?2:1;});
     X.carpet=mk((x,y)=>{const lx=x%24,ly=y%24,d=Math.abs(lx-12)+Math.abs(ly-12);return d===10?0:d<4?(d<2?0:1):d===6?3:2;});
     X.void=mk(()=>4);
+    const vk=voronoi(5,6,81,.95);X.cloud=mk((x,y,i)=>{const e=vk.d2[i]-vk.d1[i],l=-(vk.dx[i]*.8+vk.dy[i]);const v=l+bay(x,y)*6;return e<2&&vk.dy[i]>0?2:v>6?0:v>-14?1:2;});
+    const vl=voronoi(6,7,83,.95);X.lava=mk((x,y,i)=>{const e=vl.d2[i]-vl.d1[i]+(N3[i]-.5)*4;if(e<2.4)return 0;if(e<5)return 1;const v=N1[i]+bay(x,y)*.2;return e<9?2:v>.42?2:3;});
+    X.neon=mk((x,y,i)=>{const lx=x%48,ly=y%48,a=x%24,b=y%24;if((lx===23&&ly>6&&ly<42)||(ly===23&&lx>6&&lx<42&&lx!==23))return 4;if(a===0||b===0)return 3;if(a===1||b===1)return 0+(N3[i]>.5?1:1);return ((x>>3)+(y>>3))%9===0?2:N2[i]>.6?1:2;});
     X.N1=N1;X.N2=N2;X.N3=N3;X.N4=N4;X.W1=pnoise(14,91);X.W2=pnoise(30,92);X.W3=pnoise(14,93);X.W4=pnoise(30,94);X.BIG=pnoise(3,95);X.STR=pnoise(20,96);
     const vm=voronoi(10,8,71,.95);X.crag=mk((x,y,i)=>{const e=vm.d2[i]-vm.d1[i];if(e<1.3)return 4;const l=-(vm.dx[i]*1.2+vm.dy[i]*.8);return l>7?0:l>1?1:l>-6?2:3;});
     return X;
   }
   const TAU=Math.PI*2;
-  const TEXOF=["void","water","ice","dirt","sand","pave","grass","snow","cave","wood","slab","carpet","bridge","rocktop","frost","tile","meadow"];
+  const TEXOF=["void","water","ice","dirt","sand","pave","grass","snow","cave","wood","slab","carpet","bridge","rocktop","frost","tile","meadow","cloud","lava","neon"];
   const FLOWERS=["#fff4f8","#ffd45c","#f59ac0","#ffffff"];
   const RAMP=new Map();
   function ramps(biome){
@@ -201,7 +219,8 @@
         const pr=info.pr,An=A[k-W],Aw=A[k-1],Ae=A[k+1],As=A[k+W];
         const same=l;let hi=-1;
         if(INFO[An].pr>pr&&L[k-W]===same)hi=An;else if(INFO[Aw].pr>pr&&L[k-1]===same)hi=Aw;else if(INFO[Ae].pr>pr&&L[k+1]===same)hi=Ae;else if(INFO[As].pr>pr&&L[k+W]===same)hi=As;
-        if(am===MAT.water){
+        if(am===MAT.lava){const b1=An!==am||A[k-W*2]!==am;if(b1)col=R.face[0][5];else if(j>5&&A[k-W*4]!==am)col=row[4];else if(hi>=0||A[k-2]!==am||A[k+2]!==am||A[k+W*2]!==am)col=row[1];}
+        else if(am===MAT.water){
           const b1=A[k-W*2]!==am||A[k-W*3]!==am||An!==am,b2=j>7&&(A[k-W*5]!==am||A[k-W*6]!==am);
           if(b1)col=m.icy?R.mat[MAT.ice][0][An!==am?4:1]:R.mat[MAT.dirt][0][An!==am?4:3];else if(b2)col=row[0];
           else if(hi>=0||A[k-2]!==am||A[k+2]!==am)col=row[1];

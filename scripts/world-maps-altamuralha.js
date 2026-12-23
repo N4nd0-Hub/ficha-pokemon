@@ -102,7 +102,7 @@
     b.obj("carroca",44,46).obj("barril",46,46).obj("caixa",47,45).obj("setas",43,14).act(43,14,{t:"sign",say:["Norte: Altamuralha","Leste: Cavernas de Quartzo","Sul: Rota do Dragão"]}).sign(43,80,"ROTA DO DRAGÃO · descida para Helikon");
     b.obj("golem",33,54).act(33,54,{t:"sign",say:["Uma estátua gasta. Alguém deixou uma maçã nos pés dela."]});
     b.scatter(PINES,0,0,80,84,{dx:2,dy:2,p:.72,test:(x,y)=>x<7||x>73||y<7||y>78}).scatter(["rock1","rock0","rock2","pine1","tree2","pine0"],6,9,68,68,{dx:4,dy:3,p:.34}).scatter(["rock0","bush0"],6,9,68,68,{dx:3,dy:3,p:.16}).decor(["fl1"],26);
-    b.warp(39,0,3,1,"altamuralha",40,97,"up").warp(39,83,3,1,"#helikon",40,81,"up");
+    b.warp(39,0,3,1,"altamuralha",40,97,"up").warp(39,83,3,1,"hel-rota",90,26,"left",{same:1});
     b.npc("minerador",68,52,["Lá dentro o quartzo canta quando você bate nele. Não bata muito forte."],{face:"left"}).npc("cavaleira",35,34,["Treino aqui todo dia. Os Pokémon de Luta gostam de um desafio.","Se o chão tremer, é o chefe da trilha acordando."]).npc("menino",45,66,["Se pular o degrau, não dá para subir de volta. Tem que dar a volta."],{walk:2});
     return b.done();
   };

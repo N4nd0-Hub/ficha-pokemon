@@ -46,7 +46,7 @@
     b.sign(37,98,["FROSTRINE","Volte antes de anoitecer. Se já anoiteceu, não corra."],"fplaca").sign(49,56,"Norte: Castelo. A placa foi virada ao contrário.","fplaca").sign(5,71,"Oeste: Floresta Gélida","fplaca").sign(82,73,"Leste: Lago Congelado","fplaca");
     // Passo do norte, para Aelora
     b.fill(82,31,3,13,"frost",1).path([[80,42],[70,42],[60,44]],2,"frost");b.each(82,0,3,31,i=>{b.m.solid[i]=0;b.keep[i]=1;});b.level(81,0,5,44,1);b.fill(82,0,3,44,"frost",1);b.each(80,30,8,14,i=>{b.m.lvl[i]=1;});b.path([[83,40],[70,40]],2,"frost");
-    b.warp(82,0,3,1,"#aelora",83,2,"up",{need:"aelora"});
+    b.warp(82,0,3,1,"ael-escarpas",37,84,"up",{need:"aelora",same:1});
     b.warp(42,103,3,1,"frost-encostas",38,1,"down").warp(0,71,1,3,"frost-floresta",76,36,"left",{slide:"y"}).warp(87,73,1,3,"frost-lago",1,34,"right",{slide:"y"});
     b.npc("coveiro",18,38,["Enterro quem o frio devolve.","Faz três invernos que cavo o mesmo túmulo. De manhã ele está fechado de novo."],{walk:2}).npc("viuva",59,37,["Dizem que ela amaldiçoou o castelo.","Dizem também que foi o castelo que amaldiçoou ela."],{face:"left"}).npc("encapuzado",36,58,["Não olhe para a janela redonda.","…Você olhou."],{face:"up"}).npc("caseiro",31,68,["O fogo do Refúgio nunca apagou. É a única coisa que ela respeita."],{walk:2}).npc("viuva",70,75,["Meu marido foi buscar lenha no dia da nevasca.","Está ali, perto da fonte. Eu tiro a neve dele todo dia."]).npc("encapuzado",85,36,["O passo para o alto. Lá em cima o céu é outro."],{face:"left"}).npc("crianca",26,28,["Você também veio ouvir ela cantar?"],{ghost:1,night:1,face:"right"});
     b.m.falls=[];return b.done();
