@@ -1,0 +1,91 @@
+/* ============================================================
+   V8 — Mundo: o Sítio do Chalé. O terreno é fixo; o que os jogadores mudam
+   (mato, árvores, terra, plantas, cercas…) fica por cima, em sitio-v8.js.
+   root.hhSitioFlags diz o que já foi construído.
+   ============================================================ */
+(function(root){
+  "use strict";
+  const node=typeof module!=="undefined"&&typeof require==="function";
+  const B=root.hhWorldBuilder||(node?require("./world-builder-v8.js"):null),{Builder}=B,A=root.hhWorldAtlas||(node?require("./world-atlas-data.js"):null),G=root.hhWorldGround||(node?require("./world-ground-v8.js"):null);
+  if(node&&!root.hhWorldDefs)require("./world-maps-altamuralha.js");
+  const DEF=root.hhWorldDefs,inn=root.hhWorldInn;
+  const F=()=>({lv:0,farm:0,apr:0,forge:0,beds:4,trees:0,orch:0,ponte:0,trilha:0,celeiro:0,pier:0,poco:0,...(root.hhSitioFlags||{})});
+  const BEDS=[],APR=[],ORC=[];
+  for(let j=0;j<3;j++)for(let i=0;i<5;i++)BEDS.push([73+i*3,26+j*3]);
+  for(let i=0;i<7;i++)APR.push([24+(i%4)*4,24+Math.floor(i/4)*5]);
+  for(let i=0;i<6;i++)ORC.push([73+(i%6)*3-(i>4?0:0),20]);
+  DEF.sitio=()=>{
+    const f=F(),b=Builder("sitio",{name:"Sítio do Chalé",region:"chale",w:112,h:96,biome:"vale",base:"grass",seed:417,spawn:[52,31],mood:""}),m=b.m,K=b.K;
+    // relevo: a mata do norte fica em cima de um paredão, com um morro a oeste
+    b.level(0,0,112,13,1);b.hill(12,33,9,8,1).hill(104,39,6,6,1);
+    // rio, lago e ilha
+    b.path([[95,0],[95,20],[94,33],[88,45],[87,58],[84,70],[78,81],[62,87]],9,"sand",0).path([[95,0],[95,20],[94,33],[88,45],[87,58],[84,70],[78,81],[62,87]],6,"water",0);
+    b.path([[60,86],[62,96]],10,"sand",0).blob(58,86,17,7.6,"sand",.3).blob(58,86,15.2,6.2,"water",.3).path([[60,86],[62,96]],7,"water",0).path([[78,81],[62,87]],6,"water",0).blob(14,68,12,10,"sand",.5).blob(14,68,10.4,8.4,"water",.5);
+    b.fall(93,13,6,2);
+    b.each(0,0,112,96,(i,x,y)=>{if(m.lvl[i]&&m.mat[i]===G.MAT.sand)m.mat[i]=G.MAT.grass;});
+    // caminhos
+    b.path([[52,30],[52,44],[44,56],[44,70],[34,78],[34,95]],3,"dirt");
+    b.path([[52,37],[70,37],[80,46]],2,"dirt").path([[52,37],[34,38],[24,46]],2,"dirt").path([[44,62],[26,66]],2,"dirt");
+    b.path([[34,38],[30,26],[24,18]],2,"dirt").climb(24,12,2,2);b.path([[24,11],[24,7],[48,6],[70,6]],2,"dirt");
+    b.fill(43,31,19,7,"pave",1);b.path([[62,34],[72,34]],2,"pave");
+    // ponte para o bosque do leste
+    b.path([[80,46],[83,46]],2,"dirt");const bx=f.ponte?[83,11]:[83,3];b.fill(bx[0],45,bx[1],3,"bridge",1);if(!f.ponte)b.fill(91,45,3,3,"bridge",1);
+    b.path([[93,46],[100,54],[98,74],[92,84]],2,"dirt");
+    if(!f.ponte)b.sign(81,44,"","obra").act(81,44,{t:"obra",v:"ponte"});
+    // trilha da mata: pedras fecham a escada
+    if(!f.trilha){b.obj("rock2",23,16).obj("obra",27,17).act(27,17,{t:"obra",v:"trilha"});for(const [x,y] of [[23,16],[24,16],[25,16]])b.act(x,y,{t:"obra",v:"trilha"});b.each(21,12,8,1,()=>{});for(const x of [22,26])b.obj("rock0",x,16);}
+    // píer
+    if(f.pier)b.fill(23,66,2,3,"dirt",1).fill(15,67,9,2,"bridge",1);else b.obj("obra",26,69).act(26,69,{t:"obra",v:"pier"});
+    // casa e pátio
+    const ch=A["chale"+f.lv],dx=ch[8].door,hx=52-dx;b.house("chale"+f.lv,hx,30,["#casa",0,0,"up"]);b.each(40,22,26,9,i=>b.keep[i]=1);
+    b.obj("correio",58,33).act(58,33,{t:"correio"}).obj("mural",60,31).act(60,31,{t:"mural"}).act(61,31,{t:"mural"});
+    for(const [n,x,y] of [["flor0",dx>2?hx-1:48,30],["bush2",44,30],["flor3",43,29],["bush0",42,27],["tree3",40,26],["tree1",44,21],["tree0",48,20],["pine0",52,20],["tree1",55,21],["tree4",59,22],["girassol",61,28],["girassol",62,28],["girassol",63,28],["flor1",62,29],["bush2",61,26],["mesa",42,33],["banco",42,35]])if(b.free(x,y)||b.keep[K(x,y)]&&!m.solid[K(x,y)])b.obj(n,x,y);
+    b.lamps("lampiao",[[47,32],[56,32],[43,37],[61,37],[33,40],[71,38],[45,55],[37,79]]).obj("banco",45,31).obj("vaso",48,31).obj("vaso",55,31);
+    if(f.poco)b.obj("poco",64,31).act(64,31,{t:"poco"}).act(65,31,{t:"poco"});else b.obj("obra",64,31).act(64,31,{t:"obra",v:"poco"});b.each(63,30,4,3,i=>b.keep[i]=1);
+    // horta cercada
+    b.each(70,16,19,19,i=>{if(m.mat[i]!==G.MAT.water)b.keep[i]=1;});
+    for(let x=72;x<88;x++)if(x!==78&&x!==79)b.obj("cerca",x,36);for(let y=18;y<37;y++)if(y!==33&&y!==34&&y!==35)b.obj("cercav",71,y);
+    b.path([[78.5,35],[78.5,38]],2,"dirt").path([[72,34],[78,34]],2,"pave");b.obj("espantalho",87,33).act(87,33,{t:"espantalho"});
+    BEDS.forEach(([x,y],i)=>{m.objs.push({n:i<f.beds?"canteiro0":"canteirov",x,y,ghost:1,flat:1,bed:i});for(const q of [0,1]){m.solid[K(x+q,y)]=1;b.act(x+q,y,{t:"canteiro",i});}});
+    ORC.forEach(([x,y],i)=>{if(i<f.orch)for(const q of [0,1])b.act(x+q,y,{t:"pomar",i});});
+    // pomar de Apricorn
+    b.each(22,20,18,12,i=>b.keep[i]=1);APR.forEach(([x,y],i)=>{if(i<f.trees)for(const q of [0,1])b.act(x+q,y,{t:"apricorn",i});});
+    if(!f.apr)b.obj("obra",30,27).act(30,27,{t:"terreno",v:"apricorn"});
+    // forja, estufa e celeiro
+    b.each(23,40,9,7,i=>b.keep[i]=1);if(f.forge)b.obj("forja",25,44);else b.obj("obra",27,44);for(let x=25;x<30;x++)if(m.solid[K(x,44)])b.act(x,44,f.forge?{t:"forja"}:{t:"terreno",v:"forge"});
+    b.each(63,40,9,8,i=>b.keep[i]=1);if(f.farm>=3)b.house("estufa",64,45,["sitio-estufa",8,12,"up"],2,"dirt");else b.obj("obra",67,45).act(67,45,{t:"terreno",v:"farm"});
+    b.each(11,45,10,8,i=>b.keep[i]=1);b.obj(f.celeiro?"celeiro1":"celeiro0",13,50);for(let x=13;x<18;x++)b.act(x,50,f.celeiro?{t:"celeiro"}:{t:"obra",v:"celeiro"});b.path([[24,46],[20,51],[16,52]],2,"dirt");if(!f.celeiro)b.obj("obra",19,51).act(19,51,{t:"obra",v:"celeiro"});else b.obj("feno",19,50).obj("feno",12,51).obj("carroca",20,48);
+    // cantos bonitos
+    b.spot("spring",104,37);b.obj("dolmen",100,68);b.sign(99,53,["Bosque das Flores. Cuidado com as raízes."]);b.sign(37,90,["Sítio do Chalé. Quem chega ajuda a regar."]);
+    b.obj("ninho",60,5).obj("banco",50,8);b.obj("barco0",20,62,{ghost:1});
+    // em volta de placas e obras nunca nasce mato
+    for(const [x,y] of [[81,44],[24,17],[27,17],[26,69],[64,31],[19,51],[27,44],[67,45],[30,27],[99,53],[37,90],[104,37],[16,51]])b.each(x-1,y-1,3,3,i=>b.keep[i]=1);
+    // portão do sul
+    b.warp(33,95,3,1,"#sair",0,0,"down",{same:1});
+    // mata em volta, que não se corta
+    const edge=(x,y)=>x<4||x>107||y<4||(y>91&&(x<30||x>38));
+    b.scatter(["tree0","tree1","pine0","pine2","tree1"],0,2,112,94,{dx:3,dy:2,p:.93,test:edge});
+    b.scatter(["fern","bush0"],4,4,104,88,{dx:7,dy:5,p:.16,test:(x,y)=>x>92||y<12});
+    for(const q of [[9,68],[15,63],[12,73],[50,87],[60,85]])m.objs.push({n:"ninfeia",x:q[0],y:q[1],ghost:1,flat:1});
+    b.decor(["fl0","fl1","fl2","fl3"],110,(x,y)=>m.mat[K(x,y)]===G.MAT.grass&&(x>91||y<12||(x>40&&x<72&&y<40)));
+    const o=b.done();o.wild=wild(o);o.beds=BEDS;o.aprs=APR;o.orcs=ORC;o.flags=f;return o;
+  };
+  /* o que precisa ser limpo: igual para todos, sorteado pelo lugar */
+  const h2=(x,y,s)=>{let q=(x*374761393+y*668265263+s*974711)|0;q=Math.imul(q^q>>>13,1274126177);return ((q^q>>>16)>>>0)/4294967296;};
+  const W2={tree0:2,tree1:2,tree2:2,tree3:2,rock1:2,tronco:2};
+  function open_(m,x,y){const k=y*m.w+x;return x>4&&y>4&&x<m.w-5&&y<m.h-5&&!m.solid[k]&&!m.keep[k]&&!m.warps.has(k)&&!m.acts.has(k)&&!m.stair[k]&&(m.mat[k]===6)&&!G.faceAt(m,x,y);}
+  function wild(m){
+    const o=new Map(),busy=new Set();
+    for(let y=5;y<m.h-5;y++)for(let x=5;x<m.w-5;x++){const k=y*m.w+x;if(busy.has(k)||!open_(m,x,y))continue;const field=y>38&&y<82&&x>22&&x<82,east=x>91,north=y<13;
+      const clump=h2(x>>2,y>>2,3),d=(field?.40:east?.30:north?.30:.24)*(.45+clump*1.1);if(h2(x,y,1)>d)continue;
+      const q=h2(x,y,2);let n=q<.36?"mato"+(h2(x,y,5)*3|0):q<.50?"galho"+(h2(x,y,5)*2|0):q<.66?"rock0":q<.70?"rock1":q<.745?"tronco":q<.79?"toco":q<.90?(east?"tree3":"tree"+(h2(x,y,6)<.5?0:h2(x,y,6)<.85?1:2)):"pine"+(h2(x,y,7)*3|0);
+      if(W2[n]&&(!open_(m,x+1,y)||busy.has(k+1)))n="mato0";o.set(k,n);busy.add(k);if(W2[n])busy.add(k+1);}
+    return o;
+  }
+  /* estufa por dentro: terra sempre úmida */
+  DEF["sitio-estufa"]=()=>{const b=inn("sitio-estufa","Estufa",18,14,{sx:8,ret:["sitio",64+(A.estufa[8].door||3),46],floor:"slab",region:"chale",biome:"casa"}),m=b.m;b.m.warps.forEach(w=>w.same=1);
+    for(const [x,y] of [[2,4],[10,4],[2,8],[10,8]])b.fill(x,y,6,3,"dirt",0);b.obj("poco",8,4);b.act(8,4,{t:"poco"}).act(9,4,{t:"poco"});for(const x of [1,16])b.obj("planta",x,3);for(const x of [3,6,11,14])b.obj("janela",x,2);for(const x of [1,16])b.obj("vaso",x,12);
+    b.each(8,12,2,2,i=>b.keep[i]=1);const o=b.done();o.wild=new Map();o.wetAll=1;return o;};
+  root.hhSitioMap={h2,open:open_,W2,BEDS,APR,ORC};
+  if(typeof module!=="undefined")module.exports=root.hhSitioMap;
+})(typeof window!=="undefined"?window:globalThis);

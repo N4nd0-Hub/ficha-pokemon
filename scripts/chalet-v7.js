@@ -212,6 +212,8 @@
     toast(`🧺 ${c?.name||itemName(got.slug)} ×${got.n} foi para a sua Bolsa.`);sfx("coin");
     burst(ui.rect,c?.custom?[esc(c.icon||"🌱"),"✨","⭐"]:[`<img src="${itemSprite(got.slug)}" alt="">`,"✨","⭐"],14);
   }
+  /* regar um canteiro: adianta um quinto do que falta, uma vez a cada 4 horas */
+  async function waterPlot(i){await mutate(s=>{const p=s.plots[i];if(!p||Date.now()>=p.end||Date.now()-Number(p.wt||0)<4*H)return false;p.wt=Date.now();p.end-=Math.round((p.end-Date.now())*.2);});}
   /* plantas personalizadas da mesa */
   async function createCrop(d){
     const name=String(d.name||"").trim().slice(0,28);if(!name){toast("Dê um nome para a planta.");return;}
@@ -426,7 +428,7 @@
     if(a==="tab"){ui.tab=v;ui.picker=null;ui.top=true;render();return;}
     if(a==="picker"){ui.picker=ui.picker===v?null:v;render();return;}
     if(a==="mesa"){close();mesa()?.open();return;}
-    if(a==="play"){window.hhChaletGame?.open();return;}
+    if(a==="play"){if(window.hhSitio?.on)close();else play();return;}
     if(a==="pick"){ui.pick=true;render();return;}
     if(a==="pickclose"){ui.pick=false;render();return;}
     if(a==="cform"){ui.cform=!ui.cform;render();return;}
@@ -909,7 +911,7 @@
   async function summary(){if(inMesa()&&!C.loaded)await load();return {joined:!!mesa()?.joined?.(),unlocked:C.unlocked,residents:C.state?.residents?.length||0,
     ready:C.state?Object.values(readyCount(C.state)).reduce((a,n)=>a+n,0):0};}
   /* o jogo (scripts/chalet-game-v7.js) usa estas peças */
-  const api={avatarOf,APRS,RECIPES,BUILDS,harvestTree,harvestOrchard,plantTree,plantOrchard,forgeStart,forgeClaim,recipeNeed,ownQ,aprSlug,TREE_COST,openTab:t=>{ui.tab=t;window.hhChaletGame?.close();open();},get state(){return C.state;},load,plant,harvest,openMail,likeRoom,postMural,mutate,cropOf,cropName,CROPS,LEVELS,ROOMS,myRoom,myKey,myName,me,BRT,skyAt,guestLook,itemSprite,itemName,ui,say,burst,TYPE_COLOR};
-  function play(){if(!C.unlocked||!C.state){toast("O chalé ainda está trancado.");return;}window.hhChaletGame?.open();}
+  const api={give,spendItem,pImg,waterPlot,openOver:t=>{ui.tab=t;open();},avatarOf,APRS,RECIPES,BUILDS,harvestTree,harvestOrchard,plantTree,plantOrchard,forgeStart,forgeClaim,recipeNeed,ownQ,aprSlug,TREE_COST,openTab:t=>{ui.tab=t;window.hhChaletGame?.close();open();},get state(){return C.state;},load,plant,harvest,openMail,likeRoom,postMural,mutate,cropOf,cropName,CROPS,LEVELS,ROOMS,myRoom,myKey,myName,me,BRT,skyAt,guestLook,itemSprite,itemName,ui,say,burst,TYPE_COLOR};
+  function play(){if(!C.unlocked||!C.state){toast("O chalé ainda está trancado.");return;}(window.hhSitio||window.hhChaletGame)?.open();}
   window.hhChalet={open,close,summary,get data(){return C;},load,api,play};
 })();

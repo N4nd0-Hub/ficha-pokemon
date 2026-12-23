@@ -7,7 +7,7 @@ test("mundo: toda área de todas as regiões tem mapa, mato e chefe",()=>{
 });
 test("mundo: todos os lugares estão ligados a pé, ida e volta",()=>{
   const seen=new Set(["altamuralha"]),q=["altamuralha"];while(q.length)for(const w of (x=>[...x.warps.values(),...x.dives.values()])(M[q.pop()]))if(M[w.to]&&!seen.has(w.to)){seen.add(w.to);q.push(w.to);}
-  assert.equal(seen.size,Object.keys(M).length);const s2=new Set(["frost-castelo"]),q2=["frost-castelo"];while(q2.length)for(const w of (x=>[...x.warps.values(),...x.dives.values()])(M[q2.pop()]))if(M[w.to]&&!s2.has(w.to)){s2.add(w.to);q2.push(w.to);}assert.equal(s2.size,seen.size);
+  assert.equal(seen.size,Object.keys(M).filter(k=>!k.startsWith("sitio")).length);const s2=new Set(["frost-castelo"]),q2=["frost-castelo"];while(q2.length)for(const w of (x=>[...x.warps.values(),...x.dives.values()])(M[q2.pop()]))if(M[w.to]&&!s2.has(w.to)){s2.add(w.to);q2.push(w.to);}assert.equal(s2.size,seen.size);
 });
 test("mundo: escorregando no gelo ainda dá para chegar em tudo e voltar",()=>{
   for(const m of Object.values(M)){if(![...m.mat].includes(G.MAT.ice))continue;const K=(x,y)=>y*m.w+x,boss=(x,y)=>m.boss&&m.boss[0]===x&&m.boss[1]===y,npc=(x,y)=>m.npcs.some(n=>n.x===x&&n.y===y);

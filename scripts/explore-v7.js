@@ -883,6 +883,7 @@
   document.body.appendChild(root);
   let tick=0;
   function open(){
+    window.hhSitio?.close?.();
     X();root.hidden=false;document.body.classList.add("ex7-open");sfx("page");
     root.classList.remove("settled");clearTimeout(root._st);root._st=setTimeout(()=>root.classList.add("settled"),400);
     ui.view=worldOn()?"world":exp()?"area":"map";if(ui.view==="world")startWorld();
@@ -1406,7 +1407,7 @@
       <button type="button" class="ex7-gmbtn" data-ex="gm" aria-label="Modo Mestre" title="Modo Mestre">♛</button></div>`;
     if(sameView)keepScroll.forEach(([c,t])=>{const el=c&&root.querySelector("."+c);if(el&&t)el.scrollTop=t;});
     const slot=ui.cap&&root.querySelector("[data-capslot]");if(slot){slot.replaceWith(ui.cap.scene.el);const bx=root.querySelector(".cp8-balls");if(bx)bx.scrollLeft=ballsX;}
-    const ws=root.querySelector("[data-worldslot]");if(ws&&W8())W8().mount(ws);
+    const ws=root.querySelector("[data-worldslot]");if(ws&&W8()&&!window.hhSitio?.on)W8().mount(ws);
     const life=root.querySelector("[data-maplife]");if(life&&window.hhMapLife)window.hhMapLife.mount(life,life.dataset.maplife,known);
     afterRender();
     if(ui.view==="world"){const go=root.querySelector(".w8-encacts button:not([disabled])");if(go)go.focus({preventScroll:true});else if(ui.drop&&!ui.ev&&!ui.cap&&!root.hidden){const d=ui.drop;ui.drop=null;setTimeout(()=>showGot(d.L,d.text),350);}}
