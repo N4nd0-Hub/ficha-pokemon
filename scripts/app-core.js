@@ -4864,7 +4864,6 @@ async function activateMegaEvolution(apiName){
 
     renderAll();
     saveState();
-    document.getElementById("megaOptionsList").innerHTML="";
     showToast(`${current.name} ativada.`);
   }catch(err){
     console.error(err);

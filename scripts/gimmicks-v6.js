@@ -259,5 +259,5 @@
     const r=orig.apply(this,arguments);syncCrest();return r;};}
   document.addEventListener("hh:render",syncCrest);document.addEventListener("hh:pokemonchange",syncCrest);
   try{syncDock();syncGems();syncCrest();}catch(e){}
-  window.hhGimmicks={cinematicTera,cinematicZ,megaStart,megaEnd,syncDock};
+  window.hhGimmicks={holdButton,cinematicTera,cinematicZ,megaStart,megaEnd,syncDock};
 })();

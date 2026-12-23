@@ -35,6 +35,8 @@
       const sp=[p.apiData?.speciesName,p.apiData?.pokemonName,p.name,p.species].map(x=>String(x||"").toLowerCase()).join(" ");
       return sp.includes(m[1].toLowerCase());
     }
+    // item oficial que não é pedra Mega (Eviolite também termina em "ite")
+    if(off)return false;
     // pedras personalizadas: "…zite", "…ita", ou texto falando de Mega
     const mem=(p.itemMemory||[]).find(r=>norm(r.name)===k);
     if(/mega/i.test(String(mem?.description||"")))return true;
@@ -45,17 +47,9 @@
   /* ficha: trava a Mega sem pedra e mostra o aviso no módulo */
   const lockMsg="Segure uma Mega Stone (ou a pedra da espécie) para Mega Evoluir.";
   function guard(fn){return function(){try{if(typeof current!=="undefined"&&!current?.gimmicks?.mega?.active&&!holds(current)){try{showToast(lockMsg);}catch(e){}const st=document.getElementById("megaGimmickStatus");if(st)st.textContent="🔒 "+lockMsg;return;}}catch(e){}return fn.apply(this,arguments);};}
-  function note(){
-    const box=document.querySelector("#megaGimmickModal .mega-modern-toolbar");if(!box||typeof current==="undefined")return;
-    let n=box.parentElement.querySelector(":scope>.ms8-note");if(!n){n=document.createElement("div");n.className="ms8-note";box.before(n);}
-    const ok=holds(current),held=String(current?.heldItem||"").trim();
-    n.className="ms8-note"+(ok?" on":"");
-    n.innerHTML=`<img src="${ICON}" alt="" width="30" height="30"><span><b>${ok?"Pedra Mega pronta":"Sem pedra Mega"}</b><small>${ok?`Segurando ${held.replace(/[<>&]/g,"")}: a Mega Evolução está liberada.`:"Dê uma Mega Stone para este Pokémon segurar (Mochila → Dar para segurar)."}</small></span>`;
-  }
   function wire(){
     if(typeof window.activateMegaEvolution==="function"&&!window.activateMegaEvolution.ms8){const g=guard(window.activateMegaEvolution);g.ms8=1;window.activateMegaEvolution=g;}
     if(typeof window.activateCustomMegaEvolution==="function"&&!window.activateCustomMegaEvolution.ms8){const g=guard(window.activateCustomMegaEvolution);g.ms8=1;window.activateCustomMegaEvolution=g;}
-    if(typeof window.openMegaGimmickModal==="function"&&!window.openMegaGimmickModal.ms8){const o=window.openMegaGimmickModal;const g=function(){const r=o.apply(this,arguments);setTimeout(note,30);return r;};g.ms8=1;window.openMegaGimmickModal=g;}
   }
   wire();document.addEventListener("DOMContentLoaded",()=>setTimeout(wire,500));setTimeout(wire,2500);
 })();
