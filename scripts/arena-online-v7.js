@@ -391,7 +391,7 @@
   };
   document.addEventListener("hh:render",onFichaChange);
   document.addEventListener("hh:pokemonchange",onFichaChange);
-  window.hhArena={open,close,wild:o=>startWild(o),get busy(){return !!B;},get battle(){return B;},get rank(){return RANK;}};
+  window.hhArena={open,close,wild:o=>startWild(o),aid:(t,p)=>wildAid(t,p),get busy(){return !!B;},get battle(){return B;},get rank(){return RANK;}};
 
   /* Botão ⚔ Arena no topo: já foi criado no começo do arquivo (mountArenaBtn) */
 
@@ -1431,20 +1431,53 @@
       train:0,dmg:dmgMode,cleared:0,done:false,region:null,mode:"wild",ppg:{},lastGains:[],attempt:0};
     const alive=RUN.team.map((m,i)=>i).filter(i=>!RUN.hp[i].fainted);
     if(!alive.length){RUN=null;toast("Todo o time está desmaiado.");return false;}
-    RUN.alive=alive;RUN.waveInfo={level:Number(opt.foe.level||1),ppg:1};
+    RUN.alive=alive;const foes=opt.foes?.length?opt.foes:[opt.foe],rival=opt.trainer||(opt.raid?`${opt.foe.name} da raid`:`${opt.foe.name} selvagem`);RUN.waveInfo={level:Math.max(...foes.map(f=>Number(f.level||1))),ppg:opt.trainer||opt.raid?2:1};
     root.hidden=false;document.body.classList.add("ar7-open");
-    B={id:"wild-"+uidShort(),role:"p1",host:true,solo:true,arena:sceneOk(opt.scene)?opt.scene:"standard",dmg:RUN.dmg,format:6,names:{p1:me.name,p2:`${opt.foe.name} selvagem`},state:null,teams:null,pendingTeams:{},specs:{},queue:[],playing:false,log:[],chosen:false,sel:{}};
-    for(const k in lastHp)delete lastHp[k];
+    B={id:"wild-"+uidShort(),role:"p1",host:true,solo:true,arena:sceneOk(opt.scene)?opt.scene:"standard",dmg:RUN.dmg,format:6,names:{p1:me.name,p2:rival},state:null,teams:null,pendingTeams:{},specs:{},queue:[],playing:false,log:[],chosen:false,sel:{}};
+    root.querySelectorAll(".ar7-turnban").forEach(q=>q.remove());for(const k in lastHp)delete lastHp[k];
     B.state=engine.newBattle({id:B.id,format:6,damage:RUN.dmg,
       p1:{id:me.id,name:me.name,team:alive.map(i=>RUN.team[i]),items:true},
-      p2:{id:"cpu",name:`${opt.foe.name} selvagem`,team:[opt.foe]}});
+      p2:{id:"cpu",name:rival,team:foes}});
     alive.forEach((ri,j)=>{const st=B.state.sides.p1.team[j];st.hp=Math.min(st.maxHp,RUN.hp[ri].hp);});
     if(opt.weather&&["rain","sun","snow","sand"].includes(opt.weather))B.state.weather={kind:opt.weather,turns:8};
     B.teams=B.state.teams;B.names={p1:me.name,p2:B.state.sides.p2.name};B.started=true;
     applyState(pub(B.state),true);B.state.events=[];
-    sfx("page");track();render(true);
+    sfx("page");track();render(true);if(opt.raid){clearInterval(raidT);raidT=setInterval(raidTick,900);}
     return true;
   }
+  /* dano que chega de fora: do grupo na raid, ou de um amigo que veio ajudar */
+  const quiet=()=>B&&B.state&&!B.playing&&!B.queue.length&&!B.intro;
+  function wildAid(text,pct=.35,k=0){
+    if(!RUN?.wild||RUN.over||RUN.done)return false;
+    if(!quiet()){if(k<40)setTimeout(()=>wildAid(text,pct,k+1),700);return true;}
+    const t=B.state.sides.p2.team[B.state.sides.p2.active];if(engine.allied(B.state,t.maxHp*pct,text,false))broadcastState();return true;
+  }
+  /* Raid: a Vida do chefe é do grupo. O que os outros tiraram entra aqui entre os turnos */
+  let raidT=0;
+  function raidTick(){
+    const R=RUN?.wild?.raid;if(!R){clearInterval(raidT);return;}
+    const f=B?.state?.sides.p2.team[0];if(!f)return;R.took=R.took||0;
+    if(!RUN.done){R.mine=Math.max(0,f.maxHp-f.hp-R.took);R.report?.(R.mine,"f");
+      if(Date.now()>R.end){wildFinish("timeout");return;}
+      if(quiet()){
+        const d=Math.floor(R.others())-R.took;
+        if(R.isWon?.()||d>0){const n=R.isWon?.()?f.hp:Math.min(d,f.hp);if(engine.allied(B.state,n,"ataque do grupo")){R.took+=n;broadcastState();return;}}
+        if(!R.raged&&f.hp<=f.maxHp/2&&engine.rage(B.state)){R.raged=1;broadcastState();}
+      }
+      paintRaid();return;}
+    if(RUN.result==="won"){R.onWon?.();clearInterval(raidT);return;}
+    // meu time caiu, mas o grupo continua: acompanha até o fim
+    R.report?.(R.mine||0,"o");
+    if(R.isWon?.()||(R.mine||0)+R.others()>=f.maxHp){RUN.result="won";R.onWon?.();try{awardPpg();}catch(e){}render(true);clearInterval(raidT);}
+    else if(Date.now()>R.end||!R.alive()){R.dead=1;render(true);clearInterval(raidT);}
+    else paintRaid();
+  }
+  const raidLeft=()=>{const s=Math.max(0,Math.ceil((RUN.wild.raid.end-Date.now())/1000));return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;};
+  function raidBar(){
+    const R=RUN?.wild?.raid;if(!R||!B?.state)return "";const f=B.state.sides.p2.team[0],hp=Math.max(0,f.maxHp-(R.mine||0)-Math.max(R.took||0,R.others()));
+    return `<div class="ar12-raid"><b>${"★".repeat(R.stars)}</b><time>${raidLeft()}</time>${R.mates().map(q=>`<span class="${q.st}"><em>${esc(q.name)}</em> ${Math.round(100*q.d/f.maxHp)}%</span>`).join("")}${RUN.done&&RUN.result!=="won"?`<i style="--v:${100*hp/f.maxHp}%"></i>`:""}</div>`;
+  }
+  function paintRaid(){root.querySelectorAll(".ar12-raid").forEach(q=>{q.outerHTML=raidBar();});}
   function wildSnapshot(){
     const st=B?.state;const out={};
     if(!st||!RUN)return out;
@@ -1465,17 +1498,19 @@
     RUN.over=true;
   }
   function wildPanel(v){
-    const foe=RUN.wild.foe,won=RUN.result==="won";
-    const gains=(RUN.lastGains||[]).filter(g=>g.n>0);
-    return `<div class="ar7-result ${won?"win":"lose"} ar9-wild-end"><b>${won?`🏆 ${esc(foe.name)} selvagem desmaiou!`:"Seu time foi derrotado…"}</b>
+    const foe=RUN.wild.foe,won=RUN.result==="won",W=RUN.wild;
+    const gains=(RUN.lastGains||[]).filter(g=>g.n>0),pp=gains.length?`PPg: ${gains.map(g=>`${esc(g.m.name)} +${g.n}`).join(" · ")}.`:"";
+    if(W.trainer)return `<div class="ar7-result ${won?"win":"lose"} ar9-wild-end"><b>${won?`Você venceu ${esc(W.trainer)}!`:"Seu time foi derrotado…"}</b><small>${won?pp:""}</small><div class="ar7-modal-actions"><button type="button" class="ar7-btn primary" data-ar="wild-back" data-v="${won?"won":"lost"}">Continuar</button></div></div>`;
+    if(W.raid&&!won)return `<div class="ar7-result lose ar9-wild-end"><b>Seu time caiu.</b><small>${W.raid.dead||!W.raid.alive()?`${esc(foe.name)} venceu desta vez.`:"O grupo continua lutando. Se vencerem, você ganha a recompensa também."}</small>${raidBar()}<div class="ar7-modal-actions"><button type="button" class="ar7-btn primary" data-ar="wild-back" data-v="lost">Sair da raid</button></div></div>`;
+    return `<div class="ar7-result ${won?"win":"lose"} ar9-wild-end"><b>${won?W.raid?`🏆 Vocês venceram ${esc(foe.name)}!`:`🏆 ${esc(foe.name)} selvagem desmaiou!`:"Seu time foi derrotado…"}</b>
       <small>${won?`Um Pokémon desmaiado pode ser capturado. ${gains.length?`PPg: ${gains.map(g=>`${esc(g.m.name)} +${g.n}`).join(" · ")}.`:""}`:`Você volta para a exploração e perde Vida carregando o time.`}</small>
       <div class="ar7-modal-actions">${won?`<button type="button" class="ar7-btn" data-ar="wild-back" data-v="leave">Deixar ir</button><button type="button" class="ar7-btn primary" data-ar="wild-back" data-v="catch">◓ Capturar ${esc(foe.name)}</button>`:`<button type="button" class="ar7-btn primary" data-ar="wild-back" data-v="lost">Voltar à exploração</button>`}</div></div>`;
   }
   function wildFinish(kind){
     if(!RUN?.wild)return;
-    const W=RUN.wild;
+    const W=RUN.wild;clearInterval(raidT);
     if(kind==="caught"&&!RUN.done){try{awardPpg();}catch(e){console.error(e);}}
-    const res={outcome:kind==="back"?(RUN.result||"lost"):kind,teamHp:RUN.snap||wildSnapshot(),foe:RUN.foeEnd||wildFoe(),gains:(RUN.lastGains||[]).filter(g=>g.n>0)};
+    const res={outcome:kind==="back"?(RUN.result||"lost"):kind,teamHp:RUN.snap||wildSnapshot(),foe:RUN.foeEnd||wildFoe(),gains:(RUN.lastGains||[]).filter(g=>g.n>0),won:RUN.result==="won"};
     B=null;RUN=null;track();
     if(W.fromHub)render(true);
     else{root.hidden=true;document.body.classList.remove("ar7-open");}
@@ -1842,22 +1877,22 @@
               <button type="button" class="ar9-react${sel.react?" on":""}" data-ar="react" aria-pressed="${!!sel.react}" title="Evasão Reativa: junto do golpe, a Precisão do rival cai 25"><i>↯</i>Esquiva reativa <small>−25 Precisão</small></button>
               <button type="button" class="ar9-active" data-ar="evade" title="Evasão Ativa: gasta a ação, a Precisão do rival cai 50"><i>🛡</i>Evasão ativa <small>gasta a ação · −50</small></button>
               ${s.items?`<button type="button" class="ar9-bagbtn" data-ar="bag-open"><i>🎒</i>Mochila <small>gasta a ação</small></button>`:""}
-              ${RUN?.wild?`<button type="button" class="ar9-bagbtn ar9-wildball" data-ar="wild-ball"><i>◓</i>Poké Ball <small>gasta a ação</small></button>`:""}
+              ${RUN?.wild&&!RUN.wild.trainer&&!RUN.wild.raid?`<button type="button" class="ar9-bagbtn ar9-wildball" data-ar="wild-ball"><i>◓</i>Poké Ball <small>gasta a ação</small></button>`:""}
             </div>
             ${streak>=2?`<p class="ar9-tired">${streak>=3?"⚠ Cansado: a próxima evasão custa 1/16 do HP.":"Mais uma evasão seguida e o cansaço começa."}</p>`:""}
           </div>`}
           <p class="ar7-party-title">${mustSwitch?"Escolha quem entra:":`Trocar Pokémon <small>(gasta o turno)</small>`}</p>
           <div class="ar7-party">${team.map((m,i)=>{const st=s.team[i];const dis=st.fainted||i===s.active||partnerIdx.includes(i);return `<button type="button" class="ar7-switch" data-ar="switch" data-idx="${i}" ${dis?"disabled":""} title="Trocar para ${esc(m.name)}">
             ${m.img?`<img src="${esc(m.img)}" alt="" width="34" height="34">`:`<i>${esc(m.name.slice(0,1))}</i>`}<span><b>${esc(m.name)}</b><small class="${hpClass(hpPct(st))}">${st.fainted?"desmaiado":`${st.hp}/${st.maxHp}`}</small></span></button>`;}).join("")}</div>
-          ${mustSwitch?"":RUN?.wild?`<button type="button" class="ar7-btn ar7-forfeit" data-ar="wild-flee">🏃 Fugir</button>`:`<button type="button" class="ar7-btn ar7-forfeit" data-ar="forfeit">🏳 Desistir</button>`}`;
+          ${mustSwitch?"":RUN?.wild?`<button type="button" class="ar7-btn ar7-forfeit" data-ar="wild-flee">${RUN.wild.trainer?"🏳 Desistir":RUN.wild.raid?"🏃 Sair da raid":"🏃 Fugir"}</button>`:`<button type="button" class="ar7-btn ar7-forfeit" data-ar="forfeit">🏳 Desistir</button>`}`;
       }
     }
     return `<section class="ar7-battle">
-      <div class="ar7-vs"><b>${esc(sideName(foe))}</b><span>VS</span><b>${esc(sideName(mine))}</b><small>${B.role==="spec"&&B.sub?`${esc(B.sub)} · `:""}${B.solo&&RUN?.attempt?`🔁 ${RUN.attempt}ª tentativa · `:""}${B.solo&&RUN?.region?`⛰ ${esc(RUN.region.area)} · Andar ${RUN.wave} · ${RUN.waveInfo?.depth||RUN.wave*40} m${RUN.waveInfo?.boss?" · GUARDIÃO":RUN.waveInfo?.elite?" · Montanhista":""} · `:B.solo&&!RUN?.wild?`🗼 Andar ${RUN?.wave||1}${RUN?.waveInfo?.boss?" · CHEFE":RUN?.waveInfo?.elite?" · Elite":""} · `:""}Turno ${v.turn}${specs.length?` · 👁 ${specs.length}`:""}${B.dmg==="matrix"?"":" · Dano antigo (d6)"}</small></div>
+      <div class="ar7-vs"><b>${esc(sideName(foe))}</b><span>VS</span><b>${esc(sideName(mine))}</b><small>${B.role==="spec"&&B.sub?`${esc(B.sub)} · `:""}${B.solo&&RUN?.attempt?`🔁 ${RUN.attempt}ª tentativa · `:""}${B.solo&&RUN?.region?`⛰ ${esc(RUN.region.area)} · Andar ${RUN.wave} · ${RUN.waveInfo?.depth||RUN.wave*40} m${RUN.waveInfo?.boss?" · GUARDIÃO":RUN.waveInfo?.elite?" · Montanhista":""} · `:B.solo&&!RUN?.wild?`🗼 Andar ${RUN?.wave||1}${RUN?.waveInfo?.boss?" · CHEFE":RUN?.waveInfo?.elite?" · Elite":""} · `:""}Turno ${v.turn}${specs.length?` · 👁 ${specs.length}`:""}${B.dmg==="matrix"?"":" · Dano antigo (d6)"}</small>${RUN?.wild?.raid?raidBar():""}</div>
       <div class="ar7-field${isDbl()?" dbl":""}" data-scene="${esc(B.arena||"standard")}" data-weather="${esc(B.view.weather?.kind||"")}" data-fx="${esc(fxData())}" style="--ar7-t:-${(performance.now()/1000).toFixed(2)}s">
         <div class="ar7-fx" aria-hidden="true"></div><i class="ar7-plat foe" aria-hidden="true"></i><i class="ar7-plat me" aria-hidden="true"></i>
         ${posList(foe).map(p=>monCard(p)).join("")}${posList(mine).map(p=>monCard(p)).join("")}
-        ${B.intro?`<div class="ar7-vsintro" aria-hidden="true"><b class="l">${esc(sideName(foe))}</b><span>VS</span><b class="r">${esc(sideName(mine))}</b></div>`:""}
+        ${B.intro?`<div class="ar7-vsintro" aria-hidden="true">${RUN?.wild?.art?`<span class="ar12-tr">${RUN.wild.art.map(u=>`<img src="${u}" alt="">`).join("")}</span>`:""}<b class="l">${esc(sideName(foe))}</b><span>VS</span><b class="r">${esc(sideName(mine))}</b></div>`:""}
         <div class="ar7-wx" aria-hidden="true"></div>
         <div class="ar7-chips">${fieldChips()}</div>
         <span class="ar7-scene-tag">${esc(sceneLabel(B.arena))}</span>
@@ -1892,6 +1927,7 @@
     else if(a==="accept")reply(true);
     else if(a==="decline")reply(false);
     else if(a==="watch")spectate(b.dataset.id,{p1:b.dataset.p1,p2:b.dataset.p2});
+    else if(a==="leave"&&RUN?.wild){if(RUN.over)wildFinish("back");else if(confirm(RUN.wild.trainer?"Sair agora conta como derrota. Sair?":"Sair agora conta como fuga. Sair?"))wildFinish("fled");}
     else if(a==="leave"){if(B&&B.role!=="spec"&&B.view&&B.view.phase!=="end"&&!confirm("Sair agora conta como desistência. Sair?"))return;leaveBattle();render();}
     else if(a==="move"){const sel=B?.sel||{};const i=Number(b.dataset.idx);
       const mv=B?.teams?.[mySide()]?.[B.view?.sides?.[B.cur||mySide()]?.active]?.moves?.[i];
@@ -1929,7 +1965,7 @@
     else if(a==="rank-mode"){RANK.mode=b.dataset.v;RANK.list=null;RANK.at=0;render();loadRank(true);}
     else if(a==="switch")act({kind:"switch",idx:Number(b.dataset.idx)});
     else if(a==="wild-ball"){wildBall();}
-    else if(a==="wild-flee"){if(confirm("Fugir da batalha? O Pokémon selvagem vai embora."))wildFinish("fled");}
+    else if(a==="wild-flee"){if(confirm(RUN.wild.trainer?"Desistir conta como derrota. Desistir?":RUN.wild.raid?"Sair da raid? O dano que você causou continua valendo para o grupo.":"Fugir da batalha? O Pokémon selvagem vai embora."))wildFinish("fled");}
     else if(a==="wild-back"){wildFinish(b.dataset.v||"back");}
     else if(a==="forfeit"){if(confirm("Desistir da batalha?"))act({kind:"forfeit"});}
     else if(a==="emote")emote(b.dataset.e);
