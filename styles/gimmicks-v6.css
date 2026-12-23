@@ -58,12 +58,7 @@ html body .combat-screen .gx-dock .gimmick-fab.gx-orb::after{display:none!import
 @keyframes gxPulse{50%{transform:scale(1.06)}}
 
 /* Aura do Pokémon enquanto o poder está ativo */
-html body .combat-screen.gx-tera-on #combatPortraitImg{filter:drop-shadow(0 0 6px var(--gx-tera,#5fd8ea)) drop-shadow(0 0 16px var(--gx-tera,#5fd8ea)) saturate(1.15)!important}
-html body .combat-screen.gx-tera-on .combat-pokemon-stage::after{
-  content:"";position:absolute;left:50%;top:6%;width:38px;height:30px;margin-left:-19px;z-index:3;pointer-events:none;
-  background:linear-gradient(135deg,#fff,var(--gx-tera,#5fd8ea) 45%,color-mix(in srgb,var(--gx-tera,#5fd8ea) 60%,#000));
-  clip-path:polygon(0 100%,10% 30%,30% 70%,50% 0,70% 70%,90% 30%,100% 100%);
-  filter:drop-shadow(0 0 6px var(--gx-tera,#5fd8ea));animation:gxFloat 2.4s ease-in-out infinite}
+html body .combat-screen.gx-tera-on #combatPortraitImg{filter:drop-shadow(0 0 5px var(--gx-tera,#5fd8ea)) drop-shadow(0 0 13px color-mix(in srgb,var(--gx-tera,#5fd8ea) 70%,transparent)) saturate(1.1)!important}
 html body .combat-screen.gx-z-on #combatPortraitImg{filter:drop-shadow(0 0 5px #ffe066) drop-shadow(0 0 14px rgba(255,200,40,.8))!important;animation:gxAuraZ 1.6s ease-in-out infinite}
 html body .combat-screen.gx-mega-on #combatPortraitImg{animation:gxAuraMega 3s linear infinite}
 @keyframes gxFloat{50%{transform:translateY(-6px)}}
@@ -83,16 +78,6 @@ html body .combat-screen.gx-mega-on #combatPortraitImg{animation:gxAuraMega 3s l
 .gx-title small{font:700 8px var(--cl-pixel,monospace);letter-spacing:.12em;color:#5a607a}
 .gx-title b{font:400 18px var(--cl-title,monospace);color:var(--c,#10131c);text-shadow:1px 1px 0 rgba(0,0,0,.25)}
 @keyframes gxTitle{0%{opacity:0;transform:translateX(-50%) scale(.4)}25%{opacity:1;transform:translateX(-50%) scale(1.1)}35%,80%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) translateY(-10px)}}
-/* Tera: cristais se fecham sobre o Pokémon e explodem */
-.gx-shard{position:absolute;width:26px;height:38px;margin:-19px 0 0 -13px;
-  background:linear-gradient(135deg,#fff,var(--c) 45%,color-mix(in srgb,var(--c) 55%,#000));
-  clip-path:polygon(50% 0,100% 35%,70% 100%,30% 100%,0 35%);opacity:0;
-  animation:gxShard 1.6s cubic-bezier(.3,.8,.3,1) forwards;filter:drop-shadow(0 0 6px var(--c))}
-@keyframes gxShard{0%{opacity:0;transform:translate(var(--sx),var(--sy)) rotate(var(--r)) scale(.6)}40%{opacity:1;transform:translate(calc(var(--sx)*.12),calc(var(--sy)*.12)) rotate(var(--r)) scale(1)}58%{opacity:1;transform:translate(calc(var(--sx)*.1),calc(var(--sy)*.1)) rotate(var(--r)) scale(1)}100%{opacity:0;transform:translate(calc(var(--sx)*1.4),calc(var(--sy)*1.4)) rotate(calc(var(--r) + 2rad)) scale(.4)}}
-.gx-crystal{position:absolute;transform:translate(-50%,-50%);opacity:0;
-  background:linear-gradient(135deg,rgba(255,255,255,.85),color-mix(in srgb,var(--c) 70%,transparent) 40%,rgba(255,255,255,.2) 55%,color-mix(in srgb,var(--c) 80%,transparent));
-  clip-path:polygon(50% 0,85% 18%,100% 55%,78% 100%,22% 100%,0 55%,15% 18%);animation:gxCrystal 1.6s ease forwards}
-@keyframes gxCrystal{0%,35%{opacity:0;transform:translate(-50%,-50%) scale(.8)}50%{opacity:.85;transform:translate(-50%,-50%) scale(1)}62%{opacity:.85}70%{opacity:0;transform:translate(-50%,-50%) scale(1.25)}100%{opacity:0}}
 /* Z: raios dourados e o Z cortando a tela */
 .gx-rays{position:absolute;width:900px;height:900px;margin:-450px 0 0 -450px;opacity:0;
   background:repeating-conic-gradient(from 0deg,rgba(255,224,102,.75) 0 6deg,transparent 6deg 18deg);

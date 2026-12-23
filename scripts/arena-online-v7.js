@@ -260,7 +260,7 @@
         forms.push({name:f.name,types:f.types,stats:st,maxHp:Math.max(1,st.hp),ability:f.ability,abilityText:f.abilityText,img:f.img});
       }
     }
-    return {megaForms:forms,teraType:normalizeTypeName(tera.type)||normalizeTypeName(tera.choice)||normalizeTypeName(cur.type1)||"",teraOn:!!(tera.active&&normalizeTypeName(tera.type)),zType:z.prepared?normalizeTypeName(z.type)||"":""};
+    return {megaForms:forms,teraType:normalizeTypeName(tera.type)||normalizeTypeName(tera.choice)||normalizeTypeName(cur.type1)||"",teraOn:!!(tera.active&&normalizeTypeName(tera.type)),crest:tera.crest||null,zType:z.prepared?normalizeTypeName(z.type)||"":""};
   }
   /* Item segurado da ficha → nome, texto (sistema de QD) e automação */
   function heldItemOf(p){
@@ -598,7 +598,9 @@
     const events=s.events||[];
     if(initial||!B.view){if(!B.view){B.intro=true;setTimeout(()=>{if(B){B.intro=false;if(!B.playing)render(true);}},2200);}B.view=JSON.parse(JSON.stringify(s));B.view.events=[];if(events.length)pushLog(events);render();
       // Domínio invocado logo na entrada: a abertura toca depois do "VS"
-      const dom=events.find(e=>e.k==="domain"&&!e.end);if(dom)setTimeout(()=>{if(B)animate(dom);},2500);return;}
+      const dom=events.find(e=>e.k==="domain"&&!e.end);if(dom)setTimeout(()=>{if(B)animate(dom);},2500);
+      // quem já entrou Terastalizado (ligado na ficha) também ganha a cena
+      else if(window.hhTera)events.filter(e=>e.k==="gimmick"&&e.kind==="tera").slice(0,1).forEach(e=>setTimeout(()=>{if(B&&!B.playing)teraScene(e);},2400));return;}
     if(!events.length){
       // só mudou quem já escolheu
       for(const k of Object.keys(s.sides))if(B.view.sides[k])B.view.sides[k].ready=s.sides[k].ready;
@@ -618,10 +620,14 @@
         if(ev.k==="switch"){B.view.sides[ev.side].active=s.sides[ev.side].active;}
         if(ev.k==="faint"){B.view.sides[ev.side].team[B.view.sides[ev.side].active].fainted=true;}
         if(ev.k==="switch"||ev.k==="gimmick"||ev.k==="revive"||(ev.k==="item"&&ev.revived))render(true);else patch();
-        if(ev.k==="gimmick"){const el=root.querySelector(`.ar7-mon.${posCls(ev.side)}`);el?.classList.add("ar9-evolve",ev.kind);sfx("page");buzz([20,30,60]);}
+        let teraMs=0;
+        if(ev.k==="gimmick"){const el=root.querySelector(`.ar7-mon.${posCls(ev.side)}`);
+          if(ev.kind==="tera"&&window.hhTera)teraMs=teraScene(ev);
+          else{el?.classList.add("ar9-evolve",ev.kind);sfx("page");}
+          buzz([20,30,60]);}
         if(ev.k==="evade"&&!ev.fail){const el=root.querySelector(`.ar7-mon.${posCls(ev.side)}`);el?.classList.remove("ar9-dodge");void el?.offsetWidth;el?.classList.add("ar9-dodge");}
         const wait=animate(ev);
-        await new Promise(r=>setTimeout(r,Math.max(wait||0,ev.k==="move"?450:ev.k==="hit"?(ev.hitNo&&ev.hitNo<ev.of?480:850):ev.k==="faint"?1000:ev.k==="gimmick"?1400:500)));
+        await new Promise(r=>setTimeout(r,Math.max(wait||0,ev.k==="move"?450:ev.k==="hit"?(ev.hitNo&&ev.hitNo<ev.of?480:850):ev.k==="faint"?1000:ev.k==="gimmick"?(teraMs||1400):500)));
       }
       if(!B)return;
       B.view=JSON.parse(JSON.stringify(s));B.view.events=[];B.chosen=false;B.done=new Set();B.picked={};
@@ -638,6 +644,12 @@
       if(B.view.phase==="end"){const f=root.querySelector(".ar7-field");if(f){const t=document.createElement("b");t.className="ar7-turnban end";t.textContent=B.view.winner?`${sideName(B.view.winner)} venceu!`:"Fim";f.appendChild(t);}}
     }
     if(B)B.playing=false;
+  }
+  /* cena da Terastalização no campo; devolve quanto dura (0 = sem cena) */
+  function teraScene(ev){
+    const field=root.querySelector(".ar7-field"),el=field?.querySelector(`.ar7-mon.${posCls(ev.side)}`),img=el?.querySelector("img");
+    if(!img)return 0;
+    try{return window.hhTera.play(field,{img,layer:el.querySelector(".tera8-layer"),type:ev.type});}catch(e){return 0;}
   }
   /* Gimmicks que o meu ativo ainda pode usar (vale também para quem não é o anfitrião) */
   function gimmicksFor(side){
@@ -851,7 +863,7 @@
   /* Redesenho sem piscar: em vez de trocar o HTML inteiro, compara com o
      novo e muda só o que mudou. Imagens, animações e efeitos em andamento
      continuam no lugar (antes tudo era recriado a cada mensagem/presença). */
-  const TRANSIENT=/(?:^|\s)(?:ar7-emote|ar7-dmg|ar7-turnban|ar7-fxl|ar7-p)(?:\s|$)/;
+  const TRANSIENT=/(?:^|\s)(?:ar7-emote|ar7-dmg|ar7-turnban|ar7-fxl|ar7-p|tera8-cv|tera8-chip)(?:\s|$)/;
   const isTransient=n=>n.nodeType===1&&TRANSIENT.test(n.getAttribute("class")||"");
   function morph(parent,html){
     const tpl=document.createElement("template");tpl.innerHTML=html;
@@ -1642,16 +1654,18 @@
     const pc=posCls(side),cls=pc.replace("."," "),pos=pc.split(".")[0];
     const pct=hpPct(st);
     const tgt=isDbl()&&B.sel?.target===side&&pos==="foe"&&!B.playing;
+    // o motor já resolveu o turno inteiro: a Tera só aparece quando a vez dela chega na tela
+    const teraOn=!!m.tera&&s.gim?.tera===s.active,types=m.tera&&!teraOn&&m.origTypes?.length?m.origTypes:m.types||[];
     return `<div class="ar7-spot ${cls}${tgt?" tgt":""}">
       <div class="ar7-hud"><div class="ar7-hud-name"><b>${esc(m.name)}</b><small>Lv. ${m.level}</small></div>
         ${m.build&&pos==="foe"&&!isDbl()?`<small class="ar7-build">${esc(m.build)}${m.ability?` · ${esc(m.ability)}`:""}</small>`:""}
         ${m.item?.name&&!s.itemGone?`<small class="ar9-hud-item" title="Item segurado">🎒 ${esc(m.item.name)}</small>`:""}
-        <div class="ar7-hud-types">${(m.types||[]).map(x=>`<i style="--t:${typeColor(x)};--td:${typeDark(x)}">${esc(x)}</i>`).join("")}</div>
+        <div class="ar7-hud-types">${types.map(x=>`<i style="--t:${typeColor(x)};--td:${typeDark(x)}">${esc(x)}</i>`).join("")}</div>
         <div class="ar7-hp ${hpClass(pct)}"><span>HP</span><div><i data-to="${pct}" style="--w:${lastHp[side]??pct}%"></i></div>${pos==="me"?`<small class="ar7-hp-num">${st.hp} / ${st.maxHp}</small>`:""}</div>
         ${!isDbl()||String(side).length===2?`<div class="ar7-balls">${s.team.map(x=>`<i class="${x.fainted?"out":""}"></i>`).join("")}</div>`:""}
         <div class="ar7-badges">${hudBadges(s)}</div>
       </div>
-      <div class="ar7-mon ${cls}${st.fainted?" fainted":""}${B.intro?" intro":""}${s.semi&&!st.fainted?` semi semi-${s.semi}`:""}" ${s.semi?`style="--semi:${esc(window.hhArenaFx?.look(s.semiType||m.moves?.[s.forcedIdx]?.type||"Normal")?.glow||"#fff")}"`:""}>${m.img?`<img src="${esc(m.img)}" alt="${esc(m.name)}">`:`<i>${esc(m.name.slice(0,1))}</i>`}</div>
+      <div class="ar7-mon ${cls}${st.fainted?" fainted":""}${B.intro?" intro":""}${s.semi&&!st.fainted?` semi semi-${s.semi}`:""}" ${s.semi?`style="--semi:${esc(window.hhArenaFx?.look(s.semiType||m.moves?.[s.forcedIdx]?.type||"Normal")?.glow||"#fff")}"`:""}>${m.img?`<img src="${esc(m.img)}" alt="${esc(m.name)}">`:`<i>${esc(m.name.slice(0,1))}</i>`}${teraOn&&m.img&&!st.fainted&&window.hhTera?window.hhTera.html(m.tera,m.img,{flip:pos==="me",crest:m.gimmick?.crest,onReady:()=>{if(B)render(true);}}):""}</div>
     </div>`;
   }
   const lastHp={};
