@@ -588,5 +588,6 @@ body.ex7-open #hhLocalSaveButton{display:none!important}
 @keyframes ex10shield{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){.ex10-heat,.ex10-dust i,.ex10-shield,.ex10-goto{animation:none}}
 @media (max-width:700px){.ex9-acts>.ex7-lookbtn{display:none}}
-/* em uma coluna, a lista de áreas não pode grudar: ela cobria o botão Explorar */
-@media (max-width:860px){.ex9 .ex8-region,.ex9 .ex9-left,.ex9 .ex9-right{position:static}}
+/* em uma coluna, os painéis não grudam nem encolhem: a lista de áreas cobria o botão Explorar */
+@media (max-width:860px){.ex9 .ex8-region,.ex9 .ex9-left,.ex9 .ex9-right{position:static}.ex9{grid-auto-rows:max-content}}
+@media (max-width:700px){.ex7-alert{top:-38%;min-width:16px;padding:0 4px;border-width:2px;border-radius:6px;font-size:12px}.ex7-alert::after{bottom:-6px;border-width:4px 4px 0;border-color:#1b1d2a transparent transparent}}
