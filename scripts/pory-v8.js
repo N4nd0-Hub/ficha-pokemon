@@ -62,7 +62,7 @@
     async function call(){
       if(ui.pory||ui.busy||ui.fighting||c.blocked()||W().moving||W().talking)return;const p=W().pos,[x,y]=spotNear();W().stop();ui.pory={ph:"call"};
       M={x,y,at:now(),ph:"in",map:W().cur.id};W().face(x>p.x?"right":x<p.x?"left":y<p.y?"up":"down");sfx("throw");W().redraw();
-      const kick=setInterval(()=>W().redraw(),40);setTimeout(()=>sfx("level"),lite()?0:850);await new Promise(r=>setTimeout(r,lite()?80:1500));clearInterval(kick);if(M)M.ph="on";open();
+      const kick=setInterval(()=>W().redraw(),40);setTimeout(()=>sfx("level"),lite()?0:850);await new Promise(r=>setTimeout(r,lite()?80:1500));clearInterval(kick);if(!M||!W().el.isConnected){M=ui.pory=null;return;}M.ph="on";open();
     }
 
     /* ================= painel ================= */
@@ -131,7 +131,7 @@
         ${L.length?`<ul class="py-list">${L.map(w=>{const n=Math.min(w.q,S.qty[w.id]||1);return `<li class="qt${w.v?"":" off"}">${icon(w.slug,w.ic)}<span><b>${esc(w.name)}</b><small>×${w.q}${w.v?` · ${br(w.v)} cada`:" · não vendo por aqui"}</small></span>${w.v?`<div class="py-q"><button type="button" class="py-b" data-py="q" data-v="${esc(w.id)}" data-d="-1" aria-label="Menos">−</button><b>${n}</b><button type="button" class="py-b" data-py="q" data-v="${esc(w.id)}" data-d="1" aria-label="Mais">+</button><button type="button" class="py-b" data-py="q" data-v="${esc(w.id)}" data-d="all">Tudo</button></div><button type="button" class="py-b go" data-py="sell" data-v="${esc(w.id)}">${br(w.v*n)}</button>`:""}</li>`;}).join("")}</ul>`:`<p class="py-none">Nada para vender aqui.</p>`}`;
     }
     /* por que este Pokémon não pode ser vendido ("" = pode) */
-    function why(p){if(state.pokemon.length<2)return "É o seu único Pokémon.";if(C.inTeam(p)&&C.team(state).length<2)return "A equipe não pode ficar vazia.";if(p.favorite)return "É um favorito.";if((T().daycare?.ids||[]).some(i=>same(i,p.id)))return "Está na creche.";return "";}
+    function why(p){if(state.pokemon.length<2)return "É o seu único Pokémon.";if(C.inTeam(p)&&C.team(state).length<2)return "A equipe não pode ficar vazia.";if(p.favorite)return "É um favorito.";if((T().daycare?.ids||[]).some(i=>same(i,p.id)))return "Está na creche.";const A8=window.hhChalet?.api;if((A8?.state?.residents||[]).some(r=>same(r.mon,p.id)&&r.owner===A8.me()))return "Mora no Chalé.";return "";}
     const sold=()=>{const x=c.X();x.pory=x.pory||{};return x.pory.sold=Array.isArray(x.pory.sold)?x.pory.sold:[];};
     function monsHtml(){
       const L=state.pokemon.map(p=>({p,v:price(p),r:RAR[rarityOf(p,dex(p))]})),f={price:(a,b)=>a.v-b.v,level:(a,b)=>Number(a.p.level||1)-Number(b.p.level||1),rar:(a,b)=>a.r.s-b.r.s||a.v-b.v}[S.sort];L.sort(f);const a=S.ask&&byId(S.ask),av=a&&price(a),K=sold();
