@@ -86,7 +86,7 @@
     function prepMon(m){
       const moves=(m.moves||[]).map(mv=>({...mv,fx:RULES.parseMove(mv)}));
       const g=m.gimmick||{};
-      const gimmick={megaForms:(g.megaForms||[]).filter(f=>f&&f.name&&f.stats).slice(0,3),teraType:normT(g.teraType)||"",teraOn:!!g.teraOn,zType:normT(g.zType)||""};
+      const gimmick={megaForms:(g.megaForms||[]).filter(f=>f&&f.name&&f.stats).slice(0,3),teraType:normT(g.teraType)||"",teraOn:!!g.teraOn,crest:g.crest&&(Number(g.crest.x)||Number(g.crest.y))?{x:Number(g.crest.x)||0,y:Number(g.crest.y)||0}:null,zType:normT(g.zType)||""};
       // item segurado: o leitor de itens transforma o texto em efeito de batalha
       let item=null;
       if(m.item&&m.item.name&&ITEMS){

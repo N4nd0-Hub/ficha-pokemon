@@ -834,9 +834,8 @@ html[data-theme-skin] .ar7{background:var(--sk-body,var(--bg,#121316))}
 
 /* animações no campo */
 .ar7-mon.ar9-evolve img{animation:ar9-evolve 1.3s ease-out both!important}
-.ar7-mon.ar9-evolve.mega::after,.ar7-mon.ar9-evolve.tera::after{content:"";position:absolute;inset:-12%;border-radius:50%;pointer-events:none;
+.ar7-mon.ar9-evolve.mega::after{content:"";position:absolute;inset:-12%;border-radius:50%;pointer-events:none;
   background:radial-gradient(circle,rgba(255,255,255,.95),rgba(219,39,119,.55) 40%,transparent 70%);animation:ar9-burst 1.3s ease-out both}
-.ar7-mon.ar9-evolve.tera::after{background:conic-gradient(from 0deg,#8fe3ff,#fff,#ffd6f6,#b9f5c8,#8fe3ff);mask:radial-gradient(circle,transparent 30%,#000 32%,#000 46%,transparent 48%);-webkit-mask:radial-gradient(circle,transparent 30%,#000 32%,#000 46%,transparent 48%)}
 @keyframes ar9-evolve{0%{filter:brightness(4) saturate(0);transform:scale(.85)}45%{filter:brightness(3) saturate(0);transform:scale(1.12)}100%{filter:none;transform:scale(1)}}
 @keyframes ar9-burst{0%{opacity:0;transform:scale(.3)}30%{opacity:1}100%{opacity:0;transform:scale(1.5) rotate(90deg)}}
 .ar7-mon.ar9-dodge img{animation:ar9-dodge .55s ease-out!important}

@@ -1,0 +1,54 @@
+/* V8 — Terastalização: crista, pele de cristal e cena (scripts/tera-fx-v8.js) */
+.tera8-layer{position:absolute;z-index:4;pointer-events:none;container-type:size}
+.tera8-layer[hidden]{display:none}
+.tera8-layer.foot{inset:0}
+.tera8-fit{position:absolute;left:50%;top:50%;width:min(100cqw,calc(100cqh*var(--r,1)));aspect-ratio:var(--r,1);translate:-50% -50%;container-type:inline-size}
+.tera8-layer.foot .tera8-fit{top:auto;bottom:0;translate:-50% 0}
+
+/* facetas recortadas no formato do Pokémon, com um brilho que atravessa */
+.tera8-skin{position:absolute;inset:0;-webkit-mask-size:100% 100%;mask-size:100% 100%;overflow:hidden;opacity:.62;mix-blend-mode:hard-light;
+  background:conic-gradient(from 20deg at 30% 28%,transparent 0 40deg,color-mix(in srgb,var(--t4) 60%,transparent) 40deg 78deg,transparent 78deg 150deg,color-mix(in srgb,var(--t1) 55%,transparent) 150deg 205deg,transparent 205deg 290deg,color-mix(in srgb,var(--t3) 60%,transparent) 290deg 325deg,transparent 325deg),
+    conic-gradient(from 200deg at 68% 64%,transparent 0 50deg,color-mix(in srgb,var(--t4) 55%,transparent) 50deg 84deg,transparent 84deg 170deg,color-mix(in srgb,var(--t1) 55%,transparent) 170deg 220deg,transparent 220deg),
+    linear-gradient(150deg,color-mix(in srgb,var(--t3) 45%,transparent),color-mix(in srgb,var(--t2) 30%,transparent) 55%,color-mix(in srgb,var(--t1) 45%,transparent))}
+.tera8-skin.flip{transform:scaleX(-1)}
+.tera8-skin::after{content:"";position:absolute;inset:0;background:linear-gradient(112deg,transparent 44%,rgba(255,255,255,.95) 49%,transparent 51%,rgba(255,255,255,.55) 54%,transparent 57%);background-size:300% 100%;animation:tera8Sweep 4.6s ease-in-out infinite}
+@keyframes tera8Sweep{0%,30%{background-position:130% 0}75%,100%{background-position:-40% 0}}
+
+/* crista: múltiplos de 42 px para o pixel ficar quadrado */
+.tera8-crest{position:absolute;width:clamp(42px,var(--cw,36cqw),168px);aspect-ratio:1;transform:translate(-50%,-80%)}
+@supports (width:round(nearest,10px,3px)){.tera8-crest{width:clamp(42px,round(nearest,var(--cw,36cqw),42px),168px)}}
+.tera8-crest>i,.tera8-icon{display:block;width:100%;height:100%;background:url("../assets/gimmicks/tera-crests.png?v=1") calc(var(--gx,0)*20%) calc(var(--gy,0)*50%)/600% 300% no-repeat;image-rendering:pixelated}
+.tera8-crest>i{animation:tera8Float 2.8s ease-in-out infinite;filter:drop-shadow(0 0 5px var(--t3)) drop-shadow(0 3px 1px rgba(0,0,0,.35))}
+.tera8-crest::before{content:"";position:absolute;left:24%;top:16%;width:14px;height:14px;margin:-7px;z-index:1;background:linear-gradient(#fff,#fff) center/14px 2px no-repeat,linear-gradient(#fff,#fff) center/2px 14px no-repeat,linear-gradient(#fff,#fff) center/6px 6px no-repeat;opacity:0;animation:tera8Glint 3.4s steps(6) infinite}
+@keyframes tera8Float{50%{transform:translateY(-4%)}}
+@keyframes tera8Glint{0%,62%{opacity:0;transform:scale(.2)}70%{opacity:1;transform:scale(1.15)}80%{opacity:0;transform:scale(.3)}81%{left:72%;top:44%}90%{opacity:1;left:72%;top:44%;transform:scale(1)}100%{opacity:0;left:72%;top:44%;transform:scale(.2)}}
+.tera8-layer.can-move .tera8-crest{pointer-events:auto;cursor:grab;touch-action:none}
+.tera8-crest.drag{cursor:grabbing!important}.tera8-crest.drag>i{animation:none}
+.tera8-crest:focus{outline:none}.tera8-crest:focus-visible{outline:3px dashed #fff;outline-offset:3px;border-radius:8px}
+
+/* fases da cena */
+.tera8-layer.wait .tera8-skin,.tera8-layer.nocrest .tera8-crest{visibility:hidden}
+.tera8-layer.fresh .tera8-skin{animation:tera8Fresh 1.1s ease-out}
+@keyframes tera8Fresh{0%{opacity:1;filter:brightness(3) saturate(.3)}100%{opacity:.62;filter:none}}
+.tera8-layer.land .tera8-crest{animation:tera8Land .5s cubic-bezier(.3,1.7,.5,1)}
+@keyframes tera8Land{0%{transform:translate(-50%,-86%) scale(1.3);filter:brightness(4)}45%{transform:translate(-50%,-78%) scale(1.06,.9);filter:brightness(1.6)}100%{transform:translate(-50%,-80%);filter:none}}
+.tera8-cv{position:absolute;inset:0;width:100%;height:100%;z-index:8;pointer-events:none;image-rendering:pixelated;border-radius:inherit}
+.tera8-chip{position:absolute;z-index:9;width:var(--z);height:var(--z);pointer-events:none;clip-path:polygon(50% 0,100% 60%,30% 100%,0 35%);animation:tera8Chip .85s cubic-bezier(.3,.1,.8,.7) forwards}
+@keyframes tera8Chip{0%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rt)) scale(.5)}}
+
+/* título na ficha, embaixo para não cobrir a crista */
+html body .gx-fx.tera .gx-title{top:auto;bottom:16px;padding:8px 20px 8px 70px;animation:gxTitle 2.5s cubic-bezier(.2,.9,.3,1.2) 1.85s forwards}
+.gx-title .tera8-icon{position:absolute;left:10px;top:50%;width:52px;height:52px;margin-top:-28px;image-rendering:auto}
+.gx-modal-tera .gx-picked .tera8-icon{width:42px;height:42px;margin:-10px 4px -6px 0;border:0;border-radius:0;transform:none;clip-path:none;box-shadow:none;background:url("../assets/gimmicks/tera-crests.png?v=1") calc(var(--gx,0)*20%) calc(var(--gy,0)*50%)/600% 300% no-repeat}
+
+/* Arena */
+.ar7-mon .tera8-layer{z-index:2}
+.ar7-mon .tera8-crest>i{opacity:1;-webkit-text-stroke:0}
+.ar7-mon:not(.fainted):not(.intro):not(.enter) .tera8-layer{animation:ar7-bob 2.4s ease-in-out infinite;animation-delay:var(--ar7-t,0s)}
+.ar7-mon.semi .tera8-layer{display:none}
+
+@media (prefers-reduced-motion:reduce){.tera8-layer,.tera8-layer *,.tera8-skin::after,.tera8-crest::before{animation:none!important}}
+html.hh-lite .tera8-skin{mix-blend-mode:normal;opacity:.4}
+@media (max-width:640px){.ar7-field .ar7-mon.me:has(.tera8-layer){z-index:7}}
+/* celular: o Pokémon encolhe um pouco para a crista caber abaixo do quadro de HP */
+@media (max-width:640px){html body .combat-screen.gx-tera-on #combatPortraitImg{height:188px!important;translate:0 26px}.combat-screen .tera8-layer{translate:0 26px}.combat-screen .tera8-crest{width:63px}html body .gx-fx.tera .gx-title{bottom:58px}}

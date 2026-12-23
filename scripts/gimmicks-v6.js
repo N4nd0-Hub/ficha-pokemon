@@ -4,7 +4,7 @@
      luz de estado (pronto / ativo / usado) e brilho quando ativos.
    • Os menus ganham fundo animado próprio, grade de cristais de
      tipo no lugar do <select> e ativação de "segurar para carregar".
-   • Ao ativar, a arena toca uma cena: cristais (Tera), raios
+   • Ao ativar, a arena toca uma cena: prismas e crista (Tera, em tera-fx-v8.js), raios
      dourados com o Z (Z-Move) ou a esfera de energia (Mega). Depois
      o Pokémon fica com uma aura enquanto o poder estiver ativo.
    As regras continuam nas funções originais da ficha.
@@ -94,7 +94,7 @@
     document.querySelectorAll(".gx-gems").forEach(grid=>{
       const sel=document.getElementById(grid.dataset.gxSelect);if(!sel)return;
       grid.querySelectorAll(".gx-gem").forEach(b=>{const on=b.dataset.type===sel.value;b.classList.toggle("on",on);b.setAttribute("aria-checked",on);});
-      const head=grid.parentElement.querySelector(".gx-picked");if(head)head.innerHTML=`<i style="--t:${color(sel.value)};${gemPos(sel.value)}"></i>${esc(sel.value)}`;
+      const head=grid.parentElement.querySelector(".gx-picked");if(head)head.innerHTML=(sel.id==="teraTypeSelect"&&window.hhTera?window.hhTera.crestIcon(sel.value):`<i style="--t:${color(sel.value)};${gemPos(sel.value)}"></i>`)+esc(sel.value);
       grid.closest(".gx-modal")?.style.setProperty("--gx-pick",color(sel.value));
     });
   }
@@ -141,20 +141,21 @@
   }
   function clear(){fx.innerHTML="";fx.className="gx-fx";}
   async function cinematicTera(type){
-    if(reduce())return;
-    const c=stageCenter(),col=color(type);
-    clear();fx.classList.add("gx-play","tera");fx.style.setProperty("--c",col);
-    fx.insertAdjacentHTML("beforeend",`<div class="gx-dim"></div><div class="gx-title"><small>TERASTALIZAÇÃO</small><b>${esc(type)}</b></div>`);
-    for(let i=0;i<16;i++){
-      const s=document.createElement("i");s.className="gx-shard";
-      const a=Math.PI*2*i/16,d=Math.max(c.w,c.h)*.9;
-      s.style.cssText=`left:${c.x}px;top:${c.y}px;--sx:${Math.cos(a)*d}px;--sy:${Math.sin(a)*d}px;--r:${a}rad;animation-delay:${i*18}ms`;
-      fx.appendChild(s);
-    }
-    fx.insertAdjacentHTML("beforeend",`<div class="gx-crystal" style="left:${c.x}px;top:${c.y}px;width:${c.w*.9}px;height:${c.h*.95}px"></div><div class="gx-flash"></div>`);
-    sfx("page");
-    await wait(1900);clear();
+    const img=document.getElementById("combatPortraitImg");syncCrest();
+    if(reduce()||!window.hhTera||!img?.offsetWidth)return;
+    clear();
+    const ms=window.hhTera.play(screen,{img,layer:window.hhTera.layerOf(img),type});if(!ms)return;
+    fx.classList.add("gx-play","tera");fx.style.setProperty("--c",color(type));
+    fx.insertAdjacentHTML("beforeend",`<div class="gx-title">${window.hhTera.crestIcon(type)}<small>TERASTALIZAÇÃO</small><b>${esc(type)}</b></div>`);
+    await wait(ms+900);if(fx.classList.contains("tera"))clear();
   }
+  /* crista sobre a cabeça: na Batalha (arrastável) e na ficha */
+  function syncCrest(){
+    if(!window.hhTera)return;const T=g().tera,type=T?.active?T.type:"";
+    window.hhTera.attach(document.getElementById("combatPortraitImg"),type,{crest:T?.crest,onMove:c=>{const t=g().tera;if(!t)return;if(c.x||c.y)t.crest=c;else delete t.crest;syncCrest();try{debouncedSave();}catch(e){}}});
+    window.hhTera.attach(document.getElementById("sumSprite"),type,{crest:T?.crest});
+  }
+  ["combatPortraitImg","sumSprite"].forEach(id=>{const im=document.getElementById(id);if(im)new MutationObserver(()=>syncCrest()).observe(im,{attributes:true,attributeFilter:["src","hidden"]});});
   async function cinematicZ(type,used){
     if(reduce())return;
     const c=stageCenter(),col=color(type);
@@ -213,7 +214,7 @@
     };
   });
   const origUI=window.renderGimmickUI;
-  if(typeof origUI==="function")window.renderGimmickUI=function(){const r=origUI.apply(this,arguments);try{syncDock();syncGems();}catch(e){}return r;};
+  if(typeof origUI==="function")window.renderGimmickUI=function(){const r=origUI.apply(this,arguments);try{syncDock();syncGems();syncCrest();}catch(e){}return r;};
   ["openTeraGimmickModal","openZGimmickModal","openMegaGimmickModal"].forEach(n=>{
     const orig=window[n];if(typeof orig!=="function")return;
     window[n]=function(){const r=orig.apply(this,arguments);syncGems();sfx("page");return r;};
@@ -226,6 +227,12 @@
   document.getElementById("resetZMoveBtn").onclick=()=>window.resetZMove();
   document.getElementById("revertMegaBtn").onclick=()=>window.revertMegaEvolution();
 
-  try{syncDock();syncGems();}catch(e){}
+  // desligar: a crista quebra
+  {const orig=window.deactivateTera;if(typeof orig==="function")window.deactivateTera=function(){
+    const T=g().tera,img=document.getElementById("combatPortraitImg");
+    if(T?.active&&img?.offsetWidth)try{window.hhTera?.shatter(screen,window.hhTera.layerOf(img),T.type);}catch(e){}
+    const r=orig.apply(this,arguments);syncCrest();return r;};}
+  document.addEventListener("hh:render",syncCrest);document.addEventListener("hh:pokemonchange",syncCrest);
+  try{syncDock();syncGems();syncCrest();}catch(e){}
   window.hhGimmicks={cinematicTera,cinematicZ,megaStart,megaEnd,syncDock};
 })();
