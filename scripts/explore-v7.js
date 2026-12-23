@@ -665,68 +665,54 @@
     const C={foe,inBattle,cb,info:{pct:1,fainted:false,status:"",turn:1,...(info||{})}};
     C.myLevel=Number(info?.myLevel||lead?.level||1);C.turn=Number(C.info.turn||1);
     const bl=balls();
-    ui.cap={C,ball:bl[0]?.id||"",phase:"aim",msg:""};
+    ui.cap?.scene?.destroy();
+    ui.cap={C,ball:bl[0]?.id||"",phase:"aim"};ui.cap.scene=capScene(ui.cap);
     ui.ev={kind:"capture"};
     if(root.hidden){root.hidden=false;document.body.classList.add("ex7-open");}
     render();
   }
-  let ringRaf=0,ringT0=0;
-  function ringScale(){const t=(performance.now()-ringT0)/1000;return .18+.82*(.5+.5*Math.cos(t*Math.PI*1.25));}
-  function startRing(){
-    cancelAnimationFrame(ringRaf);ringT0=performance.now();
-    const loop=()=>{const r=root.querySelector(".ex7-ring");if(!r||ui.cap?.phase!=="aim")return;r.style.transform=`scale(${ringScale().toFixed(3)})`;ringRaf=requestAnimationFrame(loop);};
-    ringRaf=requestAnimationFrame(loop);
-  }
-  async function doThrow(mode){
-    const K=ui.cap;if(!K||K.phase!=="aim")return;
-    const C=K.C;
-    const be=ballById(K.ball);
-    if(!be){toast("Escolha uma Poké Ball.");return;}
-    cancelAnimationFrame(ringRaf);
-    const td=throwData(C);
-    const roll=mode==="ring"?clamp(Math.round(ringScale()*100)+R(-3,3),1,100):d100();
-    const hit=roll<=td.target,crit=hit&&roll<=td.crit;
-    const ballName=be.name;K.img=be.img;K.rule=be.rule;
-    spendBall(be);
-    K.phase="fly";K.throwRoll=roll;K.hit=hit;K.crit=crit;K.msg=hit?(crit?"Arremesso CRÍTICO!":"Acertou!"):"A Poké Ball errou o alvo!";
-    sfx("throw");render();await wait(650);
-    if(!hit){K.phase="fail";log(`${ballName}: arremesso ${roll} > ${td.target}, errou ${C.foe.name}.`,"bad");afterFail(C,ballName);return;}
-    const n=nac(C,K.ball,crit);
-    const capRoll=n.auto?0:d100();
-    const caught=n.auto||capRoll<=n.value;
-    K.nac=n;K.capRoll=capRoll;K.phase="shake";K.shakes=0;render();
-    const shakes=caught?3:Math.max(0,Math.min(2,Math.floor(3-(capRoll-n.value)/12)));
-    for(let i=0;i<3;i++){await wait(560);if(i>=shakes&&!caught)break;K.shakes=i+1;sfx("select");render();}
-    await wait(380);
-    if(caught){
-      K.phase="caught";K.msg=`${C.foe.name} foi capturado!`;sfx("caught");render();
-      log(`◓ ${C.foe.name} foi capturado com ${ballName}!${n.auto?"":` (${capRoll} ≤ ${n.value})`}`,"good");
-      await register(C.foe,K.rule,C.info,ballName);
-      const e=exp();if(e)e.caught.push({name:C.foe.name,level:C.foe.level,img:C.foe.sprite||C.foe.img});
-      if(C.foe.boss&&!C.inBattle)bossWon(C.foe,true);
-      save();
-      if(C.inBattle)C.cb?.("caught");
-      render();
-    }else{
-      K.phase="fail";K.msg=`${C.foe.name} escapou da ${ballName}! (${capRoll} > ${n.value})`;
-      log(`${C.foe.name} escapou da ${ballName} (${capRoll} > ${n.value}).`,"bad");
-      afterFail(C,ballName);
-    }
-  }
-  function afterFail(C,ballName){
-    save();
-    if(!C.inBattle&&!C.info.fainted&&Math.random()<.25){ui.cap.fled=true;log(`${C.foe.name} fugiu!`,"bad");}
-    try{renderAll();}catch(e){}
-    render();
-    ui.cap.ballName=ballName;
+  /* A cena e o minigame são os mesmos da aba Batalha (capture-scene-v8.js). */
+  function capScene(K){
+    const C=K.C,foe=C.foe;
+    return window.hhCatch.create({
+      can:()=>ballById(K.ball)?true:"Você está sem Poké Ball",
+      onThrow(roll){
+        const be=ballById(K.ball);if(!be)return null;
+        const td=throwData(C),hit=roll<=td.target,crit=hit&&roll<=td.crit;
+        const plan={roll,hit,crit,target:td.target,ballName:be.name,rule:be.rule,cap:null};
+        if(hit){const n=nac(C,K.ball,crit),cr=n.auto?null:d100();plan.cap={auto:n.auto,roll:cr,nac:n.value,ok:n.auto||cr<=n.value};}
+        spendBall(be);K.ballName=be.name;K.phase="busy";K.threw=true;save();render();
+        return plan;
+      },
+      async onEnd(p){
+        const c=p.cap,name=foe.name;
+        if(c?.ok){
+          K.phase="caught";sfx("caught");
+          log(`◓ ${name} foi capturado com ${p.ballName}!${c.auto?"":` (${c.roll} ≤ ${c.nac})`}`,"good");
+          await register(foe,p.rule,C.info,p.ballName);
+          const e=exp();if(e)e.caught.push({name,level:foe.level,img:foe.sprite||foe.img});
+          if(foe.boss&&!C.inBattle)bossWon(foe,true);
+          save();
+          if(C.inBattle)C.cb?.("caught");
+          render();return;
+        }
+        log(p.hit?`${name} escapou da ${p.ballName} (${c.roll} > ${c.nac}).`:`${p.ballName}: arremesso ${p.roll} > ${p.target}, errou ${name}.`,"bad");
+        save();
+        if(!C.inBattle&&!C.info.fainted&&Math.random()<.25){K.fled=true;K.phase="fail";log(`${name} fugiu!`,"bad");K.scene.flee();}
+        else if(C.inBattle||!balls().length)K.phase="fail";
+        else{K.phase="aim";C.turn=(C.turn||1)+1;if(!ballById(K.ball))K.ball=balls()[0].id;}
+        try{renderAll();}catch(e){}
+        render();
+      }
+    });
   }
   function captureBack(){
-    const K=ui.cap;if(!K)return;const C=K.C;
-    ui.cap=null;
+    const K=ui.cap;if(!K||K.scene?.busy)return;const C=K.C;
+    K.scene?.destroy();ui.cap=null;
     if(K.phase==="caught"){ui.ev=null;render();return;}
-    if(C.inBattle){ui.ev=null;render();root.hidden=true;document.body.classList.remove("ex7-open");C.cb?.(K.phase==="aim"?{}:{ball:K.ballName||"Poké Ball"});return;}
+    if(C.inBattle){ui.ev=null;render();root.hidden=true;document.body.classList.remove("ex7-open");C.cb?.(K.threw?{ball:K.ballName||"Poké Ball"}:{});return;}
     if(K.fled||C.info.fainted){ui.ev=null;if(C.info.fainted&&!K.fled)log(`Você deixou ${C.foe.name} ir.`,"none");render();return;}
-    ui.ev={kind:"poke",foe:C.foe,round:(C.turn||1)+1,tile:C.foe.terrain};render();
+    ui.ev={kind:"poke",foe:C.foe,round:(C.turn||1)+(K.threw&&K.phase==="aim"?0:1),tile:C.foe.terrain};render();
   }
   /* Pokémon capturado: natureza sorteada e os 6 pontos de cada nível (a partir do
      Lv. 6) distribuídos ao acaso, seguindo as regras da ficha: até +3 no mesmo
@@ -896,7 +882,7 @@
     {k:"vida",ico:"heart",t:"Vida",s:"Cada passo gasta Vida do treinador.",f:[["Custo","Trilha 1 · Mata, Pedras, Água e Caverna 2 · Neve 3"],["Máximo","o atributo Vida da ficha"],["Recarga","enche toda em 1 hora, mesmo com o site fechado"]]},
     {k:"casas",ico:"house",t:"Casas",s:"A primeira visita a cada casa pode render algo.",f:[["Pode ter","um Pokémon, um item, nada ou um perigo (perde Vida)"],["Mato alto e água","mais Pokémon"],["Pedras e cavernas","mais itens"],["Segredo","cada área esconde um ninho, um baú ou uma fonte"]]},
     {k:"selvagem",ico:"swords",t:"Selvagem",s:"Ao encontrar um Pokémon você escolhe o que fazer.",f:[["Batalhar","na Arena com a sua Equipe; o HP fica guardado na expedição"],["Capturar","lance uma Poké Ball direto"],["Fugir","custa 1 Vida"],["Vitória","1 PPg (com Exp. Share)"]]},
-    {k:"captura",ico:"pokeball",t:"Captura",s:"Dois testes: o arremesso e a captura.",f:[["Arremesso","d100 ≤ Corpo · +20 se Sleep/Paralysis · −15 sem a perícia Arremesso de Pokébola"],["Captura","d100 ≤ NAC (30 + Vida + Poké Ball + nível + raridade + status)"],["Desmaiado","Comum/Incomum é automática · Raro NAC 50 · Muito Raro NAC 20"]]},
+    {k:"captura",ico:"pokeball",t:"Captura",s:"Dois testes: o arremesso e a captura.",f:[["Minigame","segure para mirar e solte onde ele vai estar; a distância até o centro vira o d100"],["Arremesso","d100 ≤ Corpo · +20 se Sleep/Paralysis · −15 sem a perícia Arremesso de Pokébola"],["Captura","d100 ≤ NAC (30 + Vida + Poké Ball + nível + raridade + status)"],["Desmaiado","Comum/Incomum é automática · Raro NAC 50 · Muito Raro NAC 20"]]},
     {k:"acampar",ico:"it_tent",t:"Acampar",s:"Uma vez por hora: comer e descansar.",f:[["Comer","Comida Comum recupera 30% da Vida (a comida é gasta)"],["Descansar","Barraca Avançada 100% · Simples 50% · Manta 25% · sem nada 10%"],["Pokémon","barracas curam um pouco a equipe e levantam quem desmaiou"],["Equipamento","barracas e mantas não se gastam"]]},
     {k:"clima",ico:"sun",t:"Clima e hora",s:"Seguem o relógio de verdade.",f:[["Clima","muda a cada 2 horas em cada região"],["Efeitos","quais Pokémon aparecem, custo de terrenos, perigos e clima da batalha"],["Noite","a Dusk Ball funciona em qualquer lugar"]]},
     {k:"chefe",ico:"crown",t:"Chefe",s:"Um Pokémon forte guarda cada área.",f:[["Acorda","com 80% das casas exploradas, num canto do mapa"],["Força","único, com o dobro de HP"],["Prêmio","dinheiro, itens raros e Felicidade"],["Volta","3 dias depois"]]},
@@ -1104,35 +1090,23 @@
     return `<div class="ex7-modal" role="dialog"><div class="ex7-card">${inner}</div></div>`;
   }
   function captureModal(){
-    const K=ui.cap,C=K.C,td=throwData(C),bl=balls();
-    const n=K.ball?nac(C,K.ball,false):null;
-    const fainted=C.info.fainted;
-    const ph=K.phase;
-    const stage=`<div class="ex7-capstage ${ph}">
-      <div class="ex7-capfoe">${ph==="shake"||ph==="caught"?"":`<img src="${esc(C.foe.sprite||C.foe.img)}" alt="${esc(C.foe.name)}" class="${fainted?"ko":""}">`}</div>
-      ${ph==="aim"?`<div class="ex7-ringwrap" data-ex="ring" title="Clique quando o anel estiver pequeno"><i class="ex7-zone ok" style="--z:${td.target}"></i><i class="ex7-zone crit" style="--z:${Math.max(4,td.crit)}"></i><img class="ex7-ball" src="${esc(itemSprite(K.img||ballById(K.ball)?.img||"poke-ball"))}" alt=""><i class="ex7-ring"></i></div>`
-        :`<div class="ex7-ballfx ${ph}"><img class="ex7-ball" src="${esc(itemSprite(K.img||ballById(K.ball)?.img||"poke-ball"))}" alt="" style="--s:${K.shakes||0}">${ph==="caught"?`<span class="ex7-stars">✦ ✦ ✦</span>`:""}</div>`}
-      ${K.msg?`<b class="ex7-capmsg ${ph}">${esc(K.msg)}</b>`:""}
-    </div>`;
+    const K=ui.cap,C=K.C,td=throwData(C),bl=balls(),be=ballById(K.ball),ph=K.phase,fainted=C.info.fainted,rar=RAR[C.foe.rarity]||RAR.common;
+    const n=be?nac(C,K.ball,false):null,ST={slp:"sleep",frz:"freeze",par:"paralysis",psn:"poison",tox:"poison",brn:"burn"};
+    K.scene.set({scene:area()?.scene||"standard",img:C.foe.img||C.foe.sprite,name:C.foe.name,level:C.foe.level,rarity:C.foe.rarity,rarityLabel:C.foe.boss?"Chefe da área":rar.label,
+      hp:fainted?0:Math.max(1,Math.round((C.info.pct??1)*100)),status:ST[C.info.status]||"none",statusLabel:STATUS_CAP[C.info.status]?.label||"",...(be?{ball:be.img}:{}),hasBall:!!be,
+      target:td.target,crit:td.crit,...(n?{nac:n.auto?"Certa":n.value+"%"}:{}),dice:!!ui.capDice});
     let body="";
-    if(ph==="aim"){
-      body=`<div class="ex7-capballs">${bl.length?bl.map(b=>{const bb=ballBonus(b,C);return `<button type="button" class="ex7-capball${b.id===K.ball?" on":""}" data-ex="pickball" data-v="${esc(b.id)}" title="${esc((b.src==="inv"?"Inventário de Viagem · ":"Bolsa · ")+(bb.note||""))}"><img src="${esc(itemSprite(b.img))}" alt="" width="28" height="28"><b>${esc(b.name)}</b><small>${bb.auto?"AUTO":`${bb.bonus>=0?"+":""}${bb.bonus}`} · ×${b.qty}</small></button>`;}).join(""):`<p class="ex7-warn">Sem Poké Balls na Bolsa nem no Inventário de Viagem.</p>`}</div>
-        <div class="ex7-capnums"><span><small>ARREMESSO</small><b>${td.target}</b><em>d100 ≤ ${td.target} · crítico ≤ ${td.crit}${td.skill?"":" · sem perícia −15"}${td.st?.throw?` · ${td.st.label} +${td.st.throw}`:""}</em></span>
-          <span><small>NAC</small><b>${n?(n.auto?"AUTO":n.value):"—"}</b><em>${n?n.parts.map(([k,v])=>`${esc(k)} ${typeof v==="number"?(v>=0?"+":"")+v:esc(v)}`).join(" · "):""}</em></span></div>
-        <div class="ex7-acts"><button type="button" class="ex7-btn primary" data-ex="ring" ${K.ball?"":"disabled"}>🎯 Arremessar (anel)</button><button type="button" class="ex7-btn" data-ex="dice" ${K.ball?"":"disabled"}>🎲 Rolar d100</button><button type="button" class="ex7-btn ghost" data-ex="capback">${C.inBattle?"← Voltar à batalha":fainted?"Deixar ir":"← Voltar"}</button></div>
-        <small class="ex7-hint">Clique no anel (ou Espaço) quando ele estiver pequeno: dentro do verde acerta, no dourado é crítico (+10 NAC).${C.inBattle?" A Poké Ball gasta a ação do turno.":""}</small>`;
-    }else if(ph==="fly"||ph==="shake"){
-      body=`<p class="ex7-hint">${ph==="fly"?`Arremesso: <b>${K.throwRoll}</b>`:`NAC ${K.nac?.auto?"automático":`${K.nac?.value} · d100 = ${K.capRoll}`}`}</p>`;
-    }else if(ph==="caught"){
-      body=`<p>${esc(C.foe.name)} foi enviado para o PC da ficha.</p><div class="ex7-acts"><button type="button" class="ex7-btn primary" data-ex="capback">Continuar</button></div>`;
-    }else{
-      const again=!K.fled&&bl.length;
-      body=`<p>${K.fled?`<b>${esc(C.foe.name)} fugiu!</b>`:C.inBattle?"A batalha continua: o selvagem age neste turno.":""}</p>
-        <div class="ex7-acts">${again&&!C.inBattle?`<button type="button" class="ex7-btn primary" data-ex="again">◓ Tentar de novo</button>`:""}<button type="button" class="ex7-btn ${again&&!C.inBattle?"":"primary"}" data-ex="capback">${C.inBattle?"← Voltar à batalha":K.fled||C.info.fainted?"Continuar":"← Voltar"}</button></div>`;
-    }
-    return `<div class="ex7-modal" role="dialog" aria-label="Captura"><div class="ex7-card ex7-cap">
-      <p class="ex7-evtitle">${fainted?"Pokémon desmaiado":`Captura · Vida ${Math.round((C.info.pct??1)*100)}%`}${STATUS_CAP[C.info.status]?` · ${STATUS_CAP[C.info.status].label}`:""}</p>
-      ${foeCard(C.foe)}${stage}${body}</div></div>`;
+    if(ph==="aim"||ph==="busy"){
+      const dis=ph==="busy"?"disabled":"";
+      body=`<div class="cp8-dock"><div class="cp8-balls">${bl.length?bl.map(b=>{const bb=ballBonus(b,C);return `<button type="button" class="cp8-ball${b.id===K.ball?" on":""}" data-ex="pickball" data-v="${esc(b.id)}" ${dis} title="${esc((b.src==="inv"?"Inventário de Viagem · ":"Bolsa · ")+(bb.note||""))}"><img src="${esc(itemSprite(b.img))}" alt="" width="44" height="44"><em>${b.qty}</em><b>${esc(b.name)}</b><small>${bb.auto?"Certa":`${bb.bonus>=0?"+":""}${bb.bonus}`}</small></button>`;}).join(""):`<p>Sem Poké Balls na Bolsa nem no Inventário de Viagem.</p>`}</div>
+          <div class="cp8-mode"><button type="button" class="${ui.capDice?"":"on"}" data-ex="capmode" data-v="" ${dis}>Minigame</button><button type="button" class="${ui.capDice?"on":""}" data-ex="capmode" data-v="1" ${dis}>Dado</button></div></div>
+        <div class="cp8-ballrule"><span>Arremesso: Corpo ${td.body}${td.st?.throw?` +${td.st.throw} ${td.st.label}`:""}${td.skill?"":" −15 sem a perícia"} · crítico até ${td.crit} (+10 no NAC)</span></div>
+        ${n?`<ul class="cp8-parts">${n.parts.map(([k,v])=>`<li class="${v>0?"pos":v<0?"neg":""}"><span>${esc(k)}</span><b>${typeof v==="number"?(v>=0?"+":"−")+Math.abs(v):"certa"}</b></li>`).join("")}</ul>`:""}
+        <div class="ex7-acts">${ui.capDice?`<button type="button" class="ex7-btn primary" data-ex="dice" ${be?dis:"disabled"}>Rolar arremesso</button>`:""}<button type="button" class="ex7-btn ghost" data-ex="capback" ${dis}>${C.inBattle?"← Voltar à batalha":fainted?"Deixar ir":"← Voltar"}</button></div>
+        ${C.inBattle?`<small class="ex7-hint">A Poké Ball gasta a ação do turno.</small>`:""}`;
+    }else if(ph==="caught")body=`<p>${esc(C.foe.name)} foi enviado para o PC da ficha.</p><div class="ex7-acts"><button type="button" class="ex7-btn primary" data-ex="capback">Continuar</button></div>`;
+    else body=`<p>${K.fled?`<b>${esc(C.foe.name)} fugiu!</b>`:C.inBattle?"A batalha continua: o selvagem age neste turno.":"Acabaram as Poké Balls."}</p><div class="ex7-acts"><button type="button" class="ex7-btn primary" data-ex="capback">${C.inBattle?"← Voltar à batalha":K.fled||fainted?"Continuar":"← Voltar"}</button></div>`;
+    return `<div class="ex7-modal" role="dialog" aria-label="Captura"><div class="ex7-card ex7-cap"><div data-capslot></div><div class="cp8">${body}</div></div></div>`;
   }
   function render(){
     if(root.hidden&&!ui.cap)return;
@@ -1145,11 +1119,12 @@
     // guarda a rolagem para o clique não jogar a tela de volta para o topo
     const keepScroll=[...root.querySelectorAll(".ex7-body,.ex9-left,.ex9-right,.ex9-center")].map(el=>[el.className.split(" ").find(c=>/^ex9-|^ex7-body$/.test(c)),el.scrollTop]);
     const sameView=ui.lastView===ui.view;ui.lastView=ui.view;
+    const ballsX=root.querySelector(".cp8-balls")?.scrollLeft||0;
     root.innerHTML=`<div class="ex7-win${gm.on?" gm-on":""}">${head()}${ui.view==="area"?areaView():mapView()}${ui.camp?campModal():""}${ui.gm?gmModal():""}
       <button type="button" class="ex7-gmbtn" data-ex="gm" aria-label="Modo Mestre" title="Modo Mestre">♛</button></div>`;
     if(sameView)keepScroll.forEach(([c,t])=>{const el=c&&root.querySelector("."+c);if(el&&t)el.scrollTop=t;});
+    const slot=ui.cap&&root.querySelector("[data-capslot]");if(slot){slot.replaceWith(ui.cap.scene.el);const bx=root.querySelector(".cp8-balls");if(bx)bx.scrollLeft=ballsX;}
     afterRender();
-    if(ui.cap?.phase==="aim")startRing();
     if(ui.pwd)setTimeout(()=>root.querySelector("#ex7Pwd")?.focus(),30);
   }
 
@@ -1196,9 +1171,8 @@
     else if(a==="battle")battle();
     else if(a==="ball"){const ev=ui.ev;openCapture({foe:ev.foe,info:{pct:1,fainted:false,status:"",turn:ev.round||1},inBattle:false});}
     else if(a==="pickball"){if(ui.cap){ui.cap.ball=v;render();}}
-    else if(a==="ring")doThrow("ring");
-    else if(a==="dice")doThrow("dice");
-    else if(a==="again"){if(ui.cap){ui.cap.phase="aim";ui.cap.msg="";ui.cap.C.turn=(ui.cap.C.turn||1)+1;if(!ballById(ui.cap.ball))ui.cap.ball=balls()[0]?.id||"";render();}}
+    else if(a==="capmode"){ui.capDice=v==="1";render();}
+    else if(a==="dice")ui.cap?.scene.throwDice();
     else if(a==="capback")captureBack();
   });
   root.addEventListener("change",async e=>{const lp=e.target.closest("[data-life-pick]");if(lp){if(lp.value){await window.hhLife?.handle(`in:${lp.dataset.lifePick}:${lp.value}`);render();}return;}
@@ -1225,7 +1199,6 @@
   document.addEventListener("keydown",e=>{
     if(root.hidden)return;
     if(e.key==="Escape"){if(ui.gm){ui.gm=false;render();}else if(ui.camp){ui.camp=null;render();}else if(ui.pwd){ui.pwd=false;render();}else if(!ui.ev)close();return;}
-    if((e.key===" "||e.key==="Enter")&&ui.cap?.phase==="aim"&&!/^(INPUT|BUTTON)$/.test(document.activeElement?.tagName||"")){e.preventDefault();doThrow("ring");}
     // setas andam no mapa da área
     const e2=exp();
     if(ui.view==="area"&&e2&&!ui.ev&&!ui.busy){const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-W,ArrowDown:W}[e.key];if(d){const to=e2.pos+d;if(to>=0&&to<W*H&&neighbors(e2.pos).includes(to)){e.preventDefault();step(to);}}}

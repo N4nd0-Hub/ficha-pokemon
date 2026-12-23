@@ -206,37 +206,6 @@ body.ex7-open{overflow:hidden}
 .ex7-rar{justify-self:start;padding:2px 8px;border-radius:8px;border:2px solid #181a24;font-weight:700;font-size:11px;background:#e8e8e8}
 .ex7-rar.r-uncommon{background:#d6f0ff}.ex7-rar.r-rare{background:#ffe9a8}.ex7-rar.r-veryrare{background:#f3d2ff}
 
-/* captura */
-.ex7-cap{width:min(560px,100%)}
-.ex7-capstage{position:relative;width:100%;height:170px;display:grid;place-items:center;border:3px solid #181a24;border-radius:14px;overflow:hidden;
-  background:radial-gradient(ellipse at 50% 85%,#8bcf6a 0 30%,transparent 31%),linear-gradient(180deg,#bfe6ff,#e9f7ff 60%,#9ed27e 61%)}
-.ex7-capfoe{position:absolute;right:10%;top:10px}
-.ex7-capfoe img{width:96px;height:96px;object-fit:contain}
-.ex7-capfoe img.ko{filter:grayscale(.6) brightness(.85);transform:rotate(80deg) translateY(10px)}
-.ex7-ringwrap{position:relative;width:120px;height:120px;display:grid;place-items:center;cursor:crosshair;margin-right:28%}
-.ex7-zone{position:absolute;border-radius:50%;width:calc(var(--z)*1%);height:calc(var(--z)*1%);min-width:10px;min-height:10px}
-.ex7-zone.ok{background:rgba(63,191,106,.35);border:2px solid #2f8a4a}
-.ex7-zone.crit{background:rgba(255,210,63,.55);border:2px solid #c08a10}
-.ex7-ring{position:absolute;inset:0;border-radius:50%;border:4px solid #e3262f;box-shadow:0 0 0 2px #fff;will-change:transform}
-.ex7-ball{position:relative;width:40px;height:40px;image-rendering:pixelated;z-index:1}
-.ex7-ballfx{display:grid;place-items:center}
-.ex7-ballfx.fly .ex7-ball{animation:ex7-fly .6s ease-out forwards}
-@keyframes ex7-fly{from{transform:translate(-120px,40px) rotate(-200deg) scale(.6)}to{transform:none}}
-.ex7-ballfx.shake .ex7-ball{animation:ex7-wob .5s ease-in-out infinite}
-@keyframes ex7-wob{25%{transform:rotate(-22deg)}75%{transform:rotate(22deg)}}
-.ex7-ballfx.caught .ex7-ball{filter:brightness(.8)}
-.ex7-stars{position:absolute;margin-top:-56px;font-weight:900;font-size:18px;color:#ffd23f;text-shadow:0 2px 0 #181a24;animation:ex7-pop .4s}
-.ex7-capmsg{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);padding:3px 10px;border-radius:8px;background:#181a24;color:#fff;font-weight:700;font-size:12px;white-space:nowrap}
-.ex7-capmsg.caught{background:#2f8a4a}.ex7-capmsg.fail{background:#b0362c}
-.ex7-capballs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
-.ex7-capball{display:grid;justify-items:center;gap:1px;padding:5px 8px;border:2px solid #181a24;border-radius:10px;background:#fff;cursor:pointer;color:#222}
-.ex7-capball.on{background:#fff3c4;box-shadow:0 0 0 3px #ffd23f}
-.ex7-capball b{font-size:11px}.ex7-capball small{font-size:10px;color:#6a5a30}
-.ex7-capnums{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
-.ex7-capnums span{display:grid;gap:2px;padding:6px 8px;border:2px solid #181a24;border-radius:10px;background:#fff}
-.ex7-capnums small{font:700 9px var(--cl-pixel,monospace);color:#6a5a30}
-.ex7-capnums b{font:700 22px var(--cl-pixel,monospace)}
-.ex7-capnums em{font-style:normal;font-size:10px;line-height:1.35;color:#5a4a20}
 
 .ar9-bagbtn.ar9-wildball i{color:#e3262f}
 
