@@ -510,6 +510,47 @@ def kleon(F, d, f, c, dy, bl):
         T = Lay(h).ell(16, 10.2 + dy, 9.8, 8.4, h, y1=10 + dy).spans(10 + dy, [(16, 26), (17, 26), (20, 26), (20, 26), (20, 26), (20, 26), (20, 26), (20, 26), (20, 26), (20, 25), (20, 25), (21, 24)], h, 1, 3)
         flicks(T, [(25, 8, 3, 1), (25, 15, 3, 1), (24, 20, 3, 1)]); ahoge(T, 17); bang(T, [(7, 11 + dy, 4), (10, 11 + dy, 3), (13, 11 + dy, 6)], h); T.streak([(14, 3 + dy), (10, 9 + dy)], hx("#ecffc0")).streak([(18, 3 + dy), (23, 16 + dy)], h[2]); F.add(T)
 
+def adrien(F, d, f, c, dy, bl):
+    """Adrien: cabelo azul-aço repicado na nuca, camisa branca de gola alta aberta, faixa escura com laço e avental azul"""
+    h = ramp("#c4e2f8", "#7eaed6", "#5684b4", "#3c608c", "#182c48"); navy = ramp("#5470b0", "#36508a", "#283c6c", "#1e2c50", "#0e1528"); sash = ramp("#6a6058", "#443e3a", "#322d2b", "#24201f", "#121010")
+    ap = ramp("#6486c4", "#4266a4", "#304c80", "#24395f", "#101c34"); s = SKIN[c["skin"]]; cam = c["shirt"]; hi = hx("#e8f6ff")
+    def flicks(L, pts):
+        for x, y, n, sx in pts:
+            for i in range(n):
+                for k in range(2 if i < n - 1 else 1): L.dot(x + sx * i, y + dy + i // 2 + k, h[1] if k < 1 else h[2])
+    def top(T, x): T.dots([(x, 1 + dy), (x + 1, 1 + dy), (x + 2, 0 + dy), (x - 3, 1 + dy)], h[1])
+    if d == "d":
+        B = Lay(h).spans(14 + dy, [(6, 25)] * 6 + [(6, 25), (7, 24), (8, 23)], [h[2], h[2], h[3], h[3], h[4]]); flicks(B, [(7, 20, 3, -1), (8, 22, 3, -1), (24, 20, 3, 1), (23, 22, 3, 1)]); F.add(B)
+        legs_front(F, c, f); torso_front(F, c, dy)
+        F.add(Lay(ap).spans(33 + dy, [(10, 21), (10, 21), (9, 22), (9, 22), (9, 22), (9, 22), (9, 22)], ap, 1, 2)); F.add(Lay(navy).box(18, 35 + dy, 21, 38 + dy, navy).dots([(x, 35 + dy) for x in range(18, 22)], ap[0]), False)
+        F.add(Lay(navy).spans(23 + dy, [(13, 18), (13, 18), (13, 18), (14, 17), (14, 17), (15, 16)], navy), False); F.add(Lay(s).spans(23 + dy, [(13, 18), (14, 17)], [s[1], s[1], s[2], s[2], s[4]]), False)
+        F.add(Lay(GREY).dots([(14, 25 + dy), (15, 25 + dy), (16, 25 + dy), (17, 25 + dy)], "#eef4ff").dots([(15, 29 + dy)], cam[3]), False)
+        F.add(Lay(sash).box(10, 31 + dy, 21, 32 + dy, sash)); F.add(Lay(sash).dots([(11, 33 + dy), (12, 32 + dy), (12, 33 + dy), (13, 32 + dy), (13, 34 + dy), (12, 35 + dy), (12, 36 + dy), (15, 34 + dy), (15, 35 + dy), (16, 35 + dy), (16, 36 + dy), (16, 32 + dy), (17, 33 + dy)], sash[1]).dots([(14, 32 + dy), (14, 33 + dy)], sash[0]))
+        F.add(Lay(WHITE).dots([(20, 26 + dy), (19, 27 + dy), (20, 28 + dy), (21, 27 + dy)], "#a8c4e4").dot(20, 27 + dy, "#3f7fe0"), False)
+        arms_front(F, c, dy, f, None, True, 5)
+        F.add(Lay(cam).dots([(10, 21 + dy), (10, 22 + dy), (11, 22 + dy), (10, 23 + dy), (11, 23 + dy), (12, 23 + dy), (11, 24 + dy), (12, 24 + dy), (12, 25 + dy)], cam[1]).dots([(21, 21 + dy), (21, 22 + dy), (20, 22 + dy), (21, 23 + dy), (20, 23 + dy), (19, 23 + dy), (20, 24 + dy), (19, 24 + dy), (19, 25 + dy)], cam[2]))
+        head_front(F, c, dy, bl, h[3])
+        T = Lay(h).ell(15.5, 9.8 + dy, 10, 8.2, h, y1=10 + dy).spans(10 + dy, [(5, 8), (5, 8), (5, 7), (5, 7), (5, 7), (6, 7), (6, 7), (6, 6)], h, 1, 1).spans(10 + dy, [(23, 26), (23, 26), (24, 26), (24, 26), (24, 26), (24, 25), (24, 25), (25, 25)], h, 1, 1)
+        flicks(T, [(6, 7, 3, -1), (6, 11, 2, -1), (26, 12, 2, 1)]); top(T, 16); bang(T, [(8, 11 + dy, 3), (10, 11 + dy, 4), (13, 11 + dy, 5), (16, 11 + dy, 6), (21, 11 + dy, 3)], h)
+        T.streak([(17, 2 + dy), (13, 6 + dy), (11, 13 + dy)], h[2]).streak([(18, 2 + dy), (20, 7 + dy), (19, 14 + dy)], h[2]).streak([(12, 3 + dy), (8, 8 + dy)], hi).streak([(20, 4 + dy), (23, 8 + dy)], hi); F.add(T)
+    elif d == "u":
+        legs_front(F, c, f); torso_front(F, c, dy); F.add(Lay(cam).dots([(16, y + dy) for y in range(26, 31)], cam[2]), False)
+        F.add(Lay(ap).spans(33 + dy, [(10, 13), (10, 13), (9, 12), (9, 12), (9, 12), (9, 11), (9, 11)], ap, 1, 1)); F.add(Lay(ap).spans(33 + dy, [(18, 21), (18, 21), (19, 22), (19, 22), (19, 22), (20, 22), (20, 22)], ap, 1, 1)); F.add(Lay(sash).box(10, 31 + dy, 21, 32 + dy, sash))
+        arms_front(F, c, dy, f, None, True, 5); F.add(Lay(cam).spans(21 + dy, [(9, 22), (9, 22), (10, 21)], cam))
+        T = Lay(h).ell(15.5, 12 + dy, 10, 9.8, h).spans(16 + dy, [(6, 25)] * 4 + [(7, 24), (8, 23)], h, 1, 3)
+        for x, n in ((8, 3), (12, 4), (16, 3), (20, 4)):
+            for i in range(n): T.dot(x, 21 + dy + i, h[1]).dot(x + 1, 21 + dy + i, h[2]).dot(x + 2, 21 + dy + min(i, n - 2), h[2])
+        flicks(T, [(6, 7, 3, -1), (7, 18, 3, -1), (25, 8, 3, 1), (24, 18, 3, 1)]); top(T, 15)
+        for a, b in (((13, 3), (9, 18)), ((16, 3), (15, 22)), ((19, 4), (22, 17))): T.streak([(a[0], a[1] + dy), (b[0], b[1] + dy)], h[2])
+        T.streak([(11, 5 + dy), (8, 11 + dy)], hi).streak([(18, 4 + dy), (20, 9 + dy)], h[0]); F.add(T)
+    else:
+        legs_side(F, c, f); torso_side(F, c, dy); F.add(Lay(ap).spans(33 + dy, [(11, 18), (11, 18), (10, 18), (10, 18), (10, 18), (9, 18), (9, 18)], ap, 1, 2)); F.add(Lay(navy).box(14, 35 + dy, 17, 38 + dy, navy).dots([(x, 35 + dy) for x in range(14, 18)], ap[0]), False)
+        F.add(Lay(navy).spans(23 + dy, [(12, 14), (11, 13), (11, 13), (11, 12), (11, 11)], navy), False); F.add(Lay(s).box(12, 23 + dy, 15, 23 + dy, [s[1]] * 5), False); F.add(Lay(sash).box(11, 31 + dy, 20, 32 + dy, sash)); F.add(Lay(sash).dots([(10, 33 + dy), (11, 33 + dy), (11, 34 + dy), (10, 35 + dy), (11, 36 + dy)], sash[1]), False)
+        arm_side(F, c, dy, f, None, 5); F.add(Lay(cam).spans(21 + dy, [(16, 20), (14, 20), (14, 19)], cam)); head_side(F, c, dy, bl, h[3])
+        T = Lay(h).ell(16, 10.2 + dy, 9.6, 8.6, h, y1=10 + dy).spans(10 + dy, [(16, 25), (17, 25)] + [(20, 25)] * 6 + [(20, 24), (20, 24), (21, 23)], h, 1, 3)
+        flicks(T, [(24, 6, 3, 1), (25, 13, 2, 1), (23, 18, 4, 1), (21, 20, 4, 1)]); top(T, 16); bang(T, [(7, 11 + dy, 3), (9, 11 + dy, 5), (13, 11 + dy, 6)], h)
+        T.streak([(17, 2 + dy), (13, 7 + dy), (12, 13 + dy)], h[2]).streak([(19, 3 + dy), (23, 14 + dy)], h[2]).streak([(12, 3 + dy), (9, 8 + dy)], hi); F.add(T)
+
 def laces(F, x, y, k):
     if k == "f": F.add(Lay(BLACK).dots([(x + 1, y - 3), (x + 2, y - 2), (x + 1, y - 1), (x + 2, y), (x + 1, y + 1)], "#d8dcea"), False)
     else: F.add(Lay(BLACK).dots([(x, y - 1), (x - 1, y + 1)], "#d8dcea"), False)
@@ -533,6 +574,7 @@ CH = {
     "scout": dict(fn=scout, skin="tan", eye="#e8a02c", shirt=ramp("#ffffff", "#e8ecf0", "#c0c8d4", "#929cb0", "#3a4058"), sleeve=ramp("#5c78b4", "#3c5488", "#2c3e68", "#202e4e", "#0e1528"), pants=ramp("#5c78b4", "#3c5488", "#2c3e68", "#202e4e", "#0e1528"), lower=ramp("#c08850", "#8e5a34", "#6c4028", "#4e2e20", "#281410"), split=38, shoe=ramp("#c08850", "#8e5a34", "#6c4028", "#4e2e20", "#281410"), sole="#3a2216"),
     "lyra": dict(fn=lyra, skin="tan", eye="#ffa82c", blush=hx("#e07c74"), shirt=BLACK, sleeve=BLACK, pants=ramp("#747086", "#4c4a5c", "#363444", "#282632", "#121019"), lower=BLACK, split=38, shoe=BLACK, sole="#4ee4f0"),
     "kleon": dict(fn=kleon, skin="light", eye="#7cd42c", blush=hx("#ffb8a8"), shirt=WHITE, sleeve=KS, pants=WHITE, lower=ramp("#c8f47c", "#7ccc3c", "#54a030", "#387828", "#143814"), split=39, shoe=WHITE, sole="#2a2834", boot=dots_, post=kleon_post),
+    "adrien": dict(fn=adrien, skin="fair", eye="#e8b830", shirt=ramp("#ffffff", "#f4f1ec", "#d2ccc8", "#a49ea2", "#4a4450"), sleeve=ramp("#ffffff", "#f4f1ec", "#d2ccc8", "#a49ea2", "#4a4450"), pants=ramp("#5a6688", "#3c4664", "#2c344c", "#202638", "#0f121c"), lower=ramp("#5a6688", "#3c4664", "#2c344c", "#202638", "#0f121c"), split=99, shoe=ramp("#a87850", "#744c34", "#543626", "#3c261c", "#1c100c"), sole="#2c1c16"),
 }
 ORDER = list(CH)
 
