@@ -33,7 +33,7 @@
     return `<svg class="hub7-px" viewBox="0 0 12 12" width="${size}" height="${size}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
   }
   const ICO={cloud:pxIcon("cloud",30),mesa:pxIcon("mesa"),gm:pxIcon("gm"),backup:pxIcon("backup"),share:pxIcon("share"),export:pxIcon("export"),import:pxIcon("import")};
-  let btn=null,root=null,pcbar=null;
+  let btn=null,root=null;
 
   /* ---------- barra de cima ---------- */
   function tidy(){
@@ -103,7 +103,7 @@
       ${window.hhLite?`<section><h4>Desempenho</h4>
         ${tile("lite",'<span style="font-size:22px">🪶</span>',"Modo Leve",window.hhLite.on?"Animações e efeitos pesados desligados neste aparelho.":"A ficha está travando? Desliga animações e efeitos pesados.",window.hhLite.on?["ligado","ok"]:["desligado","off"])}
       </section>`:""}
-      <p class="hub7-foot">PC de Troca e Pokémon extras agora ficam no <b>PC de Pokémon</b> (Box & Bolsa).</p>`;
+      <p class="hub7-foot">PC de Troca e Pokémon extras ficam no <b>PC de Pokémon</b>, na barra lateral.</p>`;
     // só mexe no que mudou: nada de redesenhar (e piscar) a janela a cada atualização
     if(html===lastHtml)return;lastHtml=html;
     let card=root.querySelector(".hub7-card");
@@ -127,27 +127,11 @@
   }
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&root&&!root.hidden)close();});
 
-  /* ---------- PC de Troca e extras dentro do PC de Pokémon ---------- */
-  function mountPc(){
-    if(pcbar&&document.body.contains(pcbar))return;
-    const ref=document.querySelector(".drawer .pc-box .pc-head")||document.querySelector(".drawer .drawer-pokemon-summary");if(!ref)return;
-    pcbar=document.createElement("div");pcbar.className="hub7-pcbar";
-    pcbar.innerHTML=`<button type="button" class="hub7-pcbtn trade" data-pc="trade" title="Receber ou enviar um Pokémon por código"><span>${window.hhTradePc?.icon?.(22)||"⇄"}</span><b>PC de Troca</b></button>
-      <button type="button" class="hub7-pcbtn extras" data-pc="extras" title="Fakemon, reworks e Megas publicados pela campanha"><span>${pxIcon("ball",20)}</span><b>Extras</b></button>`;
-    pcbar.addEventListener("click",e=>{const b=e.target.closest("[data-pc]");if(!b)return;
-      if(b.dataset.pc==="trade"){if(window.hhTradePc?.open)window.hhTradePc.open();else document.getElementById("importBtn")?.click();}
-      else document.getElementById("hhGmDexTopBtn")?.click();
-      sfx("select");});
-    ref.insertAdjacentElement("afterend",pcbar);
-  }
-
   function boot(){
-    tidy();mountPc();
+    tidy();
     const bar=document.getElementById("mobileToolsPanel");
     if(bar)new MutationObserver(()=>{if(!tidy.busy){tidy.busy=true;requestAnimationFrame(()=>{tidy();tidy.busy=false;});}}).observe(bar,{childList:true});
-    const dr=document.querySelector(".drawer");
-    if(dr)new MutationObserver(()=>{if(!pcbar||!document.body.contains(pcbar))mountPc();}).observe(dr,{childList:true,subtree:true});
-    setInterval(()=>{paintBtn();if(root&&!root.hidden)render();mountPc();},3000);
+    setInterval(()=>{paintBtn();if(root&&!root.hidden)render();},3000);
   }
   window.hhHub={open,close};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(boot,700));else setTimeout(boot,700);
