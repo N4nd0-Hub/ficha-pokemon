@@ -2663,8 +2663,10 @@ function officialPokedexId(p){
    forma Shiny cadastrada na Pokédex GM. "" quando não existe. */
 function shinyPokemonImage(p){
   if(!p)return "";
-  if(p.shinyImageUrl)return p.shinyImageUrl;
   const url=String(p.imageUrl||"");
+  // Mega com arte própria: a Shiny da espécie mostraria a forma normal no lugar da Mega
+  if(p.gimmicks?.mega?.active&&url&&!/PokeAPI\/sprites/.test(url))return "";
+  if(p.shinyImageUrl&&!p.gimmicks?.mega?.active)return p.shinyImageUrl;
   // arte oficial da PokéAPI salva na ficha: troca pela versão shiny
   const m=/^(https:\/\/raw\.githubusercontent\.com\/PokeAPI\/sprites\/master\/sprites\/pokemon\/(?:other\/(?:official-artwork|home)\/)?)(?:shiny\/)?(\d+\.png)$/.exec(url);
   if(m)return m[1]+"shiny/"+m[2];
@@ -12968,10 +12970,18 @@ document.getElementById("exportBtn").onclick=exportAll;
 document.getElementById("importBtn").onclick=()=>document.getElementById("importInput").click();
 document.getElementById("importInput").onchange=e=>e.target.files[0]&&importAll(e.target.files[0]);
 
+/* Mega da ficha ligada: a imagem trocada fica guardada na forma, não só até voltar ao normal */
+function keepMegaArt(p){
+  const mega=p?.gimmicks?.mega;if(!mega?.active)return null;
+  const form=(mega.customForms||[]).find(f=>mega.formName===`custom:${f.id}`);
+  if(!form||form.gmCatalogFormId||form.systemIntegrated)return null;
+  if(p.imageUrl)form.imageUrl=p.imageUrl;
+  return form;
+}
 document.getElementById("applyImageBtn").onclick=()=>{
   const value=document.getElementById("imageUrl").value.trim();
   if(value!=="[imagem local salva na ficha]")current.imageUrl=value;
-  renderPortrait();renderDrawer();debouncedSave();
+  keepMegaArt(current);renderPortrait();renderDrawer();debouncedSave();
 };
 document.getElementById("uploadImageBtn").onclick=()=>document.getElementById("imageInput").click();
 document.getElementById("imageInput").onchange=e=>{
@@ -12979,7 +12989,7 @@ document.getElementById("imageInput").onchange=e=>{
   const reader=new FileReader();
   reader.onload=()=>{
     if(!state.pokemon.includes(target))return;
-    target.imageUrl=String(reader.result||'');
+    target.imageUrl=String(reader.result||'');keepMegaArt(target);
     if(current===target){setVal("imageUrl","[imagem local salva na ficha]");renderPortrait();}
     renderDrawer();saveState();localSaveStore?.flush();
   };

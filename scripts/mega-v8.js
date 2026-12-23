@@ -39,7 +39,7 @@
   function sides(){
     const m=M(),p=current;
     if(m.active&&m.snapshot){const s=m.snapshot;
-      return {live:true,a:{name:s.name,img:pic({...p,...s,apiData:{...(p.apiData||{}),activeMegaForm:null}}),types:[norm(s.type1),norm(s.type2)].filter(Boolean),stats:s.stats||{},ability:s.abilityName},
+      return {live:true,a:{name:s.name,img:pic({...p,...s,apiData:{...(p.apiData||{}),activeMegaForm:null},gimmicks:null}),types:[norm(s.type1),norm(s.type2)].filter(Boolean),stats:s.stats||{},ability:s.abilityName},
         b:{name:p.name,img:pic(p),types:[norm(p.type1),norm(p.type2)].filter(Boolean),stats:p.stats||{},ability:p.abilityName,text:p.abilityText}};}
     const a={name:p.name,img:pic(p),types:[norm(p.type1),norm(p.type2)].filter(Boolean),stats:p.stats||{},ability:p.abilityName};
     const f=ui.mode==="build"?draft():forms().find(x=>x.id===ui.sel);if(!f)return {a,b:null};
@@ -102,7 +102,7 @@
     go.disabled=!ok||ui.mode==="build"||!S.b||!!current.gimmicks?.tera?.active;
     go.title=current.gimmicks?.tera?.active?"Desfaça a Terastalização primeiro":ui.mode==="build"?"Salve a forma primeiro":"";
     root.querySelector(".mg8-pick").hidden=!!m.active||ui.mode==="build";
-    root.classList.toggle("building",ui.mode==="build");
+    artBtn.hidden=!activeOwn();root.classList.toggle("building",ui.mode==="build");
     root.classList.toggle("ready",!go.disabled||!!m.active);
     $("mg8Build").hidden=ui.mode!=="build";$("mg8BuildTitle").textContent=ui.edit?"Editar forma Mega":"Nova forma Mega";$("saveCustomMegaBtn").textContent=ui.edit?"Salvar mudanças":"Salvar forma";
     if(q)root.querySelector(q)?.focus({preventScroll:true});
@@ -137,12 +137,27 @@
       KEYS.forEach(([k])=>$(IDS[k]).value=N(r.baseStats?.[k])||1);$("customMegaAbilityName").value=r.abilityName||"";$("customMegaAbilityText").value=r.abilityText||"";}
     paint();syncNums();$("mg8Build").scrollIntoView({block:"start",behavior:calm()?"auto":"smooth"});$("customMegaName").focus({preventScroll:true});
   }
+  /* grava direto na forma: editar troca só ela, sem criar outra no caminho */
   function save(){
-    const m=M(),n0=(m.customForms||[]).length;createCustomMegaEvolution();const L=m.customForms||[];if(L.length<=n0)return;
-    const f=L[L.length-1];
-    if(ui.edit){const i=L.findIndex(x=>x.id===ui.edit);if(i>=0){L.pop();L[i]={...L[i],...f,id:ui.edit,createdAt:L[i].createdAt||f.createdAt};f.id=ui.edit;try{saveState();showToast(`${f.name} atualizada.`);}catch(e){}}}
-    ui.mode="view";ui.edit=null;ui.sel="c:"+f.id;paint();pop();sfx("level");root.closest(".modal")?.querySelector(".modal-body")?.scrollTo({top:0,behavior:calm()?"auto":"smooth"});modal.querySelector(".modal")?.scrollTo({top:0});
+    const m=M(),d=draft(),name=$("customMegaName").value.trim();if(!name){showToast("Dê um nome para a Mega.");$("customMegaName").focus();return;}
+    const L=m.customForms=m.customForms||[],old=ui.edit?L.find(x=>x.id===ui.edit):null;
+    const data={name,imageUrl:d.img,type1:d.types[0]||"Normal",type2:d.types[1]||"",baseStats:d.base,abilityName:d.ability,abilityText:d.text};
+    const f=old?Object.assign(old,data):{id:uid(),...data,createdAt:new Date().toISOString()};if(!old)L.push(f);
+    try{portablePendingImages.mega="";}catch(e){}
+    ui.mode="view";ui.edit=null;ui.sel="c:"+f.id;saveState();showToast(old?`${f.name} atualizada.`:`${f.name} salva.`);
+    paint();pop();sfx("level");root.closest(".modal")?.querySelector(".modal-body")?.scrollTo({top:0,behavior:calm()?"auto":"smooth"});modal.querySelector(".modal")?.scrollTo({top:0});
   }
+  /* Mega ligada: dá para trocar só a imagem, sem voltar ao normal */
+  const artBtn=document.createElement("button"),artIn=document.createElement("input");
+  artBtn.type="button";artBtn.className="mg8-artbtn";artBtn.textContent="Trocar a imagem desta Mega";artIn.type="file";artIn.accept="image/png,image/jpeg,image/webp,image/gif,image/avif";artIn.hidden=true;artIn.id="mg8ArtInput";
+  root.querySelector(".mg8-act").after(artBtn,artIn);
+  const activeOwn=()=>{const m=M(),f=m.active&&(m.customForms||[]).find(x=>m.formName==="custom:"+x.id);return f&&!f.gmCatalogFormId&&!f.systemIntegrated?f:null;};
+  artBtn.onclick=()=>artIn.click();
+  artIn.addEventListener("change",async()=>{const file=artIn.files?.[0],p=current;artIn.value="";if(!file||!activeOwn())return;
+    try{p.imageUrl=await portableReadImageFile(file);keepMegaArt(p);renderAll();saveState();if(current===p)paint();pop();showToast("Imagem da Mega trocada.");}catch(e){showToast(e.message||"Não consegui abrir essa imagem.");}});
+  // o campo de link mostra um aviso quando a arte é arquivo: ao tocar, seleciona tudo para colar por cima
+  $("customMegaImage").addEventListener("focus",e=>{if(/^\[/.test(e.target.value))e.target.select();});
+  $("customMegaImage").addEventListener("input",e=>{const v=e.target.value.replace(/^\[[^\]]*\]?\s*/,"");if(v!==e.target.value)e.target.value=v;},true);
   // o cenário acompanha o mouse em profundidade
   $("mg8Stage").addEventListener("pointermove",e=>{if(e.pointerType==="touch"||calm())return;const s=$("mg8Stage"),r=s.getBoundingClientRect();s.style.setProperty("--mx",(((e.clientX-r.left)/r.width-.5)*2).toFixed(2));});
   $("mg8Stage").addEventListener("pointerleave",()=>$("mg8Stage").style.setProperty("--mx",0));

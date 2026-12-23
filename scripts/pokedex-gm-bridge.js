@@ -428,6 +428,8 @@
   function megaKey(f){
     var src=f.gmCatalogFormId || f.integratedFormId;
     if(src) return 'form:'+String(src);
+    /* Mega criada na ficha nunca é cópia: descartar aqui jogava fora a edição de quem só trocou a imagem */
+    if(!f.systemIntegrated && f.id) return 'own:'+String(f.id);
     var st=f.baseStats||{};
     return 'sig:'+key(f.name)+'|'+[f.type1,f.type2].join('/')+'|'+['hp','atk','def','spa','spd','spe'].map(function(k){return Number(st[k]||0);}).join(',');
   }
