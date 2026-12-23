@@ -77,7 +77,8 @@
     const s=JSON.parse(JSON.stringify(state));
     for(const list of [s.pokemon||[],s.speciesBank||[]])
       for(const p of list){if(p&&typeof p.imageUrl==="string")p.imageUrl=await shrink(p.imageUrl);
-        if(p?.gimmicks?.mega?.snapshot?.imageUrl)p.gimmicks.mega.snapshot.imageUrl=await shrink(p.gimmicks.mega.snapshot.imageUrl);}
+        if(p?.gimmicks?.mega?.snapshot?.imageUrl)p.gimmicks.mega.snapshot.imageUrl=await shrink(p.gimmicks.mega.snapshot.imageUrl);
+        for(const h of p?.evolutionHistory||[])if(h?.snap?.imageUrl)h.snap.imageUrl=await shrink(h.snap.imageUrl);}
     return s;
   }
 
@@ -101,12 +102,21 @@
       box:(state.pokemon||[]).length-team.length,
       boxList:(state.pokemon||[]).filter(p=>(p.storageGroup||"team")!=="team").slice(0,80).map(p=>({id:p.id,name:String(p.name||"").slice(0,30),level:Number(p.level||1),types:[p.type1,p.type2].filter(Boolean)})),
       applied:(M.applied||[]).slice(-40),
+      caps:CAPS,h:sheetHash(),
       bag,inv,
       badges:(t.badges||[]).filter(b=>b&&b.earned).map(b=>String(b.name||"Insígnia")),
       dex:{seen:Object.keys(dex.seen||{}).length,caught:Object.keys(dex.caught||{}).length},
       at:Date.now()
     };
   }
+  /* o que esta versão da ficha sabe aplicar (o painel do Mestre confere antes de enviar) */
+  const CAPS=["swap","edit2"];
+  /* muda quando algo da ficha dos Pokémon muda: avisa o painel que vale buscar a ficha de novo */
+  function sheetHash(){
+    let h=5381;const s=JSON.stringify((state.pokemon||[]).map(p=>[p.id,p.stats,p.baseStats,p.natureName,p.type1,p.type2,p.abilityName,p.abilityText,p.heldItem,p.happiness,!!p.shiny,p.gimmicks?.tera?.fixed,p.gimmicks?.zMove?.crystal,(p.moves||[]).filter(m=>m.active).map(m=>[m.name,m.power]),(p.evolutionHistory||[]).length]));
+    for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36);
+  }
+  const swapped=new Set();// trocas de versão feitas pelo Mestre: não contam como evolução no histórico
   function statusOf(p){try{return normalizePokemonStatusCondition(p)||"";}catch(e){return (Array.isArray(p.conditions)&&p.conditions[0])||"";}}
   /* o que mudou desde o último envio vira uma linha no histórico */
   function diff(a,b){
@@ -116,7 +126,7 @@
     const ai=new Map(a.team.map(p=>[p.id,p])),bi=new Map(b.team.map(p=>[p.id,p]));
     for(const p of b.team){const o=ai.get(p.id);
       if(!o)push(`${p.name} (Lv. ${p.level}) entrou na equipe`,"team");
-      else{if(o.name!==p.name)push(`${o.name} evoluiu para ${p.name}`,"evo");
+      else{if(swapped.delete(p.id))push(`${o.name} trocou de versão${o.name!==p.name?`: agora é ${p.name}`:""}`,"evo");else if(o.name!==p.name)push(`${o.name} evoluiu para ${p.name}`,"evo");
         if(o.level!==p.level)push(`${p.name}: Lv. ${o.level} → Lv. ${p.level}`,"level");}}
     for(const p of a.team)if(!bi.has(p.id))push(`${p.name} saiu da equipe`,"team");
     const qa=new Map([...a.bag.map(x=>[x.slug,x.q]),...a.inv.map(x=>["inv:"+x.name,x.q])]),qb=new Map([...b.bag.map(x=>[x.slug,x.q]),...b.inv.map(x=>["inv:"+x.name,x.q])]);
@@ -149,6 +159,8 @@
     let n=0;
     for(const g of list){
       let ok=false;
+      // troca de versão: só consome a entrega depois de achar a espécie (sem internet, tenta de novo depois)
+      try{if(!await prepareGrant(g))continue;}catch(e){continue;}
       try{ok=await prpc("hh_player_claim",{p_grant:g.id});}catch(e){ok=false;}
       if(!ok)continue;
       let msg="";try{msg=await applyGrant(g);}catch(e){console.error(e);}
@@ -191,13 +203,92 @@
     try{current=X;state.currentId=X.id;return fn();}
     finally{const keep=(state.pokemon||[]).includes(back)?back:(state.pokemon||[])[0];if(keep){current=keep;state.currentId=keep.id;}}
   }
-  function applyPatch(p){
+  async function prepareGrant(g){
+    if(g.kind!=="patch")return true;
+    for(const op of g.payload?.ops||[]){
+      const w=op?.swap;if(op.t!=="mon"||!w)continue;
+      if(w.src==="gm"){
+        const B=window.HH_GM_CATALOG_BRIDGE;if(!B)return false;
+        const find=()=>B.getCatalog().find(s=>String(s.gmId)===String(w.id)&&!s.megaOnly);
+        let sp=find();
+        if(!sp||Number(sp.revision||1)<Number(w.rev||1)){await B.refresh(true);sp=find();if(!sp&&!B.getStatus().online)return false;}
+        w._sp=sp||null;// publicada e depois despublicada: usa a cópia que veio na entrega
+      }else if(w.src==="official"){
+        const res=await fetch(`https://pokeapi.co/api/v2/pokemon/${encodeURIComponent(w.id)}/`);if(!res.ok&&res.status!==404)return false;
+        w._ok=res.ok;
+      }
+    }
+    return true;
+  }
+  /* Troca a versão de um Pokémon sem perder o investimento.
+     Ficam: nível, pontos investidos, Nature, golpes equipados, item, PPg, felicidade, Tera, cristal, diário. */
+  async function swapSpecies(X,w){
+    const G=window.hhGmPatch,back=current,a=document.getElementById("preserveInvestedStats"),b=document.getElementById("syncCurrentStats"),old=[a?.checked,b?.checked];
+    current=X;state.currentId=X.id;
+    try{
+      if(X.formActive){if(X.formBaseTypes){X.type1=X.formBaseTypes[0];X.type2=X.formBaseTypes[1]||"";}X.formActive=null;X.formBaseTypes=null;}
+      clearTemporaryGimmicksForSpeciesChange();
+      const snap=JSON.parse(JSON.stringify(X));delete snap.evolutionHistory;
+      const inv=w.invest?{...G.investOf(X),...w.invest}:G.investOf(X),hp={maxHp:X.maxHp,currentHp:X.currentHp,stats:X.stats};
+      const fromName=X.name,v=w.pv||{};
+      if(w._sp){
+        const sp=w._sp;applyIntegratedCustomSpecies(sp,{preserveInvested:true,syncCurrent:false});
+        const trig=(sp.forms||[]).filter(f=>f.formType==="trigger").map(f=>({id:f.id,name:f.name,types:f.types,baseStats:f.baseStats,image:f.image?.dataUrl||"",trigger:f.trigger||{},specialRules:f.specialRules||[]}));
+        X.triggerForms=trig;Object.assign(X.apiData,{gmCatalogId:sp.gmId,gmCatalogRevision:sp.revision});
+      }else if(w._ok){
+        if(a)a.checked=true;if(b)b.checked=false;
+        const before=JSON.stringify(X.apiData||{});
+        await searchPokemonFromApi(String(w.id),{official:true});
+        X.triggerForms=[];if(JSON.stringify(X.apiData||{})===before)w._ok=false;
+      }
+      if(!w._sp&&!w._ok){// cópia da entrega: tipos, base, arte e Ability
+        if(!v.base)return "";
+        X.name=v.name||X.name;X.type1=v.types?.[0]||X.type1;X.type2=v.types?.[1]||"";X.baseStats={...v.base};if(v.img)X.imageUrl=v.img;
+        if(v.ability){X.abilityName=v.ability;X.abilityText=v.abilityText||"";}
+      }
+      Object.assign(X,hp);G.setStats(X,G.totals(X,X.baseStats,inv));
+      X.moves=G.mergeMoves(snap.moves,X.moves,X.level);
+      if(w.ability==="keep"){X.abilityName=snap.abilityName;X.abilityText=snap.abilityText;X.abilityFromSpecies=snap.abilityFromSpecies||"";}
+      else if(w.ability){const ab=(w._sp?.abilities||[]).find(z=>z.name===w.ability);X.abilityName=w.ability;const tx=ab?.description||w.abilityText||"";if(tx)X.abilityText=tx;X.abilityFromSpecies=ab?.description?ab.name:"";}
+      if(w.name)X.name=String(w.name).slice(0,40);
+      X.evolutionHistory=[...(X.evolutionHistory||[]),{at:Date.now(),fromName,toName:v.name||X.name,snap,gm:true}].slice(-1);
+      X.evoAlerted=[];swapped.add(X.id);
+      return v.name&&v.name!==fromName?`${fromName} virou ${v.name}`:`${X.name} foi atualizado`;
+    }finally{
+      if(a)a.checked=old[0];if(b)b.checked=old[1];
+      const keep=(state.pokemon||[]).includes(back)?back:(state.pokemon||[])[0];if(keep){current=keep;state.currentId=keep.id;}
+    }
+  }
+  function undoSwap(X){
+    const h=(X.evolutionHistory||[]).slice(-1)[0];if(!h?.snap)return "";
+    const id=X.id,group=X.storageGroup,name=X.name;
+    Object.keys(X).forEach(k=>{delete X[k];});Object.assign(X,JSON.parse(JSON.stringify(h.snap)),{id,storageGroup:group,evolutionHistory:[]});swapped.add(id);
+    return `${name} voltou a ser ${X.name}`;
+  }
+  /* ajustes finos: Nature, tipos, pontos, Ability, felicidade, shiny, Tera, golpes equipados */
+  async function fineEdit(X,op){
+    const G=window.hhGmPatch;
+    if("nature" in op){const n=findPokemonNature(op.nature);if(n){X.natureName=n.name;X.naturePlus=n.plus;X.natureMinus=n.minus;syncNatureBonus(X);}}
+    if(op.invest){G.setStats(X,G.totals(X,X.baseStats,{...G.investOf(X),...op.invest}));}
+    if(op.types){X.type1=op.types[0]||X.type1;X.type2=op.types[1]&&op.types[1]!==X.type1?op.types[1]:"";}
+    if(op.ability){X.abilityName=String(op.ability.name||"").slice(0,60);let tx=op.ability.text;
+      if(!tx){tx=findCustomAbility(X.abilityName)?.description||"";if(!tx)try{tx=await fetchAbilityDescription(X.abilityName.toLowerCase().replace(/[^a-z0-9]+/g,"-"));}catch(e){}}
+      X.abilityText=String(tx||"").slice(0,3000);X.abilityFromSpecies=op.ability.text?X.abilityName:"";}
+    if(op.happy!=null)X.happiness=clamp(Math.round(Number(op.happy)||0),0,255);
+    if("shiny" in op)X.shiny=!!op.shiny;
+    if("tera" in op){ensurePage2Data(X);X.gimmicks.tera.fixed=op.tera||"";}
+    if(op.move){const m=(X.moves||[]).find(z=>String(z.id)===String(op.move.id));if(m&&(!op.move.on||(X.moves||[]).filter(z=>z.active).length<5))m.active=!!op.move.on;}
+  }
+  async function applyPatch(p){
     const t=ensureTrainerData(),out=[];
     for(const op of p.ops||[]){
       try{
         if(op.t==="mon"){
           const X=(state.pokemon||[]).find(x=>x.id===op.id);if(!X)continue;
           if(op.release){state.pokemon=state.pokemon.filter(x=>x!==X);out.push(`${X.name} foi solto`);continue;}
+          if(op.swap){const m=await swapSpecies(X,op.swap);if(m)out.push(m);continue;}
+          if(op.undoSwap){const m=undoSwap(X);if(m)out.push(m);continue;}
+          await fineEdit(X,op);
           if(op.name&&op.name!==X.name)X.name=String(op.name).slice(0,40);
           if(op.level&&Number(op.level)!==Number(X.level)){
             const lv=clamp(Math.round(Number(op.level)),1,100);
