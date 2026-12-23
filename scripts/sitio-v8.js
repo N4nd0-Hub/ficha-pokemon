@@ -376,7 +376,7 @@
   const HOOKS={
     open:()=>on,blocked:()=>!on||hidden()||!!ui.modal||!S.loaded||!!CA()?.editing,ghost:()=>!!window.hhParty?.hidden&&gm(),gm,
     channel:()=>on?`hh-sitio-${mesa()?.state?.mesa||mesa()?.state?.gmCode||""}`:"",
-    name:()=>A()?.myName?.()||"",look:()=>{const c=A(),a=c?.avatarOf?.();return (a&&TS()?.all?.some(q=>q.id===a)?a:TS()?.byName?.(c?.myName?.())?.id)||"ranger";},life:()=>null,
+    name:()=>A()?.myName?.()||"",look:()=>{const c=A(),a=c?.avatarOf?.();return (a&&TS()?.all?.some(q=>q.id===a)?a:TS()?.byName?.(c?.myName?.())?.id)||(gm()?"lyra":"ranger");},life:()=>null,
     cond:()=>({wk:wxAt(now()),tk:dayTk()}),known:()=>true,
     follow(){const p=team().find(q=>Number(q.apiData?.pokemonId||0)>0)||team()[0];if(!p)return null;const id=(()=>{try{return Number(officialPokedexId(p))||0;}catch(e){return 0;}})(),u=A()?.pImg?.(p)||p.imageUrl||"";const S_="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/";return {key:p.id+u.slice(-20),id,shiny:!!p.shiny,urls:[...(id&&id<=807?[`${S_}versions/generation-vii/icons/${id}.png`]:[]),...(id&&id<=905?[`${S_}versions/generation-viii/icons/${id}.png`]:[]),...(id?[`${S_}${id}.png`]:[]),u].filter(Boolean)};},
     pet(){},surfer,fished,use(m,x,y,a){if(!m.casa)return use(m,x,y,a);const r=RS.find(q=>q.map===m.id&&Math.round(q.px/T)===x&&Math.round(q.py/T)===y);if(r){pet(r);return true;}return CA().use(m,x,y,a);},

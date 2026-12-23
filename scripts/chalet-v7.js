@@ -684,7 +684,7 @@
   const VIEW={inicio:overview,campo:fieldTab,horta:gardenTab,apricorn:apricornTab,cozinha:kitchenTab,casa:homeTab,quartos:roomsTab,trabalho:jobsTab,creche:eggTab,obras:buildTab,mural:muralTab};
   /* ---- moldura ---- */
   function topBar(s){
-    const f=s&&farm(),t=BRT(),S=TSP(),av=s&&S?(avatarOf()||(gmMode()?"virgil":"")):"",who=gmMode()?`Mestre · ${esc(mesa().state.gmName||"Mesa")}`:inMesa()?esc(mesa().state.mesaName||"Mesa"):"do grupo";
+    const f=s&&farm(),t=BRT(),S=TSP(),av=s&&S?(avatarOf()||(gmMode()?"lyra":"")):"",who=gmMode()?`Mestre · ${esc(mesa().state.gmName||"Mesa")}`:inMesa()?esc(mesa().state.mesaName||"Mesa"):"do grupo";
     const wx=f?({rain:"🌧️",wind:"🍃",fog:"🌫️"})[f.wx]:"";
     return `<header class="cm8-top">${av?`<button type="button" class="cm8-av" data-ch="pick" title="Trocar visual" aria-label="Trocar visual" style="background-image:url(${stripOf(av,"w",["down"]).u})"></button>`:""}
       <div class="cm8-name"><b>Chalé</b><small>${who}${s?` · ${esc(LEVELS[s.level].label)}`:""}</small></div>
@@ -726,12 +726,12 @@
     const S=TSP(),mineName=S.byName(myName())?.id,cur=avatarOf();
     const taken=id=>gmMode()?null:Object.entries(s.avatars).find(([pid,a])=>a.id===id&&pid!==me());
     return `<div class="cm8-center"><div class="cm8-card pick"><h2>${gmMode()?"Testar como quem?":"Quem é você no sítio?"}</h2>${gmMode()?"<p>O visual aparece para os jogadores com o nome Mestre.</p>":""}
-      <div class="cm8-look">${S.list.map(c=>{const t=taken(c.id),w=stripOf(c.id,"w",["down"]);
+      <div class="cm8-look">${[...(gmMode()?S.gms:[]),...S.list].map(c=>{const t=taken(c.id),w=stripOf(c.id,"w",["down"]);
         return `<button type="button" style="--c:${c.color}" data-ch="avatar" data-v="${c.id}" ${cur===c.id?`aria-pressed="true"`:""} ${t?"disabled":""}><i style="background-image:url(${w.u})"></i><b>${esc(c.n)}</b><small>${t?`Já é de ${esc(t[1].name||"outra pessoa")}`:mineName===c.id?"É você?":""}</small></button>`;}).join("")}</div>
       ${cur?btn("Voltar","pickclose"):""}</div></div>`;
   }
   async function chooseAvatar(id){
-    const S=TSP();const c=S.list.find(x=>x.id===id);if(!c)return;
+    const S=TSP();const c=[...(gmMode()?S.gms:[]),...S.list].find(x=>x.id===id);if(!c)return;
     const ok=await mutate(s=>{const t=gmMode()?null:Object.entries(s.avatars).find(([pid,a])=>a.id===id&&pid!==me());if(t){toast(`${c.n} já foi escolhido por ${t[1].name||"outra pessoa"}.`);return false;}
       const first=!s.avatars[me()];s.avatars[me()]={id,name:myName(),at:Date.now()};if(first)say(s,`${myName()} chegou ao chalé como ${c.n}!`);});
     if(ok===true){ui.pick=false;ui.top=true;sfx("level");burst(ui.rect,["✨","⭐","🎉"],16);try{window.hhChaletGame?.notify?.();}catch(e){}}

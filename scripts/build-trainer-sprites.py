@@ -415,6 +415,101 @@ def scout(F, d, f, c, dy, bl):
         F.add(Lay(cape).spans(23 + dy, [(11, 19), (10, 21), (9, 22), (9, 23), (10, 23), (13, 23)], cape, 1, 3)); head_side(F, c, dy, bl, h[3])
         T = Lay(h).ell(16, 10.4 + dy, 9.6, 8.6, h, y1=11 + dy).spans(11 + dy, [(16, 25)] * 5 + [(17, 24), (18, 23), (19, 22)], h, 1, 3); bang(T, [(7, 12 + dy, 3), (10, 12 + dy, 3), (13, 12 + dy, 5)], h); T.streak([(14, 4 + dy), (22, 9 + dy)], h[2]); F.add(T); F.add(Lay(gog).box(7, 7 + dy, 25, 8 + dy, gog)); F.add(Lay(gog).ell(9.5, 7.5 + dy, 3.2, 3, gog).ell(9, 7.5 + dy, 2, 1.9, [hx("#ffffff"), hx(lens), hx("#7cc8e8"), hx("#4a94c0"), gog[4]]))
 
+# ---- personagens do Mestre
+def lyra(F, d, f, c, dy, bl):
+    """Lyra: cabelo curto e bagunçado, azul com pontas ciano, presilhas pretas e o baixo nas costas com correia de fita amarela"""
+    h = ramp("#7f9cf4", "#4f68d8", "#3a4ab0", "#2c367e", "#141a44"); mid = ramp("#8cc4ff", "#4a94f0", "#3470cc", "#285498", "#142c5c"); tip = ramp("#b4fff6", "#4ee4f0", "#2cb0dc", "#2484bc", "#14446c"); s = SKIN[c["skin"]]
+    tape = ramp("#fff2a0", "#ffd23c", "#e0a028", "#a8701c", "#4a2c10"); wood = ramp("#7c8a94", "#465260", "#323c48", "#242c36", "#0e1218"); neck = ramp("#a89cb4", "#6c6078", "#4c4256", "#342c3c", "#16101c")
+    def tips(L, y, k=2):
+        for (x, yy), col in list(L.p.items()):
+            q = y + abs(x - 15.5) * -.35 + (x * 7 % 5) * .5
+            if col in h[:4] and yy - dy >= q - 4: L.p[(x, yy)] = (tip if yy - dy >= q else mid)[h.index(col)]
+    def flicks(L, pts):   # pontinhas soltas
+        for x, y, n, sx in pts:
+            for i in range(n):
+                for k in range(3 if i < n - 2 else 2 if i < n - 1 else 1): L.dot(x + sx * i, y + dy + i // 2 + k, h[1] if k < 2 else h[2])
+    def clips(x): F.add(Lay(BLACK).dots([(x + i, 9 + dy - i // 2) for i in range(4)] + [(x + 1 + i, 11 + dy - i // 2) for i in range(4)], "#17141f"), False)
+    def belly(a, b): F.add(Lay(s).spans(30 + dy, [(a, b), (a, b)], s), False); F.add(Lay(GREY).box(a, 32 + dy, b, 32 + dy, [GREY[0], GREY[1], GREY[2], GREY[2], GREY[4]]), False)
+    if d == "d":
+        F.add(Lay(neck).limb([(24, 27 + dy), (28.5, 19 + dy)], 3, neck)); F.add(Lay(wood).spans(16 + dy, [(28, 30), (28, 31), (28, 30)], wood))
+        legs_front(F, c, f); torso_front(F, c, dy); belly(10, 21)
+        for i in range(8): F.add(Lay(tape).dots([(20 - i, 24 + dy + i), (19 - i, 24 + dy + i), (18 - i, 24 + dy + i)], "#1d1a22" if i in (2, 5) else tape[1]).dot(20 - i, 24 + dy + i, tape[2]), False)
+        arms_front(F, c, dy, f, None, True, 0); F.add(Lay(s).spans(23 + dy, [(12, 19), (12, 19), (17, 20)], [s[1]] * 5), False); F.add(Lay(BLACK).box(12, 23 + dy, 19, 23 + dy, [hx("#17141f")] * 5), False)
+        head_front(F, c, dy, bl, h[3]); F.add(Lay(s).dots([(20, 19 + dy), (21, 20 + dy)], s[0]).dots([(10, 14 + dy), (12, 14 + dy), (19, 14 + dy), (21, 14 + dy)], "#d8507c"), False)
+        T = Lay(h).ell(15.5, 9.4 + dy, 10.8, 8.4, h, y1=10 + dy).spans(10 + dy, [(5, 8), (4, 8), (4, 8), (4, 7), (4, 7), (5, 7), (5, 7), (6, 7)], h, 1, 1).spans(10 + dy, [(23, 26), (23, 27), (23, 27), (24, 27), (24, 27), (24, 26), (24, 26), (24, 25)], h, 1, 1)
+        flicks(T, [(6, 6, 4, -1), (5, 11, 4, -1), (6, 16, 4, -1), (25, 6, 4, 1), (26, 11, 4, 1), (25, 16, 4, 1)]); T.dots([(12, 1 + dy), (13, 0 + dy), (18, 1 + dy), (19, 0 + dy), (20, 0 + dy)], h[1])
+        bang(T, [(8, 11 + dy, 3), (10, 11 + dy, 5), (14, 11 + dy, 6), (18, 11 + dy, 4), (21, 11 + dy, 3)], h)
+        T.streak([(13, 3 + dy), (9, 9 + dy)], h[0]).streak([(17, 3 + dy), (15, 11 + dy)], h[2]).streak([(20, 4 + dy), (23, 10 + dy)], h[2]); tips(T, 16); F.add(T); clips(19)
+        F.add(Lay(BLACK).dots([(25, 19 + dy), (25, 20 + dy), (25, 21 + dy)], "#17141f").dot(25, 18 + dy, "#dfe4f2"), False)
+    elif d == "u":
+        legs_front(F, c, f); torso_front(F, c, dy); belly(10, 21); arms_front(F, c, dy, f, None, True, 0)
+        F.add(Lay(tape).limb([(10, 24 + dy), (20, 33 + dy)], 3, tape))
+        F.add(Lay(neck).limb([(17, 30 + dy), (26, 20 + dy)], 3, neck)); F.add(Lay(wood).ell(13.5, 33 + dy, 5.4, 4.6, wood).ell(17, 30.5 + dy, 3, 2.6, wood).dots([(12, 32 + dy), (13, 33 + dy), (14, 34 + dy)], "#e8ecf4"))
+        T = Lay(h).ell(15.5, 11.6 + dy, 10.8, 10.4, h).spans(18 + dy, [(6, 25), (6, 25), (7, 24), (8, 23)], h, 1, 3)
+        for x, n in ((7, 3), (11, 3), (15, 4), (19, 3), (23, 2)): 
+            for i in range(n): T.dot(x + (i > 1), 21 + dy + i, h[2]).dot(x + 1, 21 + dy + i, h[1])
+        flicks(T, [(6, 6, 4, -1), (5, 11, 4, -1), (6, 17, 4, -1), (25, 6, 4, 1), (26, 11, 4, 1), (25, 17, 4, 1)]); T.dots([(12, 1 + dy), (13, 0 + dy), (18, 1 + dy), (19, 0 + dy)], h[1])
+        for a, b in (((12, 4), (8, 13)), ((16, 4), (15, 17)), ((20, 5), (22, 14))): T.streak([(a[0], a[1] + dy), (b[0], b[1] + dy)], h[2]).streak([(a[0] + 1, a[1] + dy), (b[0] + 1, b[1] - 3 + dy)], h[0])
+        tips(T, 20); F.add(T)
+    else:
+        F.add(Lay(neck).limb([(21, 30 + dy), (26, 19 + dy)], 3, neck)); F.add(Lay(wood).spans(16 + dy, [(26, 28), (26, 29), (26, 28)], wood)); F.add(Lay(wood).ell(21, 32 + dy, 3.6, 4.6, wood))
+        legs_side(F, c, f); torso_side(F, c, dy); belly(12, 20); F.add(Lay(tape).limb([(12, 25 + dy), (19, 31 + dy)], 2, tape), False); arm_side(F, c, dy, f, None, 0)
+        F.add(Lay(s).box(12, 24 + dy, 15, 24 + dy, [s[1]] * 5), False); F.add(Lay(BLACK).box(12, 23 + dy, 18, 23 + dy, [hx("#17141f")] * 5), False); head_side(F, c, dy, bl, h[3]); F.add(Lay(s).dots([(9, 14 + dy), (10, 14 + dy)], "#d8507c"), False)
+        T = Lay(h).ell(16, 9.8 + dy, 10.2, 8.8, h, y1=10 + dy).spans(10 + dy, [(16, 26), (17, 26), (19, 27), (20, 27), (20, 27), (20, 26), (20, 26), (20, 25), (21, 24)], h, 1, 3)
+        flicks(T, [(24, 5, 4, 1), (26, 10, 4, 1), (25, 15, 4, 1), (7, 8, 2, -1)]); T.dots([(13, 1 + dy), (14, 0 + dy), (19, 1 + dy), (20, 0 + dy)], h[1]); bang(T, [(7, 11 + dy, 4), (10, 11 + dy, 3), (13, 11 + dy, 6)], h)
+        T.streak([(15, 3 + dy), (11, 10 + dy)], h[0]).streak([(18, 3 + dy), (23, 14 + dy)], h[2]); tips(T, 16); F.add(T); clips(12); F.add(Lay(BLACK).dots([(19, 19 + dy), (19, 20 + dy), (19, 21 + dy)], "#17141f"), False)
+
+KS = ramp("#fdfdff", "#e6ebf4", "#c0c9da", "#929cb4", "#3a4058")   # manga do Kleon (cor só dela: o punho é achado por ela)
+def kleon_post(F):
+    """punhos verde e dourado e luvas pretas, em qualquer pose: vale onde a manga encontra a mão"""
+    sk = set(SKIN["light"][:4]); sl = set(KS[:4]); g = F.g; hand = [k for k, v in g.items() if v in sk and k[1] < 40 and not (6 < k[0] < 25 and k[1] < 25)]
+    if not hand: return
+    new = {}
+    for k, v in g.items():
+        if v in sl:
+            q = min(abs(k[0] - a) + abs(k[1] - b) for a, b in hand)
+            if q <= 1 or q == 5: new[k] = hx("#c88a3c")
+            elif q <= 4: new[k] = hx("#6cc83c") if v != KS[2] and v != KS[3] else hx("#489c30")
+    arm = [k for k in new]
+    for k in hand:
+        if arm and min(abs(k[0] - a) + abs(k[1] - b) for a, b in arm) <= 2: new[k] = hx("#2a2834") if (k[0] + k[1]) % 3 else hx("#4a4658")
+    g.update(new)
+
+def kleon(F, d, f, c, dy, bl):
+    """Kleon: cabelo verde solto, casaquinho branco com fios dourados, borlas, faixa preta e bolsinha verde"""
+    h = ramp("#d0f48c", "#8cd048", "#5ea836", "#3c8038", "#173c1c"); gold = ramp("#ffdc94", "#d89c48", "#ac7430", "#7c5020", "#3c2410"); gr = ramp("#c8f47c", "#7ccc3c", "#54a030", "#387828", "#143814")
+    def sash(a, b): F.add(Lay(BLACK).spans(30 + dy, [(a, b)] * 4, BLACK), False); F.add(Lay(gold).box(a, 33 + dy, b, 33 + dy, [gold[1]] * 5), False)
+    def pouch(x): F.add(Lay(gr).ell(x + 1.5, 35.5 + dy, 2.8, 2.8, gr).dots([(x + 1, 33 + dy), (x + 2, 33 + dy)], gold[0]))
+    def flicks(L, pts):
+        for x, y, n, sx in pts:
+            for i in range(n): L.dot(x + sx * i, y + dy + i // 2, h[1] if i < n - 1 else h[0]).dot(x + sx * i, y + 1 + dy + i // 2, h[2])
+    def ahoge(L, x): L.dots([(x, 1 + dy), (x - 1, 0 + dy), (x - 2, 0 + dy), (x - 3, 0 + dy), (x - 4, 1 + dy)], h[1]).dots([(x + 1, 1 + dy)], h[0])
+    if d == "d":
+        B = Lay(h).spans(13 + dy, [(5, 26)] * 6 + [(5, 26), (6, 25), (7, 24)], [h[2], h[2], h[3], h[3], h[4]]); flicks(B, [(6, 19, 3, -1), (25, 19, 3, 1)]); F.add(B)
+        F.add(Lay(KS).spans(33 + dy, [(20, 23), (20, 24), (21, 25), (21, 26), (22, 26)], WHITE)); legs_front(F, c, f); torso_front(F, c, dy, WHITE); sash(10, 21)
+        F.add(Lay(gold).dots([(10 + i, 29 + dy) for i in range(5)] + [(17 + i, 29 + dy) for i in range(5)] + [(14, 27 + dy), (14, 28 + dy), (17, 27 + dy), (17, 28 + dy), (15, 25 + dy), (16, 25 + dy), (15, 27 + dy), (16, 27 + dy)], gold[1]).dots([(15, 28 + dy), (16, 28 + dy), (15, 29 + dy), (16, 29 + dy)], BLACK[2]), False); pouch(9)
+        arms_front(F, c, dy, f, KS); F.add(Lay(gold).spans(22 + dy, [(12, 19), (13, 18)], gold))
+        for x in (11, 18): F.add(Lay(gr).dots([(x, 24 + dy), (x + 1, 24 + dy), (x + 2, 24 + dy), (x + 1, 25 + dy), (x, 26 + dy), (x + 1, 26 + dy), (x, 27 + dy), (x + 1, 27 + dy)], gr[1]).dots([(x + 1, 27 + dy), (x + 1, 26 + dy)], gr[2]), False)
+        head_front(F, c, dy, bl, h[3]); F.add(Lay(h).dots([(14, 20 + dy), (15, 20 + dy), (16, 20 + dy), (17, 20 + dy), (15, 21 + dy), (16, 21 + dy)], "#a83440").dots([(15, 21 + dy), (16, 21 + dy)], "#f08078"), False)
+        T = Lay(h).ell(15.5, 9.8 + dy, 10.4, 8, h, y1=10 + dy).spans(10 + dy, [(5, 8), (5, 8), (5, 7), (5, 7), (5, 7), (5, 7), (5, 6), (5, 6), (6, 6)], h, 1, 1).spans(10 + dy, [(23, 26), (23, 26), (24, 26), (24, 26), (24, 26), (24, 26), (25, 26), (25, 26), (25, 25)], h, 1, 1)
+        flicks(T, [(5, 9, 2, -1), (26, 8, 3, 1)]); ahoge(T, 15); bang(T, [(8, 11 + dy, 4), (11, 11 + dy, 3), (14, 11 + dy, 6), (18, 11 + dy, 3), (21, 11 + dy, 4)], h)
+        T.streak([(14, 3 + dy), (9, 9 + dy)], hx("#ecffc0")).streak([(18, 3 + dy), (16, 12 + dy)], h[2]).streak([(21, 5 + dy), (24, 13 + dy)], h[2]); F.add(T)
+    elif d == "u":
+        legs_front(F, c, f); torso_front(F, c, dy, WHITE); sash(10, 21); F.add(Lay(gold).box(10, 29 + dy, 21, 29 + dy, [gold[1]] * 5), False)
+        F.add(Lay(WHITE).spans(33 + dy, [(8, 14), (8, 14), (7, 14), (7, 13), (7, 13)], WHITE).dots([(x, 37 + dy) for x in range(7, 14)], gold[1]).dots([(10, 35 + dy), (11, 34 + dy), (11, 36 + dy), (12, 35 + dy)], BLACK[2])); F.add(Lay(BLACK).ell(16, 31.5 + dy, 2.6, 2, BLACK))
+        arms_front(F, c, dy, f, KS); T = Lay(h).ell(15.5, 12 + dy, 10.4, 9.8, h).spans(16 + dy, [(5, 26)] * 4 + [(6, 25), (6, 25), (7, 24)], h, 1, 3)
+        for x, n in ((7, 3), (11, 4), (15, 3), (19, 4), (22, 3)):
+            for i in range(n): T.dot(x, 23 + dy + i, h[2]).dot(x + 1, 23 + dy + i, h[1])
+        flicks(T, [(5, 9, 2, -1), (6, 20, 3, -1), (26, 8, 3, 1), (25, 20, 3, 1)]); ahoge(T, 17)
+        for a, b in (((12, 4), (9, 20)), ((16, 4), (15, 22)), ((20, 5), (22, 19))): T.streak([(a[0], a[1] + dy), (b[0], b[1] + dy)], h[2]).streak([(a[0] + 1, a[1] + dy), (b[0] + 1, b[1] - 6 + dy)], h[0])
+        F.add(T)
+    else:
+        F.add(Lay(WHITE).spans(33 + dy, [(19, 23), (19, 24), (20, 25), (21, 26)], WHITE).dots([(x, 36 + dy) for x in range(21, 27)], gold[1])); legs_side(F, c, f); torso_side(F, c, dy, WHITE); sash(12, 20); F.add(Lay(gold).box(11, 29 + dy, 20, 29 + dy, [gold[1]] * 5), False); pouch(12)
+        F.add(Lay(gold).spans(22 + dy, [(11, 18), (12, 18)], gold)); F.add(Lay(gr).dots([(11, 25 + dy), (12, 25 + dy), (11, 26 + dy), (11, 27 + dy), (12, 27 + dy)], gr[1]), False); arm_side(F, c, dy, f, KS)
+        head_side(F, c, dy, bl, h[3]); F.add(Lay(h).dots([(9, 20 + dy), (10, 20 + dy), (9, 21 + dy)], "#b83c48"), False)
+        T = Lay(h).ell(16, 10.2 + dy, 9.8, 8.4, h, y1=10 + dy).spans(10 + dy, [(16, 26), (17, 26), (20, 26), (20, 26), (20, 26), (20, 26), (20, 26), (20, 26), (20, 26), (20, 25), (20, 25), (21, 24)], h, 1, 3)
+        flicks(T, [(25, 8, 3, 1), (25, 15, 3, 1), (24, 20, 3, 1)]); ahoge(T, 17); bang(T, [(7, 11 + dy, 4), (10, 11 + dy, 3), (13, 11 + dy, 6)], h); T.streak([(14, 3 + dy), (10, 9 + dy)], hx("#ecffc0")).streak([(18, 3 + dy), (23, 16 + dy)], h[2]); F.add(T)
+
 def laces(F, x, y, k):
     if k == "f": F.add(Lay(BLACK).dots([(x + 1, y - 3), (x + 2, y - 2), (x + 1, y - 1), (x + 2, y), (x + 1, y + 1)], "#d8dcea"), False)
     else: F.add(Lay(BLACK).dots([(x, y - 1), (x - 1, y + 1)], "#d8dcea"), False)
@@ -423,6 +518,8 @@ def strap(F, x, y, k):
     F.add(Lay(r).flat(x if k == "f" else x - 1, y, x + 3, y, r[1]), False)
 def flash(F, x, y, k): F.add(Lay(BLACK).dots([(x, y + 1), (x + 1, y + 2)] if k == "f" else [(x - 1, y + 1), (x, y + 2)], "#a45cff"), False)
 def toe(F, x, y, k): F.add(Lay(WHITE).dots([(x, y + 2), (x + 1, y + 2), (x + 2, y + 2)] if k == "f" else [(x - 3, y + 2), (x - 2, y + 2)], "#f4f6ff"), False)
+
+def dots_(F, x, y, k): F.add(Lay(BLACK).dots([(x, y + 1), (x + 2, y + 2)] if k == "f" else [(x - 1, y + 1), (x + 1, y + 2)], "#4cb43c"), False)
 
 ORANGE = ramp("#ffae5c", "#ee7a24", "#c0541a", "#8c3816", "#3c1408")
 CH = {
@@ -434,12 +531,15 @@ CH = {
     "kiichi": dict(fn=kiichi, skin="light", eye="#4a68d8", blush=hx("#ffb0a8"), shirt=WHITE, sleeve=ramp("#64c8cc", "#2c8c98", "#1f6874", "#164c58", "#08242c"), pants=ramp("#5c94a8", "#38687e", "#284e62", "#1c3848", "#0c1a24"), lower=ramp("#5c94a8", "#38687e", "#284e62", "#1c3848", "#0c1a24"), split=99, shoe=BLACK, sole="#eef0f8", boot=toe),
     "ranger": dict(fn=ranger, skin="fair", eye="#5a9a4a", shirt=ramp("#ffffff", "#e8ecf0", "#c0c8d4", "#929cb0", "#3a4058"), sleeve=ramp("#ffffff", "#e8ecf0", "#c0c8d4", "#929cb0", "#3a4058"), pants=ramp("#8a9a72", "#64744e", "#4a583a", "#36422c", "#182012"), lower=ramp("#8a9a72", "#64744e", "#4a583a", "#36422c", "#182012"), split=99, shoe=ramp("#c08850", "#8e5a34", "#6c4028", "#4e2e20", "#281410"), sole="#3a2216"),
     "scout": dict(fn=scout, skin="tan", eye="#e8a02c", shirt=ramp("#ffffff", "#e8ecf0", "#c0c8d4", "#929cb0", "#3a4058"), sleeve=ramp("#5c78b4", "#3c5488", "#2c3e68", "#202e4e", "#0e1528"), pants=ramp("#5c78b4", "#3c5488", "#2c3e68", "#202e4e", "#0e1528"), lower=ramp("#c08850", "#8e5a34", "#6c4028", "#4e2e20", "#281410"), split=38, shoe=ramp("#c08850", "#8e5a34", "#6c4028", "#4e2e20", "#281410"), sole="#3a2216"),
+    "lyra": dict(fn=lyra, skin="tan", eye="#ffa82c", blush=hx("#e07c74"), shirt=BLACK, sleeve=BLACK, pants=ramp("#747086", "#4c4a5c", "#363444", "#282632", "#121019"), lower=BLACK, split=38, shoe=BLACK, sole="#4ee4f0"),
+    "kleon": dict(fn=kleon, skin="light", eye="#7cd42c", blush=hx("#ffb8a8"), shirt=WHITE, sleeve=KS, pants=WHITE, lower=ramp("#c8f47c", "#7ccc3c", "#54a030", "#387828", "#143814"), split=39, shoe=WHITE, sole="#2a2834", boot=dots_, post=kleon_post),
 }
 ORDER = list(CH)
 
 def render(cid, d, f):
     F = Fig(); c = CH[cid]
     c["fn"](F, d, f, c, 1 if f in (1, 2) else 0, f == 3)
+    if c.get("post"): c["post"](F)
     im = Image.new("RGBA", (W, H))
     for (x, y), col in F.g.items():
         if 0 <= x < W and 0 <= y < H: im.putpixel((x, y), col + (255,))

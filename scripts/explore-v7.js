@@ -1059,6 +1059,8 @@
   }
   /* treinador(a) no mapa: olha para onde andou; ao andar, desliza da casa anterior */
   const TS=()=>window.hhTrainerSprites;
+  /* Lyra e Kleon só aparecem para quem é Mestre */
+  const looks=()=>{const M=gm.on||!!window.hhMesa?.isGm?.()&&!window.hhMesa?.joined?.();return TS().all.filter(c=>!c.gm||M);};
   const okLook=id=>TS()?.all.some(c=>c.id===id)?id:"";
   /* visual do boneco: o escolhido aqui, o do Chalé, o do nome do treinador ou o Explorador */
   function myLook(){let ch="";try{ch=window.hhChalet?.api?.avatarOf?.()||"";}catch(e){}return okLook(X().look)||okLook(ch)||okLook(TS()?.byName(trainer().name)?.id)||"ranger";}
@@ -1076,7 +1078,7 @@
       <header><h2 id="w8IntroT">Bem-vindo à nova Aventura!</h2>
         <p>Agora dá para andar pelas cidades e áreas da campanha. Passe pelo mato alto para achar Pokémon, pesque, procure itens e encontre no mapa os amigos da sua Mesa.</p></header>
       <div class="w8-intropick"><div class="w8-introme" style="--k:${c.color}"><canvas width="${TS().W}" height="${TS().H}" data-introcv aria-hidden="true"></canvas><b>${esc(c.n)}</b></div>
-        <div><h3>Escolha seu personagem</h3><div class="w8-intrgrid" role="group" aria-label="Personagens">${TS().all.map(q=>`<button type="button" style="--k:${q.color}" data-ex="intro-pick" data-v="${q.id}" aria-pressed="${q.id===cur}"><img src="${TS().url(q.id)}" alt=""><span>${esc(q.n)}</span></button>`).join("")}</div>
+        <div><h3>Escolha seu personagem</h3><div class="w8-intrgrid" role="group" aria-label="Personagens">${looks().map(q=>`<button type="button" style="--k:${q.color}" data-ex="intro-pick" data-v="${q.id}" aria-pressed="${q.id===cur}"><img src="${TS().url(q.id)}" alt=""><span>${esc(q.n)}</span></button>`).join("")}</div>
           <small>Dá para trocar depois no mapa-múndi (botão Mundo).</small></div></div>
       <p class="w8-intronote"><b>Aviso:</b> ${AVISO}</p>
       <button type="button" class="w8-introgo" data-ex="intro-go">Começar a explorar</button></div></div>`;
@@ -1096,7 +1098,7 @@
     const cur=myLook();
     return `<div class="ex7-modal" role="dialog" aria-label="Escolher boneco"><div class="ex7-card ex7-looks">
       <b>Quem vai explorar?</b>
-      <div class="ex7-lookgrid">${TS().all.map(c=>`<button type="button" class="ex7-look${c.id===cur?" on":""}" style="--k:${c.color}" data-ex="look" data-v="${c.id}" aria-pressed="${c.id===cur}">
+      <div class="ex7-lookgrid">${looks().map(c=>`<button type="button" class="ex7-look${c.id===cur?" on":""}" style="--k:${c.color}" data-ex="look" data-v="${c.id}" aria-pressed="${c.id===cur}">
         <span class="ex7-lookst"><i class="ex7-shadow"></i>${sprite(c.id,"down","front")}${sprite(c.id,"left","side")}</span><b>${esc(c.n)}</b></button>`).join("")}</div>
       <button type="button" class="ex7-btn ghost" data-ex="looks-close">Fechar</button></div></div>`;
   }
