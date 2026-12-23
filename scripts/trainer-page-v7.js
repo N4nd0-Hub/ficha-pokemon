@@ -84,6 +84,7 @@
           <span><small>Insígnias</small><b>${earned}</b></span>
           <span><small>Equipe</small><b>${team}/6</b></span>
           <span><small>Pokédex</small><b>${Object.keys(dex.caught||{}).length}</b></span>
+          ${window.hhTempo?`<span title="Aventura: ${hhTempo.fmt("av")}. Chalé: ${hhTempo.fmt("ch")}."><small>Tempo de jogo</small><b data-tempo="all">${hhTempo.fmt("all")}</b></span>`:""}
         </div>
       </div>
       ${editing?`<div class="tp7-editbar"><span>✎ Editando os dados do treinador. As mudanças salvam sozinhas.</span><button type="button" data-tp-done>✓ Concluir edição</button></div>`

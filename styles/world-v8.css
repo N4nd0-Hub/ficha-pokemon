@@ -182,3 +182,5 @@ body.ex7-open .it8-fly,body.ex7-open .it8-float{z-index:10095!important}
 @media (max-width:860px){.ar7-field.raid{aspect-ratio:1/1}.ar7-field.raid .ar7-mon.foe{width:40%;height:40%;top:3%;right:2%}.ar7-field.raid .ar7-plat.foe{top:36%}.ar7-field.raid .ar7-mon.me{width:34%;height:34%;left:2%;bottom:3%}.ar13-mate{width:25%;height:25%}.ar13-mate.m0{left:37%;bottom:29%}.ar13-mate.m1{left:1%;bottom:33%}.ar13-mate.m2{left:70%;bottom:28%}.ar13-tag{min-width:86px;max-width:104px;grid-template-columns:18px minmax(0,1fr);padding:1px 5px 3px 2px}.ar13-tag>img{width:18px;height:22px}.ar13-tag :is(b,small){font-size:11.5px!important}}
 @media (prefers-reduced-motion:reduce){.ar13-mate *{animation:none!important}}.hh-lite .ar13-mate *{animation:none!important}
 .ar7-field.raid .ar7-spot.foe .ar7-build{display:none}@media (max-width:860px){.ar13-plate{font-size:12px!important}}
+
+.w8-tempo{cursor:pointer;font-family:var(--s)}.w8-tempo small{font:700 13px var(--s)!important;color:#4a4f60}

@@ -20,8 +20,8 @@
     mata:{n:"Mata",ic:"tronco",slots:2,U:["tiny-mushroom","honey","stick"],R:["big-mushroom","leaf-stone","sun-stone"],native:(s)=>WOOD.has(s)?"madeira":"",roll:r=>r()<.55?"madeira":r()<.8?"fibra":"pinha",give:"madeira, fibra e pinhas"}};
   const BULK={pedra:3,madeira:3,fibra:3};
   /* serviços contínuos: um Pokémon em cada, do tipo certo */
-  const SERV={regar:{n:"Regar",ic:"ic_regador",types:["Water"],d:"Mantém o campo todo molhado."},colher:{n:"Colher",ic:"ic_mao",types:null,d:"Leva o que amadurecer para a Despensa."},
-    plantar:{n:"Plantar",ic:"ic_sementes",types:["Grass","Ground","Bug"],d:"Replanta o que foi colhido e semeia a terra vazia com frutas da Despensa."},cozinha:{n:"Cozinha",ic:"h_stove",types:["Fire"],d:"O fogão termina 30% mais rápido."}};
+  const SERV={regar:{n:"Regar",ic:"ic_regador",types:["Water"],d:"Mantém o campo todo molhado."},colher:{n:"Colher",ic:"ic_mao",types:null,d:"Leva para a Despensa o que amadurecer e o que os Apiários e Currais dos lotes derem."},
+    plantar:{n:"Plantar",ic:"ic_sementes",types:["Grass","Ground","Bug"],d:"Replanta o que foi colhido e semeia a terra vazia com o que há na Despensa."},cozinha:{n:"Cozinha",ic:"h_stove",types:["Fire"],d:"O fogão termina 30% mais rápido."}};
   const ABIL={"Harvest Overseer":"Harvest Overseer","Banana Lands":"Banana Lands","Harvest Guardian":"Harvest Guardian","Pickup":"Pickup","Honey Gather":"Honey Gather"};
   const fold=s=>String(s||"").toLowerCase().replace(/[^a-z]/g,"");
   /* abilities de fazenda que a ficha do Pokémon tem */
@@ -37,22 +37,50 @@
   const overseer=r=>has(r,"Harvest Overseer")&&happy(r)>=70;
   /* o fim de um dia no posto. rare = ainda pode sair raro nesse posto hoje */
   function cycle(r,k,day,{rare=true,banana=false}={}){
-    const P=POSTS[k],q=seed(`${r.key}|${k}|${day}`),store={},items={},nat=native(r,k);q();q();
-    const add=(o,s,n=1)=>{o[s]=(o[s]||0)+n;},pick=L=>L[Math.floor(q()*L.length)];
+    const P=POSTS[k],q=seed(`${r.key}|${k}|${day}`),store={},items={},list=[],nat=native(r,k);q();q();
+    const add=(o,s,n=1)=>{o[s]=(o[s]||0)+n;list.push([o===store?"store":"items",s,n]);},pick=L=>L[Math.floor(q()*L.length)];
     let n=base(r),unc=0,rr=0;
     if(overseer(r)){const z=q();if(z<1/20&&rare)rr++;else if(z<1/20+1/6)unc++;else n++;
       if(nat)n+=Math.min(base(r),cap(r));if(happy(r)>=100&&n>0){n--;unc++;}}
     if(k==="apiario"&&has(r,"Honey Gather"))n++;
     for(let i=0;i<n;i++){const s=nat&&nat!=="*"?nat:P.roll(q);add(store,s,(BULK[s]||1)*(banana&&k==="pomar"?2:1));}
     for(let i=0;i<unc;i++)add(items,pick(P.U),banana&&k==="pomar"?2:1);for(let i=0;i<rr;i++)add(items,pick(P.R));
-    return {store,items,rare:rr>0};
+    return {store,items,list,rare:rr>0};
   }
-  /* fecha os dias que passaram (até 7) de todos os moradores deste dono; muda o estado da mesa */
-  function settle(s,own,today){
+  /* a jornada de 24 h vira uma fila de entregas espaçadas por igual: [onde, o quê, quantos] */
+  const DAY=864e5,BRT0=3*36e5,dayOf=t=>Math.floor((t-BRT0)/DAY);
+  function shift(r,k,day,o){
+    const c=cycle(r,k,day,o),q=seed(`fila|${r.key}|${k}|${day}`),L=c.list.slice();
+    for(let i=L.length-1;i>0;i--){const j=Math.floor(q()*(i+1));[L[i],L[j]]=[L[j],L[i]];}
+    return {list:L,rare:c.rare};
+  }
+  /* começo de um trabalho. d fica no futuro para uma aba antiga do site não pagar de novo pela conta velha */
+  const startWork=(k,now)=>({k,d:99999,t:now,i:0});
+  /* a próxima entrega de quem está num posto: {at,from,o,s,n}; null se a fila ainda não foi montada */
+  function next(r){
+    const w=r?.trab;if(!POSTS[w?.k]||!Array.isArray(w.p)||!w.p.length||!(w.t>0))return null;const n=w.p.length,i=Number(w.i||0),q=w.p[i]||w.p[0];
+    return i<n?{at:w.t+(i+1)*DAY/n,from:w.t+i*DAY/n,o:q[0],s:q[1],n:q[2]}:{at:w.t+DAY,from:w.t,o:"",s:"",n:0};
+  }
+  const due=(r,now)=>{if(!POSTS[r.trab?.k])return false;const q=next(r);return !q||q.at<=now;};
+  /* entrega o que já ficou pronto (até 7 dias) e muda o estado da mesa. O comum é de todos; o que vai para a
+     Bolsa sai só para o dono (own) e, até ele aparecer, espera em r.sac */
+  function settle(s,own,now){
     const out=[];s.raro=s.raro&&typeof s.raro==="object"?s.raro:{};const pk=perks(s.residents);
-    for(const r of s.residents){if(!own(r)||!POSTS[r.trab?.k])continue;const k=r.trab.k,from=Math.max(Number(r.trab.d||today),today-7);if(from>=today)continue;const g={key:r.key,name:r.name,k,days:today-from,store:{},items:{}};
-      for(let d=from;d<today;d++){const L=Array.isArray(s.raro[k])?s.raro[k]:[],c=cycle(r,k,d,{rare:!L.includes(d),banana:pk.banana});if(c.rare)s.raro[k]=[d,...L].slice(0,8);for(const o of ["store","items"])for(const q in c[o])g[o][q]=(g[o][q]||0)+c[o][q];}
-      r.trab.d=today;out.push(g);}
+    for(const r of s.residents){
+      const g={key:r.key,name:r.name,k:r.trab?.k,mine:!!own(r),n:0,store:{},items:{}},w=r.trab;let made=0;
+      if(POSTS[w?.k]&&due(r,now)){
+        if(!(w.t>0)){w.t=Math.min(now,Number(w.d>0&&w.d<99999?w.d:dayOf(now))*DAY+BRT0);w.i=0;}w.d=99999;
+        if(now-w.t>7*DAY){w.t=now-7*DAY;w.i=0;w.p=null;}
+        for(let x=0;x<400;x++){
+          if(!Array.isArray(w.p)||!w.p.length){const d=dayOf(w.t),L=Array.isArray(s.raro[w.k])?s.raro[w.k]:[],c=shift(r,w.k,d,{rare:!L.includes(d),banana:pk.banana});if(c.rare)s.raro[w.k]=[d,...L].slice(0,8);w.p=c.list;w.i=0;made=1;}
+          const len=w.p.length,q=w.p[w.i];if(w.t+(w.i+1)*DAY/len>now)break;
+          if(q[0]==="store")g.store[q[1]]=(g.store[q[1]]||0)+q[2];else{r.sac=r.sac&&typeof r.sac==="object"?r.sac:{};if(r.sac[q[1]]||Object.keys(r.sac).length<20)r.sac[q[1]]=Math.min(99,(r.sac[q[1]]||0)+q[2]);}
+          g.n++;w.i++;if(w.i>=len){w.t+=DAY;w.i=0;w.p=null;}
+        }
+      }
+      if(g.mine&&r.sac&&Object.keys(r.sac).length){g.items=r.sac;g.k=g.k||"";delete r.sac;made=1;}
+      if(g.n||made)out.push(g);
+    }
     return out;
   }
   /* quanto uma planta rende na mão. y = [mín, máx]; late = horas madura no pé */
@@ -113,6 +141,6 @@
     curral:{n:"Curral",ic:"cocho",c:8000,m:{madeira:90,fibra:40},d:"3 de leite e 3 ovos por dia para a Despensa.",give:{leite:3,ovo:3}},
     praca:{n:"Praça",ic:"fonte",c:6000,m:{pedra:120,madeira:20,fibra:30},d:"Uma moeda na fonte por dia: Felicidade +2 para o seu time."}};
   const LOTE_N=6,TOCA_BEDS=[0,4,8],lotN=(s,o)=>Object.values(s?.lots||{}).filter(q=>q?.o===o).length;
-  root.hhChaletWork={LOTES,LOTE_N,TOCA_BEDS,lotN,POSTS,SERV,FR,fk,abilOf,spOf,has,happy,perks,canDo,native,base,cap,overseer,cycle,settle,yieldOf,PANTRY,PANTRY2,PN,RECIPES,GRAINS,MILL,DISHES,PREST,HERA,fruits,cost,seed};
+  root.hhChaletWork={LOTES,LOTE_N,TOCA_BEDS,lotN,POSTS,SERV,FR,fk,abilOf,spOf,has,happy,perks,canDo,native,base,cap,overseer,cycle,shift,startWork,next,due,settle,yieldOf,PANTRY,PANTRY2,PN,RECIPES,GRAINS,MILL,DISHES,PREST,HERA,fruits,cost,seed};
   if(typeof module!=="undefined")module.exports=root.hhChaletWork;
 })(typeof window!=="undefined"?window:globalThis);
