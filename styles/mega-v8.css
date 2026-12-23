@@ -5,33 +5,46 @@ html body .modal .mg8 :is(b,small,span,p,h3,button,em,s,label,input,select,texta
 .mg8 h3{font-size:17px;font-weight:800;color:var(--ink)}
 .mg8 button{cursor:pointer}.mg8 :is(button,input,select,textarea):focus-visible{outline:3px solid #2b6fe0;outline-offset:2px}
 
-/* palco: antes, pedra, depois */
-.mg8-stage{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) 190px minmax(0,1fr);align-items:end;gap:8px;min-height:286px;padding:18px 18px 20px;overflow:hidden;border:4px solid var(--ink);border-radius:20px;background:#1b1233;color:#fff;box-shadow:0 5px 0 var(--ink)}
-.mg8-stage::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse 34% 62% at 18% 62%,color-mix(in srgb,var(--a) 62%,transparent),transparent),radial-gradient(ellipse 42% 76% at 82% 56%,color-mix(in srgb,var(--b) 78%,transparent),transparent),repeating-linear-gradient(90deg,#231743 0 14px,#271a4b 14px 28px)}
-.mg8-stage::after{content:"";position:absolute;inset:auto 0 0;z-index:-1;height:70px;background:linear-gradient(transparent,rgba(8,4,20,.75))}
+/* palco: santuário em camadas (scripts/build-mega-scene.py). --z = tamanho do pixel da arte */
+.mg8-stage{--z:3;--mx:0;position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) 200px minmax(0,1fr);align-items:end;gap:8px;min-height:calc(110px*var(--z));padding:18px 18px 14px;overflow:hidden;border:4px solid var(--ink);border-radius:20px;background:#0f0a2a;color:#fff;box-shadow:0 5px 0 var(--ink)}
+.mg8-bg{position:absolute;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
+.mg8-bg i{position:absolute;left:-16px;right:-16px;bottom:0;height:calc(110px*var(--z));background:50% 100%/calc(320px*var(--z)) calc(110px*var(--z)) repeat-x;image-rendering:pixelated;transition:transform .25s ease-out}
+.mg8-bg .sky{background-image:url(../assets/mega/sky.png);transform:translateX(calc(var(--mx)*3px))}
+.mg8-bg .aur{bottom:calc(58px*var(--z));height:calc(46px*var(--z));background:url(../assets/mega/aurora.png) 0 100%/calc(160px*var(--z)) calc(46px*var(--z)) repeat-x;animation:mg8Aur 38s linear infinite,mg8AurP 7s ease-in-out infinite}
+@keyframes mg8Aur{to{background-position-x:calc(160px*var(--z))}}@keyframes mg8AurP{50%{opacity:.6}}
+.mg8-bg .scn{background-image:url(../assets/mega/scene.png);transform:translateX(calc(var(--mx)*-5px))}
+.mg8-bg .rk{left:50%;right:auto;width:calc(26px*var(--z));height:calc(30px*var(--z));bottom:calc(56px*var(--z));margin-left:calc(-66px*var(--z));background:url(../assets/mega/rock-a.png) 0 0/100% 100%;animation:mg8Bob 5s ease-in-out infinite}
+.mg8-bg .rk.b{width:calc(20px*var(--z));bottom:calc(64px*var(--z));margin-left:calc(52px*var(--z));background-image:url(../assets/mega/rock-b.png);animation-duration:6.4s;animation-delay:-2s}
+@keyframes mg8Bob{50%{translate:0 calc(-4px*var(--z))}}
+/* luz do tipo de cada lado */
+.mg8-stage::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 24% 58% at 17% 62%,color-mix(in srgb,var(--a) 62%,transparent),transparent),radial-gradient(ellipse 28% 70% at 83% 56%,color-mix(in srgb,var(--b) 72%,transparent),transparent)}
+.mg8-stage::after{content:"";position:absolute;inset:auto 0 0;z-index:-1;height:104px;pointer-events:none;background:linear-gradient(transparent,rgba(12,6,30,.86) 72%)}
+/* faíscas que sobem do portal */
+.mg8-sparks{position:absolute;left:50%;bottom:calc(24px*var(--z));width:0;height:0}.mg8-sparks i{position:absolute;left:calc(var(--d)*1.4px);width:calc(1px*var(--z));height:calc(1px*var(--z));background:hsl(calc(270 + var(--n)*31) 95% 78%);animation:mg8Up 4.2s calc(var(--n)*-.47s) linear infinite}
+@keyframes mg8Up{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(calc(var(--d)*1px),calc(-72px*var(--z)));opacity:0}}
 .mg8-side{display:grid;justify-items:center;gap:4px;min-width:0;text-align:center;text-shadow:0 1px 3px #000}
 .mg8-side>b{max-width:100%;font-size:18px;font-weight:800;overflow-wrap:anywhere}.mg8-side.mega>b{font-size:21px}
 .mg8-mon{position:relative;display:grid;place-items:end center;width:150px;height:140px;max-width:100%}.mg8-side.mega .mg8-mon{width:210px;height:186px}
-.mg8-mon::before{content:"";position:absolute;left:10%;right:10%;bottom:-4px;height:22px;border-radius:50%;background:rgba(0,0,0,.5)}
+.mg8-mon::before{content:"";position:absolute;left:50%;bottom:-19px;width:calc(76px*var(--dz,2.4));height:calc(20px*var(--dz,2.4));transform:translateX(-50%);background:url(../assets/mega/dais.png) 0 0/100% 100%;image-rendering:pixelated}.mg8-side.mega .mg8-mon{--dz:3}.mg8-side>b{margin-top:22px}.mg8-side.mega .mg8-mon::before{bottom:-24px}.mg8-side.mega>b{margin-top:27px}
 .mg8-mon img{position:relative;max-width:100%;max-height:100%;object-fit:contain}.mg8-side.mega .mg8-mon img{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--b) 80%,#fff))}
 .mg8-stage.live .mg8-side:first-child{opacity:.72}
 .mg8-q{position:relative;display:grid;place-items:center;width:116px;height:116px;margin-bottom:12px;border:4px dashed rgba(255,255,255,.6);border-radius:50%;font:800 54px var(--ui);font-style:normal;color:#fff}
 .mg8-types{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 6px}.mg8-types>span{display:inline-flex;align-items:center;padding:2px 10px 2px 4px;border-radius:99px;background:rgba(10,6,24,.68);font-size:13.5px;font-weight:700}.mg8 .mg8-types .new{background:#ffd23f;color:#2a1c00!important;text-shadow:none}.mg8-types small{font-size:13.5px}
 .mg8 .ty9-gem{--s:22px;display:inline-block;flex:none;width:22px;height:22px;margin-right:5px;background:url(../assets/types/emblems.png) calc(var(--gx)*20%) calc(var(--gy)*50%)/600% 300% no-repeat;image-rendering:pixelated}
-.mg8-core{position:relative;display:grid;place-items:center;align-self:center;height:210px}
-.mg8-core small{position:absolute;bottom:0;padding:3px 12px;border-radius:99px;background:rgba(10,6,24,.72);font-size:13px;font-weight:700}.mg8-core small:empty{display:none}
-.mg8-orb{position:relative;z-index:1;display:grid;place-items:center;width:96px;height:96px;border:4px solid var(--ink);border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff 0 12%,#e8cfff 34%,#9b5cf0 78%);box-shadow:0 0 0 4px #ffd23f}
+.mg8-core{position:relative;align-self:stretch;min-height:200px}
+.mg8-core small{position:absolute;left:50%;bottom:6px;translate:-50% 0;white-space:nowrap;padding:3px 12px;border-radius:99px;background:rgba(10,6,24,.72);font-size:13px;font-weight:700}.mg8-core small:empty{display:none}
+.mg8-orb{position:absolute;left:50%;bottom:calc(61px*var(--z) - 14px - 48px);margin-left:-48px;z-index:1;display:grid;place-items:center;width:96px;height:96px;border:4px solid var(--ink);border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff 0 12%,#e8cfff 34%,#9b5cf0 78%);box-shadow:0 0 0 4px #ffd23f}
 .mg8-orb img{width:60px;height:60px;image-rendering:pixelated}
 .mg8.ready .mg8-orb{animation:mg8Glow 1.8s ease-in-out infinite}@keyframes mg8Glow{50%{box-shadow:0 0 0 4px #ffd23f,0 0 34px 8px #c79bff}}
 /* hélice: dois fios de pontos que se cruzam */
-.mg8-helix{position:absolute;left:-46px;right:-46px;top:50%;height:0;display:flex;justify-content:space-between}
+.mg8-helix{position:absolute;left:-46px;right:-46px;bottom:calc(61px*var(--z) - 14px);height:0;display:flex;justify-content:space-between}
 .mg8-helix i{position:relative;width:8px;height:0}.mg8-helix i::before,.mg8-helix i::after{content:"";position:absolute;left:0;top:-4px;width:8px;height:8px;background:hsl(calc(270 + var(--n)*24) 95% 74%);animation:mg8Hel 2.6s calc(var(--n)*-.22s) ease-in-out infinite alternate}
 .mg8-helix i::after{background:hsl(calc(180 + var(--n)*18) 90% 72%);animation-delay:calc(var(--n)*-.22s - 2.6s)}
 @keyframes mg8Hel{0%{transform:translateY(-52px)}100%{transform:translateY(52px)}}
 .mg8:not(.ready) .mg8-helix i::before,.mg8:not(.ready) .mg8-helix i::after{animation-play-state:paused;opacity:.5}
 
 /* criando: o palco fica preso no alto, mais baixo, para a prévia não sumir */
-.mg8.building .mg8-stage{position:sticky;top:0;z-index:6;min-height:0;padding:10px 14px 11px}.mg8.building :is(.mg8-mon,.mg8-side.mega .mg8-mon){width:104px;height:92px}.mg8.building .mg8-core{height:104px}.mg8.building .mg8-orb{width:64px;height:64px}.mg8.building .mg8-orb img{width:40px;height:40px}.mg8.building .mg8-side>b{font-size:16px}.mg8.building .mg8-core small{display:none}.mg8-build{scroll-margin-top:190px}
+.mg8.building .mg8-stage{--z:2;position:sticky;top:0;z-index:6;min-height:0;padding:10px 14px 9px}.mg8.building .mg8-bg i{bottom:-16px}.mg8.building :is(.mg8-mon,.mg8-side.mega .mg8-mon){--dz:1.7;width:104px;height:88px}.mg8.building .mg8-mon::before{bottom:-12px!important}.mg8.building .mg8-side>b{margin-top:13px;font-size:16px}.mg8.building .mg8-core{min-height:104px}.mg8.building .mg8-orb{width:64px;height:64px;margin-left:-32px;bottom:62px}.mg8.building .mg8-helix{bottom:94px}.mg8.building .mg8-orb img{width:40px;height:40px}.mg8.building .mg8-core small,.mg8.building .rk{display:none}.mg8-build{scroll-margin-top:190px}
 
 /* pedra + botão */
 .mg8-act{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(220px,1fr);gap:14px}
@@ -80,8 +93,8 @@ html body .modal .mg8 .mg8-build :is(.input,.textarea){width:100%;min-height:42p
 .mg8-ab{margin-bottom:5px!important}.mg8-ab b{font-size:16px;font-weight:800}.mg8-ab s{color:var(--mut)}
 
 @container (max-width:640px){
-  .mg8-stage{grid-template-columns:minmax(0,.8fr) 74px minmax(0,1.2fr);min-height:232px;padding:14px 8px 14px;gap:2px}.mg8-mon{width:96px;height:92px}.mg8-side.mega .mg8-mon{width:146px;height:132px}.mg8-side>b{font-size:14.5px}.mg8-side.mega>b{font-size:17px}
-  .mg8-core{height:130px}.mg8-orb{width:56px;height:56px;border-width:3px}.mg8-orb img{width:34px;height:34px}.mg8-helix{left:-14px;right:-14px}.mg8-helix i:nth-child(even){display:none}.mg8-core small{display:none}.mg8-q{width:78px;height:78px;font-size:36px}
+  .mg8-stage{--z:2;grid-template-columns:minmax(0,1fr) 66px minmax(0,1fr);align-items:start;min-height:262px;padding:16px 6px 10px;gap:2px}.mg8-bg i{bottom:42px}.mg8-bg .aur{bottom:158px}.mg8-bg .rk{bottom:174px}.mg8-stage::after{height:112px;background:linear-gradient(transparent,#1a1036 46%)}.mg8-mon{--dz:1.5;width:96px;height:92px;margin-top:38px}.mg8-side.mega .mg8-mon{--dz:2;margin-top:0}.mg8-side>b{margin-top:14px}.mg8-side.mega>b{margin-top:16px}.mg8-mon::before{bottom:-12px}.mg8-side.mega .mg8-mon::before{bottom:-15px}.mg8-side.mega .mg8-mon{width:146px;height:132px}.mg8-side>b{font-size:14.5px}.mg8-side.mega>b{font-size:17px}
+  .mg8-orb{width:56px;height:56px;margin-left:-28px;bottom:126px;border-width:3px}.mg8.building .mg8-orb{width:56px;height:56px;margin-left:-28px;bottom:105px}.mg8.building .mg8-stage{align-items:end}.mg8.building .mg8-mon{margin-top:0}.mg8.building .mg8-bg i{bottom:20px}.mg8-orb img{width:34px;height:34px}.mg8-helix{left:-14px;right:-14px;bottom:154px}.mg8.building .mg8-helix{bottom:133px}.mg8-helix i:nth-child(even){display:none}.mg8-core small{display:none}.mg8-q{width:78px;height:78px;font-size:36px}
   .mg8-types>span{padding:2px 8px 2px 3px;font-size:13px}.mg8-act,.mg8-info,.mg8-nums{grid-template-columns:1fr}.mg8-forms{grid-template-columns:1fr}.mg8-stone button{width:100%}.mg8-art{grid-template-columns:1fr}.mg8-box{padding:13px 11px}.mg8-row{grid-template-columns:58px minmax(30px,1fr) 84px 38px;gap:7px}
 }
 @media (prefers-reduced-motion:reduce){.mg8 *,.mg8 *::before,.mg8 *::after{animation:none!important;transition:none!important}.mg8-helix i::before{transform:translateY(calc((var(--n) - 5.5)*8px))}.mg8-helix i::after{transform:translateY(calc((5.5 - var(--n))*8px))}}

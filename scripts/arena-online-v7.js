@@ -616,6 +616,7 @@
       for(const ev of s.events){
         if(!B)return;
         pushLog([ev]);
+        const was=ev.k==="gimmick"&&ev.kind==="mega"?root.querySelector(`.ar7-mon.${posCls(ev.side)} img`)?.src:"";
         applyEventToView(ev);
         if(ev.k==="switch"){B.view.sides[ev.side].active=s.sides[ev.side].active;}
         if(ev.k==="faint"){B.view.sides[ev.side].team[B.view.sides[ev.side].active].fainted=true;}
@@ -623,6 +624,7 @@
         let teraMs=0;
         if(ev.k==="gimmick"){const el=root.querySelector(`.ar7-mon.${posCls(ev.side)}`);
           if(ev.kind==="tera"&&window.hhTera)teraMs=teraScene(ev);
+          else if(ev.kind==="mega"&&(teraMs=megaScene(ev,was))){}
           else{el?.classList.add("ar9-evolve",ev.kind);sfx("page");}
           buzz([20,30,60]);}
         if(ev.k==="evade"&&!ev.fail){const el=root.querySelector(`.ar7-mon.${posCls(ev.side)}`);el?.classList.remove("ar9-dodge");void el?.offsetWidth;el?.classList.add("ar9-dodge");}
@@ -650,6 +652,11 @@
     const field=root.querySelector(".ar7-field"),el=field?.querySelector(`.ar7-mon.${posCls(ev.side)}`),img=el?.querySelector("img");
     if(!img)return 0;
     try{return window.hhTera.play(field,{img,layer:el.querySelector(".tera8-layer"),type:ev.type});}catch(e){return 0;}
+  }
+  /* cena da Mega Evolução no campo, com a forma antiga virando a nova */
+  function megaScene(ev,was){
+    const field=root.querySelector(".ar7-field"),img=field?.querySelector(`.ar7-mon.${posCls(ev.side)} img`);if(!img||!window.hhMegaFx)return 0;
+    try{const r=window.hhMegaFx.play(field,{img,from:was||img.src,type:ev.types?.[0]});if(!r)return 0;return r.go({to:img.src,type:ev.types?.[0],label:ev.to});}catch(e){return 0;}
   }
   /* Gimmicks que o meu ativo ainda pode usar (vale também para quem não é o anfitrião) */
   function gimmicksFor(side){

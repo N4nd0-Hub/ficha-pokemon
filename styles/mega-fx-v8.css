@@ -1,0 +1,13 @@
+/* Cena da Mega Evolução (scripts/mega-fx-v8.js) */
+.mgfx-cv{position:absolute;inset:0;width:100%;height:100%;z-index:9;pointer-events:none;image-rendering:pixelated;border-radius:inherit}
+.mgfx-ghost{position:absolute;z-index:8;pointer-events:none;max-width:none;margin:0}
+html body img.mgfx-hide{opacity:0!important;animation:none!important}
+html body img.mgfx-new{animation:mgfxNew .75s cubic-bezier(.2,.9,.3,1)!important}
+@keyframes mgfxNew{0%{filter:brightness(5) saturate(0);scale:.86}40%{filter:brightness(2.2) saturate(.6);scale:1.09}100%{filter:none;scale:1}}
+.mgfx-title{position:absolute;left:50%;top:9%;z-index:10;display:grid;justify-items:center;width:max-content;max-width:94%;box-sizing:border-box;padding:8px 26px 11px;border:3px solid #181a24;border-radius:14px;background:linear-gradient(90deg,#ff6fc8,#ffb14a,#ffe66a,#5fe8c0,#66c4ff,#a67cff) 0 100%/100% 6px no-repeat,#1c1238;color:#fff;text-align:center;pointer-events:none;box-shadow:0 4px 0 #181a24;animation:mgfxTitle 2.25s cubic-bezier(.2,.9,.3,1.2) both}
+.mgfx-title small{font:700 14px system-ui,-apple-system,"Segoe UI",sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#f0dcff!important}
+.mgfx-title b{font:400 23px/1.25 var(--cl-title,system-ui)!important;color:#fff!important}
+@keyframes mgfxTitle{0%{opacity:0;transform:translate(-50%,14px) scale(.5)}16%{opacity:1;transform:translate(-50%,0) scale(1.08)}24%,84%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-10px)}}
+.mgfx-undo{position:absolute;z-index:9;width:0;height:0;pointer-events:none}.mgfx-undo i{position:absolute;left:calc(var(--x)*var(--w));top:0;width:6px;height:6px;background:var(--k);opacity:0;animation:mgfxUndo .85s var(--d) ease-out}
+@keyframes mgfxUndo{0%{transform:translateY(0);opacity:0}25%{opacity:1}100%{transform:translateY(calc(var(--h)*-1));opacity:0}}
+@media (max-width:640px){.mgfx-title{top:4%;padding:6px 14px 9px}.mgfx-title b{font-size:17px!important}}

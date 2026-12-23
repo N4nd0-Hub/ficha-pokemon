@@ -54,7 +54,8 @@
     const {a,b,live}=S,el=$("mg8Stage");
     el.style.setProperty("--a",color(a.types[0]));el.style.setProperty("--b",b?color(b.types[0]):"#6b5b95");
     el.className="mg8-stage"+(live?" live":"")+(b?"":" none");
-    el.innerHTML=`<div class="mg8-side"><span class="mg8-mon">${a.img?`<img src="${E(a.img)}" alt="">`:""}</span><b>${E(a.name)}</b><span class="mg8-types">${chips(a.types)}</span></div>
+    el.innerHTML=`<div class="mg8-bg" aria-hidden="true"><i class="sky"></i><i class="aur"></i><i class="scn"></i><i class="rk"></i><i class="rk b"></i><span class="mg8-sparks">${[-30,-19,-8,3,14,25,-24,9,31].map((d,n)=>`<i style="--n:${n};--d:${d}"></i>`).join("")}</span></div>
+      <div class="mg8-side"><span class="mg8-mon">${a.img?`<img src="${E(a.img)}" alt="">`:""}</span><b>${E(a.name)}</b><span class="mg8-types">${chips(a.types)}</span></div>
       <div class="mg8-core">${helix()}<span class="mg8-orb"><img src="${E(window.hhMegaStone?.icon||"assets/items/mega-stone.png?v=1")}" alt=""></span><small>${live?"Mega ativa":b?"Mega Evolução":""}</small></div>
       <div class="mg8-side mega">${b?`<span class="mg8-mon">${b.img?`<img src="${E(b.img)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'mg8-q',textContent:'?'}))">`:`<i class="mg8-q">?</i>`}</span><b>${E(b.name)}</b><span class="mg8-types">${chips(b.types,a.types)}</span>`
         :`<span class="mg8-mon"><i class="mg8-q">?</i></span><b>${ui.load?"Procurando formas":"Nenhuma forma ainda"}</b><span class="mg8-types"><small>${ui.load?"Consultando a PokéAPI e o Pokédex GM":"Crie a primeira logo abaixo"}</small></span>`}</div>`;
@@ -142,6 +143,9 @@
     if(ui.edit){const i=L.findIndex(x=>x.id===ui.edit);if(i>=0){L.pop();L[i]={...L[i],...f,id:ui.edit,createdAt:L[i].createdAt||f.createdAt};f.id=ui.edit;try{saveState();showToast(`${f.name} atualizada.`);}catch(e){}}}
     ui.mode="view";ui.edit=null;ui.sel="c:"+f.id;paint();pop();sfx("level");root.closest(".modal")?.querySelector(".modal-body")?.scrollTo({top:0,behavior:calm()?"auto":"smooth"});modal.querySelector(".modal")?.scrollTo({top:0});
   }
+  // o cenário acompanha o mouse em profundidade
+  $("mg8Stage").addEventListener("pointermove",e=>{if(e.pointerType==="touch"||calm())return;const s=$("mg8Stage"),r=s.getBoundingClientRect();s.style.setProperty("--mx",(((e.clientX-r.left)/r.width-.5)*2).toFixed(2));});
+  $("mg8Stage").addEventListener("pointerleave",()=>$("mg8Stage").style.setProperty("--mx",0));
   root.addEventListener("input",e=>{
     if(!e.target.closest("#mg8Build"))return;
     if(e.target.type==="range")$(e.target.dataset.for).value=e.target.value;

@@ -189,25 +189,17 @@
     sfx("page");
     await wait(1800);clear();
   }
-  let megaCharge=null;
+  /* Mega: a cena fica em mega-fx-v8.js. Começa no aperto do botão e espera a forma chegar */
+  let megaRun=null;
   function megaStart(){
-    if(reduce())return;
-    const c=stageCenter();
-    clear();fx.classList.add("gx-play","mega","charging");
-    fx.insertAdjacentHTML("beforeend",`<div class="gx-dim"></div><div class="gx-sphere" style="left:${c.x}px;top:${c.y}px;width:${Math.max(c.w,c.h)}px;height:${Math.max(c.w,c.h)}px"><i></i><i></i><i></i></div><div class="gx-dna" style="left:${c.x}px;top:${c.y}px">${Array.from({length:10},(_,i)=>`<i style="--i:${i}"></i>`).join("")}</div>`);
-    megaCharge=Date.now();
+    megaRun=null;const img=document.getElementById("combatPortraitImg");
+    if(reduce()||!window.hhMegaFx||!img?.offsetWidth)return;
+    clear();megaRun=window.hhMegaFx.play(screen,{img,from:img.src,type:current?.type1});
   }
   async function megaEnd(ok,label){
-    if(reduce()){clear();return;}
-    if(!megaCharge)megaStart();
-    const elapsed=Date.now()-(megaCharge||Date.now());
-    if(elapsed<1100)await wait(1100-elapsed);
-    megaCharge=null;
-    if(!ok){clear();return;}
-    fx.classList.remove("charging");
-    fx.insertAdjacentHTML("beforeend",`<div class="gx-flash rainbow"></div><div class="gx-title"><small>MEGA EVOLUÇÃO</small><b>${esc(label||"Mega")}</b></div>`);
-    sfx("page");
-    await wait(1500);clear();
+    const run=megaRun;megaRun=null;if(!run)return;
+    if(!ok){run.cancel();return;}
+    run.go({to:document.getElementById("combatPortraitImg")?.src,type:current?.type1,label:label||"Mega"});
   }
 
   /* ---------- Ligando nas funções da ficha ---------- */
@@ -251,6 +243,10 @@
   document.getElementById("deactivateTeraBtn").onclick=()=>window.deactivateTera();
   document.getElementById("resetZMoveBtn").onclick=()=>window.resetZMove();
   document.getElementById("revertMegaBtn").onclick=()=>window.revertMegaEvolution();
+  // voltar ao normal: a energia se desfaz
+  {const orig=window.revertMegaEvolution;if(typeof orig==="function")window.revertMegaEvolution=function(){
+    const img=document.getElementById("combatPortraitImg"),src=img?.offsetWidth&&g().mega?.active?img.src:"";
+    const r=orig.apply(this,arguments);if(src&&!reduce())try{window.hhMegaFx?.undo(screen,{img,from:src});}catch(e){}return r;};}
 
   // desligar: a crista quebra
   {const orig=window.deactivateTera;if(typeof orig==="function")window.deactivateTera=function(){
