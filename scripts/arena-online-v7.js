@@ -1438,7 +1438,7 @@
     B.state=engine.newBattle({id:B.id,format:6,damage:RUN.dmg,
       p1:{id:me.id,name:me.name,team:alive.map(i=>RUN.team[i]),items:true},
       p2:{id:"cpu",name:rival,team:foes}});
-    alive.forEach((ri,j)=>{const st=B.state.sides.p1.team[j];st.hp=Math.min(st.maxHp,RUN.hp[ri].hp);});
+    alive.forEach((ri,j)=>{const st=B.state.sides.p1.team[j];st.hp=Math.min(st.maxHp,RUN.hp[ri].hp);for(const k in opt.boost||{})st.persist[k]=(st.persist[k]||0)+1;});
     if(opt.weather&&["rain","sun","snow","sand"].includes(opt.weather))B.state.weather={kind:opt.weather,turns:8};
     B.teams=B.state.teams;B.names={p1:me.name,p2:B.state.sides.p2.name};B.started=true;
     applyState(pub(B.state),true);B.state.events=[];
