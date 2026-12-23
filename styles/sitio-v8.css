@@ -38,3 +38,5 @@ body.st8-open .toast{z-index:10150}
 
 .st8-store.apr{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}.st8-store.apr button{margin-top:5px;min-height:34px;padding:3px 14px;border:2px solid #181a24;border-radius:9px;background:#ffeeb0;color:#1d1f29;font:700 13.5px var(--s);cursor:pointer}.st8-store.apr button:disabled{opacity:.45;cursor:default}
 .st8-ord>div>.go,.st8-ord>div>em:last-child{margin-left:auto}.w8-food{gap:5px!important}.w8-food small{font:700 12.5px var(--s)!important}
+
+.st8-lots>div{flex-wrap:wrap}.st8-lots>div>span{flex:1 1 180px;min-width:0}.st8-lots small.no{color:#a3262c}

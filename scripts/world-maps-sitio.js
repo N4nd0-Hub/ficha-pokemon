@@ -9,8 +9,23 @@
   const B=root.hhWorldBuilder||(node?require("./world-builder-v8.js"):null),{Builder}=B,A=root.hhWorldAtlas||(node?require("./world-atlas-data.js"):null),G=root.hhWorldGround||(node?require("./world-ground-v8.js"):null);
   if(node&&!root.hhWorldDefs)require("./world-maps-altamuralha.js");
   const DEF=root.hhWorldDefs,inn=root.hhWorldInn;
-  const F=()=>({lv:0,farm:0,apr:0,forge:0,beds:4,trees:0,orch:0,matriz:0,estatua:0,ponte:0,trilha:0,celeiro:0,pier:0,poco:0,...(root.hhSitioFlags||{})});
+  const F=()=>({lv:0,farm:0,apr:0,forge:0,beds:4,trees:0,orch:0,matriz:0,estatua:0,toca:0,lotes:"",ponte:0,trilha:0,celeiro:0,pier:0,poco:0,...(root.hhSitioFlags||{})});
   const BEDS=[],APR=[],ORC=[];
+  /* lotes: canto de baixo à esquerda de cada terreno de 7 × 5, em duas ruas; TOCA e VILA são as casas fixas */
+  const LOTS=[[49,56],[58,56],[67,56],[49,67],[58,67],[67,67]],LK="abcdfh",TOCA=[25,53],VILA=[62,26],FORJA=[23,38];
+  const doorOf=(n,x,y)=>[x+(A[n][8]?.door||0),y+1];
+  /* o que cada construção põe no lote; devolve onde fica a porta, se tiver */
+  function lot(b,o,x,y,i){
+    const act=(n,X,Y,t="lote")=>{b.obj(n,X,Y);const a=A[n],m=b.m;for(let q=0;q<a[6];q++)b.act(X+q,Y,{t,i});return b;};
+    if(!o){b.obj("lote",x,y);act("obra",x+3,y-1);return;}
+    if(o==="estufa"){b.house("estufa",x,y-1,["sitio-estufa-"+i,8,12,"up"],2,"dirt");act("placa",x+6,y);}
+    else if(o==="toca"){b.house("toca1",x,y-1,["sitio-toca-"+i,10,13,"up"],2,"dirt");act("placa",x+6,y);}
+    else if(o==="forja"){act("forja",x+1,y-1,"forja");act("placa",x+6,y);b.obj("barril",x,y-1);}
+    else if(o==="silo"){act("silo",x+1,y-1);act("placa",x+6,y);b.obj("feno",x+4,y-1).obj("feno",x+5,y-1).obj("feno",x+4,y-3).obj("carroca",x+4,y);}
+    else if(o==="apiario"){for(const [a,c] of [[1,-3],[3,-3],[5,-3],[2,-1],[4,-1]])act("colmeia",x+a,y+c,"coleta");for(const [n,a,c] of [["flor1",0,-3],["flor3",6,-3],["flor0",0,-1],["flor2",6,-1],["girassol",0,0],["flor1",2,0],["flor3",4,0]])b.obj(n,x+a,y+c);act("placa",x+6,y);}
+    else if(o==="curral"){for(let q=0;q<7;q++){b.obj("cerca",x+q,y-4);if(q<2||q>3)b.obj("cerca",x+q,y);}for(let q=1;q<4;q++)b.obj("cercav",x,y-q).obj("cercav",x+6,y-q);act("cocho",x+1,y-3,"coleta");act("balde",x+4,y-3,"coleta");act("ninho",x+5,y-1,"coleta");b.obj("feno",x+1,y-1);act("placa",x+5,y+1);}
+    else if(o==="praca"){b.fill(x,y-4,7,5,"pave",1);act("fonte",x+1,y-2,"coleta");for(const [n,a,c] of [["lampiao",0,-4],["lampiao",6,-4],["flor0",0,-2],["flor3",6,-2],["banco",0,0],["banco",3,0],["vaso",2,-4],["vaso",4,-4]])b.obj(n,x+a,y+c);act("placa",x+6,y);}
+  }
   for(let j=0;j<3;j++)for(let i=0;i<5;i++)BEDS.push([73+i*3,26+j*3]);
   for(let i=0;i<7;i++)APR.push([24+(i%4)*4,24+Math.floor(i/4)*5]);
   for(let i=0;i<6;i++)ORC.push([73+(i%6)*3-(i>4?0:0),20]);
@@ -39,7 +54,7 @@
     // casa e pátio
     const ch=A["chale"+f.lv],dx=ch[8].door,hx=52-dx;b.house("chale"+f.lv,hx,30,["#casa",0,0,"up"]);b.each(40,22,26,9,i=>b.keep[i]=1);
     b.obj("correio",58,33).act(58,33,{t:"correio"}).obj("mural",60,31).act(60,31,{t:"mural"}).act(61,31,{t:"mural"});
-    for(const [n,x,y] of [["flor0",dx>2?hx-1:48,30],["bush2",44,30],["flor3",43,29],["bush0",42,27],["tree3",40,26],["tree1",44,21],["tree0",48,20],["pine0",52,20],["tree1",55,21],["tree4",59,22],["girassol",61,28],["girassol",62,28],["girassol",63,28],["flor1",62,29],["bush2",61,26],["mesa",42,33],["banco",42,35]])if(b.free(x,y)||b.keep[K(x,y)]&&!m.solid[K(x,y)])b.obj(n,x,y);
+    for(const [n,x,y] of [["flor0",dx>2?hx-1:48,30],["bush2",44,30],["flor3",43,29],["bush0",42,27],["tree3",40,26],["tree1",44,21],["tree0",48,20],["pine0",52,20],["tree1",55,21],["tree4",59,22],["girassol",61,28],["girassol",62,28],["girassol",63,28],["flor1",62,29],["mesa",42,33],["banco",42,35]])if(b.free(x,y)||b.keep[K(x,y)]&&!m.solid[K(x,y)])b.obj(n,x,y);
     b.lamps("lampiao",[[47,32],[56,32],[43,37],[61,37],[33,40],[71,38],[45,55],[37,79]]).obj("banco",45,31).obj("vaso",48,31).obj("vaso",55,31);
     if(f.poco)b.obj("poco",64,31).act(64,31,{t:"poco"}).act(65,31,{t:"poco"});else b.obj("obra",64,31).act(64,31,{t:"obra",v:"poco"});b.each(63,30,4,3,i=>b.keep[i]=1);
     // horta cercada
@@ -54,9 +69,20 @@
     if(f.estatua){b.obj("estouro",49,36);for(const q of [0,1])b.act(49+q,36,{t:"estatua"});}
     if(!f.apr)b.obj("obra",30,27).act(30,27,{t:"terreno",v:"apricorn"});
     // forja, estufa e celeiro
-    b.each(23,40,9,7,i=>b.keep[i]=1);if(f.forge)b.obj("forja",25,44);else b.obj("obra",27,44);for(let x=25;x<30;x++)if(m.solid[K(x,44)])b.act(x,44,f.forge?{t:"forja"}:{t:"terreno",v:"forge"});
+    b.each(23,40,9,7,i=>b.keep[i]=1);const [fx,fy]=FORJA;if(f.forge)b.obj("forja",fx,fy).obj("barril",fx+5,fy).obj("lampiao",fx-1,fy+1);else b.obj("obra",fx+2,fy);for(let x=fx;x<fx+5;x++)if(m.solid[K(x,fy)])b.act(x,fy,f.forge?{t:"forja"}:{t:"terreno",v:"forge"});b.each(fx-1,fy-3,8,6,i=>b.keep[i]=1);b.path([[fx+3.5,fy+1.5],[29,43]],2,"dirt");
     b.each(63,40,9,8,i=>b.keep[i]=1);if(f.farm>=3)b.house("estufa",64,45,["sitio-estufa",8,12,"up"],2,"dirt");else b.obj("obra",67,45).act(67,45,{t:"terreno",v:"farm"});
     b.each(11,45,10,8,i=>b.keep[i]=1);b.obj(f.celeiro?"celeiro1":"celeiro0",13,50);for(let x=13;x<18;x++)b.act(x,50,f.celeiro?{t:"celeiro"}:{t:"obra",v:"celeiro"});b.path([[24,46],[20,51],[16,52]],2,"dirt");if(!f.celeiro)b.obj("obra",19,51).act(19,51,{t:"obra",v:"celeiro"});else b.obj("feno",19,50).obj("feno",12,51).obj("carroca",20,48);
+    // Casa dos Pokémon, ao lado do celeiro, com um quintal cercado
+    const [tx,ty]=TOCA;b.each(tx-2,ty-6,11,12,i=>{if(m.mat[i]!==G.MAT.water)b.keep[i]=1;});b.path([[tx+3.5,ty+1],[tx+3.5,ty+3],[16,ty+1]],2,"dirt");
+    if(f.toca){b.house("toca"+f.toca,tx,ty,["sitio-toca",10,13,"up"],2,"dirt");for(const x of [tx-1,tx+7])b.obj("cerca",x,ty+1);for(const [n,x,y] of [["flor3",tx,ty+1],["flor1",tx+1,ty+1],["flor0",tx+5,ty+1],["flor2",tx+6,ty+1],["lampiao",tx+7,ty+3],["barril",tx+7,ty]])if(b.free(x,y)||!m.solid[K(x,y)])b.obj(n,x,y);if(f.toca>1)b.obj("fogueira0",tx,ty+4).obj("banco",tx+5,ty+4);}
+    else b.obj("obra",tx+3,ty).act(tx+3,ty,{t:"terreno",v:"toca"});
+    // Casa da Vila: Lyra, Kleon e Adrien
+    const [vx,vy]=VILA,vd=doorOf("vila",vx,vy);b.each(vx-1,vy-6,10,8,i=>b.keep[i]=1);b.path([[vd[0]+.5,vy+1],[vd[0]+.5,33]],2,"pave").house("vila",vx,vy,["sitio-vila",17,21,"up"],0);
+    for(const [n,x,y] of [["flor0",vx,vy+1],["flor2",vx+1,vy+1],["flor3",vx+6,vy+1],["flor1",vx+7,vy+1],["lampiao",vd[0]+3,vy+3],["bush2",vx-1,vy]])if(!m.solid[K(x,y)])b.obj(n,x,y);
+    // lotes: duas ruas com três terrenos cada
+    b.path([[44,59.5],[76,59.5],[76,70.5],[44,70.5]],2,"dirt");const LT=String(f.lotes||"").split(",");
+    LOTS.forEach(([x,y],i)=>{b.each(x-1,y-5,9,8,k=>b.keep[k]=1);b.path([[x+3.5,y+1],[x+3.5,y+3]],2,"dirt");lot(b,LT[i]||"",x,y,i);});
+    b.lamps("lampiao",[[47,58],[57,58],[66,58],[47,69],[57,69],[66,69]]);b.sign(47,61,["Rua dos Lotes. Escolha um terreno e construa o que a mesa precisar."]);
     // cantos bonitos
     b.spot("spring",104,37);b.obj("dolmen",100,68);b.sign(99,53,["Bosque das Flores. Cuidado com as raízes."]);b.sign(37,90,["Enseada do Farol, ao sul."]);
     // postos de trabalho dos moradores
@@ -64,7 +90,7 @@
     for(const [x,y,w,h] of [[34,21,6,7],[28,16,4,3],[13,51,6,4]])b.each(x,y,w,h,i=>b.keep[i]=1);
     b.obj("ninho",60,5).obj("banco",50,8);b.obj("barco0",20,62,{ghost:1});
     // em volta de placas e obras nunca nasce mato
-    for(const [x,y] of [[81,44],[24,17],[27,17],[26,69],[64,31],[19,51],[27,44],[67,45],[30,27],[99,53],[37,90],[104,37],[16,51]])b.each(x-1,y-1,3,3,i=>b.keep[i]=1);
+    for(const [x,y] of [[81,44],[24,17],[27,17],[26,69],[64,31],[19,51],[25,38],[67,45],[30,27],[99,53],[37,90],[104,37],[16,51]])b.each(x-1,y-1,3,3,i=>b.keep[i]=1);
     // portão do sul
     b.warp(33,95,3,1,"sitio-sul",40,1,"down");
     // caminhos para as áreas novas: vale a oeste, bosque ao norte e pedreira a leste
@@ -94,10 +120,11 @@
       if(W2[n]&&(!open_(m,x+1,y)||busy.has(k+1)))n="mato0";o.set(k,n);busy.add(k);if(W2[n])busy.add(k+1);}
     return o;
   }
-  /* estufa por dentro: terra sempre úmida */
-  DEF["sitio-estufa"]=()=>{const b=inn("sitio-estufa","Estufa",18,14,{sx:8,ret:["sitio",64+(A.estufa[8].door||3),46],floor:"slab",region:"chale",biome:"casa"}),m=b.m;b.m.warps.forEach(w=>w.same=1);
+  /* estufa por dentro: terra sempre úmida. A da Horta e as dos lotes */
+  const stove=(id,X,Y)=>()=>{const b=inn(id,"Estufa",18,14,{sx:8,ret:["sitio",...doorOf("estufa",X,Y)],floor:"slab",region:"chale",biome:"casa"}),m=b.m;b.m.warps.forEach(w=>w.same=1);
     for(const [x,y] of [[2,4],[10,4],[2,8],[10,8]])b.fill(x,y,6,3,"dirt",0);b.obj("poco",8,4);b.act(8,4,{t:"poco"}).act(9,4,{t:"poco"});for(const x of [1,16])b.obj("planta",x,3);for(const x of [3,6,11,14])b.obj("janela",x,2);for(const x of [1,16])b.obj("vaso",x,12);
     b.each(8,12,2,2,i=>b.keep[i]=1);const o=b.done();o.wild=new Map();o.wetAll=1;return o;};
-  root.hhSitioMap={h2,open:open_,W2,wildBy,KIND,BEDS,APR,ORC};
+  DEF["sitio-estufa"]=stove("sitio-estufa",64,45);LOTS.forEach(([x,y],i)=>DEF["sitio-estufa-"+i]=stove("sitio-estufa-"+i,x,y-1));
+  root.hhSitioMap={h2,open:open_,W2,wildBy,KIND,BEDS,APR,ORC,LOTS,LK,TOCA,VILA,FORJA,doorOf};
   if(typeof module!=="undefined")module.exports=root.hhSitioMap;
 })(typeof window!=="undefined"?window:globalThis);

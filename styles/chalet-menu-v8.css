@@ -93,3 +93,5 @@
 .cm8-prest footer{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:7px}.cm8-prest footer>small{flex:1 0 100%}.cm8-fund{position:relative;flex:1 1 190px;height:32px;border:2px solid #181a24;border-radius:9px;background:#e4dcc6;overflow:hidden}.cm8-fund em{position:absolute;inset:0 auto 0 0;background:#ffcf4a}.cm8 .cm8-fund b{position:absolute;inset:0;display:grid;place-items:center;font:800 13.5px var(--s)}
 .cm8-prest.done{grid-template-columns:auto minmax(0,1fr) auto;border-color:#2f7d46;background:#e4f5da}.cm8-prest .ok{font:800 22px var(--s);font-style:normal;color:#1f6b35}
 @media (max-width:560px){.cm8-prest .cm8-fund{flex:1 1 100%}}
+
+.cm8-lot{display:flex;justify-content:space-between;align-items:center;padding:2px 4px}
