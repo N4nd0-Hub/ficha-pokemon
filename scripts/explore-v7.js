@@ -883,7 +883,8 @@
   function open(){
     X();root.hidden=false;document.body.classList.add("ex7-open");sfx("page");
     root.classList.remove("settled");clearTimeout(root._st);root._st=setTimeout(()=>root.classList.add("settled"),400);
-    ui.view=worldOn()?"world":exp()?"area":"map";if(ui.view==="world")startWorld();render();
+    ui.view=worldOn()?"world":exp()?"area":"map";if(ui.view==="world")startWorld();
+    ui.intro=!X().intro&&!!TS()&&!ui.cap&&ui.view!=="area";ui.pick="";render();
     clearInterval(tick);tick=setInterval(()=>{if(root.hidden){clearInterval(tick);return;}paintHp();if(ui.view==="area"&&!ui.busy)groupSync();},1000);
   }
   function close(){
@@ -999,6 +1000,7 @@
             ${pins}${pinCard(mp)}
           </div>
           <p class="ex9-note">${px("key",14)} As regiões novas só abrem com a senha que o Mestre entrega na história.</p>
+          <p class="ex9-note aviso"><b>Aviso:</b> ${AVISO}</p>
         </div>
         ${guideHtml()}
       </section>
@@ -1062,6 +1064,28 @@
   }
   function trainerHtml(){
     return `<span class="ex7-me${ui.walk?" walking":""}"><i class="ex7-shadow"></i>${sprite(myLook(),ui.face)}${ui.alert?`<b class="ex7-alert">!</b>`:""}</span>`;
+  }
+  /* primeira vez na Aventura: apresenta o mundo e pede o boneco (fica salvo em X().intro) */
+  function introModal(){
+    const cur=ui.pick||myLook(),c=TS().all.find(q=>q.id===cur)||TS().all[0];
+    return `<div class="w8-intro" role="dialog" aria-modal="true" aria-labelledby="w8IntroT"><div class="w8-introcard">
+      <header><h2 id="w8IntroT">Bem-vindo à nova Aventura!</h2>
+        <p>Agora dá para andar pelas cidades e áreas da campanha. Passe pelo mato alto para achar Pokémon, pesque, procure itens e encontre no mapa os amigos da sua Mesa.</p></header>
+      <div class="w8-intropick"><div class="w8-introme" style="--k:${c.color}"><canvas width="${TS().W}" height="${TS().H}" data-introcv aria-hidden="true"></canvas><b>${esc(c.n)}</b></div>
+        <div><h3>Escolha seu personagem</h3><div class="w8-intrgrid" role="group" aria-label="Personagens">${TS().all.map(q=>`<button type="button" style="--k:${q.color}" data-ex="intro-pick" data-v="${q.id}" aria-pressed="${q.id===cur}"><img src="${TS().url(q.id)}" alt=""><span>${esc(q.n)}</span></button>`).join("")}</div>
+          <small>Dá para trocar depois no mapa-múndi (botão Mundo).</small></div></div>
+      <p class="w8-intronote"><b>Aviso:</b> ${AVISO}</p>
+      <button type="button" class="w8-introgo" data-ex="intro-go">Começar a explorar</button></div></div>`;
+  }
+  const AVISO="estes mapas são só uma representação para o minigame. Eles não mostram os lugares com 100% de precisão em relação à narrativa da campanha.";
+  /* o escolhido desfila: anda para cada lado, corre e acena */
+  let introT=0;
+  function introShow(){
+    clearInterval(introT);if(!ui.intro)return;TS().loadPoses?.();
+    const Q=TS().POSE,W=[1,0,2,0],still=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||document.documentElement.classList.contains("hh-lite");
+    const L=[...["down","left","up","right"].flatMap(d=>[...W,...W].map(f=>[d,f])),...Array.from({length:8},(_,i)=>["left",i%2?Q.run2:Q.run1]),...Array.from({length:8},(_,i)=>["down",i%2?Q.wave2:Q.wave1])];let i=0;
+    const f=()=>{const c=root.querySelector("[data-introcv]");if(!c||root.hidden){clearInterval(introT);return;}const [d,fr]=still?["down",0]:L[i++%L.length],g=c.getContext("2d");g.clearRect(0,0,c.width,c.height);g.drawImage(TS().canvas(ui.pick||myLook(),d,fr),0,0);};
+    f();introT=setInterval(f,still?600:150);
   }
   /* escolha do boneco */
   function looksModal(){
@@ -1271,7 +1295,7 @@
       if(v==="hp"){if(hpNow()<15){toast("Você está cansado demais para dividir Vida.");return;}setHp(hpNow()-10);paintHp();W8().tell("hp",{},o.id);W8().emote("❤️");}
     },[["hi5","Toca aqui!"],["follow","Seguir"],["gift","Dar item"],["hp","Dividir 10 de Vida"],["no","Nada"]]);},
     peer(k,p,o){if(ui.view!=="world")return;if(Object.hasOwn(PEER,k)&&typeof PEER[k]==="function")PEER[k](p,o);},
-    blocked:()=>root.hidden||!!ui.wgift||!!window.hhEncFx?.on||ui.view!=="world"||!!ui.ev||!!ui.camp||!!ui.cap||ui.busy||ui.pwd||ui.gm||ui.looks||document.body.classList.contains("it7-open"),
+    blocked:()=>root.hidden||!!ui.wgift||!!window.hhEncFx?.on||ui.view!=="world"||!!ui.ev||!!ui.camp||!!ui.cap||ui.busy||ui.pwd||ui.gm||ui.looks||ui.intro||document.body.classList.contains("it7-open"),
     cond,look:()=>myLook(),name:myName,npcName:n=>NAMES[n.id]||"",known,
     follow(){const p=teamState().find(x=>!x.fainted)?.p;if(!p)return null;const id=dexOf(p);const S="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/",own=pImg(p),alt=/mega|gmax|alola|galar|hisui|paldea/i.test(p.name||"");
       const u=[];if(id&&!alt){if(id<=807)u.push(`${S}versions/generation-vii/icons/${id}.png`);if(id<=905)u.push(`${S}versions/generation-viii/icons/${id}.png`);u.push(`${S}${p.shiny?"shiny/":""}${id}.png`);}if(own)u.push(own);return u.length?{key:`${p.id}|${id}|${own.slice(-40)}`,urls:u,id:alt?0:id,shiny:!!p.shiny}:null;},
@@ -1335,13 +1359,13 @@
     if(!ui.ev&&ui.q?.length&&(ui.view==="area"||ui.view==="world"))ui.ev=ui.q.shift();
     if(ui.view==="map")groupList();
     /* as animações de entrada só tocam quando a janela/caixa é nova, não a cada atualização */
-    const mk=`${ui.view}|${ui.ev?.kind||""}|${ui.ev?.foe?.name||ui.ev?.slug||ui.ev?.text||""}|${ui.camp?"camp":""}${ui.looks?"looks":""}|${ui.gm}|${ui.pwd}`;
+    const mk=`${ui.view}|${ui.ev?.kind||""}|${ui.ev?.foe?.name||ui.ev?.slug||ui.ev?.text||""}|${ui.camp?"camp":""}${ui.looks?"looks":""}${ui.intro?"intro":""}|${ui.gm}|${ui.pwd}`;
     root.classList.toggle("still",mk===ui.lastKey);ui.lastKey=mk;
     // guarda a rolagem para o clique não jogar a tela de volta para o topo
     const keepScroll=[...root.querySelectorAll(".ex7-body,.ex9-left,.ex9-right,.ex9-center")].map(el=>[el.className.split(" ").find(c=>/^ex9-|^ex7-body$/.test(c)),el.scrollTop]);
     const sameView=ui.lastView===ui.view;ui.lastView=ui.view;
     const ballsX=root.querySelector(".cp8-balls")?.scrollLeft||0;
-    root.innerHTML=`<div class="ex7-win${gm.on?" gm-on":""}${ui.view==="world"?" w8-win":""}">${ui.view==="world"?"":head()}${ui.view==="world"?worldView():ui.view==="area"?areaView():mapView()}${ui.camp?campModal():""}${ui.looks?looksModal():""}${ui.gm?gmModal():""}
+    root.innerHTML=`<div class="ex7-win${gm.on?" gm-on":""}${ui.view==="world"?" w8-win":""}">${ui.view==="world"?"":head()}${ui.view==="world"?worldView():ui.view==="area"?areaView():mapView()}${ui.camp?campModal():""}${ui.looks?looksModal():""}${ui.gm?gmModal():""}${ui.intro?introModal():""}
       <button type="button" class="ex7-gmbtn" data-ex="gm" aria-label="Modo Mestre" title="Modo Mestre">♛</button></div>`;
     if(sameView)keepScroll.forEach(([c,t])=>{const el=c&&root.querySelector("."+c);if(el&&t)el.scrollTop=t;});
     const slot=ui.cap&&root.querySelector("[data-capslot]");if(slot){slot.replaceWith(ui.cap.scene.el);const bx=root.querySelector(".cp8-balls");if(bx)bx.scrollLeft=ballsX;}
@@ -1349,6 +1373,7 @@
     const life=root.querySelector("[data-maplife]");if(life&&window.hhMapLife)window.hhMapLife.mount(life,life.dataset.maplife,known);
     afterRender();
     if(ui.view==="world"){const go=root.querySelector(".w8-encacts button:not([disabled])");if(go)go.focus({preventScroll:true});else if(ui.drop&&!ui.ev&&!ui.cap&&!root.hidden){const d=ui.drop;ui.drop=null;setTimeout(()=>showGot(d.L,d.text),350);}}
+    if(ui.intro){introShow();const fc=root.querySelector(".w8-intrgrid [aria-pressed=true]");if(!root.querySelector(".w8-intro").contains(document.activeElement))fc?.focus({preventScroll:true});}
     if(ui.pwd)setTimeout(()=>root.querySelector("#ex7Pwd")?.focus(),30);
   }
 
@@ -1356,6 +1381,8 @@
   root.addEventListener("click",async e=>{
     const b=e.target.closest("[data-ex]");if(!b||b.disabled)return;
     const a=b.dataset.ex,v=b.dataset.v;
+    if(a==="intro-pick"){ui.pick=v;sfx("select");const c=TS().all.find(q=>q.id===v),me=root.querySelector(".w8-introme");root.querySelectorAll(".w8-intrgrid button").forEach(q=>q.setAttribute("aria-pressed",q===b));me.style.setProperty("--k",c.color);me.querySelector("b").textContent=c.n;introShow();return;}
+    if(a==="intro-go"){const x=X();x.look=ui.pick||myLook();x.intro=1;ui.intro=false;clearInterval(introT);save();sfx("level");render();W8()?.redraw?.();W8()?.focus?.();if(ui.view==="world")W8().emote("👋");return;}
     if(a==="looks"||a==="looks-close"){ui.looks=a==="looks";sfx("select");render();return;}
     if(a==="look"){X().look=v;ui.looks=false;save();sfx("level");render();try{groupSync(true);}catch(e2){}return;}
     if(a==="mapsel")ui.pin="";
@@ -1442,7 +1469,7 @@
   });
   document.addEventListener("keydown",e=>{
     if(root.hidden)return;
-    if(e.key==="Escape"){if(ui.wgift){ui.wgift=null;render();}else if(ui.looks){ui.looks=false;render();}else if(ui.gm){ui.gm=false;render();}else if(ui.camp){ui.camp=null;render();}else if(ui.pwd){ui.pwd=false;render();}else if(ui.wteam||ui.wgroup){ui.wteam=ui.wgroup=false;render();}else if(!ui.ev&&ui.view!=="world")close();return;}
+    if(e.key==="Escape"){if(ui.intro)return;if(ui.wgift){ui.wgift=null;render();}else if(ui.looks){ui.looks=false;render();}else if(ui.gm){ui.gm=false;render();}else if(ui.camp){ui.camp=null;render();}else if(ui.pwd){ui.pwd=false;render();}else if(ui.wteam||ui.wgroup){ui.wteam=ui.wgroup=false;render();}else if(!ui.ev&&ui.view!=="world")close();return;}
     // setas andam no mapa da área
     const e2=exp();
     if(ui.view==="area"&&e2&&!ui.ev&&!ui.busy){const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-W,ArrowDown:W}[e.key];if(d){const to=e2.pos+d;if(to>=0&&to<W*H&&neighbors(e2.pos).includes(to)){e.preventDefault();step(to);}}}
