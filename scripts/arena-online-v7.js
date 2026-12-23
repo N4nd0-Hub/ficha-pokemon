@@ -241,6 +241,8 @@
     megaCache.set(k,job);
     return job;
   }
+  /* cristal Z do encaixe (ou segurado): tipo, golpe exclusivo e nome do Z-Move */
+  function zOf(p,z){const c=window.hhZ?.sync(p);if(window.hhZ)return {zType:c?.type||"",zOnly:c?.move||"",zTitle:c?.z||""};return {zType:z.prepared?normalizeTypeName(z.type)||"":""};}
   async function gimmicksOf(p,cur){
     const g=p.gimmicks||{},mg=g.mega||{},tera=g.tera||{},z=g.zMove||{};
     const baseStats=cur.baseStats||{},stats=cur.stats||{};
@@ -260,7 +262,7 @@
         forms.push({name:f.name,types:f.types,stats:st,maxHp:Math.max(1,st.hp),ability:f.ability,abilityText:f.abilityText,img:f.img});
       }
     }
-    return {megaForms:forms,teraType:normalizeTypeName(tera.type)||normalizeTypeName(tera.fixed)||normalizeTypeName(tera.choice)||normalizeTypeName(cur.type1)||"",teraOn:!!(tera.active&&normalizeTypeName(tera.type)),crest:tera.crest||null,zType:z.prepared?normalizeTypeName(z.type)||"":""};
+    return {megaForms:forms,teraType:normalizeTypeName(tera.type)||normalizeTypeName(tera.fixed)||normalizeTypeName(tera.choice)||normalizeTypeName(cur.type1)||"",teraOn:!!(tera.active&&normalizeTypeName(tera.type)),crest:tera.crest||null,...zOf(p,z)};
   }
   /* Item segurado da ficha → nome, texto (sistema de QD) e automação */
   function heldItemOf(p){
@@ -663,7 +665,7 @@
     const v=B.view.sides[side],mon=(B.teams[baseOf(side)]||B.teams[side])[v.active],g=mon?.gimmick||{},used=v.gim||{mega:null,tera:null,z:false};
     return {mega:used.mega==null&&used.tera!==v.active&&!mon.mega?(g.megaForms||[]):[],
       tera:used.tera==null&&used.mega!==v.active&&!mon.mega&&!mon.tera&&g.teraType?g.teraType:"",
-      z:!used.z&&g.zType&&(mon.moves||[]).some(m=>String(m.category).toLowerCase()!=="status"&&normalizeTypeName(m.type)===g.zType)?g.zType:""};
+      z:!used.z&&g.zType&&(mon.moves||[]).some(m=>engine.zMoveOk(mon,m,g.zType))?g.zType:""};
   }
   function sideName(s){return B?.names?.[baseOf(s)]||B?.names?.[s]||s;}
   function monName(side,idx){const t=B?.teams?.[baseOf(side)]||B?.teams?.[side];const i=idx??B?.view?.sides?.[side]?.active;return t?.[i]?.name||"Pokémon";}
@@ -721,7 +723,7 @@
         line=ev.follow?`↳ <b class="ar7-mv" style="--t:${typeColor(ev.type)}">${esc(ev.move)}</b> também atinge <b>${esc(monName(ev.target))}</b>`
           :`<b>${esc(ev.mon)}</b> (${esc(sideName(ev.side))}) usou <b class="ar7-mv" style="--t:${typeColor(ev.type)}">${esc(ev.move)}</b>${ev.target&&!ev.spread&&String(ev.category).toLowerCase()!=="status"?` em <b>${esc(monName(ev.target))}</b>`:ev.spread?" <small>(acerta vários)</small>":""}!`;
         if(ev.roll!=null)line+=` <span class="ar7-dice">🎲 d100 ${ev.roll}${ev.acc!=null?` / ${ev.acc}%`:""}</span>`;
-        if(ev.z)line=`<b class="ar9-zline">Z-MOVE!</b> `+line+` <small>Power ${ev.power}</small>`;
+        if(ev.z)line=`<b class="ar9-zline">Z-MOVE! ${esc(ev.zTitle||window.hhZ?.title(null,ev.type)||"")}</b> `+line+` <small>Power ${ev.power}</small>`;
         if(ev.miss){line+=ev.dodged?" — <i>esquivou!</i>":" — <i>errou!</i>";cls="miss";}
         if(ev.protect){line+=" — se protegeu!";}
         if(ev.status&&ev.desc)line+=`<small>${esc(ev.desc)}</small>`;
@@ -789,6 +791,10 @@
     const pos=s=>posCls(s);
     const field=root.querySelector(".ar7-field");if(!field)return 0;
     let wait=0;
+    // Z-Move: cena própria, do Pokémon que ataca até o alvo
+    if(ev.k==="move"&&ev.z&&!ev.miss&&window.hhZFx)try{
+      const at=p=>field.querySelector(`.ar7-mon.${pos(p)} img`),foe=ev.target||(baseOf(ev.side)==="p1"?"p2":"p1"),z=window.hhZFx.play(field,{user:at(ev.side),target:at(foe),type:ev.type,title:ev.zTitle||window.hhZ?.title(null,ev.type)});
+      if(z){buzz([20,40,60,40,90]);return z.hit;}}catch(e){console.warn(e);}
     try{wait=window.hhArenaFx?.play(field,ev,{pos})||0;}catch(e){}
     if(ev.k==="move"&&!window.hhArenaFx){const el=field.querySelector(`.ar7-mon.${pos(ev.side)}`);el?.classList.remove("lunge");void el?.offsetWidth;el?.classList.add("lunge");}
     if(ev.k==="switch"){const el=field.querySelector(`.ar7-mon.${pos(ev.side)}`);el?.classList.remove("enter");void el?.offsetWidth;el?.classList.add("enter");sfx("page");}
@@ -1719,19 +1725,19 @@
         const mon=team[s.active];
         const sel=B.sel||(B.sel={});
         const g=gimmicksFor(B.cur);
-        const zOn=sel.gimmick==="z";
+        const zOn=!!(sel.z&&g.z);
         const streak=s.evadeStreak||0;
         panel=`${mustSwitch?`<p class="ar7-ask">${esc(mon.name)} ${s.team?.[s.active]&&!s.team[s.active].fainted?"saiu de campo pelo item!":"desmaiou!"} Escolha o próximo:</p>`:`<p class="ar7-ask">O que <b>${esc(mon.name)}</b> vai fazer? ${step}</p>`}
           ${D&&!mustSwitch&&!s.forced&&foesUp.length>1?`<div class="ar9-targets" role="group" aria-label="Escolha o alvo"><span>🎯 Alvo:</span>${foesUp.map(p=>{const fm=B.teams[foe][v.sides[p].active];return `<button type="button" class="${tgt===p?"on":""}" data-ar="target" data-v="${esc(p)}" aria-pressed="${tgt===p}">${fm?.img?`<img src="${esc(fm.img)}" alt="" width="28" height="28">`:""}${esc(fm?.name||"?")}</button>`;}).join("")}</div>`:""}
           ${!mustSwitch&&s.forced?`<div class="ar9-forced"><p>${s.forced==="recharge"?`<b>${esc(mon.name)}</b> precisa recarregar depois do golpe forte.`:`<b>${esc(mon.name)}</b> continua o <b>${esc(s.forced)}</b>${s.semi?" (ainda invulnerável)":""}.`}</p><button type="button" class="ar7-btn primary" data-ar="move" data-idx="${s.forcedIdx??0}">▶ Continuar</button></div>`:""}
-          ${mustSwitch||s.forced?"":`<div class="ar7-moves">${mon.moves.map((m,i)=>{const zOk=zOn&&g.z&&String(m.category).toLowerCase()!=="status"&&normalizeTypeName(m.type)===g.z;const rb=isRevival(m);const rbOff=rb&&(s.revivalUsed||!downOf(mine).length);
+          ${mustSwitch||s.forced?"":`<div class="ar7-moves">${mon.moves.map((m,i)=>{const zOk=zOn&&engine.zMoveOk(mon,m,g.z);const rb=isRevival(m);const rbOff=rb&&(s.revivalUsed||!downOf(mine).length);
             const locked=(s.lock!=null&&s.lock!==i)||(s.encore!=null&&s.encore!==i)||s.disable===i||(s.taunt>0&&String(m.category).toLowerCase()==="status")||rbOff;const zp=zOk?engine.zPower(m.power):0;return `<button type="button" class="ar7-move${zOk?" zmove":""}" data-ar="move" data-idx="${i}" ${(zOn&&!zOk)||locked?"disabled":""} ${rbOff?`title="${s.revivalUsed?"Revival Blessing já foi usado nesta batalha":"Ninguém do time desmaiou"}"`:locked?`title="Bloqueado (Choice, Encore, Disable ou Taunt)"`:""} style="--t:${typeColor(m.type)};--td:${typeDark(m.type)}" title="${esc(m.desc)}">
             <b>${zOk?"Z-":""}${esc(m.name)}</b>${D&&engine.spreadKind?.(m.name)?`<em class="ar9-spread" title="Acerta ${engine.spreadKind(m.name)==="all"?"todos em volta, até o parceiro":"os dois oponentes"} com ×0,75">${engine.spreadKind(m.name)==="all"?"TODOS":"2 ALVOS"}</em>`:""}<small>${esc(m.type)} · ${m.category==="Physical"?"Físico":m.category==="Special"?"Especial":"Status"}${(()=>{const q=m.power?qdPreview(v,B.cur,m,zOk?zp:Number(m.power),tgt||undefined,{z:zOk,tera:sel.gimmick==="tera"?g.tera:""}):null;const dmg=q?` · <em class="ar9-qd${q.mult>1?" se":q.mult<1?" nve":""}" title="${esc(q.title)}">${esc(q.label)}</em>`:"";return zOk?`${dmg} · não erra`:`${dmg}${m.accuracy!=null?` · ${m.accuracy}%`:""}`;})()}</small></button>`;}).join("")}</div>
           <div class="ar9-tactics">
             ${g.mega.length||g.tera||g.z?`<div class="ar9-gims" role="group" aria-label="Gimmicks (uma de cada por batalha)">
               ${g.mega.map((f,i)=>`<button type="button" class="ar9-gim mega${sel.gimmick==="mega"&&(sel.form||0)===i?" on":""}" data-ar="gim" data-v="mega" data-form="${i}" aria-pressed="${sel.gimmick==="mega"&&(sel.form||0)===i}" title="Mega Evolui antes de atacar: ${esc(f.name)} (${esc((f.types||[]).join("/"))})"><i>◆</i>${g.mega.length>1?esc(f.name):"Mega Evoluir"}</button>`).join("")}
               ${g.tera?`<button type="button" class="ar9-gim tera${sel.gimmick==="tera"?" on":""}" data-ar="gim" data-v="tera" aria-pressed="${sel.gimmick==="tera"}" style="--t:${typeColor(g.tera)}" title="Terastaliza antes de atacar: vira ${esc(g.tera)} e o STAB de ${esc(g.tera)} vira +2 dados"><i>✦</i>Tera ${esc(g.tera)}</button>`:""}
-              ${g.z?`<button type="button" class="ar9-gim z${zOn?" on":""}" data-ar="gim" data-v="z" aria-pressed="${zOn}" style="--t:${typeColor(g.z)}" title="Z-Move: um golpe ${esc(g.z)} com Power turbinado que não erra (1 por batalha)"><i>Z</i>Z-Move ${esc(g.z)}</button>`:""}
+              ${g.z?`<button type="button" class="ar9-gim z${zOn?" on":""}" data-ar="gim" data-v="z" aria-pressed="${zOn}" style="--t:${typeColor(g.z)}" title="Z-Move: um golpe ${esc(g.z)} com Power turbinado que não erra (1 por batalha). Pode ser usado junto com Tera ou Mega"><img class="ar9-zico" src="${window.hhZ?.icon(g.z)||""}" alt="">${esc(mon.gimmick?.zTitle||"Z-Move "+g.z)}</button>`:""}
             </div>`:""}
             <div class="ar9-evade">
               <button type="button" class="ar9-react${sel.react?" on":""}" data-ar="react" aria-pressed="${!!sel.react}" title="Evasão Reativa: junto do golpe, a Precisão do rival cai 25"><i>↯</i>Esquiva reativa <small>−25 Precisão</small></button>
@@ -1792,12 +1798,12 @@
       const mv=B?.teams?.[mySide()]?.[B.view?.sides?.[B.cur||mySide()]?.active]?.moves?.[i];
       if(mv&&isRevival(mv)&&!B.view.sides[B.cur||mySide()]?.forced){const down=downOf(mySide());
         if(down.length>1){B.reviving={idx:i};render();return;}
-        act({kind:"move",idx:i,react:!!sel.react,gimmick:sel.gimmick||"",form:sel.form||0,target:"",revive:down[0]??-1});return;}
-      act({kind:"move",idx:i,react:!!sel.react,gimmick:sel.gimmick||"",form:sel.form||0,target:isDbl()?(sel.target||B.defTarget||""):""});}
-    else if(a==="revive-pick"&&B?.reviving){const sel=B.sel||{};const i=B.reviving.idx;B.reviving=null;act({kind:"move",idx:i,react:!!sel.react,gimmick:sel.gimmick||"",form:sel.form||0,target:"",revive:Number(b.dataset.v)});}
+        act({kind:"move",idx:i,react:!!sel.react,gimmick:sel.gimmick||"",z:!!sel.z,form:sel.form||0,target:"",revive:down[0]??-1});return;}
+      act({kind:"move",idx:i,react:!!sel.react,gimmick:sel.gimmick||"",z:!!sel.z,form:sel.form||0,target:isDbl()?(sel.target||B.defTarget||""):""});}
+    else if(a==="revive-pick"&&B?.reviving){const sel=B.sel||{};const i=B.reviving.idx;B.reviving=null;act({kind:"move",idx:i,react:!!sel.react,gimmick:sel.gimmick||"",z:!!sel.z,form:sel.form||0,target:"",revive:Number(b.dataset.v)});}
     else if(a==="revive-cancel"){B.reviving=null;render();}
     else if(a==="target"){const sel=B.sel=B.sel||{};sel.target=b.dataset.v;sfx("select");render(true);}
-    else if(a==="gim"){const sel=B.sel=B.sel||{};const v=b.dataset.v,f=Number(b.dataset.form||0);if(sel.gimmick===v&&(sel.form||0)===f)sel.gimmick="";else{sel.gimmick=v;sel.form=f;}sfx("select");render(true);}
+    else if(a==="gim"){const sel=B.sel=B.sel||{};const v=b.dataset.v,f=Number(b.dataset.form||0);if(v==="z")sel.z=!sel.z;else if(sel.gimmick===v&&(sel.form||0)===f)sel.gimmick="";else{sel.gimmick=v;sel.form=f;}sfx("select");render(true);}
     else if(a==="react"){const sel=B.sel=B.sel||{};sel.react=!sel.react;sfx("select");render(true);}
     else if(a==="evade")act({kind:"evade"});
     else if(a==="bag-open"){B.bagOpen=true;B.bagItem="";render(true);}

@@ -4265,7 +4265,8 @@ function canUseZMoveWithMove(move){
     z.prepared &&
     !z.used &&
     move?.category!=="Status" &&
-    normalizeTypeName(move?.type)===normalizeTypeName(z.type)
+    normalizeTypeName(move?.type)===normalizeTypeName(z.type) &&
+    (!window.hhZ || window.hhZ.ok(current,move))
   );
 }
 
@@ -4363,8 +4364,8 @@ function renderGimmickModalState(){
 
   if(zStatus){
     zStatus.textContent=!z.prepared
-      ? "Nenhuma Z-Stone preparada."
-      : `Z-Stone ${z.type} preparada • ${z.used?"Z-Move já utilizado nesta batalha.":"Z-Move disponível para um golpe ofensivo do mesmo tipo."}`;
+      ? "Nenhum cristal Z encaixado."
+      : `Cristal Z ${z.type} encaixado • ${z.used?"Z-Move já utilizado nesta batalha.":"Z-Move disponível para um golpe ofensivo do mesmo tipo."}`;
   }
   if(useZBtn)useZBtn.disabled=!z.prepared || z.used;
 
@@ -4471,7 +4472,7 @@ function consumeZMove(moveName=""){
   ensureGimmicks();
   const z=current.gimmicks.zMove;
   if(!z.prepared){
-    showToast("Prepare uma Z-Stone primeiro.");
+    showToast("Encaixe um cristal Z neste Pokémon primeiro.");
     return;
   }
   if(z.used){

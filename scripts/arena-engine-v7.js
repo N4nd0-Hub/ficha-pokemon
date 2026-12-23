@@ -86,7 +86,7 @@
     function prepMon(m){
       const moves=(m.moves||[]).map(mv=>({...mv,fx:RULES.parseMove(mv)}));
       const g=m.gimmick||{};
-      const gimmick={megaForms:(g.megaForms||[]).filter(f=>f&&f.name&&f.stats).slice(0,3),teraType:normT(g.teraType)||"",teraOn:!!g.teraOn,crest:g.crest&&(Number(g.crest.x)||Number(g.crest.y))?{x:Number(g.crest.x)||0,y:Number(g.crest.y)||0}:null,zType:normT(g.zType)||""};
+      const gimmick={megaForms:(g.megaForms||[]).filter(f=>f&&f.name&&f.stats).slice(0,3),teraType:normT(g.teraType)||"",teraOn:!!g.teraOn,crest:g.crest&&(Number(g.crest.x)||Number(g.crest.y))?{x:Number(g.crest.x)||0,y:Number(g.crest.y)||0}:null,zType:normT(g.zType)||"",zOnly:String(g.zOnly||"").slice(0,40),zTitle:String(g.zTitle||"").slice(0,48)};
       // item segurado: o leitor de itens transforma o texto em efeito de batalha
       let item=null;
       if(m.item&&m.item.name&&ITEMS){
@@ -443,11 +443,13 @@
         if(b.phase==="switch")return false;
         const mon=activeMon(b,s);if(!mon?.moves?.[action.idx]&&action.idx!==-1)return false;
         const lk=activeState(b,s).lock;if(lk!=null&&itemOf(b,s)?.choiceLock&&action.idx!==lk)return false;
-        const g=action.gimmick&&gimmickOptions(b,s);
-        const okG=!action.gimmick||(action.gimmick==="mega"&&g.mega.length&&g.mega[Number(action.form)||0])||(action.gimmick==="tera"&&g.tera)
-          ||(action.gimmick==="z"&&g.z&&zMoveOk(mon,mon.moves[action.idx],g.z));
+        // o Z-Move não gasta a vez dos outros poderes: pode vir junto com Tera ou Mega
+        const wantZ=action.gimmick==="z"||!!action.z;
+        const g=(action.gimmick||wantZ)&&gimmickOptions(b,s);
+        if(wantZ&&!(g.z&&zMoveOk(mon,mon.moves[action.idx],g.z)))return false;
+        const okG=!action.gimmick||(action.gimmick==="mega"&&g.mega.length&&g.mega[Number(action.form)||0])||(action.gimmick==="tera"&&g.tera)||action.gimmick==="z";
         if(!okG)return false;
-        action={kind:"move",idx:action.idx,react:!!action.react,gimmick:action.gimmick||"",form:Number(action.form)||0,target:b.dbl&&b.sides[action.target]?action.target:"",revive:Number.isInteger(action.revive)?action.revive:-1};
+        action={kind:"move",idx:action.idx,react:!!action.react,gimmick:action.gimmick||"",z:wantZ,form:Number(action.form)||0,target:b.dbl&&b.sides[action.target]?action.target:"",revive:Number.isInteger(action.revive)?action.revive:-1};
         side.reviveIdx=action.revive;
       }else if(action.kind==="evade"){
         if(b.phase==="switch")return false;
@@ -480,7 +482,7 @@
       };
     }
     function zMoveOk(mon,move,zType){
-      return !!move&&String(move.category||"").toLowerCase()!=="status"&&normT(move.type)===zType;
+      return !!move&&String(move.category||"").toLowerCase()!=="status"&&normT(move.type)===zType&&(!mon?.gimmick?.zOnly||key(move.name)===key(mon.gimmick.zOnly));
     }
     /* Power do Z-Move (tabela oficial) */
     function zPower(p){
@@ -837,7 +839,7 @@
       }
       const ev={k:"move",side:s,mon:A.name,move:move.name,type:move.type,category:move.category};
       if(CB?.dbl){ev.target=tSide;if(opt.spread)ev.spread=true;if(opt.follow)ev.follow=true;}
-      if(isZ){ev.z=true;ev.power=move.power;}
+      if(isZ){ev.z=true;ev.power=move.power;if(A.gimmick?.zTitle)ev.zTitle=A.gimmick.zTitle;}
       // item: Choice prende no golpe; Metronome conta usos seguidos
       const myItem=itemOf(b,s);
       if(myItem?.choiceLock&&aS.lock==null&&A.moves[idx])aS.lock=idx;
@@ -1496,11 +1498,11 @@
       const ctx={protected:new Set(),acted:new Set(),evade:{},z:new Set(),P,selfKO:new Set(),endure:new Set()};
       // gimmicks antes dos golpes (mais rápido primeiro)
       for(const s of [...POS].sort((x,y)=>effSpeed(b,y)-effSpeed(b,x)||ties[y]-ties[x])){
-        const a=P[s];if(a?.kind!=="move"||!a.gimmick||activeState(b,s).fainted)continue;
+        const a=P[s];if(a?.kind!=="move"||!(a.gimmick||a.z)||activeState(b,s).fainted)continue;
         const g=gimmickOptions(b,s);
         if(a.gimmick==="mega"&&g.mega.length)megaEvolve(b,s,a.form,events);
         else if(a.gimmick==="tera"&&g.tera)terastallize(b,s,events);
-        else if(a.gimmick==="z"&&g.z)ctx.z.add(s);
+        if((a.gimmick==="z"||a.z)&&g.z)ctx.z.add(s);
       }
       // evasão declarada (Ativa gasta a ação; Reativa vem junto do golpe)
       for(const s of POS){

@@ -45,6 +45,7 @@
   const icoCache=new Map();
   function ico(name,cls="it7-px"){
     const k=name+"|"+cls;if(icoCache.has(k))return icoCache.get(k);
+    if(name==="zgem"){const s=`<img class="${cls}" src="assets/items/z/electric.png?v=1" alt="">`;icoCache.set(k,s);return s;}
     if(name==="bag"&&window.hhIcons){const s=window.hhIcons.svg("bag",16,cls);icoCache.set(k,s);return s;}
     const rows=ICONS[name];let out="";
     if(rows){
@@ -54,19 +55,20 @@
     if(out)icoCache.set(k,out);
     return out||`<i class="${cls}">📦</i>`;
   }
-  const GROUP_ICO={all:"bag",heal:"potion",status:"spark",battle:"sword",held:"gem",berry:"berry",ball:"ball",evo:"shard",other:"box"};
+  const GROUP_ICO={all:"bag",heal:"potion",status:"spark",battle:"sword",held:"gem",berry:"berry",ball:"ball",power:"zgem",evo:"shard",other:"box"};
 
   /* ---------- Categorias ---------- */
-  const GROUPS=[["all","Tudo","🎒"],["heal","Cura","🧪"],["status","Status","✨"],["battle","Batalha","⚔"],["held","Segurados","💎"],["berry","Bagas","🍒"],["ball","Poké Balls","◓"],["evo","Evolução e TMs","🧬"],["other","Outros","📦"]];
+  const GROUPS=[["all","Tudo","🎒"],["heal","Cura","🧪"],["status","Status","✨"],["battle","Batalha","⚔"],["held","Segurados","💎"],["berry","Bagas","🍒"],["ball","Poké Balls","◓"],["power","Mega e Z","💠"],["evo","Evolução e TMs","🧬"],["other","Outros","📦"]];
   function groupOf(it){
     const c=String(it.category||""),slug=String(it.apiName||""),d=String(it.description||it.desc||"");
+    if(/^(mega-stones|z-crystals)$/.test(c)||window.hhZ?.info(it))return "power";
     if(/balls$/.test(c)||/-ball$/.test(slug)||it.invCat==="balls")return "ball";
     if(/-berry$/.test(slug)||/berr(y|ies)/i.test(it.name||""))return "berry";
     if(/^(healing|revival|pp-recovery)$/.test(c)||/(Cura|Restaura|Recupera)\s+\d+\s*HP|Reviv|Cura totalmente/i.test(d)&&!/^Segurad/.test(d))return "heal";
     if(c==="status-cures"||/^Cura (?:Poison|Burn|Sleep|Freeze|Paralysis|todos)/i.test(d))return "status";
     if(/^(stat-boosts|miracle-shooter|flutes)$/.test(c)||/^Na batalha/i.test(d))return "battle";
     if(/^Segurad/.test(d)||/^(held-items|choice|type-enhancement|plates|jewels|type-protection|bad-held-items|species-specific|scarves|memories|in-a-pinch)$/.test(c)||it.invCat==="held")return "held";
-    if(/^(evolution|all-machines|mega-stones|z-crystals|tera-shard)$/.test(c)||/^(Ensina|Evolução)/.test(d))return "evo";
+    if(/^(evolution|all-machines|tera-shard)$/.test(c)||/^(Ensina|Evolução)/.test(d))return "evo";
     return "other";
   }
   const read=it=>R.interpret({name:it.name,description:it.description||it.desc||"",automation:it.automation||null,category:it.category,apiName:it.apiName,fx:it.fx||null});
@@ -183,6 +185,16 @@
   }
   function giveTo(p,entry){
     if(!p||!entry)return;
+    // cristal Z vai para o encaixe Z, sem ocupar o item segurado
+    const zc=window.hhZ?.info(entry.apiName||entry.name);
+    if(zc){
+      if(!window.hhZ.fits(p,zc)){toast(`${zc.name} só funciona com a espécie dele.`);return;}
+      if(!spend(entry)){toast("Você não tem mais esse item.");return;}
+      try{ensureGimmicks(p);}catch(e){}
+      const old=window.hhZ.info(p.gimmicks?.zMove?.crystal);if(old)addHeldBack(old.name,p);
+      window.hhZ.set(p,zc);try{renderAll();}catch(e){}save();sfx("coin");
+      toast(`${p.name} recebeu o ${zc.name}${old?`. ${old.name} voltou para a Mochila`:""}.`);return;
+    }
     const ci=entry.src==="inv"?inv().items.find(i=>i.id===entry.invId):null;
     if(!spend(entry)){toast("Você não tem mais esse item.");return;}
     const prev=String(p.heldItem||"").trim();
@@ -203,6 +215,10 @@
     addHeldBack(prev,p);p.heldItem="";reconcile(p);
     try{renderAll();}catch(e){}
     save();sfx("select");toast(`${prev} voltou para a Mochila.`);
+  }
+  function takeZ(p){
+    const c=window.hhZ?.info(p?.gimmicks?.zMove?.crystal);if(!c)return;
+    addHeldBack(c.name,p);window.hhZ.set(p,null);try{renderAll();}catch(e){}save();sfx("select");toast(`${c.name} voltou para a Mochila.`);
   }
   const specOf=e=>{try{const it=BAG_CONSUMABLE_BY_SLUG.get(e.src==="bag"?e.slug:e.apiName);return it?bagItemUseSpec(it):null;}catch(err){return null;}};
   /* itens de atributo e doces mexem na tela da ficha: só no Pokémon aberto */
@@ -511,7 +527,7 @@
   function teamPanel(e){
     const team=teamNow(),m=modes(e),mode=m.includes(ui.mode)?ui.mode:m[0],spec=mode==="use"?usableIn(e):null;
     if(!team.length)return "";
-    const cap=!e?"Arraste um item até um Pokémon, ou toque no item primeiro.":!m.length?(groupOf(e)==="ball"?"Poké Balls são lançadas, não usadas na Equipe.":"Este item não age direto em um Pokémon."):mode==="use"?`Em quem usar ${e.name}?`:`Quem vai segurar ${e.name}?`;
+    const cap=!e?"Arraste um item até um Pokémon, ou toque no item primeiro.":!m.length?(groupOf(e)==="ball"?"Poké Balls são lançadas, não usadas na Equipe.":"Este item não age direto em um Pokémon."):mode==="use"?`Em quem usar ${e.name}?`:window.hhZ?.info(e)?`Em quem encaixar ${e.name}? O item segurado continua livre.`:`Quem vai segurar ${e.name}?`;
     return `<section class="it8-team${e&&m.length?" live":""}" aria-label="Equipe"><header><b>Equipe</b>${m.length>1?`<div class="it8-mode" role="group" aria-label="O que fazer">${[["use","Usar"],["hold","Segurar"]].map(([k,l])=>`<button type="button" data-it="mode" data-v="${k}" aria-pressed="${mode===k}">${l}</button>`).join("")}</div>`:""}</header><p>${esc(cap)}</p>
       <div>${team.map(x=>{const hp=Math.max(0,Number(x.currentHp??x.maxHp??0)),mx=Math.max(1,Number(x.maxHp||1)),pc=Math.round(100*Math.min(hp,mx)/mx),im=pic(x),held=String(x.heldItem||"").trim(),rec=held?recordOf(x,held):null,need=spec&&needs(x,spec),c=(x.conditions||[]).filter(y=>HARD.includes(y));
         return `<button type="button" class="it8-mon${need?" need":""}${hp<=0?" ko":""}" data-it="target" data-p="${esc(String(x.id))}" ${e&&!m.length?"disabled":""} title="${esc(x.name)}${held?` · segura ${esc(held)}`:""}">
@@ -684,6 +700,7 @@
           <span class="it7-hold-txt"><small>${it?"Segurando":"Sem item"}</small><b>${it?esc(x.heldItem):"Toque para dar um item"}</b></span>
           ${arena?`<span class="it7-hold-arena" title="Funciona sozinho na Arena">⚔</span>`:""}
         </button>
+        ${(()=>{const z=window.hhZ?.info(x.gimmicks?.zMove?.crystal);return z?`<div class="it8-zslot"><img src="${window.hhZ.icon(z.type)}" alt=""><span><small>Encaixe Z</small><b>${esc(z.name)}</b></span><button type="button" class="it7-btn" data-it="takeZ" data-p="${esc(String(x.id))}">Tirar</button></div>`:"";})()}
         ${r&&r.tags.length?`<div class="it7-tags">${tagChips(r,3)}</div>`:""}
         ${x.vessel?`<p class="it7-vessel">🏺 Receptáculo ativo: era ${esc((x.vessel.base||[]).filter(Boolean).join("/"))}, agora é ${esc(types.join("/"))}</p>`:""}
         <div class="it7-slot-acts">${it?`<button type="button" class="it7-btn" data-it="take" data-p="${esc(String(x.id))}">Tirar</button>`:""}<button type="button" class="it7-btn${it?"":" go"}" data-it="pickFor" data-p="${esc(String(x.id))}">${it?"Trocar":"Dar item"}</button>${it?.custom?`<button type="button" class="it7-btn" data-it="fxfor" data-p="${esc(String(x.id))}">⚙ Efeito</button>`:""}</div>
@@ -712,6 +729,7 @@
     else if(a==="throw"){const e2=findEntry(ui.sel);if(e2?.slug){close();try{useBagItem(e2.slug);}catch(err){console.error(err);}}}
     else if(a==="buyq"){ui.buyN=Math.max(1,Math.min(99,(ui.buyN||1)+Number(b.dataset.d)));renderDetail();box.querySelector(`[data-it=buyq][data-d="${b.dataset.d}"]`)?.focus();}
     else if(a==="more"){ui.page++;renderList();}
+    else if(a==="takeZ"){const p=teamNow().find(x=>String(x.id)===b.dataset.p);if(p)takeZ(p);render();}
     else if(a==="take"){const p=(state.pokemon||[]).find(x=>String(x.id)===b.dataset.p);takeFrom(p);render();}
     else if(a==="pickFor"){ui.tab="bag";ui.group="held";ui.sel=null;ui.mode="hold";pour=true;render();toast("Escolha um item e toque no Pokémon que vai segurar.");}
     else if(a==="buy"){const e2=findEntry(ui.sel);if(!e2?.item)return;const m0=money();buy(e2.item,Number(b.dataset.n||1));const paid=money()<m0;if(paid)fly(box.querySelector(".it7-pedestal"),box.querySelector(".it7-logo"),face(e2,56));ui.buyN=1;render();if(paid)box.querySelector(".it7-wallet")?.classList.add("spent");}
@@ -763,5 +781,5 @@
   ["hh:render","hh:pokemonchange"].forEach(ev=>document.addEventListener(ev,()=>{if(reconcileAll())return;mountEntry();if(ui.open)render();}));
   setTimeout(reconcileAll,1200);
   if(document.readyState!=="loading")setTimeout(mountEntry,0);
-  window.hhItemsUI={giveTo,recordOf,reconcile,reconcileAll,open,close,interpret:read,groupOf,owned,altPrice,shopItems,ALT,addOfficial,ownedQty,removeEntry,render:()=>{if(ui.open)render();},ico,sprite,inv,esc,fmtMoney,get tab(){return ui.tab;}};
+  window.hhItemsUI={giveTo,takeZ,recordOf,reconcile,reconcileAll,open,close,interpret:read,groupOf,owned,altPrice,shopItems,ALT,addOfficial,ownedQty,removeEntry,render:()=>{if(ui.open)render();},ico,sprite,inv,esc,fmtMoney,get tab(){return ui.tab;}};
 })();

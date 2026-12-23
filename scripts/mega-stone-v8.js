@@ -8,7 +8,7 @@
    ============================================================ */
 (function(){
   "use strict";
-  const ICON="assets/items/mega-stone.png?v=1";
+  const ICON="assets/items/mega-stone.png?v=2";
   const ITEM={id:99001,apiName:"mega-stone",name:"Mega Stone",category:"mega-stones",categoryPt:"Mega Stone",cost:0,flingPower:80,
     description:"Segurado: Pedra Mega universal. Permite que o Pokémon que a segura Mega Evolua em qualquer uma das suas formas Mega, oficiais ou personalizadas. Substitui as pedras específicas (Charizardite, Lucarionite…).",automation:null};
   const norm=v=>{try{return normalizeItemSearch(v);}catch(e){return String(v||"").toLowerCase().replace(/[^a-z0-9]+/g,"-");}};

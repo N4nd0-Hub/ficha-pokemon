@@ -172,7 +172,7 @@
     }
     return officialCache.get(name);
   }
-  const spriteUrl=slug=>`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${encodeURIComponent(slug)}.png`;
+  const spriteUrl=slug=>window.hhZ?.info(slug)?window.pokeApiItemSpriteUrl(slug):`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${encodeURIComponent(slug)}.png`;
 
   function data(){
     const t=typeof ensureTrainerData==="function"?ensureTrainerData():(state.trainer||(state.trainer={}));

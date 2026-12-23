@@ -201,3 +201,5 @@ html body .it7 .it7-q{flex:1;min-width:0;min-height:40px;padding:0;border:0!impo
 /* a ficha atrás para de se mexer enquanto a Mochila está aberta */
 .it7{backdrop-filter:none;background:rgba(10,12,22,.76)}
 body.it7-open::before,body.it7-open::after,body.it7-open>:not(.it7),body.it7-open>:not(.it7) *,body.it7-open>:not(.it7) *::before,body.it7-open>:not(.it7) *::after{animation-play-state:paused!important}
+.g-power{--g:#b06cf0}
+.it8-zslot{display:flex;align-items:center;gap:10px;padding:5px 8px 5px 10px;border-radius:12px;background:rgba(255,255,255,.72);color:#181a24}.it8-zslot img{width:36px;height:36px;image-rendering:pixelated}.it8-zslot span{display:grid;flex:1;min-width:0}.it8-zslot small{font:600 12.5px var(--ui)!important}.it8-zslot b{font:700 14px var(--ui)!important}.it7 .it8-zslot .it7-btn{min-height:36px;padding:4px 12px}
