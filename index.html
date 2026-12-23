@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="hh-build" content="20261222e1">
+<meta name="hh-build" content="20261222f1">
 <meta charset="UTF-8" />
 <script src="scripts/lite-mode-v8.js?v=20261221a1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -70,11 +70,11 @@
   <link rel="stylesheet" href="styles/mesa-v7.css?v=20261207c1">
   <link rel="stylesheet" href="styles/gm-panel-v7.css?v=20261209c1">
 <link rel="stylesheet" href="styles/tm-gift-v7.css?v=20261127y1" />
-<link rel="stylesheet" href="styles/training-v7.css?v=20261128b3" />
+<link rel="stylesheet" href="styles/archive-v8.css?v=20261222f1" />
 <link rel="stylesheet" href="styles/stat-chart-v7.css?v=20261127q3" />
 <link rel="stylesheet" href="styles/mobile-polish-v6.css?v=20261125m" />
 <link rel="stylesheet" href="styles/encyclopedia-device-v6.css?v=20261109-archive-2" />
-<link rel="stylesheet" href="styles/pokedex-v7.css?v=20261211d1" />
+<link rel="stylesheet" href="styles/pokedex-v7.css?v=20261222f1" />
 <link rel="stylesheet" href="styles/combat-panels-v7.css?v=20261214r2" />
 <link rel="stylesheet" href="styles/destaque-v7.css?v=20261211g1" />
 <link rel="stylesheet" href="styles/nivel-v7.css?v=20261211g1" />
@@ -1306,97 +1306,96 @@
         </div>
       </div>
 
-      <div class="page misc-page-v5 tr7" id="page3">
-        <section class="tr7-hero" aria-labelledby="miscMenuTitle">
-          <div class="tr7-hero-art" id="tr7Art" aria-hidden="true"></div>
-          <div class="tr7-hero-copy">
-            <span class="tr7-kicker">PÁGINA 04 • CENTRO DE TREINAMENTO</span>
-            <h3 id="miscMenuTitle">Centro de Treinamento</h3>
-            <p id="tr7Sub">Ensine golpes novos: marque os sucessos de cada treino na mesa até o golpe ser aprendido.</p>
-          </div>
-          <div class="tr7-hero-stats" aria-label="Resumo dos treinos">
-            <div><span>Em treino</span><b id="miscOverviewTraining">0</b></div>
-            <div class="today"><span>Treino de hoje</span><b id="tr7Active">—</b></div>
-            <div><span>Prontos</span><b id="tr7Ready">0</b></div>
-            <div><span>TMs</span><b id="tr7Tms">0</b></div>
-          </div>
-        </section>
-
-        <ul class="tr7-rules" aria-label="Regras de treino">
-          <li><b>5</b><span>sucessos<br>golpe natural</span></li>
-          <li><b>10</b><span>ilegal, ovo<br>ou TM raro</span></li>
-          <li class="tm"><b>1</b><span>TM legal<br>para a espécie</span></li>
-          <li class="tm"><b>3</b><span>TM ilegal<br>(3 dias)</span></li>
-          <li class="crit"><b>+2</b><span>crítico vale<br>dois sucessos</span></li>
-          <li class="sun"><b>☀</b><span>1 treino ativo<br>por descanso</span></li>
-        </ul>
-
-        <div class="tr7-grid">
-          <section class="tr7-board" aria-labelledby="tr7BoardTitle">
-            <header class="tr7-board-head"><h2 id="tr7BoardTitle">Quadro de treinos</h2><small>O treino de hoje fica no topo. Golpes prontos aparecem com “Aprender”.</small></header>
-            <div class="training-list tr7-list" id="trainingMovesList"></div>
-          </section>
-
-          <aside class="tr7-side">
-            <section class="tr7-card tr7-new" aria-labelledby="tr7NewTitle">
-              <h2 id="tr7NewTitle"><span class="tr7-ico">＋</span>Novo treino</h2>
-              <div class="move-auto-tools tr7-search">
-                <input class="input" id="trainingMoveApiLookup" list="officialMoveSuggestions" placeholder="Buscar golpe oficial ou exclusivo…" />
-                <button class="btn" id="trainingMoveApiLookupBtn" type="button">🔎 Preencher</button>
-              </div>
-              <div class="move-auto-status" id="trainingMoveApiLookupStatus"></div>
-              <div class="training-form tr7-form">
-                <div class="field tr7-wide"><label for="trainingMoveName">Golpe</label><input class="input" id="trainingMoveName" placeholder="Ex.: Flamethrower" /></div>
-                <div class="field"><label for="trainingElementType">Tipo</label><input class="input" id="trainingElementType" placeholder="Ex.: Fire" /></div>
-                <div class="field"><label for="trainingCategory">Categoria</label><select class="input" id="trainingCategory"><option value="Physical">Físico</option><option value="Special">Especial</option><option value="Status">Status</option></select></div>
-                <div class="field"><label for="trainingPower">Power</label><input class="input" id="trainingPower" type="number" min="0" value="0" /></div>
-                <div class="field"><label for="trainingAccuracy">Precisão</label><input class="input" id="trainingAccuracy" type="number" min="0" max="90" value="90" /></div>
-                <div class="field tr7-wide"><label for="trainingMoveType">Tipo de treino</label><select class="input" id="trainingMoveType"><option value="natural">Natural · 5 sucessos</option><option value="rare">Ilegal / Ovo / TM raro · 10 sucessos</option></select></div>
-              </div>
-              <details class="tr7-more">
-                <summary>Efeito do golpe (opcional)</summary>
-                <div class="move-extra-form">
-                  <div class="field"><label for="trainingEffectChance">Chance do efeito (%)</label><input class="input" id="trainingEffectChance" type="number" min="0" max="100" value="0" /></div>
-                  <div class="field"><label for="trainingDescription">Descrição</label><textarea class="input" id="trainingDescription" placeholder="Ex.: 30% de chance de causar Paralysis…"></textarea></div>
-                </div>
-              </details>
-              <button class="btn primary training-start tr7-start" id="addTrainingMoveBtn" type="button">Começar treino</button>
-            </section>
-
-            <section class="tr7-card tr7-tms" aria-labelledby="tr7TmTitle">
-              <h2 id="tr7TmTitle"><span class="tr7-ico">💿</span>TMs na Mochila</h2>
-              <div id="tr7TmList" class="tr7-tmlist"></div>
-              <button class="btn tr7-tmopen" id="tr7TmOpen" type="button">Abrir o Criador de TM</button>
-            </section>
+      <div class="page misc-page-v5 ar8" id="page3" data-ar8-view="treino">
+        <nav class="ar8-tabs" role="tablist" aria-label="Seções do arquivo">
+          <button type="button" role="tab" data-ar8-tab="treino"><span class="ar8-ti" data-ico="dumbbell"></span><b>Treinos</b><em id="miscOverviewTraining">0</em></button>
+          <button type="button" role="tab" data-ar8-tab="tms"><span class="ar8-ti ar8-disc-ico"></span><b>TMs</b><em id="ar8Tms">0</em></button>
+          <button type="button" role="tab" data-ar8-tab="abil"><span class="ar8-ti" data-ico="star"></span><b>Abilities</b><em id="miscOverviewAbilities">0</em></button>
+          <button type="button" role="tab" data-ar8-tab="notas"><span class="ar8-ti" data-ico="mail"></span><b>Notas</b><em id="ar8NotesCount" hidden></em></button>
+        </nav>
+        <div class="ar8-folder">
+          <aside class="ar8-side">
+            <div class="ar8-id" id="ar8Id"></div>
+            <details class="ar8-rules" id="ar8Rules">
+              <summary>Regras de treino</summary>
+              <ul>
+                <li><b>5</b><span>sucessos para um golpe <strong>natural</strong></span></li>
+                <li><b>10</b><span>para golpe <strong>ilegal, de ovo ou TM raro</strong></span></li>
+                <li class="tm"><b>1</b><span>para <strong>TM legal</strong> da espécie</span></li>
+                <li class="tm"><b>3</b><span>para <strong>TM ilegal</strong> (3 dias)</span></li>
+                <li class="crit"><b>+2</b><span>um <strong>crítico</strong> vale dois sucessos</span></li>
+                <li class="sun"><b>1</b><span>treino ativo por <strong>descanso</strong></span></li>
+              </ul>
+            </details>
           </aside>
-        </div>
 
-        <div class="tr7-extras">
-          <details class="tr7-card tr7-fold" id="tr7Abilities">
-            <summary><span class="tr7-ico">✦</span><b>Abilities extras</b><small><span id="miscOverviewAbilities">0</span> na memória · <span id="abilityBankCount">379</span> no compêndio</small></summary>
-            <div class="tr7-fold-body">
-              <div class="misc-ability-tools misc-search-row">
-                <input class="input" id="abilitySystemLookup" list="systemAbilitySuggestions" placeholder="Buscar Ability, ex.: Adaptability..." />
-                <button class="btn" id="abilitySystemLookupBtn" type="button">🔎 Preencher</button>
+          <div class="ar8-sheet">
+            <section class="ar8-view" data-view="treino" role="tabpanel" aria-labelledby="miscMenuTitle">
+              <header class="ar8-head"><div><h3 id="miscMenuTitle">Treinos</h3><p id="ar8Sub"></p></div><button class="ar8-btn go" id="ar8NewBtn" type="button" aria-expanded="false" aria-controls="ar8New">Novo treino</button></header>
+              <section class="ar8-new" id="ar8New" hidden aria-label="Novo treino">
+                <div class="ar8-new-form">
+                  <h4><i>1</i>Qual golpe?</h4>
+                  <div class="ar8-search">
+                    <input class="input" id="trainingMoveApiLookup" list="officialMoveSuggestions" placeholder="Nome do golpe, ex.: Flamethrower" aria-label="Buscar golpe" />
+                    <button class="ar8-btn" id="trainingMoveApiLookupBtn" type="button">Buscar</button>
+                  </div>
+                  <div class="move-auto-status ar8-status" id="trainingMoveApiLookupStatus" role="status"></div>
+                  <details class="ar8-manual" id="ar8Manual">
+                    <summary>Preencher ou ajustar à mão</summary>
+                    <div class="ar8-form">
+                      <div class="field wide"><label for="trainingMoveName">Golpe</label><input class="input" id="trainingMoveName" placeholder="Ex.: Flamethrower" /></div>
+                      <div class="field"><label for="trainingElementType">Tipo</label><input class="input" id="trainingElementType" placeholder="Ex.: Fire" /></div>
+                      <div class="field"><label for="trainingCategory">Categoria</label><select class="input" id="trainingCategory"><option value="Physical">Físico</option><option value="Special">Especial</option><option value="Status">Status</option></select></div>
+                      <div class="field"><label for="trainingPower">Power</label><input class="input" id="trainingPower" type="number" min="0" value="0" /></div>
+                      <div class="field"><label for="trainingAccuracy">Precisão</label><input class="input" id="trainingAccuracy" type="number" min="0" max="90" value="90" /></div>
+                      <div class="field"><label for="trainingEffectChance">Chance do efeito (%)</label><input class="input" id="trainingEffectChance" type="number" min="0" max="100" value="0" /></div>
+                      <div class="field wide"><label for="trainingDescription">Efeito</label><textarea class="input" id="trainingDescription" placeholder="Ex.: 30% de chance de causar Paralysis…"></textarea></div>
+                    </div>
+                  </details>
+                  <h4><i>2</i>Como ele aprende?</h4>
+                  <div class="ar8-kinds" role="radiogroup" aria-label="Tipo de treino">
+                    <button type="button" role="radio" data-kind="natural"><b>5</b><span><strong>Natural</strong>A espécie aprende este golpe</span></button>
+                    <button type="button" role="radio" data-kind="rare"><b>10</b><span><strong>Ilegal, ovo ou TM raro</strong>Fora da lista da espécie</span></button>
+                  </div>
+                  <select id="trainingMoveType" hidden aria-hidden="true" tabindex="-1"><option value="natural">Natural</option><option value="rare">Raro</option></select>
+                  <p class="ar8-legal" id="ar8Legal" role="status"></p>
+                </div>
+                <div class="ar8-new-prev"><small>Prévia da ficha</small><div id="ar8Preview"></div><button class="ar8-btn go" id="addTrainingMoveBtn" type="button">Começar treino</button></div>
+              </section>
+              <div id="ar8Today"></div>
+              <div class="training-list ar8-list" id="trainingMovesList"></div>
+              <div id="ar8Log"></div>
+            </section>
+
+            <section class="ar8-view" data-view="tms" role="tabpanel" aria-label="TMs">
+              <header class="ar8-head"><div><h3>TMs na Mochila</h3><p>Usar um TM começa o treino e gasta o disco.</p></div><button class="ar8-btn" id="ar8TmOpen" type="button">Criador de TM</button></header>
+              <div class="ar8-discs" id="ar8TmList"></div>
+            </section>
+
+            <section class="ar8-view" data-view="abil" role="tabpanel" aria-label="Abilities">
+              <header class="ar8-head"><div><h3>Abilities</h3><p>Hidden Abilities, formas alternativas e efeitos extras. O compêndio tem <span id="abilityBankCount">379</span>.</p></div></header>
+              <div id="ar8Active"></div>
+              <div class="ar8-abadd">
+                <div class="ar8-search"><input class="input" id="abilitySystemLookup" list="systemAbilitySuggestions" placeholder="Buscar Ability, ex.: Adaptability" aria-label="Buscar Ability" /><button class="ar8-btn" id="abilitySystemLookupBtn" type="button">Buscar</button></div>
+                <div class="move-auto-status ar8-status" id="abilitySystemLookupStatus" role="status"></div>
+                <datalist id="systemAbilitySuggestions"></datalist>
+                <input class="input" id="memoryAbilityName" placeholder="Nome da Ability" aria-label="Nome da Ability" />
+                <textarea class="input" id="memoryAbilityDescription" placeholder="Descrição ou efeito" aria-label="Descrição da Ability"></textarea>
+                <button class="ar8-btn go" id="addMemoryAbilityBtn" type="button">Guardar Ability</button>
               </div>
-              <div class="move-auto-status" id="abilitySystemLookupStatus"></div>
-              <datalist id="systemAbilitySuggestions"></datalist>
-              <div class="misc-ability-entry">
-                <div class="ability-create-grid"><input class="input" id="memoryAbilityName" placeholder="Nome da Ability" /><button class="btn primary" id="addMemoryAbilityBtn" type="button">＋ Adicionar</button></div>
-                <textarea class="input" id="memoryAbilityDescription" placeholder="Descrição / efeito..."></textarea>
-              </div>
-              <div class="section-helper">Abilities secundárias, Hidden Abilities, formas alternativas ou efeitos extras. A Ability principal continua na página Geral.</div>
-              <div class="ability-memory-list" id="abilityMemoryList"></div>
-            </div>
-          </details>
-          <details class="tr7-card tr7-fold" id="tr7Notes">
-            <summary><span class="tr7-ico">✎</span><b>Anotações do Pokémon</b><small>campanha · evolução · peculiaridades</small></summary>
-            <div class="tr7-fold-body"><textarea class="input notes-area" id="pokemonNotes" placeholder="Personalidade, histórico, peculiaridades, evolução, treinos, informações da campanha..."></textarea></div>
-          </details>
+              <div class="ability-memory-list ar8-abil" id="abilityMemoryList"></div>
+            </section>
+
+            <section class="ar8-view" data-view="notas" role="tabpanel" aria-label="Anotações">
+              <header class="ar8-head"><div><h3>Anotações</h3><p id="ar8NotesInfo">Salva sozinho enquanto você escreve.</p></div></header>
+              <div class="ar8-stamps" role="group" aria-label="Inserir título"><button type="button" data-stamp="Personalidade">Personalidade</button><button type="button" data-stamp="Histórico">Histórico</button><button type="button" data-stamp="Objetivos">Objetivos</button><button type="button" data-stamp="Evolução">Evolução</button><button type="button" data-stamp="Campanha">Campanha</button><button type="button" data-stamp="@data">Data de hoje</button></div>
+              <textarea class="notes-area ar8-notes" id="pokemonNotes" aria-label="Anotações do Pokémon" placeholder="Personalidade, histórico, objetivos, promessas da campanha…"></textarea>
+            </section>
+          </div>
         </div>
 
         <!-- Itens e PPg agora vivem na Mochila e na página 01; os campos ficam escondidos para a ficha continuar funcionando -->
-        <div class="tr7-legacy" hidden aria-hidden="true">
+        <div class="ar8-legacy" hidden aria-hidden="true">
           <b id="miscOverviewPpg">0 / 15</b><b id="miscOverviewItems">0</b>
           <section class="panel misc-option-panel misc-option-items" data-misc-key="items">
             <div class="panel-head">
@@ -2484,7 +2483,7 @@
 
 <script src="scripts/qd-text-v7.js?v=20261127r1"></script>
 <script src="scripts/item-rules-v7.js?v=20261209a1"></script>
-<script src="scripts/app-core.js?v=20261222a1"></script>
+<script src="scripts/app-core.js?v=20261222f1"></script>
 <script src="scripts/effects-pt-data-v8.js?v=20261217h1"></script>
 <script src="scripts/effects-pt-v8.js?v=20261217h1"></script>
 <script src="scripts/domains-v8.js?v=20261218o1"></script>
@@ -2497,7 +2496,7 @@
   <script src="scripts/pokedex-device-v6.js?v=20261211d1" defer></script>
   <script src="scripts/encyclopedia-device-v6.js?v=20261109-archive" defer></script>
   <script src="scripts/pixel-icons-v8.js?v=20261214p1" defer></script>
-  <script src="scripts/classic-ui-v6.js?v=20261214h1" defer></script>
+  <script src="scripts/classic-ui-v6.js?v=20261222f1" defer></script>
   <script src="scripts/pc-box-v6.js?v=20261109-pc-slide" defer></script>
   <script src="scripts/summary-v6.js?v=20261217e1" defer></script>
   <script src="scripts/evolution-v7.js?v=20261201c1" defer></script>
@@ -2507,7 +2506,7 @@
   <script src="scripts/update-check-v7.js?v=20261126u1" defer></script>
   <script src="scripts/items-v7.js?v=20261217f1" defer></script>
   <script src="scripts/tm-gift-v7.js?v=20261203a1" defer></script>
-  <script src="scripts/training-v7.js?v=20261128b2" defer></script>
+  <script src="scripts/archive-v8.js?v=20261222f1" defer></script>
   <script src="scripts/stat-chart-v7.js?v=20261127q3" defer></script>
   <script src="scripts/trainer-card-looks-v8.js?v=20261222d1" defer></script>
   <script src="scripts/trainer-card-v6.js?v=20261222d1" defer></script>

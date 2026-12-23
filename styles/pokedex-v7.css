@@ -133,13 +133,6 @@ html[data-sheet-mode="pokedex"] body .sheet .bt-cmd{font:700 11px var(--cl-pixel
 @media (prefers-reduced-motion:reduce){html[data-sheet-mode="pokedex"] .sheet>.full-pokedex-hardware,html[data-sheet-mode="pokedex"] body .topbar.dx7-in-lid .tb-btn{transition:none!important}}
 
 /* ---------- Centro de Treinamento (Arquivo) no visor ---------- */
-html[data-sheet-mode="pokedex"] .sheet .tr7{--ink:#03090d;--paper:#102835;--soft:#0d222d;--mut:#8fb6c6;color:#e3f6ff}
-html[data-sheet-mode="pokedex"] .sheet .tr7 :is(.tr7-rules span,.tr7-count){color:#cfe9f3}
-html[data-sheet-mode="pokedex"] .sheet .tr7 :is(.tr7-hero-stats .today,.tr7-acts .tr7-today){background:#3a3410!important;color:#ffe58a}
-html[data-sheet-mode="pokedex"] .sheet #page3.tr7 .tr7-move.done{background:linear-gradient(180deg,#123826,#102835)!important}
-html[data-sheet-mode="pokedex"] .sheet .tr7 :is(.tr7-tm,.tr7-x){background:#0d222d;color:#e3f6ff}
-html[data-sheet-mode="pokedex"] .sheet .tr7 .tr7-kind{color:#0d151b}
-html[data-sheet-mode="pokedex"] .sheet .tr7 .tr7-board{background:#06141b;box-shadow:0 5px 0 var(--ink),inset 0 0 0 2px #1e4757}
 
 /* Botão de aparência na tampa: quadrado, sem esticar */
 html[data-sheet-mode="pokedex"] body .topbar.dx7-in-lid .tb-btn{flex:none!important}
