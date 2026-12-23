@@ -291,3 +291,5 @@ html body .modal.gx-modal .btn.primary:not(.small),html body .modal.gx-modal .gi
 .gx-fix-acts{display:grid;gap:7px}.gx-fix-acts button{min-height:42px;padding:7px 15px;border:2px solid #181a24;border-radius:10px;background:#ffd23f;color:#2a1c00;font:800 14px var(--ui)!important;cursor:pointer;box-shadow:0 3px 0 #181a24}.gx-fix-acts button.off{min-height:36px;background:#fff;color:#181a24}.gx-fix-acts button:active{transform:translateY(3px);box-shadow:none}.gx-fix-acts button:focus-visible{outline:3px solid #2b6fe0;outline-offset:2px}
 .gx-modal-tera .gx-gem.fixed{outline:3px solid #ffd23f;outline-offset:-1px}.gx-modal-tera .gx-gem.fixed>span::before{content:"★ ";color:#a86a00}
 @media (max-width:560px){.gx-fix{grid-template-columns:auto minmax(0,1fr)}.gx-fix-acts{grid-column:1/-1;grid-auto-flow:column;grid-auto-columns:1fr}.gx-fix-acts button.off{min-height:42px}}
+
+html body .modal.gx-modal .gimmick-modern-orb img.gx-still{width:32px;height:32px;padding:0;animation:none;image-rendering:pixelated}

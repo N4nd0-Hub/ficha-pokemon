@@ -98,3 +98,5 @@ html body .modal .mg8 .mg8-build :is(.input,.textarea){width:100%;min-height:42p
   .mg8-types>span{padding:2px 8px 2px 3px;font-size:13px}.mg8-act,.mg8-info,.mg8-nums{grid-template-columns:1fr}.mg8-forms{grid-template-columns:1fr}.mg8-stone button{width:100%}.mg8-art{grid-template-columns:1fr}.mg8-box{padding:13px 11px}.mg8-row{grid-template-columns:58px minmax(30px,1fr) 84px 38px;gap:7px}
 }
 @media (prefers-reduced-motion:reduce){.mg8 *,.mg8 *::before,.mg8 *::after{animation:none!important;transition:none!important}.mg8-helix i::before{transform:translateY(calc((var(--n) - 5.5)*8px))}.mg8-helix i::after{transform:translateY(calc((5.5 - var(--n))*8px))}}
+
+.mg8-artbtn[hidden]{display:none!important}html body .modal .mg8 .mg8-artbtn{justify-self:center;margin:10px auto 0;display:block;padding:10px 18px;border:3px solid var(--ink);border-radius:12px;background:#fff;color:#1a1d29;font-size:15px!important;font-weight:700!important;cursor:pointer;box-shadow:0 3px 0 var(--ink)}

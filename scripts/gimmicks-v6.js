@@ -79,7 +79,7 @@
     modal.classList.add("gx-modal",`gx-modal-${k}`);
     modal.insertAdjacentHTML("afterbegin",`<div class="gx-bg" aria-hidden="true"><i></i><i></i><i></i></div>`);
     const sym=modal.querySelector(".gimmick-modern-hero-symbol");
-    const art=(sz)=>PXI(m.px,sz)||`<img src="${m.icon}" alt="">`;
+    const art=(sz)=>k==="mega"?`<img class="gx-px gx-still" src="${window.hhMegaStone?.icon||"assets/items/mega-stone.png?v=2"}" alt="">`:PXI(m.px,sz)||`<img src="${m.icon}" alt="">`;
     if(sym)sym.innerHTML=`<span class="gx-orbit"></span>${art(56)}`;
     const orb=modal.querySelector(".gimmick-modern-orb");
     if(orb)orb.innerHTML=art(32);
