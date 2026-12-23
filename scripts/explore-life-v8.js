@@ -27,7 +27,7 @@
       if(!window.hhArena?.wild){c.toast("A Arena ainda está carregando.");return false;}
       ui.busy=true;await c.cover(cv);ui.busy=false;ui.fighting=true;document.body.classList.add("ex7-battle");c.root.hidden=true;document.body.classList.remove("ex7-open");
       const back=()=>{ui.fighting=false;document.body.classList.remove("ex7-battle");c.root.hidden=false;document.body.classList.add("ex7-open");};
-      const ok=await window.hhArena.wild({scene:c.scene(),area:c.area()?.name||"",teamHp:c.exp().teamHp,weather:c.cond().w.battle||"",...opt,onEnd:res=>{back();const e=c.exp();if(e)Object.assign(e.teamHp,res.teamHp||{});try{window.hhLife?.onBattle(c.team(),e.teamHp,!!res.won);}catch(err){}onEnd(res);}});
+      const ok=await window.hhArena.wild({scene:c.scene(),area:c.area()?.name||"",teamHp:c.exp().teamHp,weather:c.cond().w.battle||"",boost:window.hhFood?.boost(),...opt,onEnd:res=>{back();const e=c.exp();if(e)Object.assign(e.teamHp,res.teamHp||{});try{window.hhLife?.onBattle(c.team(),e.teamHp,!!res.won);}catch(err){}onEnd(res);}});
       if(!ok)back();await c.reveal();return ok;
     }
     const gains=res=>(res.gains||[]).map(x=>`${x.m.name} +${x.n} PPg`).join(", ");
@@ -63,7 +63,7 @@
     function after(n,crew,foes,res){
       const tr=n.tr,bal=!!tr.bal,lv=Math.max(...foes.map(f=>f.level)),lines=[];grace=5;
       if(res.won){
-        st().beat[tr.key]=bkey(tr);const win=Math.round(lv*20*foes.length*(tr.hard?1.5:1)/10)*10;money(win);
+        st().beat[tr.key]=bkey(tr);const win=Math.round(lv*20*foes.length*(tr.hard?1.5:1)*(window.hhFood?.has("ouro")?1.5:1)/10)*10;money(win);
         lines.push(tr.win,`Você ganhou ${br(win)}${gains(res)?`. ${gains(res)}`:""}.`);
         let got=null;if(Math.random()<(bal||tr.hard?.6:.25)){const l=c.rollLoot(tr.hard?"chest":"wild",tr.types);if(l.slug){c.giveItem(l.slug,l.n);got={...l,name:c.itemName(l.slug)};lines.push(`${tr.name} deixou ${got.name} ×${l.n} com você.`);}}
         if(bal){const w=st();w.bal=Number(w.bal||0)+1;if(tr.bal===2)w.balX=w.bal;const s=w.stolen;if(s&&(s.money||Object.keys(s.items||{}).length)){if(s.money)money(s.money);for(const k in s.items)c.giveItem(k,s.items[k]);lines.push(`Você recuperou o que a Balance tinha levado: ${lootText(s)}.`);delete w.stolen;}}
@@ -163,7 +163,7 @@
     function raidEnd(K,res){
       RD=null;clearInterval(beatT);const f=K.foe,foe={...f,maxHp:f.base,stats:{...f.stats,hp:f.base}},won=!!res.won;grace=5;
       if(!won){c.setHp(c.hpNow()-5);const msg=res.outcome==="timeout"?`O tempo acabou e ${f.name} foi embora.`:`${f.name} foi forte demais desta vez.`;c.log(msg,"bad");refresh();c.render();if(!fall(`${msg} O time foi curado no Centro Pokémon.`))W().say("",[msg,"Dá para tentar de novo enquanto a toca estiver brilhando."]);return;}
-      st().raids={[K.key]:1,...Object.fromEntries(Object.entries(st().raids).slice(-20))};const n=f.level*K.stars*30;money(n);const O=[];for(let i=0;i<K.stars-1;i++){const l=c.rollLoot("boss",f.types);if(l.slug){c.giveItem(l.slug,l.n);O.push({...l,name:c.itemName(l.slug)});}}
+      st().raids={[K.key]:1,...Object.fromEntries(Object.entries(st().raids).slice(-20))};const n=Math.round(f.level*K.stars*30*(window.hhFood?.has("ouro")?1.5:1));money(n);const O=[];for(let i=0;i<K.stars-1;i++){const l=c.rollLoot("boss",f.types);if(l.slug){c.giveItem(l.slug,l.n);O.push({...l,name:c.itemName(l.slug)});}}
       c.team().forEach(p=>{if(!c.exp().teamHp[p.id]?.fainted)window.hhLife?.addHappy(p,3);});c.log(`Raid vencida: ${f.name}! ${br(n)}${O.length?` e ${O.map(l=>`${l.name} ×${l.n}`).join(", ")}`:""}.`,"good");ui.drop={L:[...O,{money:n,name:br(n)}],text:"A raid deu"};refresh();lights(W().cur);
       if(res.outcome==="catch")c.openCapture({foe,info:{...(res.foe||{}),pct:0,fainted:true},inBattle:false});else c.render();
     }

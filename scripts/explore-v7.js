@@ -221,7 +221,8 @@
     return w.kind;
   }
   const cond=()=>{const wk=weatherNow(),tk=timeOfDay();return {wk,tk,w:WEATHER[wk],t:TOD[tk]};};
-  const costOf=k=>(TERRAIN[k]?.cost||1)+(cond().w.cost?.[k]||0);
+  const FD=k=>!!window.hhFood?.has(k);
+  const costOf=k=>{const c=(TERRAIN[k]?.cost||1)+(cond().w.cost?.[k]||0);return FD("folego")?c/2:c;};
   const condChip=(cls="")=>{const c=cond();return `<span class="ex7-cond ${cls} wx-${c.wk} tod-${c.tk}" title="${esc(c.w.tip)}${c.t.types?` · ${c.t.label}: ${c.t.types.map(t=>TYPE_PT[t]).join(", ")} aparecem mais`:""}">${c.t.ico} ${c.t.label} · ${c.w.ico} ${c.w.label}</span>`;};
 
   /* ---------- Chefes de área: um Pokémon forte e único em cada área.
@@ -312,7 +313,7 @@
   const invItems=()=>{const t=trainer();return Array.isArray(t.inventory?.items)?t.inventory.items:[];};
   const FOOD_RX=/comida|ra[çc][ãa]o|lanche|sandu[íi]che|refei[çc][ãa]o|marmita|p[ãa]o\b|fruta|carne|peixe|bolo|biscoito|chocolate|ma[çc][ãa]|onigiri|curry|sopa|ensopado|mantimento|provis/i;
   function foods(){
-    return invItems().filter(i=>Number(i.qty||0)>0&&(i.key==="food"||FOOD_RX.test(i.name||""))&&!/pok[eé]\s*mon|pokefood|pok[eé]food/i.test(`${i.name} ${i.key||""}`)).map(i=>{
+    return invItems().filter(i=>Number(i.qty||0)>0&&(i.key==="food"||FOOD_RX.test(i.name||""))&&!/^Prato do Chalé/.test(i.desc||"")&&!/pok[eé]\s*mon|pokefood|pok[eé]food/i.test(`${i.name} ${i.key||""}`)).map(i=>{
       const m=String(i.desc||"").match(/(\d+)\s*%\s*d[ae]\s*Vida/i);
       return {i,pct:m?clamp(Number(m[1]),5,100):i.key==="food"?30:25};
     });
@@ -354,8 +355,9 @@
     const downN=teamState().filter(x=>x.fainted).length;
     const tab=ui.camp,eL=coolLeft("eatAt"),rL=coolLeft("restAt"),mx=maxHp(),h=hpNow();
     const fl=foods(),ro=restOptions(),kit=hasKit();
+    const F8=window.hhFood,dl=F8?.list()||[],dishes=dl.length?`<p class="ex7-hint">Pratos do Chalé: sem espera, até 2 efeitos juntos.</p><div class="ex7-camplist">${dl.map(({q,n})=>`<button type="button" class="ex7-campopt" data-ex="dish" data-v="${q.id}"><span class="ex7-campico">${W8()?.art?`<img src="${W8().art("ic_"+q.id)}" alt="" width="34" height="34" style="image-rendering:pixelated">`:""}</span><span><b>${esc(q.n)} ×${n}</b><small>${esc(F8.text(q))}</small></span></button>`).join("")}</div>`:"";
     const body=tab==="eat"
-      ?(eL?`<p class="ex7-cool">Você já comeu nesta hora. Próxima refeição em <b>${fmtTime(eL)}</b>.</p>`:"")+
+      ?dishes+(eL?`<p class="ex7-cool">Você já comeu nesta hora. Próxima refeição em <b>${fmtTime(eL)}</b>.</p>`:"")+
        (fl.length?`<div class="ex7-camplist">${fl.map(f=>{const g=Math.min(Math.ceil(mx*f.pct/100),Math.ceil(mx-h));return `<button type="button" class="ex7-campopt" data-ex="eat" data-v="${esc(f.i.id)}" ${eL?"disabled":""}><span class="ex7-campico">${px("meat",28)}</span><span><b>${esc(f.i.name)}</b><small>+${f.pct}% da Vida (+${g}) · você tem ×${Number(f.i.qty)}</small></span></button>`;}).join("")}</div>`
         :`<p class="ex7-empty">Nenhuma comida no Inventário de Viagem. Compre <b>Comida Comum</b> na loja (Inventário → Loja).</p>`)
       :(rL?`<p class="ex7-cool">Você já descansou nesta hora. Próximo descanso em <b>${fmtTime(rL)}</b>.</p>`:"")+
@@ -478,7 +480,7 @@
     return true;
   }
   /* sorteio de achados (tabelas em loot-v8.js): não repete os últimos e melhora com o grupo por perto */
-  const luck=()=>{const n=W8()?.cur?(W8().peers||[]).filter(o=>o.map===W8().cur.id).length:0;return Math.min(3,n)*.25+(weatherNow()==="clear"?.1:0);};
+  const luck=()=>{const n=W8()?.cur?(W8().peers||[]).filter(o=>o.map===W8().cur.id).length:0;return Math.min(3,n)*.25+(weatherNow()==="clear"?.1:0)+(FD("sorte")?.5:0);};
   function rollLoot(source=false,types=[]){
     const src=source===true?"chest":source||"ground";
     if(src==="ground"&&Math.random()<.1)return {money:R(4,14)*50};
@@ -591,7 +593,7 @@
     ui.busy=true;await cover(foe.boss?"boss":"versus");ui.busy=false;ui.fighting=true;document.body.classList.add("ex7-battle");
     root.hidden=true;document.body.classList.remove("ex7-open");
     const C=cond();
-    const ok=await window.hhArena.wild({foe,scene:sceneOf(foe),area:a.name,teamHp:e.teamHp,weather:C.w.battle||"",
+    const ok=await window.hhArena.wild({foe,scene:sceneOf(foe),area:a.name,teamHp:e.teamHp,weather:C.w.battle||"",boost:window.hhFood?.boost(),
       onBall:(info,cb)=>{openCapture({foe,info,inBattle:true,cb});},
       onEnd:res=>afterBattle(foe,res)});
     if(!ok){ui.fighting=false;document.body.classList.remove("ex7-battle");root.hidden=false;document.body.classList.add("ex7-open");}else if(e.world)W8().beat?.();
@@ -680,6 +682,7 @@
     if(C.info.fainted){
       if(C.foe.rarity==="common"||C.foe.rarity==="uncommon")return {auto:true,value:100,parts:[[`Desmaiado · ${rar.label}`,"auto"]]};
       const f=C.foe.rarity==="rare"?50:20;const v=clamp(f+(crit?10:0),5,95);
+      if(FD("captura"))return {auto:false,value:clamp(v+10,5,95),parts:[[`Desmaiado · ${rar.label}`,f],...(crit?[["Arremesso crítico",10]]:[]),["Moqueca",10]]};
       return {auto:false,value:v,parts:[[`Desmaiado · ${rar.label}`,f],...(crit?[["Arremesso crítico",10]]:[])]};
     }
     const pct=Math.round((C.info.pct??1)*100);
@@ -687,7 +690,7 @@
     const diff=C.foe.level-C.myLevel;
     const parts=[["Base",30],[`Vida ${pct}%`,lifeMod(pct)],[e?.name||"Poké Ball",bb.bonus],[`Nível (${diff>=0?"+":""}${diff})`,levelMod(diff)],[`Raridade · ${rar.label}`,rar.mod]];
     if(st)parts.push([st.label,st.mod]);
-    if(crit)parts.push(["Arremesso crítico",10]);
+    if(crit)parts.push(["Arremesso crítico",10]);if(FD("captura"))parts.push(["Moqueca",10]);
     const raw=parts.reduce((s,[,v])=>s+v,0);
     return {auto:false,value:clamp(raw,5,95),raw,parts};
   }
@@ -1395,10 +1398,11 @@
     return `<b>${esc(m.name)}</b>${p>=0?`<span class="w8-pct" title="Área explorada"><i style="width:${p}%"></i></span><small>${p}%${bs?done?" · 🏆":wst().woke[k]?" · 👑 acordou":" · 👑":""}</small>`:""}${n?`<small>👥 ${n}</small>`:""}`;
   }
   function paintWorld(){const el=root.querySelector(".w8-info");if(el)el.innerHTML=worldInfo();}
+  const foodChip=()=>{const F=window.hhFood,A=F?.active()||[];return A.length?`<span class="w8-sky w8-food" title="${esc(A.map(a=>`${F.FX[a.k].n}: ${F.FX[a.k].d}`).join(". "))}">${A.map(a=>`${F.FX[a.k].ic}<small>${fmtTime(a.end-Date.now())}</small>`).join("")}</span>`:"";};
   function worldView(){
     const c=cond(),ts=teamState();
     return `<div class="w8-wrap"><span data-worldslot></span>
-      <div class="w8-top"><div class="w8-info">${worldInfo()}</div><span class="w8-sky" title="${esc(c.w.tip)}">${c.t.ico} ${c.w.ico}</span>${hpBar()}
+      <div class="w8-top"><div class="w8-info">${worldInfo()}</div><span class="w8-sky" title="${esc(c.w.tip)}">${c.t.ico} ${c.w.ico}</span>${foodChip()}${hpBar()}
         <nav class="w8-bar" aria-label="Exploração"><button type="button" data-ex="wmap" title="Mapa-múndi">${px("compass",20)}<span>Mundo</span></button><button type="button" data-ex="wmini" aria-pressed="${!!W8()?.miniOn()}" title="Mapinha (M)">${px("pin",20)}<span>Mapa</span></button><button type="button" data-ex="wteam" aria-pressed="${!!ui.wteam}" title="Equipe">${I8("pokeball",20)}<span>Equipe</span></button>${PORY?`<button type="button" class="py-call" data-ex="wpory" title="Chamar o Pory: PC, cura e venda"><i></i><span>Pory</span></button>`:""}<button type="button" data-ex="wgroup" aria-pressed="${!!ui.wgroup}" title="Grupo"><i>👥</i><span>Grupo</span></button><button type="button" data-ex="wbag" title="Mochila">${I8("bag",20)}<span>Mochila</span></button><button type="button" data-ex="camp" data-v="eat" title="Comer">${px("meat",20)}<span>Comer</span></button><button type="button" data-ex="camp" data-v="rest" title="Descansar">${px("tent",20)}<span>Dormir</span></button>${netOn()?`<button type="button" data-ex="wemote" title="Falar e gesticular"><i>💬</i><span>Falar</span></button>`:""}<button type="button" class="opt" data-ex="wrun" aria-pressed="${!!W8()?.running}" title="Correr sempre (toque no Shift)"><i>👟</i><span>Correr</span></button><button type="button" class="opt" data-ex="looks" title="Trocar boneco"><img src="${TS().url(myLook())}" alt=""><span>Boneco</span></button>${document.documentElement.requestFullscreen?`<button type="button" class="opt" data-ex="wfull" aria-pressed="${!!document.fullscreenElement}" title="Tela cheia"><i>⛶</i><span>Tela</span></button>`:""}<button type="button" data-ex="close" title="Sair">${px("door",20)}<span>Sair</span></button></nav></div>
       ${ui.wteam?`<aside class="w8-team">${ts.length?`<ul class="ex7-team">${ts.map(x=>`<li class="${x.fainted?"out":""}"><img src="${esc(pImg(x.p))}" alt="" width="34" height="34"><span><b>${esc(x.p.name)}</b><small>Lv. ${Number(x.p.level||1)}</small><i class="ex7-hp"><i style="width:${Math.round(x.pct*100)}%" class="${x.pct<=.25?"low":x.pct<=.5?"mid":""}"></i></i></span></li>`).join("")}</ul>`:`<p class="ex7-empty">Ponha Pokémon na Equipe para batalhar.</p>`}</aside>`:""}
       ${ui.wgroup?groupPanel():""}${ui.wgift?giftModal():""}${ui.ev&&ui.ev.kind!=="alert"?evModal():""}${ui.pwd?pwdModal():""}</div>`;
@@ -1441,6 +1445,7 @@
     if(a==="guide"){ui.guide=ui.guide===v?"":v;sfx("select");render();return;}
     if(a==="wgo"){if(!team().length){toast("Ponha Pokémon na Equipe antes de sair.");return;}ui.view="world";sfx("page");startWorld();render();W8().focus();return;}
     if(a==="wpory"){PORY?.call();return;}
+    if(a==="dish"){if(window.hhFood?.eat(v)){ui.camp=null;render();}return;}
     if(a.startsWith("raid-")&&LIFE?.click(a))return;
     if(/^gm-(rob|raid|life)$/.test(a)&&gm.on){ui.gm=false;render();LIFE?.[{"gm-rob":"gmRob","gm-raid":"gmRaid","gm-life":"gmReset"}[a]]();return;}
     if(a==="wmap"){W8().stop();keepPos(true);ui.view="map";ui.mapSel=null;sfx("page");render();return;}
@@ -1540,5 +1545,5 @@
   function refreshHub(){try{if(!document.getElementById("hhArena")?.hidden)document.dispatchEvent(new CustomEvent("hh:render"));}catch(e){}}
   /* Modo Mestre compartilhado com a Mochila (Baú do Mestre) */
   window.hhGm={isOn:()=>!!gm.on,async unlock(pwd){let h="";try{h=await sha("hh-gm:"+pwd);}catch(e){}if(h!==GM_HASH)return false;gm.on=true;gmSave();try{render();}catch(e){}return true;},lock(){gm.on=false;gmSave();}};
-  window.hhExplore={open,close,accept,REGIONS,hpNow,maxHp,get state(){return X();}};
+  window.hhExplore={restore({vida=0,team:tm=false}={}){if(vida)setHp(hpNow()+Math.ceil(maxHp()*vida));if(tm&&X().exp)X().exp.teamHp={};paintHp();save();},open,close,accept,REGIONS,hpNow,maxHp,get state(){return X();}};
 })();

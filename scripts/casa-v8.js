@@ -82,6 +82,8 @@
     if(d.poster!=="nenhum")L.push({t:d.poster==="montanha"?"painting":d.poster==="insignia"?"badgeframe":"poster",x:6,y:-1});return L;
   }
   function layoutOf(k){if(E?.k===k)return E.layout;const r=data(k);if(!Array.isArray(r.layout))return defLayout(k);const zz=zoneOf(k),L=r.layout.slice(0,max(k)).filter(o=>o&&FURN[o.t]).map(o=>{const F=FURN[o.t],q={t:o.t,x:Math.max(0,Math.min(zz.w-F.w,o.x|0)),y:F.wall?-1:Math.max(0,Math.min(zz.h-F.h,o.y|0))};if(HEX.test(o.c||""))q.c=o.c;if(o.fx)q.fx=1;if(Number(o.mon)>0)q.mon=Number(o.mon);return q;});
+    // peças macias empilhadas no mesmo quadrado: fica só a de cima
+    for(let i=L.length-1;i>=0;i--){if(SOFT.has(L[i].t)&&L.some((o,j)=>j>i&&SOFT.has(o.t)&&o.x===L[i].x&&o.y===L[i].y))L.splice(i,1);}
     // quartos arrumados na casa antiga tinham a janela na parede: ela continua lá
     if(!r.v){const z=zoneOf(k);for(const x of [7,8,5,3,1])if(valid(k,L,"window",x,-1)){L.push({t:"window",x,y:-1});break;}}return L;}
 
@@ -96,7 +98,7 @@
     const z=zoneOf(k),F=FURN[t],me={x,y};why="Não cabe aí.";if(!F)return false;
     if(F.wall){why="Pendure na parede, em um lugar livre.";if(y!==-1||x<0||x+F.w>z.w)return false;for(const [bx,,bw] of z.block||[])if(x<bx+bw&&x+F.w>bx)return false;return ![...fixOf(k),...L].some(o=>o!==skip&&FURN[o.t]?.wall&&x<o.x+FURN[o.t].w&&x+F.w>o.x);}
     if(x<0||y<0||x+F.w>z.w||y+F.h>z.h)return false;for(const [bx,by,bw,bh] of z.block||[])if(hit(me,F,{x:bx,y:by},{w:bw,h:bh}))return false;
-    for(const o of [...fixOf(k),...L]){const G=FURN[o.t];if(o===skip||!G||G.wall)continue;if(!!F.flat!==!!G.flat)continue;if(!F.solid&&!F.flat&&!G.solid)continue;if(hit(me,F,o,G))return false;}
+    for(const o of [...fixOf(k),...L]){const G=FURN[o.t];if(o===skip||!G||G.wall)continue;if(!!F.flat!==!!G.flat)continue;if(!F.solid&&!F.flat&&!G.solid){/* uma almofada ou pelúcia por quadrado: tocar nela escolhe, não empilha */if(x===o.x&&y===o.y){why="Já tem uma coisa aí.";return false;}continue;}if(hit(me,F,o,G))return false;}
     if(F.solid&&!pathOk(k,[...L.filter(o=>o!==skip),{t,x,y}])){why="Assim ninguém passa pela porta.";return false;}return true;
   }
 
@@ -165,7 +167,7 @@
     else if(o.t==="minifonte")for(let i=0;i<6;i++){const k=(t*1.1+i/6)%1;q.px(p.x*T+24+(i%2?1:-1)*k*13,by-34+k*k*20-Math.sin(k*3.1)*4,2,2,"#d8f4fb");}
     else if(o.t==="lavalamp"){const k=(Math.sin(t*.9+p.x)+1)/2;q.px(mx(14)-(o.fx?4:0),by-14-k*16,4,4,mixW(p.c,.5));}
     else if((o.t==="piano"||o.t==="guitar"||o.t==="radio")&&tune.at===o&&clock-tune.t<3.4)for(let i=0;i<3;i++){const k=(t*.6+i*.33)%1;q.px(mx(8+i*8)+Math.sin(t*3+i)*4,by-34-k*24,2,5,"#ffffff");q.px(mx(8+i*8)+Math.sin(t*3+i)*4-2,by-30-k*24,3,2,"#ffffff");}}
-  const cooking=p=>p.k==="z-cozinha"&&(A()?.state?.cook||[]).some(c=>c&&Date.now()<c.end);
+  const cooking=p=>p.k==="z-cozinha"&&[...(A()?.state?.cook||[]),...(A()?.state?.cook2||[])].some(c=>c&&Date.now()<c.end);
 
   /* ---------- usar os móveis ---------- */
   function tune(o){tune.at=o;tune.t=clock;try{if(localStorage.getItem("hh_classic_sound")==="off")return;const ac=tune.ac=tune.ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume?.();const S=[262,294,330,392,440,523,587,659],pn=o.t==="piano";let n=3+Math.floor(Math.random()*3),at=ac.currentTime+.03;

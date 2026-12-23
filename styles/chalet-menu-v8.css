@@ -84,3 +84,12 @@
 }
 @media (max-width:560px){.cm8-tiles{gap:6px}.cm8-tile{padding:8px 3px}.cm8-tile small{font-size:12.5px}.cm8-tile b{font-size:17px}.cm8-row.jobs{grid-template-columns:auto 1fr}.cm8-job{grid-column:1/-1}.cm8-order .cm8-btn{flex:1 1 100%}.cm8-gate{grid-template-columns:1fr;justify-items:center;text-align:center}.cm8-gate>div{justify-items:center}.cm8-up{grid-template-columns:auto minmax(0,1fr)}.cm8-up .cm8-btn{grid-column:1/-1}.cm8-up.done{grid-template-columns:auto minmax(0,1fr) auto}.cm8-log li{display:grid;gap:0}.cm8-name small{max-width:27vw}.cm8-name{min-width:0}}
 @media (prefers-reduced-motion:reduce){.cm8-ui .cm8-panel{animation:none!important}.cm8-look i{animation:none!important}}
+
+/* Prestígio: obras caras pagas em vaquinha */
+.cm8-prest{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 13px;align-items:center;padding:11px 13px;border:2px solid #8a5f12;border-radius:13px;background:linear-gradient(180deg,#fff3c4,#fffaf0 62%);color:#1d1f29}.cm8-prest>img{width:60px;height:64px;object-fit:contain}.cm8-prest>div{display:grid;gap:3px;min-width:0}
+.cm8 .cm8-prest b{font:800 16px/1.25 var(--s)}.cm8 .cm8-prest small{font:500 13.5px/1.35 var(--s);color:#4a4f60}.cm8 .cm8-prest small.warn{color:#a3262c;font-weight:700}
+.cm8-prest .pips{display:inline-flex;gap:4px;margin-left:9px;vertical-align:middle}.cm8-prest .pips i{width:13px;height:9px;border:2px solid #181a24;border-radius:3px;background:#fff}.cm8-prest .pips i.on{background:#eda92e}
+.cm8-prest .mats{display:flex;flex-wrap:wrap;gap:3px 11px}.cm8-prest .mats i{display:flex;align-items:center;gap:3px;font:700 13px var(--s);font-style:normal;color:#a3262c}.cm8-prest .mats i.ok{color:#1f6b35}
+.cm8-prest footer{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:7px}.cm8-prest footer>small{flex:1 0 100%}.cm8-fund{position:relative;flex:1 1 190px;height:32px;border:2px solid #181a24;border-radius:9px;background:#e4dcc6;overflow:hidden}.cm8-fund em{position:absolute;inset:0 auto 0 0;background:#ffcf4a}.cm8 .cm8-fund b{position:absolute;inset:0;display:grid;place-items:center;font:800 13.5px var(--s)}
+.cm8-prest.done{grid-template-columns:auto minmax(0,1fr) auto;border-color:#2f7d46;background:#e4f5da}.cm8-prest .ok{font:800 22px var(--s);font-style:normal;color:#1f6b35}
+@media (max-width:560px){.cm8-prest .cm8-fund{flex:1 1 100%}}

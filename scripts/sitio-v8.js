@@ -46,7 +46,9 @@
   /* ---------- dados: quadrados salvos na mesa ---------- */
   let CM=null;                                // mapa sendo montado (a cena do menu monta um só dela)
   const S={cells:{},store:{},rev:-1,q:[],busy:false,loaded:false,err:""};
-  const px_=m=>m.id==="sitio"?"s":"e",key=(x,y,m=CM||W().cur)=>`${px_(m)}:${x},${y}`,cell=(x,y)=>S.cells[key(x,y)];
+  const OUT={sitio:"s","sitio-oeste":"w","sitio-norte":"n","sitio-leste":"l","sitio-sul":"u"},OUTM=Object.fromEntries(Object.entries(OUT).map(([k,v])=>[v,k])),isOut=m=>!!OUT[m?.id],mapOf=k=>k[0]==="e"?{id:"sitio-estufa",wetAll:1}:{id:OUTM[k[0]]};
+  const PR=k=>A()?.pr?.(k)||0;
+  const px_=m=>OUT[m.id]||(m.id==="sitio-mina"?"g":"e"),key=(x,y,m=CM||W().cur)=>`${px_(m)}:${x},${y}`,cell=(x,y)=>S.cells[key(x,y)];
   const gm=()=>!mesa()?.joined?.()&&!!mesa()?.isGm?.();
   const rpc=ops=>gm()?mesa().rpc("hh_gm_farm_do",{p_code:mesa().state.gmCode,p_gm:mesa().state.gm,p_rev:S.rev,p_ops:ops}):mesa().prpc("hh_farm_do",{p_rev:S.rev,p_ops:ops});
   const put=(c,i,sg=1)=>{if(c)for(const k in c){if(c[k]==null)delete S.cells[k];else S.cells[k]=c[k];}if(i)for(const k in i)S.store[k]=Math.max(0,Number(S.store[k]||0)+i[k]*sg);};
@@ -85,11 +87,11 @@
 
   /* ---------- plantas ---------- */
   const crop=slug=>A()?.cropOf?.(slug)||null,GROW=[1,.9,.9,.75];
-  const durOf=v=>(crop(v.c)?.h||3)*1.5*H*(GROW[A()?.state?.build?.farm||0]||1)*(perks().guard?.85:1);
+  const durOf=v=>(crop(v.c)?.h||3)*1.5*H*(GROW[A()?.state?.build?.farm||0]||1)*(perks().guard?.85:1)*(WK.HERA[PR("heraldica")]||1);
   const cap=()=>30+15*(A()?.state?.level||0)+(S.cells["o:celeiro"]?15:0),planted=()=>Object.values(S.cells).filter(v=>v.t==="c").length;
   /* quem está em cada serviço, e as abilities de quem mora no chalé */
   const role=k=>(A()?.state?.residents||[]).find(r=>r.trab?.k===k),perks=()=>WK.perks(A()?.state?.residents);
-  const auto=(x,y)=>{const m=CM||W().cur;if(m?.wetAll||(m?.id==="sitio"&&role("regar")))return true;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)if(cell(x+i,y+j)?.o==="aspersor")return true;return false;};
+  const auto=(x,y)=>{const m=CM||W().cur;if(m?.wetAll||(isOut(m)&&role("regar")))return true;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)if(cell(x+i,y+j)?.o==="aspersor")return true;return false;};
   /* regada (ou na chuva) cresce no ritmo normal; seca, a menos da metade */
   function grown(v,x,y,t=now()){
     let g=Number(v.g||0),a=Number(v.u||t);if(auto(x,y))return g+Math.max(0,t-a);let n=0;
@@ -97,28 +99,32 @@
     return g;
   }
   const wetNow=(v,x,y)=>Number(v?.w||0)>now()||wxAt(now())==="rain"||auto(x,y);
-  const stage=q=>q>=1?4:q>=.62?3:q>=.3?2:q>=.08?1:0,PL=slug=>{const n=String(slug).replace("-berry","");return AT["pl_"+n+"0"]?n:"outra";};
+  const stage=q=>q>=1?4:q>=.62?3:q>=.3?2:q>=.08?1:0,PL=slug=>{const n=String(slug).replace("-berry","").replace("g:","");return AT["pl_"+n+"0"]?n:"outra";};
   const left=(v,x,y)=>{const d=(durOf(v)-grown(v,x,y))/(wetNow(v,x,y)?1:.4),q=Math.ceil(d/6e4);return q>=60?`${Math.floor(q/60)}h${String(q%60).padStart(2,"0")}`:`${q} min`;};
 
   /* ---------- o que está em cima do terreno ---------- */
   let ROW=[],FLAT=[],OCC=new Map(),baseSolid=null,baseMap=null,fx=[],shake=new Map(),hits=new Map(),flagKey="",RS=[];
   const mask=(x,y,f)=>(f(cell(x,y-1))?1:0)|(f(cell(x+1,y))?2:0)|(f(cell(x,y+1))?4:0)|(f(cell(x-1,y))?8:0);
   const isSoil=v=>v&&(v.t==="q"||v.t==="c");
-  function flags(){const s=A()?.state;if(!s)return {};const o={lv:s.level||0,farm:s.build?.farm||0,apr:s.build?.apricorn||0,forge:s.build?.forge||0,beds:s.plots.length,trees:s.trees.length,orch:s.orchard.length};for(const k in OBRAS)o[k]=S.cells["o:"+k]?1:0;return o;}
+  function flags(){const s=A()?.state;if(!s)return {};const o={lv:s.level||0,farm:s.build?.farm||0,apr:s.build?.apricorn||0,forge:s.build?.forge||0,beds:s.plots.length,trees:PR("matriz")?0:s.trees.length,orch:s.orchard.length,...Object.fromEntries(["moinho","matriz","termas","mina","farol","estatua"].map(k=>[k,PR(k)]))};for(const k in OBRAS)o[k]=S.cells["o:"+k]?1:0;return o;}
   function refresh(){
     const m=W().cur;if(!on||!m||m.region!=="chale")return;if(m.casa){CA()?.refresh();return;}
     // o chão sem nada em cima fica guardado no próprio mapa: voltar da casa não pode copiar o que já estava ocupado
     if(baseMap!==m){baseMap=m;baseSolid=m.base0=m.base0||m.solid.slice();}
-    const f=JSON.stringify(flags());if(m.id==="sitio"&&f!==flagKey&&!W().moving){flagKey=f;window.hhSitioFlags=flags();W().drop("sitio");const p=W().pos;W().enter("sitio",p.x,p.y,p.face,{now:1,force:1,quiet:1});return;}
+    const f=JSON.stringify(flags());if((isOut(m)||m.id==="sitio-mina")&&f!==flagKey&&!W().moving&&!W().talking){flagKey=f;window.hhSitioFlags=flags();dropAll();const p=W().pos;W().enter(m.id,p.x,p.y,p.face,{now:1,force:1,quiet:1});return;}
     const o=compose(m,baseSolid);({ROW,FLAT,OCC}=o);W().lights(o.L);
   }
+  const dropAll=()=>{for(const k in OUT)W().drop(k);W().drop("sitio-mina");};
+  /* mato que o vento traz todo dia, por área */
+  const DAYW={sitio:[34,0],"sitio-oeste":[24,1],"sitio-norte":[26,2],"sitio-leste":[40,3],"sitio-sul":[16,0]};
+  const dayKind=(t,q,i)=>t===2?(q<.6?"mush"+i%4:q<.85?"mato"+i%3:"galho1"):t===3?(q<.6?"rock0":q<.8?"rock1":"mato"+i%3):t===1?(q<.7?"mato"+i%3:q<.9?"galho"+i%2:"rock0"):q<.42?"mato"+i%3:q<.62?"galho"+i%2:q<.86?"rock0":"mush"+i%4;
   /* junta o terreno com o que a mesa mudou */
   function compose(m,baseSolid){
     CM=m;let ROW,FLAT,OCC;try{m.solid.set(baseSolid);ROW=Array.from({length:m.h+1},()=>[]);FLAT=[];OCC=new Map();const L=[],w=m.w,t=now();
     const add=(x,y,n,o={})=>{const e={x,y,n,a:AT[n],dx:0,...o};if(!e.a)return;(ROW[y]||ROW[0]).push(e);const ww=o.w||1,dd=o.d||1;for(let j=0;j<dd;j++)for(let i=0;i<ww;i++){const k=(y-j)*w+x+i;if(o.occ)OCC.set(k,e);if(o.solid!==0)m.solid[k]=1;}return e;};
     for(const [k,n] of m.wild){const x=k%w,y=k/w|0,v=S.cells[key(x,y,m)],ww=SM.W2[n]||1;if(!v)add(x,y,n,{w:ww,occ:1,wild:1,kind:kindOf(n)});}
     // a cada dia o vento traz um pouco de mato novo
-    if(m.id==="sitio"){const d=dayN();for(let i=0;i<34;i++){const x=6+Math.floor(h2(d,i,11)*(w-12)),y=6+Math.floor(h2(d,i,12)*(m.h-12)),k=y*w+x,v=S.cells[key(x,y,m)];if(m.wild.has(k)||m.wild.has(k-1)||!SM.open({...m,solid:baseSolid},x,y)||(v&&!(v.t==="x"&&v.d!==d))||OCC.has(k))continue;const q=h2(d,i,13),n=q<.42?"mato"+i%3:q<.62?"galho"+i%2:q<.86?"rock0":"mush"+i%4;add(x,y,n,{occ:1,kind:kindOf(n),day:d});}}
+    if(DAYW[m.id]){const d=dayN(),[dn,dt]=DAYW[m.id];for(let i=0;i<dn;i++){const x=6+Math.floor(h2(d,i,11+dt*20)*(w-12)),y=6+Math.floor(h2(d,i,12)*(m.h-12)),k=y*w+x,v=S.cells[key(x,y,m)];if(m.wild.has(k)||m.wild.has(k-1)||!SM.open({...m,solid:baseSolid},x,y)||(v&&!(v.t==="x"&&v.d!==d))||OCC.has(k))continue;const q=h2(d,i,13);let n=dayKind(dt,q,i);if(SM.W2[n]&&(m.solid[k+1]||m.wild.has(k+1)))n="rock0";add(x,y,n,{w:SM.W2[n]||1,occ:1,kind:kindOf(n),day:d});}}
     const pre=px_(m)+":";
     for(const kk in S.cells){if(!kk.startsWith(pre))continue;const v=S.cells[kk],c=kk.slice(2).split(","),x=+c[0],y=+c[1];if(!(x>=0&&y>=0&&x<w&&y<m.h))continue;
       if(v.t==="q"||v.t==="c"){FLAT.push([AT[(wetNow(v,x,y)?"molh":"solo")+mask(x,y,isSoil)],x,y]);if(v.t==="c"){const q=grown(v,x,y,t)/durOf(v),st=stage(q);add(x,y,"pl_"+PL(v.c)+st,{solid:0,crop:v,ripe:st===4,sway:1});}}
@@ -131,10 +137,14 @@
         else{const n=v.o==="fogueira"?"fogueira0":v.o,e=add(x,y,n,{w:b.w||1,d:b.d||1,occ:1,obj:v});if(v.o==="arcoflor")m.solid[y*w+x+1]=baseSolid[y*w+x+1];
           if(v.o==="lampiao")L.push([x*T+12,(y+1)*T-52,62,"w"]);if(v.o==="fogueira"){e.fire=1;L.push([x*T+12,(y+1)*T-14,80,"f"]);}}}
     }
+    // achados do dia (de cada treinador), a marca do tesouro e as árvores da Matrix
+    for(const q of m.nodes||[])if(!nodeUsed(q.id)){const e=add(q.x,q.y,q.n,{w:AT[q.n]?.[6]||1,node:q});if(e&&/veio|gema/.test(q.k))L.push([q.x*T+24,q.y*T+8,34,["a","f","v"][+q.n.slice(-1)]||"a"]);}
+    if(m.dig&&nodeUsed("s"+m.nodes.findIndex(q=>q.k==="garrafa"))&&!nodeUsed("tesouro")){const [x,y]=digSpot(m);FLAT.push([AT.xis,x,y]);}
+    if(m.ring&&PR("matriz")){(A().trees()||[]).forEach((q,i)=>{if(!q||!m.ring[i])return;const [x,y]=m.ring[i],first=!q.harvests&&t<q.next,k=(t-q.start)/Math.max(1,q.next-q.start),e=add(x,y,first?(k<.5?"muda0":"muda1"):"tree3",{w:2,dx:first?12:0});if(e&&t>=q.next)e.fruit=A().APRS.find(z=>z.k===q.c)?.c||"#e0393e";L.push([x*T+24,y*T-8,46,i%2?"v":"a"]);});L.push([42*T,33*T,150,"a"]);}
     if(m.id==="sitio"){const s=A()?.state;if(s){
       m.beds.forEach(([x,y],i)=>{const p=s.plots[i];if(!p)return;const st=stage((t-p.start)/Math.max(1,p.end-p.start));for(const q of [0,1])ROW[y].push({x:x+q,y,n:"",a:AT["pl_"+PL(p.slug)+st],dx:0,dy:-6,sway:1,ripe:st===4&&!q});});
       const tr=(L2,at,col)=>L2.forEach((q,i)=>{if(!q)return;const [x,y]=at[i],first=!q.harvests&&t<q.next,k=(t-q.start)/Math.max(1,q.next-q.start),n=first?(k<.5?"muda0":"muda1"):"tree0",e=add(x,y,n,{w:2,dx:first?12:0});if(e&&t>=q.next)e.fruit=col(q);});
-      tr(s.trees,m.aprs,q=>A().APRS.find(z=>z.k===q.c)?.c||"#e0393e");tr(s.orchard,m.orcs,q=>window.hhFarmArt?.BERRY?.[q.slug]?.c||"#e3343a");}}
+      if(m.aprs.length)tr(s.trees,m.aprs,q=>A().APRS.find(z=>z.k===q.c)?.c||"#e0393e");tr(s.orchard,m.orcs,q=>window.hhFarmArt?.BERRY?.[q.slug]?.c||"#e3343a");}}
     return {ROW,FLAT,OCC,L};}finally{CM=null;}
   }
 
@@ -158,6 +168,7 @@
           if(e.obj?.o==="aspersor"&&!q.L)for(let i=0;i<8;i++){const k=(t*1.2+i/8)%1,an=i*.785+t;q.px(e.x*T+12+Math.cos(an)*k*30,e.y*T+8+Math.sin(an)*k*18-Math.sin(k*Math.PI)*10,2,2,"#bfeaff");}
           g.globalAlpha=1;if(e.ripe&&!q.L&&(t*.6+e.x*.37)%1<.25)q.star(e.x*T+18,e.y*T-4);const h=hits.get(e.y*m.w+e.x);if(h&&t-h.t<2.2){q.px(e.x*T+(e.a[6]>1?12:0)-1,(e.y+1)*T+1,26,5,"#181a24");q.px(e.x*T+(e.a[6]>1?12:0),(e.y+1)*T+2,Math.round(24*(1-h.n/h.max)),3,"#ffd23f");}}});}
       resEnts(E,q,m);
+      if(m.id==="sitio-norte"&&PR("matriz")&&!q.L){for(let i=0;i<16;i++){const k=(t*.16+i*.137)%1,an=i*2.4+t*.25;E.push({z:43*T,fn(){g.globalAlpha=Math.sin(k*Math.PI)*.9;q.px(42*T+Math.cos(an)*(50+i*8),42*T-k*150+Math.sin(an)*30,2,2,i%3?"#8cf4d8":"#d0b0ff");g.globalAlpha=1;}});}}
       if(q.D)return;for(const f of fx){const k=t-f.t;if(f.k==="fall"){const a=f.a;E.push({z:f.y*T+T+2,fn(){const X=Math.round(f.x*T+f.w*12-q.cam.x),Y=Math.round((f.y+1)*T-6-q.cam.y),an=Math.min(1.5,Math.pow(k/.55,2.2)*1.5)*f.d;g.save();g.translate(X,Y);g.rotate(an);g.translate(-X,-Y);g.globalAlpha=k>.6?Math.max(0,1-(k-.6)/.3):1;q.spr(a,f.x*T-a[4]+f.dx,(f.y+1)*T-a[5]);g.restore();g.globalAlpha=1;}});}
         else if(f.k==="drop"){E.push({z:1e7,fn(){const u=Math.min(1,k/1.1),x=f.x*T+12+f.o*18*Math.min(1,k*3),y=f.y*T-Math.sin(Math.min(1,k*2.4)*Math.PI)*16-(k>.6?(k-.6)*26:0)-6;g.globalAlpha=u>.8?(1-u)*5:1;if(f.img){if(f.img.complete&&f.img.naturalWidth)g.drawImage(f.img,Math.round(x-13-q.cam.x),Math.round(y-13-q.cam.y),26,26);}else q.spr(AT["ic_"+f.ic],x-13,y-13);g.font="800 11px system-ui";g.textAlign="left";const X=Math.round(x+9-q.cam.x),Y=Math.round(y+8-q.cam.y);g.lineWidth=3;g.strokeStyle="#181a24";g.strokeText("+"+f.n,X,Y);g.fillStyle="#fff";g.fillText("+"+f.n,X,Y);g.globalAlpha=1;}});}}
       const tt=t;fx=fx.filter(f=>tt-f.t<(f.k==="fall"?.9:1.1));clock=t;
@@ -169,18 +180,20 @@
 
   /* ---------- ferramentas ---------- */
   const ui={tool:"mao",seed:"",build:"cerca",bcat:"util",water:20,modal:""};
-  const wmax=()=>S.cells["o:poco"]?45:20;
+  const wmax=()=>PR("regador")?90:S.cells["o:poco"]?45:20;
+  /* os 9 quadrados em volta (os de Prestígio trabalham em 3 × 3) */
+  const nine=(x,y,on)=>{const o=[[x,y]];if(on)for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)if(i||j)o.push([x+i,y+j]);return o;};
   const front=()=>{const p=W().pos,d=BD.DIRS[p.face];return [p.x+d[0],p.y+d[1]];};
   const inMap=(m,x,y)=>x>=0&&y>=0&&x<m.w&&y<m.h;
-  function canTill(x,y){const m=W().cur,k=y*m.w+x;if(!inMap(m,x,y)||m.solid[k]||m.keep[k]||m.warps.has(k)||m.stair[k]||cell(x,y)&&cell(x,y).t!=="x")return false;return m.id==="sitio"?(m.mat[k]===6&&x>4&&y>4&&x<m.w-5&&y<m.h-5):m.mat[k]===3;}
-  function canBuild(x,y){const m=W().cur,b=BUILD[ui.build];if(!b||m.id!=="sitio")return false;for(let j=0;j<(b.d||1);j++)for(let i=0;i<(b.w||1);i++){const a=x+i,c=y-j,k=c*m.w+a,v=inMap(m,a,c)&&cell(a,c);if(!inMap(m,a,c)||m.solid[k]||m.warps.has(k)||m.acts.has(k)||m.stair[k]||![3,4,5,6].includes(m.mat[k])||(v&&v.t!=="x")||a<5||c<5||a>m.w-6||c>m.h-5)return false;
+  function canTill(x,y){const m=W().cur,k=y*m.w+x;if(!inMap(m,x,y)||m.solid[k]||m.keep[k]||m.warps.has(k)||m.stair[k]||cell(x,y)&&cell(x,y).t!=="x")return false;return isOut(m)?(m.mat[k]===6&&x>4&&y>4&&x<m.w-5&&y<m.h-5):m.mat[k]===3;}
+  function canBuild(x,y){const m=W().cur,b=BUILD[ui.build];if(!b||!isOut(m))return false;for(let j=0;j<(b.d||1);j++)for(let i=0;i<(b.w||1);i++){const a=x+i,c=y-j,k=c*m.w+a,v=inMap(m,a,c)&&cell(a,c);if(!inMap(m,a,c)||m.solid[k]||m.warps.has(k)||m.acts.has(k)||m.stair[k]||![3,4,5,6].includes(m.mat[k])||(v&&v.t!=="x")||a<5||c<5||a>m.w-6||c>m.h-5)return false;
       if([[0,-1],[0,-2]].some(([p,q])=>m.warps.get((c+q)*m.w+a+p)?.door)||(b.path?0:[...W().peers.filter(o=>o.map===m.id),W().pos].some(o=>o.x===a&&o.y===c)))return false;}return true;}
   function removable(x,y){const v=cell(x,y);if(v&&["q","p","o"].includes(v.t))return [x,y,v];const o=OCC.get(y*W().cur.w+x);if(o?.obj)return [o.x,o.y,o.obj];if(o?.kind==="muda")return [o.x,o.y,cell(o.x,o.y)];return null;}
   /* o que o botão A faz neste quadrado */
   function probe(x,y){
     const m=W().cur;if(!inMap(m,x,y))return null;const k=y*m.w+x,o=OCC.get(k),v=cell(x,y);
     if(ui.tool==="martelo")return canBuild(x,y)?"build":null;
-    if(ui.tool==="pa"&&removable(x,y))return "remove";
+    if(ui.tool==="pa"&&removable(x,y))return "remove";if(ui.tool==="pa"&&m.dig&&nodeUsed("s"+m.nodes.findIndex(q=>q.k==="garrafa"))&&!nodeUsed("tesouro")&&digSpot(m).join()===x+","+y)return "dig";
     if(o&&!o.obj&&o.kind!=="muda")return "hit";
     if(v?.t==="c"){if(grown(v,x,y)>=durOf(v))return "harvest";return ui.tool==="pa"||wetNow(v,x,y)?null:"water";}
     if(v?.t==="q"){if(ui.tool==="mao")return null;if(ui.tool==="regador")return wetNow(v,x,y)?null:"water";return "plant";}
@@ -188,17 +201,17 @@
     if((ui.tool==="enxada"||ui.tool==="sementes")&&canTill(x,y))return "till";
     return null;
   }
-  const HINT={hit:o=>({machado:"Cortar",picareta:"Quebrar",foice:"Roçar",mao:"Colher"})[HIT[o?.kind]?.[0]]||"Limpar",harvest:"Colher",water:"Regar",plant:"Plantar",till:"Arar",fill:"Encher o regador",build:"Construir",remove:"Tirar"};
-  const ACTN={correio:"Correio",mural:"Mural",poco:"Encher o regador",canteiro:"Canteiro",pomar:"Árvore",apricorn:"Árvore",forja:"Forja",celeiro:"Celeiro",obra:"Obra",terreno:"Terreno",espantalho:"Olhar",spring:"Beber",posto:"Ver o posto"};
+  const HINT={hit:o=>({machado:"Cortar",picareta:"Quebrar",foice:"Roçar",mao:"Colher"})[HIT[o?.kind]?.[0]]||"Limpar",harvest:"Colher",water:"Regar",plant:"Plantar",till:"Arar",fill:"Encher o regador",build:"Construir",remove:"Tirar",dig:"Cavar"};
+  const ACTN={correio:"Correio",mural:"Mural",poco:"Encher o regador",canteiro:"Canteiro",pomar:"Árvore",apricorn:"Árvore",forja:"Forja",celeiro:"Celeiro",obra:"Obra",terreno:"Terreno",espantalho:"Olhar",spring:"Beber",posto:"Ver o posto",cesto:"Cesto",prest:"Ver a obra",moinho:"Moinho",feira:"Feira",matriz:"Matrix",ancia:"Tocar",termas:"Entrar",fadas:"Olhar",lapida:"Lapidar",farol:"Farol",estatua:"Tocar"};
   function hit(o){
     const [tool,max0,drop,snd,luck]=HIT[o.kind]||HIT.mato,m=W().cur,k=o.y*m.w+o.x,max=Math.max(1,S.cells["o:celeiro"]?Math.ceil(max0/2):max0);
     W().swing(tool,()=>{
-      const h=hits.get(k)||{n:0,max};h.max=max;h.n++;h.t=clock;hits.set(k,h);shake.set(k,clock);noise(snd);const big=/^(tree|pine)$/.test(o.kind);dust(o.x+(o.w>1?.5:0),o.y,DUST[snd]);if(big)dust(o.x+.5,o.y-2,DUST.leaf,7,20);
+      const h=hits.get(k)||{n:0,max};h.max=max;h.n+=PR("equip")&&/machado|picareta/.test(tool)?2:1;h.t=clock;hits.set(k,h);shake.set(k,clock);noise(snd);const big=/^(tree|pine)$/.test(o.kind);dust(o.x+(o.w>1?.5:0),o.y,DUST[snd]);if(big)dust(o.x+.5,o.y-2,DUST.leaf,7,20);
       if(h.n<max)return;hits.delete(k);
       const i={},c={},kk=key(o.x,o.y);for(const q in drop)i[q]=R(...drop[q]);if(big&&Math.random()<.45)i.pinha=1;
       const planted_=!o.wild&&o.day==null;c[kk]=big&&o.wild?{t:"st"}:big&&planted_?{t:"st"}:o.day!=null?{t:"x",d:o.day}:o.wild?{t:"x"}:bare();
       if(big){fx.push({k:"fall",x:o.x,y:o.y,w:o.w||1,dx:o.dx-(o.cx&&o.a[6]>1?12:0),a:o.a,d:W().pos.x<=o.x?1:-1,t:clock});setTimeout(()=>noise("fall"),420);}
-      const x=o.x,y=o.y;change(c,i).then(ok=>{if(!ok)return;let n=0;for(const q in i)pop(x,y,q,i[q],n++*1.9-.9);hud();
+      const x=o.x,y=o.y;change(c,i).then(ok=>{if(!ok)return;tally(tool==="machado"?"madeira":tool==="picareta"?"pedra":"mato");let n=0;for(const q in i)pop(x,y,q,i[q],n++*1.9-.9);hud();
         const list=FIND[o.kind]||FIND[o.kind.replace(/\d/,"")]||(big?FIND.tree:null);if(o.kind==="mush")give(pick(["tiny-mushroom","tiny-mushroom","big-mushroom"]),1,x,y);else if(list&&Math.random()<luck)give(pick(list),1,x,y,1);});
     });
   }
@@ -206,8 +219,8 @@
   function give(slug,n,x,y,rare){A().give(slug,n);if(rare)W().got(itemImg(slug),[`Você achou ${A().itemName(slug)}!`]);else{pop(x,y,"",n,.5,itemImg(slug));sfx("coin");}}
   function water(x,y){
     if(ui.water<1){setTool("regador");W().say("",["O regador está vazio. Encha no poço, no rio ou no lago."]);return;}
-    W().swing("regador",()=>{noise("water");const p=W().pos,[dx,dy]=BD.DIRS[p.face],c={};for(let i=0;i<(S.cells["o:poco"]?3:1)&&ui.water>0;i++){const a=x+dx*i,b=y+dy*i,v=cell(a,b);if(!isSoil(v)||(i&&wetNow(v,a,b)))continue;c[key(a,b)]=v.t==="c"?{...v,g:Math.round(grown(v,a,b)),u:now(),w:now()+WET}:{t:"q",w:now()+WET};ui.water--;dust(a,b,DUST.water,6,20);}
-      keepW();if(Object.keys(c).length)change(c);hud();});
+    W().swing("regador",()=>{noise("water");const p=W().pos,[dx,dy]=BD.DIRS[p.face],c={};const Q=PR("regador")?nine(x,y,1):Array.from({length:S.cells["o:poco"]?3:1},(_,i)=>[x+dx*i,y+dy*i]);for(const [i,[a,b]] of Q.entries()){if(ui.water<1)break;const v=cell(a,b);if(!isSoil(v)||(i&&wetNow(v,a,b)))continue;c[key(a,b)]=v.t==="c"?{...v,g:Math.round(grown(v,a,b)),u:now(),w:now()+WET}:{t:"q",w:now()+WET};ui.water--;dust(a,b,DUST.water,6,20);}
+      keepW();if(Object.keys(c).length){change(c);tally("regar",Object.keys(c).length);}hud();});
   }
   const keepW=()=>{try{localStorage.setItem("hh-sitio-agua",ui.water);}catch(e){}};
   function fill(){W().swing("regador",()=>{ui.water=wmax();keepW();noise("water");hud();W().emote("💧");});}
@@ -215,15 +228,50 @@
     const c=crop(ui.seed);if(!c||ui.tool!=="sementes"){setTool("sementes");ui.did="";return;}
     if(planted()>=cap()){W().say("",[`O campo já tem ${cap()} plantas. Colha algumas, ou reforme o chalé e o celeiro para caber mais.`]);return;}
     if(money()<c.cost){W().say("",[`Faltam sementes: ${c.name} custa ₽ ${c.cost}.`]);return;}
-    W().swing("sementes",()=>{const v=cell(x,y);if(v?.t!=="q")return;noise("dirt");trainer().money=money()-c.cost;hud();change({[key(x,y)]:{t:"c",c:ui.seed,g:0,u:now(),w:v.w||0,b:A().myName().slice(0,18)}}).then(ok=>{if(!ok)trainer().money=money()+c.cost;save();hud();});});
+    W().swing("sementes",()=>{const v=cell(x,y);if(v?.t!=="q")return;noise("dirt");trainer().money=money()-c.cost;hud();change({[key(x,y)]:{t:"c",c:ui.seed,g:0,u:now(),w:v.w||0,b:A().myName().slice(0,18)}}).then(ok=>{if(!ok)trainer().money=money()+c.cost;else tally("plantar");save();hud();});});
   }
+  /* ---------- achados do dia: cada treinador pega os seus ---------- */
+  const mine_=()=>{const t=trainer(),d=today();if(t.sitioDia?.d!==d)t.sitioDia={d,no:[],n:{},ok:[]};return t.sitioDia;};
+  const nodeUsed=id=>mine_().no.includes(id),nodeUse=id=>{mine_().no.push(id);try{saveState();}catch(e){}refresh();};
+  const digSpot=m=>{const s=String(A()?.me?.()||"x");let q=0;for(const c of s)q=(q*31+c.charCodeAt(0))|0;return m.dig[Math.floor(h2(dayN(),q&4095,71)*m.dig.length)];};
+  const okItem=k=>typeof POKEAPI_ITEM_BY_SLUG==="undefined"||POKEAPI_ITEM_BY_SLUG.has(k);
+  const NODE={pena:{t:"mao",L:["pretty-feather","sharp-beak","pretty-feather","silk-scarf","health-feather","swift-feather"],s:"leaf",v:"Colher"},mel:{t:"mao",st:["mel",2,3],s:"leaf",v:"Colher"},cogu:{t:"mao",L:["tiny-mushroom","tiny-mushroom","big-mushroom","tiny-mushroom","big-root","balm-mushroom"],s:"leaf",v:"Colher"},
+    veio:{t:"picareta",h:3,L:["hard-stone","stardust","everstone","smooth-rock","iron-ball","star-piece","fire-stone","thunder-stone"],st:["pedra",4,8],cr:.45,s:"stone",v:"Minerar"},gema:{t:"picareta",h:4,L:["star-piece","nugget","moon-stone","sun-stone","dusk-stone","dawn-stone","shiny-stone","rare-bone","ice-stone"],st:["cristal",1,2],s:"stone",v:"Minerar"},
+    sal:{t:"mao",st:["sal",2,4],s:"dirt",v:"Juntar sal"},coco:{t:"machado",h:2,st:["coco",1,2],s:"wood",v:"Derrubar coco"},concha:{t:"mao",L:["pearl","pearl","heart-scale","shoal-shell","big-pearl","shell-bell","stardust"],s:"dirt",v:"Pegar"},garrafa:{t:"mao",s:"dirt",v:"Abrir"}};
+  function useNode(m,i){
+    const q=m.nodes[i],N=q&&NODE[q.k];if(!N||nodeUsed(q.id))return false;const k=q.y*m.w+q.x;
+    W().swing(N.t,()=>{if(nodeUsed(q.id))return;noise(N.s);shake.set(k,clock);dust(q.x+(AT[q.n]?.[6]>1?.5:0),q.y,DUST[N.s]||DUST.dirt);if(N.h){const h=hits.get(k)||{n:0,max:N.h};h.n+=PR("equip")?2:1;h.t=clock;hits.set(k,h);if(h.n<N.h)return;hits.delete(k);}
+      nodeUse(q.id);tally("achado");
+      if(q.k==="garrafa"){sfx("page");W().say("",["Dentro da garrafa tem um mapa molhado: um X nesta praia!","Ache o X na areia e cave com a Pá."]);return;}
+      const i={};if(N.st)i[N.st[0]]=R(N.st[1],N.st[2]);if(N.cr&&Math.random()<N.cr)i.cristal=1;if(Object.keys(i).length)change({},i).then(ok=>{if(!ok)return;let n=0;for(const s in i)pop(q.x,q.y,s,i[s],n++*1.9-.4);hud();});
+      if(N.L&&(q.k!=="veio"||Math.random()<.55)){const L=N.L.filter(okItem);if(L.length)give(pick(L),1,q.x,q.y);}});return true;}
+  function dig(x,y){W().swing("pa",()=>{noise("dirt");dust(x,y,DUST.dirt,14);if(nodeUsed("tesouro"))return;nodeUse("tesouro");const n=R(8,18)*50;trainer().money=money()+n;const L=[];for(let i=0;i<2;i++){const r=window.hhLoot?.roll({source:"chest",luck:.5,avoid:L.map(q=>q.slug),ok:okItem});if(r){L.push(r);A().give(r.slug,r.n);}}save();hud();
+    W().got(L[0]?itemImg(L[0].slug):null,[`Um baú enterrado! Tinha ₽ ${n}${L.map(r=>`, ${A().itemName(r.slug)} ×${r.n}`).join("")}.`]);});}
+  /* ---------- missões do dia ---------- */
+  const MIS=[["madeira","Corte 5 galhos, troncos ou árvores",5,"ic_machado"],["pedra","Quebre 6 pedras",6,"ic_picareta"],["mato","Roce 8 matos",8,"ic_foice"],["regar","Regue 10 plantas",10,"ic_regador"],["plantar","Plante 5 sementes",5,"ic_sementes"],["colher","Colha 6 plantas",6,"ic_mao"],["achado","Pegue 5 achados nas áreas",5,"veio0"],["pescar","Pesque 3 vezes",3,"barco0"]];
+  function missions(){const d=dayN(),D=mine_(),L=[];for(let i=0;L.length<3&&i<30;i++){const q=MIS[Math.floor(h2(d,i,91)*MIS.length)];if(!L.includes(q))L.push(q);}return L.map((q,i)=>({k:q[0],t:q[1],n:q[2],ic:q[3],have:Number(D.n[q[0]]||0),money:300+100*Math.floor(h2(d,i,92)*4),done:D.ok.includes(q[0])}));}
+  function tally(k,n=1){const D=mine_(),was=Number(D.n[k]||0);D.n[k]=was+n;try{saveState();}catch(e){}const q=missions().find(z=>z.k===k&&!z.done);if(q&&was<q.n&&q.have>=q.n&&on)W().call(`Missão pronta: <b>${esc(q.t)}</b>`,"Receber",()=>missGet(missions().findIndex(z=>z.k===k)),12000);}
+  function missGet(i){const q=missions()[i];if(!q||q.done||q.have<q.n)return;const D=mine_();D.ok.push(q.k);let n=q.money;const all=missions().every(z=>z.done);if(all)n+=500;trainer().money=money()+n;const r=all&&window.hhLoot?.roll({source:"chest",luck:.5,ok:okItem});if(r)A().give(r.slug,r.n);save();sfx("coin");toast(`+₽ ${n}${r?` e ${A().itemName(r.slug)} ×${r.n} por fazer as três`:""}.`);if(on)hud();}
+  /* ---------- Feira do Vale: três encomendas por dia para a mesa ---------- */
+  const WORTH={madeira:12,pedra:10,fibra:14,leite:60,ovo:60,mel:70,trigo:45,arroz:55,milho:75,farinha:110,oleo:230,sal:55,coco:90};
+  function fair(){const d=dayN(),mo=PR("moinho"),P=["madeira","pedra","fibra","leite","ovo","mel","sal","coco",...(mo?["trigo","arroz","farinha"]:[]),...(mo>1?["milho","oleo"]:[])],o=[];for(let i=0,j=0;i<3&&j<40;j++){const k=P[Math.floor(h2(d,j,81)*P.length)];if(o.some(q=>q.k===k))continue;const bulk=/^(madeira|pedra|fibra)$/.test(k),n=bulk?20+10*Math.floor(h2(d,j,82)*4):4+Math.floor(h2(d,j,82)*7);o.push({i,k,n,pay:Math.round(WORTH[k]*n*1.6/10)*10,done:S.cells["fe:"+i]?.d===d,by:S.cells["fe:"+i]?.b||""});i++;}return o;}
+  const nmOf=k=>MN[k]||WK.PN[k]||k;
+  function fairModal(){modal("Feira do Vale",`<section class="st8-ord"><h4>Encomendas de hoje</h4>${fair().map(o=>`<div>${ico("ic_"+o.k,34)}<span><b>${o.n} × ${esc(nmOf(o.k))}</b><small>O celeiro tem ${S.store[o.k]||0}</small></span><em>→</em><b>₽ ${o.pay.toLocaleString("pt-BR")}</b>${o.done?`<small>Entregue por ${esc(o.by)}</small>`:`<button type="button" class="go" data-st="fair" data-v="${o.i}" ${(S.store[o.k]||0)<o.n?"disabled":""}>Vender</button>`}</div>`).join("")}</section>`,fairModal);}
+  async function fairSell(i){const o=fair()[i];if(!o||o.done||(S.store[o.k]||0)<o.n)return;const ok=await change({["fe:"+i]:{t:"fe",d:dayN(),b:A().myName().slice(0,18)}},{[o.k]:-o.n});if(!ok)return;trainer().money=money()+o.pay;save();sfx("coin");toast(`Vendido! +₽ ${o.pay}.`);hud();if(ui.modal)fairModal();}
+  /* ---------- lapidaria e cesto ---------- */
+  const GEMS=["fire-stone","water-stone","thunder-stone","leaf-stone","ice-stone","moon-stone","sun-stone","shiny-stone","dusk-stone","dawn-stone"];
+  function gemModal(){const have=S.store.cristal||0;modal("Lapidaria",`<section><p>5 cristais viram uma pedra de evolução. O celeiro tem <b>${have}</b>.</p><div class="st8-grid">${GEMS.filter(okItem).map(s=>`<button type="button" data-st="gem" data-v="${s}" ${have<5?"disabled":""}><img src="${esc(A().itemSprite(s))}" alt="" width="30" height="30"><span><b>${esc(A().itemName(s))}</b></span></button>`).join("")}</div></section>`,gemModal);}
+  async function gem(s){if(!GEMS.includes(s)||!await change({},{cristal:-5}))return;A().give(s,1);closeModal();noise("stone");W().got(itemImg(s),[`${A().itemName(s)} saiu da lapidaria!`]);hud();}
+  function basketModal(){const c=A();modal("Cesto de Apricorns",`<section><div class="st8-store apr">${c.APRS.map(a=>`<span><img src="${esc(c.itemSprite(c.aprSlug(a.k)))}" alt="" width="38" height="38"><b>${c.aprStore(a.k)}</b><small>com você: ${c.ownQ(c.aprSlug(a.k))}</small><button type="button" data-st="aprt" data-v="${a.k}" ${c.aprStore(a.k)?"":"disabled"}>Pegar</button></span>`).join("")}</div></section><button type="button" class="go" data-st="aprp" ${c.APRS.some(a=>c.ownQ(c.aprSlug(a.k)))?"":"disabled"}>Guardar todos os meus</button>`,basketModal);}
+  /* uma vez por dia para cada treinador */
+  const daily=(k,f,again)=>{if(nodeUsed(k)){W().say("",[again]);return;}f(()=>nodeUse(k));};
   const scare=()=>Object.values(S.cells).some(v=>v.o==="espantalho"),lateOf=(v,x,y)=>(grown(v,x,y)-durOf(v))/H;
   /* quem colhe e quem planta trabalham sozinhos: roda quando alguém abre o sítio ou o menu */
   async function autoWork(){
     if(!S.loaded||S.q.length||S.busy||autoWork.on||!A()?.state)return;const co=role("colher"),pl=role("plantar");if(!co&&!pl)return;autoWork.on=1;
     try{const pk=perks(),got={},J=[],m=menuMap();let n=0,sown=0;const old=CM;
-      for(const k of Object.keys(S.cells)){if(J.length>=40)break;const v=S.cells[k],[x,y]=k.slice(2).split(",").map(Number);if(k[0]!=="s"&&k[0]!=="e")continue;CM=k[0]==="s"?m:{id:"e",wetAll:1};
-        try{if(v.t==="c"&&co&&String(v.c).endsWith("-berry")){const c=crop(v.c),d=durOf(v),g=grown(v,x,y);if(!c||g<d)continue;const f=WK.fk(v.c.replace("-berry",""));let q=0,nv={t:"q",w:v.w||0};
+      for(const k of Object.keys(S.cells)){if(J.length>=40)break;const v=S.cells[k],[x,y]=k.slice(2).split(",").map(Number);if(k[1]!==":"||!(k[0]==="e"||OUTM[k[0]]))continue;CM=mapOf(k);
+        try{if(v.t==="c"&&co&&(String(v.c).endsWith("-berry")||WK.GRAINS[v.c])){const c=crop(v.c),d=durOf(v),g=grown(v,x,y);if(!c||g<d)continue;const f=c.store||WK.fk(v.c.replace("-berry",""));let q=0,nv={t:"q",w:v.w||0};
             if(pl){const cy=Math.min(8,Math.floor(g/d));q=cy*(pk.banana?2:1);nv={t:"c",c:v.c,g:Math.round(Math.min(d*.98,g-cy*d)),u:now(),w:v.w||0,b:pl.name.slice(0,18)};}else q=WK.yieldOf(c.y,{banana:pk.banana,guard:pk.guard}).n;
             J.push(change({[k]:nv},{[f]:q},1).then(ok=>{if(ok){n+=q;got[f]=1;}}));}
           else if(v.t==="q"&&pl&&planted()+sown<cap()){const L=WK.fruits(S.store);if(!L.length)continue;const f=L[0][0];sown++;J.push(change({[k]:{t:"c",c:f.slice(1)+"-berry",g:0,u:now(),w:v.w||0,b:pl.name.slice(0,18)}},{[f]:-1},1));}
@@ -232,14 +280,16 @@
     }catch(e){console.error(e);}autoWork.on=0;
   }
   /* antes de trocar quem rega, fecha a conta do que já cresceu */
-  async function rebase(){const m=menuMap(),J=[];for(const k in S.cells){const v=S.cells[k];if(k[0]!=="s"||v.t!=="c")continue;const [x,y]=k.slice(2).split(",").map(Number);CM=m;let g;try{g=Math.round(grown(v,x,y));}finally{CM=null;}J.push(change({[k]:{...v,g,u:now()}},null,1));}await Promise.all(J);}
+  async function rebase(){const J=[];for(const k in S.cells){const v=S.cells[k];if(!OUTM[k[0]]||k[1]!==":"||v.t!=="c")continue;const [x,y]=k.slice(2).split(",").map(Number);CM=mapOf(k);let g;try{g=Math.round(grown(v,x,y));}finally{CM=null;}J.push(change({[k]:{...v,g,u:now()}},null,1));}await Promise.all(J);}
   /* guarda ou tira da Despensa; as contas passam pela mesa, então ninguém tira o que não tem */
   async function stock(i,eat){const K=Object.keys(i).filter(k=>i[k]);let ok=true;for(let n=0;n<K.length;n+=8){const o={};for(const k of K.slice(n,n+8))o[k]=i[k];if(!await change({},o,1))ok=false;else if(eat)for(const k in o)delete i[k];}return ok;}
-  function harvest(x,y){
-    const v=cell(x,y),c=crop(v.c);W().swing("mao",()=>{if(cell(x,y)!==v)return;noise("leaf");dust(x,y,DUST.leaf,10,50);change({[key(x,y)]:{t:"q",w:v.w||0}}).then(ok=>{if(!ok)return;if(!c){sfx("coin");return;}const pk=perks(),{n,stolen}=WK.yieldOf(c.y,{late:lateOf(v,x,y),scare:scare(),banana:pk.banana,guard:pk.guard});if(stolen)W().say("",["Algum bicho beliscou esta planta: sobrou só uma fruta. Um espantalho no campo espanta os ladrões."]);
+  function harvest(x,y){W().swing("mao",()=>{for(const [a,b] of nine(x,y,PR("luvas"))){const v=cell(a,b);if(v?.t==="c"&&grown(v,a,b)>=durOf(v))harvest1(a,b,v);}});}
+  function harvest1(x,y,v){
+    const c=crop(v.c);(f=>f())(()=>{noise("leaf");dust(x,y,DUST.leaf,10,50);change({[key(x,y)]:{t:"q",w:v.w||0}}).then(ok=>{if(!ok)return;tally("colher");if(!c){sfx("coin");return;}const pk=perks(),{n,stolen}=WK.yieldOf(c.y,{late:lateOf(v,x,y),scare:scare(),banana:pk.banana,guard:pk.guard});if(stolen)W().say("",["Algum bicho beliscou esta planta: sobrou só uma fruta. Um espantalho no campo espanta os ladrões."]);
+      if(c.store){change({},{[c.store]:n}).then(q=>{if(q)pop(x,y,c.store,n);hud();});sfx("coin");return;}
       if(c.custom){try{window.hhTrainerInventory?.add({name:c.name,icon:c.icon||"🌱",category:"other",desc:c.desc||"Colhido no Sítio do Chalé.",price:Math.round(Number(c.cost||0)/2)},n);}catch(e){}save();pop(x,y,"sementes",n);sfx("coin");}else give(v.c,n,x,y);});});
   }
-  function till(x,y){W().swing("enxada",()=>{if(!canTill(x,y))return;noise("dirt");dust(x,y,DUST.dirt);change({[key(x,y)]:{t:"q"}});});}
+  function till(x,y){W().swing("enxada",()=>{const c={};for(const [a,b] of nine(x,y,PR("equip")))if(canTill(a,b)){c[key(a,b)]={t:"q"};dust(a,b,DUST.dirt,6);}if(!Object.keys(c).length)return;noise("dirt");change(c);});}
   function pay(c){for(const k in c)if((S.store[k]||0)<c[k]){W().say("",[`Falta ${MN[k].toLowerCase()}: precisa de ${c[k]} e o celeiro tem ${S.store[k]||0}.`]);return null;}const i={};for(const k in c)i[k]=-c[k];return i;}
   function build(x,y,txt){
     const b=BUILD[ui.build],k=ui.build;if(!canBuild(x,y))return;const i=pay(b.c);if(!i)return;
@@ -248,7 +298,7 @@
       change({[key(x,y)]:k==="muda"?{t:"m",a:now(),n:pick(["tree0","tree1","tree2","tree3","pine0","pine2"])}:{t:b.path?"p":"o",o:k,...(k==="placa"?{x:txt.slice(0,60)}:{})}},Object.keys(i).length?i:null).then(hud);});
   }
   /* quadrado limpo: sem isto, a pedra ou o tronco que existia ali antes voltaria. O dia evita mato novo hoje */
-  const bare=()=>W().cur?.id==="sitio"?{t:"x",d:dayN()}:null;
+  const bare=()=>isOut(W().cur)?{t:"x",d:dayN()}:null;
   function remove(x,y){const r=removable(x,y);if(!r)return;const [a,b,v]=r,c=v.t==="m"?{pinha:1}:BUILD[v.o]?.c||{};W().swing(ui.tool==="martelo"?"martelo":"pa",()=>{if(cell(a,b)!==v)return;noise(v.t==="o"?"wood":"dirt");dust(x,y,DUST.dirt);change({[key(a,b)]:bare()},Object.keys(c).length?{...c}:null).then(ok=>{if(ok){let n=0;for(const q in c)pop(a,b,q,c[q],n++-.5);}hud();});});}
   function info(o,x,y){
     if(o?.kind==="muda"){W().say("",["Uma muda crescendo. Vira árvore em uns dois dias."]);return true;}
@@ -258,7 +308,7 @@
   function use(m,x,y,a){
     if(a)return actOn(a,x,y);const r=RS.find(q=>q.map===m.id&&Math.round(q.px/T)===x&&Math.round(q.py/T)===y);if(r){pet(r);return true;}
     const k=probe(x,y),o=OCC.get(y*m.w+x);if(!k)return info(o,x,y);ui.did=k;
-    ({hit:()=>hit(o),harvest:()=>harvest(x,y),water:()=>water(x,y),plant:()=>plant(x,y),till:()=>till(x,y),fill,build:()=>build(x,y),remove:()=>remove(x,y)})[k]();return true;
+    ({hit:()=>hit(o),harvest:()=>harvest(x,y),water:()=>water(x,y),plant:()=>plant(x,y),till:()=>till(x,y),fill,build:()=>build(x,y),remove:()=>remove(x,y),dig:()=>dig(x,y)})[k]();return true;
   }
 
   /* ---------- lugares do sítio ---------- */
@@ -273,6 +323,18 @@
       run(async()=>{await c.openMail();const g=c.ui.mailGift;if(g)W().got(itemImg(g.slug),[`Carta para ${c.myKey()}! Dentro tinha ${c.itemName(g.slug)} ×${g.n}${g.money?` e ₽ ${g.money}`:""}.`]);});return true;}
     if(a.t==="mural"){muralModal();return true;}
     if(a.t==="posto"){const P=WK.POSTS[a.v],L=s.residents.filter(r=>r.trab?.k===a.v).map(r=>r.name);W().say(P.n,[L.length?`${L.join(" e ")} ${L.length>1?"cuidam":"cuida"} daqui. A entrega sai no fim do dia.`:`Ninguém trabalha aqui ainda. Este posto dá ${P.give}.`],v=>{if(v==="y")c.openOver("trabalho");},[["y","Escolher quem trabalha"],["n","Agora não"]]);return true;}
+    if(a.t==="no")return useNode(W().cur,a.i);
+    if(a.t==="cesto"){basketModal();return true;}
+    if(a.t==="feira"){fairModal();return true;}
+    if(a.t==="lapida"){gemModal();return true;}
+    if(a.t==="moinho"||a.t==="matriz"&&0){c.openOver("prestigio");return true;}
+    if(a.t==="prest"){const P=WK.PREST[a.v],L=P.lv[0];W().say(P.n,[L.d],v=>{if(v==="y")c.openOver("prestigio");},[["y","Ver o Prestígio"],["n","Agora não"]]);return true;}
+    if(a.t==="matriz"){const n=c.trees().filter(q=>q&&now()>=q.next).length;W().say("Matrix de Apricorn",[n?`${n} ${n===1?"árvore brilha":"árvores brilham"} com frutos.`:"A luz pulsa devagar. Nenhum fruto pronto ainda."],v=>{if(v==="y")run(()=>c.harvestMatrix());},n?[["y","Colher tudo"],["n","Agora não"]]:undefined);return true;}
+    if(a.t==="farol"){W().say("",["A luz do Farol chama os peixes. Pesque no píer: à noite é ainda melhor."]);return true;}
+    if(a.t==="ancia"){daily("ancia",ok=>W().say("Árvore Anciã",["O tronco é morno. Parece que ela está ouvindo."],()=>{ok();window.hhFood?.give("sorte",H);c.feed(2);W().emote("❤️");W().call("Sorte por 1h na exploração, e Felicidade +2 para o time");}),"As folhas balançam. Volte amanhã.");return true;}
+    if(a.t==="estatua"){daily("estatua",ok=>{ok();window.hhFood?.give("sorte",2*H);window.hhFood?.give("ouro",2*H);sfx("level");W().emote("😄");W().say("Estátua Dourada",["A estátua brilhou! Sorte e Ouro por 2 horas na exploração."]);},"A mesa construiu isto junta. A bênção volta amanhã.");return true;}
+    if(a.t==="termas"){daily("termas",ok=>W().say("Fonte Termal",["Entrar na água quente?"],v=>{if(v!=="y")return;ok();window.hhExplore?.restore?.({vida:1,team:true});c.feed(2);noise("water");sfx("heal");W().emote("😄");W().say("",["Ahhh… Sua Vida e o time da exploração estão novinhos. Felicidade +2."]);},[["y","Entrar"],["n","Agora não"]]),"Você já tomou banho hoje. A água fica boa de novo amanhã.");return true;}
+    if(a.t==="fadas"){daily("fadas",ok=>W().say("Círculo das Fadas",["Três cogumelos acendem em volta da água. Qual você toca?"],v=>{if(!v)return;ok();const q=Math.random();dust(x,y,["#ffd0e8","#d4fff0","#fff6b8"],16,80);if(q<.34){const n=R(4,12)*50;trainer().money=money()+n;save();hud();sfx("coin");W().say("",[`Uma risadinha… e ₽ ${n} caem da folha!`]);}else if(q<.7){const r=window.hhLoot?.roll({source:"chest",luck:.4,ok:okItem});if(r){c.give(r.slug,r.n);W().got(itemImg(r.slug),[`As fadas deixaram ${c.itemName(r.slug)} ×${r.n}.`]);}}else{c.feed(4);sfx("heal");W().say("",["Uma luz dança em volta do seu time. Felicidade +4!"]);}},[["a","O vermelho"],["b","O azul"],["c","O roxo"]]),"O círculo está quieto. As fadas voltam amanhã.");return true;}
     if(a.t==="forja"){c.openOver("forja");return true;}
     if(a.t==="celeiro"){barnModal();return true;}
     if(a.t==="obra"){obra(a.v);return true;}
@@ -282,7 +344,7 @@
       if(now()>=p.end){W().swing("mao",()=>{noise("leaf");dust(x,y,DUST.leaf);});run(()=>c.harvest(i));return true;}
       if(now()-Number(p.wt||0)>4*H&&ui.water>0){W().swing("regador",()=>{noise("water");dust(x,y,DUST.water,6,20);ui.water--;keepW();hud();});run(()=>c.waterPlot(i));return true;}
       W().say("",[`${c.cropName(p.slug)}, plantado por ${p.byName||"alguém"}. Falta ${time(p.end-now())}.`]);return true;}
-    if(a.t==="pomar"||a.t==="apricorn"){const ap=a.t==="apricorn",L=ap?s.trees:s.orchard,q=L[i];
+    if(a.t==="pomar"||a.t==="apricorn"){const ap=a.t==="apricorn",L=ap?c.trees():s.orchard,q=L[i];
       if(!q){treeModal(ap,v=>run(()=>ap?c.plantTree(i,v):c.plantOrchard(i,v)));return true;}
       if(now()>=q.next){shake.set(y*W().cur.w+(x-1),clock);shake.set(y*W().cur.w+x,clock);noise("leaf");dust(x,y-2,DUST.leaf,14,20);run(()=>ap?c.harvestTree(i):c.harvestOrchard(i));return true;}
       W().say("",[`${ap?`Apricorn ${c.APRS.find(z=>z.k===q.c)?.n||""}`:`Árvore de ${c.itemName(q.slug)}`}, plantada por ${q.byName||"alguém"}. Frutos em ${time(q.next-now())}.`]);return true;}
@@ -329,16 +391,16 @@
   const team=()=>(state.pokemon||[]).filter(p=>(p.storageGroup||"team")==="team");
   function surfer(){const p=team().find(p=>(p.moves||[]).some(q=>String(q?.name||"").trim().toLowerCase()==="surf"));if(!p)return null;let id=0;try{id=Number(officialPokedexId(p))||0;}catch(e){}return {id:/mega|gmax|alola|galar|hisui|paldea/i.test(p.name||"")?0:id,shiny:!!p.shiny,name:p.name,url:A()?.pImg?.(p)||p.imageUrl||""};}
   let lastFish=[];
-  function fished(){const r=window.hhLoot?.roll({source:"fish",luck:S.cells["o:pier"]?.t?.length?1:0,avoid:lastFish,ok:k=>typeof POKEAPI_ITEM_BY_SLUG==="undefined"||POKEAPI_ITEM_BY_SLUG.has(k)});if(!r||Math.random()<.18){const n=R(1,3);change({},{madeira:n}).then(ok=>{if(ok){const p=W().pos;pop(p.x,p.y-1,"madeira",n);hud();}});W().say("",["Só um galho molhado. Pelo menos serve de lenha."]);return;}lastFish=[r.slug,...lastFish].slice(0,5);A().give(r.slug,r.n);W().got(itemImg(r.slug),[`Você pescou ${A().itemName(r.slug)}${r.n>1?` ×${r.n}`:""}!`]);}
+  function fished(){tally("pescar");const r=window.hhLoot?.roll({source:"fish",luck:(S.cells["o:pier"]?.t?.length?1:0)+(PR("farol")?dayTk()==="night"?1.6:.8:0),avoid:lastFish,ok:k=>typeof POKEAPI_ITEM_BY_SLUG==="undefined"||POKEAPI_ITEM_BY_SLUG.has(k)});if(!r||Math.random()<.18){const n=R(1,3);change({},{madeira:n}).then(ok=>{if(ok){const p=W().pos;pop(p.x,p.y-1,"madeira",n);hud();}});W().say("",["Só um galho molhado. Pelo menos serve de lenha."]);return;}lastFish=[r.slug,...lastFish].slice(0,5);A().give(r.slug,r.n);W().got(itemImg(r.slug),[`Você pescou ${A().itemName(r.slug)}${r.n>1?` ×${r.n}`:""}!`]);}
 
   /* ---------- tela ---------- */
   let on=false,root=null,prev=null,iv=0;
   const icon=n=>{icon.c=icon.c||{};if(!root)make();if(icon.c[n])return icon.c[n];const im=icon.im=icon.im||Object.assign(new Image(),{src:document.querySelector('script[src*="sitio-v8"]')?"assets/world/atlas.png?v="+(W().version||""):"assets/world/atlas.png"});const a=AT[n];if(!a)return "";if(!im.complete||!im.naturalWidth){if(!icon.w){icon.w=1;im.addEventListener("load",()=>{hud();try{document.dispatchEvent(new CustomEvent("hh:sitio-icons"));}catch(e){}if(ui.modal)ui.repaint?.();});}return "";}const c=document.createElement("canvas"),k=Math.max(26,a[2],a[3]);c.width=c.height=k;const g=c.getContext("2d");g.drawImage(im,a[0],a[1],a[2],a[3],Math.round((k-a[2])/2),Math.round((k-a[3])/2),a[2],a[3]);return icon.c[n]=c.toDataURL();};
   const ico=(n,s=26)=>`<img src="${icon(n)}" alt="" width="${s}" height="${s}">`;
-  const cropImg=s=>{const c=crop(s);return !c?ico("ic_sementes"):c.custom?`<i class="emo">${esc(c.icon||"🌱")}</i>`:`<img src="${esc(A().itemSprite(s))}" alt="" width="30" height="30">`;};
+  const cropImg=s=>{const c=crop(s);return !c?ico("ic_sementes"):c.custom?`<i class="emo">${esc(c.icon||"🌱")}</i>`:c.store?ico("ic_"+c.store,30):`<img src="${esc(A().itemSprite(s))}" alt="" width="30" height="30">`;};
   const TOOLS=[["mao","Mão"],["enxada","Enxada"],["regador","Regador"],["sementes","Sementes"],["pa","Pá"],["martelo","Construir"]];
   const BCAT=[["chao","Caminhos",["cterra","cpedra","ctabua","ctijolo"]],["util","Úteis",["cerca","portao","lampiao","aspersor","espantalho","placa","muda"]],["flor","Plantas",["flor0","flor1","flor2","flor3","girassol","bush0","bush2","vaso"]],["deco","Enfeites",["banco","mesa","fogueira","barril","feno","arcoflor","fonte"]]];
-  const SEEDS=()=>{const c=A();return [...c.CROPS.map(q=>q.slug),...(c.state.customCrops||[]).map(q=>`c:${q.id}`)];};
+  const SEEDS=()=>{const c=A(),mo=PR("moinho");return [...Object.keys(WK.GRAINS).filter(k=>WK.GRAINS[k].lv<=mo),...c.CROPS.map(q=>q.slug),...(c.state.customCrops||[]).map(q=>`c:${q.id}`)];};
   const mem=(k,v)=>{try{if(v==null)return localStorage.getItem("hh-sitio-"+k)||"";localStorage.setItem("hh-sitio-"+k,v);}catch(e){}return "";};
   function make(){
     root=document.createElement("div");root.className="st8";root.hidden=true;
@@ -365,14 +427,14 @@
   function cycleOpt(n){const L=ui.tool==="sementes"?SEEDS():ui.tool==="martelo"?BCAT.find(q=>q[0]===ui.bcat)[2]:null;if(!L)return;const k=ui.tool==="sementes"?"seed":"build";ui[k]=L[(L.indexOf(ui[k])+n+L.length)%L.length];if(k==="seed")mem("semente",ui.seed);ui.see=1;sfx("select");hud();}
   function hud(){
     if(!on||!root)return;const inC=!!W().cur?.casa;root.classList.toggle("inc",inC);const b=A().BRT(),wx=wxAt(now()),tk=dayTk();
-    root.querySelector(".w8-info").innerHTML=`<b>${inC?esc(CA().here()?CA().title(CA().here()):W().cur.name):W().cur?.id==="sitio-estufa"?"Estufa":"Sítio"}</b>${inC?"":`<small>${planted()}/${cap()} plantas</small>`}`;
+    root.querySelector(".w8-info").innerHTML=`<b>${inC?esc(CA().here()?CA().title(CA().here()):W().cur.name):W().cur?.id==="sitio-estufa"?"Estufa":W().cur?.id==="sitio"?"Sítio":esc(W().cur?.name||"")}</b>${inC?"":`<small>${planted()}/${cap()} plantas</small>`}`;
     root.querySelector(".w8-sky").innerHTML=`<span title="${({rain:"Chuva: rega tudo sozinha",wind:"Vento",fog:"Neblina",clear:"Céu limpo"})[wx]||""}">${({rain:"🌧️",wind:"🍃",fog:"🌫️",snow:"❄️"})[wx]||(tk==="night"?"🌙":tk==="dusk"?"🌅":"☀️")}</span><small>${String(b.h).padStart(2,"0")}:${String(b.m).padStart(2,"0")}</small>`;
     root.querySelector(".st8-mats").innerHTML=MATS.map(k=>`<span title="${MN[k]}">${ico("ic_"+k,22)}<b>${S.store[k]||0}</b></span>`).join("")+`<span title="Seu dinheiro"><i>₽</i><b>${money().toLocaleString("pt-BR")}</b></span>`;
     const peers=(W().peers||[]).length;
     root.querySelector(".w8-bar").innerHTML=[["panel","🏡","Chalé"],inC?["deco","🛋️","Decorar"]:["map","🗺️","Mapa",W().miniOn()],...(PORY?[["pory","","Pory"]]:[]),["emote","💬",peers?`Grupo ${peers+1}`:"Falar"],["run","👟","Correr",W().running],["exit","🚪","Sair"]].map(([k,i,n,p])=>`<button type="button" data-st="${k}" ${k==="pory"?`class="py-call" title="Chamar o Pory: PC, cura e venda"`:""} ${p!=null?`aria-pressed="${!!p}"`:""}><i>${i}</i><span>${n}</span></button>`).join("");
     root.querySelector(".st8-hot").innerHTML=TOOLS.map(([k,n],i)=>`<button type="button" data-st="tool" data-v="${k}" aria-pressed="${ui.tool===k}" aria-label="${n}" title="${n} (${i+1})">${k==="sementes"&&crop(ui.seed)?cropImg(ui.seed):ico("ic_"+k,34)}${k==="regador"?`<em><i style="width:${Math.round(100*ui.water/wmax())}%"></i></em>`:""}<small>${i+1}</small><b>${n}</b></button>`).join("");
     // faixa de cima: sementes ou construções, sempre à mão
-    const q=root.querySelector(".st8-build"),out=W().cur?.id==="sitio",sd=ui.tool==="sementes"&&(out||W().cur?.id==="sitio-estufa"),sh=ui.tool==="martelo"&&out;q.hidden=!sh&&!sd;root.classList.toggle("bld",sh||sd);root.classList.toggle("cats",sh);
+    const q=root.querySelector(".st8-build"),out=isOut(W().cur),sd=ui.tool==="sementes"&&(out||W().cur?.id==="sitio-estufa"),sh=ui.tool==="martelo"&&out;q.hidden=!sh&&!sd;root.classList.toggle("bld",sh||sd);root.classList.toggle("cats",sh);
     const ct=root.querySelector(".st8-cats");ct.hidden=!sh;if(sh)ct.innerHTML=BCAT.map(([k,n])=>`<button type="button" data-st="bcat" data-v="${k}" aria-pressed="${ui.bcat===k}">${n}</button>`).join("");
     if(sd||sh){const x=q.scrollLeft;
       q.innerHTML=sd?SEEDS().map(s=>{const c=crop(s);return `<button type="button" data-st="pickseed" data-v="${esc(s)}" class="${money()<c.cost?"no":""}" aria-pressed="${ui.seed===s}">${cropImg(s)}<b>${esc(c.name.replace(/ Berry$/,""))}</b><small>₽ ${c.cost} · ${String(Math.round(durOf({c:s})/H*10)/10).replace(".",",")}h</small></button>`;}).join("")
@@ -386,6 +448,7 @@
   function treeModal(ap,cb){ui.cb=cb;const c=A();modal(ap?`Muda de Apricorn · ₽ ${c.TREE_COST}`:"Árvore do pomar",`<div class="st8-grid">${ap?c.APRS.map(q=>`<button type="button" data-st="seed" data-v="${q.k}"><img src="${esc(c.itemSprite(c.aprSlug(q.k)))}" alt="" width="30" height="30"><span><b>${esc(q.n)}</b></span></button>`).join(""):c.CROPS.map(q=>`<button type="button" data-st="seed" data-v="${q.slug}">${cropImg(q.slug)}<span><b>${esc(c.itemName(q.slug).replace(/ Berry$/,""))}</b><small>₽ ${q.cost*5}</small></span></button>`).join("")}</div>`);}
   function muralModal(){const c=A(),s=c.state,o=order(),done=orderDone(),have=o.slug?c.ownQ(o.slug):S.store[o.mat]||0;
     modal("Mural do sítio",`<section class="st8-ord"><h4>Pedido de hoje</h4>${done?`<p>Entregue por ${esc(S.cells["o:pedido"].b||"alguém")}. Amanhã tem outro.</p>`:`<div>${o.slug?cropImg(o.slug):ico("ic_"+o.mat,34)}<span><b>${o.n} × ${esc(o.slug?c.itemName(o.slug):MN[o.mat])}</b><small>${o.slug?"Você tem":"O celeiro tem"} ${have}</small></span><em>→</em><img src="${esc(c.itemSprite(o.pr[0]))}" alt="" width="34" height="34"><span><b>${esc(c.itemName(o.pr[0]))} ×${o.pr[1]}</b></span></div><button type="button" class="go" data-st="deliver" ${have<o.n?"disabled":""}>Entregar</button>`}</section>
+      <section class="st8-ord"><h4>Missões de hoje</h4>${missions().map((q,i)=>`<div>${ico(q.ic,34)}<span><b>${q.t}</b><small>${Math.min(q.n,q.have)}/${q.n} · ₽ ${q.money}</small></span>${q.done?"<em>✓</em>":`<button type="button" class="go" data-st="miss" data-v="${i}" ${q.have<q.n?"disabled":""}>Receber</button>`}</div>`).join("")}</section>
       <section><h4>Recados</h4>${s.mural.length?`<ul>${s.mural.slice(0,8).map(n=>`<li style="--c:${/^#[0-9a-f]{3,8}$/i.test(n.color)?n.color:"#4a86d8"}">${esc(n.text)}<small>${esc(n.name)}</small></li>`).join("")}</ul>`:"<p>Nenhum recado ainda.</p>"}<form data-f="note"><input maxlength="160" placeholder="Escreva um recado" autocomplete="off"><button type="submit">Pregar</button></form></section>`,muralModal);}
   function barnModal(){modal("Celeiro",`<section><h4>Guardado</h4><div class="st8-store">${MATS.map(k=>`<span>${ico("ic_"+k,38)}<b>${S.store[k]||0}</b><small>${MN[k]}</small></span>`).join("")}</div></section><section><h4>Obras do sítio</h4><ul class="st8-obras">${Object.entries(OBRAS).map(([k,o])=>`<li class="${S.cells["o:"+k]?"ok":""}"><b>${o.n}</b><small>${S.cells["o:"+k]?"Pronta":Object.entries(o.c).map(([q,n])=>`${n} ${MN[q].toLowerCase()}`).join(", ")}</small></li>`).join("")}</ul></section>`,barnModal);}
   function click(e){
@@ -393,7 +456,7 @@
     if(k==="close")closeModal();else if(k==="tool")tool(v);else if(k==="build"){ui.build=v;sfx("select");hud();W().focus();}
     else if(k==="pickseed"){ui.seed=v;mem("semente",v);sfx("select");hud();W().focus();}else if(k==="bcat"){ui.bcat=v;const L=BCAT.find(q=>q[0]===v)[2];if(!L.includes(ui.build))ui.build=L[0];ui.see=1;sfx("select");hud();W().focus();}
     else if(k==="seed"){const cb=ui.cb;closeModal();sfx("select");cb?.(v);}
-    else if(k==="deliver")deliver();
+    else if(k==="deliver")deliver();else if(k==="fair")fairSell(Number(v));else if(k==="gem")gem(v);else if(k==="aprp")A().aprPut().then(basketModal);else if(k==="aprt")A().aprTake(v).then(basketModal);else if(k==="miss"){missGet(Number(v));if(ui.modal)muralModal();}
     else if(k==="panel")A().openOver("inicio");else if(k==="deco")CA().edit();else if(k==="map"){W().toggleMini();hud();W().focus();}else if(k==="emote")W().emotes();else if(k==="run"){W().toggleRun();hud();W().focus();}else if(k==="pory")PORY?.call();else if(k==="exit")close();
   }
 
@@ -408,16 +471,17 @@
     /* no celular a faixa de sementes e construções ocupa o meio: a câmera sobe o treinador */
     lift:()=>innerWidth<700&&root?.classList.contains("bld")&&!root.classList.contains("inc")?(root.classList.contains("cats")?.17:.1):0,
     cam:(...a)=>CA()?.cam(...a),point:(...a)=>CA()?.point(...a),tap:()=>CA()?.tap(),onStep(m){if(m.casa){const k=CA().here();if(k!==HOOKS.zk){HOOKS.zk=k;hud();}}},
-    hint(m,x,y,a){if(m.casa)return RS.some(q=>q.map===m.id&&Math.round(q.px/T)===x&&Math.round(q.py/T)===y)?"Fazer carinho":CA().hint(m,x,y,a);if(a)return a.t==="canteiro"?(()=>{const s=A().state,p=s.plots[a.i];return a.i>=s.plots.length?"Olhar":!p?"Plantar":now()>=p.end?"Colher":now()-Number(p.wt||0)>4*H?"Regar":"Olhar";})():ACTN[a.t]||"";if(RS.some(q=>q.map===m.id&&Math.round(q.px/T)===x&&Math.round(q.py/T)===y))return "Fazer carinho";const k=probe(x,y),o=OCC.get(y*m.w+x);if(k)return k==="hit"?HINT.hit(o):HINT[k];if(o?.obj)return ({placa:"Ler",fogueira:"Olhar",aspersor:"Olhar",espantalho:"Olhar"})[o.obj.o]||"";return cell(x,y)?.t==="c"?"Olhar":"";},
+    hint(m,x,y,a){if(a?.t==="no"){const q=m.nodes[a.i];return nodeUsed(q.id)?"":NODE[q.k].v;}if(m.casa)return RS.some(q=>q.map===m.id&&Math.round(q.px/T)===x&&Math.round(q.py/T)===y)?"Fazer carinho":CA().hint(m,x,y,a);if(a)return a.t==="canteiro"?(()=>{const s=A().state,p=s.plots[a.i];return a.i>=s.plots.length?"Olhar":!p?"Plantar":now()>=p.end?"Colher":now()-Number(p.wt||0)>4*H?"Regar":"Olhar";})():ACTN[a.t]||"";if(RS.some(q=>q.map===m.id&&Math.round(q.px/T)===x&&Math.round(q.py/T)===y))return "Fazer carinho";const k=probe(x,y),o=OCC.get(y*m.w+x);if(k)return k==="hit"?HINT.hit(o):HINT[k];if(o?.obj)return ({placa:"Ler",fogueira:"Olhar",aspersor:"Olhar",espantalho:"Olhar"})[o.obj.o]||"";return cell(x,y)?.t==="c"?"Olhar":"";},
     /* segurar o A repete o golpe */
     again(){if(W().cur?.casa)return false;const [x,y]=front(),k=probe(x,y);return k==="hit"||(k==="remove"&&cell(x,y)?.t!=="o")||(k==="plant"&&ui.tool==="sementes"&&ui.did==="plant")||(k==="water"&&ui.water>0)||(k==="till"&&ui.tool==="enxada");},
     /* toque: árvore alta conta pela base */
     pick(m,x,y){if(m.casa){const r=RS.find(q=>q.map===m.id&&Math.round(q.px/T)===x&&Math.abs(q.py/T-y-.5)<1.1);return r?[x,Math.round(r.py/T)]:CA().pick(m,x,y);}for(const j of [0,1,2]){const o=OCC.get((y+j)*m.w+x);if(o&&(j===0||o.a[3]>40+j*12))return [x,y+j];}const v=cell(x,y);if(v?.t==="c"||v?.t==="q"||(v&&/martelo|pa/.test(ui.tool)))return [x,y];if(RS.some(q=>q.map===m.id&&Math.round(q.px/T)===x&&Math.abs(q.py/T-y-.5)<1.1))return [x,Math.round(RS.find(q=>Math.round(q.px/T)===x).py/T)];return null;},
     water(m,{surf,fish}){const su=!surf&&surfer(),O=[];if(fish)O.push(["fish","Pescar"]);if(su)O.push(["surf",`Surfar com ${su.name}`]);const go=v=>{if(v==="fish")setTimeout(()=>W().fish(1.1),40);else if(v==="surf")setTimeout(()=>W().surf(su),40);};if(O.length===1){go(O[0][0]);return;}if(O.length)W().say("",["O que fazer?"],go,[...O,["no","Nada"]]);},
     onMap(m){PORY?.onMap();baseMap=null;refresh();hud();},tick(dt,m){stepRes(dt,m);},onMini:hud,onRun:hud,onPeers:hud,
+    npcName:n=>n.id==="vendedor"?"Feirante":"",npcAct(a){if(a==="feira")fairModal();},
     leave(k){if(k==="sair"){close();return;}if(k==="casa"){sfx("page");CA().go();}else if(k==="fora"){sfx("page");W().enter("sitio",52,31,"down",{door:1});}},
     friend(o){W().say(o.name,["Oi! Bora trabalhar?"],()=>{W().emote("👋");});},
-    peer(k,p,o){if(k==="farm")fromPeer(p);else if(k==="home"){A().load().then(()=>{syncRes();refresh();}).catch(()=>{});}else if(k==="say")W().call(`<b>${esc(o.name)}</b>: ${esc(String(p.s||"").slice(0,70))}`,"",null,7000);},
+    peer(k,p,o){if(k==="farm")fromPeer(p);else if(k==="home"){A().load().then(()=>{syncRes();refresh();hud();}).catch(()=>{});}else if(k==="say")W().call(`<b>${esc(o.name)}</b>: ${esc(String(p.s||"").slice(0,70))}`,"",null,7000);},
     ...H_draw,ents(E,q,m){H_draw.ents(E,q,m);PORY?.ents(E,q,m);}
   };
   async function open(dest,build){
@@ -426,7 +490,7 @@
     ui.seed=crop(mem("semente"))?mem("semente"):"";{const k=mem("ferramenta");ui.tool=TOOLS.some(q=>q[0]===k)?k:"mao";ui.see=1;}
     on=true;prev=W().hooks;root.hidden=false;document.body.classList.add("st8-open");W().stop();W().setup(HOOKS);S.rev=-1;S.loaded=false;flagKey="";RS=[];syncRes();
     const wait=pull();await Promise.race([wait,new Promise(r=>setTimeout(r,5000))]);if(!on)return;if(!S.loaded){toast(S.err||"O sítio não abriu. Tente de novo.");close();return;}
-    window.hhSitioFlags=flags();flagKey=JSON.stringify(flags());W().drop("sitio");W().drop("sitio-estufa");
+    window.hhSitioFlags=flags();flagKey=JSON.stringify(flags());dropAll();W().drop("sitio-estufa");
     W().mount(root.querySelector("[data-slot]"));for(const k of ["sitio-casa","sitio-cima"])W().drop(k);if(dest)await CA().go(dest,{now:1,force:1});else await W().enter("sitio",52,32,"down",{now:1,force:1});W().connect();W().follow();hud();W().focus();sfx("page");if(dest&&build)CA().edit(dest);autoWork();
     clearInterval(iv);let n=0;iv=setInterval(()=>{if(!on){clearInterval(iv);return;}if(document.hidden)return;n++;hud();if(n%2===0)refresh();if(n%5===0)pull().then(()=>{if(leader())autoWork();});if(n%9===0)A().load().then(()=>{syncRes();refresh();}).catch(()=>{});},3000);
     let first=true;try{first=!localStorage.getItem("hh-sitio-oi");localStorage.setItem("hh-sitio-oi","1");}catch(e){}
@@ -434,11 +498,11 @@
   }
   function close(){if(!on)return;CA()?.leave(true);on=false;flush();clearInterval(iv);if(ui.modal)closeModal();root.hidden=true;document.body.classList.remove("st8-open");W().vanish();W().stop();W().setup(prev&&prev!==HOOKS?prev:{});W().connect();W().el.remove();const w=root.querySelector(".w8-wrap");if(!w.querySelector("[data-slot]")){const d=document.createElement("div");d.dataset.slot="";w.prepend(d);}try{document.dispatchEvent(new CustomEvent("hh:render"));}catch(e){}}
   /* resumo do campo para o menu do chalé */
-  function info_(){let ripe=0,dry=0,n=0;const m=menuMap();CM=m;try{for(const k in S.cells){const v=S.cells[k];if(v.t!=="c")continue;n++;const [x,y]=k.slice(2).split(",").map(Number);CM=k[0]==="s"?m:{id:"e",wetAll:1};if(grown(v,x,y)>=durOf(v))ripe++;else if(!wetNow(v,x,y))dry++;}}finally{CM=null;}
+  function info_(){let ripe=0,dry=0,n=0;const m=menuMap();CM=m;try{for(const k in S.cells){const v=S.cells[k];if(v.t!=="c")continue;n++;const [x,y]=k.slice(2).split(",").map(Number);CM=mapOf(k);if(grown(v,x,y)>=durOf(v))ripe++;else if(!wetNow(v,x,y))dry++;}}finally{CM=null;}
     let clear=0;for(const k of m.wild.keys())if(S.cells[`s:${k%m.w},${k/m.w|0}`])clear++;return {n,cap:cap(),ripe,dry,clean:m.wild.size?clear/m.wild.size:0,store:MATS.map(k=>({k,n:MN[k],q:S.store[k]||0})),obras:Object.entries(OBRAS).map(([k,o])=>({k,...o,done:!!S.cells["o:"+k],can:can(o.c),c:Object.entries(o.c).map(([q,n])=>({k:q,n,name:MN[q],have:S.store[q]||0}))})),order:{...order(),done:orderDone(),by:S.cells["o:pedido"]?.b||"",mn:MN},loaded:S.loaded,wx:wxAt(now()),tk:dayTk()};}
   /* mapa só do menu: segue as obras e reformas sem mexer no jogo */
   let mm=null,mk="",mb=null;
   function menuMap(){const f=A()?.state?flags():{},k=JSON.stringify(f);if(!mm||k!==mk){const old=window.hhSitioFlags;window.hhSitioFlags=f;mm=window.hhWorldDefs.sitio();window.hhSitioFlags=old;mk=k;mb=mm.solid.slice();mm.key=k;}return mm;}
   const menuScene=()=>{const m=menuMap();return {m,D:compose(m,mb)};};
-  window.hhSitio={open,close,rebase,stock,autoWork,role,$:{hud,modal,closeModal},get store(){return S.store;},icon,info:info_,buildObra,deliver,pull,menuScene,draw:H_draw,step:stepRes,sync:syncRes,wxAt,dayTk,get on(){return on;},_:{S,ui,refresh,grown,durOf,probe,use,change,pull,flush,BUILD,OBRAS,get RS(){return RS;},get OCC(){return OCC;},hits,order,wxAt,set wx(v){fakeWx=v;}}};
+  window.hhSitio={missions:()=>S.loaded?missions():null,missGet,reflag(){refresh();},open,close,rebase,stock,autoWork,role,$:{hud,modal,closeModal},get store(){return S.store;},icon,info:info_,buildObra,deliver,pull,menuScene,draw:H_draw,step:stepRes,sync:syncRes,wxAt,dayTk,get on(){return on;},_:{S,ui,refresh,grown,durOf,probe,use,change,pull,flush,BUILD,OBRAS,get RS(){return RS;},get OCC(){return OCC;},hits,order,wxAt,set wx(v){fakeWx=v;}}};
 })();

@@ -9,7 +9,7 @@
   const B=root.hhWorldBuilder||(node?require("./world-builder-v8.js"):null),{Builder}=B,A=root.hhWorldAtlas||(node?require("./world-atlas-data.js"):null),G=root.hhWorldGround||(node?require("./world-ground-v8.js"):null);
   if(node&&!root.hhWorldDefs)require("./world-maps-altamuralha.js");
   const DEF=root.hhWorldDefs,inn=root.hhWorldInn;
-  const F=()=>({lv:0,farm:0,apr:0,forge:0,beds:4,trees:0,orch:0,ponte:0,trilha:0,celeiro:0,pier:0,poco:0,...(root.hhSitioFlags||{})});
+  const F=()=>({lv:0,farm:0,apr:0,forge:0,beds:4,trees:0,orch:0,matriz:0,estatua:0,ponte:0,trilha:0,celeiro:0,pier:0,poco:0,...(root.hhSitioFlags||{})});
   const BEDS=[],APR=[],ORC=[];
   for(let j=0;j<3;j++)for(let i=0;i<5;i++)BEDS.push([73+i*3,26+j*3]);
   for(let i=0;i<7;i++)APR.push([24+(i%4)*4,24+Math.floor(i/4)*5]);
@@ -50,13 +50,15 @@
     ORC.forEach(([x,y],i)=>{if(i<f.orch)for(const q of [0,1])b.act(x+q,y,{t:"pomar",i});});
     // pomar de Apricorn
     b.each(22,20,18,12,i=>b.keep[i]=1);APR.forEach(([x,y],i)=>{if(i<f.trees)for(const q of [0,1])b.act(x+q,y,{t:"apricorn",i});});
+    b.obj("aprcesto",36,30);for(const q of [0,1,2])b.act(36+q,30,{t:"cesto"});if(f.matriz)b.sign(30,26,["As árvores de Apricorn agora crescem na Matrix, no Bosque Encantado."]);
+    if(f.estatua){b.obj("estouro",49,36);for(const q of [0,1])b.act(49+q,36,{t:"estatua"});}
     if(!f.apr)b.obj("obra",30,27).act(30,27,{t:"terreno",v:"apricorn"});
     // forja, estufa e celeiro
     b.each(23,40,9,7,i=>b.keep[i]=1);if(f.forge)b.obj("forja",25,44);else b.obj("obra",27,44);for(let x=25;x<30;x++)if(m.solid[K(x,44)])b.act(x,44,f.forge?{t:"forja"}:{t:"terreno",v:"forge"});
     b.each(63,40,9,8,i=>b.keep[i]=1);if(f.farm>=3)b.house("estufa",64,45,["sitio-estufa",8,12,"up"],2,"dirt");else b.obj("obra",67,45).act(67,45,{t:"terreno",v:"farm"});
     b.each(11,45,10,8,i=>b.keep[i]=1);b.obj(f.celeiro?"celeiro1":"celeiro0",13,50);for(let x=13;x<18;x++)b.act(x,50,f.celeiro?{t:"celeiro"}:{t:"obra",v:"celeiro"});b.path([[24,46],[20,51],[16,52]],2,"dirt");if(!f.celeiro)b.obj("obra",19,51).act(19,51,{t:"obra",v:"celeiro"});else b.obj("feno",19,50).obj("feno",12,51).obj("carroca",20,48);
     // cantos bonitos
-    b.spot("spring",104,37);b.obj("dolmen",100,68);b.sign(99,53,["Bosque das Flores. Cuidado com as raízes."]);b.sign(37,90,["Sítio do Chalé. Quem chega ajuda a regar."]);
+    b.spot("spring",104,37);b.obj("dolmen",100,68);b.sign(99,53,["Bosque das Flores. Cuidado com as raízes."]);b.sign(37,90,["Enseada do Farol, ao sul."]);
     // postos de trabalho dos moradores
     for(const [x,y] of [[35,24],[37,23],[36,26]])b.obj("colmeia",x,y).act(x,y,{t:"posto",v:"apiario"});b.obj("vagonete",29,17).act(29,17,{t:"posto",v:"mina"}).act(30,17,{t:"posto",v:"mina"});b.obj("cocho",14,53).act(14,53,{t:"posto",v:"rancho"}).act(15,53,{t:"posto",v:"rancho"}).obj("balde",17,52).act(17,52,{t:"posto",v:"rancho"});
     for(const [x,y,w,h] of [[34,21,6,7],[28,16,4,3],[13,51,6,4]])b.each(x,y,w,h,i=>b.keep[i]=1);
@@ -64,24 +66,31 @@
     // em volta de placas e obras nunca nasce mato
     for(const [x,y] of [[81,44],[24,17],[27,17],[26,69],[64,31],[19,51],[27,44],[67,45],[30,27],[99,53],[37,90],[104,37],[16,51]])b.each(x-1,y-1,3,3,i=>b.keep[i]=1);
     // portão do sul
-    b.warp(33,95,3,1,"#sair",0,0,"down",{same:1});
+    b.warp(33,95,3,1,"sitio-sul",40,1,"down");
+    // caminhos para as áreas novas: vale a oeste, bosque ao norte e pedreira a leste
+    b.path([[16,52],[11,54],[0,54]],3,"dirt").warp(0,53,1,3,"sitio-oeste",82,29,"left",{slide:"y"}).sign(8,51,["Vale dos Ventos, a oeste."]);
+    b.path([[48,6],[48,0]],3,"dirt").warp(47,0,3,1,"sitio-norte",41,70,"up").sign(51,4,["Bosque Encantado, ao norte. Ande devagar."]);
+    b.path([[99,54],[111,54]],3,"dirt").warp(111,53,1,3,"sitio-leste",1,29,"right",{slide:"y"}).sign(105,51,["Pedreira Velha, a leste. Use a picareta."]);
     // mata em volta, que não se corta
     const edge=(x,y)=>x<4||x>107||y<4||(y>91&&(x<30||x>38));
     b.scatter(["tree0","tree1","pine0","pine2","tree1"],0,2,112,94,{dx:3,dy:2,p:.93,test:edge});
     b.scatter(["fern","bush0"],4,4,104,88,{dx:7,dy:5,p:.16,test:(x,y)=>x>92||y<12});
     for(const q of [[9,68],[15,63],[12,73],[50,87],[60,85]])m.objs.push({n:"ninfeia",x:q[0],y:q[1],ghost:1,flat:1});
     b.decor(["fl0","fl1","fl2","fl3"],110,(x,y)=>m.mat[K(x,y)]===G.MAT.grass&&(x>91||y<12||(x>40&&x<72&&y<40)));
-    const o=b.done();o.wild=wild(o);o.beds=BEDS;o.aprs=APR;o.orcs=ORC;o.flags=f;return o;
+    const o=b.done();o.wild=wild(o);o.beds=BEDS;o.aprs=f.matriz?[]:APR;o.orcs=ORC;o.flags=f;return o;
   };
   /* o que precisa ser limpo: igual para todos, sorteado pelo lugar */
   const h2=(x,y,s)=>{let q=(x*374761393+y*668265263+s*974711)|0;q=Math.imul(q^q>>>13,1274126177);return ((q^q>>>16)>>>0)/4294967296;};
   const W2={tree0:2,tree1:2,tree2:2,tree3:2,rock1:2,tronco:2};
   function open_(m,x,y){const k=y*m.w+x;return x>4&&y>4&&x<m.w-5&&y<m.h-5&&!m.solid[k]&&!m.keep[k]&&!m.warps.has(k)&&!m.acts.has(k)&&!m.stair[k]&&(m.mat[k]===6)&&!G.faceAt(m,x,y);}
+  const KIND=(q,x,y,east)=>q<.36?"mato"+(h2(x,y,5)*3|0):q<.50?"galho"+(h2(x,y,5)*2|0):q<.66?"rock0":q<.70?"rock1":q<.745?"tronco":q<.79?"toco":q<.90?(east?"tree3":"tree"+(h2(x,y,6)<.5?0:h2(x,y,6)<.85?1:2)):"pine"+(h2(x,y,7)*3|0);
+  /* mato das áreas novas: d(x,y) = quanto, n(q,x,y) = o quê */
+  function wildBy(m,dens,name){const o=new Map(),busy=new Set();for(let y=5;y<m.h-5;y++)for(let x=5;x<m.w-5;x++){const k=y*m.w+x;if(busy.has(k)||!open_(m,x,y))continue;if(h2(x,y,1)>dens(x,y)*(.45+h2(x>>2,y>>2,3)*1.1))continue;let n=name(h2(x,y,2),x,y);if(!n)continue;if(W2[n]&&(!open_(m,x+1,y)||busy.has(k+1)))n="mato0";o.set(k,n);busy.add(k);if(W2[n])busy.add(k+1);}return o;}
   function wild(m){
     const o=new Map(),busy=new Set();
     for(let y=5;y<m.h-5;y++)for(let x=5;x<m.w-5;x++){const k=y*m.w+x;if(busy.has(k)||!open_(m,x,y))continue;const field=y>38&&y<82&&x>22&&x<82,east=x>91,north=y<13;
       const clump=h2(x>>2,y>>2,3),d=(field?.40:east?.30:north?.30:.24)*(.45+clump*1.1);if(h2(x,y,1)>d)continue;
-      const q=h2(x,y,2);let n=q<.36?"mato"+(h2(x,y,5)*3|0):q<.50?"galho"+(h2(x,y,5)*2|0):q<.66?"rock0":q<.70?"rock1":q<.745?"tronco":q<.79?"toco":q<.90?(east?"tree3":"tree"+(h2(x,y,6)<.5?0:h2(x,y,6)<.85?1:2)):"pine"+(h2(x,y,7)*3|0);
+      const q=h2(x,y,2);let n=KIND(q,x,y,east);
       if(W2[n]&&(!open_(m,x+1,y)||busy.has(k+1)))n="mato0";o.set(k,n);busy.add(k);if(W2[n])busy.add(k+1);}
     return o;
   }
@@ -89,6 +98,6 @@
   DEF["sitio-estufa"]=()=>{const b=inn("sitio-estufa","Estufa",18,14,{sx:8,ret:["sitio",64+(A.estufa[8].door||3),46],floor:"slab",region:"chale",biome:"casa"}),m=b.m;b.m.warps.forEach(w=>w.same=1);
     for(const [x,y] of [[2,4],[10,4],[2,8],[10,8]])b.fill(x,y,6,3,"dirt",0);b.obj("poco",8,4);b.act(8,4,{t:"poco"}).act(9,4,{t:"poco"});for(const x of [1,16])b.obj("planta",x,3);for(const x of [3,6,11,14])b.obj("janela",x,2);for(const x of [1,16])b.obj("vaso",x,12);
     b.each(8,12,2,2,i=>b.keep[i]=1);const o=b.done();o.wild=new Map();o.wetAll=1;return o;};
-  root.hhSitioMap={h2,open:open_,W2,BEDS,APR,ORC};
+  root.hhSitioMap={h2,open:open_,W2,wildBy,KIND,BEDS,APR,ORC};
   if(typeof module!=="undefined")module.exports=root.hhSitioMap;
 })(typeof window!=="undefined"?window:globalThis);

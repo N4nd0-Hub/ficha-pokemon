@@ -62,6 +62,35 @@
   }
   /* cozinha: "f" = qualquer fruta */
   const PANTRY=["leite","ovo","mel","banana"],PN={leite:"Leite",ovo:"Ovo",mel:"Mel",banana:"Banana",f:"Frutas"};
+  /* plantas do Moinho: vão direto para a Despensa. lv = nível do Moinho */
+  const GRAINS={"g:trigo":{k:"trigo",name:"Trigo",h:3,y:[2,4],cost:60,lv:1},"g:arroz":{k:"arroz",name:"Arroz",h:4,y:[2,4],cost:80,lv:1},"g:milho":{k:"milho",name:"Milho",h:5,y:[2,3],cost:110,lv:2},
+    "g:ervaverde":{k:"ervaverde",name:"Erva Vital",h:8,y:[1,2],cost:220,lv:2},"g:ervarubra":{k:"ervarubra",name:"Erva Rubra",h:8,y:[1,2],cost:220,lv:2},"g:ervaceleste":{k:"ervaceleste",name:"Erva Celeste",h:8,y:[1,2],cost:220,lv:2}};
+  const PANTRY2=["trigo","arroz","milho","ervaverde","ervarubra","ervaceleste","farinha","oleo","tempero","sal","coco","cristal"];
+  Object.assign(PN,{trigo:"Trigo",arroz:"Arroz",milho:"Milho",ervaverde:"Erva Vital",ervarubra:"Erva Rubra",ervaceleste:"Erva Celeste",farinha:"Farinha",oleo:"Óleo",tempero:"Tempero",sal:"Sal",coco:"Coco",cristal:"Cristal"});
+  /* o que o Moinho faz (por leva; dá para pôr até 5 levas de uma vez) */
+  const MILL=[{id:"farinha",out:["farinha",2],c:{trigo:3},h:.4,lv:1},{id:"oleo",out:["oleo",1],c:{milho:3},h:.6,lv:2},{id:"tempero",out:["tempero",3],c:{ervaverde:1,ervarubra:1,ervaceleste:1},h:.8,lv:2}];
+  /* pratos com efeito na exploração (food-v8.js). mill = nível do Moinho */
+  const DISHES=[{id:"d_pao",n:"Pão do Vale",fx:"folego",vida:40,c:{farinha:2,leite:1},h:.75,mill:1},{id:"d_risoto",n:"Risoto da Colheita",fx:"sorte",vida:30,c:{arroz:3,leite:1,f:1},h:1,mill:1},{id:"d_mochi",n:"Mochi Trio",happy:6,vida:20,c:{arroz:3,mel:1,f:2},h:1,mill:1},
+    {id:"d_cha",n:"Chá Celeste",fx:"escudo",vida:15,c:{ervaceleste:2,mel:1},h:.75,mill:2},{id:"d_curry",n:"Curry Rubro",fx:"forca",vida:30,c:{arroz:2,ervarubra:2,oleo:1},h:1.25,mill:2},{id:"d_ensopado",n:"Ensopado Vital",cura:1,vida:100,c:{ervaverde:2,milho:1,sal:1},h:1.25,mill:2},
+    {id:"d_tempura",n:"Tempurá do Vento",fx:"veloz",vida:25,c:{farinha:1,oleo:1,ervaceleste:1},h:1,mill:2},{id:"d_torta",n:"Torta Dourada",fx:"ouro",vida:30,c:{farinha:2,ovo:2,f:2},h:1.25,mill:2},
+    {id:"d_moqueca",n:"Moqueca da Enseada",fx:"captura",vida:50,c:{coco:1,sal:1,oleo:1,arroz:2},h:1.5,mill:3},{id:"d_banquete",n:"Banquete Real",fx:"tudo",vida:100,c:{farinha:2,arroz:2,tempero:2,oleo:1,ovo:2},h:2.5,mill:3}];
+  /* Prestígio: caro, pago em vaquinha pela mesa. c = dinheiro, m = materiais do celeiro */
+  const PREST={
+    equip:{n:"Equipamentos Plus",ic:"ic_enxada",lv:[{c:60000,m:{madeira:150,pedra:200},d:"A Enxada ara 3 × 3 de uma vez. Machado e Picareta causam o dobro de dano."}]},
+    heraldica:{n:"Conhecimento Heráldica",ic:"brasao",lv:[{c:45000,m:{fibra:120,pinha:20},d:"Todas as plantas crescem 15% mais rápido."},{c:90000,m:{fibra:200,cristal:6},d:"Todas as plantas crescem 30% mais rápido."},{c:160000,m:{fibra:300,cristal:15},d:"Todas as plantas crescem 45% mais rápido."}]},
+    moinho:{n:"Moinho de Vento",ic:"moinho",lv:[{c:80000,m:{madeira:250,pedra:200},d:"No Vale dos Ventos. Libera trigo, arroz e farinha, e os primeiros pratos com efeito."},{c:120000,m:{madeira:300,cristal:6},d:"Libera milho e as três ervas fortes, óleo, tempero e mais pratos."},{c:180000,m:{pedra:400,cristal:15},d:"Mói duas vezes mais rápido e libera a Moqueca e o Banquete Real."}]},
+    matriz:{n:"Matrix de Apricorn",ic:"matriz",need:["apricorn",3],lv:[{c:120000,m:{madeira:200,pinha:40,cristal:10},d:"No Bosque Encantado: leva para lá as árvores já plantadas, abre mais 7 lugares, dá frutos em metade do tempo e colhe tudo de uma vez."}]},
+    regador:{n:"Regador de Cristal",ic:"ic_regador",lv:[{c:50000,m:{pedra:120,cristal:4},d:"Rega 3 × 3 de uma vez e carrega 90 de água."}]},
+    luvas:{n:"Luvas da Colheita",ic:"ic_mao",lv:[{c:55000,m:{fibra:200},d:"Colhe de uma vez tudo o que estiver pronto em 3 × 3."}]},
+    cozinha:{n:"Cozinha Gourmet",ic:"h_stove",lv:[{c:70000,m:{madeira:120,pedra:150},d:"Mais 2 bocas no fogão, e tudo cozinha 25% mais rápido."}]},
+    hospedes:{n:"Ala de Hóspedes",ic:"cama",lv:[{c:90000,m:{madeira:300,fibra:150},d:"Mais 4 camas para moradores."}]},
+    guilda:{n:"Guilda dos Trabalhadores",ic:"vagonete",lv:[{c:100000,m:{madeira:200,pedra:200},d:"Cada posto de trabalho recebe mais 1 Pokémon."}]},
+    correio:{n:"Correio Dourado",ic:"correio",lv:[{c:40000,m:{madeira:60},d:"A carta do dia vem com dois presentes."}]},
+    termas:{n:"Fonte Termal",ic:"termas",lv:[{c:75000,m:{pedra:300,madeira:60},d:"No Bosque Encantado. Uma vez por dia, um banho recupera sua Vida e o time da exploração."}]},
+    farol:{n:"Farol da Enseada",ic:"farol",lv:[{c:85000,m:{pedra:350,madeira:100},d:"Na Enseada. A pesca do chalé traz achados melhores, ainda mais à noite."}]},
+    mina:{n:"Mina Profunda",ic:"caverna",lv:[{c:110000,m:{madeira:300,pedra:100},d:"Na Pedreira. Abre uma mina com veios de gemas todo dia."}]},
+    estatua:{n:"Estátua Dourada",ic:"estouro",lv:[{c:250000,m:{pedra:500,cristal:30},d:"Na frente da casa. Uma vez por dia, a bênção dela dá sorte e ouro por 2 horas."}]}};
+  const HERA=[1,.85,.7,.55];
   const RECIPES=[{id:"suco",out:["berry-juice",2],c:{f:3},h:.5},{id:"limonada",out:["lemonade",1],c:{f:2,mel:1},h:.5},{id:"malasada",out:["big-malasada",1],c:{leite:1,ovo:1,mel:1},h:1.5},{id:"cookie",out:["lava-cookie",2],c:{ovo:1,mel:1,f:1},h:1},
     {id:"gateau",out:["old-gateau",1],c:{ovo:2,leite:1,f:1},h:1.5},{id:"casquinha",out:["casteliacone",1],c:{leite:2,mel:1},h:1},{id:"galette",out:["lumiose-galette",1],c:{ovo:1,leite:1,f:2},h:1},{id:"sable",out:["shalour-sable",1],c:{ovo:1,mel:2},h:1},
     {id:"split",n:"Banana Split",ic:"ic_banana",happy:4,out:["banana-split",1],c:{banana:1,leite:1,mel:1},h:1},
@@ -69,6 +98,6 @@
   const fruits=st=>FR.map(n=>[fk(n),Number(st[fk(n)]||0)]).filter(q=>q[1]>0).sort((a,b)=>b[1]-a[1]);
   /* troca "qualquer fruta" pelas frutas que mais sobram; null se faltar algo */
   function cost(c,st){const o={};for(const k in c){if(k!=="f"){if(Number(st[k]||0)<c[k])return null;o[k]=-c[k];continue;}let n=c.f;const L=fruits(st);if(L.reduce((a,q)=>a+q[1],0)<n)return null;while(n>0){L.sort((a,b)=>b[1]-a[1]);L[0][1]--;o[L[0][0]]=(o[L[0][0]]||0)-1;n--;}}return o;}
-  root.hhChaletWork={POSTS,SERV,FR,fk,abilOf,spOf,has,happy,perks,canDo,native,base,cap,overseer,cycle,settle,yieldOf,PANTRY,PN,RECIPES,fruits,cost,seed};
+  root.hhChaletWork={POSTS,SERV,FR,fk,abilOf,spOf,has,happy,perks,canDo,native,base,cap,overseer,cycle,settle,yieldOf,PANTRY,PANTRY2,PN,RECIPES,GRAINS,MILL,DISHES,PREST,HERA,fruits,cost,seed};
   if(typeof module!=="undefined")module.exports=root.hhChaletWork;
 })(typeof window!=="undefined"?window:globalThis);
