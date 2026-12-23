@@ -653,6 +653,7 @@
       for(const ev of s.events){
         if(!B)return;
         if(ev.k==="reinforce")newFoe(ev);
+        if(ev.k==="move"&&ev.side==="p1"&&RUN?.wild?.raid)Object.assign(RUN.wild.raid,{mv:ev.move||ev.name||"",mt:ev.type||"Normal",mk:(RUN.wild.raid.mk||0)+1});
         pushLog([ev]);
         const was=ev.k==="gimmick"&&ev.kind==="mega"?root.querySelector(`.ar7-mon.${posCls(ev.side)} img`)?.src:"";
         applyEventToView(ev);
@@ -682,7 +683,7 @@
       }
       if(B.view.phase==="clear"&&B.solo&&B.host&&RUN&&!RUN.done){onFloorClear();render(true);}
       if(B.view.phase==="end"&&B.solo&&RUN&&!RUN.done){onWaveEnd();render(true);}
-      if(B.view.phase==="end"){const f=root.querySelector(".ar7-field");if(f){const t=document.createElement("b");t.className="ar7-turnban end";t.textContent=B.view.winner?`${sideName(B.view.winner)} venceu!`:"Fim";f.appendChild(t);}}
+      if(B.view.phase==="end"&&!RUN?.wild?.raid){const f=root.querySelector(".ar7-field");if(f){const t=document.createElement("b");t.className="ar7-turnban end";t.textContent=B.view.winner?`${sideName(B.view.winner)} venceu!`:"Fim";f.appendChild(t);}}
     }
     if(B)B.playing=false;
   }
@@ -872,6 +873,7 @@
       const hp=sp.querySelector(".ar7-hp");if(hp)hp.className="ar7-hp "+hpClass(pct);
       const bar=sp.querySelector(".ar7-hp i");if(bar){bar.dataset.to=pct;bar.style.setProperty("--w",pct+"%");}
       lastHp[side]=pct;
+      const pl=sp.querySelector(".ar13-plate");if(pl)pl.textContent=pl.textContent.replace(/· .*/,`· ${st.hp.toLocaleString("pt-BR")} HP`);
       const num=sp.querySelector(".ar7-hp-num");if(num)num.textContent=`${st.hp} / ${st.maxHp}`;
       sp.querySelectorAll(".ar7-balls i").forEach((b,i)=>b.classList.toggle("out",!!s.team[i]?.fainted));
       sp.querySelector(".ar7-mon")?.classList.toggle("fainted",!!st.fainted);
@@ -1454,30 +1456,65 @@
   }
   /* Raid: a Vida do chefe é do grupo. O que os outros tiraram entra aqui entre os turnos */
   let raidT=0;
+  /* o que os amigos veem de mim: quem está em campo, a Vida dele e o último golpe */
+  function raidMe(){const R=RUN.wild.raid,v=B?.view?.sides?.p1,m=B?.teams?.p1?.[v?.active],st=v?.team?.[v.active];if(!m||!st)return null;const i=String(m.img||"");return {n:m.name,i:/^https:/.test(i)&&i.length<280?i:"",h:st.fainted?0:Math.max(1,Math.round(100*st.hp/st.maxHp)),lv:Number(m.level||1),up:v.team.filter(q=>!q.fainted).length,mv:R.mv||"",t:R.mt||"Normal",k:R.mk||0};}
+  const BACK=25e3;
   function raidTick(){
     const R=RUN?.wild?.raid;if(!R){clearInterval(raidT);return;}
-    const f=B?.state?.sides.p2.team[0];if(!f)return;R.took=R.took||0;
-    if(!RUN.done){R.mine=Math.max(0,f.maxHp-f.hp-R.took);R.report?.(R.mine,"f");
+    const f=B?.state?.sides.p2.team[0];if(!f)return;R.took=R.took||0;R.tk=R.tk||{};
+    if(!RUN.done){R.mine=Math.max(0,f.maxHp-f.hp-R.took);if(!B.playing&&!B.queue.length)R.sent=R.mine;R.report?.(R.sent||0,"f",raidMe());   // só conta para o grupo depois que o golpe aparece aqui
       if(Date.now()>R.end){wildFinish("timeout");return;}
       if(quiet()){
-        const d=Math.floor(R.others())-R.took;
-        if(R.isWon?.()||d>0){const n=R.isWon?.()?f.hp:Math.min(d,f.hp);if(engine.allied(B.state,n,"ataque do grupo")){R.took+=n;broadcastState();return;}}
+        if(R.isWon?.()){if(engine.allied(B.state,f.hp,"ataque do grupo")){R.took+=f.hp;broadcastState();return;}}
+        // um amigo por vez: o golpe dele aparece no campo e a Vida desce para todos
+        const q=R.party().filter(q=>q.d>(R.tk[q.id]||0)).sort((a,b)=>(b.d-(R.tk[b.id]||0))-(a.d-(R.tk[a.id]||0)))[0];
+        if(q){const n=Math.min(Math.floor(q.d-(R.tk[q.id]||0)),f.hp);if(n>0&&engine.allied(B.state,n,q.a?.mv?`${q.name}: ${q.a.n} usou ${q.a.mv}`:`ataque de ${q.name}`)){R.tk[q.id]=(R.tk[q.id]||0)+n;R.took+=n;broadcastState();mateHit(q,n);return;}}
         if(!R.raged&&f.hp<=f.maxHp/2&&engine.rage(B.state)){R.raged=1;broadcastState();}
       }
       paintRaid();return;}
     if(RUN.result==="won"){R.onWon?.();clearInterval(raidT);return;}
-    // meu time caiu, mas o grupo continua: acompanha até o fim
-    R.report?.(R.mine||0,"o");
+    // meu time caiu: acompanha o grupo e pode voltar
+    R.fell=R.fell||Date.now();R.report?.(R.mine||0,"o",raidMe());
     if(R.isWon?.()||(R.mine||0)+R.others()>=f.maxHp){RUN.result="won";R.onWon?.();try{awardPpg();}catch(e){}render(true);clearInterval(raidT);}
-    else if(Date.now()>R.end||!R.alive()){R.dead=1;render(true);clearInterval(raidT);}
-    else paintRaid();
+    else if(Date.now()>R.end||(R.solo?R.backs>0:!R.alive())){R.dead=1;render(true);clearInterval(raidT);}
+    else{for(const q of R.party())if(q.d>(R.tk[q.id]||0)){mateHit(q,Math.floor(q.d-(R.tk[q.id]||0)));}paintRaid();}
+  }
+  /* volta à luta com metade da Vida: em grupo, depois de um tempo e com alguém de pé; sozinho, uma vez */
+  const backIn=()=>{const R=RUN.wild.raid;return R.solo?0:Math.max(0,Math.ceil(((R.fell||Date.now())+BACK-Date.now())/1000));};
+  function raidBack(){
+    const R=RUN?.wild?.raid;if(!R||!RUN.done||RUN.result==="won"||R.dead||backIn()>0||(R.solo?R.backs>0:!R.alive()))return;
+    const max=B.state.sides.p2.team[0].maxHp,oth=Math.floor(R.others()),hp=max-(R.mine||0)-oth;if(hp<1)return;
+    B.state=engine.newBattle({id:B.id,format:6,damage:RUN.dmg,p1:{id:me.id,name:me.name,team:RUN.alive.map(i=>RUN.team[i]),items:true},p2:{id:"cpu",name:B.names.p2,team:[RUN.wild.foe]}});
+    B.state.sides.p1.team.forEach(t=>{t.hp=Math.max(1,Math.ceil(t.maxHp/2));});B.state.sides.p2.team[0].hp=hp;
+    R.took=oth;R.tk=Object.fromEntries(R.party().map(q=>[q.id,Math.floor(q.d)]));R.took=Object.values(R.tk).reduce((a,b)=>a+b,0);B.state.sides.p2.team[0].hp=Math.max(1,max-(R.mine||0)-R.took);R.backs=(R.backs||0)+1;R.fell=0;R.raged=0;
+    Object.assign(RUN,{done:false,over:false,result:null,snap:null,foeEnd:null});B.queue=[];B.playing=false;B.chosen=false;B.sel={};B.bagOpen=false;B.shownTurn=1;B.teams=B.state.teams;for(const k in lastHp)delete lastHp[k];
+    applyState(pub(B.state),true);B.state.events=[];B.log=[];sfx("level");render(true);
   }
   const raidLeft=()=>{const s=Math.max(0,Math.ceil((RUN.wild.raid.end-Date.now())/1000));return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;};
   function raidBar(){
     const R=RUN?.wild?.raid;if(!R||!B?.state)return "";const f=B.state.sides.p2.team[0],hp=Math.max(0,f.maxHp-(R.mine||0)-Math.max(R.took||0,R.others()));
     return `<div class="ar12-raid"><b>${"★".repeat(R.stars)}</b><time>${raidLeft()}</time>${R.mates().map(q=>`<span class="${q.st}"><em>${esc(q.name)}</em> ${Math.round(100*q.d/f.maxHp)}%</span>`).join("")}${RUN.done&&RUN.result!=="won"?`<i style="--v:${100*hp/f.maxHp}%"></i>`:""}</div>`;
   }
-  function paintRaid(){root.querySelectorAll(".ar12-raid").forEach(q=>{q.outerHTML=raidBar();});}
+  const backBtn=()=>{const R=RUN.wild.raid,s=backIn();return `<button type="button" class="ar7-btn primary ar13-back" data-ar="raid-back" ${s?"disabled":""}>${s?`Voltar à luta em ${s}s`:R.solo?"Voltar à luta (só uma vez)":"Voltar à luta"}</button>`;};
+  /* ---------- os amigos no campo ---------- */
+  const mateKey=q=>`${q.a?.i||""}|${q.a?.n||""}`;
+  function mateHtml(q,i){const a=q.a,out=q.st==="o"||!q.on||a?.h===0;return `<div class="ar13-mate m${i}${out?" out":""}" data-mate="${esc(q.id)}" data-k="${esc(mateKey(q))}"><div class="ar13-tag"><img src="${esc(q.look)}" alt=""><span><b>${esc(q.name)}</b><small>${a?.n?esc(a.n):"Entrando…"}</small></span><i><u style="width:${out?0:a?.h??100}%"></u></i></div><div class="ar13-mon">${a?.i?`<img src="${esc(hiImg(a.i))}" alt="${esc(a.n)}">`:`<b aria-hidden="true">◓</b>`}</div></div>`;}
+  const matesHtml=()=>{const R=RUN?.wild?.raid;return R?`<div class="ar13-mates">${R.party().slice(0,3).map(mateHtml).join("")}</div>`:"";};
+  function paintMates(){
+    const R=RUN?.wild?.raid,box=root.querySelector(".ar13-mates");if(!R||!box)return;
+    R.party().slice(0,3).forEach((q,i)=>{const el=box.children[i],out=q.st==="o"||!q.on||q.a?.h===0;if(!el||el.dataset.mate!==q.id||el.dataset.k!==mateKey(q)){const t=document.createElement("template");t.innerHTML=mateHtml(q,i);const n=t.content.firstChild;n.classList.add("enter");el?el.replaceWith(n):box.append(n);return;}
+      el.classList.toggle("out",out);const u=el.querySelector("u"),w=out?0:q.a?.h??100,was=parseFloat(u.style.width);if(w<was&&!out){el.classList.remove("hit");void el.offsetWidth;el.classList.add("hit");}u.style.width=w+"%";});
+  }
+  /* o golpe de um amigo: ele avança, a energia do tipo voa até o chefe e o dano aparece */
+  function mateHit(q,n){
+    R_mark(q);const field=root.querySelector(".ar7-field"),el=field?.querySelector(`.ar13-mate[data-mate="${CSS.escape(q.id)}"]`),foe=field?.querySelector(".ar7-mon.foe");if(!el||!foe)return;
+    el.classList.remove("go");void el.offsetWidth;el.classList.add("go");if(q.a?.mv){const t=document.createElement("em");t.className="ar13-mv";t.style.setProperty("--t",typeColor(q.a.t));t.textContent=q.a.mv;el.append(t);setTimeout(()=>t.remove(),1500);}
+    const F=field.getBoundingClientRect(),a=el.querySelector(".ar13-mon").getBoundingClientRect(),b=foe.getBoundingClientRect(),still=matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||document.documentElement.classList.contains("hh-lite");
+    if(!still)for(let i=0;i<5;i++){const o=document.createElement("i");o.className="ar13-orb";o.style.cssText=`left:${a.left+a.width/2-F.left}px;top:${a.top+a.height*.4-F.top}px;--c:${typeColor(q.a?.t||"Normal")};--x:${b.left+b.width/2-a.left-a.width/2+(i-2)*9}px;--y:${b.top+b.height*.5-a.top-a.height*.4+(i%2?10:-8)}px;animation-delay:${i*55}ms`;field.append(o);setTimeout(()=>o.remove(),900);}
+    setTimeout(()=>{if(!foe.isConnected)return;const d=document.createElement("b");d.className="ar7-dmg ar13-dmg";d.textContent="-"+n;field.querySelector(".ar7-spot.foe")?.append(d);setTimeout(()=>d.remove(),1300);},still?0:480);
+  }
+  const R_mark=q=>{const R=RUN?.wild?.raid;if(R&&RUN.done)R.tk[q.id]=q.d;};
+  function paintRaid(){root.querySelectorAll(".ar12-raid").forEach(q=>{q.outerHTML=raidBar();});root.querySelectorAll(".ar13-back").forEach(q=>{if(RUN?.done)q.outerHTML=backBtn();});paintMates();}
   function wildSnapshot(){
     const st=B?.state;const out={};
     if(!st||!RUN)return out;
@@ -1501,7 +1538,7 @@
     const foe=RUN.wild.foe,won=RUN.result==="won",W=RUN.wild;
     const gains=(RUN.lastGains||[]).filter(g=>g.n>0),pp=gains.length?`PPg: ${gains.map(g=>`${esc(g.m.name)} +${g.n}`).join(" · ")}.`:"";
     if(W.trainer)return `<div class="ar7-result ${won?"win":"lose"} ar9-wild-end"><b>${won?`Você venceu ${esc(W.trainer)}!`:"Seu time foi derrotado…"}</b><small>${won?pp:""}</small><div class="ar7-modal-actions"><button type="button" class="ar7-btn primary" data-ar="wild-back" data-v="${won?"won":"lost"}">Continuar</button></div></div>`;
-    if(W.raid&&!won)return `<div class="ar7-result lose ar9-wild-end"><b>Seu time caiu.</b><small>${W.raid.dead||!W.raid.alive()?`${esc(foe.name)} venceu desta vez.`:"O grupo continua lutando. Se vencerem, você ganha a recompensa também."}</small>${raidBar()}<div class="ar7-modal-actions"><button type="button" class="ar7-btn primary" data-ar="wild-back" data-v="lost">Sair da raid</button></div></div>`;
+    if(W.raid&&!won)return `<div class="ar7-result lose ar9-wild-end"><b>Seu time caiu.</b><small>${W.raid.dead?`${esc(foe.name)} venceu desta vez.`:W.raid.solo?"Dá para voltar uma vez, com metade da Vida.":"Você volta com metade da Vida enquanto alguém do grupo estiver de pé."}</small>${raidBar()}<div class="ar7-modal-actions"><button type="button" class="ar7-btn" data-ar="wild-back" data-v="lost">Sair da raid</button>${W.raid.dead?"":backBtn()}</div></div>`;
     return `<div class="ar7-result ${won?"win":"lose"} ar9-wild-end"><b>${won?W.raid?`🏆 Vocês venceram ${esc(foe.name)}!`:`🏆 ${esc(foe.name)} selvagem desmaiou!`:"Seu time foi derrotado…"}</b>
       <small>${won?`Um Pokémon desmaiado pode ser capturado. ${gains.length?`PPg: ${gains.map(g=>`${esc(g.m.name)} +${g.n}`).join(" · ")}.`:""}`:`Você volta para a exploração e perde Vida carregando o time.`}</small>
       <div class="ar7-modal-actions">${won?`<button type="button" class="ar7-btn" data-ar="wild-back" data-v="leave">Deixar ir</button><button type="button" class="ar7-btn primary" data-ar="wild-back" data-v="catch">◓ Capturar ${esc(foe.name)}</button>`:`<button type="button" class="ar7-btn primary" data-ar="wild-back" data-v="lost">Voltar à exploração</button>`}</div></div>`;
@@ -1810,6 +1847,7 @@
         <div class="ar7-hud-types">${types.map(x=>`<i style="--t:${typeColor(x)};--td:${typeDark(x)}">${esc(x)}</i>`).join("")}</div>
         <div class="ar7-hp ${hpClass(pct)}"><span>HP</span><div><i data-to="${pct}" style="--w:${lastHp[side]??pct}%"></i></div>${pos==="me"?`<small class="ar7-hp-num">${st.hp} / ${st.maxHp}</small>`:""}</div>
         ${!isDbl()||String(side).length===2?`<div class="ar7-balls">${s.team.map(x=>`<i class="${x.fainted?"out":""}"></i>`).join("")}</div>`:""}
+        ${m.raid?`<small class="ar13-plate" title="Todo golpe causa menos dano neste chefe">🛡 Couraça ${Math.round(100*m.raid.dr)}% · ${st.hp.toLocaleString("pt-BR")} HP</small>`:""}
         <div class="ar7-badges">${hudBadges(s)}</div>
       </div>
       <div class="ar7-mon ${cls}${st.fainted?" fainted":""}${B.intro?" intro":""}${s.semi&&!st.fainted?` semi semi-${s.semi}`:""}" ${s.semi?`style="--semi:${esc(window.hhArenaFx?.look(s.semiType||m.moves?.[s.forcedIdx]?.type||"Normal")?.glow||"#fff")}"`:""}>${m.img?`<img src="${esc(hiImg(m.img))}" alt="${esc(m.name)}">`:`<i>${esc(m.name.slice(0,1))}</i>`}${teraOn&&m.img&&!st.fainted&&window.hhTera?window.hhTera.html(m.tera,hiImg(m.img),{flip:pos==="me",crest:m.gimmick?.crest,onReady:()=>{if(B)render(true);}}):""}</div>
@@ -1889,9 +1927,9 @@
     }
     return `<section class="ar7-battle">
       <div class="ar7-vs"><b>${esc(sideName(foe))}</b><span>VS</span><b>${esc(sideName(mine))}</b><small>${B.role==="spec"&&B.sub?`${esc(B.sub)} · `:""}${B.solo&&RUN?.attempt?`🔁 ${RUN.attempt}ª tentativa · `:""}${B.solo&&RUN?.region?`⛰ ${esc(RUN.region.area)} · Andar ${RUN.wave} · ${RUN.waveInfo?.depth||RUN.wave*40} m${RUN.waveInfo?.boss?" · GUARDIÃO":RUN.waveInfo?.elite?" · Montanhista":""} · `:B.solo&&!RUN?.wild?`🗼 Andar ${RUN?.wave||1}${RUN?.waveInfo?.boss?" · CHEFE":RUN?.waveInfo?.elite?" · Elite":""} · `:""}Turno ${v.turn}${specs.length?` · 👁 ${specs.length}`:""}${B.dmg==="matrix"?"":" · Dano antigo (d6)"}</small>${RUN?.wild?.raid?raidBar():""}</div>
-      <div class="ar7-field${isDbl()?" dbl":""}" data-scene="${esc(B.arena||"standard")}" data-weather="${esc(B.view.weather?.kind||"")}" data-fx="${esc(fxData())}" style="--ar7-t:-${(performance.now()/1000).toFixed(2)}s">
+      <div class="ar7-field${isDbl()?" dbl":""}${RUN?.wild?.raid?" raid":""}" data-scene="${esc(B.arena||"standard")}" data-weather="${esc(B.view.weather?.kind||"")}" data-fx="${esc(fxData())}" style="--ar7-t:-${(performance.now()/1000).toFixed(2)}s">
         <div class="ar7-fx" aria-hidden="true"></div><i class="ar7-plat foe" aria-hidden="true"></i><i class="ar7-plat me" aria-hidden="true"></i>
-        ${posList(foe).map(p=>monCard(p)).join("")}${posList(mine).map(p=>monCard(p)).join("")}
+        ${posList(foe).map(p=>monCard(p)).join("")}${matesHtml()}${posList(mine).map(p=>monCard(p)).join("")}
         ${B.intro?`<div class="ar7-vsintro" aria-hidden="true">${RUN?.wild?.art?`<span class="ar12-tr">${RUN.wild.art.map(u=>`<img src="${u}" alt="">`).join("")}</span>`:""}<b class="l">${esc(sideName(foe))}</b><span>VS</span><b class="r">${esc(sideName(mine))}</b></div>`:""}
         <div class="ar7-wx" aria-hidden="true"></div>
         <div class="ar7-chips">${fieldChips()}</div>
@@ -1965,6 +2003,7 @@
     else if(a==="rank-mode"){RANK.mode=b.dataset.v;RANK.list=null;RANK.at=0;render();loadRank(true);}
     else if(a==="switch")act({kind:"switch",idx:Number(b.dataset.idx)});
     else if(a==="wild-ball"){wildBall();}
+    else if(a==="raid-back")raidBack();
     else if(a==="wild-flee"){if(confirm(RUN.wild.trainer?"Desistir conta como derrota. Desistir?":RUN.wild.raid?"Sair da raid? O dano que você causou continua valendo para o grupo.":"Fugir da batalha? O Pokémon selvagem vai embora."))wildFinish("fled");}
     else if(a==="wild-back"){wildFinish(b.dataset.v||"back");}
     else if(a==="forfeit"){if(confirm("Desistir da batalha?"))act({kind:"forfeit"});}

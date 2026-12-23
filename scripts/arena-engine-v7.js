@@ -257,6 +257,7 @@
     }
     function giveStatus(b,s,st,events,src){
       const why=canStatus(b,s,st);const ms=activeState(b,s),mon=activeMon(b,s);
+      if(mon?.raid&&/^(slp|frz|cnf)$/.test(st)&&!why){events.push({k:"info",text:`${mon.name} resistiu: chefe de raid não dorme, não congela e não fica confuso.`});return false;}
       if(why){if(why==="ability"||why==="type")events.push({k:"status",side:s,mon:mon.name,st,fail:why,src:why==="ability"?mon.abil.name:""});
         else if(why==="terrain")events.push({k:"info",text:`O ${T_LABEL()[b.terrain.kind]} protegeu ${mon.name}!`});return false;}
       if(st==="cnf")ms.cnf=d(3);
@@ -760,8 +761,12 @@
     }
 
     function hpEvent(events,k,s,b,amount,src){const ms=activeState(b,s);events.push({k,side:s,mon:activeMon(b,s).name,amount,hp:ms.hp,src});}
+    /* Chefe de raid (mon.raid={base,dr}): a Vida é multiplicada, então o que tira ou cura uma parte do HP
+       máximo conta sobre a Vida normal dele; e a couraça corta uma parte de todo golpe. */
+    const boss=(b,s)=>activeMon(b,s)?.raid||null,part=(b,s)=>{const r=boss(b,s);return r?Math.min(1,Math.max(1,Number(r.base)||1)/activeState(b,s).maxHp):1;};
+    function plate(b,s,a,h){const r=boss(b,s),dr=Math.min(.8,Math.max(0,Number(r?.dr)||0));if(!dr||!(a>0))return a;h.notes=[...(h.notes||[]),`Couraça −${Math.round(dr*100)}%`];return Math.max(1,Math.round(a*(1-dr)));}
     function heal(b,s,amount,events,src){
-      const ms=activeState(b,s);if(ms.fainted||amount<=0)return 0;
+      const ms=activeState(b,s);if(ms.fainted||amount<=0)return 0;amount=Math.max(1,Math.round(amount*part(b,s)));
       const hm=b.sides[s].healMult??1;if(hm!==1)amount=Math.max(1,Math.floor(amount*hm));
       const before=ms.hp;ms.hp=Math.min(ms.maxHp,ms.hp+amount);
       if(ms.hp>before)hpEvent(events,"heal",s,b,ms.hp-before,src);
@@ -777,8 +782,8 @@
       if(sh.hurt)hurt(b,s,Math.max(1,Math.floor(activeState(b,s).maxHp*sh.hurt)),events,src);
       if(sh.st)giveStatus(b,s,sh.st,events,src);
     }
-    function hurt(b,s,amount,events,src){
-      const ms=activeState(b,s);if(ms.fainted)return;
+    function hurt(b,s,amount,events,src,raw){
+      const ms=activeState(b,s);if(ms.fainted)return;if(!raw)amount=Math.max(1,Math.round(amount*part(b,s)));
       ms.hp=Math.max(0,ms.hp-amount);hpEvent(events,"sdmg",s,b,amount,src);
       checkFaint(b,s,events);
     }
@@ -996,6 +1001,7 @@
         if(typeMult(b,s,normT(move.type))===0){events.push({k:"hit",side:tSide,crit:false,mult:0,amount:0,immune:true,hp:tS.hp});if(abil(b,tSide).immuneHeal)heal(b,tSide,Math.ceil(tS.maxHp*abil(b,tSide).immuneHeal/100),events,abil(b,tSide).name);return;}
         let amount=0;
         if(M.ohko){
+          if(boss(b,tSide)){fail(`${T.name} é forte demais para isso`);return;}
           const al=Number(A.level||1),tl=Number(T.level||1);
           if(tl>al){fail("o alvo tem nível maior");return;}
           const r2=d(100),acc2=30+al-tl;ev.roll=r2;ev.acc=acc2;
@@ -1004,9 +1010,9 @@
           events.push({k:"info",text:"É um nocaute de um golpe!"});
         }
         else if(M.gambit)amount=aS.hp;
-        else if(M.endeavor){amount=Math.max(0,tS.hp-aS.hp);if(!amount){fail("o alvo não tem mais HP que o usuário");return;}}
+        else if(M.endeavor){if(boss(b,tSide)){fail(`${T.name} é forte demais para isso`);return;}amount=Math.max(0,tS.hp-aS.hp);if(!amount){fail("o alvo não tem mais HP que o usuário");return;}}
         else if(M.fixed==="level")amount=Number(A.level||1);
-        else if(M.fixed==="half")amount=Math.max(1,Math.floor(tS.hp/2));
+        else if(M.fixed==="half")amount=Math.max(1,Math.floor(boss(b,tSide)?Math.min(tS.hp,boss(b,tSide).base)/2:tS.hp/2));
         else if(M.fixed==="psywave")amount=Math.max(1,Math.floor(Number(A.level||1)*(50+d(101)-1)/100));
         else amount=Number(M.fixed)||1;
         if(ctx.endure.has(tSide)&&amount>=tS.hp){amount=tS.hp-1;events.push({k:"info",text:`${T.name} aguentou firme!`});}
@@ -1051,7 +1057,7 @@
             if(ab.absorb?.[mt])heal(b,tSide,Math.ceil(tS.maxHp*ab.absorb[mt]/100),events,ab.name);
             else if(ab.immuneHeal)heal(b,tSide,Math.ceil(tS.maxHp*ab.immuneHeal/100),events,ab.name);
             return;}
-          void pw;
+          void pw;a=plate(b,tSide,a,h);
           if(abil(b,tSide).sturdy&&tS.hp>=tS.maxHp&&a>=tS.hp){a=tS.hp-1;h.notes=[...(h.notes||[]),abil(b,tSide).name];}
           const ti=itemOf(b,tSide);
           if(i===0&&ti?.resist&&ti.resist.type===normT(move.type)&&(!ti.resist.se||h.mult>=2)&&a>0){a=Math.max(1,Math.floor(a/2));h.notes=[...(h.notes||[]),`${ti.name} ½`];useUpItem(b,tSide,events,"diminuiu o dano pela metade");}
@@ -1081,6 +1087,7 @@
         if(ab.absorb?.[mt])heal(b,tSide,Math.ceil(tS.maxHp*ab.absorb[mt]/100),events,ab.name);
         else if(ab.immuneHeal)heal(b,tSide,Math.ceil(tS.maxHp*ab.immuneHeal/100),events,ab.name);
         return;}
+      amount=plate(b,tSide,amount,hit);
       if(opt.spread&&amount>0){amount=Math.max(1,Math.floor(amount*.75));hit.notes=[...(hit.notes||[]),"vários alvos ×0,75"];}
       if(fx.falseSwipe&&amount>=tS.hp)amount=Math.max(0,tS.hp-1);
       if(abil(b,tSide).sturdy&&tS.hp>=tS.maxHp&&amount>=tS.hp){amount=tS.hp-1;hit.notes=[...(hit.notes||[]),abil(b,tSide).name];}
@@ -1146,8 +1153,8 @@
       }
       if(M.substitute){
         if(aS.sub>0)return fail("já tem um substituto");
-        const cost=Math.floor(aS.maxHp/4);if(aS.hp<=cost)return fail("não tem HP para o substituto");
-        hurt(b,s,cost,events,"Substitute");aS.sub=cost;say(`${A.name} criou um substituto (${cost} HP)!`);return true;
+        const cost=Math.floor(aS.maxHp*part(b,s)/4);if(aS.hp<=cost)return fail("não tem HP para o substituto");
+        hurt(b,s,cost,events,"Substitute",true);aS.sub=cost;say(`${A.name} criou um substituto (${cost} HP)!`);return true;
       }
       if(M.curse){
         if(typesOf(b,s).includes("Ghost")){
@@ -1161,10 +1168,10 @@
         hurt(b,s,cost,events,"Belly Drum");addStage(b,s,"atk",12,events,{src:"Belly Drum"});say(`${A.name} cortou o HP e maximizou o Attack!`);return true;
       }
       if(M.destiny){aS.destiny=true;say(`${A.name} quer levar o rival junto se for derrotado!`);return true;}
-      if(M.perish){let any=false;for(const x of [s,tSide]){const ms=activeState(b,x);if(!ms.fainted&&!ms.perish&&!(x===tSide&&key(abil(b,x).name)==="soundproof")){ms.perish=4;any=true;}}
+      if(M.perish){let any=false;for(const x of [s,tSide]){const ms=activeState(b,x);if(!ms.fainted&&!ms.perish&&!boss(b,x)&&!(x===tSide&&key(abil(b,x).name)==="soundproof")){ms.perish=4;any=true;}}
         if(!any)return fail("todos já ouviram a canção");say("Todos que ouviram a canção vão desmaiar em 3 turnos!");return true;}
       if(M.endure){const ok=aS.protectStreak>0?d(3)===1:true;if(!ok){aS.protectStreak=0;return fail("falhou (uso seguido)");}ctx.endure.add(s);aS.protectStreak++;say(`${A.name} se preparou para aguentar!`);return true;}
-      if(M.painSplit){const avg=Math.floor((aS.hp+tS.hp)/2);aS.hp=Math.min(aS.maxHp,avg);tS.hp=Math.min(tS.maxHp,avg);
+      if(M.painSplit){if(boss(b,tSide)||boss(b,s))return fail(`${T.name} é forte demais para isso`);const avg=Math.floor((aS.hp+tS.hp)/2);aS.hp=Math.min(aS.maxHp,avg);tS.hp=Math.min(tS.maxHp,avg);
         events.push({k:"heal",side:s,mon:A.name,amount:0,hp:aS.hp,src:"Pain Split"},{k:"sdmg",side:tSide,mon:T.name,amount:0,hp:tS.hp,src:"Pain Split"});say(`${A.name} e ${T.name} dividiram o HP (${avg}).`);return true;}
       if(M.taunt){if(tS.taunt>0)return fail("o alvo já está provocado");tS.taunt=3;say(`${T.name} caiu na provocação: só pode atacar por 3 turnos!`);return true;}
       if(M.encore){const li=tS.lastIdx;if(li<0||tS.encore)return fail("o alvo não tem golpe para repetir");tS.encore={idx:li,n:3};say(`${T.name} ficou preso no bis: só usa ${T.moves[li]?.name} por 3 turnos!`);return true;}
@@ -1326,7 +1333,7 @@
       }
       if(isSound(move))throatSpray(b,s,events);
       const M=fx.mech||{};
-      if(fainted&&tS.destiny&&!aS.fainted){events.push({k:"info",text:`${T.name} levou ${A.name} junto (Destiny Bond)!`});aS.hp=0;checkFaint(b,s,events);}
+      if(fainted&&tS.destiny&&!aS.fainted&&!boss(b,s)){events.push({k:"info",text:`${T.name} levou ${A.name} junto (Destiny Bond)!`});aS.hp=0;checkFaint(b,s,events);}
       if(M.recharge&&!aS.fainted)aS.recharge=true;
       if(M.halfCost&&!aS.fainted)hurt(b,s,Math.max(1,Math.ceil(aS.maxHp/2)),events,move.name);
       if(M.knockOff&&amount>0&&!tS.fainted&&itemOf(b,tSide)){const nm=itemOf(b,tSide).name;tS.itemGone=true;events.push({k:"info",text:`${A.name} derrubou o ${nm} de ${T.name}!`});}
@@ -1427,7 +1434,7 @@
         }
         // maldição, sementes, sono do Yawn
         if(ms.cursed){events.push({k:"info",text:`${mon.name} sofre com a maldição!`});hurt(b,s,Math.max(1,Math.floor(ms.maxHp/4)),events,"Curse");if(ms.fainted)continue;}
-        if(ms.seeded){const src=ms.seeded,dmg=Math.max(1,Math.floor(ms.maxHp/8));hurt(b,s,dmg,events,"Leech Seed");if(!activeState(b,src).fainted)heal(b,src,dmg,events,"Leech Seed");if(ms.fainted)continue;}
+        if(ms.seeded){const src=ms.seeded,dmg=Math.max(1,Math.floor(ms.maxHp*part(b,s)/8));hurt(b,s,dmg,events,"Leech Seed",true);if(!activeState(b,src).fainted)heal(b,src,dmg,events,"Leech Seed");if(ms.fainted)continue;}
         if(ms.yawn>0){ms.yawn--;if(ms.yawn===0&&!ms.status)giveStatus(b,s,"slp",events,"Yawn");}
         // Campo Real cura os aliados
         if(side.field.royal>0)heal(b,s,Math.max(1,Math.floor(ms.maxHp/16)),events,"Campo Real");
@@ -1616,7 +1623,7 @@
     function allied(b,amount,src,kill=true){
       if(!["choose","switch"].includes(b.phase))return null;const ms=activeState(b,"p2");if(ms.fainted)return null;
       const n=Math.min(Math.max(0,Math.round(amount)),kill?ms.hp:ms.hp-1);if(n<1)return null;
-      const events=[];hurt(b,"p2",n,events,src);finish(b,events);return b.events=events;
+      const events=[];hurt(b,"p2",n,events,src,true);finish(b,events);return b.events=events;
     }
     /* o chefe da raid fica furioso na metade da Vida */
     function rage(b){if(b.phase!=="choose"||activeState(b,"p2").fainted)return null;const events=[{k:"info",text:`${activeMon(b,"p2").name} ficou furioso!`}];for(const k of ["atk","spa"])addStage(b,"p2",k,1,events,{src:"Fúria"});return b.events=events;}
