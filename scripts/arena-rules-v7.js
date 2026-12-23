@@ -413,7 +413,7 @@
   function emptyAbility(name){
     return {name:String(name||""),onEnter:{stages:[],weather:null,terrain:null,field:null,foeAccFirstTurn:0},onHit:[],onKO:{stages:[],healPct:0,nextPhys:0},
       lowHp:null,weatherSpeed:null,weatherBoost:[],pinch:null,immune:{status:new Set(),flinch:false,powder:false,drain:false,types:new Set(),intimidate:false,statDrop:false},
-      absorb:{},onHurtContact:[],dmgTaken:[],tinted:false,maxHits:false,endTurn:{stages:[],healPct:0},sturdy:false,guts:false,
+      absorb:{},onHurtContact:[],hitBack:[],dmgTaken:[],tinted:false,maxHits:false,endTurn:{stages:[],healPct:0},sturdy:false,guts:false,
       critMode:null,aerial:false,keepOnMiss:false,ruin:[],notes:[],dmgBoost:[],guard:[],autoCrit:[],prio:[],seFlat:0,scale:[],entryTurn:null};
   }
   const OFFICIAL={
@@ -552,6 +552,46 @@
     "tidefall":{kind:"water",type:"Water",name:"Domínio das Marés",powerPct:30,weaken:{types:["Fire","Ground","Rock"],pct:30},sweep:"all",blockHazards:"all",foeAcc:10,
       blockWeather:["sun"],holdWeather:["rain"],rainGuard:1}
   };
+  /* Revide: o que o atacante sofre ao atingir o dono da ability.
+     "Quando atingido por golpe físico, o atacante perde 1/8 da Vida" → fração do HP Máximo de quem atacou;
+     "devolve 50% do dano recebido" → fração do dano que entrou; "o atacante perde 1 estágio de Speed". */
+  const FRAC=/(\d+)\s*\/\s*(\d+)|(\d+(?:[.,]\d+)?)\s*%|\b(metade|um ter[çc]o|um quarto|um oitavo|o dobro|todo)\b/gi;
+  const FRACW={metade:1/2,"um terço":1/3,"um terco":1/3,"um quarto":1/4,"um oitavo":1/8,"o dobro":2,todo:1};
+  const HITME=/(?:^|\s)(?:for|[ée]|ser|seja|sendo|quando|ao)\s+(?:atingid|acertad|golpead|atacad|ser atingid)|ating[ií](?:-l[oa]|r)|(?:sempre que|quando|se)[^.;,]*(?:\s(?:o|a)\s+(?:ating|acert|atac(?!ante)|golpe[ai])|(?:acert|atac|golpe)\S*-l[oa])|(?:sofr|receb|lev|tom)\w+\s+(?:dano|(?:um\s+|algum\s+|qualquer\s+)?(?:golpe|move|ataque))|(?:golpes?|ataques?|moves?)[^.;]*?(?:contra|atinge\w*|acerta\w*)\s+(?:o usu[áa]rio|ele\b|ela\b)|(?:ating|acert)\w+\s+(?:o usu[áa]rio|ele\b|ela\b)|is hit/i;
+  function fracOf(tail,units){
+    FRAC.lastIndex=0;let m;
+    while((m=FRAC.exec(tail))){
+      const u=new RegExp("^\\s*(?:\\([^)]*\\))?\\s*(?:(?:de|do|da|o)\\s+)?(?:[\\wÀ-ú.]+\\s+){0,3}?("+units+")(?![\\wÀ-ú])","i").exec(tail.slice(m.index+m[0].length));
+      if(!u)continue;
+      const f=m[1]?Number(m[1])/Number(m[2]):m[3]?Number(m[3].replace(",","."))/100:FRACW[m[4].toLowerCase()];
+      FRAC.lastIndex=0;
+      if(f>0&&f<=3)return {frac:f,of:/dano/i.test(u[1])?"dealt":"max"};
+    }
+    return null;
+  }
+  function parseHitBack(s){
+    const out=[];
+    if(/(?:alvo|inimig\w*|oponente|advers\w+)\s+(?:for|[ée])\s+(?:atingid|acertad)|(?:for|[ée]|ao ser)\s+(?:nocautead|derrotad)|status negativo|j[áa] estiver/i.test(s))return out;
+    for(const c of s.split(/;\s*|,?\s+e\s+(?=(?:quando|sempre|ao|se|caso)\s)/i)){
+      const ret=/(?:devolv|reflet|ricochete|rebat)\w*/i.exec(c);
+      const foe=/(?:atacante|agressor|inimig[oa]|oponente|advers[áa]ri[oa]|quem\s+(?:o\s+|a\s+)?(?:atac|ating|acert|golpe|encost)\w*)[^.;]*?\s(?:perd|sofr|receb|tom|lev)\w+/i.exec(c);
+      // o gatilho vem antes ("quando atingido…, o atacante perde") ou depois ("o atacante perde … quando o atingir")
+      const late=foe?/\s(?:quando|sempre que|ao|se)\s.*$/i.exec(c.slice(foe.index+foe[0].length)):null;
+      const hitMe=!!foe&&(HITME.test(c.slice(0,foe.index))||!!late&&HITME.test(late[0]));
+      let r=null,at=0;
+      if(ret&&!/est[áa]gio|status/i.test(c)&&(r=fracOf(c.slice(ret.index),"dano")))at=ret.index;
+      else if(foe&&hitMe&&(r=fracOf(c.slice(foe.index),"hp|pv|vida|dano")))at=foe.index;
+      const st=foe&&hitMe?/perde\w*\s+(\d)\s+est[áa]gios?\s+(?:de|em|no|na)\s+([\w. À-ú]+)/i.exec(c.slice(foe.index)):null;
+      if(!r&&!st)continue;
+      if(!r)at=foe.index;
+      const head=c.slice(0,at)+(late?late[0]:""),scope=r?.of==="dealt"?c:head;
+      const ph=/f[íi]sic|physical/i.test(scope),sp=/especia(?:l|is)|special/i.test(scope),ts=typesIn(head);
+      const e={cat:ph===sp?null:ph?"physical":"special",contact:/contato|contact/i.test(head)&&!/sem contato/i.test(head),types:ts.length?ts:null,chance:chanceIn(c),frac:r?.frac||0,of:r?.of||"max"};
+      if(st){const k=(st[2].match(STAT_RE)||[]).map(statKey).find(Boolean);STAT_RE.lastIndex=0;if(k)e.stage={stat:k,n:-Number(st[1])};}
+      if(e.frac||e.stage)out.push(e);
+    }
+    return out;
+  }
   function parseAbility(name,text){
     const a=emptyAbility(name);
     const nm=key(name);
@@ -563,6 +603,8 @@
       const low=s.toLowerCase();
       // fora de combate: ignora
       if(/fora de combate|fora da batalha|outside of battle/i.test(s))continue;
+      // quem atinge o usuário sofre dano (Rough Skin e parecidas)
+      {const hb=parseHitBack(s);if(hb.length){a.hitBack.push(...hb);if(!statusKeys(s).length&&!/imun/i.test(s))continue;}}
       // golpes do usuário que não teriam efeito (imunidade) causam uma fração do dano
       {const m=/golpes?\s+(?:n[ãa]o[-\s]+efetivos?|sem efeito|que\s+n[ãa]o\s+(?:afetam|t[êe]m\s+efeito)|contra\s+(?:alvos?\s+)?imunes?)[^.]*?(?:causam|d[ãa]o|fazem)\s+(metade|um\s+quarto|1\s*\/\s*2|1\s*\/\s*4|\d+\s*%)/i.exec(s);
         if(m){const w=m[1].toLowerCase();a.pierceImmune=/quarto|1\s*\/\s*4/.test(w)?.25:/%/.test(w)?Number(w.replace(/\D/g,""))/100:.5;continue;}}
@@ -634,7 +676,8 @@
       if(hp){const pct=hp[1]?Number(hp[1]):34;a.lowHp={pct,stages:parseStages(s,"self").map(x=>({...x,who:"self"})),once:/uma vez|once/i.test(s)};
         const ts=typesIn(s);if(ts.length&&/(1,5|\+\s*1\s*(?:d6|dado da QD)|dano)/i.test(s))a.pinch=ts[0];continue;}
       // ao receber golpe de contato
-      if(/(recebe|sofre|[ée] atingid\w*|is hit|takes? damage)[^.]*(f[íi]sico|contato|contact|physical)/i.test(s)||/golpes de contato contra/i.test(s)){
+      if(/(recebe|sofre|[ée] atingid\w*|is hit|takes? damage)[^.]*(f[íi]sico|contato|contact|physical)/i.test(s)||/golpes de contato contra/i.test(s)
+        ||/(?:for|quando|ao ser)\s+atingid\w*[^.]*(?:f[íi]sico|contato)/i.test(s)&&!/(?:alvo|inimig\w*|oponente)\s+(?:for|[ée])\s+atingid/i.test(s)&&statusKeys(s).length){
         const sts=statusKeys(s);const ch=chanceIn(s);
         sts.forEach(st=>a.onHurtContact.push({st,chance:ch===100&&/podem|pode|may/i.test(s)?30:ch}));
         continue;
