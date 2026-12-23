@@ -405,15 +405,25 @@ def lighthouse():
 def boat(c="#ffffff"):
     k = K(17, 17); k.box(8, 1, 8, 11, "#4a3020"); [k.box(9, 2 + j, 9 + min(5, j), 2 + j, c) for j in range(8)]; [k.box(7 - min(3, j // 2), 3 + j, 7, 3 + j, "#dfe6f4") for j in range(7)]
     k.box(2, 11, 14, 11, "#c08050").box(3, 12, 13, 12, "#8a5430").box(4, 13, 12, 13, "#5c3622"); k.ring("#241812"); k.box(1, 15, 15, 15, "#83c9ee"); return k.img()
-def dragon(f=1, col=("#e8586c", "#ffb4a0")):
-    M = ["....................", "..aa..........aa....", "...aab......baa.....", "....aabb..bbaa......", ".....aabbbbaa.......", "......abbbba..aa....", "...abbbbbbbbaaa.....", "..ab...bb...........", "........bb..........", ".........ba.........", "...........a........"]
-    k = K(20, 11); [k.dot(i if f > 0 else 19 - i, j, col[ch == "b"]) for j, r_ in enumerate(M) for i, ch in enumerate(r_) if ch != "."]; return k.img()
+def dragon(f=1, wings=0):
+    """dragão de perfil voando para a esquerda; asas em cima (0) ou embaixo (1)"""
+    B = P("#ffc0a0", "#ec6a58", "#c03c48", "#8a2440", "#3c1024"); k = K(26, 22)
+    def tri(p, c):
+        for y in range(22):
+            for x in range(26):
+                s = [(p[i][0] - p[i - 1][0]) * (y - p[i - 1][1]) - (p[i][1] - p[i - 1][1]) * (x - p[i - 1][0]) for i in range(3)]
+                if min(s) >= 0 or max(s) <= 0: k.dot(x, y, c)
+    tri([(12, 10), (16, 11), (21, 1 if not wings else 19)], B[3])
+    for i in range(9): k.box(16 + i, 11 + i // 4, 16 + i, 13 - i // 4 + i // 4, B[1 if i < 5 else 2])
+    k.box(23, 12, 25, 13, B[2]).ell(13, 11.5, 5, 2.6, B); [k.box(9 - i, 10 - i // 2, 10 - i, 11 - i // 2, B[1]) for i in range(5)]
+    k.box(1, 6, 5, 8, B[1]).box(0, 7, 1, 8, B[1]).box(1, 6, 4, 6, B[0]).dot(3, 7, "#fff27a").box(5, 4, 6, 5, B[0]); tri([(9, 10), (15, 10), (17 if not wings else 16, 0 if not wings else 20)], B[2]); tri([(9, 10), (12, 10), (17 if not wings else 16, 0 if not wings else 20)], B[1])
+    k.ring(B[4]); im = k.img(); return im if f > 0 else im.transpose(Image.FLIP_LEFT_RIGHT)
 def serpent():
-    k = K(40, 16); G = P("#8ce8c4", "#40b498", "#2c8478", "#1e5c5c", "#0c2c34")
+    k = K(43, 17); G = P("#8ce8c4", "#40b498", "#2c8478", "#1e5c5c", "#0c2c34")
     for cx, r_, y in ((9, 5, 12), (21, 4.4, 12), (31, 3.4, 12)):
         for a in range(180, 361, 6):
-            for q in range(3): k.dot(cx + (r_ - q) * math.cos(math.radians(a)), y + (r_ - q) * 1.5 * math.sin(math.radians(a)), G[min(2, q)])
-    k.box(2, 3, 4, 11, G[1]).box(0, 1, 5, 4, G[1]).box(0, 1, 5, 1, G[0]).dot(1, 2, "#ffffff").dot(5, 0, G[0]); k.ring(G[4]); [k.box(x, 12, x + 5, 12, "#d8f4fb") for x in (1, 11, 17, 26, 33)]; return k.img()
+            for q in range(3): k.dot(cx + 2 + (r_ - q) * math.cos(math.radians(a)), y + 1 + (r_ - q) * 1.5 * math.sin(math.radians(a)), G[min(2, q)])
+    k.box(4, 4, 6, 12, G[1]).box(4, 4, 4, 12, G[0]).box(1, 2, 7, 5, G[1]).box(1, 2, 7, 2, G[0]).dot(3, 3, "#ffffff").dot(7, 1, G[0]); k.ring(G[4]); [k.box(x, 13, x + 5, 13, "#d8f4fb") for x in (1, 11, 17, 26, 33)]; return k.img()
 def windmill():
     k = K(24, 28); k.wall(8, 12, 15, 24, CREAM, 3); k.cone(11.5, 5, 12, 5.5, ORG); k.box(10, 20, 12, 24, "#5c3420"); k.ring(ORG[4])
     for a in (35, 125, 215, 305):
@@ -482,6 +492,9 @@ def fall(x0, y0, y1, w=2, spread=0):
     for x in range(-2, w + 2):
         if 0 <= int(x0) + x < W: OUT[int(y1), int(x0) + x] = hx("#ffffff" if x % 2 else "#cdeffc")
 def star(x, y, c="#d8f4fb"): OUT[y, x] = hx(c)
+BOATS = [(6, 168, 0), (14, 192, 1), (112, 281, 0), (196, 283, 0), (240, 262, 0), (174, 52, 0), (252, 96, 2)]
+RPT = []
+def route_points(): return [[int(a), int(b)] for a, b in RPT]
 def scene():
     render(); ridges()
     # Rota do Dragão: pontos que respeitam o relevo (só onde o chão está visível)
@@ -489,7 +502,7 @@ def scene():
     for x, y in rc:
         sy = ground(x, y); X, Y_ = int(round(x)), int(round(sy))
         if (x - px) ** 2 + (sy - py) ** 2 < 6 ** 2 or not (1 < X < W - 2 and 1 < Y_ < H - 2) or abs(DEP[Y_, X] - y) > 3: continue
-        px, py = x, sy
+        px, py = x, sy; RPT.append((X, Y_))
         for a, b, c in ((0, 0, "#fff2bc"), (1, 0, "#ffd984"), (0, 1, "#e0a850"), (1, 1, "#c08838"), (-1, 0, "#4a2a1c"), (-1, 1, "#4a2a1c"), (2, 0, "#4a2a1c"), (2, 1, "#4a2a1c"), (0, 2, "#4a2a1c"), (1, 2, "#4a2a1c"), (0, -1, "#4a2a1c"), (1, -1, "#4a2a1c")): OUT[min(H - 1, Y_ + b), X + a] = hx(c)
     # ponte da rota sobre o rio
     for i in range(15):
@@ -507,9 +520,7 @@ def scene():
     for x, a, b in ((388, 8, 50), (401, 10, 74), (437, 10, 62), (452, 8, 44)): fall(x, sy + a, sy + b, 2)
     blit(cloud(112, 22, 9), 366, sy - 6); blit(cloud(46, 13, 14), 352, sy + 2); blit(cloud(44, 12, 15), 436, sy + 4)
     # céu e mar
-    for x, y, f in ((372, 26, 1), (456, 70, -1), (330, 46, 1), (300, 78, -1)): blit(dragon(f), x, y)
-    for x, y, c in ((6, 168, "#ffffff"), (14, 192, "#ffe0d8"), (112, 281, "#ffffff"), (196, 283, "#fff0c8"), (240, 262, "#ffffff"), (174, 52, "#ffffff"), (252, 96, "#d8f0ff")): blit(boat(c), x, y)
-    blit(serpent(), 52, 34)
+    # barcos, dragões e a serpente são animados no site (map-life-v8.js)
     rr = random.Random(9); PL = P("#ffffff", "#cdeffc", "#94d3f2", "#5ca9da", "#2f6cba")
     for x, y in ((284, 102), (296, 92), (322, 72), (268, 118), (308, 84), (276, 92)):
         k = K(14, 8).ell(6, 3, rr.uniform(3, 5), 2, PL).ring(PL[4]); blit(k.img(), x, y)

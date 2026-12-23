@@ -125,7 +125,7 @@
   };
   /* Terras de Typhon: a área depois de Dragons Peak (mapa próprio, escondida até a senha) */
   Object.assign(REGIONS,{
-    typhon:{id:"typhon",name:"Monte Typhon",biome:"Vulcão",icon:"lava",lv:[48,62],bst:620,color:"#e0602a",pos:[160,104],secret:true,map:"typhon",
+    typhon:{id:"typhon",name:"Monte Typhon",biome:"Vulcão",icon:"lava",lv:[48,62],bst:620,color:"#e0602a",pos:[240,150],secret:true,map:"typhon",
       gym:{type:"Fire",label:"Ginásio de Fogo",city:"Cidade de Typhon"},
       hash:"d52118eb346339abd75907dd2c10db33508d78ac0104b4ef4c139bb70caa6e26",
       desc:"Um vulcão gigantesco no centro das Terras de Typhon, maior que Dragons Peak e que a montanha de Altamuralha. Rios de magma descem pelas encostas, e na base sudeste fica a cidade com o Ginásio de Fogo.",
@@ -135,7 +135,7 @@
         {id:"obsidiana",name:"Câmaras de Obsidiana",types:["Fire","Rock","Dark"],scene:"cave",dusk:true,tiles:{cave:5,lava:3,rock:3}},
         {id:"cratera",name:"Cratera de Typhon",types:["Fire","Dragon","Flying"],scene:"volcanic",tiles:{lava:5,rock:3,cloud:2}}
       ]},
-    lethe:{id:"lethe",name:"Deserto de Lethe",biome:"Deserto de ventos fortes",icon:"sand",lv:[45,58],bst:600,color:"#d8a446",pos:[60,128],secret:true,map:"typhon",
+    lethe:{id:"lethe",name:"Deserto de Lethe",biome:"Deserto de ventos fortes",icon:"sand",lv:[45,58],bst:600,color:"#d8a446",pos:[88,224],secret:true,map:"typhon",
       gym:{type:"Ground",label:"Ginásio de Terra",city:"Oásis de Lethe"},
       hash:"882e77cd7a8e7d841979907384deb2f6744bacc52a33f2ac7e533496d7e47121",
       desc:"Um deserto enorme que cerca o Monte Typhon por todos os lados. Ventos fortes apagam trilhas e lembranças; no oásis do oeste fica o Ginásio de Terra.",
@@ -145,7 +145,7 @@
         {id:"tempestades",name:"Vale das Tempestades",types:["Ground","Flying","Rock"],scene:"desert",tiles:{sand:5,rock:3,cloud:2}},
         {id:"ruinas",name:"Ruínas Soterradas",types:["Ground","Ghost","Psychic"],scene:"temple",dusk:true,tiles:{cave:4,sand:3,rock:3}}
       ]},
-    neoastra:{id:"neoastra",name:"Neo Astra",biome:"Metrópole futurista",icon:"tech",lv:[50,64],bst:620,color:"#4fb8f0",pos:[263,30],secret:true,map:"typhon",
+    neoastra:{id:"neoastra",name:"Neo Astra",biome:"Metrópole futurista",icon:"tech",lv:[50,64],bst:620,color:"#4fb8f0",pos:[402,104],secret:true,map:"typhon",
       gym:{type:"Electric",label:"Ginásio Elétrico",city:"Neo Astra"},
       hash:"b2c8875770c9501b6fb94b83ca4d1e52ef36c2dcdcdf0f1e3762f5945251ce5d",
       desc:"No extremo norte, junto ao mar, uma grande cidade futurista protegida por um campo de força. Torres de vidro, usinas de plasma e o Ginásio Elétrico.",
@@ -157,8 +157,8 @@
       ]}
   });
   const ORDER=["sylphora","nerona","altamuralha","frostrine","aelora","typhon","lethe","neoastra"];
-  const MAPS={elysius:{name:"Elysius",w:480,h:300,title:"Planeta Elysius",img:"assets/explore/elysius-map.png?v=20261223p1",alt:"Mapa em pixel art do planeta Elysius: o continente de Helikon a oeste e as montanhas de Dragons Peak a leste"},
-    typhon:{name:"Terras de Typhon",w:320,h:200,img:"assets/explore/typhon-map.png?v=20261218d1",alt:"Mapa em pixel art das Terras de Typhon"}};
+  const MAPS={elysius:{name:"Elysius",w:480,h:300,title:"Planeta Elysius",img:"assets/explore/elysius-map.png?v=20261223q1",alt:"Mapa em pixel art do planeta Elysius: o continente de Helikon a oeste e as montanhas de Dragons Peak a leste"},
+    typhon:{name:"Terras de Typhon",title:"Terras de Typhon",w:480,h:300,img:"assets/explore/typhon-map.png?v=20261223q1",alt:"Mapa em pixel art das Terras de Typhon"}};
   const mapOf=id=>REGIONS[id]?.map||"elysius";
   const START="altamuralha";
 
@@ -892,12 +892,22 @@
         <dl>${cur.f.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl></div></article>
     </section>`;
   }
+  /* cartão da região tocada no mapa */
+  function pinCard(mp){
+    const id=ui.pin,g=REGIONS[id];if(!g||mapOf(id)!==mp)return "";
+    const m=MAPS[mp],x=g.pos[0]/m.w,k=known(id),here=id===X().region;
+    return `<aside class="ex11-card ${x>.55?"l":"r"} ${g.pos[1]/m.h>.5?"up":"dn"}" style="--c:${g.color};--x:${(x*100).toFixed(1)}%;--y:${(g.pos[1]/m.h*100).toFixed(1)}%" aria-label="${k?esc(g.name):"Região desconhecida"}">
+      <header><span>${k?px(g.icon,26):"<b>?</b>"}</span><div><b>${k?esc(g.name):"???"}</b>${k?`<small>${esc(g.biome)}</small>`:""}</div><button type="button" data-ex="pin" data-v="" aria-label="Fechar">✕</button></header>
+      ${k?`<p><b>Lv. ${g.lv[0]}–${g.lv[1]}</b>${g.gym?`<i style="--g:${typeof TYPE_COLORS!=="undefined"&&TYPE_COLORS[g.gym.type]||g.color}">${esc(g.gym.label)}</i>`:""}</p>
+      <ul>${g.areas.map(a=>`<li><span>${esc(a.name)}</span><em>${a.types.map(chip).join("")}</em></li>`).join("")}</ul>`:"<p>Ainda não descoberta</p>"}
+      ${here?"<strong>Você está aqui</strong>":gm.on?`<button type="button" class="go" data-ex="gmgo" data-v="${id}">Viajar como Mestre</button>`:""}</aside>`;
+  }
   function mapView(){
     const x=X(),r=region();
     const typhonOpen=gm.on||["typhon","lethe","neoastra"].some(known);
     let mp=ui.mapSel||mapOf(x.region);if(mp==="typhon"&&!typhonOpen)mp="elysius";
     const pins=ORDER.filter(id=>mapOf(id)===mp).map(id=>{const g=REGIONS[id];const k=known(id),here=id===x.region;
-      return `<div class="ex7-pin${here?" here":""}${k?"":" unknown"}${gm.on?" gm":""}" ${gm.on&&!here?`data-ex="gmgo" data-v="${id}" role="button" tabindex="0"`:""} style="left:${(g.pos[0]/MAPS[mp].w*100).toFixed(2)}%;top:${(g.pos[1]/MAPS[mp].h*100).toFixed(2)}%;--c:${g.color}" title="${k?esc(g.name+" · "+g.biome):"Região desconhecida"}">
+      return `<div class="ex7-pin${here?" here":""}${k?"":" unknown"}${gm.on?" gm":""}" data-ex="pin" data-v="${id}" role="button" tabindex="0" style="left:${(g.pos[0]/MAPS[mp].w*100).toFixed(2)}%;top:${(g.pos[1]/MAPS[mp].h*100).toFixed(2)}%;--c:${g.color}" title="${k?esc(g.name+" · "+g.biome):"Região desconhecida"}">
         <span class="ex7-pin-name"><span class="ex7-pin-ico">${k?px(g.icon,14):"<b>?</b>"}</span>${k?esc(g.name):"???"}</span>${here?`<span class="ex7-here">${px("pin",16)} você está aqui</span>`:""}</div>`;}).join("");
     return `<div class="ex7-body ex9${ui.mapBig?" big":""}">
       <aside class="ex9-left ex8-region" style="--c:${r.color}">
@@ -921,7 +931,7 @@
         <div class="ex9-mapframe">
           <div class="ex9-plaque"><span>${I8("compass",18)}</span><b>${MAPS[mp].title||`Mapa de ${MAPS[mp].name}`}</b>${typhonOpen?`<span class="ex10-maptabs" role="tablist">${Object.entries(MAPS).map(([k,m])=>`<button type="button" role="tab" aria-selected="${k===mp}" class="${k===mp?"on":""}" data-ex="mapsel" data-v="${k}">${esc(m.name)}</button>`).join("")}</span>`:""}<button type="button" class="ex9-travel" data-ex="pwd" title="Viajar com a senha do Mestre">${px("key",16)} Viajar</button><button type="button" class="ex9-zoom" data-ex="mapzoom" title="${ui.mapBig?"Diminuir o mapa":"Ampliar o mapa"}">${ui.mapBig?"⤡":"⤢"}</button></div>
           <div class="ex7-mapimg ex10-map-${mp}"><img src="${MAPS[mp].img}" alt="${MAPS[mp].alt}" draggable="false">
-            ${mp==="elysius"?`<span class="ex7-waves" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            ${mp==="elysius"?`
             <span class="ex7-maplabel big land" style="left:42.5%;top:40%">Helikon</span>
             <span class="ex7-maplabel big peak" style="left:86%;top:71%">Dragons<br>Peak</span>
             <span class="ex7-maplabel" style="left:39%;top:74.5%">Rota do Dragão</span>
@@ -929,18 +939,12 @@
             <span class="ex7-maplabel" style="left:7%;top:94%">Grande Concha</span>
             ${["frostrine","aelora"].map(k=>known(k)?"":`<img class="ex9-fogimg f-${k}" src="assets/explore/fog-${k}.png?v=20261223p1" alt="" draggable="false">`).join("")}
             ${typhonOpen?`<button type="button" class="ex10-goto" style="left:93%;top:90%" data-ex="mapsel" data-v="typhon" title="Ver as Terras de Typhon">Terras de Typhon ➜</button>`:""}`
-            :`<span class="ex10-heat" aria-hidden="true"></span><span class="ex10-dust" aria-hidden="true"><i></i><i></i><i></i></span><span class="ex10-shield" aria-hidden="true"></span>
-            <span class="ex7-maplabel big" style="left:50%;top:94%">T E R R A S &nbsp; D E &nbsp; T Y P H O N</span>
-            <span class="ex7-maplabel" style="left:58%;top:7%">Monte Typhon</span>
-            <span class="ex7-maplabel" style="left:16%;top:47%">Deserto de Lethe</span>
-            <span class="ex7-maplabel peak" style="left:82%;top:5%">Neo Astra</span>
-            <span class="ex7-maplabel" style="left:70%;top:66%">🔥 Cidade de Typhon</span>
-            <span class="ex7-maplabel" style="left:14%;top:72%">Oásis de Lethe</span>
-            <button type="button" class="ex10-goto back" style="left:3%;top:86%" data-ex="mapsel" data-v="elysius" title="Voltar para Elysius">⬅ Dragons Peak</button>
-            ${known("typhon")?"":`<span class="ex7-fog" style="left:26%;top:8%;width:48%;height:84%"></span>`}
-            ${known("lethe")?"":`<span class="ex7-fog" style="left:0%;top:30%;width:30%;height:62%"></span>`}
-            ${known("neoastra")?"":`<span class="ex7-fog" style="left:68%;top:-6%;width:30%;height:36%"></span>`}`}
-            ${pins}
+            :`${known("typhon")?`<span class="ex7-maplabel" style="left:86%;top:93%">Cidade de Typhon</span>`:""}
+            <span class="ex7-maplabel big land" style="left:47%;top:97%">Terras de Typhon</span>
+            <button type="button" class="ex10-goto back" style="left:2%;top:94%" data-ex="mapsel" data-v="elysius" title="Voltar para Elysius">⬅ Dragons Peak</button>
+            ${["typhon","lethe","neoastra"].map(k=>known(k)?"":`<img class="ex9-fogimg f-${k}" src="assets/explore/fog-${k}.png?v=20261223q1" alt="" draggable="false">`).join("")}`}
+            <span data-maplife="${mp}"></span>
+            ${pins}${pinCard(mp)}
           </div>
           <p class="ex9-note">${px("key",14)} A região só muda com a senha que o Mestre entrega na história.</p>
         </div>
@@ -1134,6 +1138,7 @@
       <button type="button" class="ex7-gmbtn" data-ex="gm" aria-label="Modo Mestre" title="Modo Mestre">♛</button></div>`;
     if(sameView)keepScroll.forEach(([c,t])=>{const el=c&&root.querySelector("."+c);if(el&&t)el.scrollTop=t;});
     const slot=ui.cap&&root.querySelector("[data-capslot]");if(slot){slot.replaceWith(ui.cap.scene.el);const bx=root.querySelector(".cp8-balls");if(bx)bx.scrollLeft=ballsX;}
+    const life=root.querySelector("[data-maplife]");if(life&&window.hhMapLife)window.hhMapLife.mount(life,life.dataset.maplife,known);
     afterRender();
     if(ui.pwd)setTimeout(()=>root.querySelector("#ex7Pwd")?.focus(),30);
   }
@@ -1144,6 +1149,7 @@
     const a=b.dataset.ex,v=b.dataset.v;
     if(a==="looks"||a==="looks-close"){ui.looks=a==="looks";sfx("select");render();return;}
     if(a==="look"){X().look=v;ui.looks=false;save();sfx("level");render();try{groupSync(true);}catch(e2){}return;}
+    if(a==="mapsel")ui.pin="";
     if(a==="mapzoom"){ui.mapBig=!ui.mapBig;sfx("select");render();return;}
     if(a==="mapsel"){ui.mapSel=v;sfx("page");render();return;}
     if(a==="guide"){ui.guide=v;sfx("select");render();return;}
@@ -1157,7 +1163,8 @@
     else if(a==="gm-heal"){const e2=exp();if(e2){e2.teamHp={};save();ui.gm=false;render();toast("Time curado.");}}
     else if(a==="gm-new"){const e2=exp();if(e2){newExpedition(e2.area);ui.gm=false;ui.ev=null;render();}}
     else if(a==="gm-unlock"){const x=X();ORDER.forEach(id=>{if(!x.known.includes(id))x.known.push(id);});save();render();}
-    else if(a==="gmgo"&&gm.on){const x=X();x.region=v;if(!x.known.includes(v))x.known.push(v);x.exp=null;save();ui.view="map";render();toast(`♛ Viagem do Mestre: ${REGIONS[v].name}.`);}
+    else if(a==="pin"){ui.pin=ui.pin===v?"":v;sfx("select");render();}
+    else if(a==="gmgo"&&gm.on){ui.pin="";const x=X();x.region=v;if(!x.known.includes(v))x.known.push(v);x.exp=null;save();ui.view="map";render();toast(`♛ Viagem do Mestre: ${REGIONS[v].name}.`);}
     else if(a==="pwd"){ui.pwd=true;render();}
     else if(a==="asel"){ui.areaSel=v;sfx("select");render();}
     else if(a==="gopen")groupOpen();
