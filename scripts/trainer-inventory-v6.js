@@ -651,6 +651,6 @@
     const original=window.renderTrainerPage;
     window.renderTrainerPage=function(){const r=original.apply(this,arguments);render();return r;};
   }
-  window.hhTrainerInventory={render,shops:SHOPS,data,apiOf,add:(src,qty)=>{const api=apiOf(src);const it=api&&window.hhItemsUI?.addOfficial?window.hhItemsUI.addOfficial(api,qty):addToInventory(src,qty);try{saveState();}catch(e){}return it;}};
+  window.hhTrainerInventory={art:i=>({pix:ITEM_PX8[i.key||i.catalogKey||i.shopKey]||"",sprite:spriteSlug(i)||""}),render,shops:SHOPS,data,apiOf,add:(src,qty)=>{const api=apiOf(src);const it=api&&window.hhItemsUI?.addOfficial?window.hhItemsUI.addOfficial(api,qty):addToInventory(src,qty);try{saveState();}catch(e){}return it;}};
   render();
 })();
