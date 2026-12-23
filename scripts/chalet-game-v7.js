@@ -576,8 +576,8 @@
   function emote(e){P.emote=e;P.emoteT=Date.now();try{G.chan?.send({type:"broadcast",event:"emote",payload:{id:myId(),e}});}catch(e2){}}
 
   /* ---------------- tela ---------------- */
-  function open(){
-    const a=A();if(!a?.state){toast("Abra o chalé primeiro.");return;}
+  function open(map){
+    const a=A();if(map==="in")Object.assign(P,{map:"in",x:1.6*T,y:FRONT.y*T+12,dir:"right",trail:[]});if(!a?.state){toast("Abra o chalé primeiro.");return;}
     OUT=OUT||outGrid();TREES=TREES||trees();objKey="";refreshObjects();syncNpcs();
     if(!root){
       root=document.createElement("div");root.className="cg7";root.innerHTML=`<canvas class="cg7-cv"></canvas>
@@ -603,8 +603,10 @@
     cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(loop);sfx("page");
     say(P.map==="out"?"Bem-vindo à fazenda do chalé! Ande com WASD/setas (ou o direcional) e use E/Espaço (ou A) para interagir.":"");
   }
+  /* a porta da frente leva para o sítio (sitio-v8.js) */
+  function leaveHome(){if(window.hhSitio?.on){sfx("select");close();window.hhSitio.back();}else go("out",HOUSE.spawn.x,HOUSE.spawn.y,"down");}
   function close(){
-    if(!root)return;root.hidden=true;document.body.classList.remove("cg7-open");cancelAnimationFrame(raf);G.build=null;G.dialog=null;
+    if(!root||root.hidden)return;root.hidden=true;document.body.classList.remove("cg7-open");cancelAnimationFrame(raf);G.build=null;G.dialog=null;
     removeEventListener("keydown",kd);removeEventListener("keyup",ku);keys.clear();
     try{G.chan?.send({type:"broadcast",event:"bye",payload:{id:myId()}});}catch(e){}
   }
@@ -618,7 +620,7 @@
     if(root.hidden)return;if(e.target.closest?.("input,textarea,select"))return;
     if(kmap[e.code]){keys.add(kmap[e.code]);e.preventDefault();}
     if(["KeyE","Space","Enter"].includes(e.code)){e.preventDefault();if(!e.repeat)interact();}
-    if(e.code==="Escape"){e.preventDefault();if(G.dialog)closeDialog();else if(G.build)toggleBuild(false);else close();}
+    if(e.code==="Escape"){e.preventDefault();if(G.dialog)closeDialog();else if(G.build)toggleBuild(false);else if(window.hhSitio?.on)leaveHome();else close();}
     if(e.code==="KeyB"&&(inMyRoom()||G.build))toggleBuild();
     if(G.build&&G.build.cur){if(e.code==="Delete"||e.code==="Backspace"){e.preventDefault();buildCmd("pdel");}if(e.code==="KeyR")buildCmd("pflip");}
   }
@@ -643,7 +645,7 @@
     /* portas */
     if(!G.fadeTo){
       if(P.map==="out"&&hit(HOUSE.door,P.x,P.y))go("in",1.6*T,FRONT.y*T+12,"right");
-      else if(P.map==="in"&&P.x<T*.55&&Math.floor(P.y/T)===FRONT.y)go("out",HOUSE.spawn.x,HOUSE.spawn.y,"down");
+      else if(P.map==="in"&&P.x<T*.55&&Math.floor(P.y/T)===FRONT.y)leaveHome();
       else if(P.map==="in"&&P.moving&&hit(STAIRS.in.trig,P.x,P.y))go("up",3.7*T,10.6*T,"right");
       else if(P.map==="up"&&P.moving&&hit(STAIRS.up.trig,P.x,P.y))go("in",22.9*T,10.4*T,"down");
     }
@@ -731,7 +733,7 @@
     if(o.act==="pond"){say("A água do lago é geladinha. Os Pokémon de Água moradores adoram nadar aqui.");return;}
     if(o.act==="fire"){say("A lareira estala. Que quentinho…");emote("😊");return;}
     if(o.act==="enter"){go("in",1.6*T,FRONT.y*T+12,"right");return;}
-    if(o.act==="exit"){go("out",HOUSE.spawn.x,HOUSE.spawn.y,"down");return;}
+    if(o.act==="exit"){leaveHome();return;}
     if(o.act==="up"){go("up",3.7*T,10.6*T,"right");return;}
     if(o.act==="down"){go("in",22.9*T,10.4*T,"down");return;}
     if(o.act==="zone"){const z=ZONES[o.i];say(`<b>${esc(z.name)}</b> · ${esc(ZONE_TIP[o.i])}`);return;}
@@ -755,7 +757,7 @@
     const b=e.target.closest("[data-cg]");
     if(!b){if(e.target.closest(".cg7-dialog")&&!e.target.closest("input,button"))closeDialog();return;}
     const a=A(),k=b.dataset.cg,v=b.dataset.v;a.ui.rect=b.getBoundingClientRect();
-    if(k==="close")return close();
+    if(k==="close")return window.hhSitio?.on?leaveHome():close();
     if(k==="act")return interact();
     if(k==="ok")return closeDialog();
     if(k==="emote"){const el=root.querySelector(".cg7-emotes");el.hidden=!el.hidden;return;}
