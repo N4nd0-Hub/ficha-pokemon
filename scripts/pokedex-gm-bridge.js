@@ -238,7 +238,7 @@
       var form=adaptIndependentMega(row);
       if(!form || !form.parentPokeapiId) return;
       var parent=result.find(function(s){
-        return Number(s.dex)===Number(form.parentPokeapiId)
+        return (s.classification!=='fakemon' && Number(s.dex)===Number(form.parentPokeapiId))
           || key(s.slug)===key(form.parentSlug)
           || key(s.name)===key(form.parentName);
       });
@@ -389,7 +389,9 @@
     var currentDex = Number(current.dex || api.pokemonId || 0);
     return [species.id,species.gmId,species.name,species.slug]
       .map(key).some(function(k){return currentKeys.indexOf(k)>=0;})
-      || !!(species.dex && currentDex && Number(species.dex)===currentDex);
+      /* Fakemon pode usar o número de um Pokémon oficial: o número sozinho não basta */
+      || !!(species.dex && currentDex && Number(species.dex)===currentDex
+        && !(species.classification==='fakemon' && (api.speciesName || api.pokemonName || api.pokemonId)));
   }
   function addMegas(species,quiet) {
     if(!species || !currentMatch(species)) {
@@ -413,7 +415,9 @@
       return form;
     });
     mapped.forEach(function(f){
-      if (!existing.some(function(e){return e.id===f.id;})) existing.push(f);
+      var had=existing.find(function(e){return e.id===f.id;});
+      if (!had) existing.push(f);
+      else if (!had.imageUrl) had.imageUrl=f.imageUrl; // arte publicada depois da Mega
     });
     current.gimmicks.mega.customForms=existing;
     dedupeMegaForms(current);
