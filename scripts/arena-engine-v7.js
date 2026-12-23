@@ -1611,6 +1611,16 @@
       return b.events=[{k:"aid",side:"p1",kind,text,team:T.map(t=>({hp:t.hp,maxHp:t.maxHp,fainted:t.fainted,status:t.status||null}))}];
     }
 
+    /* Raid e ajuda de amigos: dano que vem de fora da batalha, entre um turno e outro.
+       Sem `kill`, o alvo fica com pelo menos 1 de HP. */
+    function allied(b,amount,src,kill=true){
+      if(!["choose","switch"].includes(b.phase))return null;const ms=activeState(b,"p2");if(ms.fainted)return null;
+      const n=Math.min(Math.max(0,Math.round(amount)),kill?ms.hp:ms.hp-1);if(n<1)return null;
+      const events=[];hurt(b,"p2",n,events,src);finish(b,events);return b.events=events;
+    }
+    /* o chefe da raid fica furioso na metade da Vida */
+    function rage(b){if(b.phase!=="choose"||activeState(b,"p2").fainted)return null;const events=[{k:"info",text:`${activeMon(b,"p2").name} ficou furioso!`}];for(const k of ["atk","spa"])addStage(b,"p2",k,1,events,{src:"Fúria"});return b.events=events;}
+
     /* Saída de um jogador: vitória por W.O. para o outro. */
     function walkover(b,leftSide){
       if(b.phase==="end")return [];
@@ -1628,7 +1638,7 @@
     }
 
     const W=f=>(b,...a)=>{CB=b;return f(b,...a);};
-    return {newBattle,reinforce:W(reinforce),aid:W(aid),submit:W(submit),resolve:W(resolve),walkover:W(walkover),canAct:W(canAct),movePriority,activeMon,activeState,view:W(view),stageTotal,effStat:W(effStat),gimmickOptions:W(gimmickOptions),zMoveOk,zPower,zDice,
+    return {newBattle,reinforce:W(reinforce),aid:W(aid),allied:W(allied),rage:W(rage),submit:W(submit),resolve:W(resolve),walkover:W(walkover),canAct:W(canAct),movePriority,activeMon,activeState,view:W(view),stageTotal,effStat:W(effStat),gimmickOptions:W(gimmickOptions),zMoveOk,zPower,zDice,
       posOf,foesOf,allyOf,benchOf:W(benchOf),targetsOf:W(targetsOf),baseOf,
       spreadKind:name=>{const k=key(name);return SPREAD_FOES.has(k)?"foes":SPREAD_ALL.has(k)?"all":null;}};
   }

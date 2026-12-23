@@ -26,6 +26,51 @@ def lock(h, pts, dy):
         for x in range(a, b + 1): L.p[(x, y + dy)] = h[1 if x < b or a == b else 2]
     return L
 
+def scale(F, x, y, gold, big=0):
+    """a balança dourada da Equipe Balance"""
+    L = Lay(gold); w = 3 + big
+    L.dots([(x + i, y + 1) for i in range(-w, w + 2)], gold[1]).dots([(x, y + j) for j in range(0, 6 + big)] + [(x + 1, y + j) for j in range(0, 6 + big)], gold[1]).dots([(x, y)], gold[0]).dots([(x + 1, y + 5 + big)], gold[2])
+    for q in (-w, w + 1): L.dots([(x + q, y + 2)], gold[2]).dots([(x + q - 1, y + 3), (x + q, y + 3), (x + q + 1, y + 3)], gold[0])
+    L.dots([(x - 1, y + 6 + big), (x, y + 6 + big), (x + 1, y + 6 + big), (x + 2, y + 6 + big)], gold[2]); F.add(L, False)
+
+def extras(F, c, d, f, dy, side):
+    o = c.get
+    if o("half"):   # uniforme meio preto, meio branco, trocado na calça
+        A, B = o("half"); A = set(A[:4]); B = o("half")[1]; src = o("half")[0]
+        for (x, y), col in list(F.g.items()):
+            if col not in A: continue
+            if y - dy < 23: continue
+            leg = y - dy >= 33; right = x >= 16
+            if side: right = 13 <= x <= 19 and not leg
+            if (right and not leg) or (leg and not right and not side): F.g[(x, y)] = B[src.index(col)]
+        w = 4 if d == "d" else 5
+        if d != "l": F.add(Lay(SUITA).flat(15 - w + 1, 25 + dy, 16 + w - 1, 32 + dy, SUITA[2]), False); scale(F, 15, 25 + dy, GOLDR, 1 if d == "u" else 0)
+        F.add(Lay(GOLDR).box(10 if not side else 11, 33 + dy, 21 if not side else 20, 33 + dy, [GOLDR[1]] * 5), False)
+    if o("pack") and d != "d":
+        k = o("pack")
+        if d == "u": F.add(Lay(k).spans(23 + dy, [(10, 21), (9, 22)] + [(8, 23)] * 8 + [(9, 22)], k)); F.add(Lay(k).spans(24 + dy, [(11, 20)] * 3, [k[0], k[0], k[1], k[2], k[3]]))
+        else: F.add(Lay(k).spans(24 + dy, [(19, 24), (19, 25)] + [(19, 26)] * 6 + [(19, 25)], k))
+    if o("band"):
+        k = o("band"); F.add(Lay(k).box(6 if not side else 7, 8 + dy, 25, 9 + dy, k, base=False))
+        if d == "u": F.add(Lay(k).dots([(17, 10 + dy), (18, 11 + dy), (18, 12 + dy), (19, 13 + dy), (14, 10 + dy), (13, 11 + dy), (13, 12 + dy)], k[1]))
+    if o("mohawk"):
+        k = o("mohawk"); L = Lay(k)
+        if side:
+            for i, x in enumerate(range(8, 25, 2)): L.box(x, (1 if i % 2 else -1) + dy + abs(i - 4) // 2, x + 1, 8 + dy + abs(i - 4) // 2, k, sh=1)
+        else: L.spans(-1 + dy, [(15, 16), (14, 17), (14, 17), (13, 18), (13, 18), (13, 18), (13, 18), (13, 18), (14, 17), (14, 17)] + ([(14, 17)] * 8 if d == "u" else []), k)
+        F.add(L)
+    if o("glass") and d != "u":
+        L = Lay(BLACK); fr = hx(o("glass"))
+        for x in ((9, 18) if not side else (8,)): L.dots([(x + i, 14 + dy) for i in range(5 if not side else 4)] + [(x + i, 19 + dy) for i in range(5 if not side else 4)] + [(x + (4 if not side else 3), 15 + dy + j) for j in range(4)] + ([(x, 15 + dy + j) for j in range(4)] if not side else []), fr)
+        if not side: L.dots([(14, 16 + dy), (15, 16 + dy), (16, 16 + dy), (17, 16 + dy)], fr)
+        else: L.dots([(12 + j, 16 + dy) for j in range(6)], fr)
+        F.add(L, False)
+    if o("goggles") and d != "u":
+        k = o("goggles"); L = Lay(k)
+        if side: L.box(7, 14 + dy, 12, 19 + dy, k).box(13, 16 + dy, 24, 17 + dy, k); F.add(L); F.add(Lay(k).box(8, 15 + dy, 10, 18 + dy, GLASSR, base=False), False)
+        else: L.box(8, 14 + dy, 23, 19 + dy, k); F.add(L); F.add(Lay(k).box(10, 15 + dy, 14, 18 + dy, GLASSR, base=False).box(17, 15 + dy, 21, 18 + dy, GLASSR, base=False), False)
+    if o("flor") and d != "u": F.add(Lay(o("flor")).ell(22 if not side else 18, 8 + dy, 2.6, 2.6, o("flor")).dot(22 if not side else 18, 8 + dy, "#ffe08a"))
+
 def npc(F, d, f, c, dy, bl):
     h = c["hair"]; st = c.get("st", "short"); o = c.get
     if st == "long" and d == "d":   # o cabelo comprido fica atrás do corpo
@@ -103,6 +148,7 @@ def npc(F, d, f, c, dy, bl):
         if d == "u": F.add(Lay(k).ell(15.5, 12.5 + dy, 10.6, 10.6, k).streak([(15, 3 + dy), (15, 22 + dy)], k[2]))
         elif side: L = Lay(k).ell(16.5, 12.5 + dy, 10.6, 10.8, k); L.cut(lambda x, y: ((x - 11.5) / 6.6) ** 2 + ((y - 15 - dy) / 7.4) ** 2 < 1); F.add(L); F.add(Lay(k).dots([(x, 9 + dy) for x in range(8, 16)], k[3]), False)
         else: L = Lay(k).ell(15.5, 12.5 + dy, 11, 11, k); L.cut(lambda x, y: ((x - 15.5) / 7.8) ** 2 + ((y - 15.4 - dy) / 7.2) ** 2 < 1); F.add(L); F.add(Lay(k).dots([(x, 9 + dy) for x in range(11, 21)] + [(x, 10 + dy) for x in (9, 10, 21, 22)], k[3]), False)
+    extras(F, c, d, f, dy, side)
     hat = o("hat")
     if hat:
         kind, k = hat
@@ -115,6 +161,8 @@ def npc(F, d, f, c, dy, bl):
 def D(**k):
     b = dict(fn=npc, skin="fair", eye="#5c4030", shirt=WHITE, sleeve=WHITE, pants=BROWN, lower=BROWN, split=99, shoe=LEATH, sole="#4a3428", hair=BROWN); b.update(k); return b
 RED_ = R("#f58a76", "#d84c44", "#a83640", "#7a2632", "#34101a"); CREAM = R("#fff8e8", "#f0e0c0", "#ccb48c", "#9c8464", "#4c3a2c"); OLIVE = R("#d8c890", "#a89858", "#7c7040", "#5a5030", "#282414"); PURP = R("#c8a4e8", "#8c64b4", "#684888", "#4a3464", "#1e142c")
+GOLDR = R("#fff2a8", "#ffcc3c", "#d09420", "#946018", "#3c2408"); GLASSR = R("#ffffff", "#a8e8ff", "#5cb4e0", "#3a80b4", "#183450"); STRAW = R("#fff4c0", "#f0d47c", "#cca44c", "#987434", "#40300f")
+SUITA = R("#5c5866", "#34313d", "#25232d", "#1a1920", "#0b0a0f"); SUITB = R("#ffffff", "#f1f0f4", "#cccad6", "#9c9aac", "#2c2a38"); AQUA = R("#9cf4f4", "#3cc4d4", "#2894b0", "#1f6c88", "#0a2c3c"); PURPL = R("#d0a4ff", "#9458dc", "#6c3cac", "#4a2a7c", "#1e1038")
 NPC = {
     "enfermeira": D(skin="light", eye="#d85c8c", blush=hx("#ffb0b4"), hair=PINKH, st="bun", robe=R("#ffd8e4", "#f8a8c0", "#d87c9c", "#a85878", "#4c2038"), sleeve=R("#ffd8e4", "#f8a8c0", "#d87c9c", "#a85878", "#4c2038"), apron=WHITE, mark="#e0405a", hat=("nurse", WHITE)),
     "vendedor": D(skin="tan", eye="#3c6cae", shirt=CREAM, sleeve=CREAM, apron=R("#8cc0f4", "#4a86d8", "#3464a8", "#26487c", "#10203c"), hat=("cap", R("#8cc0f4", "#4a86d8", "#3464a8", "#26487c", "#10203c"))),
@@ -131,6 +179,29 @@ NPC = {
     "coveiro": D(skin="pale", eye="#8a94b0", hair=DARKH, beard=DARKH, shirt=NIGHTR, sleeve=NIGHTR, robe=R("#8c8898", "#605c70", "#464354", "#32303e", "#14121c"), hat=("wide", R("#746c7c", "#4c4654", "#38333f", "#28242e", "#100e16")), shoe=BLACK),
     "crianca": D(skin="ghost", eye="#2c5ca0", hair=R("#ffffff", "#d4f0ff", "#9cd0f0", "#6ca0d4", "#28508c"), st="long", robe=R("#ffffff", "#d8ecff", "#a4c8ec", "#7098cc", "#28508c"), sleeve=R("#ffffff", "#d8ecff", "#a4c8ec", "#7098cc", "#28508c"), shoe=SKIN["ghost"], pants=SKIN["ghost"], lower=SKIN["ghost"], sole="#94cdf0"),
     "cavaleira": D(skin="deep", eye="#ffc04a", hair=DARKH, st="long", shirt=STEEL, sleeve=STEEL, tab=TEALR, cloak=TEALR, pants=GREY, lower=GREY, shoe=BLACK),
+    # ---- treinadores que desafiam (classes em scripts/world-life-v8.js)
+    "campista": D(skin="light", eye="#4a7c54", blush=hx("#ffb0a8"), hair=BROWN, st="long", shirt=OLIVE, sleeve=OLIVE, pants=OLIVE, lower=SKIN["light"], split=36, scarf=RED_, hat=("cap", GREENR), pack=LEATH),
+    "montanhista": D(skin="tan", eye="#5c4030", hair=BROWN, beard=BROWN, bigb=1, shirt=RED_, sleeve=RED_, pants=LEATH, lower=LEATH, hat=("wide", LEATH), pack=OLIVE),
+    "pescador": D(skin="fair", eye="#3c6cae", hair=GREYH, beard=GREYH, shirt=NAVY, sleeve=NAVY, apron=OLIVE, pants=OLIVE, lower=OLIVE, hat=("wide", STRAW)),
+    "nadadora": D(skin="tan", eye="#2894b0", blush=hx("#e08870"), hair=DARKH, st="bun", shirt=AQUA, sleeve=SKIN["tan"], pants=AQUA, lower=SKIN["tan"], split=34, shoe=SKIN["tan"], sole="#a86a40", band=WHITE),
+    "insetos": D(skin="fair", eye="#4aa05c", hair=GREENR, shirt=WHITE, sleeve=WHITE, pants=BROWN, lower=SKIN["fair"], split=36, hat=("wide", STRAW), pack=GREENR),
+    "carateca": D(skin="tan", eye="#5c4030", hair=DARKH, robe=None, shirt=WHITE, sleeve=WHITE, pants=WHITE, lower=WHITE, shoe=SKIN["tan"], sole="#a86a40", band=RED_, belt=BLACK),
+    "medium": D(skin="pale", eye="#c45cf0", hair=PURPL, st="long", robe=PURPL, sleeve=PURPL, belt=GOLDR, flor=GOLDR),
+    "dragoes": D(skin="deep", eye="#ffb43c", hair=REDH, st="long", shirt=BLACK, sleeve=BLACK, cloak=NAVY, pants=NAVY, lower=NAVY, belt=GOLDR, band=GOLDR),
+    "esquiadora": D(skin="light", eye="#4a86d8", blush=hx("#ffa8a8"), hair=BLOND, st="long", shirt=PINKH, sleeve=PINKH, pants=WHITE, lower=WHITE, scarf=AQUA, hat=("fur", PINKH)),
+    "cientista": D(skin="fair", eye="#38a8a0", hair=TEALR, shirt=NAVY, sleeve=WHITE, robe=WHITE, pants=GREY, lower=GREY, glass="#2a2834"),
+    "punk": D(skin="light", eye="#e83048", hair=BLACK, st="bald", mohawk=PINKH, shirt=BLACK, sleeve=BLACK, cloak=None, pants=RED_, lower=BLACK, split=38, shoe=BLACK),
+    "motoqueiro": D(skin="fair", eye="#5c4030", hair=DARKH, st="bald", beard=DARKH, shirt=BLACK, sleeve=SKIN["fair"], pants=NAVY, lower=NAVY, shoe=BLACK, glass="#101018", band=RED_),
+    "jardineira": D(skin="deep", eye="#7cbc3c", hair=BROWN, st="long", shirt=CREAM, sleeve=CREAM, apron=GREENR, pants=NAVY, lower=NAVY, hat=("wide", STRAW), flor=PINKH),
+    "corredor": D(skin="deep", eye="#e0a03c", hair=DARKH, shirt=BLOND, sleeve=SKIN["deep"], pants=NAVY, lower=SKIN["deep"], split=35, shoe=RED_, sole="#ffffff", band=WHITE),
+    "veterano": D(skin="fair", eye="#6c84a8", hair=GREYH, beard=GREYH, shirt=WHITE, sleeve=GREY, cloak=GREY, pants=GREY, lower=GREY, scarf=RED_),
+    "dancarina": D(skin="tan", eye="#e05c9c", blush=hx("#e88070"), hair=PINKH, st="long", robe=RED_, sleeve=SKIN["tan"], belt=GOLDR, flor=GOLDR),
+    "arqueologa": D(skin="tan", eye="#4aa05c", hair=REDH, st="long", shirt=CREAM, sleeve=CREAM, pants=LEATH, lower=LEATH, hat=("wide", LEATH), pack=LEATH, scarf=AQUA),
+    "mergulhadora": D(skin="light", eye="#2894b0", hair=NAVY, st="long", shirt=NIGHTR, sleeve=NIGHTR, pants=NIGHTR, lower=NIGHTR, shoe=BLOND, goggles=BLOND, pack=GREY),
+    # ---- Equipe Balance: preto e branco, com a balança dourada
+    "balancam": D(skin="fair", eye="#e0a820", hair=DARKH, shirt=SUITA, sleeve=SUITA, pants=SUITA, lower=SUITA, shoe=BLACK, half=(SUITA, SUITB), hat=("cap", SUITA)),
+    "balancaf": D(skin="tan", eye="#e0a820", hair=GREYH, st="long", shirt=SUITA, sleeve=SUITA, pants=SUITA, lower=SUITA, shoe=BLACK, half=(SUITA, SUITB), band=GOLDR),
+    "balancax": D(skin="light", eye="#ffcc3c", hair=SUITB, st="long", shirt=SUITA, sleeve=SUITA, pants=SUITA, lower=SUITA, shoe=BLACK, half=(SUITA, SUITB), cloak=SUITB, glass="#ffcc3c"),
 }
 def render(cid, d, f):
     F = Fig(); c = NPC[cid]; c["fn"](F, d, f, c, 1 if f in (1, 2) else 0, f == 3); im = Image.new("RGBA", (W, H))
@@ -143,7 +214,7 @@ if __name__ == "__main__":
         for k, d in enumerate("dlu"):
             for f in range(4): out.paste(render(cid, d, f), ((k * 4 + f) * W, r * H))
     os.makedirs("assets/world", exist_ok=True); out.save("assets/world/npcs.png"); print(ids)
-    p = Image.new("RGBA", (W * 6 * 3, H * 5), (150, 176, 130, 255))
+    p = Image.new("RGBA", (W * 6 * 3, H * 13), (150, 176, 130, 255))
     for i, cid in enumerate(ids):
         for j, cc in enumerate((0, 1, 4, 5, 8, 9)): p.alpha_composite(out.crop((cc * W, i * H, cc * W + W, i * H + H)), (((i % 3) * 6 + j) * W, i // 3 * H))
     p.resize((p.width * 3, p.height * 3), 0).save("/tmp/npc.png")
