@@ -297,7 +297,7 @@
         forms.push({name:f.name,types:f.types,stats:st,maxHp:Math.max(1,st.hp),ability:f.ability,abilityText:f.abilityText,img:f.img});
       }
     }
-    return {megaForms:forms,teraType:normalizeTypeName(tera.type)||normalizeTypeName(tera.fixed)||normalizeTypeName(tera.choice)||normalizeTypeName(cur.type1)||"",teraOn:!!(tera.active&&normalizeTypeName(tera.type)),crest:tera.crest||null,...zOf(p,z)};
+    return {megaForms:forms,teraType:normalizeTypeName(tera.type)||normalizeTypeName(tera.fixed)||normalizeTypeName(tera.choice)||normalizeTypeName(cur.type1)||"",crest:tera.crest||null,...zOf(p,z)};
   }
   /* Item segurado da ficha → nome, texto (sistema de QD) e automação */
   function heldItemOf(p){
@@ -637,8 +637,7 @@
     if(initial||!B.view){if(!B.view){B.intro=true;setTimeout(()=>{if(B){B.intro=false;if(!B.playing)render(true);}},2200);}B.view=JSON.parse(JSON.stringify(s));B.view.events=[];if(events.length)pushLog(events);render();
       // Domínio invocado logo na entrada: a abertura toca depois do "VS"
       const dom=events.find(e=>e.k==="domain"&&!e.end);if(dom)setTimeout(()=>{if(B)animate(dom);},2500);
-      // quem já entrou Terastalizado (ligado na ficha) também ganha a cena
-      else if(window.hhTera)events.filter(e=>e.k==="gimmick"&&e.kind==="tera").slice(0,1).forEach(e=>setTimeout(()=>{if(B&&!B.playing)teraScene(e);},2400));return;}
+      return;}
     if(!events.length){
       // só mudou quem já escolheu
       for(const k of Object.keys(s.sides))if(B.view.sides[k])B.view.sides[k].ready=s.sides[k].ready;

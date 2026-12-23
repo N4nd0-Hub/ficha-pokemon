@@ -207,16 +207,17 @@ test("Ability da forma Mega entra em ação ao Mega Evoluir (All Glamour reduz t
   for (const st of ["atk", "def", "spa", "spd", "spe"]) assert.equal(e.stageTotal(t, st), -1, st);
 });
 
-test("Tera ligada na ficha entra em campo Terastalizada, com o STAB de Tera", () => {
+test("Tera ligada na ficha não Terastaliza sozinha: só quando o jogador escolhe", () => {
   const { e, bt } = battle(() => 0.5,
-    [mon("T", ["Normal"], { spe: 200 }, [rock], { gimmick: { teraType: "Rock", teraOn: true } }), mon("T2", ["Normal"], {}, [rock], { gimmick: { teraType: "Rock", teraOn: true } })],
+    [mon("T", ["Normal"], { spe: 200 }, [rock], { gimmick: { teraType: "Rock", teraOn: true } })],
     [mon("Alvo", ["Normal"], { spe: 10 }, [tackle])]);
-  assert.equal(bt.sides.p1.gim.tera, 0);
-  assert.deepEqual(bt.teams.p1[0].types, ["Rock"]);
-  assert.ok(!bt.teams.p1[1].tera, "só uma Tera por time");
-  assert.ok(bt.events.some(x => x.k === "gimmick" && x.kind === "tera"));
-  e.submit(bt, "p1", { kind: "move", idx: 0 }); e.submit(bt, "p2", { kind: "move", idx: 0 });
-  assert.equal(e.resolve(bt).find(x => x.k === "hit" && x.side === "p2").tera, true);
+  assert.equal(bt.sides.p1.gim.tera, null);
+  assert.deepEqual(bt.teams.p1[0].types, ["Normal"]);
+  assert.ok(!bt.events.some(x => x.k === "gimmick"));
+  e.submit(bt, "p1", { kind: "move", idx: 0, gimmick: "tera" }); e.submit(bt, "p2", { kind: "move", idx: 0 });
+  const ev = e.resolve(bt);
+  assert.ok(ev.some(x => x.k === "gimmick" && x.kind === "tera"));
+  assert.equal(ev.find(x => x.k === "hit" && x.side === "p2").tera, true);
 });
 
 test("Z-Move sempre passa do golpe normal: 1 dado a cada 20 de Power e um acerto só", () => {
