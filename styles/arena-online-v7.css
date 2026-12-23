@@ -84,7 +84,7 @@ body.ar7-open{overflow:hidden}
   background:radial-gradient(circle at 50% 70%,color-mix(in srgb,var(--t) 35%,transparent),transparent 70%),var(--cl-paper2,#eee);
   border:2px solid color-mix(in srgb,var(--t) 70%,#000);
 }
-.ar7-mini img{width:30px;height:30px;object-fit:contain;image-rendering:pixelated}
+.ar7-mini img{width:30px;height:30px;object-fit:contain;image-rendering:auto}
 .ar7-mini i{font-style:normal;font-weight:800;font-size:13px}
 
 .ar7-wait{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-color:var(--cl-banner,#c0392b)}
@@ -261,7 +261,7 @@ body.ar7-open{overflow:hidden}
   display:flex;align-items:center;gap:6px;padding:4px 8px;min-height:46px;border-radius:10px;cursor:pointer;text-align:left;
   background:var(--cl-paper2,#f3f3f3);border:2px solid var(--cl-line,#ccc);color:var(--cl-text,#222);
 }
-.ar7-switch img{object-fit:contain;image-rendering:pixelated}
+.ar7-switch img{object-fit:contain;image-rendering:auto}
 .ar7-switch i{font-style:normal;width:34px;text-align:center;font-weight:800}
 .ar7-switch span{display:flex;flex-direction:column;min-width:0}
 .ar7-switch b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

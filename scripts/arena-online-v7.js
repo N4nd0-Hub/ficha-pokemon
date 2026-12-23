@@ -124,18 +124,53 @@
   }
 
   /* ---------- Cópia do time ---------- */
+  /* A mensagem que leva o time precisa ser leve, então foto enviada por arquivo vira
+     miniatura. No campo aparece a arte grande: a deste aparelho sai do arquivo original
+     e a do rival chega depois, uma foto por mensagem ("art"). */
+  const HI=new Map(),ART=new Map(),lowOf=new Map(); // miniatura → arte grande / origem / cópia pronta
+  const artKey=low=>low.length+":"+low.slice(-60);
+  const hiImg=low=>{const u=String(low||"");return u.startsWith("data:")?HI.get(artKey(u))||u:u;};
+  async function loadImg(src){const img=new Image();img.decoding="async";await new Promise((ok,ko)=>{img.onload=ok;img.onerror=ko;img.src=src;});return img;}
+  function scaled(img,max){
+    const s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+    const c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.naturalWidth*s));c.height=Math.max(1,Math.round(img.naturalHeight*s));
+    const g=c.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(img,0,0,c.width,c.height);return c;
+  }
   async function compactImage(src,max=160){
     if(!src)return "";
     try{
       const abs=new URL(src,location.href).href;
       if(!abs.startsWith("data:"))return abs;
-      const img=new Image();img.decoding="async";
-      await new Promise((ok,ko)=>{img.onload=ok;img.onerror=ko;img.src=abs;});
-      const s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
-      const c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.naturalWidth*s));c.height=Math.max(1,Math.round(img.naturalHeight*s));
-      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-      return c.toDataURL("image/webp",.82);
+      const id=max+"|"+artKey(abs);if(lowOf.has(id))return lowOf.get(id);
+      const img=await loadImg(abs),low=scaled(img,max).toDataURL("image/webp",.82);
+      if(max>=160){
+        const k=artKey(low),big=Math.max(img.naturalWidth,img.naturalHeight);
+        // GIF e foto pequena ficam como vieram; as grandes, em até 1024 px (no campo chega a uns 450 px, o dobro em tela boa)
+        const blob=big<=1024||/^data:image\/gif/i.test(abs)?await (await fetch(abs)).blob():await new Promise(ok=>scaled(img,1024).toBlob(ok,"image/webp",.92));
+        if(blob){HI.set(k,URL.createObjectURL(blob));if(big>max)ART.set(k,abs);}
+      }
+      lowOf.set(id,low);return low;
     }catch(e){return "";}
+  }
+  /* manda as minhas artes para o rival e para quem assiste (cabe no limite da mensagem) */
+  let artTimer=0;
+  function shareArt(){clearTimeout(artTimer);artTimer=setTimeout(async()=>{
+    const ch=battleCh,bt=B;if(!ch||!bt?.teams||bt.role==="spec")return;
+    const mine=JSON.stringify(bt.teams[mySide()]||[]);
+    const keys=[...new Set((mine.match(/data:image\/[^"]+/g)||[]).map(artKey))].filter(k=>ART.has(k));
+    for(const k of keys){
+      if(battleCh!==ch||B!==bt)return;
+      try{const img=await loadImg(ART.get(k));let d="";
+        for(const m of [640,480,360,240]){d=scaled(img,m).toDataURL("image/webp",.86);if(d.length<150000)break;d="";}
+        if(d)send(ch,"art",{k,d});}catch(e){}
+      await new Promise(ok=>setTimeout(ok,250));
+    }
+  },500);}
+  function gotArt(p){
+    const k=String(p?.k||""),d=String(p?.d||"");
+    if(!B||!k||HI.has(k)||HI.size>150||d.length>160000||!/^data:image\/(webp|png|jpeg);base64,[\w+/=]+$/.test(d))return;
+    HI.set(k,d);
+    root?.querySelectorAll(".ar7-mon img").forEach(el=>{const u=el.getAttribute("src")||"";if(u.startsWith("data:")&&artKey(u)===k)el.src=d;});
   }
   /* Time da arena: o jogador escolhe quais Pokémon levam (até 6) e a ordem;
      sem escolha, vai a Equipe da ficha. */
@@ -446,14 +481,15 @@
     battleCh.on("presence",{event:"sync"},onBattlePresence);
     battleCh.on("broadcast",{event:"team"},({payload})=>{if(B?.host)hostTeam(payload);});
     battleCh.on("broadcast",{event:"action"},({payload})=>{if(B?.host)hostAction(payload.side,payload.action,payload.turn);});
-    battleCh.on("broadcast",{event:"sync"},()=>{if(B?.host&&B.state)send(battleCh,"start",{teams:B.teams,state:pub(B.state),names:B.names,format:B.format,arena:B.arena,dmg:B.dmg});});
+    battleCh.on("broadcast",{event:"sync"},()=>{if(B?.host&&B.state)send(battleCh,"start",{teams:B.teams,state:pub(B.state),names:B.names,format:B.format,arena:B.arena,dmg:B.dmg});shareArt();});
     battleCh.on("broadcast",{event:"start"},({payload})=>{if(!B||B.host)return;
       // descida do Abismo / Sem Fim: cada andar chega como um "start" novo
       if(payload.fresh&&B.teams&&payload.state?.id!==B.view?.id){B.view=null;B.log=[];B.queue=[];B.playing=false;B.teams=null;for(const k in lastHp)delete lastHp[k];}
       if(!B.teams){B.teams=payload.teams;B.names=payload.names;B.format=payload.format;}
-      B.sub=payload.sub||"";if(sceneOk(payload.arena))B.arena=payload.arena;if(payload.dmg)B.dmg=payload.dmg==="classic"?"classic":"matrix";applyState(payload.state,true);});
+      B.sub=payload.sub||"";if(sceneOk(payload.arena))B.arena=payload.arena;if(payload.dmg)B.dmg=payload.dmg==="classic"?"classic":"matrix";const first=!B.view;applyState(payload.state,true);if(first)shareArt();});
     battleCh.on("broadcast",{event:"runend"},({payload})=>{if(!B||B.host)return;pushLog([{k:"info",text:payload.text||"A corrida acabou."}]);if(B.view)B.view.phase="end";render(true);});
     battleCh.on("broadcast",{event:"state"},({payload})=>{if(!B||B.host)return;applyState(payload,false);});
+    battleCh.on("broadcast",{event:"art"},({payload})=>gotArt(payload));
     battleCh.on("broadcast",{event:"emote"},({payload})=>showEmote(payload));
     await new Promise(ok=>battleCh.subscribe(st=>{if(st==="SUBSCRIBED")ok();}));
     await battleCh.track({id:me.id,name:me.name,role});
@@ -520,7 +556,7 @@
       B.teams=B.state.teams;B.names={p1:B.pendingTeams.p1.name,p2:B.pendingTeams.p2.name};
       B.started=true;
       send(battleCh,"start",{teams:B.teams,state:pub(B.state),names:B.names,format:B.format,arena:B.arena,dmg:B.dmg});
-      applyState(pub(B.state),true);track();
+      applyState(pub(B.state),true);track();shareArt();
     }
   }
   function hostAction(side,action,turn){
@@ -1209,7 +1245,7 @@
     if(!sb||!RUN)return;
     try{
       const ch=sb.channel("hh-arena-b:"+RUN.id,{config:{presence:{key:me.id},broadcast:{self:false}}});
-      ch.on("broadcast",{event:"sync"},()=>{if(B?.solo&&B.state&&RUN?.ch===ch)send(ch,"start",runStartPayload());});
+      ch.on("broadcast",{event:"sync"},()=>{if(B?.solo&&B.state&&RUN?.ch===ch){send(ch,"start",runStartPayload());shareArt();}});
       ch.on("broadcast",{event:"emote"},({payload})=>showEmote(payload));
       ch.on("presence",{event:"sync"},()=>{if(B?.solo){B.specs=Object.fromEntries(Object.values(ch.presenceState()).map(a=>a[a.length-1]).filter(x=>x.role==="spec").map(x=>[x.id,x.name]));if(!B.playing)render();}});
       ch.subscribe(st=>{if(st==="SUBSCRIBED"){ch.track({id:me.id,name:me.name,role:"p1"});track();}});
@@ -1742,7 +1778,7 @@
         ${!isDbl()||String(side).length===2?`<div class="ar7-balls">${s.team.map(x=>`<i class="${x.fainted?"out":""}"></i>`).join("")}</div>`:""}
         <div class="ar7-badges">${hudBadges(s)}</div>
       </div>
-      <div class="ar7-mon ${cls}${st.fainted?" fainted":""}${B.intro?" intro":""}${s.semi&&!st.fainted?` semi semi-${s.semi}`:""}" ${s.semi?`style="--semi:${esc(window.hhArenaFx?.look(s.semiType||m.moves?.[s.forcedIdx]?.type||"Normal")?.glow||"#fff")}"`:""}>${m.img?`<img src="${esc(m.img)}" alt="${esc(m.name)}">`:`<i>${esc(m.name.slice(0,1))}</i>`}${teraOn&&m.img&&!st.fainted&&window.hhTera?window.hhTera.html(m.tera,m.img,{flip:pos==="me",crest:m.gimmick?.crest,onReady:()=>{if(B)render(true);}}):""}</div>
+      <div class="ar7-mon ${cls}${st.fainted?" fainted":""}${B.intro?" intro":""}${s.semi&&!st.fainted?` semi semi-${s.semi}`:""}" ${s.semi?`style="--semi:${esc(window.hhArenaFx?.look(s.semiType||m.moves?.[s.forcedIdx]?.type||"Normal")?.glow||"#fff")}"`:""}>${m.img?`<img src="${esc(hiImg(m.img))}" alt="${esc(m.name)}">`:`<i>${esc(m.name.slice(0,1))}</i>`}${teraOn&&m.img&&!st.fainted&&window.hhTera?window.hhTera.html(m.tera,hiImg(m.img),{flip:pos==="me",crest:m.gimmick?.crest,onReady:()=>{if(B)render(true);}}):""}</div>
     </div>`;
   }
   const lastHp={};
