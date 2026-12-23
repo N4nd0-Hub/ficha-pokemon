@@ -7,7 +7,7 @@
   "use strict";
   const G=window.hhWorldGround,A=window.hhWorldAtlas,T=24,CS=240;if(!G||!A)return;
   /* onde fica cada lugar do menu (centro, em quadrados) */
-  const SPOT={inicio:[52,29],campo:[56,48],horta:[79,27],apricorn:[31,23],forja:[26,37],casa:[52,27],quartos:[52,27],trabalho:[24,16],creche:[25,64],obras:[17,48],prestigio:[52,29],mural:[59,31]};
+  const SPOT={inicio:[52,29],campo:[56,48],horta:[79,27],apricorn:[31,23],forja:[26,37],casa:[52,27],quartos:[52,27],trabalho:[24,16],creche:[38,52],obras:[17,48],prestigio:[52,29],mural:[59,31]};
   let cv=null,g=null,raf=0,last=0,t=0,vw=0,vh=0,Z=2,pad={l:0,r:0,t:0,b:0},to=SPOT.inicio,sc=null,scAt=0,cam=null,im=null,L=[],lit=[],smoke=[],spark=[];
   const chunks=new Map(),lite=()=>document.documentElement.classList.contains("hh-lite")||!!matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   const lc=document.createElement("canvas"),lg=lc.getContext("2d");

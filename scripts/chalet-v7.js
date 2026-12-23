@@ -142,7 +142,7 @@
     s.customCrops=Array.isArray(s.customCrops)?s.customCrops.slice(0,24):[];s.rooms=s.rooms&&typeof s.rooms==="object"?s.rooms:{};
     s.visits=s.visits&&typeof s.visits==="object"?s.visits:{};s.avatars=s.avatars&&typeof s.avatars==="object"?s.avatars:{};s.mural=Array.isArray(s.mural)?s.mural.slice(0,30):[];s.mail=s.mail&&typeof s.mail==="object"?s.mail:{};s.level=Math.max(0,Math.min(2,Number(s.level||0)));s.residents=Array.isArray(s.residents)?s.residents:[];
     const b=s.build=s.build&&typeof s.build==="object"?s.build:{};for(const k of Object.keys(BUILDS))b[k]=Math.max(0,Math.min(BUILDS[k].levels.length-1,Number(b[k]||0)));
-    const n=LEVELS[s.level].plots+PLOT_EXTRA[b.farm];s.plots=fit(s.plots,n);s.trees=fit(s.trees,APR_N[b.apricorn]);s.orchard=fit(s.orchard,ORCHARD_N[b.farm]);s.forge=fit(s.forge,FORGE_N[b.forge]);s.cook=fit(s.cook,2);s.prest=s.prest&&typeof s.prest==="object"?s.prest:{};s.fund=s.fund&&typeof s.fund==="object"?s.fund:{};if(pr(s,"cozinha"))s.cook2=fit(s.cook2,2);if(pr(s,"matriz"))s.mtrees=fit(s.mtrees,7);if(pr(s,"moinho"))s.mill=fit(s.mill,2);s.lots=s.lots&&typeof s.lots==="object"?s.lots:{};{const n=WK.lotN(s,"forja");if(n||s.forge2)s.forge2=fit(s.forge2,n);}s.daycare=s.daycare||{a:"",b:""};s.log=Array.isArray(s.log)?s.log.slice(0,40):[];return s;}
+    const n=LEVELS[s.level].plots+PLOT_EXTRA[b.farm];s.plots=fit(s.plots,n);s.trees=fit(s.trees,APR_N[b.apricorn]);s.orchard=fit(s.orchard,ORCHARD_N[b.farm]);s.forge=fit(s.forge,FORGE_N[b.forge]);s.cook=fit(s.cook,2);s.prest=s.prest&&typeof s.prest==="object"?s.prest:{};s.fund=s.fund&&typeof s.fund==="object"?s.fund:{};if(pr(s,"cozinha"))s.cook2=fit(s.cook2,2);if(pr(s,"matriz"))s.mtrees=fit(s.mtrees,7);if(pr(s,"moinho"))s.mill=fit(s.mill,2);s.lots=s.lots&&typeof s.lots==="object"?s.lots:{};{const n=WK.lotN(s,"forja");if(n||s.forge2)s.forge2=fit(s.forge2,n);}s.daycare=s.daycare||{a:"",b:""};if(pr(s,"crninho"))s.daycare2=s.daycare2||{a:"",b:""};s.log=Array.isArray(s.log)?s.log.slice(0,40):[];return s;}
   async function load(){
     if(!inMesa())return;
     try{const r=gmMode()?await mesa().rpc("hh_gm_chalet",gmCred()):await mesa().prpc("hh_chalet_get",{});C.locked=!r.unlocked;C.unlocked=!!r.unlocked||gmMode();C.state=norm(r.state);C.rev=Number(r.rev||0);C.loaded=true;C.err="";}
@@ -188,7 +188,7 @@
   }
   async function moveOut(k){
     await mutate(s=>{const r=res(s,k);if(!r||!mine(r))return false;if(busy(r)){toast(`${r.name} está ${r.job.kind==="train"?"treinando":"coletando"}: espere voltar.`);return false;}
-      s.residents=s.residents.filter(x=>x!==r);if(s.daycare.a===k)s.daycare.a="";if(s.daycare.b===k)s.daycare.b="";s.daycare.start=0;say(s,`${r.name} voltou para o PC de ${r.ownerName}.`);});
+      s.residents=s.residents.filter(x=>x!==r);for(const d of pens(s))if(d.a===k||d.b===k){if(d.a===k)d.a="";if(d.b===k)d.b="";d.ok=false;d.start=0;}say(s,`${r.name} voltou para o PC de ${r.ownerName}.`);});
   }
   /* felicidade de quem mora lá (aplicada na ficha do dono quando ele abre o chalé) */
   async function claimLiving(){
@@ -213,7 +213,7 @@
   async function setWork(key,k){
     const r0=res(C.state,key);if(!r0||!mine(r0))return;if(k==="regar"||r0.trab?.k==="regar")await ST()?.rebase?.();
     const ok=await mutate(s=>{const r=res(s,key);if(!r||!mine(r))return false;if(!k){if(!r.trab)return false;say(s,`${r.name} está de folga.`);r.trab=null;return;}
-      if(busy(r)){toast(`${r.name} está fora agora.`);return false;}if(s.daycare.a===key||s.daycare.b===key){toast(`${r.name} está na creche.`);return false;}if(!WK.canDo(r,k)){toast(`${r.name} não tem o tipo certo para isso.`);return false;}
+      if(busy(r)){toast(`${r.name} está fora agora.`);return false;}if(inPen(s,key)){toast(`${r.name} está na creche.`);return false;}if(!WK.canDo(r,k)){toast(`${r.name} não tem o tipo certo para isso.`);return false;}
       if(s.residents.filter(q=>q.trab?.k===k&&q!==r).length>=slotsOf(s,k)){toast("Este posto já está completo.");return false;}
       r.trab={k,d:dayNo()};say(s,`${r.name} começou a trabalhar: ${(WK.POSTS[k]||WK.SERV[k]).n}.`);});
     if(ok===true){sfx("select");ST()?.sync();ST()?.autoWork();}
@@ -327,7 +327,7 @@
     try{saveState();renderAll();}catch(e){}
   }
   async function startJob(k,kind,h){
-    await mutate(s=>{const r=res(s,k);if(!r||!mine(r)||busy(r))return false;if(r.trab){toast(`${r.name} está trabalhando.`);return false;}if(s.daycare.a===k||s.daycare.b===k){toast(`${r.name} está na creche.`);return false;}
+    await mutate(s=>{const r=res(s,k);if(!r||!mine(r)||busy(r))return false;if(r.trab){toast(`${r.name} está trabalhando.`);return false;}if(inPen(s,k)){toast(`${r.name} está na creche.`);return false;}
       r.job={kind,start:Date.now(),end:Date.now()+h*H,h};say(s,kind==="train"?`${r.name} (${r.ownerName}) começou a treinar sozinho por ${h}h.`:`${r.name} (${r.ownerName}) saiu para coletar por ${h}h.`);});
     sfx("select");
   }
@@ -398,6 +398,7 @@
   async function aprPut(){const i={};for(const a of APRS){const n=Math.min(500,ownQ(aprSlug(a.k)));if(n&&spendItem(aprSlug(a.k),n))i["ap"+a.k]=n;}if(!Object.keys(i).length){toast("Você não tem Apricorns na Mochila.");return;}const c={...i};if(await ST().stock(i))sfx("select");else{for(const k in c)give(aprSlug(k.slice(2)),c[k]);toast("Não deu para guardar agora.");}try{saveState();renderAll();}catch(e){}}
   async function aprTake(k){const n=aprStore(k);if(!n)return;if(await ST().stock({["ap"+k]:-n})){give(aprSlug(k),n);sfx("coin");}else toast("Alguém pegou primeiro.");}
   /* ---------- Prestígio: vaquinha da mesa ---------- */
+  const prReady=(s,cr)=>Object.keys(WK.PREST).filter(k=>{if(!!WK.PREST[k].cr!==!!cr)return false;const L=prNext(s,k);return L&&fundOf(s,k)>=L.c&&Object.keys(L.m).every(q=>Number(ST()?.store?.[q]||0)>=L.m[q]);}).length;
   const prNext=(s,k)=>WK.PREST[k]?.lv[pr(s,k)]||null,fundOf=(s,k)=>Number(s?.fund?.[k]?.n||0);
   async function prFund(k,amt){
     const L=prNext(C.state,k);if(!L)return;const P=WK.PREST[k];if(P.need&&(C.state.build[P.need[0]]||0)<P.need[1]){toast(`Primeiro construa: ${BUILDS[P.need[0]].levels[P.need[1]].label}.`);return;}
@@ -407,7 +408,7 @@
   async function prBuild(k){
     const L=prNext(C.state,k),S=ST();if(!L||!S||fundOf(C.state,k)<L.c)return;const lv=pr(C.state,k),i={};for(const q in L.m){if(Number(S.store[q]||0)<L.m[q]){toast("Faltam materiais no celeiro.");return;}i[q]=-L.m[q];}
     if(!await S.stock({...i})){toast("O celeiro mudou. Confira os materiais.");return;}const back={};for(const q in i)back[q]=-i[q];let ok=false;
-    try{ok=await mutate(s=>{if(pr(s,k)!==lv||fundOf(s,k)<L.c)return false;s.prest[k]=lv+1;delete s.fund[k];norm(s);say(s,`A mesa concluiu uma melhoria de Prestígio: ${WK.PREST[k].n}${WK.PREST[k].lv.length>1?` ${lv+1}`:""}!`);});}catch(e){await S.stock(back);throw e;}
+    try{ok=await mutate(s=>{if(pr(s,k)!==lv||fundOf(s,k)<L.c)return false;s.prest[k]=lv+1;delete s.fund[k];norm(s);say(s,`A mesa concluiu uma melhoria${WK.PREST[k].cr?" da Creche":" de Prestígio"}: ${WK.PREST[k].n}${WK.PREST[k].lv.length>1?` ${lv+1}`:""}!`);});}catch(e){await S.stock(back);throw e;}
     if(ok!==true){await S.stock(back);return;}sfx("level");burst(ui.rect,["⭐","✨","🎉","🏆"],22);toast(`${WK.PREST[k].n}: concluído!`);S.sync?.();S.reflag?.();try{window.hhWorld?.tell?.("home",{});}catch(e){}
   }
   /* ---------- lotes: cada terreno recebe uma construção, e dá para repetir ---------- */
@@ -466,6 +467,8 @@
     if(got){give(got[0],got[1]);toast(`⚒ ${itemName(got[0])} ×${got[1]} foi para a Bolsa!`);sfx("level");burst(ui.rect,[`<img src="${itemSprite(got[0])}" alt="">`,"✨","⭐"],14);}
   }
   /* creche */
+  /* casais: o primeiro ninho e, com a melhoria, o segundo. Vagas a e b no primeiro, c e d no segundo */
+  const pens=s=>[s.daycare,...(pr(s,"crninho")&&s.daycare2?[s.daycare2]:[])],inPen=(s,k)=>pens(s).some(d=>d.a===k||d.b===k),eggH=s=>pr(s,"crcasa")?2:EGG_H,eggAt=(s,d)=>d.start+eggH(s)*H,eggOk=(s,d)=>!!(d?.ok&&d.start&&Date.now()>=eggAt(s,d));
   const spCache=new Map();
   async function species(name){
     if(spCache.has(name))return spCache.get(name);
@@ -486,19 +489,19 @@
     catch(e){return {ok:false,why:"Não consegui consultar a PokéAPI."};}
   }
   async function setDaycare(slot,k){
-    const s0=C.state;const other=s0.daycare[slot==="a"?"b":"a"];
+    const pen=/[cd]/.test(slot)?1:0;slot=pen?slot==="c"?"a":"b":slot;const s0=C.state,D0=pens(s0)[pen];if(!D0)return;const other=D0[slot==="a"?"b":"a"];
     const A=slot==="a"?res(s0,k):res(s0,other),B=slot==="a"?res(s0,other):res(s0,k);
     const info=k&&A&&B?await pairInfo(A,B):{ok:false,why:""};
-    await mutate(s=>{const r=k?res(s,k):null;if(k&&(!r||busy(r)))return false;s.daycare[slot]=k||"";Object.assign(s.daycare,{ok:!!info.ok,why:info.why,baby:info.baby||"",need:info.need||40,start:info.ok?Date.now():0});
+    await mutate(s=>{const r=k?res(s,k):null;const D=pens(s)[pen];if(!D||(k&&(!r||busy(r)||inPen(s,k)))||(D[slot==="a"?"b":"a"]||"")!==(other||""))return false;D[slot]=k||"";Object.assign(D,{ok:!!info.ok,why:info.why,baby:info.baby||"",need:info.need||40,start:info.ok?Date.now():0});
       if(r)say(s,`${r.name} foi para a creche.`);});
   }
-  async function takeEgg(){
+  async function takeEgg(n=0,quiet){
     let egg=null;
-    await mutate(s=>{const d=s.daycare;if(!d.ok||!d.start||Date.now()<d.start+EGG_H*H)return false;
+    await mutate(s=>{const d=pens(s)[n];if(!eggOk(s,d))return false;
       let name=d.baby,gm=false;try{const j=JSON.parse(d.baby);if(j.gm){gm=true;name=j.name;}}catch(e){}
-      egg={id:Math.random().toString(36).slice(2,11),species:name,gm,need:Number(d.need||40),steps:0,at:Date.now(),from:[res(s,d.a)?.name,res(s,d.b)?.name].filter(Boolean)};
+      egg={id:Math.random().toString(36).slice(2,11),species:name,gm,need:Math.ceil(Number(d.need||40)*(pr(s,"crchoca")?.5:1)),...(pr(s,"crsorte")?{lucky:1}:{}),steps:0,at:Date.now(),from:[res(s,d.a)?.name,res(s,d.b)?.name].filter(Boolean)};
       d.start=Date.now();say(s,`${myName()} pegou um ovo na creche!`);});
-    if(egg){const t=T();t.eggs=Array.isArray(t.eggs)?t.eggs:[];t.eggs.push(egg);try{saveState();}catch(e){}toast("🥚 Ovo na mochila! Ele choca enquanto você anda na Exploração.");sfx("level");}
+    if(egg){const t=T();t.eggs=Array.isArray(t.eggs)?t.eggs:[];t.eggs.push(egg);try{saveState();}catch(e){}if(!quiet)toast("🥚 Ovo na mochila! Ele choca enquanto você anda na Exploração.");sfx("level");}return egg;
   }
 
   /* ---------------- tela ---------------- */
@@ -556,7 +559,7 @@
       else if(a==="waterp")await waterPlot(Number(v));
       else if(a==="order")await ST()?.deliver();
       else if(a==="obra"){const o=farm()?.obras.find(q=>q.k===v);if(o&&confirm(`Construir ${o.n} com o material do celeiro?`))await ST().buildObra(v);}
-      else if(a==="egg")await takeEgg();
+      else if(a==="egg")await takeEgg(Number(v)||0);
       else if(a==="reload")await load();
       else if(a==="ccreate")await createCrop(ui.draft);
       else if(a==="cdel"){if(confirm("Apagar essa planta do livro de sementes da mesa?"))await deleteCrop(v);}
@@ -606,8 +609,8 @@
     const now=Date.now(),f=farm();return {
       campo:f?.ripe||0,horta:s.plots.filter(p=>p&&now>=p.end).length+s.orchard.filter(t=>t&&now>=t.next).length,
       apricorn:treesOf(s).filter(t=>t&&now>=t.next).length+benches(s).filter(f=>f&&f.by===me()&&now>=f.end).length,
-      trabalho:s.residents.filter(r=>mine(r)&&r.job&&now>=r.job.end).length,creche:s.daycare.ok&&now>=s.daycare.start+EGG_H*H?1:0,
-      inicio:s.mail[myKey()]!==BRT().day?1:0,cozinha:cooks(s).filter(c=>c&&now>=c.end&&(c.by===me()||c.rec==="banquete")).length+(s.meal?.day===BRT().day&&!s.meal.ate?.[myKey()]?1:0),obras:f?f.obras.filter(o=>!o.done&&o.can).length:0,prestigio:Object.keys(WK.PREST).filter(k=>{const L=prNext(s,k);return L&&fundOf(s,k)>=L.c&&Object.keys(L.m).every(q=>Number(ST()?.store?.[q]||0)>=L.m[q]);}).length+(s.mill||[]).filter(f=>f&&now>=f.end).length};
+      trabalho:s.residents.filter(r=>mine(r)&&r.job&&now>=r.job.end).length,creche:pens(s).filter(d=>eggOk(s,d)).length+prReady(s,1),
+      inicio:s.mail[myKey()]!==BRT().day?1:0,cozinha:cooks(s).filter(c=>c&&now>=c.end&&(c.by===me()||c.rec==="banquete")).length+(s.meal?.day===BRT().day&&!s.meal.ate?.[myKey()]?1:0),obras:f?f.obras.filter(o=>!o.done&&o.can).length:0,prestigio:prReady(s,0)+(s.mill||[]).filter(f=>f&&now>=f.end).length};
   }
   const face=r=>`<span class="cm8-face" style="--t:${TYPE_COLOR[r.types?.[0]]||"#999"}">${r.img?`<img src="${esc(r.img)}" alt="" loading="lazy">`:`<i>${esc(r.name[0]||"?")}</i>`}</span>`;
   const row=(art,title,sub,act="",cls="")=>`<article class="cm8-row ${cls}">${art}<div><b>${title}</b>${sub?`<small>${sub}</small>`:""}</div>${act?`<span class="cm8-acts">${act}</span>`:""}</article>`;
@@ -629,7 +632,7 @@
     if(rc.apricorn)add("apricorn","tree4","Apricorn ou Pokébola para pegar");
     if(rc.trabalho)add("trabalho","vagonete",`${pl(rc.trabalho,"morador voltou","moradores voltaram")}`);
     if(rc.cozinha)add("cozinha","h_stove","Tem comida pronta na cozinha");
-    if(rc.creche)add("creche","ninho","Tem um ovo na creche");
+    if(pens(s).some(d=>eggOk(s,d)))add("creche","ic_ovo","Tem um ovo na creche");
     if(rc.obras)add("obras","ic_martelo",`${pl(rc.obras,"obra","obras")} com material pronto`);
     const free=s.plots.filter(p=>!p).length;if(free&&L.length<5)add("horta","canteiro0",`${pl(free,"canteiro vazio","canteiros vazios")}`);
     const hi=t.hf<5?"Boa madrugada":t.hf<12?"Bom dia":t.hf<18?"Boa tarde":"Boa noite";
@@ -723,20 +726,23 @@
       ${sec("Despensa",`<div class="cm8-pantry">${keys.map(k=>{const n=Number(st[k]||0),it=pantryItem(k),o=it?ownQ(it):0;return `<div class="${n?"":"zero"}">${stArt(k,34)}<b>${n}</b><small>${esc(stName(k).replace(/ Berry$/,""))}</small>${it?`<span>${btn("Pegar","ptake",k,{w:1,cls:"mini",off:!n})}${btn(`Guardar${o?` (${o})`:""}`,"pput",k,{w:o||1,cls:"mini",off:!o})}</span>`:""}</div>`;}).join("")}</div>`)}`;
   }
   function jobsTab(s){
-    const now=Date.now(),out=s.residents.filter(r=>r.job),free=s.residents.filter(r=>mine(r)&&!busy(r)&&!r.trab&&s.daycare.a!==r.key&&s.daycare.b!==r.key);
+    const now=Date.now(),out=s.residents.filter(r=>r.job),free=s.residents.filter(r=>mine(r)&&!busy(r)&&!r.trab&&!inPen(s,r.key));
     const o=(r,k,L)=>L.map(q=>btn(`${q[0]}h`,"job",r.key,{w:`${k}:${q[0]}`,cls:"mini",ttl:k==="train"?`+${q[1]} PPg${q[2]?` e +${q[2]} Felicidade`:""}`:pl(q[1],"item","itens")})).join("");
     return `${payCard()}${worksite(s,free)}${out.length?sec("Fora agora",`<div class="cm8-list">${out.map(r=>resRow(r,mine(r)&&now>=r.job.end?btn("Receber","claim",r.key,{cls:"gold"}):"")).join("")}</div>`):""}
       ${sec("Treinar e coletar",free.length?`<div class="cm8-list">${free.map(r=>`<article class="cm8-row jobs">${face(r)}<div><b>${esc(r.name)}</b><small>Nv. ${Number(r.level||1)}</small></div><span class="cm8-job"><i>Treinar</i>${o(r,"train",TRAIN_OPTS)}</span><span class="cm8-job"><i>Coletar</i>${o(r,"forage",FORAGE_OPTS)}</span></article>`).join("")}</div>`:row(ic("chale0",44),"Ninguém livre","Traga um Pokémon do PC para morar aqui",btn("Moradores","tab","casa")))}
       <p>Treinar: 3h dá +1 PPg, 8h dá +2 PPg e +3 de Felicidade. Coletar: 1 item em 2h, 2 em 4h, 4 em 8h, do tipo do Pokémon.</p>`;
   }
   function eggTab(s){
-    const d=s.daycare,A=res(s,d.a),B=res(s,d.b),ready=d.ok&&d.start&&Date.now()>=d.start+EGG_H*H,eggs=(T().eggs||[]).length;
-    const slot=(k,r)=>`<div class="cm8-slot">${r?`${face(r)}<b>${esc(r.name)}</b><small>de ${esc(r.ownerName)}</small>`:`${ic("ninho",56)}<b>Vago</b>`}<span>${btn(r?"Trocar":"Escolher","picker",`d${k}`,{cls:r?"mini":"gold"})}${r?btn("Tirar","dayout",k,{cls:"mini"}):""}</span></div>`;
-    const pk=/^d[ab]$/.test(ui.picker||"")?ui.picker[1]:"";
-    return `<div class="cm8-pair">${slot("a",A)}<i class="${d.ok?"on":""}">♥</i>${slot("b",B)}</div>
-      ${pk?sec("Quem vai para a creche?",pickGrid(s.residents.filter(r=>!busy(r)&&r.key!==d.a&&r.key!==d.b).map(r=>({id:r.key,name:r.name,img:r.img,sub:`de ${r.ownerName}`})),"dayin",pk,"Nenhum morador livre."),btn("Fechar","picker",ui.picker,{cls:"mini"})):""}
-      <p class="${A&&B?d.ok?"good":"warn":""}">${A&&B?esc(d.why||""):"Dois moradores que combinam deixam um ovo a cada 3 horas."}${d.ok&&!ready?` Próximo ovo em ${timer_(d.start+EGG_H*H)}.`:""}</p>
-      ${ready?btn("Pegar o ovo","egg","",{cls:"gold big"}):""}${eggs?`<p>Você carrega ${pl(eggs,"ovo","ovos")}. Eles chocam andando na Aventura.</p>`:""}`;
+    const eggs=(T().eggs||[]).length,P=pens(s),pk=/^d[abcd]$/.test(ui.picker||"")?ui.picker[1]:"";
+    const pen=(d,n)=>{const A=res(s,d.a),B=res(s,d.b),ready=eggOk(s,d),k=n?["c","d"]:["a","b"];
+      const slot=(q,r)=>`<div class="cm8-slot">${r?`${face(r)}<b>${esc(r.name)}</b><small>de ${esc(r.ownerName)}</small>`:`${ic("ninhocr",56)}<b>Vago</b>`}<span>${btn(r?"Trocar":"Escolher","picker",`d${q}`,{cls:r?"mini":"gold"})}${r?btn("Tirar","dayout",q,{cls:"mini"}):""}</span></div>`;
+      return `<div class="cm8-pair">${slot(k[0],A)}<i class="${d.ok?"on":""}">♥</i>${slot(k[1],B)}</div>
+      ${pk&&k.includes(pk)?sec("Quem vai para a creche?",pickGrid(s.residents.filter(r=>!busy(r)&&!inPen(s,r.key)).map(r=>({id:r.key,name:r.name,img:r.img,sub:`de ${r.ownerName}`})),"dayin",pk,"Nenhum morador livre."),btn("Fechar","picker",ui.picker,{cls:"mini"})):""}
+      <p class="${A&&B?d.ok?"good":"warn":""}">${A&&B?esc(d.why||""):`Dois moradores que combinam deixam um ovo a cada ${eggH(s)} horas.`}${d.ok&&!ready?` Próximo ovo em ${timer_(eggAt(s,d))}.`:""}</p>
+      ${ready?btn("Pegar o ovo","egg",n,{cls:"gold big"}):""}`;};
+    const K=Object.keys(WK.PREST).filter(k=>WK.PREST[k].cr);
+    return `${P.length>1?P.map((d,n)=>sec(`Ninho ${n+1}`,pen(d,n))).join(""):pen(P[0],0)}${eggs?`<p>Você carrega ${pl(eggs,"ovo","ovos")}. Eles chocam andando na Aventura.</p>`:""}
+      ${sec("Melhorias da Creche",`<p>Cada um põe quanto quiser. Os materiais saem do celeiro.</p><div class="cm8-list">${[...K.filter(k=>prNext(s,k)),...K.filter(k=>!prNext(s,k))].map(k=>prCard(s,k)).join("")}</div>`)}`;
   }
   /* ---- quartos: a foto é o quarto de verdade, como está na casa ---- */
   function roomsTab(s){
@@ -758,11 +764,13 @@
   /* ---- prestígio e moinho ---- */
   function millCard(s){if(!pr(s,"moinho"))return "";const now=Date.now(),st=ST()?.store||{};return sec("Moinho",`<div class="cm8-list">${s.mill.map((f,i)=>{const q=f&&WK.MILL.find(x=>x.id===f.rec);if(q)return row(ic("ic_"+q.out[0],44),`${WK.PN[q.out[0]]} ×${q.out[1]*f.n}`,now>=f.end?"Pronto!":`${esc(f.byName)} · ${timer_(f.end)}`,now>=f.end?btn("Pegar","millget",i,{cls:"gold"}):"",now>=f.end?"good":"");
     return ui.picker===`m${i}`?`<div class="cm8-recs">${WK.MILL.map(q=>{const mx=Math.min(5,...Object.entries(q.c).map(([k,n])=>Math.floor(Number(st[k]||0)/n))),lock=pr(s,"moinho")<q.lv;return `<article class="cm8-row">${ic("ic_"+q.out[0],40)}<div><b>${WK.PN[q.out[0]]} ×${q.out[1]}</b><small>${lock?`Precisa do Moinho no nível ${q.lv}`:`${Object.entries(q.c).map(([k,n])=>`${n} ${WK.PN[k]} (tem ${Number(st[k]||0)})`).join(", ")}`}</small></div><span class="cm8-acts">${btn("1","mill",q.id,{w:`${i}:1`,cls:"mini",off:lock||mx<1})}${mx>1?btn(`${mx}`,"mill",q.id,{w:`${i}:${mx}`,cls:"mini",off:lock}):""}</span></article>`;}).join("")}</div>`:row(ic("moinho",44),`Mó ${i+1}`,"Livre",btn("Moer","picker",`m${i}`,{cls:"gold"}));}).join("")}</div>`);}
-  function prestTab(s){
+  function prCard(s,k){const P=WK.PREST[k];
     const st=ST()?.store||{},nm=q=>({madeira:"Madeira",pedra:"Pedra",fibra:"Fibra",pinha:"Pinha"})[q]||WK.PN[q];
-    const card=([k,P])=>{const lv=pr(s,k),L=prNext(s,k),f=fundOf(s,k),no=P.need&&(s.build[P.need[0]]||0)<P.need[1],full=L&&f>=L.c,mats=L&&Object.entries(L.m).every(([q,n])=>Number(st[q]||0)>=n),by=Object.entries(s.fund?.[k]?.by||{});
-      return `<article class="cm8-prest${L?"":" done"}">${ic(P.ic,60)}<div><b>${esc(P.n)}${P.lv.length>1?`<span class="pips">${P.lv.map((_,i)=>`<i class="${i<lv?"on":""}"></i>`).join("")}</span>`:""}</b><small>${esc(L?L.d:P.lv[P.lv.length-1].d)}</small>${L?`<span class="mats">${Object.entries(L.m).map(([q,n])=>`<i class="${Number(st[q]||0)>=n?"ok":""}" title="${nm(q)}">${ic("ic_"+q,22)}${Math.min(n,Number(st[q]||0))}/${n}</i>`).join("")}</span>`:""}${no?`<small class="warn">Precisa do ${esc(BUILDS[P.need[0]].levels[P.need[1]].label)}.</small>`:""}</div>${L?`<footer><span class="cm8-fund"><em style="width:${Math.min(100,100*f/L.c)}%"></em><b>${rs(f)} de ${rs(L.c)}</b></span>${full?btn("Concluir","prbuild",k,{cls:"gold",off:!mats}):[1000,10000].map(n=>btn(`+${n/1000} mil`,"prfund",k,{w:n,cls:"mini",off:no||money()<1})).join("")+btn("Tudo","prfund",k,{w:1e9,cls:"mini",off:no||money()<1})}${by.length?`<small>${by.map(([n,v])=>`${esc(n)} ${rs(v)}`).join(" · ")}</small>`:""}</footer>`:`<em class="ok">✓</em>`}</article>`;};
-    const E=Object.entries(WK.PREST),open=E.filter(([k])=>prNext(s,k)),done=E.filter(([k])=>!prNext(s,k));
+    const lv=pr(s,k),L=prNext(s,k),f=fundOf(s,k),no=P.need&&(s.build[P.need[0]]||0)<P.need[1],full=L&&f>=L.c,mats=L&&Object.entries(L.m).every(([q,n])=>Number(st[q]||0)>=n),by=Object.entries(s.fund?.[k]?.by||{});
+      return `<article class="cm8-prest${L?"":" done"}">${ic(P.ic,60)}<div><b>${esc(P.n)}${P.lv.length>1?`<span class="pips">${P.lv.map((_,i)=>`<i class="${i<lv?"on":""}"></i>`).join("")}</span>`:""}</b><small>${esc(L?L.d:P.lv[P.lv.length-1].d)}</small>${L?`<span class="mats">${Object.entries(L.m).map(([q,n])=>`<i class="${Number(st[q]||0)>=n?"ok":""}" title="${nm(q)}">${ic("ic_"+q,22)}${Math.min(n,Number(st[q]||0))}/${n}</i>`).join("")}</span>`:""}${no?`<small class="warn">Precisa do ${esc(BUILDS[P.need[0]].levels[P.need[1]].label)}.</small>`:""}</div>${L?`<footer><span class="cm8-fund"><em style="width:${Math.min(100,100*f/L.c)}%"></em><b>${rs(f)} de ${rs(L.c)}</b></span>${full?btn("Concluir","prbuild",k,{cls:"gold",off:!mats}):[1000,10000].map(n=>btn(`+${n/1000} mil`,"prfund",k,{w:n,cls:"mini",off:no||money()<1})).join("")+btn("Tudo","prfund",k,{w:1e9,cls:"mini",off:no||money()<1})}${by.length?`<small>${by.map(([n,v])=>`${esc(n)} ${rs(v)}`).join(" · ")}</small>`:""}</footer>`:`<em class="ok">✓</em>`}</article>`;
+  }
+  function prestTab(s){const card=([k])=>prCard(s,k);
+    const E=Object.entries(WK.PREST).filter(([,P])=>!P.cr),open=E.filter(([k])=>prNext(s,k)),done=E.filter(([k])=>!prNext(s,k));
     return `${millCard(s)}<p>Cada um põe quanto quiser na vaquinha. Os materiais saem do celeiro.</p><div class="cm8-list">${open.map(card).join("")}</div>${done.length?sec("Prontas",`<div class="cm8-list">${done.map(card).join("")}</div>`):""}`;
   }
   /* ---- mural ---- */
@@ -839,7 +847,7 @@
   async function summary(){if(inMesa()&&!C.loaded)await load();return {joined:!!mesa()?.joined?.(),unlocked:C.unlocked,residents:C.state?.residents?.length||0,
     ready:C.state?Object.values(readyCount(C.state)).reduce((a,n)=>a+n,0):0};}
   /* o jogo (scripts/chalet-game-v7.js) usa estas peças */
-  const api={lotBuild,lotClear,lots:()=>C.state?.lots||{},lotN:o=>WK.lotN(C.state,o),pr:k=>pr(C.state,k),trees:()=>C.state?treesOf(C.state):[],harvestMatrix,aprPut,aprTake,aprStore,feed,eatMeal,settle,syncMine,setWork,cookStart,cookClaim,pantryTake,pantryPut,give,spendItem,pImg,waterPlot,openOver:t=>{ui.tab=t;open();},avatarOf,APRS,RECIPES,BUILDS,harvestTree,harvestOrchard,plantTree,plantOrchard,forgeStart,forgeClaim,recipeNeed,ownQ,aprSlug,TREE_COST,openTab:t=>{ui.tab=t;window.hhChaletGame?.close();open();},get state(){return C.state;},load,plant,harvest,openMail,likeRoom,postMural,mutate,cropOf,cropName,CROPS,LEVELS,ROOMS,myRoom,myKey,myName,me,BRT,skyAt,guestLook,itemSprite,itemName,ui,say,burst,TYPE_COLOR};
+  const api={pens:()=>C.state?pens(C.state):[],eggOk:n=>eggOk(C.state,pens(C.state)[n]),eggAt:n=>eggAt(C.state,pens(C.state)[n]),takeEgg,lotBuild,lotClear,lots:()=>C.state?.lots||{},lotN:o=>WK.lotN(C.state,o),pr:k=>pr(C.state,k),trees:()=>C.state?treesOf(C.state):[],harvestMatrix,aprPut,aprTake,aprStore,feed,eatMeal,settle,syncMine,setWork,cookStart,cookClaim,pantryTake,pantryPut,give,spendItem,pImg,waterPlot,openOver:t=>{ui.tab=t;open();},avatarOf,APRS,RECIPES,BUILDS,harvestTree,harvestOrchard,plantTree,plantOrchard,forgeStart,forgeClaim,recipeNeed,ownQ,aprSlug,TREE_COST,openTab:t=>{ui.tab=t;window.hhChaletGame?.close();open();},get state(){return C.state;},load,plant,harvest,openMail,likeRoom,postMural,mutate,cropOf,cropName,CROPS,LEVELS,ROOMS,myRoom,myKey,myName,me,BRT,skyAt,guestLook,itemSprite,itemName,ui,say,burst,TYPE_COLOR};
   function play(){if(!C.unlocked||!C.state){toast("O chalé ainda está trancado.");return;}window.hhSitio?.open();}
   window.hhChalet={open,close,summary,get data(){return C;},load,api,play};
 })();

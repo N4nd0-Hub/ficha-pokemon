@@ -206,7 +206,7 @@
         if(sp){await searchPokemonFromApi(sp.id,{});ok=true;}}
       else{try{await searchPokemonFromApi(egg.species,{official:true});ok=true;}catch(e){}}
       if(!ok||!p.name)p.name=pretty(egg.species);
-      p.storageGroup="box";p.level=1;p.happiness=120;if(Math.random()<1/64)p.shiny=true;
+      p.storageGroup="box";p.level=1;p.happiness=120;if(Math.random()<(egg.lucky?1/32:1/64))p.shiny=true;
       try{syncLevelDependentData(p);}catch(e){}
       p.currentHp=Number(p.maxHp||p.currentHp||1);
       p.notes=[p.notes,`Nasceu de um ovo${egg.from?.length?` (pais: ${egg.from.join(" e ")})`:""}.`].filter(Boolean).join("\n");

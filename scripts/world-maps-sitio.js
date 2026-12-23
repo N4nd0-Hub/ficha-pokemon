@@ -9,10 +9,12 @@
   const B=root.hhWorldBuilder||(node?require("./world-builder-v8.js"):null),{Builder}=B,A=root.hhWorldAtlas||(node?require("./world-atlas-data.js"):null),G=root.hhWorldGround||(node?require("./world-ground-v8.js"):null);
   if(node&&!root.hhWorldDefs)require("./world-maps-altamuralha.js");
   const DEF=root.hhWorldDefs,inn=root.hhWorldInn;
-  const F=()=>({lv:0,farm:0,apr:0,forge:0,beds:4,trees:0,orch:0,matriz:0,estatua:0,toca:0,lotes:"",ponte:0,trilha:0,celeiro:0,pier:0,poco:0,...(root.hhSitioFlags||{})});
+  const F=()=>({lv:0,farm:0,apr:0,forge:0,beds:4,trees:0,orch:0,matriz:0,estatua:0,toca:0,lotes:"",crcasa:0,crninho:0,crchoca:0,crlago:0,crsorte:0,ponte:0,trilha:0,celeiro:0,pier:0,poco:0,...(root.hhSitioFlags||{})});
   const BEDS=[],APR=[],ORC=[];
   /* lotes: canto de baixo à esquerda de cada terreno de 7 × 5, em duas ruas; TOCA e VILA são as casas fixas */
   const LOTS=[[49,56],[58,56],[67,56],[49,67],[58,67],[67,67]],LK="abcdfh",TOCA=[25,53],VILA=[62,26],FORJA=[23,38];
+  /* Creche: casinha em cima e cercado embaixo; CRN = os dois ninhos, CRB = por onde os casais andam */
+  const CR=[35,48],CRN=[[35,51],[40,51]],CRB=[35,50,41,55];
   const doorOf=(n,x,y)=>[x+(A[n][8]?.door||0),y+1];
   /* o que cada construção põe no lote; devolve onde fica a porta, se tiver */
   function lot(b,o,x,y,i){
@@ -76,6 +78,16 @@
     const [tx,ty]=TOCA;b.each(tx-2,ty-6,11,12,i=>{if(m.mat[i]!==G.MAT.water)b.keep[i]=1;});b.path([[tx+3.5,ty+1],[tx+3.5,ty+3],[16,ty+1]],2,"dirt");
     if(f.toca){b.house("toca"+f.toca,tx,ty,["sitio-toca",10,13,"up"],2,"dirt");for(const x of [tx-1,tx+7])b.obj("cerca",x,ty+1);for(const [n,x,y] of [["flor3",tx,ty+1],["flor1",tx+1,ty+1],["flor0",tx+5,ty+1],["flor2",tx+6,ty+1],["lampiao",tx+7,ty+3],["barril",tx+7,ty]])if(b.free(x,y)||!m.solid[K(x,y)])b.obj(n,x,y);if(f.toca>1)b.obj("fogueira0",tx,ty+4).obj("banco",tx+5,ty+4);}
     else b.obj("obra",tx+3,ty).act(tx+3,ty,{t:"terreno",v:"toca"});
+    // fazendinha da Creche, entre a casa dos Pokémon e a estrada
+    const [cx,cy]=CR;b.each(33,42,11,20,i=>b.keep[i]=1);b.path([[39.5,58],[45,58]],2,"dirt");b.fill(39,56,2,2,"dirt",1);
+    for(let x=34;x<43;x++){if(x<cx||x>cx+5||!f.crcasa)b.obj("cerca",x,cy);if(x!==39&&x!==40)b.obj("cerca",x,56);}for(let y=cy+1;y<56;y++)b.obj("cercav",34,y).obj("cercav",42,y);
+    if(f.crcasa){b.obj("creche",cx,cy);for(let q=0;q<6;q++)b.act(cx+q,cy,{t:"creche"});}else b.obj("obra",38,49).act(38,49,{t:"creche"});
+    CRN.forEach(([x,y],i)=>{if(i&&!f.crninho)return;b.obj("ninhocr",x,y,{flat:1});for(const q of [0,1])b.act(x+q,y,{t:"ninho",i});});
+    b.obj("painelcr",36,58);for(const q of [0,1])b.act(36+q,58,{t:"creche"});b.obj("lampiao",38,58).obj("lampiao",42,59).obj("cocho",40,49).obj("feno",35,49);
+    if(f.crchoca)b.obj("chocadeira",41,53).act(41,53,{t:"creche"});
+    if(f.crlago){b.obj("lagoinha",35,55);for(const q of [0,1,2])b.act(35+q,55,{t:"brincar"}).act(35+q,54,{t:"brincar"});b.obj("brinquedos",40,55);for(const q of [0,1])b.act(40+q,55,{t:"brincar"});}
+    for(const [n,x,y] of f.crlago?[["flor0",33,50],["flor1",33,52],["flor3",33,54],["flor2",43,50],["flor1",43,52],["bush2",34,57],["flor3",35,57],["flor0",42,57],["girassol",41,48],["girassol",42,47],["arcoflor",38,57]]:[["bush0",35,57],["flor1",42,57]])if(n!=="arcoflor"&&!m.solid[K(x,y)])b.obj(n,x,y);
+    if(f.crsorte)for(const [n,x,y] of [["lampiao",34,59],["lampiao",43,56]])if(!m.solid[K(x,y)])b.obj(n,x,y);
     // Casa da Vila: Lyra, Kleon e Adrien
     const [vx,vy]=VILA,vd=doorOf("vila",vx,vy);b.each(vx-1,vy-6,10,8,i=>b.keep[i]=1);b.path([[vd[0]+.5,vy+1],[vd[0]+.5,33]],2,"pave").house("vila",vx,vy,["sitio-vila",17,21,"up"],0);
     for(const [n,x,y] of [["flor0",vx,vy+1],["flor2",vx+1,vy+1],["flor3",vx+6,vy+1],["flor1",vx+7,vy+1],["lampiao",vd[0]+3,vy+3],["bush2",vx-1,vy]])if(!m.solid[K(x,y)])b.obj(n,x,y);
@@ -125,6 +137,6 @@
     for(const [x,y] of [[2,4],[10,4],[2,8],[10,8]])b.fill(x,y,6,3,"dirt",0);b.obj("poco",8,4);b.act(8,4,{t:"poco"}).act(9,4,{t:"poco"});for(const x of [1,16])b.obj("planta",x,3);for(const x of [3,6,11,14])b.obj("janela",x,2);for(const x of [1,16])b.obj("vaso",x,12);
     b.each(8,12,2,2,i=>b.keep[i]=1);const o=b.done();o.wild=new Map();o.wetAll=1;return o;};
   DEF["sitio-estufa"]=stove("sitio-estufa",64,45);LOTS.forEach(([x,y],i)=>DEF["sitio-estufa-"+i]=stove("sitio-estufa-"+i,x,y-1));
-  root.hhSitioMap={h2,open:open_,W2,wildBy,KIND,BEDS,APR,ORC,LOTS,LK,TOCA,VILA,FORJA,doorOf};
+  root.hhSitioMap={h2,open:open_,W2,wildBy,KIND,BEDS,APR,ORC,LOTS,LK,TOCA,VILA,FORJA,CR,CRN,CRB,doorOf};
   if(typeof module!=="undefined")module.exports=root.hhSitioMap;
 })(typeof window!=="undefined"?window:globalThis);

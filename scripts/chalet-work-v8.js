@@ -89,7 +89,13 @@
     termas:{n:"Fonte Termal",ic:"termas",lv:[{c:75000,m:{pedra:300,madeira:60},d:"No Bosque Encantado. Uma vez por dia, um banho recupera sua Vida e o time da exploração."}]},
     farol:{n:"Farol da Enseada",ic:"farol",lv:[{c:85000,m:{pedra:350,madeira:100},d:"Na Enseada. A pesca do chalé traz achados melhores, ainda mais à noite."}]},
     mina:{n:"Mina Profunda",ic:"caverna",lv:[{c:110000,m:{madeira:300,pedra:100},d:"Na Pedreira. Abre uma mina com veios de gemas todo dia."}]},
-    estatua:{n:"Estátua Dourada",ic:"estouro",lv:[{c:250000,m:{pedra:500,cristal:30},d:"Na frente da casa. Uma vez por dia, a bênção dela dá sorte e ouro por 2 horas."}]}};
+    estatua:{n:"Estátua Dourada",ic:"estouro",lv:[{c:250000,m:{pedra:500,cristal:30},d:"Na frente da casa. Uma vez por dia, a bênção dela dá sorte e ouro por 2 horas."}]},
+    /* Creche: mesma vaquinha, preço de melhoria média, mostradas na aba da Creche */
+    crcasa:{cr:1,n:"Casinha da Creche",ic:"creche",lv:[{c:10000,m:{madeira:80,pedra:40},d:"Um ovo a cada 2 horas, em vez de 3."}]},
+    crlago:{cr:1,n:"Lago e jardim",ic:"lagoinha",lv:[{c:12000,m:{madeira:20,pedra:100,fibra:60},d:"Lago, flores e brinquedos. Brincar lá uma vez por dia dá Felicidade +3 para o seu time."}]},
+    crninho:{cr:1,n:"Segundo ninho",ic:"ninhocr",lv:[{c:18000,m:{madeira:120,fibra:60},d:"Mais um casal ao mesmo tempo."}]},
+    crchoca:{cr:1,n:"Chocadeira",ic:"chocadeira",lv:[{c:20000,m:{madeira:60,pedra:80},d:"Os ovos daqui chocam com metade dos passos."}]},
+    crsorte:{cr:1,n:"Berçário Estrelado",ic:"ic_ovo",lv:[{c:45000,m:{pinha:30,cristal:6},d:"Os ovos daqui têm o dobro da chance de nascer shiny."}]}};
   const HERA=[1,.85,.7,.55];
   const RECIPES=[{id:"suco",out:["berry-juice",2],c:{f:3},h:.5},{id:"limonada",out:["lemonade",1],c:{f:2,mel:1},h:.5},{id:"malasada",out:["big-malasada",1],c:{leite:1,ovo:1,mel:1},h:1.5},{id:"cookie",out:["lava-cookie",2],c:{ovo:1,mel:1,f:1},h:1},
     {id:"gateau",out:["old-gateau",1],c:{ovo:2,leite:1,f:1},h:1.5},{id:"casquinha",out:["casteliacone",1],c:{leite:2,mel:1},h:1},{id:"galette",out:["lumiose-galette",1],c:{ovo:1,leite:1,f:2},h:1},{id:"sable",out:["shalour-sable",1],c:{ovo:1,mel:2},h:1},
