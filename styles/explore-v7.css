@@ -122,21 +122,34 @@ body.ex7-open{overflow:hidden}
 .ex7-tile.here .ex7-tico{opacity:.3}
 .ex7-mark{position:absolute;right:4px;top:4px}
 .ex7-me{position:absolute;inset:0;display:grid;place-items:center;z-index:3;pointer-events:none}
-/* treinador(a): respira parado, alterna os pés andando */
-.ex7-trainer{position:relative;width:52%;aspect-ratio:12/16;display:block;animation:ex7-breathe 1.6s ease-in-out infinite;transform-origin:50% 100%}
-.ex7-trainer .ex7-px{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 2px 0 rgba(0,0,0,.4))}
-.ex7-trainer .fb{opacity:0}
-.ex7-me.face-left .ex7-trainer{scale:-1 1}
-.ex7-me.walking .ex7-trainer{animation:none}
-.ex7-me.walking .fa{animation:ex7-stepA .18s steps(1) infinite}
-.ex7-me.walking .fb{animation:ex7-stepB .18s steps(1) infinite}
-@keyframes ex7-stepA{0%{opacity:1}50%{opacity:0}}
-@keyframes ex7-stepB{0%{opacity:0}50%{opacity:1}}
+/* treinador(a): respira e pisca parado; andando, roda os 4 quadros do passo */
+.ex7-trainer{position:relative;width:60%;aspect-ratio:2/3;display:block;animation:ex7-breathe 1.8s ease-in-out infinite;transform-origin:50% 100%;filter:drop-shadow(0 2px 0 rgba(0,0,0,.28))}
+.ex7-trainer i{position:absolute;inset:0;image-rendering:pixelated;background-repeat:no-repeat}
+.ex7-trainer .sp{background-size:400% 100%;background-position:33.333% 0}
+.ex7-trainer .bk{background-size:100% 100%;opacity:0;animation:ex7-blink 3.6s steps(1) infinite}
+.ex7-me.walking .ex7-trainer{animation:none}.ex7-me.walking .bk{animation:none}
+.ex7-me.walking .sp,.ex7-look:is(:hover,.on,:focus-visible) .sp{animation:ex7-step .36s steps(4,jump-none) infinite}
+@keyframes ex7-step{from{background-position:0 0}to{background-position:100% 0}}
+@keyframes ex7-blink{0%{opacity:0}94%{opacity:1}98%{opacity:0}}
+/* escolher o boneco */
+.ex7-lookbtn{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:2px 6px;border:3px solid #181a24;border-radius:12px;background:#fff6dc;color:#2a1f0e;font:700 14px system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;box-shadow:0 3px 0 #181a24;white-space:nowrap}
+.ex7-lookbtn img{width:32px;height:32px;object-fit:cover;object-position:50% 0;image-rendering:pixelated}.ex7-lookbtn:hover{background:#ffe9ae}
+.ex7-lookbtn.wide{justify-content:center;width:100%;margin-top:8px}
+.ex7-me{z-index:4}
+.ex7-card.ex7-looks{width:min(760px,100%)}
+.ex7-lookgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%}
+.ex7-look{display:grid;justify-items:center;align-content:start;gap:3px;padding:8px 6px 10px;border:3px solid #181a24;border-radius:14px;background:#fff;color:#22232c;cursor:pointer;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;transition:transform .15s}
+.ex7-look:hover{transform:translateY(-3px)}.ex7-look.on{background:color-mix(in srgb,var(--k) 22%,#fff);box-shadow:0 0 0 3px var(--k)}
+.ex7-look b{font:700 15px system-ui,sans-serif}
+.ex7-lookst{position:relative;display:grid;place-items:end center;width:100%;height:124px;border-radius:10px;background:linear-gradient(180deg,color-mix(in srgb,var(--k) 38%,#fff) 0 66%,#8cc474 66%)}
+.ex7-look .ex7-trainer{grid-area:1/1;width:72px;margin-bottom:9px}.ex7-look .ex7-shadow{bottom:6px;width:52px;height:9px}
+.ex7-look .side{opacity:0}.ex7-look:is(:hover,:focus-visible) .side{opacity:1}.ex7-look:is(:hover,:focus-visible) .front{opacity:0}
+@media (max-width:700px){.ex7-lookgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.ex7-lookst{height:112px}}
 @keyframes ex7-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.03,.96)}}
 .ex7-shadow{position:absolute;left:50%;bottom:14%;width:38%;height:9%;translate:-50% 0;border-radius:50%;background:rgba(0,0,0,.32);filter:blur(.5px)}
 .ex7-me.walking .ex7-shadow{animation:ex7-shad .36s ease-in-out}
 @keyframes ex7-shad{50%{transform:scale(.7);opacity:.6}}
-.ex7-me .ex7-trainer{margin-bottom:12%}
+.ex7-me .ex7-trainer{margin-bottom:9%}
 /* "!" antes do encontro */
 .ex7-alert{position:absolute;left:50%;top:-6%;translate:-50% 0;min-width:22px;padding:1px 6px;border:3px solid #1b1d2a;border-radius:8px;background:#fff;color:#e0393e;font:900 16px/1 var(--cl-pixel,monospace);text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.35);animation:ex7-alert .65s cubic-bezier(.2,1.6,.4,1) both}
 .ex7-alert::after{content:"";position:absolute;left:50%;bottom:-8px;translate:-50% 0;border:5px solid transparent;border-top-color:#1b1d2a}
@@ -222,7 +235,7 @@ body.ex7-open{overflow:hidden}
   .ex7-maplabel{font-size:7px}.ex7-maplabel.big{font-size:9px}.ex7-pin-ico{width:14px;height:14px}.ex7-pin-name{font-size:8px}.ex7-here{display:none}
   .ex7-foeimg{width:88px;height:88px}.ex7-foeimg img{width:76px;height:76px}
 }
-@media (prefers-reduced-motion:reduce){.ex7-pin.here,.ex7-me,.ex7-bounce,.ex7-trainer,.ex7-tile.reveal,.ex7-alert{animation:none}}
+@media (prefers-reduced-motion:reduce){.ex7-pin.here,.ex7-me,.ex7-bounce,.ex7-trainer,.ex7-trainer i,.ex7-tile.reveal,.ex7-alert{animation:none}}
 .ex7-pin.here{animation-name:ex7-bobc}
 @keyframes ex7-bobc{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-4px)}}
 .ex7-back{padding:8px 12px;border-radius:10px;border:3px solid #181a24;background:#fff;color:#181a24;font-weight:800;font-size:12px;cursor:pointer;box-shadow:0 3px 0 #181a24;white-space:nowrap}
@@ -313,8 +326,7 @@ body.ex7-open #hhLocalSaveButton{display:none!important}
 @keyframes ex7-bob{50%{transform:translateY(-3px)}}
 .ex7-bossb{display:inline-block;padding:2px 8px;border-radius:999px;background:linear-gradient(180deg,#ffe58a,#e39a12);border:2px solid #181a24;font:700 10px var(--cl-pixel,monospace);color:#2a1a00}
 .ex7-ally{position:absolute;left:calc(2% + var(--k)*22%);bottom:4%;width:48%;z-index:3;pointer-events:none;display:grid;justify-items:center}
-.ex7-ally .ex7-trainer{width:70%;filter:hue-rotate(150deg) saturate(1.2)}
-.ex7-ally.face-left .ex7-trainer{scale:-1 1}
+.ex7-ally .ex7-trainer{width:84%}
 .ex7-ally em{font:700 8px var(--cl-pixel,monospace);font-style:normal;background:#181a24;color:#9ff;padding:1px 4px;border-radius:4px;max-width:110%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .ex7-group ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .ex7-group li{display:flex;align-items:center;gap:8px;padding:6px 8px;border:2px solid #181a24;border-radius:10px;background:#fff}
@@ -575,3 +587,6 @@ body.ex7-open #hhLocalSaveButton{display:none!important}
 .ex10-shield{position:absolute;left:72.4%;top:2%;width:20.6%;height:21%;border-radius:50% 50% 0 0/100% 100% 0 0;pointer-events:none;box-shadow:inset 0 0 0 2px rgba(160,230,255,.0);background:radial-gradient(ellipse at 50% 100%,transparent 60%,rgba(140,220,255,.35) 80%,transparent 82%);animation:ex10shield 3s ease-in-out infinite}
 @keyframes ex10shield{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){.ex10-heat,.ex10-dust i,.ex10-shield,.ex10-goto{animation:none}}
+@media (max-width:700px){.ex9-acts>.ex7-lookbtn{display:none}}
+/* em uma coluna, a lista de áreas não pode grudar: ela cobria o botão Explorar */
+@media (max-width:860px){.ex9 .ex8-region,.ex9 .ex9-left,.ex9 .ex9-right{position:static}}

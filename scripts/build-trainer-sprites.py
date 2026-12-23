@@ -1,0 +1,460 @@
+#!/usr/bin/env python3
+"""Sprites dos treinadores (Chalé e Exploração): 32×48, 3 direções × 4 quadros.
+Colunas: frente 0-3, lado (olhando para a esquerda) 4-7, costas 8-11.
+Quadros: 0 parado, 1 e 2 passos, 3 piscando. Linhas na ordem de ORDER.
+Saída: assets/chalet/trainers-v2.png
+Cada parte é uma camada com rampa de 4 tons (luz de cima à esquerda) e contorno
+da própria cor, bem escuro; as camadas se sobrepõem de trás para a frente."""
+import math, sys
+from PIL import Image
+
+W, H = 32, 48
+
+def hx(c): return tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
+def ramp(hi, mid, sh, dk, line): return [hx(hi), hx(mid), hx(sh), hx(dk), hx(line)]
+
+SKIN = {
+    "light": ramp("#fff0e2", "#ffdcc4", "#f0b89c", "#cf8a74", "#6b3238"),
+    "fair": ramp("#ffe6cc", "#f6cda8", "#dfa57e", "#b87858", "#5c2e2c"),
+    "tan": ramp("#e2ac78", "#c98a58", "#a86a40", "#824c30", "#3e2020"),
+    "deep": ramp("#ad7650", "#8c5a3c", "#6c422e", "#502f24", "#28161a"),
+}
+BLACK = ramp("#565264", "#3a3846", "#2a2834", "#1f1d28", "#121019")
+WHITE = ramp("#ffffff", "#eef0f8", "#c8cde0", "#9aa0bc", "#3c4058")
+GREY = ramp("#b4b9c8", "#8d93a6", "#6b7086", "#4e5268", "#26283a")
+
+class Fig:
+    def __init__(self): self.g = {}
+    def add(self, lay, line=True):
+        px = lay.p
+        if line:
+            ln = lay.line
+            for (x, y) in px:
+                for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    k = (x + a, y + b)
+                    if k not in px: self.g[k] = ln
+        self.g.update(px)
+        return self
+
+class Lay:
+    """camada: pinta com rampas; line = cor do contorno"""
+    def __init__(self, r): self.p = {}; self.line = r[4]
+    def dot(self, x, y, c): self.p[(x, y)] = hx(c) if isinstance(c, str) else c; return self
+    def dots(self, pts, c):
+        for x, y in pts: self.dot(x, y, c)
+        return self
+    def ell(self, cx, cy, rx, ry, r, y0=-99, y1=99, x0=-99, x1=99):
+        for y in range(int(cy - ry) - 1, int(cy + ry) + 2):
+            for x in range(int(cx - rx) - 1, int(cx + rx) + 2):
+                if not (y0 <= y <= y1 and x0 <= x <= x1): continue
+                nx, ny = (x - cx) / rx, (y - cy) / ry
+                if nx * nx + ny * ny > 1: continue
+                v = -.55 * nx - .8 * ny
+                self.p[(x, y)] = r[0] if v > .62 else r[1] if v > -.2 else r[2] if v > -.66 else r[3]
+        return self
+    def spans(self, y0, rows, r, hi=1, sh=2, base=True):
+        """linhas de (x0,x1): 1ª coluna clara, últimas escuras, última linha em sombra"""
+        n = len(rows)
+        for i, row in enumerate(rows):
+            if row is None: continue
+            a, b = row
+            for x in range(a, b + 1):
+                c = r[1]
+                if x - a < hi and b - a > 2: c = r[0]
+                if b - x < sh and b - a > 1: c = r[2]
+                if b - x < 1 and b - a > 4: c = r[3]
+                if base and i == n - 1: c = r[2] if x < b else r[3]
+                self.p[(x, y0 + i)] = c
+        return self
+    def box(self, x0, y0, x1, y1, r, **k): return self.spans(y0, [(x0, x1)] * (y1 - y0 + 1), r, **k)
+    def flat(self, x0, y0, x1, y1, c):
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1): self.dot(x, y, c)
+        return self
+    def limb(self, pts, w, r):
+        """membro com espessura, de ponto a ponto"""
+        for (xa, ya), (xb, yb) in zip(pts, pts[1:]):
+            n = max(1, int(max(abs(xb - xa), abs(yb - ya)) * 2))
+            for i in range(n + 1):
+                x, y = xa + (xb - xa) * i / n, ya + (yb - ya) * i / n
+                a = int(round(x - w / 2))
+                for k in range(w): self.p[(a + k, int(round(y)))] = r[0] if k == 0 and w > 3 else r[2] if k >= w - 1 else r[1]
+        return self
+    def streak(self, pts, c):
+        """mecha: só pinta onde já existe a camada"""
+        for (xa, ya), (xb, yb) in zip(pts, pts[1:]):
+            n = max(1, int(max(abs(xb - xa), abs(yb - ya))))
+            for i in range(n + 1):
+                k = (int(round(xa + (xb - xa) * i / n)), int(round(ya + (yb - ya) * i / n)))
+                if k in self.p: self.p[k] = c
+        return self
+    def move(self, dx=0, dy=0): self.p = {(x + dx, y + dy): c for (x, y), c in self.p.items()}; return self
+    def cut(self, f): self.p = {k: c for k, c in self.p.items() if not f(*k)}; return self
+
+# ---------------------------------------------------------------- corpo comum
+def eye(L, x, y, col, blink, side=False, lash="#1a1622"):
+    """olho de 3×4 (2×4 de lado) com brilho; piscando vira um risco"""
+    w = 2 if side else 3
+    if blink:
+        for i in range(w): L.dot(x + i, y + 2, lash)
+        return
+    c = hx(col); lt = tuple(min(255, int(v * 1.25 + 40)) for v in c); dk = tuple(int(v * .45) for v in c)
+    for i in range(w): L.dot(x + i, y, lash)
+    for j in (1, 2, 3):
+        for i in range(w): L.dot(x + i, y + j, dk if j == 1 else c if j == 2 else lt)
+    L.dot(x, y + 1, "#ffffff")
+    if not side: L.dot(x + 2, y + 3, c)
+
+def round_face(L, s, dy):
+    """rosto liso e redondo, sem nariz: sombra só no fio de baixo e na borda direita"""
+    for (x, y) in list(L.p):
+        if y - dy < 10: continue
+        under = (x, y + 1) not in L.p
+        L.p[(x, y)] = s[2] if under or (x + 1, y) not in L.p else s[1]
+
+def head_front(F, c, dy, blink, brow=None):
+    s = SKIN[c["skin"]]
+    ears = Lay(s).ell(7, 17 + dy, 1.6, 2.2, s).ell(24, 17 + dy, 1.6, 2.2, s); F.add(ears)
+    L = Lay(s).ell(15.5, 14.5 + dy, 8.4, 8.2, s)
+    for y in range(8, 23):   # rosto mais chapado, sombra só na borda
+        for x in range(8, 23):
+            if (x, y + dy) in L.p and ((x - 15.5) / 7.2) ** 2 + ((y - 14.2) / 7.2) ** 2 < 1: L.p[(x, y + dy)] = s[1]
+    round_face(L, s, dy)
+    for x in range(9, 23):
+        if (x, 9 + dy) in L.p: L.p[(x, 9 + dy)] = s[2]
+    F.add(L)
+    f = Lay(s)
+    eye(f, 10, 15 + dy, c["eye"], blink); eye(f, 19, 15 + dy, c["eye"], blink)
+    f.dots([(9, 20 + dy), (10, 20 + dy), (21, 20 + dy), (22, 20 + dy)], c.get("blush", s[2]))
+    f.dots([(15, 21 + dy), (16, 21 + dy)], s[3])
+    if brow: f.dots([(10, 13 + dy), (11, 13 + dy), (12, 13 + dy), (19, 13 + dy), (20, 13 + dy), (21, 13 + dy)], brow)
+    F.add(f, False)
+
+def head_side(F, c, dy, blink, brow=None):
+    s = SKIN[c["skin"]]
+    L = Lay(s).ell(15, 14.5 + dy, 8.2, 8.2, s)
+    for y in range(8, 22):
+        for x in range(7, 21):
+            if (x, y + dy) in L.p and ((x - 14) / 7) ** 2 + ((y - 14.2) / 7.2) ** 2 < 1: L.p[(x, y + dy)] = s[1]
+    round_face(L, s, dy)
+    F.add(L)
+    f = Lay(s); eye(f, 9, 15 + dy, c["eye"], blink, True)
+    f.dots([(11, 19 + dy), (12, 19 + dy)], c.get("blush", s[2])); f.dots([(9, 20 + dy), (10, 20 + dy)], s[3])
+    f.dots([(18, 16 + dy), (19, 16 + dy), (19, 17 + dy), (18, 18 + dy)], s[2]); f.dot(18, 17 + dy, s[3])
+    if brow: f.dots([(9, 13 + dy), (10, 13 + dy)], brow)
+    F.add(f, False)
+
+def shoe_front(x, y, r, sole): return Lay(r).spans(y, [(x, x + 3), (x - 1, x + 4), (x - 1, x + 4)], r).flat(x - 1, y + 3, x + 4, y + 3, sole)
+def shoe_side(x, y, r, sole): return Lay(r).spans(y, [(x, x + 3), (x - 2, x + 4), (x - 3, x + 4)], r).flat(x - 3, y + 3, x + 4, y + 3, sole)
+
+def legs_front(F, c, f):
+    """pernas com calça até `split` e outra cor (pele, meia, bota) embaixo"""
+    for x, up in ((11, 3 if f == 1 else 0), (17, 3 if f == 2 else 0)):
+        L = Lay(c["pants"]); bot = 42 - up
+        L.box(x, 32, x + 3, bot, c["pants"], base=False)
+        if c["split"] < 42:
+            low = c["lower"]; L.box(x, min(c["split"], bot), x + 3, bot, low, base=False)
+        F.add(L); S = shoe_front(x, 42 - up, c["shoe"], c["sole"]); F.add(S)
+        if c.get("boot"): c["boot"](F, x, 42 - up, "f")
+
+def legs_side(F, c, f):
+    hip = (15.5, 33)
+    if f in (0, 3): sets = [((17, 38), (17, 43), 15, 42, 0), ((15, 38), (15, 43), 13, 42, 0)]
+    else:
+        a = ((11.5, 38), (9.5, 42.5), 8, 42, 0); b = ((19.5, 37.5), (22.5, 40.5), 21, 40, 1)
+        sets = [b, a]
+    for i, (k, an, sx, sy, back) in enumerate(sets):
+        far = (i == 0) if f != 2 else (i == 1)
+        P = c["pants"]; dark = [P[1], P[2], P[3], P[3], P[4]] if far else P
+        L = Lay(P).limb([hip, k, an], 5, dark)
+        if c["split"] < 42:
+            lo = c["lower"]; lo = [lo[1], lo[2], lo[3], lo[3], lo[4]] if far else lo
+            T = Lay(lo).limb([hip, k, an], 4, lo).cut(lambda x, y: y < c["split"])
+            L.cut(lambda x, y: y >= c["split"]); F.add(T)
+        F.add(L); sr = c["shoe"]; sr = [sr[1], sr[2], sr[3], sr[3], sr[4]] if far else sr
+        F.add(shoe_side(sx, sy, sr, c["sole"]))
+        if c.get("boot"): c["boot"](F, sx, sy, "s")
+
+def torso_front(F, c, dy, r=None):
+    r = r or c["shirt"]
+    F.add(Lay(r).spans(23 + dy, [(12, 19), (10, 21), (9, 22)] + [(10, 21)] * 7 + [(10, 21)], r))
+def torso_side(F, c, dy, r=None):
+    r = r or c["shirt"]
+    F.add(Lay(r).spans(23 + dy, [(12, 18), (11, 19), (11, 20)] + [(11, 20)] * 6 + [(12, 20), (12, 20)], r))
+
+def arms_front(F, c, dy, f, r=None, hand=True, long=8):
+    r = r or c["sleeve"]; s = SKIN[c["skin"]]
+    for x, d in ((6, -1 if f == 1 else 1 if f == 2 else 0), (22, 1 if f == 1 else -1 if f == 2 else 0)):
+        y = 24 + dy; L = Lay(r); rows = [(x + 1, x + 3) if x < 10 else (x, x + 2)] + [(x, x + 3)] * (long + d)
+        if long < 8:   # manga curta: pele no resto
+            A = Lay(s).box(x, y + 1, x + 3, y + 9 + d, s, base=False); F.add(A)
+        elif hand: F.add(Lay(s).spans(y + long + d, [(x, x + 3), (x, x + 3), (x + 1, x + 2)], s))
+        if long > 0: L.spans(y, rows, r); F.add(L)
+
+def arm_side(F, c, dy, f, r=None, long=8):
+    r = r or c["sleeve"]; s = SKIN[c["skin"]]; y = 25 + dy
+    d = {0: 0, 3: 0, 1: 4, 2: -4}[f]; sh = (16, y); el = (16 + d * .4, y + 4); hd = (16 + d, y + 8)
+    F.add(Lay(s).limb([sh, el, hd, (hd[0], hd[1] + 1)], 3, s))
+    if long: F.add(Lay(r).limb([sh, el, hd], 4, r).cut(lambda a, b: b > y + long - 1))
+
+def bang(L, pts, r):  # triângulos da franja
+    for x, y, n in pts:
+        for i in range(n):
+            for k in range(x + i // 2, x + n - (i + 1) // 2): L.dot(k, y + i, r[1] if i < n - 1 else r[2])
+    return L
+
+# ---------------------------------------------------------------- personagens
+def virgil(F, d, f, c, dy, bl):
+    hr = ramp("#7a6690", "#54445f", "#3a2f46", "#291f33", "#140e1c"); hd = ramp("#6a6678", "#4c4958", "#383542", "#282530", "#121019")
+    def dread(L, x, y0, y1, w=2):
+        for y in range(y0, y1 + 1):
+            for k in range(w): L.dot(x + k, y, hr[(1 if k == 0 else 2) if (y - y0) % 3 else (0 if k == 0 else 3)])
+    if d == "d":
+        B = Lay(hr)
+        for i, x in enumerate((4, 6, 24, 26)): dread(B, x, 11 + dy, (27 if i in (1, 2) else 25) + dy)
+        F.add(B); legs_front(F, c, f); torso_front(F, c, dy); arms_front(F, c, dy, f)
+        F.add(Lay(hd).spans(30 + dy, [(12, 19), (11, 20), (11, 20)], hd))   # bolso canguru
+        F.add(Lay(hd).spans(22 + dy, [(8, 23), (8, 23), (10, 21), (13, 18)], hd))
+        head_front(F, c, dy, bl, hr[3])
+        F.add(Lay(WHITE).dots([(13, y + dy) for y in range(25, 29)] + [(18, y + dy) for y in range(25, 28)], WHITE[1]).dot(13, 29 + dy, "#9aa0bc").dot(18, 28 + dy, "#9aa0bc"), False)
+        T = Lay(hr).ell(15.5, 10 + dy, 10, 8.6, hr, y1=10 + dy)
+        for i, x in enumerate(range(6, 25, 2)): dread(T, x, 5 + dy + abs(i - 4) // 2, 10 + dy + (1 if i % 2 else 0) + (2 if x < 8 or x > 22 else 0))
+        F.add(T)
+    elif d == "u":
+        legs_front(F, c, f); torso_front(F, c, dy); arms_front(F, c, dy, f)
+        F.add(Lay(hd).ell(15.5, 26 + dy, 7.5, 5, hd)); F.add(Lay(hd).spans(22 + dy, [(9, 22), (9, 22)], hd))
+        T = Lay(hr).ell(15.5, 12 + dy, 10, 10, hr)
+        for i, x in enumerate(range(6, 25, 2)): dread(T, x, 6 + dy + abs(i - 4) // 2, 23 + dy + (i * 3) % 4)
+        F.add(T)
+    else:
+        legs_side(F, c, f); torso_side(F, c, dy); F.add(Lay(hd).ell(19, 25 + dy, 4, 3.4, hd)); F.add(Lay(hd).spans(22 + dy, [(10, 20), (10, 21)], hd)); arm_side(F, c, dy, f)
+        head_side(F, c, dy, bl, hr[3]); T = Lay(hr).ell(16, 10.5 + dy, 9.6, 8.8, hr, y1=9 + dy)
+        for i, x in enumerate(range(9, 27, 2)): dread(T, x, 5 + dy + abs(i - 3) // 2, (10 if x < 15 else 13 if x < 18 else 24 - (x - 18) // 2) + dy + i % 2)
+        F.add(T)
+
+def faye(F, d, f, c, dy, bl):
+    h = ramp("#fbeeff", "#e9d2f5", "#cba8e2", "#a583c6", "#4c3070"); pk = ramp("#ffb8e4", "#ee8ed0", "#cc62b0", "#9c4490", "#4c2058")
+    band = ramp("#5a78d8", "#34489c", "#26356f", "#1c2650", "#10142e"); coat = ramp("#f6e6c4", "#e2cb9e", "#c0a274", "#96794f", "#4a3428")
+    def tips(L, y):
+        for (x, yy), col in list(L.p.items()):
+            if yy >= y + (x % 3 == 0): L.p[(x, yy)] = pk[h.index(col)] if col in h[:4] else col
+    if d == "d":
+        B = Lay(h).spans(9 + dy, [(5, 26)] * 4 + [(4, 27)] * 14 + [(4, 27), (4, 26), (5, 26), (5, 25), (6, 24)], h, 1, 3); tips(B, 25 + dy)
+        F.add(B); legs_front(F, c, f); torso_front(F, c, dy, WHITE)
+        F.add(Lay(GREY).spans(31 + dy, [(10, 21), (10, 21), (9, 22), (9, 22), (9, 22)], GREY).dots([(12, y + dy) for y in range(32, 36)] + [(16, y + dy) for y in range(32, 36)] + [(19, y + dy) for y in range(32, 36)], GREY[2]))
+        F.add(Lay(coat).spans(23 + dy, [(10, 12), (9, 12)] + [(9, 11)] * 12, coat, sh=1)); F.add(Lay(coat).spans(23 + dy, [(19, 21), (19, 22)] + [(20, 22)] * 12, coat, sh=1))
+        F.add(Lay(band).dots([(13 + i, 24 + dy + i) for i in range(7)] + [(13 + i, 25 + dy + i) for i in range(7)], band[1]), False)
+        F.add(Lay(band).box(18, 31 + dy, 21, 34 + dy, band).dot(19, 32 + dy, "#ffd84a").dot(20, 32 + dy, "#ffd84a"))
+        arms_front(F, c, dy, f, coat); F.add(Lay(WHITE).spans(22 + dy, [(12, 19), (12, 19)], WHITE))
+        head_front(F, c, dy, bl, h[3])
+        T = Lay(h).ell(15.5, 9.8 + dy, 10.4, 8, h, y1=9 + dy); T.box(5, 9 + dy, 7, 24 + dy, h, sh=1).box(24, 9 + dy, 26, 24 + dy, h, sh=1)
+        bang(T, [(8, 10 + dy, 4), (11, 10 + dy, 3), (14, 10 + dy, 4), (18, 10 + dy, 3), (21, 10 + dy, 3)], h)
+        T.streak([(12, 4 + dy), (9, 9 + dy)], h[2]).streak([(18, 3 + dy), (20, 9 + dy)], h[2]).streak([(25, 12 + dy), (25, 22 + dy)], h[3]); tips(T, 22 + dy); F.add(T)
+        F.add(Lay(band).spans(7 + dy, [(6, 25), (6, 25)], band).dots([(9, 7 + dy), (10, 7 + dy)], "#ffffff"))
+    elif d == "u":
+        legs_front(F, c, f); torso_front(F, c, dy, coat); F.add(Lay(coat).spans(31 + dy, [(10, 21)] * 2 + [(9, 22)] * 3, coat)); arms_front(F, c, dy, f, coat)
+        T = Lay(h).ell(15.5, 12 + dy, 10.6, 10, h).spans(12 + dy, [(5, 26)] * 6 + [(4, 27)] * 10 + [(5, 27), (5, 26), (6, 25), (7, 23)], h, 2, 4)
+        for x, a, b in ((9, 8, 28), (13, 4, 31), (18, 6, 30), (22, 5, 29)): T.streak([(x, a + dy), (x - 1, 20 + dy), (x, b + dy)], h[2]).streak([(x + 1, a + 3 + dy), (x, 18 + dy)], h[0])
+        tips(T, 26 + dy); F.add(T); F.add(Lay(band).spans(7 + dy, [(6, 25), (6, 25)], band))
+    else:
+        B = Lay(h).spans(10 + dy, [(16, 25)] * 3 + [(16, 26)] * 9 + [(17, 27)] * 6 + [(18, 27), (19, 26), (21, 25)], h, 1, 3); tips(B, 25 + dy); 
+        legs_side(F, c, f); torso_side(F, c, dy, coat); F.add(Lay(GREY).spans(31 + dy, [(11, 17)] * 2 + [(10, 17)] * 2, GREY)); F.add(Lay(coat).spans(24 + dy, [(13, 20)] * 7 + [(13, 21)] * 5, coat))
+        F.add(Lay(WHITE).spans(22 + dy, [(11, 18), (11, 18)], WHITE)); arm_side(F, c, dy, f, coat)
+        head_side(F, c, dy, bl, h[3])
+        T = Lay(h).ell(16, 10 + dy, 9.8, 8.2, h, y1=9 + dy).spans(9 + dy, [(16, 25)] * 4 + [(17, 26)] * 12 + [(18, 27)] * 4 + [(18, 26), (19, 26), (21, 24)], h, 1, 3); tips(T, 25 + dy)
+        bang(T, [(7, 10 + dy, 3), (10, 10 + dy, 4), (13, 10 + dy, 5)], h); T.streak([(16, 4 + dy), (21, 12 + dy), (22, 24 + dy)], h[2]).streak([(12, 4 + dy), (10, 9 + dy)], h[2]); F.add(T)
+        F.add(Lay(band).spans(7 + dy, [(7, 25), (7, 25)], band).dot(9, 7 + dy, "#ffffff"))
+
+def juniper(F, d, f, c, dy, bl):
+    h = ramp("#dcff8c", "#aee24c", "#7dba30", "#54881f", "#22400f"); s = SKIN[c["skin"]]; belt = ramp("#54505e", "#2c2a34", "#1f1d26", "#18161e", "#0c0b10")
+    def waist(a, b):
+        F.add(Lay(s).spans(31 + dy, [(a, b)], s), False)
+        F.add(Lay(belt).spans(32 + dy, [(a, b), (a, b)], belt).dots([(a + 2, 32 + dy), (a + 5, 33 + dy), (b - 2, 32 + dy)], "#e4e8f4"), False)
+    if d == "d":
+        B = Lay(h).spans(9 + dy, [(5, 26)] * 5 + [(4, 27)] * 14 + [(4, 26), (5, 26), (5, 25), (6, 25)], h, 1, 3); 
+        for x in (5, 25): B.streak([(x + 1, 14 + dy), (x, 30 + dy)], h[3])
+        F.add(B); legs_front(F, c, f); torso_front(F, c, dy); waist(10, 21)
+        sk = Lay(WHITE).spans(25 + dy, [(13, 18), (12, 19), (12, 19), (13, 18), (14, 17)], [WHITE[0], WHITE[1], WHITE[2], WHITE[2], WHITE[4]]).dots([(13, 26 + dy), (14, 26 + dy), (17, 26 + dy), (18, 26 + dy), (13, 27 + dy), (14, 27 + dy), (17, 27 + dy), (18, 27 + dy), (15, 29 + dy)], "#2c2a34"); F.add(sk, False)
+        F.add(Lay(WHITE).dots([(20, 34 + dy), (21, 35 + dy), (21, 36 + dy), (20, 37 + dy), (19, 36 + dy)], WHITE[2]), False)
+        arms_front(F, c, dy, f, None, True, 3)
+        for x, k in ((6, -1 if f == 1 else 1 if f == 2 else 0), (22, 1 if f == 1 else -1 if f == 2 else 0)): F.add(Lay(belt).box(x, 31 + dy + k, x + 3, 32 + dy + k, belt).dot(x + 1, 31 + dy + k, "#e4e8f4"), False)
+        F.add(Lay(belt).box(12, 22 + dy, 19, 23 + dy, belt).dot(16, 23 + dy, "#e4e8f4")); head_front(F, c, dy, bl, h[3])
+        T = Lay(h).ell(15.5, 10 + dy, 10.6, 8.4, h, y1=10 + dy); T.box(5, 9 + dy, 8, 22 + dy, h, sh=1).box(23, 9 + dy, 26, 22 + dy, h, sh=1)
+        bang(T, [(8, 11 + dy, 3), (11, 11 + dy, 3), (14, 11 + dy, 5), (18, 11 + dy, 3), (21, 11 + dy, 3)], h)
+        for p in ([(14, 3), (10, 11)], [(17, 3), (18, 12)], [(20, 5), (23, 12)], [(24, 12), (25, 20)], [(7, 12), (7, 20)]): T.streak([(x, y + dy) for x, y in p], h[2])
+        T.streak([(10, 5 + dy), (8, 8 + dy)], hx("#f4ffd0")).streak([(12, 4 + dy), (11, 6 + dy)], hx("#f4ffd0")); F.add(T)
+    elif d == "u":
+        legs_front(F, c, f); torso_front(F, c, dy); waist(10, 21); arms_front(F, c, dy, f, None, True, 3)
+        T = Lay(h).ell(15.5, 12 + dy, 10.6, 10, h).spans(12 + dy, [(5, 26)] * 8 + [(4, 27)] * 7 + [(5, 26), (6, 25), (8, 24), (10, 21)], h, 2, 4)
+        for x, b in ((8, 26), (12, 28), (16, 30), (20, 28), (24, 25)): T.streak([(x // 2 + 8, 5 + dy), (x, 15 + dy), (x, b + dy)], h[2])
+        T.streak([(10, 5 + dy), (8, 11 + dy)], hx("#f4ffd0")).streak([(14, 4 + dy), (13, 9 + dy)], hx("#f4ffd0")); F.add(T)
+    else:
+        B = Lay(h).spans(10 + dy, [(16, 26)] * 12 + [(17, 27)] * 5 + [(18, 27), (19, 26), (21, 25)], h, 1, 3).streak([(21, 11 + dy), (23, 28 + dy)], h[3])
+        legs_side(F, c, f); torso_side(F, c, dy); waist(12, 20); arm_side(F, c, dy, f, None, 3)
+        F.add(Lay(belt).box(12, 22 + dy, 18, 23 + dy, belt)); head_side(F, c, dy, bl, h[3])
+        T = Lay(h).ell(16, 10.4 + dy, 10, 8.6, h, y1=10 + dy).spans(10 + dy, [(16, 26)] * 6 + [(17, 27)] * 11 + [(18, 27), (18, 26), (19, 26), (21, 25)], h, 1, 3)
+        bang(T, [(7, 11 + dy, 3), (10, 11 + dy, 3), (13, 11 + dy, 5)], h); T.streak([(16, 4 + dy), (21, 12 + dy), (22, 28 + dy)], h[2]).streak([(13, 4 + dy), (10, 11 + dy)], h[2]).streak([(12, 4 + dy), (9, 7 + dy)], hx("#f4ffd0")); F.add(T)
+
+def owen(F, d, f, c, dy, bl):
+    h = ramp("#5c5a70", "#36343f", "#26242e", "#1b1a22", "#0e0d13"); cap = ramp("#ff8474", "#dc4440", "#aa2c34", "#7c1e2a", "#3a0c18"); br = ramp("#ffeca0", "#eec04c", "#c08c2c", "#8c6020", "#442c10"); sc = ramp("#a8cdf0", "#6c98cc", "#4a72a8", "#355482", "#182848")
+    def curls(L, pts):
+        for x, y in pts: L.dot(x, y + dy, h[0]).dot(x + 1, y + 1 + dy, h[3])
+    if d == "d":
+        F.add(Lay(h).ell(15.5, 14 + dy, 11.4, 8, h)); legs_front(F, c, f); torso_front(F, c, dy)
+        F.add(Lay(c["shirt"]).dots([(16, y + dy) for y in range(27, 34)], c["shirt"][3]).dots([(15, 28 + dy), (15, 31 + dy)], "#ffe08a"), False)
+        F.add(Lay(c["shirt"]).box(10, 33 + dy, 21, 33 + dy, [c["shirt"][2]] * 5), False); arms_front(F, c, dy, f)
+        F.add(Lay(sc).spans(27 + dy, [(17, 20)] * 5 + [(18, 20)], sc)); F.add(Lay(sc).spans(22 + dy, [(9, 22), (8, 23), (8, 23), (10, 21)], sc).dots([(11, 24 + dy), (12, 24 + dy), (16, 25 + dy), (17, 25 + dy)], sc[3]))
+        head_front(F, c, dy, bl, h[3]); E = Lay(h).ell(6.5, 13 + dy, 3, 5, h).ell(24.5, 13 + dy, 3, 5, h); curls(E, [(5, 11), (6, 14), (24, 11), (25, 14)]); F.add(E)
+        F.add(Lay(h).spans(9 + dy, [(8, 23), (8, 22)], h).dots([(9, 11 + dy), (12, 11 + dy), (13, 11 + dy), (18, 11 + dy), (21, 11 + dy)], h[2]), False)
+        F.add(Lay(cap).ell(15.5, 8 + dy, 9.6, 7, cap, y1=8 + dy).streak([(15, 1 + dy), (15, 5 + dy)], cap[2])); F.add(Lay(br).spans(4 + dy, [(14, 17), (13, 18), (14, 17)], br, base=False), False)
+        F.add(Lay(br).spans(8 + dy, [(6, 25), (5, 26), (8, 23)], br))
+    elif d == "u":
+        legs_front(F, c, f); torso_front(F, c, dy); arms_front(F, c, dy, f)
+        E = Lay(h).ell(15.5, 13.5 + dy, 11.4, 8.6, h); curls(E, [(6, 13), (9, 16), (12, 12), (15, 17), (18, 13), (21, 17), (23, 12), (12, 19), (18, 20)]); F.add(E)
+        F.add(Lay(sc).spans(26 + dy, [(12, 16)] * 6 + [(13, 16)] * 2, sc)); F.add(Lay(sc).spans(22 + dy, [(9, 22), (8, 23), (9, 22)], sc))
+        F.add(Lay(cap).ell(15.5, 9 + dy, 10, 8, cap, y1=9 + dy).spans(9 + dy, [(6, 25)], cap).streak([(15, 2 + dy), (15, 8 + dy)], cap[2])); F.add(Lay(h).spans(8 + dy, [(13, 18), (14, 17)], h))
+    else:
+        E = Lay(h).ell(20, 14 + dy, 6.4, 7, h); curls(E, [(19, 11), (22, 13), (20, 17), (23, 17)])
+        legs_side(F, c, f); torso_side(F, c, dy); F.add(Lay(sc).spans(26 + dy, [(18, 21)] * 6 + [(19, 21)], sc)); arm_side(F, c, dy, f)
+        F.add(Lay(sc).spans(22 + dy, [(10, 20), (9, 21), (10, 21)], sc)); head_side(F, c, dy, bl, h[3]); F.add(E)
+        F.add(Lay(h).spans(9 + dy, [(9, 20), (12, 19)], h), False)
+        F.add(Lay(cap).ell(16, 8 + dy, 9.4, 7, cap, y1=8 + dy).streak([(17, 1 + dy), (18, 7 + dy)], cap[2])); F.add(Lay(br).spans(4 + dy, [(8, 11), (8, 11)], br, base=False), False); F.add(Lay(br).spans(8 + dy, [(2, 15), (1, 14)], br))
+
+def adson(F, d, f, c, dy, bl):
+    h = ramp("#fffbd2", "#f6da84", "#d8ab4c", "#a87a30", "#523210"); band = BLACK; coat = WHITE; pu = ramp("#c89cff", "#9450ea", "#6c34b8", "#4a2284", "#220e44")
+    def spikes(T, pts):
+        for x, y, n, lean in pts:
+            for i in range(n):
+                w = max(1, round((n - i) * .85))
+                for k in range(w): T.dot(int(round(x + lean * i)) + k, y + dy - i, h[0] if k == 0 else h[1] if k < w - 1 else h[2])
+    if d == "d":
+        legs_front(F, c, f); torso_front(F, c, dy); F.add(Lay(BLACK).dots([(15, y + dy) for y in range(27, 33)], BLACK[3]), False)
+        arms_front(F, c, dy, f)
+        F.add(Lay(coat).spans(23 + dy, [(9, 13), (9, 13), (9, 12)] + [(9, 12)] * 8 + [(8, 12)] * 4, coat, sh=1)); F.add(Lay(coat).spans(23 + dy, [(18, 22), (18, 22), (19, 22)] + [(19, 22)] * 8 + [(19, 23)] * 4, coat, sh=2))
+        F.add(Lay(pu).dots([(12, y + dy) for y in range(26, 37)] + [(19, y + dy) for y in range(26, 37)], pu[1]).dots([(13, 25 + dy), (18, 25 + dy)], pu[0]), False)
+        F.add(Lay(band).spans(22 + dy, [(11, 20), (11, 20), (13, 18)], band)); head_front(F, c, dy, bl, h[3])
+        T = Lay(h).ell(15.5, 9 + dy, 10, 6.6, h, y1=10 + dy); T.box(6, 10 + dy, 7, 16 + dy, h, sh=1).box(24, 10 + dy, 25, 16 + dy, h, sh=1)
+        spikes(T, [(6, 10, 6, -.55), (7, 6, 6, -.35), (12, 4, 5, 0), (17, 5, 6, .45), (20, 9, 6, .75)])
+        T.streak([(12, 3 + dy), (10, 8 + dy)], h[2]).streak([(18, 3 + dy), (20, 8 + dy)], h[2]); F.add(T)
+        F.add(Lay(band).spans(9 + dy, [(7, 24), (7, 24), (7, 24)], band).dots([(9, 9 + dy), (10, 9 + dy)], "#8f8ba6")); F.add(bang(Lay(h), [(11, 8 + dy, 5), (17, 8 + dy, 4)], h))
+    elif d == "u":
+        legs_front(F, c, f); torso_front(F, c, dy, coat); arms_front(F, c, dy, f); F.add(Lay(coat).spans(24 + dy, [(9, 22)] * 10 + [(8, 23)] * 4, coat, 1, 3).streak([(16, 28 + dy), (16, 38 + dy)], coat[2]))
+        F.add(Lay(pu).box(10, 34 + dy, 21, 34 + dy, pu), False); F.add(Lay(band).spans(22 + dy, [(10, 21), (10, 21)], band))
+        T = Lay(h).ell(15.5, 13 + dy, 9.8, 9, h); spikes(T, [(6, 10, 6, -.55), (7, 6, 6, -.35), (12, 4, 5, 0), (17, 5, 6, .45), (20, 9, 6, .75)])
+        for x in (9, 13, 17, 21): T.streak([(x, 14 + dy), (x + 1, 21 + dy)], h[2]).streak([(x, 5 + dy), (x, 8 + dy)], h[0])
+        F.add(T); F.add(Lay(band).spans(10 + dy, [(6, 25), (6, 25), (6, 25)], band)); F.add(Lay(band).spans(13 + dy, [(20, 23), (21, 24), (22, 24), (22, 25), (23, 25)], band))
+    else:
+        legs_side(F, c, f); torso_side(F, c, dy); F.add(Lay(coat).spans(24 + dy, [(14, 20)] * 8 + [(14, 21)] * 6, coat, 1, 2)); F.add(Lay(pu).dots([(14, y + dy) for y in range(25, 38)], pu[1]), False); arm_side(F, c, dy, f)
+        F.add(Lay(band).spans(22 + dy, [(11, 19), (11, 19)], band)); head_side(F, c, dy, bl, h[3])
+        T = Lay(h).ell(16.5, 9.6 + dy, 9.4, 7, h, y1=10 + dy).spans(10 + dy, [(16, 25)] * 5 + [(18, 25), (19, 24), (20, 23)], h, 1, 3)
+        spikes(T, [(7, 7, 5, -.4), (11, 4, 5, 0), (16, 4, 5, .4), (20, 7, 6, .7), (22, 12, 5, .8)]); T.streak([(19, 6 + dy), (22, 16 + dy)], h[2]); F.add(T)
+        F.add(Lay(band).spans(9 + dy, [(7, 25), (7, 25), (7, 25)], band).dot(9, 9 + dy, "#8f8ba6")); F.add(bang(Lay(h), [(8, 8 + dy, 5)], h)); F.add(Lay(band).spans(12 + dy, [(24, 27), (25, 28), (26, 28), (26, 29)], band))
+
+def kiichi(F, d, f, c, dy, bl):
+    pk = ramp("#ffc4d4", "#f590ac", "#cf6488", "#9c4468", "#4e1c3c"); bu = ramp("#bfeaff", "#7cc4ea", "#4f97c8", "#36709e", "#173450"); h = ramp("#ffb474", "#ee7e3c", "#c05a28", "#8c3c1e", "#401408"); jk = c["sleeve"]; belt = ramp("#c08850", "#8e5a34", "#6c4028", "#4e2e20", "#281410")
+    def stripes(L):
+        for (x, y), col in list(L.p.items()):
+            if ((y - dy) // 3) % 2: L.p[(x, y)] = bu[pk.index(col)] if col in pk[:4] else col
+        return L
+    def braid(L, x, y0, n):
+        for i in range(n):
+            r = pk if (i // 3) % 2 else bu; o = (0, 1, 1)[i % 3]
+            for k in range(3): L.dot(x + k + (o if i % 6 < 3 else -o) // 2, y0 + dy + i, r[0 if k == 0 else 1 if k == 1 else 2] if i % 3 != 2 else r[3])
+        L.dots([(x, y0 + dy + n), (x + 1, y0 + dy + n), (x + 2, y0 + dy + n), (x + 1, y0 + dy + n + 1)], h[1]); return L
+    def ears(xs):
+        for x in xs: F.add(Lay(pk).spans(1 + dy, [(x + 1, x + 2), (x, x + 3), (x, x + 4), (x, x + 4)], pk).dots([(x + 1, 3 + dy), (x + 2, 3 + dy)], pk[2]))
+    if d == "d":
+        legs_front(F, c, f); torso_front(F, c, dy, WHITE)
+        F.add(Lay(belt).box(10, 32 + dy, 21, 33 + dy, belt).dots([(15, 32 + dy), (16, 32 + dy)], "#ffe08a")); F.add(Lay(jk).spans(23 + dy, [(9, 13), (9, 13), (9, 12)] + [(9, 12)] * 8, jk, sh=1)); F.add(Lay(jk).spans(23 + dy, [(18, 22), (18, 22), (19, 22)] + [(19, 22)] * 8, jk))
+        arms_front(F, c, dy, f); head_front(F, c, dy, bl)
+        G = Lay(h).spans(9 + dy, [(7, 24), (7, 24)], h).box(6, 11 + dy, 7, 18 + dy, h, sh=1).box(24, 11 + dy, 25, 18 + dy, h, sh=1); bang(G, [(8, 11 + dy, 4), (12, 11 + dy, 3), (15, 11 + dy, 4), (19, 11 + dy, 4)], h); F.add(G)
+        ears((6, 21)); F.add(stripes(Lay(pk).ell(15.5, 10 + dy, 10.6, 8, pk, y1=9 + dy).spans(8 + dy, [(5, 26), (5, 26)], pk))); F.add(stripes(Lay(pk).spans(10 + dy, [(4, 7)] * 6 + [(4, 6)] * 2, pk)))
+        F.add(stripes(Lay(pk).spans(10 + dy, [(24, 27)] * 6 + [(25, 27)] * 2, pk))); F.add(braid(Lay(pk), 4, 19, 12)); F.add(braid(Lay(pk), 25, 19, 12))
+    elif d == "u":
+        legs_front(F, c, f); torso_front(F, c, dy, jk); F.add(Lay(jk).dots([(x, 32 + dy) for x in range(10, 22)], jk[3]).dots([(16, y + dy) for y in range(25, 32)], jk[2]), False); arms_front(F, c, dy, f)
+        G = Lay(h).ell(15.5, 14 + dy, 9.6, 8.6, h); [G.streak([(x, 14 + dy), (x, 22 + dy)], h[2]) for x in (9, 13, 17, 21)]; F.add(G)
+        ears((6, 21)); F.add(stripes(Lay(pk).ell(15.5, 11 + dy, 10.6, 9, pk, y1=11 + dy).spans(11 + dy, [(5, 26), (5, 26)], pk))); F.add(braid(Lay(pk), 4, 14, 16)); F.add(braid(Lay(pk), 25, 14, 16))
+    else:
+        legs_side(F, c, f); torso_side(F, c, dy, jk); F.add(Lay(WHITE).spans(24 + dy, [(11, 13)] * 8, WHITE), False); F.add(Lay(belt).box(12, 32 + dy, 20, 33 + dy, belt)); arm_side(F, c, dy, f)
+        head_side(F, c, dy, bl); G = Lay(h).ell(18, 13 + dy, 7, 8, h, y0=9 + dy); G.cut(lambda x, y: x < 15); bang(G, [(7, 10 + dy, 4), (10, 10 + dy, 4), (13, 10 + dy, 5)], h); F.add(G)
+        ears((10, 20)); F.add(stripes(Lay(pk).ell(16, 10 + dy, 10, 8, pk, y1=9 + dy).spans(8 + dy, [(6, 26), (6, 26)], pk))); F.add(stripes(Lay(pk).spans(10 + dy, [(17, 21)] * 6 + [(17, 20), (18, 20)], pk))); F.add(braid(Lay(pk), 18, 19, 12))
+
+def ranger(F, d, f, c, dy, bl):
+    """Explorador: chapéu de feltro verde com pena, colete cáqui e mochila"""
+    h = ramp("#b88458", "#8a5a3a", "#684028", "#4a2c20", "#22120e"); hat = ramp("#8ed09a", "#4f9a6a", "#357450", "#25543c", "#0f2a20"); vest = ramp("#f0d49a", "#cfa866", "#a68046", "#7a5c34", "#382614"); bag = ramp("#e89468", "#c0603c", "#94442c", "#6c3022", "#30120e"); red = ramp("#ff9a86", "#e65648", "#b63a38", "#842a2c", "#3c1016")
+    def felt(side):
+        F.add(Lay(hat).ell(15.5, 9 + dy, 8.6, 7.6, hat, y1=8 + dy).streak([(15, 2 + dy), (17, 5 + dy)], hat[2])); F.add(Lay(red).box(7, 7 + dy, 24, 8 + dy, red, base=False), False)
+        F.add(Lay(hat).spans(9 + dy, [(3, 28), (2, 29), (5, 26)] if not side else [(2, 27), (1, 28), (4, 25)], hat))
+        x = 22 if not side else 19; F.add(Lay(WHITE).dots([(x, 7 + dy), (x + 1, 6 + dy), (x + 1, 5 + dy), (x + 2, 4 + dy), (x + 2, 3 + dy), (x + 3, 2 + dy)], WHITE[0]).dots([(x + 1, 7 + dy), (x + 2, 6 + dy), (x + 2, 5 + dy), (x + 3, 4 + dy), (x + 3, 3 + dy)], WHITE[2]))
+    if d == "d":
+        F.add(Lay(bag).spans(24 + dy, [(7, 24)] * 8, bag)); legs_front(F, c, f); torso_front(F, c, dy); arms_front(F, c, dy, f)
+        for a, b in ((9, 13), (18, 22)): F.add(Lay(vest).spans(24 + dy, [(a, b)] * 9, vest, sh=1).dots([(a + 1, 29 + dy), (a + 2, 29 + dy), (a + 3, 29 + dy)], vest[3]))
+        F.add(Lay(bag).dots([(11, y + dy) for y in range(24, 31)] + [(20, y + dy) for y in range(24, 31)], bag[1]), False); F.add(Lay(red).spans(22 + dy, [(11, 20), (11, 20), (13, 18), (15, 16)], red)); head_front(F, c, dy, bl, h[3])
+        G = Lay(h).spans(10 + dy, [(7, 24), (7, 24)], h).box(7, 12 + dy, 8, 17 + dy, h, sh=1).box(23, 12 + dy, 24, 17 + dy, h, sh=1); bang(G, [(9, 12 + dy, 3), (12, 12 + dy, 2), (16, 12 + dy, 3), (20, 12 + dy, 3)], h); F.add(G); felt(False)
+    elif d == "u":
+        legs_front(F, c, f); torso_front(F, c, dy, vest); arms_front(F, c, dy, f); F.add(Lay(h).ell(15.5, 14 + dy, 8.8, 8.8, h).streak([(12, 14 + dy), (12, 22 + dy)], h[2]).streak([(19, 14 + dy), (19, 22 + dy)], h[2]))
+        F.add(Lay(bag).spans(23 + dy, [(10, 21), (9, 22)] + [(8, 23)] * 9 + [(9, 22)], bag)); F.add(Lay(bag).spans(24 + dy, [(11, 20)] * 4, [bag[0], bag[0], bag[1], bag[2], bag[3]])); F.add(Lay(vest).box(8, 21 + dy, 23, 23 + dy, vest)); F.add(Lay(vest).box(14, 27 + dy, 17, 29 + dy, vest)); felt(False)
+    else:
+        legs_side(F, c, f); F.add(Lay(bag).spans(24 + dy, [(18, 24), (18, 25)] + [(18, 26)] * 7 + [(18, 25)], bag)); F.add(Lay(vest).box(18, 22 + dy, 25, 24 + dy, vest)); torso_side(F, c, dy, vest); F.add(Lay(c["shirt"]).spans(24 + dy, [(11, 12)] * 8, c["shirt"]), False); arm_side(F, c, dy, f)
+        F.add(Lay(red).spans(22 + dy, [(10, 18), (10, 18), (10, 13)], red)); head_side(F, c, dy, bl, h[3]); G = Lay(h).ell(18.5, 13.5 + dy, 6, 7, h, y0=10 + dy).cut(lambda x, y: x < 16); bang(G, [(8, 11 + dy, 4), (11, 11 + dy, 3), (14, 11 + dy, 4)], h); F.add(G); felt(True)
+
+def scout(F, d, f, c, dy, bl):
+    """Exploradora: óculos de aviação na testa, rabo de cavalo azul-petróleo e capa curta"""
+    h = ramp("#8cf0e4", "#3fb8b8", "#2a8894", "#1e626e", "#0b2c38"); cape = ramp("#ffc478", "#f0923c", "#c46a28", "#904a20", "#42200e"); gog = ramp("#d09a66", "#94603a", "#6e4428", "#50301e", "#241209"); lens = "#bff4ff"
+    if d == "d":
+        T = Lay(h).spans(9 + dy, [(24, 27), (24, 29)] + [(25, 30)] * 7 + [(26, 30)] * 4 + [(27, 30), (28, 29)], h); F.add(T); legs_front(F, c, f); torso_front(F, c, dy); arms_front(F, c, dy, f)
+        F.add(Lay(cape).spans(23 + dy, [(10, 21), (8, 23), (7, 24), (6, 25), (6, 25), (7, 14)], cape).spans(28 + dy, [(17, 24)], cape).streak([(16, 24 + dy), (16, 28 + dy)], cape[3])); F.add(Lay(gog).spans(23 + dy, [(14, 17), (14, 17)], [hx("#fff0a8"), hx("#ffd84a"), hx("#d8a020"), hx("#a87818"), gog[4]]))
+        head_front(F, c, dy, bl, h[3]); T = Lay(h).ell(15.5, 10 + dy, 10, 8.2, h, y1=11 + dy).box(6, 11 + dy, 8, 21 + dy, h, sh=1).box(23, 11 + dy, 25, 19 + dy, h, sh=1); bang(T, [(8, 12 + dy, 3), (11, 12 + dy, 2), (17, 12 + dy, 2), (20, 12 + dy, 3)], h); T.streak([(17, 3 + dy), (21, 12 + dy)], h[2]).streak([(12, 4 + dy), (9, 9 + dy)], h[0]); F.add(T)
+        F.add(Lay(gog).box(6, 7 + dy, 25, 8 + dy, gog)); [F.add(Lay(gog).ell(x, 7.5 + dy, 3.6, 3, gog).ell(x, 7.5 + dy, 2.4, 1.9, [hx("#ffffff"), hx(lens), hx("#7cc8e8"), hx("#4a94c0"), gog[4]])) for x in (11.5, 19.5)]
+    elif d == "u":
+        legs_front(F, c, f); torso_front(F, c, dy); arms_front(F, c, dy, f); F.add(Lay(cape).spans(23 + dy, [(10, 21), (8, 23), (7, 24), (6, 25), (6, 25), (6, 25), (7, 24)], cape, 1, 3).streak([(12, 25 + dy), (11, 29 + dy)], cape[2]).streak([(19, 25 + dy), (20, 29 + dy)], cape[2]))
+        F.add(Lay(h).ell(15.5, 12.5 + dy, 9.8, 9.6, h).streak([(10, 8 + dy), (14, 12 + dy)], h[2]).streak([(21, 8 + dy), (17, 12 + dy)], h[2])); F.add(Lay(gog).box(6, 7 + dy, 25, 8 + dy, gog))
+        F.add(Lay(h).spans(13 + dy, [(13, 18), (12, 19), (11, 20)] + [(11, 21)] * 7 + [(12, 20)] * 3 + [(13, 19), (14, 17)], h, 1, 3).streak([(15, 15 + dy), (15, 27 + dy)], h[2]).streak([(13, 15 + dy), (13, 21 + dy)], h[0])); F.add(Lay(cape).box(13, 12 + dy, 18, 13 + dy, cape))
+    else:
+        T = Lay(h).spans(9 + dy, [(23, 26), (23, 28)] + [(24, 30)] * 6 + [(25, 30)] * 4 + [(26, 30)] * 2 + [(27, 29)], h, 1, 3).streak([(26, 11 + dy), (27, 21 + dy)], h[2]); F.add(T); legs_side(F, c, f); torso_side(F, c, dy); arm_side(F, c, dy, f)
+        F.add(Lay(cape).spans(23 + dy, [(11, 19), (10, 21), (9, 22), (9, 23), (10, 23), (13, 23)], cape, 1, 3)); head_side(F, c, dy, bl, h[3])
+        T = Lay(h).ell(16, 10.4 + dy, 9.6, 8.6, h, y1=11 + dy).spans(11 + dy, [(16, 25)] * 5 + [(17, 24), (18, 23), (19, 22)], h, 1, 3); bang(T, [(7, 12 + dy, 3), (10, 12 + dy, 3), (13, 12 + dy, 5)], h); T.streak([(14, 4 + dy), (22, 9 + dy)], h[2]); F.add(T); F.add(Lay(gog).box(7, 7 + dy, 25, 8 + dy, gog)); F.add(Lay(gog).ell(9.5, 7.5 + dy, 3.2, 3, gog).ell(9, 7.5 + dy, 2, 1.9, [hx("#ffffff"), hx(lens), hx("#7cc8e8"), hx("#4a94c0"), gog[4]]))
+
+def laces(F, x, y, k):
+    if k == "f": F.add(Lay(BLACK).dots([(x + 1, y - 3), (x + 2, y - 2), (x + 1, y - 1), (x + 2, y), (x + 1, y + 1)], "#d8dcea"), False)
+    else: F.add(Lay(BLACK).dots([(x, y - 1), (x - 1, y + 1)], "#d8dcea"), False)
+def strap(F, x, y, k):
+    r = ramp("#c08850", "#6c4028", "#50301e", "#3a2216", "#1c0e08")
+    F.add(Lay(r).flat(x if k == "f" else x - 1, y, x + 3, y, r[1]), False)
+def flash(F, x, y, k): F.add(Lay(BLACK).dots([(x, y + 1), (x + 1, y + 2)] if k == "f" else [(x - 1, y + 1), (x, y + 2)], "#a45cff"), False)
+def toe(F, x, y, k): F.add(Lay(WHITE).dots([(x, y + 2), (x + 1, y + 2), (x + 2, y + 2)] if k == "f" else [(x - 3, y + 2), (x - 2, y + 2)], "#f4f6ff"), False)
+
+ORANGE = ramp("#ffae5c", "#ee7a24", "#c0541a", "#8c3816", "#3c1408")
+CH = {
+    "virgil": dict(fn=virgil, skin="deep", eye="#3fd0e0", shirt=BLACK, sleeve=BLACK, pants=ORANGE, lower=ORANGE, split=99, shoe=GREY, sole="#e8ebf4"),
+    "faye": dict(fn=faye, skin="light", eye="#e8488c", blush=hx("#ffb0b4"), shirt=WHITE, sleeve=WHITE, pants=GREY, lower=SKIN["light"], split=35, shoe=ramp("#5872c4", "#34489c", "#26356f", "#1c2650", "#10142e"), sole="#c8cde0"),
+    "juniper": dict(fn=juniper, skin="fair", eye="#e83048", blush=hx("#f4a898"), shirt=BLACK, sleeve=BLACK, pants=ramp("#f06a92", "#c83a66", "#98284e", "#6c1c3a", "#300a1c"), lower=BLACK, split=37, shoe=BLACK, sole="#6b6880", boot=laces),
+    "owen": dict(fn=owen, skin="tan", eye="#5cae6c", shirt=ramp("#f07864", "#c83e3c", "#9a2a32", "#701e28", "#320a14"), sleeve=ramp("#f07864", "#c83e3c", "#9a2a32", "#701e28", "#320a14"), pants=ramp("#7c8496", "#525a6c", "#3c4252", "#2c303e", "#14161f"), lower=ramp("#7c8496", "#525a6c", "#3c4252", "#2c303e", "#14161f"), split=99, shoe=ramp("#eec070", "#c08c3c", "#94682a", "#6c4a20", "#30200c"), sole="#4a3018", boot=strap),
+    "adson": dict(fn=adson, skin="fair", eye="#4aa8ff", shirt=BLACK, sleeve=WHITE, pants=BLACK, lower=BLACK, split=99, shoe=BLACK, sole="#8f8ba6", boot=flash),
+    "kiichi": dict(fn=kiichi, skin="light", eye="#4a68d8", blush=hx("#ffb0a8"), shirt=WHITE, sleeve=ramp("#64c8cc", "#2c8c98", "#1f6874", "#164c58", "#08242c"), pants=ramp("#5c94a8", "#38687e", "#284e62", "#1c3848", "#0c1a24"), lower=ramp("#5c94a8", "#38687e", "#284e62", "#1c3848", "#0c1a24"), split=99, shoe=BLACK, sole="#eef0f8", boot=toe),
+    "ranger": dict(fn=ranger, skin="fair", eye="#5a9a4a", shirt=ramp("#ffffff", "#e8ecf0", "#c0c8d4", "#929cb0", "#3a4058"), sleeve=ramp("#ffffff", "#e8ecf0", "#c0c8d4", "#929cb0", "#3a4058"), pants=ramp("#8a9a72", "#64744e", "#4a583a", "#36422c", "#182012"), lower=ramp("#8a9a72", "#64744e", "#4a583a", "#36422c", "#182012"), split=99, shoe=ramp("#c08850", "#8e5a34", "#6c4028", "#4e2e20", "#281410"), sole="#3a2216"),
+    "scout": dict(fn=scout, skin="tan", eye="#e8a02c", shirt=ramp("#ffffff", "#e8ecf0", "#c0c8d4", "#929cb0", "#3a4058"), sleeve=ramp("#5c78b4", "#3c5488", "#2c3e68", "#202e4e", "#0e1528"), pants=ramp("#5c78b4", "#3c5488", "#2c3e68", "#202e4e", "#0e1528"), lower=ramp("#c08850", "#8e5a34", "#6c4028", "#4e2e20", "#281410"), split=38, shoe=ramp("#c08850", "#8e5a34", "#6c4028", "#4e2e20", "#281410"), sole="#3a2216"),
+}
+ORDER = list(CH)
+
+def render(cid, d, f):
+    F = Fig(); c = CH[cid]
+    c["fn"](F, d, f, c, 1 if f in (1, 2) else 0, f == 3)
+    im = Image.new("RGBA", (W, H))
+    for (x, y), col in F.g.items():
+        if 0 <= x < W and 0 <= y < H: im.putpixel((x, y), col + (255,))
+    return im
+
+if __name__ == "__main__":
+    out = Image.new("RGBA", (W * 12, H * len(ORDER)))
+    for r, cid in enumerate(ORDER):
+        for k, d in enumerate("dlu"):
+            for f in range(4): out.paste(render(cid, d, f), ((k * 4 + f) * W, r * H))
+    out.save("assets/chalet/trainers-v2.png")
+    if len(sys.argv) > 1:
+        cols = [0, 1, 2, 4, 5, 6, 8, 9]; z = int(sys.argv[2]) if len(sys.argv) > 2 else 5
+        rows = sys.argv[3].split(",") if len(sys.argv) > 3 else ORDER
+        p = Image.new("RGBA", (W * len(cols), H * len(rows)), (112, 176, 104, 255))
+        for i, cid in enumerate(rows):
+            for j, cc in enumerate(cols): p.alpha_composite(out.crop((cc * W, ORDER.index(cid) * H, cc * W + W, ORDER.index(cid) * H + H)), (j * W, i * H))
+        p.resize((p.width * z, p.height * z), 0).save(sys.argv[1])

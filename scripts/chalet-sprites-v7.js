@@ -1,13 +1,15 @@
 /* ============================================================
-   V7 — 🧍 Sprites dos treinadores do Chalé (16×24, 4 direções, 3 quadros)
-   Cada personagem é desenhado por camadas (pernas, tronco, braços,
-   cabeça, cabelo e acessórios) numa grade de 16×24; o contorno escuro
-   é gerado automaticamente em volta de tudo.
-   API: hhTrainerSprites.list · canvas(id,dir,frame) · url(id,dir,frame)
+   Sprites dos treinadores (Chalé e Exploração): 32×48, 3 direções.
+   A folha assets/chalet/trainers-v2.png sai de scripts/build-trainer-sprites.py:
+   linha = personagem; colunas = frente 0-3, lado 4-7, costas 8-11;
+   quadros: 0 parado, 1 e 2 passos, 3 piscando. Enquanto ela carrega (ou se
+   falhar), vale o desenho por código de 16×24, ampliado.
+   API: hhTrainerSprites.list (Chalé) · all (Exploração) · canvas/url(id,dir,quadro)
+        · strip(id,dir) = passo completo em 4 quadros
    ============================================================ */
 (function(){
   "use strict";
-  const W=16,H=24,OUT="#1b1a24";
+  const W=16,H=24,SW=32,SH=48,OUT="#1b1a24";
   const SK={light:["#ffe0c8","#f0c0a0"],fair:["#f6d2b0","#e2b08a"],tan:["#c98e5e","#a8703f"],deep:["#8a5a3a","#6e4428"]};
 
   /* cada desenho recebe R(x,y,w,h,cor), P(x,y,cor), a direção (down/up/left), o quadro (0,1,2) e o personagem */
@@ -30,7 +32,6 @@
   }
   const LIST=[
     {id:"virgil",n:"Virgil",skin:SK.deep,eye:"#3fb8c8",shirt:"#26242c",sleeve:"#26242c",pants:"#e0701e",lower:"#e0701e",split:99,shoes:"#2a2a30",color:"#4a5bd0",
-      tag:"Moletom preto, calça laranja e dreads",
       draw(R,P,d,f){const H="#2a2430",h="#4a4054",hood="#3a3842",hd="#18171c";
         if(d==="down"){R(4,2,8,2,H);P(5,2,h);P(8,2,h);R(4,4,1,2,H);R(11,4,1,2,H);
           /* dreads caindo atrás, aparecendo dos lados */R(2,5,1,5,H);R(13,5,1,5,H);P(2,9,h);P(13,9,h);R(3,4,1,4,h);R(12,4,1,4,h);
@@ -39,7 +40,6 @@
         else if(d==="up"){R(4,2,8,4,H);P(5,2,h);P(9,3,h);for(const x of [4,6,8,10]){R(x,6,1,6,x%4?h:H);R(x+1,6,1,5,H);}R(3,10,10,2,hood);R(4,12,8,3,hood);R(5,15,6,1,hd);}
         else{R(4,2,7,2,H);P(6,2,h);R(9,4,3,2,H);for(const [x,l] of [[9,7],[10,8],[11,6],[12,5]])R(x,5,1,l,x%2?h:H);R(4,10,7,2,hood);R(8,11,3,3,hood);R(5,15,6,1,hd);}}},
     {id:"faye",n:"Faye",skin:SK.light,eye:"#e0447a",shirt:"#f0f0f6",sleeve:"#d9c29a",pants:"#8a8f9c",lower:"#ffe0c8",split:19,shoes:"#3a3346",color:"#a070e0",
-      tag:"Cabelo lilás longo, tiara azul e sobretudo bege",
       draw(R,P,d,f){const H="#ecd8f2",h="#d6b6e6",pk="#e58ad0",band="#2d3b7a";
         if(d==="down"){R(3,2,10,3,H);R(4,5,8,1,H);P(7,5,"#ffe0c8");R(3,4,2,12,H);R(11,4,2,12,H);R(3,13,2,3,pk);R(11,12,2,4,pk);R(3,2,10,1,band);P(5,2,"#fff");
           /* sobretudo aberto e gola alta */R(6,10,4,1,"#f0f0f6");R(5,11,1,7,"#d9c29a");R(10,11,1,7,"#d9c29a");R(5,17,6,2,"#8a8f9c");
@@ -47,7 +47,6 @@
         else if(d==="up"){R(3,1,10,16,H);R(4,13,8,4,h);R(3,14,10,3,pk);R(3,3,10,1,band);R(5,17,6,2,"#d9c29a");}
         else{R(4,2,8,3,H);R(7,4,5,12,H);R(8,12,4,4,pk);R(4,5,3,1,H);R(4,2,8,1,band);R(5,11,2,6,"#d9c29a");R(5,17,6,2,"#8a8f9c");}}},
     {id:"juniper",n:"Juniper",skin:SK.fair,eye:"#e0344a",shirt:"#2a2a32",sleeve:"#f6d2b0",pants:"#c23a62",lower:"#2a2a32",split:19,shoes:"#2a2a32",color:"#4fa65a",
-      tag:"Franja verde, camiseta de caveira e botas de cano alto",
       draw(R,P,d,f){const H="#a8e04a",h="#7ab52e";
         if(d==="down"){R(3,2,10,2,H);R(4,4,8,3,H);P(5,6,h);P(8,6,h);R(3,4,2,12,H);R(11,4,2,12,H);R(3,14,2,2,h);R(11,14,2,2,h);
           R(5,15,6,1,"#f6d2b0");R(7,12,2,2,"#b8bcc8");P(7,13,"#2a2a32");}
@@ -57,7 +56,6 @@
         if(d!=="left"){R(3,15,2,1,"#1b1a24");R(11,15+(f===2?1:0),2,1,"#1b1a24");}
         for(const x of [5,9])for(const y of [19,20])P(d==="left"?x+(f===1&&x===5?0:f===1?0:0):x,y,"#d8d8e0");}},
     {id:"owen",n:"Owen",skin:SK.tan,eye:"#5a7a5a",shirt:"#a83a3a",sleeve:"#a83a3a",pants:"#3a4048",lower:"#3a4048",split:99,shoes:"#b8903a",color:"#e08a12",
-      tag:"Boné vermelho, cachecol azul e botas marrons",
       draw(R,P,d,f){const cap="#b8333a",br="#c9a03a",Hh="#22222c",sc="#5a78a8";
         if(d==="down"){R(3,4,2,4,Hh);R(11,4,2,4,Hh);P(2,6,Hh);P(13,6,Hh);P(2,8,Hh);P(13,8,Hh);R(4,4,8,1,Hh);
           R(4,1,8,3,cap);R(3,4,10,1,br);P(7,2,br);P(8,2,br);
@@ -67,7 +65,6 @@
         if(d!=="left"){R(3,15,2,1,"#a83a3a");R(11,15+(f===2?1:0),2,1,"#a83a3a");}
         /* tiras das botas */for(const x of d==="left"?[]:[5,9])P(x,20,"#3a2a1e");}},
     {id:"adson",n:"Adson",skin:SK.fair,eye:"#4aa0ff",shirt:"#1e1e26",sleeve:"#d8dce6",pants:"#1e1e26",lower:"#1e1e26",split:99,shoes:"#1e1e26",color:"#e0393e",
-      tag:"Cabelo loiro espetado, faixa preta e casaco branco",
       draw(R,P,d,f){const H="#f0e0a8",h="#c9b070",band="#1e1e26",coat="#d8dce6",cs="#a8adbb",pu="#8a4ae0";
         if(d==="down"){R(3,1,10,3,H);P(2,1,H);P(13,2,H);P(4,0,H);P(7,0,H);P(11,0,H);P(5,1,h);P(9,1,h);R(3,4,2,2,H);R(11,4,2,2,H);
           R(3,5,10,2,band);R(4,9,8,2,band);
@@ -76,7 +73,6 @@
         else{R(4,1,8,3,H);P(3,0,H);P(6,0,H);P(10,1,H);P(12,2,H);R(8,4,4,4,H);R(4,5,8,2,band);R(4,9,7,2,band);R(5,11,6,7,coat);R(5,11,1,7,pu);}
         /* sapato roxo */if(d!=="up"){P(5,22-(f===1?1:0),pu);P(9,22-(f===2?1:0),pu);}}},
     {id:"kiichi",n:"Kiichi",skin:SK.light,eye:"#1e2a5a",shirt:"#f0f0f6",sleeve:"#1f6e7a",pants:"#2a5a6a",lower:"#2a5a6a",split:99,shoes:"#2a2a3a",color:"#1f97a8",
-      tag:"Gorro listrado de orelhinhas com abas trançadas",
       draw(R,P,d,f){const pk="#ec8a8a",bl="#6ab4d8",Hh="#e0703a",jk="#1f6e7a";
         const hat=(x0,w)=>{for(let y=1;y<6;y++)R(x0,y,w,1,y%2?pk:bl);};
         if(d==="down"){hat(3,10);R(3,0,2,1,pk);R(11,0,2,1,pk);R(4,6,8,1,Hh);P(4,7,Hh);P(11,7,Hh);
@@ -87,29 +83,31 @@
         else{hat(3,9);R(3,0,2,1,pk);R(10,0,2,1,pk);R(7,6,5,4,Hh);R(4,6,3,1,Hh);R(10,9,2,7,Hh);P(10,12,pk);
           R(4,7,2,2,"#1e2a5a");P(4,7,"#fff");R(5,11,2,6,jk);R(5,16,6,1,"#8a4a2a");}}}
   ];
-  /* arte desenhada à mão no Pixelwright: uma folha 144×144 (linha = personagem, colunas =
-     frente 0-2, lado 0-2, costas 0-2). Enquanto ela carrega, vale o desenho por código. */
-  const ORDER=["virgil","faye","juniper","owen","adson","kiichi"],COL={down:0,left:3,right:3,up:6};
+  /* só na Exploração, para quem não é um dos personagens da mesa */
+  const EXTRA=[{id:"ranger",n:"Explorador",color:"#4f9a6a"},{id:"scout",n:"Exploradora",color:"#3fb8b8"}];
+  const ALL=[...LIST,...EXTRA];
+  const ORDER=["virgil","faye","juniper","owen","adson","kiichi","ranger","scout"],COL={down:0,left:4,right:4,up:8};
   const sheet=new Image();let sheetOk=false;
   function paintSheet(c,id,dir,frame){
     const row=ORDER.indexOf(id);if(row<0||!sheetOk)return false;
-    const g=c.getContext("2d");g.clearRect(0,0,W,H);g.imageSmoothingEnabled=false;g.save();
-    if(dir==="right"){g.translate(W,0);g.scale(-1,1);}
-    g.drawImage(sheet,(COL[dir]??0)*W+Math.max(0,Math.min(2,frame|0))*W,row*H,W,H,0,0,W,H);g.restore();return true;
+    const g=c.getContext("2d");g.clearRect(0,0,SW,SH);g.imageSmoothingEnabled=false;g.save();
+    if(dir==="right"){g.translate(SW,0);g.scale(-1,1);}
+    g.drawImage(sheet,((COL[dir]??0)+Math.max(0,Math.min(3,frame|0)))*SW,row*SH,SW,SH,0,0,SW,SH);g.restore();return true;
   }
   sheet.onload=()=>{sheetOk=true;
     for(const [key,c] of cache){const [id,dir,fr]=key.split("|");paintSheet(c,id,dir,Number(fr));}
-    urls.clear();try{dispatchEvent(new CustomEvent("hh:trainer-sprites"));}catch(e){}};
-  sheet.src="assets/chalet/trainers.png?v=20261217a1";
-  const cache=new Map();
+    urls.clear();strips.clear();try{dispatchEvent(new CustomEvent("hh:trainer-sprites"));}catch(e){}};
+  sheet.src="assets/chalet/trainers-v2.png?v=20261223n1";
+  const cache=new Map(),urls=new Map();
   function canvas(id,dir="down",frame=0){
     const key=`${id}|${dir}|${frame}`;let c=cache.get(key);if(c)return c;
-    const ch=LIST.find(x=>x.id===id)||LIST[0];const d=dir==="right"?"left":dir;
-    if(sheetOk&&ORDER.includes(ch.id)){c=document.createElement("canvas");c.width=W;c.height=H;paintSheet(c,ch.id,dir,frame);cache.set(key,c);return c;}
+    const ch=ALL.find(x=>x.id===id)||LIST[0];const d=dir==="right"?"left":dir;
+    if(sheetOk&&ORDER.includes(ch.id)){c=document.createElement("canvas");c.width=SW;c.height=SH;paintSheet(c,ch.id,dir,frame);cache.set(key,c);return c;}
+    const old=ch.draw?ch:LIST[3];
     const grid=Array.from({length:H},()=>Array(W).fill(null));
     const R=(x,y,w,h,col)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(i>=0&&j>=0&&i<W&&j<H)grid[j][i]=col;};
     const P=(x,y,col)=>R(x,y,1,1,col);
-    base(R,P,d,frame,ch);ch.draw(R,P,d,frame);
+    base(R,P,d,frame%3,old);old.draw(R,P,d,frame%3);
     /* sombra suave na borda direita (dá volume) e brilho no alto da cabeça */
     const dk=(hex,f)=>"#"+[1,3,5].map(i=>Math.max(0,Math.min(255,Math.round(parseInt(hex.slice(i,i+2),16)*f))).toString(16).padStart(2,"0")).join("");
     const sh=grid.map(r=>r.slice());
@@ -121,12 +119,13 @@
     const out=grid.map(r=>r.slice());
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(grid[y][x])continue;
       if([[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>grid[y+b]?.[x+a]&&grid[y+b][x+a]!==OUT))out[y][x]=OUT;}
-    c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
-    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const col=out[y][x];if(!col)continue;g.fillStyle=col;g.fillRect(dir==="right"?W-1-x:x,y,1,1);}
+    c=document.createElement("canvas");c.width=SW;c.height=SH;const g=c.getContext("2d");
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const col=out[y][x];if(!col)continue;g.fillStyle=col;g.fillRect((dir==="right"?W-1-x:x)*2,y*2,2,2);}
     cache.set(key,c);return c;
   }
-  const urls=new Map();
-  const url=(id,dir="down",frame=0)=>{const k=`${id}|${dir}|${frame}`;let u=urls.get(k);if(!u){u=canvas(id,dir,frame).toDataURL();urls.set(k,u);}return u;};
+    const url=(id,dir="down",frame=0)=>{const k=`${id}|${dir}|${frame}`;let u=urls.get(k);if(!u){u=canvas(id,dir,frame).toDataURL();urls.set(k,u);}return u;};
   const byName=n=>{const f=String(n||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();return LIST.find(x=>f===x.id||f.split(/\s+/).includes(x.id)||f.startsWith(x.id))||null;};
-  window.hhTrainerSprites={list:LIST,canvas,url,byName,W,H};
+  const strips=new Map();
+  function strip(id,dir="down"){const k=id+"|"+dir;let u=strips.get(k);if(!u){const c=document.createElement("canvas");c.width=SW*4;c.height=SH;const g=c.getContext("2d");[1,0,2,0].forEach((f,i)=>g.drawImage(canvas(id,dir,f),i*SW,0));u=c.toDataURL();strips.set(k,u);}return u;}
+  window.hhTrainerSprites={list:LIST,all:ALL,canvas,url,strip,byName,W:SW,H:SH};
 })();
