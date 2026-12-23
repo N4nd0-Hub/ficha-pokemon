@@ -150,9 +150,9 @@ html body .topbar #hhArenaBtn .ar7-open-dot{top:-7px;right:-7px;border-color:#18
 .ar7 .ar7-top{margin-left:calc(50% - 50cqw)!important;margin-right:calc(50% - 50cqw)!important;padding-left:calc(50cqw - 50%)!important;padding-right:calc(50cqw - 50%)!important}
 /* card do Chalé v2: céu ao vivo + arte nova do Pixelwright */
 .ar10-chalet.v2{--sky1:#4aa0e8;--sky2:#bfe6ff;--dim:1;--glow:0;min-height:150px;grid-template-columns:48% minmax(0,1fr)!important;
-  background:linear-gradient(90deg,transparent 0%,transparent 38%,rgba(14,32,24,.72) 56%,rgba(14,32,24,.94) 100%),url("../assets/chalet/panel-scene.png?v=20261214c1") 6% 100%/auto 112% no-repeat,linear-gradient(180deg,var(--sky1),var(--sky2) 70%);image-rendering:pixelated}
+  background:linear-gradient(90deg,transparent 0%,transparent 34%,rgba(14,32,24,.9) 56%,rgba(14,32,24,.96) 100%),url("../assets/chalet/sitio-card.png?v=20261223ad1") 0 50%/auto 100% no-repeat,linear-gradient(180deg,var(--sky1),var(--sky2) 70%);image-rendering:pixelated}
 .ar10-chalet.v2::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:rgba(8,12,44,calc((1 - var(--dim))*.75));mix-blend-mode:multiply}
-.ar10-chalet.v2.locked{background:linear-gradient(90deg,transparent 0%,rgba(20,22,26,.2) 38%,rgba(20,22,26,.8) 56%,rgba(20,22,26,.95) 100%),url("../assets/chalet/panel-scene.png?v=20261214c1") 6% 100%/auto 112% no-repeat,linear-gradient(180deg,var(--sky1),var(--sky2) 70%)}
+.ar10-chalet.v2.locked{background:linear-gradient(90deg,transparent 0%,rgba(20,22,26,.2) 38%,rgba(20,22,26,.92) 56%,rgba(20,22,26,.95) 100%),url("../assets/chalet/sitio-card.png?v=20261223ad1") 0 50%/auto 100% no-repeat,linear-gradient(180deg,var(--sky1),var(--sky2) 70%)}
 .ar10-chalet.v2.locked::before{background:rgba(30,32,40,.35);backdrop-filter:grayscale(.75) blur(.4px);-webkit-backdrop-filter:grayscale(.75) blur(.4px);mix-blend-mode:normal;right:46%}
 .ar10-chalet.v2 .ar10-cart{position:relative;transition:transform .25s}
 .ar10-chalet.v2:hover .ar10-cart{transform:scale(1.03)}

@@ -1014,7 +1014,7 @@
     return `<article class="ar10-card ar10-chalet v2 ar8-frame${open_?"":" locked"}" style="${sky}">
       <div class="ar10-cart" aria-hidden="true"><i class="ar10-chglow"></i>${open_?"":`<span class="ar10-lock">${PX("lock",30)}</span>`}</div>
       <div class="ar10-ctxt"><small>${PX("house",14)} Do grupo${lvl?` · ${lvl}`:""}</small><h3>Chalé</h3>
-        <p>${open_?"Casa, horta, treino e creche":!joined?"Entre na Mesa para ver o chalé do grupo":"Abre depois dos 5 ginásios"}</p>
+        <p>${open_?"Sítio, casa, horta e creche":!joined?"Entre na Mesa para ver o chalé do grupo":"Abre depois dos 5 ginásios"}</p>
         ${open_?`<span class="ar10-chips">${chips}</span>`:`<span class="ar10-pips" title="${badges}/5 insígnias">${pips}<b>${badges}/5</b></span>`}</div>
       <button type="button" class="ar10-cta ${open_?"":"ghost"}" data-ar="chalet">${open_?"Entrar ›":!joined?"Ver ›":"Espiar ›"}</button>
     </article>`;
