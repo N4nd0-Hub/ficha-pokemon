@@ -23,6 +23,7 @@
   const TYPES=typeof POKEMON_TYPES!=="undefined"?POKEMON_TYPES:["Normal","Fire","Water","Electric","Grass","Ice","Fighting","Poison","Ground","Flying","Psychic","Bug","Rock","Ghost","Dragon","Dark","Steel","Fairy"];
   const color=t=>{try{return moveTypePalette(t).main;}catch(e){return "#9aa0a8";}};
   const g=()=>{try{ensureGimmicks();}catch(e){}return current?.gimmicks||{};};
+  const norm1=t=>{try{return t?normalizeTypeName(t):"";}catch(e){return t||"";}};
   const say=t=>{const el=document.getElementById("btText");if(el)el.textContent=t;};
 
   /* ---------- Painel de poderes ---------- */
@@ -47,7 +48,7 @@
   function syncDock(){
     const G=g();
     const st={
-      tera:G.tera?.active?["on",`${G.tera.type||"ATIVO"}`]:["ready","PRONTO"],
+      tera:G.tera?.active?["on",`${G.tera.type||"ATIVO"}`]:["ready",String(norm1(G.tera?.fixed)||"PRONTO").toUpperCase()],
       z:G.zMove?.prepared?(G.zMove.used?["used","USADO"]:["on",`Z ${G.zMove.type||""}`]):["ready","PRONTO"],
       mega:G.mega?.active?["on","ATIVA"]:["ready","PRONTO"]
     };
@@ -88,6 +89,29 @@
       field?.insertAdjacentHTML("afterend",`<div class="gx-gems-wrap"><div class="gx-gems-head"><span class="gimmick-modern-step">01</span><b>${m.title}</b><small class="gx-picked"></small></div><div class="gx-gems" data-gx-select="${m.select}" role="radiogroup" aria-label="${m.title}">${TYPES.map(t=>`<button type="button" class="gx-gem" role="radio" data-type="${esc(t)}" style="--t:${color(t)};${gemPos(t)}"><i></i><span>${esc(t)}</span></button>`).join("")}</div></div>`);
     }
   });
+  /* Tera fixo: o tipo que este Pokémon leva para as partidas (tera.fixed). A Arena usa ele
+     mesmo que outro cristal tenha sido só tocado aqui. */
+  MODALS.tera.el?.querySelector(".gx-gems-wrap")?.insertAdjacentHTML("afterend",`<div class="gx-fix" aria-live="polite"></div>`);
+  function syncFix(){
+    const box=document.querySelector(".gx-fix"),sel=document.getElementById("teraTypeSelect");if(!box||!sel||!current)return;
+    const f=norm1(g().tera?.fixed),pick=sel.value,same=f&&f===pick,crest=t=>window.hhTera?.crestIcon(t)||"";
+    box.classList.toggle("has",!!f);box.style.setProperty("--f",f?color(f):"#8a93a8");
+    box.innerHTML=`<span class="gx-fix-slot">${f?crest(f):"<i>?</i>"}</span>
+      <span class="gx-fix-txt"><small>Tera fixo para as partidas</small><b>${f?esc(f):"Nenhum tipo fixado"}</b><span>${f?`Ao Terastalizar na Arena, ${esc(current.name||"este Pokémon")} vira ${esc(f)}.`:"Toque num cristal acima e fixe. A Arena vai usar esse tipo."}</span></span>
+      <span class="gx-fix-acts">${same?"":`<button type="button" data-gx-fix="${esc(pick)}">${f?"Trocar para":"Fixar"} ${esc(pick)}</button>`}${f?`<button type="button" class="off" data-gx-fix="">Soltar</button>`:""}</span>`;
+    document.querySelectorAll("#teraGimmickModal .gx-gem").forEach(b=>{const on=b.dataset.type===f;b.classList.toggle("fixed",on);if(on)b.title="Tera fixo para as partidas";else b.removeAttribute("title");});
+  }
+  document.addEventListener("click",e=>{
+    const b=e.target.closest("[data-gx-fix]");if(!b)return;const T=g().tera;if(!T)return;
+    const t=norm1(b.dataset.gxFix);if(t){T.fixed=t;T.choice=t;}else delete T.fixed;
+    try{debouncedSave();}catch(err){}
+    syncFix();try{syncDock();window.hhTypes?.refresh?.();}catch(err){}
+    sfx(t?"coin":"cancel");try{showToast(t?`${current.name}: Tera ${t} fixado para as partidas.`:`${current.name} ficou sem Tera fixo.`);}catch(err){}
+    const s=document.querySelector(".gx-fix-slot"),from=t&&document.querySelector(`#teraGimmickModal .gx-gem[data-type="${t}"] i`);
+    document.querySelector(".gx-fix-acts button")?.focus({preventScroll:true});
+    if(s&&from&&!reduce()){const a=from.getBoundingClientRect(),z=s.getBoundingClientRect();
+      s.firstElementChild?.animate([{transform:`translate(${a.left+a.width/2-z.left-z.width/2}px,${a.top+a.height/2-z.top-z.height/2}px) scale(.8)`},{transform:"translate(0,-14px) scale(1.3)",offset:.75},{transform:"none"}],{duration:520,easing:"cubic-bezier(.4,0,.3,1)"});}
+  });
   /* cristais Tera em pixel art: folha 6×3 de 24 px, na ordem dos tipos */
   function gemPos(t){const i=["normal","fire","water","electric","grass","ice","fighting","poison","ground","flying","psychic","bug","rock","ghost","dragon","dark","steel","fairy"].indexOf(String(t||"").toLowerCase());return i<0?"":`--gx:${i%6};--gy:${Math.floor(i/6)}`;}
   function syncGems(){
@@ -97,6 +121,7 @@
       const head=grid.parentElement.querySelector(".gx-picked");if(head)head.innerHTML=(sel.id==="teraTypeSelect"&&window.hhTera?window.hhTera.crestIcon(sel.value):`<i style="--t:${color(sel.value)};${gemPos(sel.value)}"></i>`)+esc(sel.value);
       grid.closest(".gx-modal")?.style.setProperty("--gx-pick",color(sel.value));
     });
+    syncFix();
   }
   document.addEventListener("click",e=>{
     const gem=e.target.closest(".gx-gem");if(!gem)return;
@@ -217,7 +242,7 @@
   if(typeof origUI==="function")window.renderGimmickUI=function(){const r=origUI.apply(this,arguments);try{syncDock();syncGems();syncCrest();}catch(e){}return r;};
   ["openTeraGimmickModal","openZGimmickModal","openMegaGimmickModal"].forEach(n=>{
     const orig=window[n];if(typeof orig!=="function")return;
-    window[n]=function(){const r=orig.apply(this,arguments);syncGems();sfx("page");return r;};
+    window[n]=function(){if(n==="openTeraGimmickModal"){const T=g().tera,f=norm1(T?.fixed);if(f&&!T.active)T.choice=f;}const r=orig.apply(this,arguments);syncGems();sfx("page");return r;};
   });
   // os botões foram ligados às funções antigas; religa para as novas
   document.getElementById("teraGimmickBtn").onclick=()=>window.openTeraGimmickModal();

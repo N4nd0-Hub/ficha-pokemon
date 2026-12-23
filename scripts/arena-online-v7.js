@@ -260,7 +260,7 @@
         forms.push({name:f.name,types:f.types,stats:st,maxHp:Math.max(1,st.hp),ability:f.ability,abilityText:f.abilityText,img:f.img});
       }
     }
-    return {megaForms:forms,teraType:normalizeTypeName(tera.type)||normalizeTypeName(tera.choice)||normalizeTypeName(cur.type1)||"",teraOn:!!(tera.active&&normalizeTypeName(tera.type)),crest:tera.crest||null,zType:z.prepared?normalizeTypeName(z.type)||"":""};
+    return {megaForms:forms,teraType:normalizeTypeName(tera.type)||normalizeTypeName(tera.fixed)||normalizeTypeName(tera.choice)||normalizeTypeName(cur.type1)||"",teraOn:!!(tera.active&&normalizeTypeName(tera.type)),crest:tera.crest||null,zType:z.prepared?normalizeTypeName(z.type)||"":""};
   }
   /* Item segurado da ficha → nome, texto (sistema de QD) e automação */
   function heldItemOf(p){
