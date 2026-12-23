@@ -385,12 +385,13 @@
     box.addEventListener("submit",e=>{const ext=(window.hhItemsTabs||[]).find(t=>t.key===ui.tab);if(ext?.onSubmit){e.preventDefault();ext.onSubmit(e);}});
     box.addEventListener("input",e=>{const ext=(window.hhItemsTabs||[]).find(t=>t.key===ui.tab);if(ext?.onInput&&!e.target.matches("[data-it=q]")){ext.onInput(e);return;}if(e.target.matches("[data-it=q]")){ui.q=e.target.value;ui.page=1;renderList();}});
     box.addEventListener("change",e=>{if(e.target.matches("[data-it=sort]")){setPref({sort:e.target.value});pour=true;renderList();}else if(e.target.matches("[data-it=buyn]")){ui.buyN=Math.max(1,Math.min(99,Number(e.target.value)||1));renderDetail();}});
+    box.addEventListener("click",e=>{if(ui.dye&&!e.target.closest(".bg-dye,[data-it=dye]")){ui.dye=false;box.querySelector(".bg-dye")?.remove();box.querySelector("[data-it=dye]")?.setAttribute("aria-expanded","false");}},true);
     bindDrag(box);bindKeys(box);
     return box;
   }
   function open(tab){ensure();ui.open=true;if(tab)ui.tab=tab;box.hidden=false;box.classList.remove("settled");clearTimeout(box._st);box._st=setTimeout(()=>box.classList.add("settled"),900);pour=true;document.body.classList.add("it7-open");sfx("page");render();setTimeout(()=>{if(!small())box.querySelector("[data-it=q]")?.focus({preventScroll:true});},60);}
   function close(){if(!box)return;ui.open=false;box.hidden=true;document.body.classList.remove("it7-open");}
-  document.addEventListener("keydown",e=>{if(e.key!=="Escape"||!ui.open)return;if(small()&&(ui.sel||ui.create)){ui.sel=null;ui.create=false;render();}else close();});
+  document.addEventListener("keydown",e=>{if(e.key!=="Escape"||!ui.open)return;if(ui.dye){ui.dye=false;render();return;}if(small()&&(ui.sel||ui.create)){ui.sel=null;ui.create=false;render();}else close();});
 
   function tagChips(r,max=6){return r.tags.slice(0,max).map(t=>`<span class="it7-tag ${esc(t.kind)}">${esc(t.icon)} ${esc(t.label)}</span>`).join("");}
   function fallbackIco(e){if(e.tm||/^TM /.test(e.name||""))return ico("disc");if(e.custom&&e.icon&&!/^(px:|ball:|💎|📦)/.test(e.icon))return `<span class="it8-emoji">${esc(e.icon)}</span>`;const m=/^px:(\w+)/.exec(e.icon||"");if(m&&typeof window.hhInvPx==="function"&&window.hhInvPx(m[1]))return ico(m[1]);if(/^ball:/.test(e.icon||""))return ico("ball");return ico(GROUP_ICO[e.src?groupOf(e):"held"]||"box");}
@@ -422,14 +423,21 @@
     // o redesenho não pode perder a rolagem nem o foco
     const keep=[".it7-list",".it7-detail",".it7-body"].map(q=>[q,box.querySelector(q)?.scrollTop||0]),f=box.contains(document.activeElement)?document.activeElement:null;
     const fk=f&&["data-it","data-id","data-p","data-v"].filter(k=>f.hasAttribute(k)).map(k=>`[${k}="${CSS.escape(f.getAttribute(k))}"]`).join("");
+    const tabX=box.querySelector(".it7-tabs")?.scrollLeft||0;
+    box.dataset.dye=dye();
     box.innerHTML=`<div class="it7-win${shelf&&(ui.sel||ui.create)?" has-sel":""}">
+      <span class="bg-handle" aria-hidden="true"></span><span class="bg-side l" aria-hidden="true"></span><span class="bg-side r" aria-hidden="true"></span>
       <header class="it7-head">
-        <span class="it7-logo">${ico("bag")}</span>
-        <div class="it7-title"><b>Mochila</b><small>${p?`Ficha aberta: ${esc(p.name)}`:"Itens do treinador"}</small></div>
+        <div class="it7-title"><b>Mochila</b><small>${p?`de ${esc(ensureTrainerData().name||"treinador")}`:"Itens do treinador"}</small></div>
+        ${p?`<span class="bg-charm" title="Ficha aberta: ${esc(p.name)}"><i>${pic(p)?`<img src="${esc(pic(p))}" alt="">`:ico("ball")}</i><span><small>Ficha aberta</small><b>${esc(p.name)}</b></span></span>`:""}
+        <span class="bg-strap a" aria-hidden="true"></span>
+        <button type="button" class="it7-logo" data-it="dye" aria-expanded="${!!ui.dye}" aria-label="Trocar a cor da mochila" title="Trocar a cor da mochila"></button>
+        <span class="bg-strap b" aria-hidden="true"></span>
         <span class="it7-wallet" title="Carteira">${ico("coin")}<b>${fmtMoney(money())}</b></span>
         <button type="button" class="it7-x" data-it="close" aria-label="Fechar">✕</button>
       </header>
-      <nav class="it7-tabs" role="tablist">${tabs.map(([k,i,l,s])=>`<button type="button" role="tab" aria-selected="${ui.tab===k}" class="${ui.tab===k?"on":""}" data-it="tab" data-v="${k}" title="${s}">${ico(i)}<b>${l}</b></button>`).join("")}</nav>
+      ${ui.dye?`<div class="bg-dye" role="group" aria-label="Cor da mochila"><b>Cor da mochila</b><div>${DYES.map(([k,l,c])=>`<button type="button" data-it="dyeset" data-v="${k}" aria-pressed="${dye()===k}" style="--d:${c}"><i></i>${l}</button>`).join("")}</div></div>`:""}
+      <nav class="it7-tabs" role="tablist"><span class="bg-zip" aria-hidden="true"></span>${tabs.map(([k,i,l,s])=>`<button type="button" role="tab" aria-selected="${ui.tab===k}" class="${ui.tab===k?"on":""}" data-it="tab" data-v="${k}" title="${s}">${ico(i)}<b>${l}</b></button>`).join("")}<i class="bg-pull" aria-hidden="true"></i></nav>
       <div class="it7-body${shelf?" shelf":""}" data-tab="${ui.tab}">${ext?`<div class="it7-ext">${ext.view()}</div>`:ui.tab==="team"?teamView():ui.tab==="out"?outView():`
         <nav class="it7-pockets" aria-label="Bolsos">${GROUPS.map(([k,l])=>{const n=count(k);return `<button type="button" class="${ui.group===k?"on":""}${n?"":" empty"}" data-it="group" data-v="${k}" aria-pressed="${ui.group===k}"><i class="zip" aria-hidden="true"></i>${ico(GROUP_ICO[k])}<span>${l}</span><em>${n}</em></button>`;}).join("")}</nav>
         <div class="it7-listcol">
@@ -443,13 +451,25 @@
         <aside class="it7-detail" aria-live="polite"></aside>`}</div>
     </div>`;
     if(shelf){renderList();renderDetail();}
+    zipTo(tabX);
     if(ext)ext.after?.(box);
     keep.forEach(([q,y])=>{const e=box.querySelector(q);if(e&&y)e.scrollTop=y;});
     if(fk)box.querySelector(fk)?.focus({preventScroll:true});
   }
+  /* cor da lona, guardada com o inventário do treinador */
+  const DYES=[["red","Vermelha","#c63a3f"],["blue","Azul","#3b70bf"],["green","Verde","#3b8a5a"],["purple","Roxa","#7650bd"],["sand","Areia","#cb963e"],["night","Noite","#3b4162"]];
+  const dye=()=>{const k=inv().bagColor;return DYES.some(d=>d[0]===k)?k:"red";};
+  /* o puxador do zíper corre até a aba aberta */
+  function zipTo(scroll){
+    const nav=box.querySelector(".it7-tabs"),on=nav?.querySelector("button.on"),pull=nav?.querySelector(".bg-pull");if(!on||!pull)return;
+    nav.scrollLeft=scroll;const l=on.offsetLeft,w=on.offsetWidth;
+    if(l<nav.scrollLeft+20||l+w>nav.scrollLeft+nav.clientWidth-20)nav.scrollLeft=l-(nav.clientWidth-w)/2;
+    const x=l+w/2-15,x0=ui.zipX;pull.style.left=x+"px";ui.zipX=x;
+    if(x0!=null&&Math.abs(x0-x)>2&&!calm())pull.animate([{left:x0+"px"},{left:x+"px"}],{duration:380,easing:"cubic-bezier(.4,0,.2,1)"});
+  }
   /* largura dos espaços: bolsos com poucos itens dividem a mesma linha */
   function fit(){const el=box?.querySelector(".it7-list");if(!el)return;const c=getComputedStyle(el),w=el.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)-1;if(w<=0)return;const g=11,n=Math.max(1,Math.floor((w+g)/((small()?94:106)+g)));el.style.setProperty("--s",Math.floor((w-g*(n-1))/n)+"px");}
-  window.addEventListener("resize",()=>{if(ui.open)fit();});
+  window.addEventListener("resize",()=>{if(ui.open){fit();ui.zipX=null;zipTo(box.querySelector(".it7-tabs")?.scrollLeft||0);}});
   function renderList(){
     const el=box?.querySelector(".it7-list");if(!el)return;
     const all=filtered(),list=PREF.view==="list",bySec=(PREF.sort||"cat")==="cat"&&ui.group==="all";
@@ -677,9 +697,11 @@
     const ext=(window.hhItemsTabs||[]).find(t=>t.key===ui.tab);
     if(ext?.onClick?.(a,b,e)===true)return;
     if(a==="close")close();
-    else if(a==="tab"){ui.tab=b.dataset.v;ui.sel=null;ui.create=false;ui.page=1;if(ui.tab!=="bag")ui.group=ui.group==="held"&&ui.tab==="shop"?"held":"all";ui.q="";pour=true;sfx("select");render();}
+    else if(a==="tab"){ui.dye=false;ui.tab=b.dataset.v;ui.sel=null;ui.create=false;ui.page=1;if(ui.tab!=="bag")ui.group=ui.group==="held"&&ui.tab==="shop"?"held":"all";ui.q="";pour=true;sfx("select");render();}
     else if(a==="group"){ui.group=b.dataset.v;ui.page=1;box.querySelectorAll(".it7-pockets button").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",String(x===b));});pour=true;renderList();const l=box.querySelector(".it7-list");if(l)l.scrollTop=0;sfx("select");}
     else if(a==="sel"){ui.create=false;ui.outQ=1;ui.buyN=1;ui.outOpen=false;ui.sel=b.dataset.id;ui.mode="use";box.querySelectorAll(".it8-slot").forEach(x=>x.classList.toggle("on",x===b));renderDetail();const d=box.querySelector(".it7-detail");if(d){d.scrollTop=0;d.classList.remove("swap");void d.offsetWidth;d.classList.add("swap");clearTimeout(d._s);d._s=setTimeout(()=>d.classList.remove("swap"),500);}sfx("select");}
+    else if(a==="dye"){ui.dye=!ui.dye;sfx("select");render();}
+    else if(a==="dyeset"){inv().bagColor=b.dataset.v;save();sfx("select");render();const d=box.querySelector(".bg-dye");if(d)d.style.animation="none";}
     else if(a==="unsel"){ui.sel=null;ui.create=false;box.querySelectorAll(".it8-slot.on").forEach(x=>x.classList.remove("on"));renderDetail();}
     else if(a==="view"){setPref({view:PREF.view==="list"?"grid":"list"});pour=true;render();sfx("select");}
     else if(a==="mode"){ui.mode=b.dataset.v;renderDetail();sfx("select");}
