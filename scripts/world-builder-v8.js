@@ -80,7 +80,7 @@
     if(m.ledge[b]){if(d!=="down")return null;const c=(ny+1)*m.w+nx;return ny+1<m.h&&!m.solid[c]?{x:nx,y:ny+1,hop:1}:null;}
     if(m.warps.has(b)&&m.warps.get(b).door)return d==="up"?{x:nx,y:ny,warp:1}:null;
     if(m.solid[b])return null;
-    if(m.lvl[a]!==m.lvl[b]&&!m.stair[a]&&!m.stair[b])return null;
+    if(m.lvl[a]!==m.lvl[b]&&!m.stair[a]&&!m.stair[b]&&!G.slope(m,a,b))return null;
     if((m.stair[a]||m.stair[b])&&dx&&m.stair[a]!==m.stair[b])return null;
     return {x:nx,y:ny};
   }

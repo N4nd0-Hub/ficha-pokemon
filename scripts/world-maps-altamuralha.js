@@ -116,6 +116,8 @@
     b.blob(36,44,24,14,"meadow",.5).blob(20,26,12,6,"meadow",.6).blob(46,72,12,6,"meadow",.6).blob(18,76,10,5,"meadow",.6);
     b.stairs(34,14,4,2);
     b.path([[36,87],[36,74],[28,66],[28,52],[36,46],[36,30],[36,0]],3,"dirt");b.path([[28,56],[8,56],[8,32],[22,26],[36,24]],2,"dirt").path([[36,48],[62,50],[62,24],[40,20]],2,"dirt");
+    // a estrada atravessa os morros: escada onde ela desce o paredão
+    b.climb(8,42,2,1).climb(62,41,2,1);
     const cut=(x,y,a=2)=>{let q=y;while(!(b.m.lvl[b.K(x,q-1)]>b.m.lvl[b.K(x,q)]))q++;b.each(x-1,q-2,a+2,2,i=>b.m.lvl[i]=1);b.each(x-1,q,a+2,3,i=>b.m.lvl[i]=0);b.stairs(x,q,a,2);};
     cut(15,40);cut(52,37);cut(53,66);cut(13,66);
     b.obj("moinho",45,44,{}).act(46,44,{t:"say",say:["O moinho range devagar. A farinha daqui vira pão lá no mercado."]}).obj("moinho",18,60).act(19,60,{t:"say",say:["Trancado. As pás fazem um vento danado."]}).obj("moinho",24,33).act(25,33,{t:"say",say:["Alguém pintou um Staraptor na porta."]});
