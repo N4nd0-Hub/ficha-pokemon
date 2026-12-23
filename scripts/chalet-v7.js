@@ -204,19 +204,26 @@
     if((C.state?.residents||[]).some(r=>mine(r)&&df(r)))await mutate(s=>{let n=0;for(const r of s.residents)if(mine(r)){const o=df(r);if(o){Object.assign(r,o);n++;}}if(!n)return false;});
   }
   const dayNo=()=>Math.floor(Date.parse(BRT().day)/864e5);
-  /* fim do dia nos postos: o comum vai para a Despensa e o celeiro, o resto para a Bolsa do dono */
+  /* entregas dos postos: o comum vai para a Despensa e o celeiro (de qualquer morador), o resto para a Bolsa do dono */
   async function settle(){
-    const due=r=>mine(r)&&WK.POSTS[r.trab?.k]&&Number(r.trab.d)<dayNo();if(!(C.state?.residents||[]).some(due))return;let got=[];
-    const ok=await mutate(s=>{got=WK.settle(s,mine,dayNo());if(!got.length)return false;for(const g of got)say(s,`${g.name} fechou ${pl(g.days,"dia","dias")} de trabalho: ${WK.POSTS[g.k].n}.`);});if(ok!==true)return;
-    const sum={};for(const g of got){for(const k in g.store)sum[k]=(sum[k]||0)+g.store[k];for(const k in g.items)give(k,g.items[k]);}if(ST())for(let i=0;i<3;i++){if(await ST().stock(sum,1))break;await new Promise(q=>setTimeout(q,1600));}ui.pay={L:got,at:Date.now()};sfx("level");
+    const need=r=>WK.due(r,Date.now())||(mine(r)&&r.sac&&Object.keys(r.sac).length);if(settle.on||!(C.state?.residents||[]).some(need))return [];settle.on=1;let got=[];
+    try{const ok=await mutate(s=>{got=WK.settle(s,mine,Date.now());if(!got.length)return false;for(const g of got)if(g.n>=5)say(s,`${g.name} fez ${g.n} entregas: ${WK.POSTS[g.k].n}.`);});if(ok!==true)return [];
+      const sum={};for(const g of got){for(const k in g.store)sum[k]=(sum[k]||0)+g.store[k];for(const k in g.items)give(k,g.items[k]);}if(ST()&&Object.keys(sum).length)for(let i=0;i<3;i++){if(await ST().stock(sum,1))break;await new Promise(q=>setTimeout(q,1600));}
+      got=got.filter(g=>g.n&&Object.keys(g.store).length||Object.keys(g.items).length);if(!got.length)return got;
+      const old=ui.pay&&Date.now()-ui.pay.at<12e4?ui.pay.L:[],all=JSON.parse(JSON.stringify(got));for(const o of old){const g=all.find(q=>q.key===o.key);if(!g)continue;for(const z of ["store","items"])for(const k in o[z])g[z][k]=(g[z][k]||0)+o[z][k];}
+      ui.pay={L:[...all,...old.filter(o=>!got.some(g=>g.key===o.key))],at:Date.now()};if(root&&!root.hidden)sfx("coin");return got;
+    }finally{settle.on=0;}
   }
+  /* o que o Pokémon de Plantar semeia: "" = a fruta que mais sobra */
+  async function setSeed(k){await mutate(s=>{if((s.sem||"")===k)return false;s.sem=k;});sfx("select");}
+  const seedKeys=s=>[...WK.FR.map(WK.fk),...Object.values(WK.GRAINS).filter(g=>g.lv<=pr(s,"moinho")).map(g=>g.k)];
   async function setWork(key,k){
     const r0=res(C.state,key);if(!r0||!mine(r0))return;if(k==="regar"||r0.trab?.k==="regar")await ST()?.rebase?.();
     const ok=await mutate(s=>{const r=res(s,key);if(!r||!mine(r))return false;if(!k){if(!r.trab)return false;say(s,`${r.name} está de folga.`);r.trab=null;return;}
       if(busy(r)){toast(`${r.name} está fora agora.`);return false;}if(inPen(s,key)){toast(`${r.name} está na creche.`);return false;}if(!WK.canDo(r,k)){toast(`${r.name} não tem o tipo certo para isso.`);return false;}
       if(s.residents.filter(q=>q.trab?.k===k&&q!==r).length>=slotsOf(s,k)){toast("Este posto já está completo.");return false;}
-      r.trab={k,d:dayNo()};say(s,`${r.name} começou a trabalhar: ${(WK.POSTS[k]||WK.SERV[k]).n}.`);});
-    if(ok===true){sfx("select");ST()?.sync();ST()?.autoWork();}
+      r.trab=WK.POSTS[k]?WK.startWork(k,Date.now()):{k,d:dayNo()};say(s,`${r.name} começou a trabalhar: ${(WK.POSTS[k]||WK.SERV[k]).n}.`);});
+    if(ok===true){sfx("select");ST()?.sync();ST()?.autoWork();if(WK.POSTS[k])await settle();}
   }
   /* cozinha */
   const helper=s=>s.residents.some(r=>r.trab?.k==="cozinha");
@@ -546,8 +553,10 @@
       else if(a==="harvest")await harvest(Number(v));
       else if(a==="job")await startJob(v,w.split(":")[0],Number(w.split(":")[1]));
       else if(a==="claim")await claimJob(v);
+      else if(a==="allclk")ui.allClk=!ui.allClk;
       else if(a==="work"){await setWork(v,w);ui.picker=null;}
-      else if(a==="workoff")await setWork(v,"");
+      else if(a==="workoff"){await settle();await setWork(v,"");}
+      else if(a==="wseed"){await setSeed(v);ST()?.autoWork();}
       else if(a==="cook"){await cookStart(Number(w),v);ui.picker=null;}
       else if(a==="cookget")await cookClaim(Number(v));
       else if(a==="eat"){if(await eatMeal())toast("Que banquete! Felicidade +5 para todo o seu time.");}
@@ -636,11 +645,29 @@
     if(rc.obras)add("obras","ic_martelo",`${pl(rc.obras,"obra","obras")} com material pronto`);
     const free=s.plots.filter(p=>!p).length;if(free&&L.length<5)add("horta","canteiro0",`${pl(free,"canteiro vazio","canteiros vazios")}`);
     const hi=t.hf<5?"Boa madrugada":t.hf<12?"Bom dia":t.hf<18?"Boa tarde":"Boa noite";
-    return `<div class="cm8-hi"><h3>${hi}, ${esc(gmMode()?"Mestre":myName().split(" ")[0])}!</h3></div>
+    return `<div class="cm8-hi"><h3>${hi}, ${esc(gmMode()?"Mestre":myName().split(" ")[0])}!</h3>${window.hhTempo?`<p>⏱ Você já passou ${window.hhTempo.fmt("ch")} aqui no Chalé${window.hhTempo.get().hch>=60?` (${window.hhTempo.fmt("hch")} hoje)`:""}.</p>`:""}</div>
       ${payCard()}${mailCard(s)}${L.length?sec("Para fazer",`<div class="cm8-list">${L.slice(0,6).join("")}</div>`):`<p>Tudo em ordem no sítio.</p>`}
-      ${orderCard(f)}${missCard()}
+      ${orderCard(f)}${missCard()}${clockCard(s)}
       ${sec("Últimas notícias",`<ol class="cm8-log">${s.log.slice(0,4).map(l=>`<li>${esc(l.text)}<time>${when(l.at)}</time></li>`).join("")||"<li>Nada aconteceu ainda.</li>"}</ol>`)}`;
   }
+  /* tudo o que está em andamento, do que chega antes para o que chega depois. h = desenho já em HTML */
+  function clocks(s=C.state){
+    if(!s)return [];const L=[],now=Date.now(),add=(h,t,sub,at,tab,from)=>{if(at>0)L.push({h,t,sub,at,tab,from:from||0,ok:at<=now});},per=(M,k,h,t,sub,at,tab)=>{const q=M[k];if(!q)M[k]={h,t,sub,at,tab,n:1};else{q.n++;q.at=Math.min(q.at,at);}},G={};
+    for(const r of s.residents){const q=WK.next(r);if(q&&q.s)add(face(r),`${r.name}: ${nextName(q)}`,WK.POSTS[r.trab.k].n,q.at,"trabalho",q.from);if(r.job)add(face(r),`${r.name} volta ${r.job.kind==="train"?"do treino":"da coleta"}`,`de ${r.ownerName}`,r.job.end,"trabalho",r.job.start);}
+    cooks(s).forEach(c=>{const q=c&&recOf(c.rec);if(q)add(q.ic?ic(q.ic,36):q.mill?ic("ic_"+q.id,36):item(q.out[0],36),recName(q),`Fogão, por ${c.byName||"alguém"}`,c.end,"cozinha",c.start);});
+    (s.mill||[]).forEach(f=>{const q=f&&WK.MILL.find(x=>x.id===f.rec);if(q)add(ic("ic_"+q.out[0],36),`${WK.PN[q.out[0]]} ×${q.out[1]*f.n}`,`Moinho, por ${f.byName||"alguém"}`,f.end,"prestigio",f.start);});
+    benches(s).forEach(f=>{if(f)add(item(f.out[0],36),`${itemName(f.out[0])} ×${f.out[1]}`,`Forja, por ${f.byName||"alguém"}`,f.end,"apricorn",f.start);});
+    pens(s).forEach(d=>{if(d.ok&&d.start)add(ic("ic_ovo",36),"Ovo da Creche",[d.a,d.b].map(k=>res(s,k)?.name).filter(Boolean).join(" e "),eggAt(s,d),"creche",d.start);});
+    treesOf(s).forEach(t=>{const a=t&&APRS.find(x=>x.k===t.c);if(a)per(G,"t"+t.c,item(aprSlug(a.k),36),`Apricorn ${a.n}`,"Árvore de Apricorn",t.next,"apricorn");});
+    s.orchard.forEach(t=>{if(t)per(G,"o"+t.slug,item(t.slug,36),itemName(t.slug),"Pomar",t.next,"horta");});
+    s.plots.forEach(p=>{if(p)per(G,"p"+p.slug,ic(`pl_${plName(p.slug)}4`,36),cropName(p.slug,s),"Horta da casa",p.end,"horta");});
+    for(const q of farm()?.grow||[])add(ic(`pl_${plName(q.c)}4`,36),`${cropName(q.c,s)}${q.n>1?` ×${q.n}`:""}`,`Campo${q.more?`, e mais ${q.more} depois`:""}`,q.at,"campo");
+    for(const q of Object.values(G))add(q.h,`${q.t}${q.n>1?` ×${q.n}`:""}`,q.sub,q.at,q.tab);
+    const mid=(dayNo()+1)*864e5+3*H;if(s.mail[myKey()]===BRT().day)add(ic("correio",36),"Carta do correio","Uma por dia",mid,"inicio");
+    return L.sort((a,b)=>a.at-b.at);
+  }
+  const clockRow=q=>`<button type="button" class="cm8-todo clk${q.ok?" ok":""}" data-ch="tab" data-v="${q.tab}">${q.h}<span><b>${esc(q.t)}</b><small>${esc(q.sub)}</small>${q.from&&!q.ok?bar(q.from,q.at):""}</span>${timer_(q.at)}</button>`;
+  function clockCard(s){const L=clocks(s).filter(q=>!q.ok);if(!L.length)return "";return sec("Próximas entregas",`<div class="cm8-list">${(ui.allClk?L:L.slice(0,6)).map(clockRow).join("")}</div>${L.length>6?btn(ui.allClk?"Mostrar menos":`Ver todas (${L.length})`,"allclk","",{cls:"mini"}):""}`);}
   function missCard(){const L=ST()?.missions?.();if(!L)return "";return sec("Missões de hoje",`<div class="cm8-list">${L.map((q,i)=>row(ic(q.ic,38),esc(q.t),`${Math.min(q.n,q.have)}/${q.n} · ${rs(q.money)}`,q.done?"<em>✓</em>":btn("Receber","miss",i,{cls:"gold",off:q.have<q.n}),q.done?"good":"")).join("")}</div>`);}
   /* ---- campo ---- */
   function fieldTab(s){
@@ -699,17 +726,22 @@
   }
   /* ---- postos e serviços ---- */
   const stName=k=>WK.PN[k]||({madeira:"Madeira",pedra:"Pedra",fibra:"Fibra",pinha:"Pinha"})[k]||(k[0]==="f"?itemName(k.slice(1)+"-berry"):k),stArt=(k,z=30)=>k[0]==="f"&&WK.FR.includes(k.slice(1))?item(k.slice(1)+"-berry",z):ic("ic_"+k,z);
-  function payCard(){const q=ui.pay;if(!q||Date.now()-q.at>12e4)return "";return sec("Entrega do dia",`<div class="cm8-list">${q.L.map(g=>`<article class="cm8-row good">${ic(WK.POSTS[g.k].ic,40)}<div><b>${esc(g.name)} · ${WK.POSTS[g.k].n}</b><small>${g.days>1?`${g.days} dias. `:""}Para a Despensa e o celeiro</small><span class="cm8-pay">${Object.entries(g.store).map(([k,n])=>`<i title="${esc(stName(k))}">${stArt(k,26)}${n}</i>`).join("")}${Object.entries(g.items).map(([k,n])=>`<i class="up" title="${esc(itemName(k))}">${item(k,26)}${n}</i>`).join("")}</span></div></article>`).join("")}</div>`);}
+  function payCard(){const q=ui.pay;if(!q||Date.now()-q.at>12e4)return "";return sec("Acabou de chegar",`<div class="cm8-list">${q.L.map(g=>`<article class="cm8-row good">${ic(WK.POSTS[g.k]?.ic||"balde",40)}<div><b>${esc(g.name)}${WK.POSTS[g.k]?` · ${WK.POSTS[g.k].n}`:""}</b><small>${Object.keys(g.store).length?"Na Despensa e no celeiro":""}${Object.keys(g.store).length&&Object.keys(g.items).length?" e ":""}${Object.keys(g.items).length?"na sua Bolsa":""}</small><span class="cm8-pay">${Object.entries(g.store).map(([k,n])=>`<i title="${esc(stName(k))}">${stArt(k,26)}${n}</i>`).join("")}${Object.entries(g.items).map(([k,n])=>`<i class="up" title="${esc(itemName(k))}">${item(k,26)}${n}</i>`).join("")}</span></div></article>`).join("")}</div>`);}
   const FARM_AB={"Harvest Overseer":"produz mais e pode achar itens incomuns e raros (Felicidade 70+)","Banana Lands":"dobra todas as frutas do chalé (Felicidade acima de 80)","Harvest Guardian":"ninguém rouba as frutas e tudo cresce 15% mais rápido","Pickup":"20% de chance de um achado raro na coleta","Honey Gather":"+1 Mel por dia no Apiário"};
   const abTags=r=>(r.ab||[]).map(a=>{const off=(a==="Harvest Overseer"&&WK.happy(r)<70)||(a==="Banana Lands"&&WK.happy(r)<=80);return `<em class="${off?"off":""}" title="${esc(FARM_AB[a]||"")}">${esc(a)}${off?` · ♥ ${WK.happy(r)}`:""}</em>`;}).join("");
+  /* o que vem agora, quanto falta e a barra */
+  const nextArt=(q,z=28)=>q.o==="items"?item(q.s,z):q.s?stArt(q.s,z):"",nextName=q=>q.o==="items"?`${itemName(q.s)}, para a Bolsa`:`${stName(q.s).replace(/ Berry$/,"")}${q.n>1?` ×${q.n}`:""}`;
+  function nextLine(r){const q=WK.next(r);if(!q||!q.s)return "";return `<div class="cm8-next">${nextArt(q)}<span><b>${esc(nextName(q))}</b>${bar(q.from,q.at)}</span>${timer_(q.at,"chegando")}</div>`;}
+  function seedPick(s){const st=ST()?.store||{},L=[["","A que mais sobra"],...seedKeys(s).map(k=>[k,stName(k).replace(/ Berry$/,"")])],cur=s.sem||"";
+    return `<div class="cm8-sem"><b>Semear</b><div>${L.map(([k,n])=>`<button type="button" data-ch="wseed" data-v="${k}" aria-pressed="${cur===k}" title="${esc(n)}">${k?`${stArt(k,26)}<small>${Number(st[k]||0)}</small>`:"<small>Automático</small>"}</button>`).join("")}</div>${cur&&!Number(st[cur]||0)?`<small class="warn">Sem ${esc(stName(cur).replace(/ Berry$/,""))} na Despensa: por enquanto repete o que já estava plantado.</small>`:""}</div>`;}
   function worksite(s,free){
     const slot=(k,P)=>{const L=s.residents.filter(r=>r.trab?.k===k),n=slotsOf(s,k),open=ui.picker===`w${k}`,can=free.filter(r=>WK.canDo(r,k)),nat=r=>WK.native(r,k);
       return `<article class="cm8-post${L.length?" on":""}"><header>${ic(P.ic,44)}<div><b>${P.n}</b><small>${esc(P.d||`Dá ${P.give}`)}</small></div>${L.length<n?btn(open?"Fechar":"Escolher","picker",`w${k}`,{cls:open?"mini":"gold mini"}):""}</header>
-        ${L.map(r=>`<div class="who">${face(r)}<span><b>${esc(r.name)}</b><small>${WK.POSTS[k]?`${WK.base(r)} por dia${nat(r)?" · da espécie":""}`:`de ${esc(r.ownerName)}`}</small>${abTags(r)?`<span class="abs">${abTags(r)}</span>`:""}</span>${mine(r)?btn("Folga","workoff",r.key,{cls:"mini"}):""}</div>`).join("")}
+        ${L.map(r=>`<div class="who">${face(r)}<span><b>${esc(r.name)}</b><small>${WK.POSTS[k]?`${r.trab.p?.length||WK.base(r)} entregas por dia${nat(r)?" · da espécie":""}`:`de ${esc(r.ownerName)}`}</small>${abTags(r)?`<span class="abs">${abTags(r)}</span>`:""}</span>${mine(r)?btn("Folga","workoff",r.key,{cls:"mini"}):""}${nextLine(r)}</div>`).join("")}${k==="plantar"&&L.length?seedPick(s):""}
         ${open?can.length?`<div class="pickers">${can.sort((a,b)=>(nat(b)?1:0)-(nat(a)?1:0)).map(r=>`<button type="button" data-ch="work" data-v="${esc(r.key)}" data-w="${k}">${face(r)}<span><b>${esc(r.name)}</b><small>${nat(r)?"Produto da espécie":`Nv. ${Number(r.level||1)}`}</small></span></button>`).join("")}</div>`:`<p>${P.types?`Precisa de um morador livre do tipo ${P.types.join(", ")}.`:"Nenhum morador livre."}</p>`:""}</article>`;};
     const help=s.residents.filter(r=>["Banana Lands","Harvest Guardian"].some(a=>WK.has(r,a)));
     return `${help.length?sec("Ajudam só de morar aqui",`<div class="cm8-list">${help.map(r=>`<article class="cm8-row">${face(r)}<div><b>${esc(r.name)}</b>${(r.ab||[]).filter(a=>/Banana|Guardian/.test(a)).map(a=>`<small><b>${esc(a)}</b>: ${esc(FARM_AB[a])}${a==="Banana Lands"&&WK.happy(r)<=80?` (agora ♥ ${WK.happy(r)})`:""}</small>`).join("")}</div></article>`).join("")}</div>`):""}
-      ${sec("Postos",`<div class="cm8-posts">${Object.entries(WK.POSTS).map(([k,P])=>slot(k,P)).join("")}</div><p>A entrega sai à meia-noite e junta até 7 dias.</p>`)}
+      ${sec("Postos",`<div class="cm8-posts">${Object.entries(WK.POSTS).map(([k,P])=>slot(k,P)).join("")}</div><p>Cada um entrega ao longo do dia, no ritmo do nível dele. Com o chalé fechado, junta até 7 dias.</p>`)}
       ${sec("Serviços do sítio",`<div class="cm8-posts">${Object.entries(WK.SERV).map(([k,P])=>slot(k,P)).join("")}</div>`)}`;
   }
   /* ---- cozinha ---- */
@@ -847,7 +879,7 @@
   async function summary(){if(inMesa()&&!C.loaded)await load();return {joined:!!mesa()?.joined?.(),unlocked:C.unlocked,residents:C.state?.residents?.length||0,
     ready:C.state?Object.values(readyCount(C.state)).reduce((a,n)=>a+n,0):0};}
   /* o jogo (scripts/chalet-game-v7.js) usa estas peças */
-  const api={pens:()=>C.state?pens(C.state):[],eggOk:n=>eggOk(C.state,pens(C.state)[n]),eggAt:n=>eggAt(C.state,pens(C.state)[n]),takeEgg,lotBuild,lotClear,lots:()=>C.state?.lots||{},lotN:o=>WK.lotN(C.state,o),pr:k=>pr(C.state,k),trees:()=>C.state?treesOf(C.state):[],harvestMatrix,aprPut,aprTake,aprStore,feed,eatMeal,settle,syncMine,setWork,cookStart,cookClaim,pantryTake,pantryPut,give,spendItem,pImg,waterPlot,openOver:t=>{ui.tab=t;open();},avatarOf,APRS,RECIPES,BUILDS,harvestTree,harvestOrchard,plantTree,plantOrchard,forgeStart,forgeClaim,recipeNeed,ownQ,aprSlug,TREE_COST,openTab:t=>{ui.tab=t;window.hhChaletGame?.close();open();},get state(){return C.state;},load,plant,harvest,openMail,likeRoom,postMural,mutate,cropOf,cropName,CROPS,LEVELS,ROOMS,myRoom,myKey,myName,me,BRT,skyAt,guestLook,itemSprite,itemName,ui,say,burst,TYPE_COLOR};
+  const api={pens:()=>C.state?pens(C.state):[],eggOk:n=>eggOk(C.state,pens(C.state)[n]),eggAt:n=>eggAt(C.state,pens(C.state)[n]),takeEgg,lotBuild,lotClear,lots:()=>C.state?.lots||{},lotN:o=>WK.lotN(C.state,o),pr:k=>pr(C.state,k),trees:()=>C.state?treesOf(C.state):[],harvestMatrix,aprPut,aprTake,aprStore,feed,eatMeal,settle,clocks,nextOf:r=>{const q=WK.next(r);return q&&q.s?{...q,name:nextName(q)}:null;},syncMine,setWork,cookStart,cookClaim,pantryTake,pantryPut,give,spendItem,pImg,waterPlot,openOver:t=>{ui.tab=t;open();},avatarOf,APRS,RECIPES,BUILDS,harvestTree,harvestOrchard,plantTree,plantOrchard,forgeStart,forgeClaim,recipeNeed,ownQ,aprSlug,TREE_COST,openTab:t=>{ui.tab=t;window.hhChaletGame?.close();open();},get state(){return C.state;},load,plant,harvest,openMail,likeRoom,postMural,mutate,cropOf,cropName,CROPS,LEVELS,ROOMS,myRoom,myKey,myName,me,BRT,skyAt,guestLook,itemSprite,itemName,ui,say,burst,TYPE_COLOR};
   function play(){if(!C.unlocked||!C.state){toast("O chalé ainda está trancado.");return;}window.hhSitio?.open();}
   window.hhChalet={open,close,summary,get data(){return C;},load,api,play};
 })();

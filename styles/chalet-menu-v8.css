@@ -95,3 +95,9 @@
 @media (max-width:560px){.cm8-prest .cm8-fund{flex:1 1 100%}}
 
 .cm8-lot{display:flex;justify-content:space-between;align-items:center;padding:2px 4px}
+
+/* tempo que falta: no posto, na lista e na escolha da semente */
+.cm8-hi p{color:var(--sub);font:600 14px/1.4 var(--s)}
+.cm8-post .who{flex-wrap:wrap}.cm8-next{display:flex;flex:1 0 100%;align-items:center;gap:9px;padding:5px 9px;border-radius:9px;background:var(--paper)}.cm8-next>span:not(.ch7-t){display:grid;flex:1;gap:3px;min-width:0}.cm8 .cm8-next b{font:700 13.5px/1.2 var(--s);overflow-wrap:anywhere}.cm8-next .cm8-bar,.cm8-todo.clk .cm8-bar{height:8px}.cm8-next .ch7-t{flex:none;font:800 14px var(--s)}
+.cm8-todo.clk .cm8-face{width:40px;height:40px}.cm8-todo.clk>.ch7-t{font:800 15px var(--s);white-space:nowrap}.cm8-todo.clk .cm8-bar{margin-top:4px}
+.cm8-sem{display:grid;gap:6px}.cm8-sem>b{font:700 14px var(--s)}.cm8-sem>div{display:flex;flex-wrap:wrap;gap:6px}.cm8-sem button{display:grid;justify-items:center;align-content:center;min-width:44px;min-height:46px;padding:3px 7px;border:2px solid var(--line);border-radius:10px;background:var(--paper)}.cm8-sem button[aria-pressed=true]{border-color:#181a24;background:var(--gold)}.cm8-sem button small{font:700 12.5px var(--s);color:var(--ink)}.cm8-sem small.warn{font:600 13px/1.35 var(--s)}

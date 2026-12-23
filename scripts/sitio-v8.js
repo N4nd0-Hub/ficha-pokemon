@@ -272,17 +272,21 @@
   const daily=(k,f,again)=>{if(nodeUsed(k)){W().say("",[again]);return;}f(()=>nodeUse(k));};
   const scare=()=>Object.values(S.cells).some(v=>v.o==="espantalho"),lateOf=(v,x,y)=>(grown(v,x,y)-durOf(v))/H;
   /* quem colhe e quem planta trabalham sozinhos: roda quando alguém abre o sítio ou o menu */
+  const lotsLeft=()=>Object.entries(A()?.lots?.()||{}).filter(([i,o])=>WK.LOTES[o?.o]?.give&&S.cells["lc:"+i]?.d!==dayN());
+  const cropKey=c=>WK.GRAINS[c]?WK.GRAINS[c].k:WK.fk(String(c).replace("-berry","")),keyCrop=k=>Object.keys(WK.GRAINS).find(g=>WK.GRAINS[g].k===k)||k.slice(1)+"-berry";
   async function autoWork(){
     if(!S.loaded||S.q.length||S.busy||autoWork.on||!A()?.state)return;const co=role("colher"),pl=role("plantar");if(!co&&!pl)return;autoWork.on=1;
-    try{const pk=perks(),got={},J=[],m=menuMap();let n=0,sown=0;const old=CM;
-      for(const k of Object.keys(S.cells)){if(J.length>=40)break;const v=S.cells[k],[x,y]=k.slice(2).split(",").map(Number);if(k[1]!==":"||!(k[0]==="e"||LK.includes(k[0])||OUTM[k[0]]))continue;CM=mapOf(k);
-        try{if(v.t==="c"&&co&&(String(v.c).endsWith("-berry")||WK.GRAINS[v.c])){const c=crop(v.c),d=durOf(v),g=grown(v,x,y);if(!c||g<d)continue;const f=c.store||WK.fk(v.c.replace("-berry",""));let q=0,nv={t:"q",w:v.w||0};
-            if(pl){const cy=Math.min(8,Math.floor(g/d));q=cy*(pk.banana?2:1);nv={t:"c",c:v.c,g:Math.round(Math.min(d*.98,g-cy*d)),u:now(),w:v.w||0,b:pl.name.slice(0,18)};}else q=WK.yieldOf(c.y,{banana:pk.banana,guard:pk.guard}).n;
-            J.push(change({[k]:nv},{[f]:q},1).then(ok=>{if(ok){n+=q;got[f]=1;}}));}
-          else if(v.t==="q"&&pl&&planted()+sown<cap()){const L=WK.fruits(S.store);if(!L.length)continue;const f=L[0][0];sown++;J.push(change({[k]:{t:"c",c:f.slice(1)+"-berry",g:0,u:now(),w:v.w||0,b:pl.name.slice(0,18)}},{[f]:-1},1));}
+    let again=false;
+    try{const pk=perks(),got={},J=[],m=menuMap(),sem=A().state.sem||"";let n=0,sown=0;const old=CM;
+      if(co)for(const [i,o] of lotsLeft())J.push(change({["lc:"+i]:{t:"lc",d:dayN(),b:co.name.slice(0,18)}},{...WK.LOTES[o.o].give},1).then(ok=>{if(ok)got[o.o]=1;}));
+      for(const k of Object.keys(S.cells)){if(J.length>=40){again=true;break;}const v=S.cells[k],[x,y]=k.slice(2).split(",").map(Number);if(k[1]!==":"||!(k[0]==="e"||LK.includes(k[0])||OUTM[k[0]]))continue;CM=mapOf(k);
+        try{if(v.t==="c"&&co&&(String(v.c).endsWith("-berry")||WK.GRAINS[v.c])){const c=crop(v.c),d=durOf(v),g=grown(v,x,y);if(!c||g<d)continue;const f=c.store||WK.fk(v.c.replace("-berry",""));let q=0,use_="",nv={t:"q",w:v.w||0};
+            if(pl){const cy=Math.min(8,Math.floor(g/d));q=cy*(pk.banana?2:1);nv={t:"c",c:v.c,g:Math.round(Math.min(d*.98,g-cy*d)),u:now(),w:v.w||0,b:pl.name.slice(0,18)};if(sem&&sem!==f&&S.store[sem]>0){nv={t:"c",c:keyCrop(sem),g:0,u:now(),w:v.w||0,b:pl.name.slice(0,18)};use_=sem;}}else q=WK.yieldOf(c.y,{banana:pk.banana,guard:pk.guard}).n;
+            J.push(change({[k]:nv},{[f]:q,...(use_?{[use_]:-1}:{})},1).then(ok=>{if(ok){n+=q;got[f]=1;}}));}
+          else if(v.t==="q"&&pl&&planted()+sown<cap()){const L=WK.fruits(S.store),f=sem&&S.store[sem]>0?sem:L[0]?.[0];if(!f)continue;sown++;J.push(change({[k]:{t:"c",c:keyCrop(f),g:0,u:now(),w:v.w||0,b:pl.name.slice(0,18)}},{[f]:-1},1));}
         }finally{CM=old;}}
-      await Promise.all(J);if(n){const q=RS.find(z=>z.key===co.key);if(q){q.joy=clock;}toast(`${co.name} colheu ${n} ${n===1?"fruta":"frutas"} para a Despensa.`);}
-    }catch(e){console.error(e);}autoWork.on=0;
+      await Promise.all(J);if(n){const q=RS.find(z=>z.key===co.key);if(q){q.joy=clock;}toast(`${co.name} colheu ${n} ${n===1?"planta":"plantas"} para a Despensa.`);}
+    }catch(e){console.error(e);again=false;}autoWork.on=0;if(again)setTimeout(autoWork,900);
   }
   /* antes de trocar quem rega, fecha a conta do que já cresceu */
   async function rebase(){const J=[];for(const k in S.cells){const v=S.cells[k];if(!OUTM[k[0]]||k[1]!==":"||v.t!=="c")continue;const [x,y]=k.slice(2).split(",").map(Number);CM=mapOf(k);let g;try{g=Math.round(grown(v,x,y));}finally{CM=null;}J.push(change({[k]:{...v,g,u:now()}},null,1));}await Promise.all(J);}
@@ -327,7 +331,7 @@
     if(a.t==="correio"){if(s.mail[c.myKey()]===c.BRT().day){W().say("",["A caixa está vazia. O carteiro passa de novo amanhã."]);return true;}
       run(async()=>{await c.openMail();const g=c.ui.mailGift;if(g)W().got(itemImg(g.slug),[`Carta para ${c.myKey()}! Dentro tinha ${c.itemName(g.slug)} ×${g.n}${g.money?` e ₽ ${g.money}`:""}.`]);});return true;}
     if(a.t==="mural"){muralModal();return true;}
-    if(a.t==="posto"){const P=WK.POSTS[a.v],L=s.residents.filter(r=>r.trab?.k===a.v).map(r=>r.name);W().say(P.n,[L.length?`${L.join(" e ")} ${L.length>1?"cuidam":"cuida"} daqui. A entrega sai no fim do dia.`:`Ninguém trabalha aqui ainda. Este posto dá ${P.give}.`],v=>{if(v==="y")c.openOver("trabalho");},[["y","Escolher quem trabalha"],["n","Agora não"]]);return true;}
+    if(a.t==="posto"){const P=WK.POSTS[a.v],L=s.residents.filter(r=>r.trab?.k===a.v).map(r=>r.name);W().say(P.n,[L.length?`${L.join(" e ")} ${L.length>1?"cuidam":"cuida"} daqui.${s.residents.filter(r=>r.trab?.k===a.v).map(r=>{const q=c.nextOf(r);return q?` ${r.name} traz ${q.name} em ${time(Math.max(0,q.at-now()))}.`:"";}).join("")}`:`Ninguém trabalha aqui ainda. Este posto dá ${P.give}.`],v=>{if(v==="y")c.openOver("trabalho");},[["y","Escolher quem trabalha"],["n","Agora não"]]);return true;}
     if(a.t==="no")return useNode(W().cur,a.i);
     if(a.t==="cesto"){basketModal();return true;}
     if(a.t==="feira"){fairModal();return true;}
@@ -407,7 +411,7 @@
   }
   function pet(q){q.joy=clock;q.e="❤️";q.et=clock;q.wait=2.5;sfx("select");const t=trainer(),d=today(),mine=q.r.owner===A().me();let more="";
     if(mine){const c=t.sitioPet=t.sitioPet?.d===d?t.sitioPet:{d,k:[]};if(!c.k.includes(q.r.mon)){c.k.push(q.r.mon);const p=(state.pokemon||[]).find(z=>z.id===q.r.mon);if(p){try{window.hhLife?.addHappy(p,1);more=" Felicidade +1.";}catch(e){}save();}}}
-    W().say(q.r.name,[pick([q.r.trab?`${q.r.name} parou o serviço um minutinho para te ver.`:`${q.r.name} está adorando o sítio.`,`${q.r.name} se encostou em você.`,`${q.r.name} fez uma dancinha!`])+more]);}
+    W().say(q.r.name,[pick([q.r.trab?`${q.r.name} parou o serviço um minutinho para te ver.`:`${q.r.name} está adorando o sítio.`,`${q.r.name} se encostou em você.`,`${q.r.name} fez uma dancinha!`])+more,...(z=>z?[`Próxima entrega: ${z.name} em ${time(Math.max(0,z.at-now()))}.`]:[])(A().nextOf(A().state.residents.find(z=>z.key===q.key)))]);}
 
   /* ---------- pedido do dia ---------- */
   function order(){const d=dayN(),q=h2(d,5,21),pr=PRIZE[Math.floor(h2(d,6,22)*PRIZE.length)];if(q<.5){const C=A().CROPS.slice(0,6),c=C[Math.floor(h2(d,7,23)*C.length)];return {slug:c.slug,n:4+Math.floor(h2(d,8,24)*5),pr,d};}const k=["madeira","pedra","fibra"][Math.floor(h2(d,7,23)*3)];return {mat:k,n:15+5*Math.floor(h2(d,8,24)*5),pr,d};}
@@ -459,7 +463,7 @@
     root.querySelector(".w8-sky").innerHTML=`<span title="${({rain:"Chuva: rega tudo sozinha",wind:"Vento",fog:"Neblina",clear:"Céu limpo"})[wx]||""}">${({rain:"🌧️",wind:"🍃",fog:"🌫️",snow:"❄️"})[wx]||(tk==="night"?"🌙":tk==="dusk"?"🌅":"☀️")}</span><small>${String(b.h).padStart(2,"0")}:${String(b.m).padStart(2,"0")}</small>`;
     root.querySelector(".st8-mats").innerHTML=MATS.map(k=>`<span title="${MN[k]}">${ico("ic_"+k,22)}<b>${S.store[k]||0}</b></span>`).join("")+`<span title="Seu dinheiro"><i>₽</i><b>${money().toLocaleString("pt-BR")}</b></span>`;
     const peers=(W().peers||[]).length;
-    root.querySelector(".w8-bar").innerHTML=[["panel","🏡","Chalé"],inC?["deco","🛋️","Decorar"]:["map","🗺️","Mapa",W().miniOn()],...(PORY?[["pory","","Pory"]]:[]),["emote","💬",peers?`Grupo ${peers+1}`:"Falar"],["run","👟","Correr",W().running],["exit","🚪","Sair"]].map(([k,i,n,p])=>`<button type="button" data-st="${k}" ${k==="pory"?`class="py-call" title="Chamar o Pory: PC, cura, depósito do Chalé, trocas e venda"`:""} ${p!=null?`aria-pressed="${!!p}"`:""}><i>${i}</i><span>${n}</span>${k==="pory"&&window.hhTrade?.count()?`<em class="py-dot">${window.hhTrade.count()}</em>`:""}</button>`).join("");
+    root.querySelector(".w8-bar").innerHTML=[["panel","🏡","Chalé"],inC?["deco","🛋️","Decorar"]:["map","🗺️","Mapa",W().miniOn()],...(PORY?[["pory","","Pory"]]:[]),["tempos","⏱️","Tempos"],["emote","💬",peers?`Grupo ${peers+1}`:"Falar"],["run","👟","Correr",W().running],["exit","🚪","Sair"]].map(([k,i,n,p])=>`<button type="button" data-st="${k}" ${k==="pory"?`class="py-call" title="Chamar o Pory: PC, cura, depósito do Chalé, trocas e venda"`:""} ${p!=null?`aria-pressed="${!!p}"`:""}><i>${i}</i><span>${n}</span>${k==="pory"&&window.hhTrade?.count()?`<em class="py-dot">${window.hhTrade.count()}</em>`:""}</button>`).join("");
     root.querySelector(".st8-hot").innerHTML=TOOLS.map(([k,n],i)=>`<button type="button" data-st="tool" data-v="${k}" aria-pressed="${ui.tool===k}" aria-label="${n}" title="${n} (${i+1})">${k==="sementes"&&crop(ui.seed)?cropImg(ui.seed):ico("ic_"+k,34)}${k==="regador"?`<em><i style="width:${Math.round(100*ui.water/wmax())}%"></i></em>`:""}<small>${i+1}</small><b>${n}</b></button>`).join("");
     // faixa de cima: sementes ou construções, sempre à mão
     const q=root.querySelector(".st8-build"),out=isOut(W().cur),sd=ui.tool==="sementes"&&(out||inGlass()),sh=ui.tool==="martelo"&&out;q.hidden=!sh&&!sd;root.classList.toggle("bld",sh||sd);root.classList.toggle("cats",sh);
@@ -478,6 +482,14 @@
     modal("Mural do sítio",`<section class="st8-ord"><h4>Pedido de hoje</h4>${done?`<p>Entregue por ${esc(S.cells["o:pedido"].b||"alguém")}. Amanhã tem outro.</p>`:`<div>${o.slug?cropImg(o.slug):ico("ic_"+o.mat,34)}<span><b>${o.n} × ${esc(o.slug?c.itemName(o.slug):MN[o.mat])}</b><small>${o.slug?"Você tem":"O celeiro tem"} ${have}</small></span><em>→</em><img src="${esc(c.itemSprite(o.pr[0]))}" alt="" width="34" height="34"><span><b>${esc(c.itemName(o.pr[0]))} ×${o.pr[1]}</b></span></div><button type="button" class="go" data-st="deliver" ${have<o.n?"disabled":""}>Entregar</button>`}</section>
       <section class="st8-ord"><h4>Missões de hoje</h4>${missions().map((q,i)=>`<div>${ico(q.ic,34)}<span><b>${q.t}</b><small>${Math.min(q.n,q.have)}/${q.n} · ₽ ${q.money}</small></span>${q.done?"<em>✓</em>":`<button type="button" class="go" data-st="miss" data-v="${i}" ${q.have<q.n?"disabled":""}>Receber</button>`}</div>`).join("")}</section>
       <section><h4>Recados</h4>${s.mural.length?`<ul>${s.mural.slice(0,8).map(n=>`<li style="--c:${/^#[0-9a-f]{3,8}$/i.test(n.color)?n.color:"#4a86d8"}">${esc(n.text)}<small>${esc(n.name)}</small></li>`).join("")}</ul>`:"<p>Nenhum recado ainda.</p>"}<form data-f="note"><input maxlength="160" placeholder="Escreva um recado" autocomplete="off"><button type="submit">Pregar</button></form></section>`,muralModal);}
+  /* tudo o que está em andamento, e o tempo de jogo */
+  const clkT=q=>`<em class="ch7-t" data-end="${q.at}">${q.ok?"pronto":time(q.at-now())}</em>`;
+  function temposModal(){const L=A().clocks(),tp=window.hhTempo,g=tp?.get();
+    modal("Tempos",`<section class="st8-clk"><h4>Próximas entregas</h4>${L.length?L.map(q=>`<button type="button" data-st="clk" data-v="${q.tab}" class="${q.ok?"ok":""}">${q.h}<span><b>${esc(q.t)}</b><small>${esc(q.sub)}</small>${q.from&&!q.ok?`<i class="bar"><i style="width:${Math.max(2,Math.min(100,Math.round(100*(now()-q.from)/Math.max(1,q.at-q.from))))}%"></i></i>`:""}</span>${clkT(q)}</button>`).join(""):"<p>Nada em andamento agora.</p>"}</section>${tp?tp.html():""}`,temposModal);}
+  function paintClk(){let d=false;for(const e of root.querySelectorAll(".st8-modal .ch7-t")){const t=Number(e.dataset.end)-now();if(t>0)e.textContent=time(t);else if(e.textContent!=="pronto")d=true;}if(d&&ui.modal==="Tempos"){const c=root.querySelector(".st8-card"),y=c.scrollTop;temposModal();root.querySelector(".st8-card").scrollTop=y;}}
+  /* entregas dos postos chegando enquanto se joga */
+  async function deliverPosts(){const L=await A().settle();if(!on||!L?.length)return;for(const g of L){const q=RS.find(z=>z.key===g.key);if(q){q.joy=clock;q.e="🎁";q.et=clock;}}
+    const nm=k=>WK.PN[k]||MN[k]||A().itemName(k.slice(1)+"-berry");W().call(L.slice(0,3).map(g=>`<b>${esc(g.name)}</b> trouxe ${[...Object.entries(g.store).map(([k,n])=>`${esc(nm(k))} ×${n}`),...Object.entries(g.items).map(([k,n])=>`${esc(A().itemName(k))} ×${n}`)].join(", ")}`).join("<br>"),"",null,6000);hud();}
   function barnModal(){modal("Celeiro",`<section><h4>Guardado</h4><div class="st8-store">${MATS.map(k=>`<span>${ico("ic_"+k,38)}<b>${S.store[k]||0}</b><small>${MN[k]}</small></span>`).join("")}</div></section><section><h4>Obras do sítio</h4><ul class="st8-obras">${Object.entries(OBRAS).map(([k,o])=>`<li class="${S.cells["o:"+k]?"ok":""}"><b>${o.n}</b><small>${S.cells["o:"+k]?"Pronta":Object.entries(o.c).map(([q,n])=>`${n} ${MN[q].toLowerCase()}`).join(", ")}</small></li>`).join("")}</ul></section>`,barnModal);}
   function click(e){
     if(e.target.classList.contains("st8-modal")){closeModal();return;}const b=e.target.closest("[data-st]");if(!b||b.disabled)return;const k=b.dataset.st,v=b.dataset.v;
@@ -485,7 +497,7 @@
     else if(k==="pickseed"){ui.seed=v;mem("semente",v);sfx("select");hud();W().focus();}else if(k==="bcat"){ui.bcat=v;const L=BCAT.find(q=>q[0]===v)[2];if(!L.includes(ui.build))ui.build=L[0];ui.see=1;sfx("select");hud();W().focus();}
     else if(k==="seed"){const cb=ui.cb;closeModal();sfx("select");cb?.(v);}
     else if(k==="deliver")deliver();else if(k==="fair")fairSell(Number(v));else if(k==="gem")gem(v);else if(k==="aprp")A().aprPut().then(basketModal);else if(k==="aprt")A().aprTake(v).then(basketModal);else if(k==="lote"){const [i,o]=v.split(":");run(async()=>{if(await A().lotBuild(Number(i),o))closeModal();});}else if(k==="miss"){missGet(Number(v));if(ui.modal)muralModal();}
-    else if(k==="panel")A().openOver("inicio");else if(k==="deco")CA().edit();else if(k==="map"){W().toggleMini();hud();W().focus();}else if(k==="emote")W().emotes();else if(k==="run"){W().toggleRun();hud();W().focus();}else if(k==="pory")PORY?.call();else if(k==="exit")close();
+    else if(k==="panel")A().openOver("inicio");else if(k==="deco")CA().edit();else if(k==="map"){W().toggleMini();hud();W().focus();}else if(k==="emote")W().emotes();else if(k==="tempos")temposModal();else if(k==="clk"){closeModal();A().openOver(v);}else if(k==="run"){W().toggleRun();hud();W().focus();}else if(k==="pory")PORY?.call();else if(k==="exit")close();
   }
 
   /* ---------- ligação com o motor ---------- */
@@ -520,14 +532,14 @@
     const wait=pull();await Promise.race([wait,new Promise(r=>setTimeout(r,5000))]);if(!on)return;if(!S.loaded){toast(S.err||"O sítio não abriu. Tente de novo.");close();return;}
     window.hhSitioFlags=flags();flagKey=JSON.stringify(flags());dropAll();
     W().mount(root.querySelector("[data-slot]"));for(const k of ["sitio-casa","sitio-cima"])W().drop(k);if(dest)await CA().go(dest,{now:1,force:1});else await W().enter("sitio",52,32,"down",{now:1,force:1});W().connect();W().follow();hud();W().focus();sfx("page");if(dest&&build)CA().edit(dest);autoWork();
-    clearInterval(iv);let n=0;iv=setInterval(()=>{if(!on){clearInterval(iv);return;}if(document.hidden)return;n++;hud();if(n%2===0)refresh();if(n%5===0)pull().then(()=>{if(leader())autoWork();});if(n%9===0)A().load().then(()=>{syncRes();refresh();}).catch(()=>{});},3000);
+    clearInterval(iv);let n=0;iv=setInterval(()=>{if(!on){clearInterval(iv);return;}if(document.hidden)return;n++;hud();paintClk();if(n%4===0)deliverPosts().catch(()=>{});if(n%2===0)refresh();if(n%5===0)pull().then(()=>{if(leader())autoWork();});if(n%9===0)A().load().then(()=>{syncRes();refresh();}).catch(()=>{});},3000);
     let first=true;try{first=!localStorage.getItem("hh-sitio-oi");localStorage.setItem("hh-sitio-oi","1");}catch(e){}
     if(first&&!dest)W().say("",["Este é o Sítio do Chalé. Faz tempo que ninguém cuida: tem mato, pedra e tronco por todo lado.","Chegue perto e aperte A (ou Z). A ferramenta certa sai sozinha. Segurar o botão continua batendo.","Com a Enxada, prepare a terra. Depois plante e regue. Planta seca cresce bem devagar. A Pá desfaz terra arada, caminho e enfeite.","Madeira, pedra e fibra vão para o celeiro de todos. No Construir dá para fazer cerca, caminho, lampião e mais.","As placas amarelas com martelo são obras: elas abrem lugares novos."]);
   }
   function close(){if(!on)return;CA()?.leave(true);on=false;flush();clearInterval(iv);if(ui.modal)closeModal();root.hidden=true;document.body.classList.remove("st8-open");W().vanish();W().stop();W().setup(prev&&prev!==HOOKS?prev:{});W().connect();W().el.remove();const w=root.querySelector(".w8-wrap");if(!w.querySelector("[data-slot]")){const d=document.createElement("div");d.dataset.slot="";w.prepend(d);}try{document.dispatchEvent(new CustomEvent("hh:render"));}catch(e){}}
   /* resumo do campo para o menu do chalé */
-  function info_(){let ripe=0,dry=0,n=0;const m=menuMap();CM=m;try{for(const k in S.cells){const v=S.cells[k];if(v.t!=="c")continue;n++;const [x,y]=k.slice(2).split(",").map(Number);CM=mapOf(k);if(grown(v,x,y)>=durOf(v))ripe++;else if(!wetNow(v,x,y))dry++;}}finally{CM=null;}
-    let clear=0;for(const k of m.wild.keys())if(S.cells[`s:${k%m.w},${k/m.w|0}`])clear++;return {n,cap:cap(),ripe,dry,clean:m.wild.size?clear/m.wild.size:0,store:MATS.map(k=>({k,n:MN[k],q:S.store[k]||0})),obras:Object.entries(OBRAS).map(([k,o])=>({k,...o,done:!!S.cells["o:"+k],can:can(o.c),c:Object.entries(o.c).map(([q,n])=>({k:q,n,name:MN[q],have:S.store[q]||0}))})),order:{...order(),done:orderDone(),by:S.cells["o:pedido"]?.b||"",mn:MN},loaded:S.loaded,wx:wxAt(now()),tk:dayTk()};}
+  function info_(){let ripe=0,dry=0,n=0;const m=menuMap(),gw={};CM=m;try{for(const k in S.cells){const v=S.cells[k];if(v.t!=="c")continue;n++;const [x,y]=k.slice(2).split(",").map(Number);CM=mapOf(k);const g=grown(v,x,y),d=durOf(v),wt=wetNow(v,x,y);if(g>=d)ripe++;else{if(!wt)dry++;const e=now()+(d-g)/(wt?1:.4);(gw[v.c]=gw[v.c]||[]).push(e);}}}finally{CM=null;}
+    let clear=0;for(const k of m.wild.keys())if(S.cells[`s:${k%m.w},${k/m.w|0}`])clear++;const grow=Object.entries(gw).map(([c,L])=>{L.sort((a,b)=>a-b);const f=L.filter(e=>e-L[0]<6e5).length;return {c,at:Math.ceil(L[0]/6e4)*6e4,n:f,more:L.length-f};});return {n,grow,cap:cap(),ripe,dry,clean:m.wild.size?clear/m.wild.size:0,store:MATS.map(k=>({k,n:MN[k],q:S.store[k]||0})),obras:Object.entries(OBRAS).map(([k,o])=>({k,...o,done:!!S.cells["o:"+k],can:can(o.c),c:Object.entries(o.c).map(([q,n])=>({k:q,n,name:MN[q],have:S.store[q]||0}))})),order:{...order(),done:orderDone(),by:S.cells["o:pedido"]?.b||"",mn:MN},loaded:S.loaded,wx:wxAt(now()),tk:dayTk()};}
   /* mapa só do menu: segue as obras e reformas sem mexer no jogo */
   let mm=null,mk="",mb=null;
   function menuMap(){const f=A()?.state?flags():{},k=JSON.stringify(f);if(!mm||k!==mk){const old=window.hhSitioFlags;window.hhSitioFlags=f;mm=window.hhWorldDefs.sitio();window.hhSitioFlags=old;mk=k;mb=mm.solid.slice();mm.key=k;}return mm;}

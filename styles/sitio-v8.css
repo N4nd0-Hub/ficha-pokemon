@@ -40,3 +40,8 @@ body.st8-open .toast{z-index:10150}
 .st8-ord>div>.go,.st8-ord>div>em:last-child{margin-left:auto}.w8-food{gap:5px!important}.w8-food small{font:700 12.5px var(--s)!important}
 
 .st8-lots>div{flex-wrap:wrap}.st8-lots>div>span{flex:1 1 180px;min-width:0}.st8-lots small.no{color:#a3262c}
+
+/* janela Tempos */
+.st8-clk{display:grid!important;gap:6px}.st8-clk>button{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 12px 6px 8px;border:2px solid #d9c49e;border-radius:11px;background:#f6efdc;color:#1d1f29;text-align:left;cursor:pointer}.st8-clk>button:hover{border-color:#181a24;background:#ffeeb0}.st8-clk>button.ok{border-color:#7cb86a;background:#e4f5d6}.st8-clk>button>span{display:grid;gap:2px;min-width:0}.st8-clk b{font:700 14.5px/1.25 var(--s)!important;overflow-wrap:anywhere}.st8-clk small{font:600 12.5px var(--s);color:#4a4f60}.st8-clk em{font:800 15px var(--s);white-space:nowrap}
+.st8-clk .cm8-face{display:grid;place-items:center;width:40px;height:40px;overflow:hidden;border:2px solid #181a24;border-radius:10px;background:color-mix(in srgb,var(--t) 34%,#fff)}.st8-clk .cm8-face img{width:100%;height:100%;object-fit:contain}.st8-clk .bar{display:block;height:8px;border:2px solid #181a24;border-radius:6px;background:#d8d2c0;overflow:hidden}.st8-clk .bar i{display:block;height:100%;background:#3fae5c}
+.tmp8>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tmp8>div>div{display:grid;justify-items:center;gap:1px;padding:9px;border:2px solid #d9c49e;border-radius:11px;background:#f6efdc}.st8-card .tmp8 b{font:800 20px/1.2 var(--s)!important}.tmp8 small{font:600 13px var(--s);color:#4a4f60}
