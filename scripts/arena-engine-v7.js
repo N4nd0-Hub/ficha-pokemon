@@ -108,12 +108,12 @@
         hurt:{phys:0,spec:0,any:false},used:{},protectStreak:0,abilStages:[],evadeStreak:0,part:false,itemGone:false,lock:null,metro:{k:"",n:0},
         semi:null,charge:null,recharge:false,sub:0,destiny:false,perish:0,cursed:false,seeded:null,taunt:0,encore:null,disable:null,yawn:0,lastIdx:-1,baton:false};
     }
-    function newBattle({id,format,p1,p2,damage:dmgMode,slots}){
+    function newBattle({id,format,p1,p2,damage:dmgMode,slots,endless}){
       const side=(info)=>({id:info.id,name:info.name,active:0,needSwitch:false,pending:null,hazards:{tspikes:0,rocks:false,spikes:0,web:false},field:{},faintedLastTurn:false,
         gim:{mega:null,tera:null,z:false},items:!!info.items,healMult:info.healMult??1,
         team:info.team.map(monState)});
       const b={id,format,turn:1,phase:"choose",winner:null,reason:"",weather:null,terrain:null,trickRoom:0,damage:dmgMode==="matrix"?"matrix":"classic",
-        sides:{p1:side(p1),p2:side(p2)},teams:{p1:p1.team.map(prepMon),p2:p2.team.map(prepMon)},events:[],dbl:slots===2,_tg:{}};
+        sides:{p1:side(p1),p2:side(p2)},teams:{p1:p1.team.map(prepMon),p2:p2.team.map(prepMon)},events:[],dbl:slots===2,endless:!!endless,_tg:{}};
       if(b.dbl){
         // segundo Pokémon de cada treinador: herda time, perigos, campo e gimmicks do lado
         for(const k of ["p1","p2"]){
@@ -1386,6 +1386,8 @@
 
     function finish(b,events){
       for(const s of ["p1","p2"]){
+        // Desafio Sem Fim: sem oponentes de pé o turno termina normalmente e outro time chega (reinforce)
+        if(s==="p2"&&b.endless)continue;
         if(!alive(b,s)){b.phase="end";b.winner=opp(s);b.reason="ko";events.push({k:"end",winner:b.winner});return true;}
       }
       return false;
@@ -1492,7 +1494,7 @@
         for(const s of POS)if(b.sides[s].needSwitch&&P[s]?.kind==="switch")applySwitch(b,s,P[s].idx,events);
         clearPending();
         if(!finish(b,events))settle(b,events,false);
-        b.events=events;return events;
+        floorClear(b);b.events=events;return events;
       }
       const ties={};POS.forEach(x=>{ties[x]=rand();});
       // ações forçadas: recarga, segundo turno de Fly/Dig/Solar Beam e Encore
@@ -1552,7 +1554,7 @@
         endTurn(b,events);
         if(!finish(b,events)){settle(b,events,true);b.turn+=1;}
       }
-      b.events=events;
+      floorClear(b);b.events=events;
       return events;
     }
     /* Depois do turno: quem desmaiou ou foi ejetado precisa de substituto.
@@ -1578,6 +1580,39 @@
       b.phase=needs&&posOf(b).some(x=>b.sides[x].needSwitch)?"switch":"choose";
     }
 
+    /* ---------- Desafio Sem Fim: uma batalha só, com um time novo a cada andar ---------- */
+    function floorClear(b){if(b.endless&&b.phase!=="end"&&!alive(b,"p2")&&alive(b,"p1"))b.phase="clear";}
+    /* Chega o próximo oponente. Turno, clima, terreno, perigos, barreiras, estágios,
+       status, Tera e Mega ficam como estavam; só o time do lado 2 é novo. */
+    function reinforce(b,{team,name}){
+      if(b.phase!=="clear"||!team?.length)return null;
+      const events=[],sd=b.sides.p2;
+      if(b.domain&&baseSide(b.domain.side)==="p2")endDomain(b,events,"saiu de campo");
+      b.teams.p2=team.map(prepMon);
+      Object.assign(sd,{name:name||sd.name,team:team.map(monState),active:0,needSwitch:false,pending:null,empty:false,gim:{mega:null,tera:null,z:false},healWish:false,passSub:0,wish:null});
+      if(b.revivalUsed)delete b.revivalUsed.p2;
+      if(b.dbl){b.teams.p2b=b.teams.p2;Object.assign(b.sides.p2b,{active:1,needSwitch:false,pending:null,empty:team.length<2});
+        // alguém voltou à luta entre os andares: a posição vazia pode ser ocupada de novo
+        for(const x of ["p1","p1b"])if(b.sides[x].empty&&benchOf(b,x).length)b.sides[x].empty=false;}
+      b.phase="switch";
+      events.push({k:"reinforce",side:"p2",name:sd.name,mons:team,mon:team[0].name,level:team[0].level,team:sd.team.map(t=>({hp:t.hp,maxHp:t.maxHp,fainted:false,status:null}))});
+      for(const s of posOf(b).filter(x=>baseOf(x)==="p2").sort((x,y)=>effSpeed(b,y)-effSpeed(b,x)))onEnter(b,s,events,false);
+      if(!finish(b,events))settle(b,events,false);
+      floorClear(b);b.events=events;return events;
+    }
+    /* Prêmio entre andares: cura, reviver (idx) ou treino, direto na batalha */
+    function aid(b,kind,{pct=35,idx=-1,max=3}={}){
+      if(b.phase!=="clear")return null;
+      const sd=b.sides.p1,T=sd.team;let text="";
+      if(kind==="heal"){T.forEach(t=>{if(!t.fainted)t.hp=Math.min(t.maxHp,t.hp+Math.ceil(t.maxHp*pct/100));});text=`Todos os que estão de pé recuperaram ${pct}% do HP.`;}
+      else if(kind==="revive"){const i=T[idx]?.fainted?idx:T.findIndex(t=>t.fainted),t=T[i];if(!t)return null;
+        resetVolatile(t);Object.assign(t,{fainted:false,status:null,slp:0,tox:0,hp:Math.max(1,Math.ceil(t.maxHp/2))});text=`${b.teams.p1[i].name} voltou com metade do HP!`;}
+      else if(kind==="train"){if((b.trained||0)>=max)return null;b.trained=(b.trained||0)+1;
+        T.forEach(t=>{for(const k of ["atk","spa"])t.persist[k]=(t.persist[k]||0)+1;});text="O time treinou: +1 estágio de Attack e Sp.Atk para todos.";}
+      else return null;
+      return b.events=[{k:"aid",side:"p1",kind,text,team:T.map(t=>({hp:t.hp,maxHp:t.maxHp,fainted:t.fainted,status:t.status||null}))}];
+    }
+
     /* Saída de um jogador: vitória por W.O. para o outro. */
     function walkover(b,leftSide){
       if(b.phase==="end")return [];
@@ -1595,7 +1630,7 @@
     }
 
     const W=f=>(b,...a)=>{CB=b;return f(b,...a);};
-    return {newBattle,submit:W(submit),resolve:W(resolve),walkover:W(walkover),canAct:W(canAct),movePriority,activeMon,activeState,view:W(view),stageTotal,effStat:W(effStat),gimmickOptions:W(gimmickOptions),zMoveOk,zPower,zDice,
+    return {newBattle,reinforce:W(reinforce),aid:W(aid),submit:W(submit),resolve:W(resolve),walkover:W(walkover),canAct:W(canAct),movePriority,activeMon,activeState,view:W(view),stageTotal,effStat:W(effStat),gimmickOptions:W(gimmickOptions),zMoveOk,zPower,zDice,
       posOf,foesOf,allyOf,benchOf:W(benchOf),targetsOf:W(targetsOf),baseOf,
       spreadKind:name=>{const k=key(name);return SPREAD_FOES.has(k)?"foes":SPREAD_ALL.has(k)?"all":null;}};
   }
