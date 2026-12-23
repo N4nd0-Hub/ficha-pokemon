@@ -8,7 +8,7 @@
   "use strict";
   const G=window.hhWorldGround,A=window.hhWorldAtlas,BD=window.hhWorldBuilder,DEF=window.hhWorldDefs;
   if(!G||!A||!BD||!DEF)return;
-  const T=24,V="20261223ai1",{canGo,canGoS,TALL_NAME,TALL_K,DIRS}=BD;
+  const T=24,V="20261223ak1",{canGo,canGoS,TALL_NAME,TALL_K,DIRS}=BD;
   const atlas=new Image(),npcs=new Image();let loaded=false;
   function load(){if(loaded)return;loaded=true;atlas.src="assets/world/atlas.png?v="+V;npcs.src="assets/world/npcs.png?v="+V;TS()?.loadPoses?.();}
   const NPC=["enfermeira","vendedor","ferreiro","guarda","senhora","menino","moca","minerador","anciao","encapuzado","viuva","caseiro","coveiro","crianca","cavaleira","campista","montanhista","pescador","nadadora","insetos","carateca","medium","dragoes","esquiadora","cientista","punk","motoqueiro","jardineira","corredor","veterano","dancarina","arqueologa","mergulhadora","balancam","balancaf","balancax"];
@@ -89,7 +89,7 @@
     return true;
   }
   function size(){const r=el.getBoundingClientRect();if(!r.width||!r.height)return;const dpr=Math.min(3,window.devicePixelRatio||1),W=r.width*dpr,Hh=r.height*dpr;Z=Math.max(1,Math.round(Math.min(W/(r.width<560?300:620),Hh/(r.width<560?320:350))));if(m?.kind==="in"&&m.w*T<W/Z*.62&&m.h*T<Hh/Z*.72)Z++;vw=Math.ceil(W/Z);vh=Math.ceil(Hh/Z);if(cv.width!==vw||cv.height!==vh){cv.width=lc.width=vw;cv.height=lc.height=vh;g.imageSmoothingEnabled=false;}cv.style.width=vw*Z/dpr+"px";cv.style.height=vh*Z/dpr+"px";}
-  function snap(){const hc=H.cam?.(m,vw,vh,Z);if(hc){cam.x=Math.round(hc.x);cam.y=Math.round(hc.y);return;}const W=m.w*T,Hh=m.h*T,cx=Math.round(P.px)+T/2-Math.floor(vw/2),cy=Math.round(P.py)-Math.floor(vh/2)-4;cam.x=Math.round(W<=vw?(W-vw)/2:Math.max(0,Math.min(W-vw,cx)));cam.y=Math.round(Hh<=vh?(Hh-vh)/2:Math.max(0,Math.min(Hh-vh,cy)));}
+  function snap(){const hc=H.cam?.(m,vw,vh,Z);if(hc){cam.x=Math.round(hc.x);cam.y=Math.round(hc.y);return;}const W=m.w*T,Hh=m.h*T,cx=Math.round(P.px)+T/2-Math.floor(vw/2),cy=Math.round(P.py)-Math.floor(vh/2)-4+Math.round(vh*(H.lift?.()||0));cam.x=Math.round(W<=vw?(W-vw)/2:Math.max(0,Math.min(W-vw,cx)));cam.y=Math.round(Hh<=vh?(Hh-vh)/2:Math.max(0,Math.min(Hh-vh,cy)));}
 
   /* ---------- Pokémon que segue ---------- */
   function follower(){
@@ -235,7 +235,7 @@
     if(moving)f=FR[Math.floor(ph*2)%4];else f=t%3.6<.12?3:0;return [d,f,y];
   }
   /* ferramenta na mão: gira de cima para a frente. O regador só inclina e solta água */
-  const TOOLC={machado:["#e05c48","#e8f0ff"],picareta:["#747c94","#e8f0ff"],enxada:["#747c94","#a0a8bc"],foice:["#a0a8bc","#e8f0ff"],martelo:["#747c94","#a0a8bc"]};
+  const TOOLC={machado:["#e05c48","#e8f0ff"],picareta:["#747c94","#e8f0ff"],enxada:["#747c94","#a0a8bc"],pa:["#747c94","#e8f0ff"],foice:["#a0a8bc","#e8f0ff"],martelo:["#747c94","#a0a8bc"]};
   function tool(o,X,Y,k,q){
     q=Math.min(1,Math.max(0,q));const D=o.dir,L=D==="left"?-1:1,sx=X+12+(D==="left"?-7:D==="right"?7:D==="up"?5:-5),sy=Y+(D==="up"?0:6);
     if(k==="regador"){const x=sx+L*4,y=sy-2;px(x-5,y-1,10,8,"#0c2a4c");px(x-4,y,8,6,"#54d4dc");px(x-4,y,3,6,"#a8f6f0");line2p(x+L*4,y+4,x+L*10,y-1+q*4,"#2894b4",2);if(!lite())for(let i=0;i<7;i++){const z=(q*2+i*.14)%1;px(x+L*(10+i%3*2+z*5),y+2+q*3+z*16,1,3,i%2?"#d8f4fb":"#83c9ee");}return;}

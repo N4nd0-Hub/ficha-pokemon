@@ -107,7 +107,8 @@
   function flags(){const s=A()?.state;if(!s)return {};const o={lv:s.level||0,farm:s.build?.farm||0,apr:s.build?.apricorn||0,forge:s.build?.forge||0,beds:s.plots.length,trees:s.trees.length,orch:s.orchard.length};for(const k in OBRAS)o[k]=S.cells["o:"+k]?1:0;return o;}
   function refresh(){
     const m=W().cur;if(!on||!m||m.region!=="chale")return;if(m.casa){CA()?.refresh();return;}
-    if(baseMap!==m){baseMap=m;baseSolid=m.solid.slice();}
+    // o chão sem nada em cima fica guardado no próprio mapa: voltar da casa não pode copiar o que já estava ocupado
+    if(baseMap!==m){baseMap=m;baseSolid=m.base0=m.base0||m.solid.slice();}
     const f=JSON.stringify(flags());if(m.id==="sitio"&&f!==flagKey&&!W().moving){flagKey=f;window.hhSitioFlags=flags();W().drop("sitio");const p=W().pos;W().enter("sitio",p.x,p.y,p.face,{now:1,force:1,quiet:1});return;}
     const o=compose(m,baseSolid);({ROW,FLAT,OCC}=o);W().lights(o.L);
   }
@@ -143,7 +144,8 @@
   }
   const H_draw={
     flat(q,m){if(m.casa){clock=q.t;CA()?.draw.flat(q,m);return;}for(const [a,x,y] of (q.D?.FLAT||FLAT))if(a&&x>=q.x0-1&&x<=q.x1&&y>=q.y0-1&&y<=q.y1)q.spr(a,x*T,y*T);
-      if(q.D)return;const g=q.g;if(ui.tool==="martelo"&&ui.build&&!W().moving){const [x,y]=front(),b=BUILD[ui.build],ok=ui.build==="tirar"?!!removable(x,y):canBuild(x,y);g.globalAlpha=.35+.12*Math.sin(q.t*6);q.px(x*T,(y-(b?.d||1)+1)*T,(b?.w||1)*T,(b?.d||1)*T,ok?"#a8ff8c":"#ff6a5c");g.globalAlpha=1;}
+      if(q.D)return;const g=q.g;if(ui.tool==="pa"&&!W().moving){const [x,y]=front(),r=removable(x,y);if(r){const b=BUILD[r[2].o];g.globalAlpha=.35+.12*Math.sin(q.t*6);q.px(r[0]*T,(r[1]-(b?.d||1)+1)*T,(b?.w||1)*T,(b?.d||1)*T,"#ff8a5c");g.globalAlpha=1;}}
+      else if(ui.tool==="martelo"&&ui.build&&!W().moving){const [x,y]=front(),b=BUILD[ui.build],ok=canBuild(x,y);g.globalAlpha=.35+.12*Math.sin(q.t*6);q.px(x*T,(y-(b?.d||1)+1)*T,(b?.w||1)*T,(b?.d||1)*T,ok?"#a8ff8c":"#ff6a5c");g.globalAlpha=1;}
       else if(/enxada|regador|sementes/.test(ui.tool)&&!W().moving){const [x,y]=front(),k=probe(x,y);if(/till|water|plant/.test(k||"")){const c="#ffffff";g.globalAlpha=.75;for(const [a,b,w,h] of [[1,1,6,2],[1,1,2,6],[17,1,6,2],[21,1,2,6],[1,21,6,2],[1,17,2,6],[17,21,6,2],[21,17,2,6]])q.px(x*T+a,y*T+b,w,h,c);g.globalAlpha=1;}}},
     ents(E,q,m){if(m.casa){clock=q.t;CA()?.draw.ents(E,q,m);resEnts(E,q,m);return;}
       const ROW=q.D?.ROW||ROWS(),g=q.g,t=q.t,P=q.P;
@@ -166,7 +168,7 @@
   const pop=(x,y,ic,n,o=0,img=null)=>fx.push({k:"drop",x,y,ic,n,o,img,t:clock});
 
   /* ---------- ferramentas ---------- */
-  const ui={tool:"enxada",seed:"",build:"cerca",water:20,modal:""};
+  const ui={tool:"mao",seed:"",build:"cerca",bcat:"util",water:20,modal:""};
   const wmax=()=>S.cells["o:poco"]?45:20;
   const front=()=>{const p=W().pos,d=BD.DIRS[p.face];return [p.x+d[0],p.y+d[1]];};
   const inMap=(m,x,y)=>x>=0&&y>=0&&x<m.w&&y<m.h;
@@ -177,10 +179,11 @@
   /* o que o botão A faz neste quadrado */
   function probe(x,y){
     const m=W().cur;if(!inMap(m,x,y))return null;const k=y*m.w+x,o=OCC.get(k),v=cell(x,y);
-    if(ui.tool==="martelo"&&ui.build)return ui.build==="tirar"?(removable(x,y)?"remove":null):canBuild(x,y)?"build":null;
+    if(ui.tool==="martelo")return canBuild(x,y)?"build":null;
+    if(ui.tool==="pa"&&removable(x,y))return "remove";
     if(o&&!o.obj&&o.kind!=="muda")return "hit";
-    if(v?.t==="c"){if(grown(v,x,y)>=durOf(v))return "harvest";return wetNow(v,x,y)?null:"water";}
-    if(v?.t==="q"){if(ui.tool==="regador")return wetNow(v,x,y)?null:"water";return "plant";}
+    if(v?.t==="c"){if(grown(v,x,y)>=durOf(v))return "harvest";return ui.tool==="pa"||wetNow(v,x,y)?null:"water";}
+    if(v?.t==="q"){if(ui.tool==="mao")return null;if(ui.tool==="regador")return wetNow(v,x,y)?null:"water";return "plant";}
     if(m.wet?.[k]&&ui.tool==="regador"&&ui.water<wmax())return "fill";
     if((ui.tool==="enxada"||ui.tool==="sementes")&&canTill(x,y))return "till";
     return null;
@@ -193,7 +196,7 @@
       const h=hits.get(k)||{n:0,max};h.max=max;h.n++;h.t=clock;hits.set(k,h);shake.set(k,clock);noise(snd);const big=/^(tree|pine)$/.test(o.kind);dust(o.x+(o.w>1?.5:0),o.y,DUST[snd]);if(big)dust(o.x+.5,o.y-2,DUST.leaf,7,20);
       if(h.n<max)return;hits.delete(k);
       const i={},c={},kk=key(o.x,o.y);for(const q in drop)i[q]=R(...drop[q]);if(big&&Math.random()<.45)i.pinha=1;
-      const planted_=!o.wild&&o.day==null;c[kk]=big&&o.wild?{t:"st"}:big&&planted_?{t:"st"}:o.day!=null?{t:"x",d:o.day}:o.wild?{t:"x"}:null;
+      const planted_=!o.wild&&o.day==null;c[kk]=big&&o.wild?{t:"st"}:big&&planted_?{t:"st"}:o.day!=null?{t:"x",d:o.day}:o.wild?{t:"x"}:bare();
       if(big){fx.push({k:"fall",x:o.x,y:o.y,w:o.w||1,dx:o.dx-(o.cx&&o.a[6]>1?12:0),a:o.a,d:W().pos.x<=o.x?1:-1,t:clock});setTimeout(()=>noise("fall"),420);}
       const x=o.x,y=o.y;change(c,i).then(ok=>{if(!ok)return;let n=0;for(const q in i)pop(x,y,q,i[q],n++*1.9-.9);hud();
         const list=FIND[o.kind]||FIND[o.kind.replace(/\d/,"")]||(big?FIND.tree:null);if(o.kind==="mush")give(pick(["tiny-mushroom","tiny-mushroom","big-mushroom"]),1,x,y);else if(list&&Math.random()<luck)give(pick(list),1,x,y,1);});
@@ -202,17 +205,16 @@
   const itemImg=s=>{const i=new Image();i.src=A().itemSprite(s);return i;};
   function give(slug,n,x,y,rare){A().give(slug,n);if(rare)W().got(itemImg(slug),[`Você achou ${A().itemName(slug)}!`]);else{pop(x,y,"",n,.5,itemImg(slug));sfx("coin");}}
   function water(x,y){
-    if(ui.water<1){ui.tool="regador";hud();W().say("",["O regador está vazio. Encha no poço, no rio ou no lago."]);return;}
+    if(ui.water<1){setTool("regador");W().say("",["O regador está vazio. Encha no poço, no rio ou no lago."]);return;}
     W().swing("regador",()=>{noise("water");const p=W().pos,[dx,dy]=BD.DIRS[p.face],c={};for(let i=0;i<(S.cells["o:poco"]?3:1)&&ui.water>0;i++){const a=x+dx*i,b=y+dy*i,v=cell(a,b);if(!isSoil(v)||(i&&wetNow(v,a,b)))continue;c[key(a,b)]=v.t==="c"?{...v,g:Math.round(grown(v,a,b)),u:now(),w:now()+WET}:{t:"q",w:now()+WET};ui.water--;dust(a,b,DUST.water,6,20);}
       keepW();if(Object.keys(c).length)change(c);hud();});
   }
   const keepW=()=>{try{localStorage.setItem("hh-sitio-agua",ui.water);}catch(e){}};
   function fill(){W().swing("regador",()=>{ui.water=wmax();keepW();noise("water");hud();W().emote("💧");});}
   function plant(x,y){
-    const c=crop(ui.seed);if(!c){seedModal(s=>{ui.seed=s;ui.tool="sementes";hud();plant(x,y);});return;}
+    const c=crop(ui.seed);if(!c||ui.tool!=="sementes"){setTool("sementes");return;}
     if(planted()>=cap()){W().say("",[`O campo já tem ${cap()} plantas. Colha algumas, ou reforme o chalé e o celeiro para caber mais.`]);return;}
     if(money()<c.cost){W().say("",[`Faltam sementes: ${c.name} custa ₽ ${c.cost}.`]);return;}
-    ui.tool="sementes";hud();
     W().swing("sementes",()=>{const v=cell(x,y);if(v?.t!=="q")return;noise("dirt");trainer().money=money()-c.cost;hud();change({[key(x,y)]:{t:"c",c:ui.seed,g:0,u:now(),w:v.w||0,b:A().myName().slice(0,18)}}).then(ok=>{if(!ok)trainer().money=money()+c.cost;save();hud();});});
   }
   const scare=()=>Object.values(S.cells).some(v=>v.o==="espantalho"),lateOf=(v,x,y)=>(grown(v,x,y)-durOf(v))/H;
@@ -245,7 +247,9 @@
     W().swing("martelo",()=>{if(!canBuild(x,y))return;noise(b.c.pedra?"stone":b.path?"dirt":"wood");dust(x,y,DUST[b.c.pedra?"stone":b.path?"dirt":"wood"],7);
       change({[key(x,y)]:k==="muda"?{t:"m",a:now(),n:pick(["tree0","tree1","tree2","tree3","pine0","pine2"])}:{t:b.path?"p":"o",o:k,...(k==="placa"?{x:txt.slice(0,60)}:{})}},Object.keys(i).length?i:null).then(hud);});
   }
-  function remove(x,y){const r=removable(x,y);if(!r)return;const [a,b,v]=r,c=v.t==="m"?{pinha:1}:BUILD[v.o]?.c||{};W().swing("martelo",()=>{noise("wood");dust(x,y,DUST.dirt);change({[key(a,b)]:null},Object.keys(c).length?{...c}:null).then(ok=>{if(ok){let n=0;for(const q in c)pop(a,b,q,c[q],n++-.5);}hud();});});}
+  /* quadrado limpo: sem isto, a pedra ou o tronco que existia ali antes voltaria. O dia evita mato novo hoje */
+  const bare=()=>W().cur?.id==="sitio"?{t:"x",d:dayN()}:null;
+  function remove(x,y){const r=removable(x,y);if(!r)return;const [a,b,v]=r,c=v.t==="m"?{pinha:1}:BUILD[v.o]?.c||{};W().swing(ui.tool==="martelo"?"martelo":"pa",()=>{if(cell(a,b)!==v)return;noise(v.t==="o"?"wood":"dirt");dust(x,y,DUST.dirt);change({[key(a,b)]:bare()},Object.keys(c).length?{...c}:null).then(ok=>{if(ok){let n=0;for(const q in c)pop(a,b,q,c[q],n++-.5);}hud();});});}
   function info(o,x,y){
     if(o?.kind==="muda"){W().say("",["Uma muda crescendo. Vira árvore em uns dois dias."]);return true;}
     const v=o?.obj;if(v){if(v.o==="placa")W().say("Placa",[v.x||"…"]);else if(v.o==="fogueira")W().say("",["O fogo estala. Que quentinho…"],()=>W().emote("😄"));else if(v.o==="espantalho")W().say("",["O espantalho está de olho no campo."]);else if(v.o==="aspersor")W().say("",["Rega sozinho os quadrados em volta."]);else return false;return true;}
@@ -332,15 +336,20 @@
   const icon=n=>{icon.c=icon.c||{};if(!root)make();if(icon.c[n])return icon.c[n];const im=icon.im=icon.im||Object.assign(new Image(),{src:document.querySelector('script[src*="sitio-v8"]')?"assets/world/atlas.png?v="+(W().version||""):"assets/world/atlas.png"});const a=AT[n];if(!a)return "";if(!im.complete||!im.naturalWidth){if(!icon.w){icon.w=1;im.addEventListener("load",()=>{hud();try{document.dispatchEvent(new CustomEvent("hh:sitio-icons"));}catch(e){}if(ui.modal)ui.repaint?.();});}return "";}const c=document.createElement("canvas"),k=Math.max(26,a[2],a[3]);c.width=c.height=k;const g=c.getContext("2d");g.drawImage(im,a[0],a[1],a[2],a[3],Math.round((k-a[2])/2),Math.round((k-a[3])/2),a[2],a[3]);return icon.c[n]=c.toDataURL();};
   const ico=(n,s=26)=>`<img src="${icon(n)}" alt="" width="${s}" height="${s}">`;
   const cropImg=s=>{const c=crop(s);return !c?ico("ic_sementes"):c.custom?`<i class="emo">${esc(c.icon||"🌱")}</i>`:`<img src="${esc(A().itemSprite(s))}" alt="" width="30" height="30">`;};
-  const TOOLS=[["enxada","Enxada"],["regador","Regador"],["sementes","Sementes"],["martelo","Construir"]];
+  const TOOLS=[["mao","Mão"],["enxada","Enxada"],["regador","Regador"],["sementes","Sementes"],["pa","Pá"],["martelo","Construir"]];
+  const BCAT=[["chao","Caminhos",["cterra","cpedra","ctabua","ctijolo"]],["util","Úteis",["cerca","portao","lampiao","aspersor","espantalho","placa","muda"]],["flor","Plantas",["flor0","flor1","flor2","flor3","girassol","bush0","bush2","vaso"]],["deco","Enfeites",["banco","mesa","fogueira","barril","feno","arcoflor","fonte"]]];
+  const SEEDS=()=>{const c=A();return [...c.CROPS.map(q=>q.slug),...(c.state.customCrops||[]).map(q=>`c:${q.id}`)];};
+  const mem=(k,v)=>{try{if(v==null)return localStorage.getItem("hh-sitio-"+k)||"";localStorage.setItem("hh-sitio-"+k,v);}catch(e){}return "";};
   function make(){
     root=document.createElement("div");root.className="st8";root.hidden=true;
-    root.innerHTML=`<div class="w8-wrap"><div data-slot></div><div class="w8-top"><div class="w8-info"><b>Sítio</b></div><div class="w8-sky"></div><div class="st8-mats"></div><div class="w8-bar"></div></div><div class="st8-build" hidden></div><div class="st8-hot"></div><div class="st8-modal" hidden></div></div>`;
+    root.innerHTML=`<div class="w8-wrap"><div data-slot></div><div class="w8-top"><div class="w8-info"><b>Sítio</b></div><div class="w8-sky"></div><div class="st8-mats"></div><div class="w8-bar"></div></div><div class="st8-cats" hidden></div><div class="st8-build" hidden></div><div class="st8-hot"></div><div class="st8-modal" hidden></div></div>`;
     document.body.appendChild(root);root.addEventListener("click",click);
     root.addEventListener("submit",e=>{e.preventDefault();const f=e.target.dataset.f,i=e.target.querySelector("input");if(f==="note"&&i.value.trim()){const v=i.value;closeModal();run(async()=>{await A().postMural(v);W().say("",["Recado pregado no mural!"]);});}if(f==="text"){const cb=ui.cb;closeModal();cb?.(i.value.trim());}});
     window.addEventListener("keydown",e=>{if(!on||hidden()||ui.pory||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName||"")&&e.key!=="Escape")return;
-      if(e.key==="Escape"){if(ui.modal){e.preventDefault();closeModal();}else if(ui.tool==="martelo"){ui.tool="enxada";hud();}return;}if(ui.modal)return;
-      const i="1234".indexOf(e.key);if(i>=0&&e.key){e.preventDefault();tool(TOOLS[i][0]);}},true);
+      if(e.key==="Escape"){if(ui.modal){e.preventDefault();closeModal();}else if(ui.tool!=="mao")setTool("mao");return;}if(ui.modal)return;
+      if(W().cur?.casa||W().talking)return;const i="123456".indexOf(e.key);if(i>=0&&e.key){e.preventDefault();tool(TOOLS[i][0]);}else if(e.key==="q"||e.key==="Q"){e.preventDefault();cycle(1);}else if(e.key==="["||e.key==="]"){e.preventDefault();cycleOpt(e.key==="]"?1:-1);}},true);
+    /* roda do mouse: troca a ferramenta no mapa; em cima da faixa, corre a faixa */
+    root.addEventListener("wheel",e=>{if(ui.modal||ui.pory||CA()?.editing||W().cur?.casa)return;const q=e.target.closest(".st8-build");if(q){if(!e.deltaX){q.scrollLeft+=e.deltaY;e.preventDefault();}return;}if(!e.target.closest(".st8-hot,.w8-cv")||e.ctrlKey||performance.now()-(ui.wh||0)<90||Math.abs(e.deltaY)<4)return;ui.wh=performance.now();e.preventDefault();cycle(e.deltaY>0?1:-1);},{passive:false});
     PORY=porySetup();
   }
   /* o mesmo Pory da exploração: PC, cura e venda, com a Vida da equipe e os "comprar de volta" que valem lá */
@@ -348,7 +357,12 @@
   function porySetup(){const X=()=>window.hhExplore?.state||{};return window.hhPory?.({ui,X,save,render:hud,renderAll:()=>renderAll(),trainer,exp:()=>X().exp||null,invItems:()=>trainer().inventory?.items||[],itemSprite:s=>A().itemSprite(s),
     catalog:()=>typeof POKEAPI_ITEM_BY_SLUG==="undefined"?null:POKEAPI_ITEM_BY_SLUG,pImg:p=>A()?.pImg?.(p)||p.imageUrl||"",dexOf:p=>{try{return Number(officialPokedexId(p))||0;}catch(e){return 0;}},esc,sfx,blocked:()=>HOOKS.blocked()})||null;}
   const hidden=()=>document.body.classList.contains("ch7-open")||document.body.classList.contains("cg7-open")||!root||root.hidden;
-  function tool(k){if(k==="sementes"&&(ui.tool==="sementes"||!crop(ui.seed))){seedModal(s=>{ui.seed=s;ui.tool="sementes";hud();});return;}ui.tool=ui.tool===k&&k==="martelo"?"enxada":k;sfx("select");hud();W().focus();}
+  /* tocar na ferramenta que já está na mão guarda ela */
+  function tool(k){setTool(ui.tool===k&&k!=="mao"?"mao":k);sfx("select");W().focus();}
+  function setTool(k){if(!TOOLS.some(q=>q[0]===k))k="mao";ui.tool=k;if(k==="sementes"&&!crop(ui.seed))ui.seed=SEEDS()[0];mem("ferramenta",k);mem("semente",ui.seed||"");ui.see=1;hud();}
+  function cycle(n){const i=TOOLS.findIndex(q=>q[0]===ui.tool);setTool(TOOLS[(i+n+TOOLS.length)%TOOLS.length][0]);sfx("select");}
+  /* troca a semente ou a construção sem abrir nada: teclas [ e ] */
+  function cycleOpt(n){const L=ui.tool==="sementes"?SEEDS():ui.tool==="martelo"?BCAT.find(q=>q[0]===ui.bcat)[2]:null;if(!L)return;const k=ui.tool==="sementes"?"seed":"build";ui[k]=L[(L.indexOf(ui[k])+n+L.length)%L.length];if(k==="seed")mem("semente",ui.seed);ui.see=1;sfx("select");hud();}
   function hud(){
     if(!on||!root)return;const inC=!!W().cur?.casa;root.classList.toggle("inc",inC);const b=A().BRT(),wx=wxAt(now()),tk=dayTk();
     root.querySelector(".w8-info").innerHTML=`<b>${inC?esc(CA().here()?CA().title(CA().here()):W().cur.name):W().cur?.id==="sitio-estufa"?"Estufa":"Sítio"}</b>${inC?"":`<small>${planted()}/${cap()} plantas</small>`}`;
@@ -356,9 +370,14 @@
     root.querySelector(".st8-mats").innerHTML=MATS.map(k=>`<span title="${MN[k]}">${ico("ic_"+k,22)}<b>${S.store[k]||0}</b></span>`).join("")+`<span title="Seu dinheiro"><i>₽</i><b>${money().toLocaleString("pt-BR")}</b></span>`;
     const peers=(W().peers||[]).length;
     root.querySelector(".w8-bar").innerHTML=[["panel","🏡","Chalé"],inC?["deco","🛋️","Decorar"]:["map","🗺️","Mapa",W().miniOn()],...(PORY?[["pory","","Pory"]]:[]),["emote","💬",peers?`Grupo ${peers+1}`:"Falar"],["run","👟","Correr",W().running],["exit","🚪","Sair"]].map(([k,i,n,p])=>`<button type="button" data-st="${k}" ${k==="pory"?`class="py-call" title="Chamar o Pory: PC, cura e venda"`:""} ${p!=null?`aria-pressed="${!!p}"`:""}><i>${i}</i><span>${n}</span></button>`).join("");
-    root.querySelector(".st8-hot").innerHTML=TOOLS.map(([k,n],i)=>`<button type="button" data-st="tool" data-v="${k}" aria-pressed="${ui.tool===k}" aria-label="${n}" title="${n}">${k==="sementes"?cropImg(ui.seed):ico("ic_"+k,34)}${k==="regador"?`<em><i style="width:${Math.round(100*ui.water/wmax())}%"></i></em>`:""}<small>${i+1}</small></button>`).join("");
-    const q=root.querySelector(".st8-build"),sh=ui.tool==="martelo"&&W().cur?.id==="sitio";q.hidden=!sh;root.classList.toggle("bld",sh);
-    if(sh){const x=q.scrollLeft;q.innerHTML=`<button type="button" data-st="build" data-v="tirar" aria-pressed="${ui.build==="tirar"}"><span class="x">✕</span><b>Tirar</b><small>devolve</small></button>`+Object.entries(BUILD).map(([k,o])=>{const c=Object.entries(o.c),ok=c.every(([m,n])=>(S.store[m]||0)>=n);return `<button type="button" data-st="build" data-v="${k}" class="${ok?"":"no"}" aria-pressed="${ui.build===k}">${ico(o.path?k+"0":k==="cerca"?"cpost":k==="portao"?"cporta0":k==="fogueira"?"fogueira0":k==="muda"?"muda0":k,38)}<b>${o.n}</b><small>${c.length?c.map(([m,n])=>`${ico("ic_"+m,16)}${n}`).join(" "):"grátis"}</small></button>`;}).join("");q.scrollLeft=x;}
+    root.querySelector(".st8-hot").innerHTML=TOOLS.map(([k,n],i)=>`<button type="button" data-st="tool" data-v="${k}" aria-pressed="${ui.tool===k}" aria-label="${n}" title="${n} (${i+1})">${k==="sementes"&&crop(ui.seed)?cropImg(ui.seed):ico("ic_"+k,34)}${k==="regador"?`<em><i style="width:${Math.round(100*ui.water/wmax())}%"></i></em>`:""}<small>${i+1}</small><b>${n}</b></button>`).join("");
+    // faixa de cima: sementes ou construções, sempre à mão
+    const q=root.querySelector(".st8-build"),out=W().cur?.id==="sitio",sd=ui.tool==="sementes"&&(out||W().cur?.id==="sitio-estufa"),sh=ui.tool==="martelo"&&out;q.hidden=!sh&&!sd;root.classList.toggle("bld",sh||sd);root.classList.toggle("cats",sh);
+    const ct=root.querySelector(".st8-cats");ct.hidden=!sh;if(sh)ct.innerHTML=BCAT.map(([k,n])=>`<button type="button" data-st="bcat" data-v="${k}" aria-pressed="${ui.bcat===k}">${n}</button>`).join("");
+    if(sd||sh){const x=q.scrollLeft;
+      q.innerHTML=sd?SEEDS().map(s=>{const c=crop(s);return `<button type="button" data-st="pickseed" data-v="${esc(s)}" class="${money()<c.cost?"no":""}" aria-pressed="${ui.seed===s}">${cropImg(s)}<b>${esc(c.name.replace(/ Berry$/,""))}</b><small>₽ ${c.cost} · ${String(Math.round(durOf({c:s})/H*10)/10).replace(".",",")}h</small></button>`;}).join("")
+        :BCAT.find(z=>z[0]===ui.bcat)[2].map(k=>{const o=BUILD[k],c=Object.entries(o.c),ok=c.every(([m,n])=>(S.store[m]||0)>=n);return `<button type="button" data-st="build" data-v="${k}" class="${ok?"":"no"}" aria-pressed="${ui.build===k}">${ico(o.path?k+"0":k==="cerca"?"cpost":k==="portao"?"cporta0":k==="fogueira"?"fogueira0":k==="muda"?"muda0":k,38)}<b>${o.n}</b><small>${c.length?c.map(([m,n])=>`${ico("ic_"+m,16)}${n}`).join(" "):"grátis"}</small></button>`;}).join("");
+      root.style.setProperty("--tray",q.offsetHeight+"px");q.scrollLeft=x;if(ui.see){ui.see=0;const b=q.querySelector('[aria-pressed="true"]');if(b)q.scrollLeft=b.offsetLeft-(q.clientWidth-b.offsetWidth)/2;}}
   }
   function modal(title,html,re){ui.modal=title;ui.repaint=re||null;const q=root.querySelector(".st8-modal");q.hidden=false;q.innerHTML=`<div class="st8-card" role="dialog" aria-label="${esc(title)}"><header><b>${esc(title)}</b><button type="button" data-st="close" aria-label="Fechar">✕</button></header>${html}</div>`;W().stop();q.querySelector("button[data-st]:not([data-st=close]):not([disabled]),input")?.focus({preventScroll:true});}
   function closeModal(){ui.modal="";const q=root.querySelector(".st8-modal");q.hidden=true;q.innerHTML="";W().focus();}
@@ -372,6 +391,7 @@
   function click(e){
     if(e.target.classList.contains("st8-modal")){closeModal();return;}const b=e.target.closest("[data-st]");if(!b||b.disabled)return;const k=b.dataset.st,v=b.dataset.v;
     if(k==="close")closeModal();else if(k==="tool")tool(v);else if(k==="build"){ui.build=v;sfx("select");hud();W().focus();}
+    else if(k==="pickseed"){ui.seed=v;mem("semente",v);sfx("select");hud();W().focus();}else if(k==="bcat"){ui.bcat=v;const L=BCAT.find(q=>q[0]===v)[2];if(!L.includes(ui.build))ui.build=L[0];ui.see=1;sfx("select");hud();W().focus();}
     else if(k==="seed"){const cb=ui.cb;closeModal();sfx("select");cb?.(v);}
     else if(k==="deliver")deliver();
     else if(k==="panel")A().openOver("inicio");else if(k==="deco")CA().edit();else if(k==="map"){W().toggleMini();hud();W().focus();}else if(k==="emote")W().emotes();else if(k==="run"){W().toggleRun();hud();W().focus();}else if(k==="pory")PORY?.call();else if(k==="exit")close();
@@ -385,12 +405,14 @@
     cond:()=>({wk:wxAt(now()),tk:dayTk()}),known:()=>true,
     follow(){const p=team().find(q=>Number(q.apiData?.pokemonId||0)>0)||team()[0];if(!p)return null;const id=(()=>{try{return Number(officialPokedexId(p))||0;}catch(e){return 0;}})(),u=A()?.pImg?.(p)||p.imageUrl||"";const S_="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/";return {key:p.id+u.slice(-20),id,shiny:!!p.shiny,urls:[...(id&&id<=807?[`${S_}versions/generation-vii/icons/${id}.png`]:[]),...(id&&id<=905?[`${S_}versions/generation-viii/icons/${id}.png`]:[]),...(id?[`${S_}${id}.png`]:[]),u].filter(Boolean)};},
     pet(){},surfer,fished,use(m,x,y,a){if(!m.casa)return use(m,x,y,a);const r=RS.find(q=>q.map===m.id&&Math.round(q.px/T)===x&&Math.round(q.py/T)===y);if(r){pet(r);return true;}return CA().use(m,x,y,a);},
+    /* no celular a faixa de sementes e construções ocupa o meio: a câmera sobe o treinador */
+    lift:()=>innerWidth<700&&root?.classList.contains("bld")&&!root.classList.contains("inc")?(root.classList.contains("cats")?.17:.1):0,
     cam:(...a)=>CA()?.cam(...a),point:(...a)=>CA()?.point(...a),tap:()=>CA()?.tap(),onStep(m){if(m.casa){const k=CA().here();if(k!==HOOKS.zk){HOOKS.zk=k;hud();}}},
     hint(m,x,y,a){if(m.casa)return RS.some(q=>q.map===m.id&&Math.round(q.px/T)===x&&Math.round(q.py/T)===y)?"Fazer carinho":CA().hint(m,x,y,a);if(a)return a.t==="canteiro"?(()=>{const s=A().state,p=s.plots[a.i];return a.i>=s.plots.length?"Olhar":!p?"Plantar":now()>=p.end?"Colher":now()-Number(p.wt||0)>4*H?"Regar":"Olhar";})():ACTN[a.t]||"";if(RS.some(q=>q.map===m.id&&Math.round(q.px/T)===x&&Math.round(q.py/T)===y))return "Fazer carinho";const k=probe(x,y),o=OCC.get(y*m.w+x);if(k)return k==="hit"?HINT.hit(o):HINT[k];if(o?.obj)return ({placa:"Ler",fogueira:"Olhar",aspersor:"Olhar",espantalho:"Olhar"})[o.obj.o]||"";return cell(x,y)?.t==="c"?"Olhar":"";},
     /* segurar o A repete o golpe */
-    again(){if(W().cur?.casa)return false;const [x,y]=front(),k=probe(x,y);return k==="hit"||(k==="water"&&ui.water>0)||(k==="till"&&ui.tool==="enxada");},
+    again(){if(W().cur?.casa)return false;const [x,y]=front(),k=probe(x,y);return k==="hit"||(k==="remove"&&cell(x,y)?.t!=="o")||(k==="plant"&&ui.tool==="sementes")||(k==="water"&&ui.water>0)||(k==="till"&&ui.tool==="enxada");},
     /* toque: árvore alta conta pela base */
-    pick(m,x,y){if(m.casa){const r=RS.find(q=>q.map===m.id&&Math.round(q.px/T)===x&&Math.abs(q.py/T-y-.5)<1.1);return r?[x,Math.round(r.py/T)]:CA().pick(m,x,y);}for(const j of [0,1,2]){const o=OCC.get((y+j)*m.w+x);if(o&&(j===0||o.a[3]>40+j*12))return [x,y+j];}const v=cell(x,y);if(v?.t==="c"||v?.t==="q"||(v&&ui.tool==="martelo")||(/enxada|sementes/.test(ui.tool)&&false))return [x,y];if(RS.some(q=>q.map===m.id&&Math.round(q.px/T)===x&&Math.abs(q.py/T-y-.5)<1.1))return [x,Math.round(RS.find(q=>Math.round(q.px/T)===x).py/T)];return null;},
+    pick(m,x,y){if(m.casa){const r=RS.find(q=>q.map===m.id&&Math.round(q.px/T)===x&&Math.abs(q.py/T-y-.5)<1.1);return r?[x,Math.round(r.py/T)]:CA().pick(m,x,y);}for(const j of [0,1,2]){const o=OCC.get((y+j)*m.w+x);if(o&&(j===0||o.a[3]>40+j*12))return [x,y+j];}const v=cell(x,y);if(v?.t==="c"||v?.t==="q"||(v&&/martelo|pa/.test(ui.tool)))return [x,y];if(RS.some(q=>q.map===m.id&&Math.round(q.px/T)===x&&Math.abs(q.py/T-y-.5)<1.1))return [x,Math.round(RS.find(q=>Math.round(q.px/T)===x).py/T)];return null;},
     water(m,{surf,fish}){const su=!surf&&surfer(),O=[];if(fish)O.push(["fish","Pescar"]);if(su)O.push(["surf",`Surfar com ${su.name}`]);const go=v=>{if(v==="fish")setTimeout(()=>W().fish(1.1),40);else if(v==="surf")setTimeout(()=>W().surf(su),40);};if(O.length===1){go(O[0][0]);return;}if(O.length)W().say("",["O que fazer?"],go,[...O,["no","Nada"]]);},
     onMap(m){PORY?.onMap();baseMap=null;refresh();hud();},tick(dt,m){stepRes(dt,m);},onMini:hud,onRun:hud,onPeers:hud,
     leave(k){if(k==="sair"){close();return;}if(k==="casa"){sfx("page");CA().go();}else if(k==="fora"){sfx("page");W().enter("sitio",52,31,"down",{door:1});}},
@@ -401,13 +423,14 @@
   async function open(dest,build){
     if(typeof dest!=="string")dest="";const c=A();if(!c?.state){toast("Abra o chalé primeiro.");return;}if(!root)make();if(on){if(dest){await CA().go(dest);if(build)CA().edit(dest);}return;}
     window.hhChalet.close();try{ui.water=Math.min(wmax(),Number(localStorage.getItem("hh-sitio-agua")??20));}catch(e){}
+    ui.seed=crop(mem("semente"))?mem("semente"):"";{const k=mem("ferramenta");ui.tool=TOOLS.some(q=>q[0]===k)?k:"mao";ui.see=1;}
     on=true;prev=W().hooks;root.hidden=false;document.body.classList.add("st8-open");W().stop();W().setup(HOOKS);S.rev=-1;S.loaded=false;flagKey="";RS=[];syncRes();
     const wait=pull();await Promise.race([wait,new Promise(r=>setTimeout(r,5000))]);if(!on)return;if(!S.loaded){toast(S.err||"O sítio não abriu. Tente de novo.");close();return;}
     window.hhSitioFlags=flags();flagKey=JSON.stringify(flags());W().drop("sitio");W().drop("sitio-estufa");
     W().mount(root.querySelector("[data-slot]"));for(const k of ["sitio-casa","sitio-cima"])W().drop(k);if(dest)await CA().go(dest,{now:1,force:1});else await W().enter("sitio",52,32,"down",{now:1,force:1});W().connect();W().follow();hud();W().focus();sfx("page");if(dest&&build)CA().edit(dest);autoWork();
     clearInterval(iv);let n=0;iv=setInterval(()=>{if(!on){clearInterval(iv);return;}if(document.hidden)return;n++;hud();if(n%2===0)refresh();if(n%5===0)pull().then(()=>{if(leader())autoWork();});if(n%9===0)A().load().then(()=>{syncRes();refresh();}).catch(()=>{});},3000);
     let first=true;try{first=!localStorage.getItem("hh-sitio-oi");localStorage.setItem("hh-sitio-oi","1");}catch(e){}
-    if(first&&!dest)W().say("",["Este é o Sítio do Chalé. Faz tempo que ninguém cuida: tem mato, pedra e tronco por todo lado.","Chegue perto e aperte A (ou Z). A ferramenta certa sai sozinha. Segurar o botão continua batendo.","Com a Enxada, prepare a terra. Depois plante e regue. Planta seca cresce bem devagar.","Madeira, pedra e fibra vão para o celeiro de todos. No Construir dá para fazer cerca, caminho, lampião e mais.","As placas amarelas com martelo são obras: elas abrem lugares novos."]);
+    if(first&&!dest)W().say("",["Este é o Sítio do Chalé. Faz tempo que ninguém cuida: tem mato, pedra e tronco por todo lado.","Chegue perto e aperte A (ou Z). A ferramenta certa sai sozinha. Segurar o botão continua batendo.","Com a Enxada, prepare a terra. Depois plante e regue. Planta seca cresce bem devagar. A Pá desfaz terra arada, caminho e enfeite.","Madeira, pedra e fibra vão para o celeiro de todos. No Construir dá para fazer cerca, caminho, lampião e mais.","As placas amarelas com martelo são obras: elas abrem lugares novos."]);
   }
   function close(){if(!on)return;CA()?.leave(true);on=false;flush();clearInterval(iv);if(ui.modal)closeModal();root.hidden=true;document.body.classList.remove("st8-open");W().vanish();W().stop();W().setup(prev&&prev!==HOOKS?prev:{});W().connect();W().el.remove();const w=root.querySelector(".w8-wrap");if(!w.querySelector("[data-slot]")){const d=document.createElement("div");d.dataset.slot="";w.prepend(d);}try{document.dispatchEvent(new CustomEvent("hh:render"));}catch(e){}}
   /* resumo do campo para o menu do chalé */

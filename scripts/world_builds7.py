@@ -27,3 +27,8 @@ c = CC(46, 44); c.ell(22.5, 21.5, 21, 21, P("#4a4654", "#34313d", "#2c2934", "#2
 # posto do Pory: base de recarga nos Centros Pokémon; o Pory flutua por cima (pory-v8.js)
 c = CC(48, 40); b = 35; RP = P("#f4b4c0", "#dd5a6c", "#b4405a", "#7c3048", "#4c1c30"); BP = P("#c4e8f2", "#7cc4e0", "#50a4c9", "#3c84a8", "#2a6080")
 c.ell(23.5, b - 5, 21, 6.4, RP); c.ell(23.5, b - 8, 21, 6.4, BP); c.ell(23.5, b - 9, 15, 4, IRON); c.ell(23.5, b - 9.4, 10, 2.4, CYN); c.box(8, b - 6, 9, b - 3, "#fdca69"); c.box(38, b - 6, 39, b - 3, "#fdca69"); c.box(21, b - 3, 26, b - 1, "#fdca69"); c.ring(OUTW); c.eshadow(24, b, 21, 4, 80); reg("postopory", c, 1, 1, 12, 35, light="a")
+# pá do sítio (tirar terra arada, caminho e enfeite)
+def i_shovel(c):
+    c.line(20, 3, 11, 13, WOOD[1]); c.line(21, 3, 12, 13, WOOD[3]); c.line(17, 2, 22, 6, WOOD[0]); c.line(17, 3, 22, 7, WOOD[3])
+    c.poly([(7, 10), (15, 17), (12, 22), (5, 24), (2, 21), (3, 14)], IRON[1]); c.poly([(11, 14), (15, 17), (12, 22), (5, 24)], IRON[3]); c.line(4, 15, 4, 20, IRON[0]); c.line(5, 21, 11, 14, IRON[4])
+ici("pa", i_shovel)
