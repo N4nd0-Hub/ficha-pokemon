@@ -87,12 +87,16 @@
   const EXTRA=[{id:"ranger",n:"Explorador",color:"#4f9a6a"},{id:"scout",n:"Exploradora",color:"#3fb8b8"}];
   const ALL=[...LIST,...EXTRA];
   const ORDER=["virgil","faye","juniper","owen","adson","kiichi","ranger","scout"],COL={down:0,left:4,right:4,up:8};
-  const sheet=new Image();let sheetOk=false;
+  const sheet=new Image(),poses=new Image();let sheetOk=false,posesOk=false;
+  const POSE={run1:4,run2:5,up:6,rod:7,ride:8,swim1:9,swim2:10,sleep:11,wave1:12,wave2:13};
+  function loadPoses(){if(poses.src)return;poses.onload=()=>{posesOk=true;for(const [key,c] of cache){const [id,dir,fr]=key.split("|");if(fr>=4)paintSheet(c,id,dir,Number(fr));}};poses.src="assets/chalet/trainer-poses.png?v=20261223u1";}
   function paintSheet(c,id,dir,frame){
     const row=ORDER.indexOf(id);if(row<0||!sheetOk)return false;
-    const g=c.getContext("2d");g.clearRect(0,0,SW,SH);g.imageSmoothingEnabled=false;g.save();
+    const g=c.getContext("2d");g.clearRect(0,0,SW,SH);g.imageSmoothingEnabled=false;
+    // quadros 4 em diante são as poses do mundo (correr, erguer, pescar, montar, nadar, dormir, acenar)
+    const pose=frame>=4&&posesOk;if(frame>=4&&!pose)frame=0;g.save();
     if(dir==="right"){g.translate(SW,0);g.scale(-1,1);}
-    g.drawImage(sheet,((COL[dir]??0)+Math.max(0,Math.min(3,frame|0)))*SW,row*SH,SW,SH,0,0,SW,SH);g.restore();return true;
+    if(pose)g.drawImage(poses,(({down:0,left:10,right:10,up:20})[dir]+Math.min(9,frame-4))*SW,row*SH,SW,SH,0,0,SW,SH);else g.drawImage(sheet,((COL[dir]??0)+Math.max(0,Math.min(3,frame|0)))*SW,row*SH,SW,SH,0,0,SW,SH);g.restore();return true;
   }
   sheet.onload=()=>{sheetOk=true;
     for(const [key,c] of cache){const [id,dir,fr]=key.split("|");paintSheet(c,id,dir,Number(fr));}
@@ -127,5 +131,5 @@
   const byName=n=>{const f=String(n||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();return LIST.find(x=>f===x.id||f.split(/\s+/).includes(x.id)||f.startsWith(x.id))||null;};
   const strips=new Map();
   function strip(id,dir="down"){const k=id+"|"+dir;let u=strips.get(k);if(!u){const c=document.createElement("canvas");c.width=SW*4;c.height=SH;const g=c.getContext("2d");[1,0,2,0].forEach((f,i)=>g.drawImage(canvas(id,dir,f),i*SW,0));u=c.toDataURL();strips.set(k,u);}return u;}
-  window.hhTrainerSprites={list:LIST,all:ALL,canvas,url,strip,byName,W:SW,H:SH};
+  window.hhTrainerSprites={POSE,loadPoses,list:LIST,all:ALL,canvas,url,strip,byName,W:SW,H:SH};
 })();

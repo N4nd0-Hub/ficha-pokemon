@@ -101,7 +101,7 @@
     b.path([[0,35],[14,35]],3,"frost").path([[8,35],[10,18],[26,10],[44,10],[62,12],[73,20],[75,36],[72,50],[58,59],[36,60],[16,54],[9,38]],2,"frost");
     // ilhas de neve: param quem escorrega
     for(const [x,y,rx,ry] of [[26,30,3.5,2.6],[38,22,4,2.6],[52,28,3.4,2.6],[60,40,4,3],[44,42,5,3.6],[30,48,3.6,2.6],[50,52,3.4,2.2],[64,26,2.6,2]])b.blob(x,y,rx,ry,"snow",.35);
-    b.blob(20,42,3,2,"water",.4).blob(56,46,2.6,1.8,"water",.4).blob(34,34,2.6,1.6,"water",.4);
+    b.blob(20,42,3,2,"water",.4).blob(56,46,2.6,1.8,"water",.4).blob(34,34,2.6,1.6,"water",.4).dive(33,33,"frost-fundo",31,8);
     b.tall("ts",16,22,4,4).tall("ts",30,12,6,2.4).tall("ts",56,10,6,2.4).tall("ts",73,29,3,5).tall("ts",70,52,5,4).tall("ts",46,60,6,2.4).tall("ts",22,57,6,2.4).tall("ts",10,46,4,4).tall("ts",44,41,3.4,2).tall("ts",60,40,2.6,2);
     b.m.boss=[44,43];b.obj("ice2",40,40).obj("ice1",48,41).obj("ninho",60,38).act(60,38,{t:"nest"}).obj("bau",52,27).act(52,27,{t:"chest"}).obj("fonteviva",72,34).act(72,34,{t:"spring"}).act(73,34,{t:"spring"});
     b.obj("fcarroca",38,21).obj("congelado0",30,47).act(30,47,{t:"say",say:["Ele patinava. Dá para ver pelo sorriso."]}).obj("congelado2",27,29).act(27,29,{t:"say",say:["Debaixo do gelo, uma sombra enorme passa bem devagar."]}).obj("ossos",50,51).obj("fbarril",13,33).obj("fcaixa",12,33);
