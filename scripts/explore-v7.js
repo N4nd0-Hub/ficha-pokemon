@@ -76,29 +76,29 @@
   };
 
   /* ---------- Elysius ---------- */
-  const MAP_W=320,MAP_H=200; // mapa em pixel art de Elysius feito no Pixelwright (assets/explore/elysius-map.png, 320×200)
+  /* pos = ponto no mapa, em pixels da arte (o tamanho de cada mapa está em MAPS) */
   const REGIONS={
-    sylphora:{id:"sylphora",name:"Sylphora",biome:"Floresta",icon:"tree",lv:[8,18],bst:450,color:"#3f9e57",pos:[70,146],
+    sylphora:{id:"sylphora",name:"Sylphora",biome:"Floresta",icon:"tree",lv:[8,18],bst:450,color:"#3f9e57",pos:[104,194],
       hash:"a51919ee15315c49f8330456d262f682e0dad875ef5eb991e8737a4bf59e939f",
-      desc:"A grande floresta do oeste de Elysius. Copas fechadas, riachos escondidos e muitos Pokémon Planta e Inseto.",
+      desc:"A grande floresta do oeste de Helikon. Copas fechadas, riachos escondidos e muitos Pokémon Planta e Inseto.",
       areas:[
         {id:"bosque",name:"Bosque das Fadas",types:["Grass","Bug","Fairy"],scene:"forest",tiles:{grass:5,tree:4,flower:3,path:2}},
         {id:"clareira",name:"Clareira dos Cogumelos",types:["Grass","Poison","Bug"],scene:"forest",tiles:{grass:5,tree:3,flower:2,path:2}},
         {id:"copa",name:"Copa Antiga",types:["Flying","Bug","Normal"],scene:"forest",tiles:{tree:6,grass:3,path:2}},
         {id:"riacho",name:"Riacho Sombreado",types:["Water","Grass","Ghost"],scene:"night",dusk:true,tiles:{water:4,tree:4,grass:3,path:1}}
       ]},
-    nerona:{id:"nerona",name:"Nerona",biome:"Mares",icon:"wave",lv:[10,22],bst:470,color:"#3d7fd6",pos:[104,186],
+    nerona:{id:"nerona",name:"Nerona",biome:"Mares",icon:"wave",lv:[10,22],bst:470,color:"#3d7fd6",pos:[172,275],
       hash:"7a7f741016923f894b1e85e3520e9419e0560978ee799d4c5b414886724996ae",
-      desc:"Os mares e a costa sul de Elysius, por onde passa a Rota do Dragão. Praias, recifes e grutas de maré.",
+      desc:"Os mares e a costa sul de Helikon, por onde passa a Rota do Dragão. Praias, recifes e grutas de maré.",
       areas:[
         {id:"praia",name:"Praia de Coral",types:["Water","Rock","Bug"],scene:"ocean",tiles:{sand:5,water:4,rock:2,path:1}},
         {id:"recifes",name:"Recifes Profundos",types:["Water","Poison"],scene:"ocean",dive:true,tiles:{water:8,rock:2,sand:2}},
         {id:"falesias",name:"Falésias do Vento",types:["Flying","Water","Normal"],scene:"sky",tiles:{rock:4,grass:3,cloud:2,water:2,path:1}},
         {id:"grutas",name:"Grutas da Maré",types:["Water","Dark","Ghost"],scene:"cave",dusk:true,tiles:{cave:5,water:4,rock:3}}
       ]},
-    altamuralha:{id:"altamuralha",name:"Altamuralha",biome:"Montanhas e Vales",icon:"rock",lv:[15,30],bst:530,color:"#a2763c",pos:[198,134],
+    altamuralha:{id:"altamuralha",name:"Altamuralha",biome:"Montanhas e Vales",icon:"rock",lv:[15,30],bst:530,color:"#a2763c",pos:[312,251],
       hash:"27d0f366944cfc59a9a50fe618e2629a12bae1ecc9df372f572f1099e79451ba",
-      desc:"A Grande Cidade na montanha, lar do Rochedo Eterno. Trilhas de pedra, vales de vento e cavernas de cristal no fim da Rota do Dragão.",
+      desc:"A primeira montanha de Dragons Peak e a sua Grande Cidade, lar do Rochedo Eterno. Aqui a Rota do Dragão deixa Helikon e começa a subir.",
       areas:[
         {id:"trilhas",name:"Trilhas da Muralha",types:["Rock","Ground","Fighting"],scene:"mountain",tiles:{rock:5,path:3,grass:2,cave:1}},
         {id:"vale",name:"Vale dos Ventos",types:["Flying","Normal","Grass"],scene:"sky",tiles:{grass:5,flower:2,cloud:2,path:2,rock:1}},
@@ -106,17 +106,17 @@
         {id:"rio",name:"Rio das Pedras",types:["Water","Ground","Rock"],scene:"mountain",tiles:{water:4,rock:3,grass:3,path:2}},
         {id:"encostas",name:"Encostas Floridas",types:["Grass","Fairy","Bug"],scene:"forest",tiles:{flower:4,grass:4,tree:2,rock:2}}
       ]},
-    frostrine:{id:"frostrine",name:"Frostrine",biome:"Montanhas Nevadas e Florestas Gélidas",icon:"snow",lv:[28,42],bst:560,color:"#7fb8d8",pos:[101,52],secret:true,
+    frostrine:{id:"frostrine",name:"Frostrine",biome:"Montanhas Nevadas e Florestas Gélidas",icon:"snow",lv:[28,42],bst:560,color:"#7fb8d8",pos:[352,168],secret:true,
       hash:"0ab3be77c78f4e6a394aa28818826e1a4df49e91b47b76b0e98b0ef93de8bbf0",
-      desc:"Além de Altamuralha, a neve cobre montanhas e florestas inteiras. O frio corta, e cada passo pesa.",
+      desc:"As montanhas geladas de Dragons Peak, acima de Altamuralha. A neve cobre florestas inteiras, o frio corta e cada passo pesa.",
       areas:[
         {id:"floresta",name:"Floresta Gélida",types:["Ice","Grass","Dark"],scene:"forest",tiles:{snow:4,tree:5,grass:1,path:2}},
         {id:"encostas",name:"Encostas Nevadas",types:["Ice","Rock","Steel"],scene:"mountain",tiles:{snow:6,rock:4,cave:1}},
         {id:"lago",name:"Lago Congelado",types:["Ice","Water"],scene:"ocean",dive:true,tiles:{water:5,snow:5,rock:1}}
       ]},
-    aelora:{id:"aelora",name:"Aelora",biome:"Pico de Dragons Peak",icon:"star",lv:[40,55],bst:600,color:"#c88bd8",pos:[266,50],secret:true,
+    aelora:{id:"aelora",name:"Aelora",biome:"Pico de Dragons Peak",icon:"star",lv:[40,55],bst:600,color:"#c88bd8",pos:[422,51],secret:true,
       hash:"bfcf344d4e62610c17a7d6749f56504ade33940c970db3bc6f91bed26e15e2aa",
-      desc:"O cume de Dragons Peak, onde a Rota do Dragão termina. Escarpas, ninhos nas nuvens e ruínas antigas.",
+      desc:"O topo da montanha mais alta de Dragons Peak, onde a Rota do Dragão termina. Escarpas, ninhos nas nuvens e ruínas antigas.",
       areas:[
         {id:"escarpas",name:"Escarpas do Dragão",types:["Dragon","Rock","Flying"],scene:"mountain",tiles:{rock:6,cloud:2,path:2,cave:1}},
         {id:"ninho",name:"Ninho das Nuvens",types:["Dragon","Flying","Fairy"],scene:"sky",tiles:{cloud:6,rock:3,flower:2}},
@@ -157,8 +157,8 @@
       ]}
   });
   const ORDER=["sylphora","nerona","altamuralha","frostrine","aelora","typhon","lethe","neoastra"];
-  const MAPS={elysius:{name:"Elysius",img:"assets/explore/elysius-map.png?v=20261218e1",alt:"Mapa em pixel art de Elysius"},
-    typhon:{name:"Terras de Typhon",img:"assets/explore/typhon-map.png?v=20261218d1",alt:"Mapa em pixel art das Terras de Typhon"}};
+  const MAPS={elysius:{name:"Elysius",w:480,h:300,title:"Planeta Elysius",img:"assets/explore/elysius-map.png?v=20261223p1",alt:"Mapa em pixel art do planeta Elysius: o continente de Helikon a oeste e as montanhas de Dragons Peak a leste"},
+    typhon:{name:"Terras de Typhon",w:320,h:200,img:"assets/explore/typhon-map.png?v=20261218d1",alt:"Mapa em pixel art das Terras de Typhon"}};
   const mapOf=id=>REGIONS[id]?.map||"elysius";
   const START="altamuralha";
 
@@ -851,7 +851,7 @@
   function close(){
     if(ui.cap&&ui.cap.C.inBattle){captureBack();return;}
     if(ui.busy)return;
-    root.hidden=true;document.body.classList.remove("ex7-open");clearInterval(tick);cancelAnimationFrame(ringRaf);
+    root.hidden=true;document.body.classList.remove("ex7-open");clearInterval(tick);
     refreshHub();
   }
   function hpBar(){
@@ -865,7 +865,7 @@
     const r=region();
     return `<header class="ex7-head ex9-head">
       <div class="ex9-brand"><span class="ex7-logo">${px("compass",34)}</span>
-        <div class="ex7-title"><b>Exploração</b><small>Elysius <i>›</i> <b>${esc(r.name)}</b></small></div></div>
+        <div class="ex7-title"><b>Exploração</b><small>${mapOf(r.id)==="typhon"?"Terras de Typhon":["sylphora","nerona"].includes(r.id)?"Helikon":"Dragons Peak"} <i>›</i> <b>${esc(r.name)}</b></small></div></div>
       <div class="ex9-status">${condChip()}${hpBar()}</div>
       <div class="ex9-acts"><button type="button" class="ex7-lookbtn" data-ex="looks" title="Trocar o boneco que anda no mapa" aria-label="Trocar boneco"><img src="${TS().url(myLook())}" alt=""></button>${campBtns()}
         <button type="button" class="ex7-back" data-ex="close" aria-label="Voltar para a Aventura">${px("door",16)} Aventura</button></div>
@@ -897,7 +897,7 @@
     const typhonOpen=gm.on||["typhon","lethe","neoastra"].some(known);
     let mp=ui.mapSel||mapOf(x.region);if(mp==="typhon"&&!typhonOpen)mp="elysius";
     const pins=ORDER.filter(id=>mapOf(id)===mp).map(id=>{const g=REGIONS[id];const k=known(id),here=id===x.region;
-      return `<div class="ex7-pin${here?" here":""}${k?"":" unknown"}${gm.on?" gm":""}" ${gm.on&&!here?`data-ex="gmgo" data-v="${id}" role="button" tabindex="0"`:""} style="left:${(g.pos[0]/MAP_W*100).toFixed(2)}%;top:${(g.pos[1]/MAP_H*100).toFixed(2)}%;--c:${g.color}" title="${k?esc(g.name+" · "+g.biome):"Região desconhecida"}">
+      return `<div class="ex7-pin${here?" here":""}${k?"":" unknown"}${gm.on?" gm":""}" ${gm.on&&!here?`data-ex="gmgo" data-v="${id}" role="button" tabindex="0"`:""} style="left:${(g.pos[0]/MAPS[mp].w*100).toFixed(2)}%;top:${(g.pos[1]/MAPS[mp].h*100).toFixed(2)}%;--c:${g.color}" title="${k?esc(g.name+" · "+g.biome):"Região desconhecida"}">
         <span class="ex7-pin-name"><span class="ex7-pin-ico">${k?px(g.icon,14):"<b>?</b>"}</span>${k?esc(g.name):"???"}</span>${here?`<span class="ex7-here">${px("pin",16)} você está aqui</span>`:""}</div>`;}).join("");
     return `<div class="ex7-body ex9${ui.mapBig?" big":""}">
       <aside class="ex9-left ex8-region" style="--c:${r.color}">
@@ -919,17 +919,16 @@
       </aside>
       <section class="ex9-center" aria-label="Mapa de ${MAPS[mp].name}">
         <div class="ex9-mapframe">
-          <div class="ex9-plaque"><span>${I8("compass",18)}</span><b>Mapa de ${MAPS[mp].name}</b>${typhonOpen?`<span class="ex10-maptabs" role="tablist">${Object.entries(MAPS).map(([k,m])=>`<button type="button" role="tab" aria-selected="${k===mp}" class="${k===mp?"on":""}" data-ex="mapsel" data-v="${k}">${esc(m.name)}</button>`).join("")}</span>`:""}<button type="button" class="ex9-travel" data-ex="pwd" title="Viajar com a senha do Mestre">${px("key",16)} Viajar</button><button type="button" class="ex9-zoom" data-ex="mapzoom" title="${ui.mapBig?"Diminuir o mapa":"Ampliar o mapa"}">${ui.mapBig?"⤡":"⤢"}</button></div>
+          <div class="ex9-plaque"><span>${I8("compass",18)}</span><b>${MAPS[mp].title||`Mapa de ${MAPS[mp].name}`}</b>${typhonOpen?`<span class="ex10-maptabs" role="tablist">${Object.entries(MAPS).map(([k,m])=>`<button type="button" role="tab" aria-selected="${k===mp}" class="${k===mp?"on":""}" data-ex="mapsel" data-v="${k}">${esc(m.name)}</button>`).join("")}</span>`:""}<button type="button" class="ex9-travel" data-ex="pwd" title="Viajar com a senha do Mestre">${px("key",16)} Viajar</button><button type="button" class="ex9-zoom" data-ex="mapzoom" title="${ui.mapBig?"Diminuir o mapa":"Ampliar o mapa"}">${ui.mapBig?"⤡":"⤢"}</button></div>
           <div class="ex7-mapimg ex10-map-${mp}"><img src="${MAPS[mp].img}" alt="${MAPS[mp].alt}" draggable="false">
             ${mp==="elysius"?`<span class="ex7-waves" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
-            <span class="ex7-maplabel" style="left:47%;top:93%">Rota do Dragão</span>
-            <span class="ex7-maplabel" style="left:14%;top:63%">Cidade de Helikon</span>
-            <span class="ex7-maplabel" style="left:6%;top:76%">Grande Concha</span>
-            <span class="ex7-maplabel big" style="left:41%;top:59%">E L Y S I U S</span>
-            ${known("frostrine")?"":`<span class="ex7-fog" style="left:-2%;top:-4%;width:68%;height:48%"></span>`}
-            ${known("aelora")?"":`<span class="ex7-fog" style="left:69%;top:0%;width:33%;height:86%"></span>`}
-            <span class="ex7-maplabel peak" style="left:88%;top:52%">Dragons Peak</span>
-            ${typhonOpen?`<button type="button" class="ex10-goto" style="left:96%;top:14%" data-ex="mapsel" data-v="typhon" title="Ver as Terras de Typhon">Terras de Typhon ➜</button>`:""}`
+            <span class="ex7-maplabel big land" style="left:42.5%;top:40%">Helikon</span>
+            <span class="ex7-maplabel big peak" style="left:86%;top:71%">Dragons<br>Peak</span>
+            <span class="ex7-maplabel" style="left:39%;top:74.5%">Rota do Dragão</span>
+            <span class="ex7-maplabel" style="left:11.5%;top:87.5%">Cidade de Helikon</span>
+            <span class="ex7-maplabel" style="left:7%;top:94%">Grande Concha</span>
+            ${["frostrine","aelora"].map(k=>known(k)?"":`<img class="ex9-fogimg f-${k}" src="assets/explore/fog-${k}.png?v=20261223p1" alt="" draggable="false">`).join("")}
+            ${typhonOpen?`<button type="button" class="ex10-goto" style="left:93%;top:90%" data-ex="mapsel" data-v="typhon" title="Ver as Terras de Typhon">Terras de Typhon ➜</button>`:""}`
             :`<span class="ex10-heat" aria-hidden="true"></span><span class="ex10-dust" aria-hidden="true"><i></i><i></i><i></i></span><span class="ex10-shield" aria-hidden="true"></span>
             <span class="ex7-maplabel big" style="left:50%;top:94%">T E R R A S &nbsp; D E &nbsp; T Y P H O N</span>
             <span class="ex7-maplabel" style="left:58%;top:7%">Monte Typhon</span>
