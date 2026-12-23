@@ -97,7 +97,7 @@
     try{renderAll();}catch(e){}
     UI().render();
   }
-  function teach(id,p){
+  function teach(id,p,opt={}){
     const it=invItems().find(i=>i.id===id);if(!it?.tm||!p)return;
     const mv=it.tm.move;
     if((p.moves||[]).some(m=>slugOf(m.name)===slugOf(mv.name))){toast(`${p.name} já sabe ${mv.name}.`);return;}
@@ -105,11 +105,12 @@
     const v=verdict(p,mv);if(v.pending){toast("Ainda conferindo se o golpe é legal…");return;}
     const isLegal=!!v.legal;
     p.trainingMoves=Array.isArray(p.trainingMoves)?p.trainingMoves:[];
-    p.trainingMoves.push({id:typeof uid==="function"?uid():"t"+Date.now(),name:mv.name,elementType:mv.type,category:mv.category,power:mv.power,powerLabel:mv.powerLabel,
+    p.trainingMoves.push({id:opt.tid?opt.tid:typeof uid==="function"?uid():"t"+Date.now(),name:mv.name,elementType:mv.type,category:mv.category,power:mv.power,powerLabel:mv.powerLabel,
       accuracy:mv.accuracy,accuracyLabel:mv.accuracyLabel,alwaysHits:mv.alwaysHits,effectChance:mv.effectChance,description:mv.description,source:mv.source,tags:[...(mv.tags||[])],
       learnableBy:[...(mv.learnableBy||[])],learnRule:mv.learnRule,trainingType:isLegal?"tm":"tm-illegal",successes:0,required:isLegal?1:3,active:false,fromTm:it.name});
     it.qty=Math.max(0,Number(it.qty||0)-1);
     save();try{renderAll();}catch(e){}
+    if(opt.quiet)return;
     sfx("select");
     toast(isLegal?`💿 ${p.name} começou a treinar ${mv.name}: aprende com 1 sucesso (página 02 · Treino).`:`💿 ${p.name} começou a treinar ${mv.name} (ilegal): precisa de 3 treinos, 3 dias na mesa.`);
     UI().render();
@@ -236,5 +237,5 @@
         gift.cName="";gift.cDesc="";UI().render();}
     }
   });
-  window.hhTmForge={tms,verdict,teach};
+  window.hhTmForge={tms,verdict,teach,moves:p=>{const k=String(p.id);return setCache.has(k)?Promise.resolve(setCache.get(k)):speciesMoves(p).then(s=>{if(s)setCache.set(k,s);return s;});}};
 })();

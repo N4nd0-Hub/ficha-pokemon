@@ -158,14 +158,14 @@
   notes.addEventListener("input",paintNotes);
 
   /* ---------- ações ---------- */
-  function learn(p,t){
+  function learn(p,t,quiet){
     if(!(p.moves||[]).some(m=>same(m.name,t.name)))p.moves.push({id:uid(),name:t.name,type:t.elementType||"Normal",category:t.category||"Physical",power:Number(t.power||0),powerLabel:t.powerLabel||"",
       accuracy:Number(t.accuracy||90),accuracyLabel:t.accuracyLabel||"",alwaysHits:!!t.alwaysHits,effectChance:Math.max(0,Math.min(100,Number(t.effectChance||0))),description:t.description||"",source:t.source||"",
       tags:[...(t.tags||[])],learnableBy:[...(t.learnableBy||[])],learnRule:t.learnRule||"",active:false});
     p.trainingMoves=p.trainingMoves.filter(x=>x.id!==t.id);
     p.trainingLog=[...(Array.isArray(p.trainingLog)?p.trainingLog:[]),{name:t.name,type:type(t.elementType),at:new Date().toISOString()}].slice(-30);
     renderTrainingMoves();try{renderMoves();}catch(e){}
-    showToast(`${p.name} aprendeu ${t.name}! Está na Memória de Moves; ative em Golpes & Habilidade.`);sfx("page");saveState();
+    if(quiet)return;showToast(`${p.name} aprendeu ${t.name}! Está na Memória de Moves; ative em Golpes & Habilidade.`);sfx("page");saveState();
   }
   page.addEventListener("click",e=>{
     const b=e.target.closest("button");if(!b)return;const d=b.dataset,p=cur();
@@ -193,6 +193,6 @@
 
   document.addEventListener("hh:render",render);document.addEventListener("hh:pokemonchange",()=>{openNew=null;asking=null;render();});
   show(view);
-  window.hhArchive={render,show};
+  window.hhArchive={render,show,learn};
   setTimeout(render,300);
 })();

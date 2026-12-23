@@ -140,7 +140,12 @@
     apiario:{n:"Apiário",ic:"colmeia",c:8000,m:{madeira:50,fibra:60},d:"4 de mel por dia para a Despensa.",give:{mel:4}},
     curral:{n:"Curral",ic:"cocho",c:8000,m:{madeira:90,fibra:40},d:"3 de leite e 3 ovos por dia para a Despensa.",give:{leite:3,ovo:3}},
     praca:{n:"Praça",ic:"fonte",c:6000,m:{pedra:120,madeira:20,fibra:30},d:"Uma moeda na fonte por dia: Felicidade +2 para o seu time."}};
+  /* Academia: cada aula vale um sucesso de treino. kind: tm/tm-illegal seguem a regra da mesa (1 e 3), natural 5, rare 10;
+     ability da espécie 10, de fora 30. No telão (só TM) a aula é de 1 h; no tatame, 4 h (3 h com a Academia grande) */
+  const ACAD={need:{natural:5,rare:10,tm:1,"tm-illegal":3,abil:10,abilx:30},pay:{natural:200,rare:300,tm:200,"tm-illegal":200,abil:400,abilx:500},max:[0,1,2],
+    step:(lv,tv)=>tv?1:lv>1?3:4,done:(q,now)=>Math.max(0,Math.min(q.req-q.got,Math.floor((now-q.start)/q.step))),end:q=>q.start+(q.req-q.got)*q.step,
+    next:(q,now)=>{const d=Math.min(q.req-q.got-1,Math.max(0,Math.floor((now-q.start)/q.step)));return {from:q.start+d*q.step,at:q.start+(d+1)*q.step,n:q.got+d+1};}};
   const LOTE_N=6,TOCA_BEDS=[0,4,8],lotN=(s,o)=>Object.values(s?.lots||{}).filter(q=>q?.o===o).length;
-  root.hhChaletWork={LOTES,LOTE_N,TOCA_BEDS,lotN,POSTS,SERV,FR,fk,abilOf,spOf,has,happy,perks,canDo,native,base,cap,overseer,cycle,shift,startWork,next,due,settle,yieldOf,PANTRY,PANTRY2,PN,RECIPES,GRAINS,MILL,DISHES,PREST,HERA,fruits,cost,seed};
+  root.hhChaletWork={ACAD,LOTES,LOTE_N,TOCA_BEDS,lotN,POSTS,SERV,FR,fk,abilOf,spOf,has,happy,perks,canDo,native,base,cap,overseer,cycle,shift,startWork,next,due,settle,yieldOf,PANTRY,PANTRY2,PN,RECIPES,GRAINS,MILL,DISHES,PREST,HERA,fruits,cost,seed};
   if(typeof module!=="undefined")module.exports=root.hhChaletWork;
 })(typeof window!=="undefined"?window:globalThis);
