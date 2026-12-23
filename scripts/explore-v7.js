@@ -88,6 +88,7 @@
         {id:"riacho",name:"Riacho Sombreado",types:["Water","Grass","Ghost"],scene:"night",dusk:true,tiles:{water:4,tree:4,grass:3,path:1}}
       ]},
     nerona:{id:"nerona",name:"Nerona",biome:"Mares",icon:"wave",lv:[10,22],bst:470,color:"#3d7fd6",pos:[172,275],
+      gym:{type:"Water",label:"Ginásio de Água",city:"Grande Concha"},
       hash:"7a7f741016923f894b1e85e3520e9419e0560978ee799d4c5b414886724996ae",
       desc:"Os mares e a costa sul de Helikon, por onde passa a Rota do Dragão. Praias, recifes e grutas de maré.",
       areas:[
@@ -157,7 +158,7 @@
       ]}
   });
   const ORDER=["sylphora","nerona","altamuralha","frostrine","aelora","typhon","lethe","neoastra"];
-  const MAPS={elysius:{name:"Elysius",w:480,h:300,title:"Planeta Elysius",img:"assets/explore/elysius-map.png?v=20261223q1",alt:"Mapa em pixel art do planeta Elysius: o continente de Helikon a oeste e as montanhas de Dragons Peak a leste"},
+  const MAPS={elysius:{name:"Elysius",w:480,h:300,title:"Planeta Elysius",img:"assets/explore/elysius-map.png?v=20261223t1",alt:"Mapa em pixel art do planeta Elysius: o continente de Helikon a oeste e as montanhas de Dragons Peak a leste"},
     typhon:{name:"Terras de Typhon",title:"Terras de Typhon",w:480,h:300,img:"assets/explore/typhon-map.png?v=20261223q1",alt:"Mapa em pixel art das Terras de Typhon"}};
   const mapOf=id=>REGIONS[id]?.map||"elysius";
   const START="altamuralha";
@@ -955,7 +956,7 @@
             <span class="ex7-maplabel big peak" style="left:86%;top:71%">Dragons<br>Peak</span>
             <span class="ex7-maplabel" style="left:39%;top:74.5%">Rota do Dragão</span>
             <span class="ex7-maplabel" style="left:11.5%;top:87.5%">Cidade de Helikon</span>
-            <span class="ex7-maplabel" style="left:7%;top:94%">Grande Concha</span>
+            <span class="ex7-maplabel" style="left:57%;top:97.5%">Grande Concha</span>
             ${["frostrine","aelora"].map(k=>known(k)?"":`<img class="ex9-fogimg f-${k}" src="assets/explore/fog-${k}.png?v=20261223p1" alt="" draggable="false">`).join("")}
             ${typhonOpen?`<button type="button" class="ex10-goto" style="left:93%;top:90%" data-ex="mapsel" data-v="typhon" title="Ver as Terras de Typhon">Terras de Typhon ➜</button>`:""}`
             :`${known("typhon")?`<span class="ex7-maplabel" style="left:86%;top:93%">Cidade de Typhon</span>`:""}

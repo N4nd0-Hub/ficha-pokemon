@@ -66,7 +66,7 @@ def palace(W, name, wall, roof, dome_, flag, fr, gl):
     arch(c, mid, b - 8, 42, 66, P("#8a5a38", "#6e4630", "#543426", "#3c241e"), wall); c.box(mid, b - 70, mid, b - 8, "#2c1b18"); [c.ell(mid + a, b - 34, 2.2, 2.2, GOLD) for a in (-5, 5)]
     for i in range(3): c.box(mid - 34 - i * 7, b - 8 + i * 4, mid + 34 + i * 7, b - 5 + i * 4, wall[0]); c.box(mid - 34 - i * 7, b - 5 + i * 4, mid + 34 + i * 7, b - 5 + i * 4, wall[3])
     c.ring(wall[5]); c.shadow([(x0, b), (x0 + W, b), (x0 + W + 26, b - 14), (x0 + W + 26, b - 60)], 80); fw = int(W // T); reg(name, c, fw, 5, x0, 318, door=fw // 2 - 1, dw=2, lit=[[int(x - x0), int(y - b)] for x, y in lit])
-palace(288, "palacioP", P("#f0e4f8", "#d4bce8", "#b094cc", "#8468a4", "#5c4478", "#2a1a40"), PURP, None, GOLD, GOLD, 0); palace(336, "palacioA", MARB, GROOF, None, PNK, GOLD, 0)
+palace(288, "palacioP", P("#f0e4f8", "#d4bce8", "#b094cc", "#8468a4", "#5c4478", "#2a1a40"), PURP, None, GOLD, GOLD, 0); palace(264, "palacioH", STONE, RED, None, RED, GOLD, 0); palace(336, "palacioA", MARB, GROOF, None, PNK, GOLD, 0)
 # ---- Nerona
 def lighthouse():
     c = C(96, 230); cx = 46; b = 220; w = lambda y: 17 + (y - b + 170) * .075; u = (c.xx - cx) / w(c.yy); m = (np.abs(u) < 1) & (c.yy > b - 160) & (c.yy < b + np.sqrt(np.clip(1 - u * u, 0, 1)) * 7); band = ((c.yy - b + 160 + np.sqrt(np.clip(1 - u * u, 0, 1)) * 5) // 27).astype(int) % 2 == 0; sh = np.digitize(u, [-.75, .1, .5, .8]); c.idx(m & band, sh, RED); c.idx(m & ~band, sh, WHITEW)

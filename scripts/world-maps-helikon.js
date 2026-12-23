@@ -20,7 +20,7 @@
   DEF.helikon=()=>{const b=Builder("helikon",{name:"Cidade de Helikon",region:"sylphora",w:76,h:68,biome:"altam",base:"grass",seed:201,spawn:[37,47],items:6});
     b.level(0,0,76,8,1).level(16,18,44,5,1,1).each(16,8,44,10,i=>b.m.lvl[i]=1);b.m.maxLvl=1;b.stairs(34,23,7);b.fill(16,14,44,9,"pave");b.blob(37,16,14,5,"slab",.1,1);
     b.fill(34,25,7,36,"pave",1).fill(0,40,76,3,"pave",1).blob(37,42,13,6,"slab",.1,1);b.path([[14,42],[14,56],[34,56]],2,"dirt").path([[60,42],[60,56],[41,56]],2,"dirt");
-    b.house("grandeconcha",34,15,["hel-concha",9,14,"up"]);b.lamps("lampiao",[[31,18],[43,18],[32,27],[42,27],[32,38],[42,38],[24,43],[50,43],[32,52],[42,52],[8,39],[66,39]]);
+    b.house("palacioH",32,15,["hel-salao",9,14,"up",1]);b.lamps("lampiao",[[31,18],[43,18],[32,27],[42,27],[32,38],[42,38],[24,43],[50,43],[32,52],[42,52],[8,39],[66,39]]);
     b.obj("bandeira",30,16).obj("bandeira",43,16).obj("fonte",35,44).obj("dragaoP",22,18).act(22,18,{t:"sign",say:["AQUI COMEÇA A ROTA DO DRAGÃO","\u201cTodo caminho longo começa com alguém que não sabia voltar.\u201d"]}).act(23,18,{t:"sign",say:["AQUI COMEÇA A ROTA DO DRAGÃO"]}).act(24,18,{t:"sign",say:["AQUI COMEÇA A ROTA DO DRAGÃO"]});
     b.house("centro",22,38,["hel-centro",6,8,"up"],2,"pave").house("loja",46,38,["hel-loja",5,8,"up"],2,"pave").house("estalagem",54,38,"Lotada! Parece que todo mundo resolveu viajar hoje.",2,"pave");
     b.house("casa0",7,37,["hel-casa-a",5,8,"up"],3,"pave").house("casa1",14,37,"Fechada.",3,"pave").house("casa3",66,37,["hel-casa-b",5,8,"up"],3,"pave").house("casa2",7,54,"Fechada.",2).house("casa0",20,54,"Tem um gato dormindo na soleira.",2).house("casa1",28,54,"Fechada.",2).house("casa4",46,54,"Fechada.",2).house("casa2",54,54,"Fechada.",2).house("casa3",64,54,"Fechada.",0);
@@ -29,10 +29,10 @@
     b.row("cerca",16,60,17).row("cerca",42,60,17);
     b.warp(75,40,1,3,"hel-rota",1,30,"right",{slide:"y"});
     b.sign(70,39,["Leste: Rota do Dragão"]);
-    b.npc("anciao",38,18,["A Grande Concha estava aqui antes da cidade. E antes do mar, dizem."]).npc("menino",40,47,["Vou percorrer a Rota do Dragão inteira! …Quando minha mãe deixar."],{walk:3}).npc("moca",18,41,["O caminho para Sylphora sai da rota, pelo norte."],{walk:2}).npc("guarda",73,38,["Boa viagem! A estrada é longa, mas é bonita."]).npc("senhora",52,43,["Está ouvindo? É o mar, dentro da Concha."]);
+    b.npc("anciao",38,18,["Daqui parte a Rota do Dragão. Quem chega ao fim dela volta diferente."]).npc("menino",40,47,["Vou percorrer a Rota do Dragão inteira! …Quando minha mãe deixar."],{walk:3}).npc("moca",18,41,["O caminho para Sylphora sai da rota, pelo norte."],{walk:2}).npc("guarda",73,38,["Boa viagem! A estrada é longa, mas é bonita."]).npc("senhora",52,43,["O mar de Nerona fica depois da rota. Quando venta, dá para sentir o cheiro."]);
     return b.done();};
-  DEF["hel-concha"]=()=>{const b=inn("hel-concha","Grande Concha",19,16,{sx:9,ret:["helikon",37,16],floor:"slab",region:"sylphora",biome:"salao"});b.fill(8,4,3,11,"carpet",1);b.obj("ovo",7,8).act(8,8,say(["Uma réplica do Ovo do Dragão, talhada em madrepérola."])).act(9,8,say(["Uma réplica do Ovo do Dragão, talhada em madrepérola."])).act(10,8,say(["Uma réplica do Ovo do Dragão, talhada em madrepérola."]));
-    for(const x of [1,3,14,16])b.obj("estante",x,3);b.obj("pilar",4,8).obj("pilar",14,8).obj("pilar",4,12).obj("pilar",14,12).obj("planta",1,14).obj("planta",17,14).spot("chest",16,12).npc("anciao",6,10,["Encoste o ouvido na parede.","Uns ouvem o mar. Outros ouvem asas."],{face:"right"});return b.done();};
+  DEF["hel-salao"]=()=>{const b=inn("hel-salao","Salão de Helikon",20,16,{sx:9,dw:2,ret:["helikon",36,16],floor:"slab",region:"sylphora",biome:"salao"});b.fill(8,4,4,11,"carpet",1);b.obj("ovo",8,8);for(let x=8;x<12;x++)b.act(x,8,say(["Uma réplica do Ovo do Dragão, talhada em pedra."]));
+    for(const x of [1,3,15,17])b.obj("estante",x,3);b.obj("pilar",5,8).obj("pilar",14,8).obj("pilar",5,12).obj("pilar",14,12).obj("planta",1,14).obj("planta",18,14).spot("chest",17,12).npc("anciao",7,10,["Todo treinador que sai pela rota passa aqui primeiro.","Boa sorte. E escreva para a sua mãe."],{face:"right"});return b.done();};
   centro("hel-centro","sylphora",["helikon",25,39]);loja("hel-loja","sylphora","Loja de Helikon",["helikon",49,39]);
   casa("hel-casa-a","sylphora",["helikon",9,38],0,"senhora",["Meu filho saiu em viagem ontem. Se encontrar ele, diga para usar casaco."]);casa("hel-casa-b","sylphora",["helikon",66,38],1,"cavaleira",["Já fui até o pico mais alto de Dragons Peak. A volta é que é difícil."]);
 
@@ -115,12 +115,14 @@
   casa("syl-casa-a","sylphora",["sylphora",18,51],0,"moca",["Eu costuro capas de folha. No outono vendo o dobro."]);casa("syl-casa-b","sylphora",["sylphora",62,51],1,"minerador",["Vim de Altamuralha para descansar de pedra. Aqui até o chão é macio."]);casa("syl-casa-c","sylphora",["sylphora",18,71],2,"senhora",["Cuidado com a cabeça. A casa ainda está crescendo."]);casa("syl-casa-d","sylphora",["sylphora",51,72],0,"menino",["Por dentro é maior, né? Todo mundo fala isso."]);casa("syl-casa-e","sylphora",["syl-clareira",51,18],1,"anciao",["Estudo cogumelos há cinquenta anos. Eles me estudam há cinquenta e um."]);
 
   /* ===================== Nerona ===================== */
-  DEF.nerona=()=>{const b=Builder("nerona",{name:"Nerona",region:"nerona",w:80,h:72,biome:"praia",base:"grass",seed:301,spawn:[36,26],items:7});
-    b.blob(40,46,60,14,"sand",.3).fill(0,40,80,32,"sand");b.each(0,50,80,22,(i,x,y)=>{if(y>53+Math.sin(x*.35)*1.6)b.m.mat[i]=M.water;});b.level(0,0,80,6,1).each(33,0,8,8,i=>b.m.lvl[i]=0);
+  DEF.nerona=()=>{const b=Builder("nerona",{name:"Nerona",region:"nerona",w:80,h:86,biome:"praia",base:"grass",seed:301,spawn:[36,26],items:7});
+    b.blob(40,46,60,14,"sand",.3).fill(0,40,80,46,"sand");b.each(0,50,80,36,(i,x,y)=>{if(y>53+Math.sin(x*.35)*1.6)b.m.mat[i]=M.water;});b.level(0,0,80,6,1).each(33,0,8,8,i=>b.m.lvl[i]=0);
     b.fill(34,0,5,34,"pave",1).fill(0,24,80,3,"pave",1).blob(37,32,13,5,"slab",.1,1).fill(8,42,64,3,"pave",1).fill(34,34,5,10,"pave",1);
     // píer
-    b.fill(35,45,4,20,"bridge",1).fill(26,58,22,3,"bridge",1);b.each(26,45,22,20,i=>{if(b.m.mat[i]===M.bridge)b.m.solid[i]=0;});
-    b.obj("barco0",22,62,{}).obj("barco1",48,60,{}).obj("barco1",14,65,{}).obj("barco0",60,66,{});b.act(48,60,say(["O barco balança. O nome na proa é \u201cVolto Já\u201d."]));
+    b.fill(35,45,4,20,"bridge",1).fill(26,58,22,3,"bridge",1);// a Grande Concha: Ginásio de Água, numa ilhota no mar
+    b.fill(48,58,4,18,"bridge",1).blob(61,74,12,6,"sand",.25).fill(50,74,6,3,"pave",1).blob(61,75,7,2.6,"slab",.1,1);b.house("grandeconcha",58,73,["ner-ginasio",11,18,"up"]);
+    b.obj("bandeiraN",56,74).obj("bandeiraN",67,74).obj("coral00",53,71).obj("coral11",70,72).obj("coral02",69,77).obj("coral10",55,78).obj("palma0",52,72).obj("palma1",71,75).sign(56,77,["GRANDE CONCHA","Ginásio de Água de Nerona"]);b.lamps("lampiao",[[47,62],[52,68]]);
+    b.obj("barco0",22,62,{}).obj("barco1",30,57,{}).obj("barco1",14,65,{}).obj("barco0",70,62,{});b.act(30,57,say(["O barco balança. O nome na proa é \u201cVolto Já\u201d."]));
     b.house("farol",68,38,["ner-farol",5,8,"up"],3,"pave");
     b.house("centroN",18,21,["ner-centro",6,8,"up"],2,"pave").house("lojaN",44,21,["ner-loja",5,8,"up"],2,"pave").house("casaN0",9,21,["ner-casa-a",5,8,"up"],2,"pave").house("casaN1",3,21,"Fechada.",2,"pave").house("casaN1",26,21,"Fechada.",2,"pave").house("casaN2",52,21,["ner-casa-b",5,8,"up"],2,"pave").house("casaN0",60,21,"Fechada.",2,"pave").house("casaN1",68,21,"Fechada.",2,"pave");
     b.house("casaN2",10,39,"Tem areia até na fechadura.",2,"pave").house("casaN1",18,39,["ner-casa-c",5,8,"up"],2,"pave").house("casaN0",48,39,"Fechada.",2,"pave").house("casaN2",56,39,"Fechada.",2,"pave");
@@ -129,7 +131,7 @@
     b.scatter(["palma0","palma1"],2,28,76,24,{dx:4,dy:3,p:.42}).scatter(["tree0","tree1","palma0"],0,0,80,20,{dx:3,dy:2,p:.62,test:(x,y)=>y<16}).decor(["concha","estrela"],50,(x,y)=>b.m.mat[b.K(x,y)]===M.sand).decor(["fl0","fl1"],30,(x,y)=>b.m.mat[b.K(x,y)]===M.grass);
     b.sign(41,3,["NERONA","Tire a areia do sapato antes de entrar."]).sign(3,28,"Oeste: Praia de Coral").sign(75,28,"Leste: Falésias do Vento");
     b.warp(35,0,3,1,"hel-rota",43,57,"up").warp(0,24,1,3,"ner-praia",74,20,"left",{slide:"y"}).warp(79,24,1,3,"ner-falesias",1,36,"right",{slide:"y"});
-    b.npc("caseiro",37,60,["Do fim do píer dá para ver o recife brilhando. Quem mergulha não quer voltar."]).npc("menino",22,50,["Meu castelo de areia tem até fosso!"],{walk:2}).npc("moca",44,30,["O farol acende sozinho. Já desisti de perguntar."],{walk:3}).npc("vendedor",28,35,["Peixe fresco! Fresco mesmo, ele ainda está bravo."],{face:"up"}).npc("senhora",58,48,["Quando a maré baixa, aparecem as grutas. Fique de olho na volta."]);return b.done();};
+    b.npc("caseiro",37,60,["Do fim do píer dá para ver o recife brilhando. Quem mergulha não quer voltar."]).npc("moca",59,76,["Encoste o ouvido na parede da Concha. O ginásio inteiro é feito de mar."]).npc("menino",22,50,["Meu castelo de areia tem até fosso!"],{walk:2}).npc("moca",44,30,["O farol acende sozinho. Já desisti de perguntar."],{walk:3}).npc("vendedor",28,35,["Peixe fresco! Fresco mesmo, ele ainda está bravo."],{face:"up"}).npc("senhora",58,48,["Quando a maré baixa, aparecem as grutas. Fique de olho na volta."]);return b.done();};
   DEF["ner-praia"]=()=>{const b=Builder("ner-praia",{name:"Praia de Coral",region:"nerona",area:"praia",w:76,h:58,biome:"praia",base:"sand",seed:311,spawn:[73,21],items:9});
     b.blob(38,4,50,12,"grass",.3);b.each(0,30,76,28,(i,x,y)=>{if(y>37+Math.sin(x*.22)*4+Math.sin(x*.5)*1.4)b.m.mat[i]=M.water;});b.blob(20,50,8,4,"sand",.3).blob(54,51,7,3.6,"sand",.3);b.fill(20,33,2,15,"bridge",1);b.level(0,0,76,5,1);
     b.path([[75,21],[60,22],[44,26],[26,24],[8,28]],2,null).path([[26,24],[21,36]],2,null);
@@ -163,6 +165,9 @@
     b.scatter(["crya1","crya0","stal0","stal1","qrock0","qrock1"],2,5,66,50,{dx:3,dy:3,p:.34,test:(x,y)=>!b.m.lvl[b.K(x,y)]}).decor(["concha","estrela"],30,(x,y)=>!b.m.lvl[b.K(x,y)]&&b.m.mat[b.K(x,y)]===M.cave);
     b.obj("qsaida",9,53,{ghost:1}).each(9,51,4,4,i=>{b.m.lvl[i]=0;b.m.mat[i]=M.sand;b.m.solid[i]=0;}).warp(10,53,2,1,"ner-falesias",67,30,"down",{same:1});
     b.npc("caseiro",14,47,["Quando a maré sobe, isto aqui vira um órgão. O mar toca a noite inteira."]);return b.done();};
+  DEF["ner-ginasio"]=()=>{const b=inn("ner-ginasio","Ginásio de Água",24,20,{sx:11,ret:["nerona",61,74],floor:"slab",region:"nerona",biome:"praia"});b.fill(2,5,8,9,"water").fill(14,5,8,9,"water").fill(7,6,10,6,"slab",1).fill(11,4,2,15,"tile",1);
+    for(const [x,y] of [[6,4],[17,4],[1,16],[22,16]])b.obj("coral00",x,y);b.obj("coral11",1,4).obj("coral22",22,4).obj("coral10",4,17).obj("coral02",19,17).obj("pilarA",9,4).obj("pilarA",14,4);for(const [x,y] of [[4,8],[19,11],[5,12],[18,7]])b.m.objs.push({n:"ninfeia",x,y,ghost:1,flat:1});
+    b.npc("guarda",9,16,["O ginásio está aberto, mas o Líder saiu.","O desafio é marcado com o Mestre."],{face:"right"});return b.done();};
   DEF["ner-farol"]=()=>{const b=inn("ner-farol","Farol",11,10,{sx:5,ret:["nerona",68,39],region:"nerona",floor:"wood"});b.obj("escada",7,5,{}).act(7,5,say(["A escada sobe, sobe, sobe… Hoje não."])).act(8,5,say(["A escada sobe, sobe, sobe… Hoje não."])).obj("estante",1,3).obj("mesa",2,6).obj("banqueta",4,6).obj("barril",1,8).obj("sacos",9,8).obj("janela",5,2).npc("anciao",5,5,["Eu não acendo a luz. Só faço companhia para ela."]);return b.done();};
   centro("ner-centro","nerona",["nerona",21,22]);loja("ner-loja","nerona","Loja de Nerona",["nerona",47,22]);
   casa("ner-casa-a","nerona",["nerona",11,22],0,"senhora",["Casei com um marinheiro. Vejo ele duas vezes por ano. Funciona muito bem."]);casa("ner-casa-b","nerona",["nerona",53,22],1,"moca",["Estou aprendendo a língua dos Wingull. Até agora só sei xingar."]);casa("ner-casa-c","nerona",["nerona",20,40],2,"minerador",["Procuro pérolas. Achei areia. Muita areia."]);
