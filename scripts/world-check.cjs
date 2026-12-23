@@ -1,6 +1,6 @@
 /* confere os mapas e, com um caminho, grava o mapa inteiro em RGBA cru para prévia */
 const G=require("./world-ground-v8.js"),A=require("./world-atlas-data.js"),W=require("./world-builder-v8.js"),fs=require("fs");
-let D=require("./world-maps-altamuralha.js");for(const n of ["frostrine","helikon","aelora","typhon","fundo","sitio"])if(fs.existsSync(__dirname+`/world-maps-${n}.js`))require(`./world-maps-${n}.js`);D=globalThis.hhWorldDefs;
+let D=require("./world-maps-altamuralha.js");for(const n of ["frostrine","helikon","aelora","typhon","fundo","sitio","casa"])if(fs.existsSync(__dirname+`/world-maps-${n}.js`))require(`./world-maps-${n}.js`);D=globalThis.hhWorldDefs;
 function check(){const M={},bad=[];for(const id in D){try{M[id]=D[id]();}catch(e){bad.push(id+": "+e.stack.split("\n").slice(0,3).join(" "));}}
   for(const id in M){const m=M[id],K=(x,y)=>y*m.w+x,r=m.reachS,near=(x,y)=>[[0,1],[0,-1],[1,0],[-1,0],[0,2]].some(([a,b])=>r[K(x+a,y+b)]);
     if(m.solid[K(...m.spawn)])bad.push(id+": início bloqueado");

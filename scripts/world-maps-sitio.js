@@ -57,6 +57,9 @@
     b.each(11,45,10,8,i=>b.keep[i]=1);b.obj(f.celeiro?"celeiro1":"celeiro0",13,50);for(let x=13;x<18;x++)b.act(x,50,f.celeiro?{t:"celeiro"}:{t:"obra",v:"celeiro"});b.path([[24,46],[20,51],[16,52]],2,"dirt");if(!f.celeiro)b.obj("obra",19,51).act(19,51,{t:"obra",v:"celeiro"});else b.obj("feno",19,50).obj("feno",12,51).obj("carroca",20,48);
     // cantos bonitos
     b.spot("spring",104,37);b.obj("dolmen",100,68);b.sign(99,53,["Bosque das Flores. Cuidado com as raízes."]);b.sign(37,90,["Sítio do Chalé. Quem chega ajuda a regar."]);
+    // postos de trabalho dos moradores
+    for(const [x,y] of [[35,24],[37,23],[36,26]])b.obj("colmeia",x,y).act(x,y,{t:"posto",v:"apiario"});b.obj("vagonete",29,17).act(29,17,{t:"posto",v:"mina"}).act(30,17,{t:"posto",v:"mina"});b.obj("cocho",14,53).act(14,53,{t:"posto",v:"rancho"}).act(15,53,{t:"posto",v:"rancho"}).obj("balde",17,52).act(17,52,{t:"posto",v:"rancho"});
+    for(const [x,y,w,h] of [[34,21,6,7],[28,16,4,3],[13,51,6,4]])b.each(x,y,w,h,i=>b.keep[i]=1);
     b.obj("ninho",60,5).obj("banco",50,8);b.obj("barco0",20,62,{ghost:1});
     // em volta de placas e obras nunca nasce mato
     for(const [x,y] of [[81,44],[24,17],[27,17],[26,69],[64,31],[19,51],[27,44],[67,45],[30,27],[99,53],[37,90],[104,37],[16,51]])b.each(x-1,y-1,3,3,i=>b.keep[i]=1);
