@@ -611,7 +611,7 @@
   function resize(){
     if(!root||root.hidden)return;const W=innerWidth,H=innerHeight;
     scale=Math.max(2,Math.min(4,Math.floor(Math.min(W/340,H/220))));
-    vw=Math.ceil(W/scale);vh=Math.ceil(H/scale);cv.width=vw;cv.height=vh;cv.style.width=`${vw*scale}px`;cv.style.height=`${vh*scale}px`;g.imageSmoothingEnabled=false;
+    vw=Math.ceil(W/scale);vh=Math.ceil(H/scale);cv.width=vw*2;cv.height=vh*2;cv.style.width=`${vw*scale}px`;cv.style.height=`${vh*scale}px`;g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false;
   }
   const kmap={ArrowUp:"u",KeyW:"u",ArrowDown:"d",KeyS:"d",ArrowLeft:"l",KeyA:"l",ArrowRight:"r",KeyD:"r"};
   function kd(e){
@@ -940,9 +940,9 @@
   function drawTrainer(lk,x,y,dir,anim,moving,name,partner,trail,em,emT){
     /* parceiro atrás */
     if(partner&&trail&&trail.length>8){const [px2,py2]=trail[0];const im=img(dollSrc(partner));if(im){const hop=moving?Math.abs(Math.sin(anim*10))*2:0;g.drawImage(im,Math.round(px2-14),Math.round(py2-26-hop),28,28);}}
-    const fr=moving?1+Math.floor(anim*8)%2:0,S=window.hhTrainerSprites,big=!!(lk.sprite&&S);
+    const S=window.hhTrainerSprites,big=!!(lk.sprite&&S),fr=moving?(big?[1,0,2,0][Math.floor(anim*10)%4]:1+Math.floor(anim*8)%2):big&&(Date.now()+Math.round(x)*37)%3600<140?3:0;
     px(g,Math.round(x-(big?6:5)),Math.round(y-1),big?12:10,3,"rgba(0,0,0,.22)");
-    if(big)g.drawImage(S.canvas(lk.sprite,dir,fr),Math.round(x-8),Math.round(y-23-(moving&&fr?1:0)));
+    if(big)g.drawImage(S.canvas(lk.sprite,dir,fr),Math.round((x-8)*2)/2,Math.round((y-23-(moving&&fr?1:0))*2)/2,16,24);
     else g.drawImage(trainerSprite(lk,dir,fr),Math.round(x-5),Math.round(y-14-(moving&&fr?1:0)));
     if(big)y-=9;
     if(name){const w=pwidth(name)+6,X=Math.round(x-w/2),Y=Math.round(y-24);px(g,X,Y,w,8,"rgba(24,26,36,.78)");px(g,X,Y,2,8,lk.color||"#fff");ptext(g,name,Math.round(x)+1,Y+2,"#fff");}

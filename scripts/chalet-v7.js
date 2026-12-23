@@ -882,7 +882,7 @@
         return `<button type="button" class="ch7-pc${cur===c.id?" on":""}${mineName===c.id?" me":""}" style="--c:${c.color};--i:${i};--w:url(${w.u});--wn:${w.n};--r:url(${r.u});--rn:${r.n}" data-ch="avatar" data-v="${c.id}" ${t?"disabled":""}>
           ${mineName===c.id?`<em class="ch7-pc-tag">É você?</em>`:""}
           <span class="ch7-pc-stage"><i class="ch7-pc-spr"></i><i class="ch7-pc-shadow"></i></span>
-          <b>${esc(c.n)}</b><small>${t?`Já escolhido por ${esc(t[1].name||"outra pessoa")}`:esc(c.tag)}</small></button>`;}).join("")}</div>
+          <b>${esc(c.n)}</b>${t?`<small>Já escolhido por ${esc(t[1].name||"outra pessoa")}</small>`:""}</button>`;}).join("")}</div>
       ${cur?`<button type="button" class="ch7-btn ghost" data-ch="pickclose">Voltar ao chalé</button>`:""}
     </div>`;
   }

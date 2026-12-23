@@ -52,12 +52,6 @@
     drop:[".....k.....","....kck....","...kcbck...","..kcwbbck..",".kcwbbbBck.",".kcbbbbBck.",".kcbbbBBck.","..kcBBBck..","...kkkkk..."],
     boot:["...kkkk.....","...krrk.....","...krrk.....","...krrk.....","...krrkkkk..","..krrrrrrrk.","..kRRRRRRRk.","..kkkkkkkkk."],
     /* treinador(a) em pixel art: frente, costas e lado (o lado esquerdo é espelhado); "b" = passo */
-    tr_down:["....kkkk....","..kkrrrrkk..",".krrrwwrrrk.",".krrrrrrrrk.","kRRkkkkkkRRk",".khttttttthk",".kttkttkttk.","..ktttTttk..","..kjjwwjjk..",".kjjjwwjjjk.","ktkjjjjjjktk","kk.kJkkJk.kk","...kuuuuk...","...kuukuuk..","...kuk.kuk..","..krrk.krrk."],
-    tr_downb:["....kkkk....","..kkrrrrkk..",".krrrwwrrrk.",".krrrrrrrrk.","kRRkkkkkkRRk",".khttttttthk",".kttkttkttk.","..ktttTttk..","..kjjwwjjk..",".kjjjwwjjjk.","ktkjjjjjjktk","kk.kJkkJk.kk","...kuuuuk...","..kuukuuk...","..kuk..kuk..",".krrk...kk.."],
-    tr_up:["....kkkk....","..kkrrrrkk..",".krrrrrrrrk.",".krrrrrrrrk.","kRRRRRRRRRRk",".khhhhhhhhk.",".khhhhhhhhk.","..khhhhhhk..","..kjyyyyjk..",".kjjyyyyjjk.","ktkjjyyjjktk","kk.kJkkJk.kk","...kuuuuk...","...kuukuuk..","...kuk.kuk..","..krrk.krrk."],
-    tr_upb:["....kkkk....","..kkrrrrkk..",".krrrrrrrrk.",".krrrrrrrrk.","kRRRRRRRRRRk",".khhhhhhhhk.",".khhhhhhhhk.","..khhhhhhk..","..kjyyyyjk..",".kjjyyyyjjk.","ktkjjyyjjktk","kk.kJkkJk.kk","...kuuuuk...","..kuukuuk...","..kuk..kuk..",".krrk...kk.."],
-    tr_side:["....kkkk....","...krrrrkk..","..krrrwwrrk.","..krrrrrrrk.","..kRRRkkkkkk","..khhhttttk.","..khhttktk..","...khttttk..","...kjjjjk...","..kyjjjjjk..","..kyjjtjjk..","...kJJJJk...","...kuuuuk...","...kuukuk...","...kuk.kuk..","..krrk.krrk."],
-    tr_sideb:["....kkkk....","...krrrrkk..","..krrrwwrrk.","..krrrrrrrk.","..kRRRkkkkkk","..khhhttttk.","..khhttktk..","...khttttk..","...kjjjjk...","..kyjjjjjk..","..kyjjtjjk..","...kJJJJk...","...kuuuuk...","....kuuk....","....kuuk....","....krrk...."],
     key:["..kkk.......",".kyyyk......","kyk.kyk.....","kyk.kykkkkkk","kyyyyyyyyyyk",".kyyyk.kYkYk","..kkk...k.k."],
     meat:["......kk....",".....kwwk...","....kwkkk...","...koook....","..kooooRk...",".koooooRk...","koooooRRk...","kooooRRk....",".kRRRRk.....","..kkkk......"],
     tent:[".....k......","....kyk.....","...kyyYk....","..kyyyYYk...",".kyyyKKYYk..","kyyyyKKYYYk.","kyyyKKKKYYk.","kkkkkkkkkkkk"],
@@ -77,7 +71,7 @@
   const EX8={compass:"compass",heart:"heart",star:"star",tent:"it_tent",door:"door"};
   const px=(name,size=20,cls="")=>{
     const I8=window.hhIcons,n8=EX8[name]||("ex_"+name);
-    if(I8&&!/^tr_/.test(name)&&I8.has(n8))return I8.svg(n8,size,"px-ico ex7-px "+cls);
+    if(I8&&I8.has(n8))return I8.svg(n8,size,"px-ico ex7-px "+cls);
     return ensureIcons()?PIX().svg("ex-"+name,size).replace('class="px-ico','class="px-ico ex7-px '+cls):"";
   };
 
@@ -781,7 +775,7 @@
       const r=await window.hhMesa.prpc("hh_exp_open",{p_region:e.region,p_area:e.area,p_area_name:area().name,
         p_tiles:e.tiles.map(t=>({k:t.k,...(t.special?{special:t.special}:{}),...(t.start?{start:true}:{})})),
         p_seen:e.tiles.map((t,i)=>t.seen?i:-1).filter(i=>i>=0),p_done:e.tiles.map((t,i)=>t.done?i:-1).filter(i=>i>=0),
-        p_member:{name:myName(),pos:e.pos,face:ui.face||"down"}});
+        p_member:{name:myName(),pos:e.pos,face:ui.face||"down",look:myLook()}});
       e.group={id:r.id,host:true};e.allies=[];save();
       log("Você chamou o grupo: os outros jogadores da mesa veem esta expedição no mapa.","good");sfx("level");render();
       toast("👥 Expedição aberta para o grupo!");
@@ -793,7 +787,7 @@
     if(g&&g.region!==X().region){toast(`Essa expedição está em ${REGIONS[g.region]?.name||g.region}. Viaje para lá primeiro.`);return;}
     if(!team().length){toast("Ponha Pokémon na Equipe antes de explorar.");return;}
     try{
-      const r=await window.hhMesa.prpc("hh_exp_join",{p_exp:id,p_member:{name:myName(),pos:-1,face:"down"}});
+      const r=await window.hhMesa.prpc("hh_exp_join",{p_exp:id,p_member:{name:myName(),pos:-1,face:"down",look:myLook()}});
       const seen=new Set(r.seen||[]),done=new Set(r.done||[]);
       const tiles=(r.tiles||[]).map((t,i)=>({k:t.k,...(t.special?{special:t.special}:{}),...(t.start?{start:true}:{}),seen:seen.has(i)||!!t.start,done:done.has(i)||!!t.start}));
       const start=tiles.findIndex(t=>t.start);
@@ -809,14 +803,14 @@
     if(!force&&Date.now()-lastSyncAt<2400)return;
     syncBusy=true;lastSyncAt=Date.now();
     try{
-      const r=await window.hhMesa.prpc("hh_exp_sync",{p_exp:e.group.id,p_member:{name:myName(),pos:e.pos,face:ui.face||"down"},
+      const r=await window.hhMesa.prpc("hh_exp_sync",{p_exp:e.group.id,p_member:{name:myName(),pos:e.pos,face:ui.face||"down",look:myLook()},
         p_seen:e.tiles.map((t,i)=>t.seen?i:-1).filter(i=>i>=0),p_done:e.tiles.map((t,i)=>t.done?i:-1).filter(i=>i>=0)});
       const e2=exp();if(!e2||e2!==e){syncBusy=false;return;}
       let changed=false;
       (r.seen||[]).forEach(i=>{const t=e.tiles[i];if(t&&!t.seen){t.seen=true;changed=true;}});
       (r.done||[]).forEach(i=>{const t=e.tiles[i];if(t&&!t.done){t.done=true;t.seen=true;changed=true;}});
       const now=Date.now()/1000,me=myId();
-      const allies=Object.entries(r.members||{}).filter(([id,m])=>id!==me&&now-Number(m.at||0)<90).map(([id,m])=>({id,name:String(m.name||"").slice(0,20),pos:Number(m.pos),face:m.face||"down"}));
+      const allies=Object.entries(r.members||{}).filter(([id,m])=>id!==me&&now-Number(m.at||0)<90).map(([id,m])=>({id,name:String(m.name||"").slice(0,20),pos:Number(m.pos),face:m.face||"down",look:okLook(m.look)}));
       const sig=JSON.stringify(allies);if(sig!==JSON.stringify(e.allies||[])){
         const before=new Set((e.allies||[]).map(a=>a.id));allies.filter(a=>!before.has(a.id)).forEach(a=>log(`👥 ${a.name} entrou na expedição.`,"good"));
         e.allies=allies;changed=true;}
@@ -873,7 +867,7 @@
       <div class="ex9-brand"><span class="ex7-logo">${px("compass",34)}</span>
         <div class="ex7-title"><b>Exploração</b><small>Elysius <i>›</i> <b>${esc(r.name)}</b></small></div></div>
       <div class="ex9-status">${condChip()}${hpBar()}</div>
-      <div class="ex9-acts">${campBtns()}
+      <div class="ex9-acts"><button type="button" class="ex7-lookbtn" data-ex="looks" title="Trocar o boneco que anda no mapa" aria-label="Trocar boneco"><img src="${TS().url(myLook())}" alt=""></button>${campBtns()}
         <button type="button" class="ex7-back" data-ex="close" aria-label="Voltar para a Aventura">${px("door",16)} Aventura</button></div>
     </header>`;
   }
@@ -961,7 +955,7 @@
             <ul class="ex8-terrain">${Object.entries(a.tiles).sort((x,y)=>y[1]-x[1]).map(([k,n])=>`<li><span class="ex8-tico t-${k}">${px(T_ICON[k],18)}</span><b>${esc(TERRAIN[k].label)}</b><i><em style="width:${Math.round(100*n/tot)}%"></em></i><small>${costOf(k)} Vida</small></li>`).join("")}</ul>
             <p class="ex8-line">${boost.length?`${c.w.ico} Agora aparecem mais: <b>${boost.map(t=>TYPE_PT[t]).join(", ")}</b>.`:`${c.w.ico} ${esc(c.w.label)}: ${esc(c.w.tip)}`}</p>
             ${boss?`<p class="ex8-line">${beat?`🏆 Chefe vencido (${esc(rec.name)}). Volta em ${Math.ceil((rec.at+BOSS_BACK-Date.now())/36e5)}h.`:`👑 Chefe: <b>${esc(boss.split("-").map(w=>w[0].toUpperCase()+w.slice(1)).join(" "))}</b>, acorda com 80% da área explorada.`}</p>`:""}
-            <button type="button" class="ex8-go" data-ex="go" data-v="${esc(a.id)}">${px("compass",22)} Explorar ${esc(a.name)}</button>
+            <button type="button" class="ex8-go" data-ex="go" data-v="${esc(a.id)}">${px("compass",22)} Explorar ${esc(a.name)}</button><button type="button" class="ex7-lookbtn wide" data-ex="looks"><img src="${TS().url(myLook())}" alt="">Trocar boneco</button>
           </article>`;})()}
         ${groupsHtml()}
       </aside>
@@ -1001,10 +995,27 @@
       <button type="button" class="ex7-btn ghost" data-ex="pwd-close">Cancelar</button></div></div>`;
   }
   /* treinador(a) no mapa: olha para onde andou; ao andar, desliza da casa anterior */
-  function trainerHtml(){
-    const f=ui.face||"down",base=f==="left"||f==="right"?"side":f;
-    return `<span class="ex7-me face-${f}${ui.walk?" walking":""}"><i class="ex7-shadow"></i><span class="ex7-trainer">${px("tr_"+base,30,"fa")}${px("tr_"+base+"b",30,"fb")}</span>${ui.alert?`<b class="ex7-alert">!</b>`:""}</span>`;
+  const TS=()=>window.hhTrainerSprites;
+  const okLook=id=>TS()?.all.some(c=>c.id===id)?id:"";
+  /* visual do boneco: o escolhido aqui, o do Chalé, o do nome do treinador ou o Explorador */
+  function myLook(){let ch="";try{ch=window.hhChalet?.api?.avatarOf?.()||"";}catch(e){}return okLook(X().look)||okLook(ch)||okLook(TS()?.byName(trainer().name)?.id)||"ranger";}
+  function sprite(id,face,cls=""){
+    const S=TS(),d=["left","right","up"].includes(face)?face:"down";
+    return `<span class="ex7-trainer ${cls}"><i class="sp" style="background-image:url(${S.strip(id,d)})"></i>${d==="up"?"":`<i class="bk" style="background-image:url(${S.url(id,d,3)})"></i>`}</span>`;
   }
+  function trainerHtml(){
+    return `<span class="ex7-me${ui.walk?" walking":""}"><i class="ex7-shadow"></i>${sprite(myLook(),ui.face)}${ui.alert?`<b class="ex7-alert">!</b>`:""}</span>`;
+  }
+  /* escolha do boneco */
+  function looksModal(){
+    const cur=myLook();
+    return `<div class="ex7-modal" role="dialog" aria-label="Escolher boneco"><div class="ex7-card ex7-looks">
+      <b>Quem vai explorar?</b>
+      <div class="ex7-lookgrid">${TS().all.map(c=>`<button type="button" class="ex7-look${c.id===cur?" on":""}" style="--k:${c.color}" data-ex="look" data-v="${c.id}" aria-pressed="${c.id===cur}">
+        <span class="ex7-lookst"><i class="ex7-shadow"></i>${sprite(c.id,"down","front")}${sprite(c.id,"left","side")}</span><b>${esc(c.n)}</b></button>`).join("")}</div>
+      <button type="button" class="ex7-btn ghost" data-ex="looks-close">Fechar</button></div></div>`;
+  }
+  window.addEventListener("hh:trainer-sprites",()=>{if(!root.hidden&&!ui.cap)render();});
   function afterRender(){
     // espera o último render do mesmo clique (log, evento…) para animar o DOM que fica na tela
     if(!ui.walk||ui.walkQ)return;ui.walkQ=true;
@@ -1034,7 +1045,7 @@
       const allies=(e.allies||[]).filter(a=>a.pos===i);
       return `<button type="button" class="${cls}" data-ex="step" data-v="${i}" ${near?"":"tabindex=\"-1\""} title="${esc(label)}" aria-label="${esc(label)}">
         ${t.seen?`<span class="ex7-tico">${px(T_ICON[t.k],26)}</span>`:"<span class=\"ex7-fogq\">?</span>"}${mark?`<span class="ex7-mark">${mark}</span>`:""}
-        ${here?trainerHtml():""}${allies.map((a,k)=>`<span class="ex7-ally face-${esc(a.face)}" style="--k:${k}" title="${esc(a.name)}"><span class="ex7-trainer">${px("tr_"+(a.face==="left"||a.face==="right"?"side":a.face==="up"?"up":"down"),24,"fa")}</span><em>${esc(a.name)}</em></span>`).join("")}${near&&t.seen?`<span class="ex7-cost">${costOf(t.k)}</span>`:""}</button>`;}).join("");
+        ${here?trainerHtml():""}${allies.map((a,k)=>`<span class="ex7-ally face-${esc(a.face)}" style="--k:${k}" title="${esc(a.name)}">${sprite(okLook(a.look)||okLook(TS()?.byName(a.name)?.id)||"scout",a.face)}<em>${esc(a.name)}</em></span>`).join("")}${near&&t.seen?`<span class="ex7-cost">${costOf(t.k)}</span>`:""}</button>`;}).join("");
     const ex=explored(e),C=cond(),br=bossRecord(e);
     const ts=teamState();
     return `<div class="ex7-body ex7-areabody" style="--c:${r.color}">
@@ -1114,13 +1125,13 @@
     if(!ui.ev&&ui.q?.length&&ui.view==="area")ui.ev=ui.q.shift();
     if(ui.view==="map")groupList();
     /* as animações de entrada só tocam quando a janela/caixa é nova, não a cada atualização */
-    const mk=`${ui.view}|${ui.ev?.kind||""}|${ui.ev?.foe?.name||ui.ev?.slug||ui.ev?.text||""}|${ui.camp?"camp":""}|${ui.gm}|${ui.pwd}`;
+    const mk=`${ui.view}|${ui.ev?.kind||""}|${ui.ev?.foe?.name||ui.ev?.slug||ui.ev?.text||""}|${ui.camp?"camp":""}${ui.looks?"looks":""}|${ui.gm}|${ui.pwd}`;
     root.classList.toggle("still",mk===ui.lastKey);ui.lastKey=mk;
     // guarda a rolagem para o clique não jogar a tela de volta para o topo
     const keepScroll=[...root.querySelectorAll(".ex7-body,.ex9-left,.ex9-right,.ex9-center")].map(el=>[el.className.split(" ").find(c=>/^ex9-|^ex7-body$/.test(c)),el.scrollTop]);
     const sameView=ui.lastView===ui.view;ui.lastView=ui.view;
     const ballsX=root.querySelector(".cp8-balls")?.scrollLeft||0;
-    root.innerHTML=`<div class="ex7-win${gm.on?" gm-on":""}">${head()}${ui.view==="area"?areaView():mapView()}${ui.camp?campModal():""}${ui.gm?gmModal():""}
+    root.innerHTML=`<div class="ex7-win${gm.on?" gm-on":""}">${head()}${ui.view==="area"?areaView():mapView()}${ui.camp?campModal():""}${ui.looks?looksModal():""}${ui.gm?gmModal():""}
       <button type="button" class="ex7-gmbtn" data-ex="gm" aria-label="Modo Mestre" title="Modo Mestre">♛</button></div>`;
     if(sameView)keepScroll.forEach(([c,t])=>{const el=c&&root.querySelector("."+c);if(el&&t)el.scrollTop=t;});
     const slot=ui.cap&&root.querySelector("[data-capslot]");if(slot){slot.replaceWith(ui.cap.scene.el);const bx=root.querySelector(".cp8-balls");if(bx)bx.scrollLeft=ballsX;}
@@ -1132,6 +1143,8 @@
   root.addEventListener("click",async e=>{
     const b=e.target.closest("[data-ex]");if(!b||b.disabled)return;
     const a=b.dataset.ex,v=b.dataset.v;
+    if(a==="looks"||a==="looks-close"){ui.looks=a==="looks";sfx("select");render();return;}
+    if(a==="look"){X().look=v;ui.looks=false;save();sfx("level");render();try{groupSync(true);}catch(e2){}return;}
     if(a==="mapzoom"){ui.mapBig=!ui.mapBig;sfx("select");render();return;}
     if(a==="mapsel"){ui.mapSel=v;sfx("page");render();return;}
     if(a==="guide"){ui.guide=v;sfx("select");render();return;}
@@ -1198,7 +1211,7 @@
   });
   document.addEventListener("keydown",e=>{
     if(root.hidden)return;
-    if(e.key==="Escape"){if(ui.gm){ui.gm=false;render();}else if(ui.camp){ui.camp=null;render();}else if(ui.pwd){ui.pwd=false;render();}else if(!ui.ev)close();return;}
+    if(e.key==="Escape"){if(ui.looks){ui.looks=false;render();}else if(ui.gm){ui.gm=false;render();}else if(ui.camp){ui.camp=null;render();}else if(ui.pwd){ui.pwd=false;render();}else if(!ui.ev)close();return;}
     // setas andam no mapa da área
     const e2=exp();
     if(ui.view==="area"&&e2&&!ui.ev&&!ui.busy){const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-W,ArrowDown:W}[e.key];if(d){const to=e2.pos+d;if(to>=0&&to<W*H&&neighbors(e2.pos).includes(to)){e.preventDefault();step(to);}}}
