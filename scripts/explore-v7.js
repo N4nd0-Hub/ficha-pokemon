@@ -92,7 +92,7 @@
       hash:"7a7f741016923f894b1e85e3520e9419e0560978ee799d4c5b414886724996ae",
       desc:"Os mares e a costa sul de Helikon, por onde passa a Rota do Dragão. Praias, recifes e grutas de maré.",
       areas:[
-        {id:"praia",name:"Praia de Coral",types:["Water","Rock","Bug"],scene:"ocean",tiles:{sand:5,water:4,rock:2,path:1}},
+        {id:"praia",name:"Praia de Coral",types:["Water","Rock","Bug"],scene:"water",tiles:{sand:5,water:4,rock:2,path:1}},
         {id:"recifes",name:"Recifes Profundos",types:["Water","Poison"],scene:"ocean",dive:true,tiles:{water:8,rock:2,sand:2}},
         {id:"falesias",name:"Falésias do Vento",types:["Flying","Water","Normal"],scene:"sky",tiles:{rock:4,grass:3,cloud:2,water:2,path:1}},
         {id:"grutas",name:"Grutas da Maré",types:["Water","Dark","Ghost"],scene:"cave",dusk:true,tiles:{cave:5,water:4,rock:3}}
@@ -154,7 +154,7 @@
         {id:"avenidas",name:"Avenidas de Neon",types:["Electric","Steel","Normal"],scene:"city",tiles:{tech:6,path:2,grass:1}},
         {id:"usina",name:"Usina de Plasma",types:["Electric","Fire","Steel"],scene:"city",tiles:{tech:5,cave:2,water:1}},
         {id:"laboratorios",name:"Laboratórios do Domo",types:["Electric","Psychic","Poison"],scene:"city",dusk:true,tiles:{tech:5,water:2,flower:1}},
-        {id:"porto",name:"Porto do Campo de Força",types:["Electric","Water","Flying"],scene:"ocean",tiles:{water:4,tech:3,sand:2}}
+        {id:"porto",name:"Porto do Campo de Força",types:["Electric","Water","Flying"],scene:"water",tiles:{water:4,tech:3,sand:2}}
       ]}
   });
   const ORDER=["sylphora","nerona","altamuralha","frostrine","aelora","typhon","lethe","neoastra"];
@@ -212,9 +212,11 @@
   function weatherNow(){
     const x=X();x.wx=x.wx||{};const id=x.region;let w=x.wx[id];
     if(!w||!WEATHER[w.kind]||Date.now()>w.until){
-      const tab=REGION_WX[id]||{clear:1},tot=Object.values(tab).reduce((a,b)=>a+b,0);let r=Math.random()*tot,kind="clear";
+      // o mesmo clima para todo mundo: depende só da região e do bloco de 2 horas
+      const blk=Math.floor(Date.now()/72e5);let hs=2166136261;for(const ch of `${id}|${blk}`)hs=Math.imul(hs^ch.charCodeAt(0),16777619);hs=Math.imul(hs^(hs>>>15),2246822519);hs^=hs>>>13;
+      const tab=REGION_WX[id]||{clear:1},tot=Object.values(tab).reduce((a,b)=>a+b,0);let r=(hs>>>0)/4294967296*tot,kind="clear";
       for(const [k,n] of Object.entries(tab)){r-=n;if(r<=0){kind=k;break;}}
-      w=x.wx[id]={kind,until:Date.now()+2*60*60*1000};save();
+      w=x.wx[id]={kind,until:(blk+1)*72e5};save();
     }
     return w.kind;
   }
@@ -224,14 +226,14 @@
 
   /* ---------- Chefes de área: um Pokémon forte e único em cada área.
      Aparece quando o grupo explora a área (80% das casas) e volta 3 dias depois de vencido. */
-  const BOSSES={sylphora:{bosque:"florges",clareira:"amoonguss",copa:"yanmega",riacho:"trevenant"},
-    nerona:{praia:"carracosta",recifes:"toxapex",falesias:"gyarados",grutas:"jellicent"},
-    altamuralha:{trilhas:"conkeldurr",vale:"staraptor",quartzo:"aggron",rio:"swampert",encostas:"venusaur"},
-    frostrine:{floresta:"weavile",encostas:"avalugg",lago:"lapras"},
+  const BOSSES={sylphora:{bosque:"florges",clareira:"amoonguss",copa:"yanmega",riacho:"trevenant",fundo:"ludicolo"},
+    nerona:{praia:"carracosta",recifes:"toxapex",falesias:"gyarados",grutas:"jellicent",fundo:"milotic",naufragio:"dhelmise"},
+    altamuralha:{trilhas:"conkeldurr",vale:"staraptor",quartzo:"aggron",rio:"swampert",encostas:"venusaur",fundo:"kingdra"},
+    frostrine:{floresta:"weavile",encostas:"avalugg",lago:"lapras",fundo:"walrein"},
     aelora:{escarpas:"salamence",ninho:"dragonite",cume:"metagross"},
     typhon:{encostas:"magmortar",magma:"coalossal",obsidiana:"houndoom",cratera:"volcarona"},
-    lethe:{dunas:"flygon",oasis:"hippowdon",tempestades:"garchomp",ruinas:"runerigus"},
-    neoastra:{avenidas:"magnezone",usina:"electivire",laboratorios:"porygon-z",porto:"lanturn"}};
+    lethe:{dunas:"flygon",oasis:"hippowdon",tempestades:"garchomp",ruinas:"runerigus",fundo:"golurk"},
+    neoastra:{avenidas:"magnezone",usina:"electivire",laboratorios:"porygon-z",porto:"lanturn",fundo:"eelektross"}};
   const BOSS_BACK=3*24*60*60*1000;
   const bossKey=(e)=>`${e.region}:${e.area}`;
   function bossRecord(e){const x=X();x.bosses=x.bosses||{};return x.bosses[bossKey(e)]||null;}
@@ -401,7 +403,8 @@
   function dist(a,b){return Math.abs(a%W-b%W)+Math.abs(Math.floor(a/W)-Math.floor(b/W));}
   const exp=()=>{const e=X().exp;return e&&e.region===X().region&&(e.world||region().areas.some(a=>a.id===e.area))?e:null;};
   /* lugares do mundo que não são uma área de exploração */
-  const PLACES={cidade:r=>({id:"cidade",name:r.name,types:[],scene:"city",tiles:{}}),castelo:()=>({id:"castelo",name:"Castelo de Frostrine",types:["Ghost","Ice","Dark"],scene:"temple",dusk:true,tiles:{}}),rota:()=>({id:"rota",name:"Rota do Dragão",types:["Normal","Flying","Dragon"],scene:"sky",tiles:{}})};
+  const FUNDO=()=>({id:"fundo",name:W8().cur.name,types:W8().cur.types||["Water"],scene:"ocean",dive:true,tiles:{}});
+  const PLACES={fundo:FUNDO,naufragio:FUNDO,cidade:r=>({id:"cidade",name:r.name,types:[],scene:"city",tiles:{}}),castelo:()=>({id:"castelo",name:"Castelo de Frostrine",types:["Ghost","Ice","Dark"],scene:"temple",dusk:true,tiles:{}}),rota:()=>({id:"rota",name:"Rota do Dragão",types:["Normal","Flying","Dragon"],scene:"sky",tiles:{}})};
   const area=()=>{const e=exp();return e?region().areas.find(a=>a.id===e.area)||PLACES[e.area]?.(region())||null:null;};
   function log(t,c="info"){const e=exp();if(!e)return;e.log.unshift({t,c});e.log=e.log.slice(0,30);}
   function endExpedition(msg){
@@ -471,17 +474,32 @@
     const name=it?.name||itemName(slug);
     const ex=I.items.find(x=>String(x.name).toLowerCase()===name.toLowerCase());
     if(ex)ex.qty=Number(ex.qty||0)+n;
-    else I.items.push({id:"it"+Math.random().toString(36).slice(2,9),name,icon:/stone|everstone/.test(slug)?"📦":"💎",category:/stone|scale|pearl|piece|salt|heart/.test(slug)?"other":"held",qty:n,price:0,desc:it?.description||"Encontrado na exploração.",apiName:slug});
+    else I.items.push({id:"it"+Math.random().toString(36).slice(2,9),name,icon:/stone|everstone/.test(slug)?"📦":"💎",category:/stone|scale|pearl|piece|salt|heart/.test(slug)?"other":"held",qty:n,price:Number(it?.cost||0),desc:it?.description||"Encontrado na exploração.",apiName:slug});
     return true;
   }
-  function rollLoot(rich){
-    if(Math.random()<(rich?.5:.16)){const slug=pick(REGION_LOOT[region().id]||REGION_LOOT.altamuralha);return {slug,n:1};}
-    if(!rich&&Math.random()<.12)return {money:R(4,12)*50};
-    const tot=LOOT.reduce((a,x)=>a+x[1],0);let r=Math.random()*tot;
-    for(const [slug,w,a,b] of LOOT){r-=w;if(r<=0)return {slug,n:R(a,b)*(rich?2:1)};}
-    return {slug:"potion",n:1};
+  /* sorteio de achados (tabelas em loot-v8.js): não repete os últimos e melhora com o grupo por perto */
+  const luck=()=>{const n=W8()?.cur?(W8().peers||[]).filter(o=>o.map===W8().cur.id).length:0;return Math.min(3,n)*.25+(weatherNow()==="clear"?.1:0);};
+  function rollLoot(source=false,types=[]){
+    const src=source===true?"chest":source||"ground";
+    if(src==="ground"&&Math.random()<.1)return {money:R(4,14)*50};
+    const x=X();x.lastLoot=Array.isArray(x.lastLoot)?x.lastLoot:[];
+    const l=window.hhLoot?hhLoot.roll({source:src,region:region().id,types,luck:luck(),avoid:x.lastLoot,ok:k=>isBag(k)||!!CATALOG()?.has(k)}):{slug:"potion",n:1,tier:"c"};
+    x.lastLoot.push(l.slug);x.lastLoot=x.lastLoot.slice(-10);return l;
+  }
+  /* dá os achados e mostra o treinador erguendo o primeiro */
+  function gain(source,n=1,{types=[],text="Você achou",quiet=false}={}){
+    const L=[];for(let i=0;i<n;i++){const l=rollLoot(source,types);if(l.money){const tr=trainer();tr.money=Number(tr.money||0)+l.money;L.push({money:l.money,name:`₽ ${l.money.toLocaleString("pt-BR")}`});}else{giveItem(l.slug,l.n);L.push({...l,name:itemName(l.slug)});}}
+    const e=exp(),nm=l=>l.money?l.name:`${l.name} ×${l.n}`;L.forEach(l=>e?.found.push(l.money?{name:l.name,n:1,money:true}:{slug:l.slug,name:l.name,n:l.n}));if(e)e.found=e.found.slice(-60);
+    log(`${text} ${L.map(nm).join(", ")}.`,"good");save();try{renderAll();}catch(err){}
+    if(!quiet)showGot(L,text);return L;
+  }
+  function showGot(L,text="Você achou"){
+    if(!L.length)return;const nm=l=>l.money?l.name:`${l.name} ×${l.n}`,best=[...L].sort((a,b)=>"cure".indexOf(b.tier||"c")-"cure".indexOf(a.tier||"c"))[0],im=new Image();if(best.slug)im.src=itemSprite(best.slug);
+    const lines=[`${text} ${nm(best)}!${best.tier==="e"?" Que sorte! Achado épico!":best.tier==="r"?" Achado raro!":""}`];const rest=L.filter(l=>l!==best);if(rest.length)lines.push(`E também: ${rest.map(nm).join(", ")}.`);
+    W8().got(best.slug?im:null,lines);
   }
   function foundItem(t,rich=false){
+    if(exp()?.world){gain(rich?"chest":t?.k==="water"?"water":"ground",rich?2:1);return;}
     const l=rollLoot(rich);
     const e=exp();
     if(l.money){const tr=trainer();tr.money=Number(tr.money||0)+l.money;log(`Você achou ₽ ${l.money.toLocaleString("pt-BR")} perdidos no chão.`,"good");e.found.push({name:`${l.money.toLocaleString("pt-BR")}`,n:1,money:true});ui.ev={kind:"money",n:l.money};}
@@ -489,7 +507,8 @@
     sfx("coin");save();try{renderAll();}catch(err){}render();
   }
   async function special(t){
-    if(t.special==="chest"){log("Um baú antigo, meio enterrado!","good");foundItem(t,true);return;}
+    if(t.special==="chest"){log("Um baú antigo, meio enterrado!","good");if(exp()?.world){gain("chest",R(2,3),{text:"No baú tinha"});shareFind("abriu um baú");}else foundItem(t,true);return;}
+    if(t.special==="clam"){gain("clam",1,{text:"Dentro da ostra tinha"});shareFind("abriu uma ostra");return;}
     if(t.special==="spring"){
       const e=exp();team().forEach(p=>{const h=e.teamHp[p.id];if(h&&!h.fainted)h.pct=Math.min(1,h.pct+.5);});
       setHp(hpNow()+Math.ceil(maxHp()*.25));
@@ -500,51 +519,56 @@
   }
 
   /* ---------- encontro ---------- */
-  async function encounter(t,{nest=false}={}){
+  const FXK={grass:"grass",flower:"flower",snow:"snow",cave:"cave",water:"water",sand:"sand",tech:"tech",lava:"lava"};
+  const cover=k=>window.hhEncFx&&exp()?.world?hhEncFx.cover(k):null,reveal=()=>window.hhEncFx?.reveal();
+  async function encounter(t,{nest=false,fish=0}={}){
     const r=region(),a=area(),S=window.hhArenaSurvival;
     if(!S?.makeWild){log("A trilha está calma (a Arena ainda não carregou).","none");render();return;}
-    ui.busy=true;
+    const world=!!exp()?.world;ui.busy=true;
     // "!" em cima da cabeça, como nos jogos, antes do Pokémon aparecer
-    ui.alert=true;render();sfx("select");await wait(650);ui.alert=false;
-    ui.ev={kind:"loading"};render();
+    ui.alert=true;if(!world)render();sfx("select");await wait(fish?250:world?480:650);ui.alert=false;
+    let fx=null;if(world){sfx("encounter");fx=cover(FXK[t.k]||"grass");}else{ui.ev={kind:"loading"};render();}
     const C=cond();
-    let types=[...a.types];
-    let prefer=(T_PREFER[t.k]||[]).find(x=>a.types.includes(x))||"";
+    const sea=fish||(t.k==="water"&&!!W8()?.surfing);
+    let types=sea?["Water",...a.types.filter(x=>/Ice|Dragon|Poison|Ghost/.test(x))]:a.types.length?[...a.types]:["Normal","Flying"];
+    let prefer=sea?"Water":(T_PREFER[t.k]||[]).find(x=>a.types.includes(x))||"";if(prefer&&!types.includes(prefer))types=[prefer,...types.slice(0,1)];
     // clima e hora: puxam os tipos da área para o lado deles e às vezes trazem um tipo de fora
     const wxT=[...(C.w.types||[]),...(C.t.types||[])];
     const inArea=wxT.filter(x=>a.types.includes(x));
-    if(inArea.length&&Math.random()<.5)prefer=pick(inArea);
-    else if(wxT.length&&Math.random()<.3){const extra=pick(wxT);if(!types.includes(extra))types.push(extra);prefer=extra;}
-    const level=clamp(teamAvg()+R(-3,2)+(nest?3:0),r.lv[0],r.lv[1]);
-    let foe=null;
-    for(let tries=0;tries<(nest?4:1)&&(!foe||(nest&&foe.rarity==="common"));tries++){
-      try{foe=await S.makeWild({types,level,bstCap:r.bst+(nest?40:0),bonus:Math.round((level-r.lv[0])*1.5)+(nest?6:0),prefer});}catch(err){break;}
+    if(!sea){if(inArea.length&&Math.random()<.5)prefer=pick(inArea);
+    else if(wxT.length&&Math.random()<.3){const extra=pick(wxT);if(!types.includes(extra))types.push(extra);prefer=extra;}}
+    const deep=/^(fundo|naufragio)$/.test(a.id)?2:0,level=clamp(teamAvg()+R(-3,2)+(nest?3:0)+deep+fish,r.lv[0],r.lv[1]+deep);
+    const rare=nest||(fish>1&&Math.random()<.25)||(deep&&Math.random()<.2);let foe=null;
+    for(let tries=0;tries<(rare?4:1)&&(!foe||(rare&&foe.rarity==="common"));tries++){
+      try{foe=await S.makeWild({types,level,bstCap:r.bst+(rare?40:0),bonus:Math.round((level-r.lv[0])*1.5)+(nest?6:0),prefer});}catch(err){break;}
     }
-    ui.busy=false;
-    if(!foe){ui.ev=null;log("Algo se mexeu no mato, mas sumiu (sem conexão com a PokéAPI).","none");render();return;}
-    foe.terrain=t.k;
-    log(`${foe.shiny?"✨ ":""}${foe.special?"✦ ":""}Um ${foe.name} selvagem (Lv. ${foe.level}) apareceu!`,"poke");
-    sfx("encounter");
-    ui.ev={kind:"poke",foe,round:1,tile:t.k};render();
+    await fx;ui.busy=false;
+    if(!foe){ui.ev=null;log("Algo se mexeu no mato, mas sumiu (sem conexão com a PokéAPI).","none");render();if(world){await reveal();W8().say("",["Algo se mexeu, mas sumiu. (Sem conexão com a PokéAPI.)"]);}return;}
+    foe.terrain=t.k;if(fish)foe.fished=true;
+    log(`${foe.shiny?"✨ ":""}${foe.special?"✦ ":""}Um ${foe.name} selvagem (Lv. ${foe.level}) ${fish?"mordeu a isca":"apareceu"}!`,"poke");
+    if(!world)sfx("encounter");
+    ui.ev={kind:"poke",foe,round:1,tile:t.k};render();if(world)await reveal();
   }
   async function bossEncounter(t){
     const e=exp(),r=region(),S=window.hhArenaSurvival;
     if(!S?.makeSpecies){log("O chefe rugiu de longe, mas a Arena ainda não carregou.","none");render();return;}
-    ui.busy=true;ui.alert=true;render();sfx("encounter");await wait(800);ui.alert=false;
-    ui.ev={kind:"loading",boss:true};render();
+    const world=!!e.world;ui.busy=true;ui.alert=true;if(!world)render();sfx("encounter");await wait(world?300:800);ui.alert=false;
+    let fx=null;if(world)fx=cover("boss");else{ui.ev={kind:"loading",boss:true};render();}
     const level=r.lv[1]+3;let foe=null;
     try{foe=await S.makeSpecies(e.boss.species,level,Math.round((level-r.lv[0])*2)+10);}catch(err){}
-    ui.busy=false;
-    if(!foe){ui.ev=null;log("O chefe sumiu na névoa (sem conexão com a PokéAPI).","none");render();return;}
-    foe.boss=true;foe.terrain=t.k;foe.maxHp=Math.round(foe.maxHp*2);foe.stats={...foe.stats,hp:foe.maxHp};foe.rarity="veryrare";
-    log(`👑 ${foe.name}, o chefe de ${area().name} (Lv. ${foe.level}), bloqueia o caminho!`,"poke");
-    ui.ev={kind:"poke",foe,round:1,tile:t.k};render();
+    await fx;ui.busy=false;
+    if(!foe){ui.ev=null;log("O chefe sumiu na névoa (sem conexão com a PokéAPI).","none");render();if(world)await reveal();return;}
+    // amigos por perto cansam o chefe: menos HP extra
+    const help=world?Math.min(3,W8().near(14).length):0,mul=2-help*.25;
+    foe.boss=true;foe.help=help;foe.mul=mul;foe.terrain=t.k;foe.maxHp=Math.round(foe.maxHp*mul);foe.stats={...foe.stats,hp:foe.maxHp};foe.rarity="veryrare";
+    log(`👑 ${foe.name}, o chefe de ${area().name} (Lv. ${foe.level}), bloqueia o caminho!${help?` Com ${help===1?"um amigo":`${help} amigos`} por perto, ele perdeu parte da força.`:""}`,"poke");
+    ui.ev={kind:"poke",foe,round:1,tile:t.k};render();if(world)await reveal();
   }
   function bossWon(foe,caught){
     const e=exp();if(!e?.boss||e.boss.done)return;
     e.boss.done=true;const x=X();if(e.world&&x.world)delete(x.world.woke||{})[bossKey(e)];x.bosses=x.bosses||{};x.bosses[bossKey(e)]={at:Date.now(),name:foe.name,caught:!!caught};
     const money=foe.level*120;const tr=trainer();tr.money=Number(tr.money||0)+money;
-    const loot=[rollLoot(true),rollLoot(true)].filter(l=>l.slug);loot.forEach(l=>giveItem(l.slug,l.n));
+    const loot=[rollLoot("boss"),rollLoot("boss"),rollLoot("boss")].filter(l=>l.slug);if(e.world)W8().near(14).forEach(o=>W8().tell("boss",{m:W8().cur.id,b:foe.name,l:foe.level},o.id));loot.forEach(l=>giveItem(l.slug,l.n));
     team().forEach(p=>{const h=e.teamHp[p.id];if(!h?.fainted)window.hhLife?.addHappy(p,5);});
     team().forEach(p=>window.hhLife?.addEntry(p,{kind:"moment",title:`Venceu o chefe ${foe.name}`,text:`Em ${area().name}, ${region().name}.`}));
     log(`👑 Chefe vencido! ₽ ${money.toLocaleString("pt-BR")}${loot.length?` e ${loot.map(l=>`${itemName(l.slug)} ×${l.n}`).join(", ")}`:""}. O time ganhou +5 de Felicidade.`,"good");
@@ -564,19 +588,25 @@
     if(!window.hhArena?.wild){toast("A Arena ainda está carregando.");return;}
     if(!teamState().some(x=>!x.fainted)){toast("Todo o time está desmaiado: lance uma Poké Ball ou fuja.");return;}
     const e=exp(),a=area(),foe=ev.foe;
+    ui.busy=true;await cover(foe.boss?"boss":"versus");ui.busy=false;ui.fighting=true;document.body.classList.add("ex7-battle");
     root.hidden=true;document.body.classList.remove("ex7-open");
     const C=cond();
-    const ok=await window.hhArena.wild({foe,scene:C.tk==="night"&&a.scene!=="cave"?"night":a.scene,area:a.name,teamHp:e.teamHp,weather:C.w.battle||"",
+    const ok=await window.hhArena.wild({foe,scene:sceneOf(foe),area:a.name,teamHp:e.teamHp,weather:C.w.battle||"",
       onBall:(info,cb)=>{openCapture({foe,info,inBattle:true,cb});},
       onEnd:res=>afterBattle(foe,res)});
-    if(!ok){root.hidden=false;document.body.classList.add("ex7-open");}
+    if(!ok){ui.fighting=false;document.body.classList.remove("ex7-battle");root.hidden=false;document.body.classList.add("ex7-open");}else if(e.world)W8().beat?.();
+    await reveal();
   }
+  const sceneOf=foe=>{const a=area(),n=cond().tk==="night";if(foe?.terrain==="water"&&a.scene!=="cave"&&!a.dive)return n?"night":"water";return n&&!/cave|ocean|temple/.test(a.scene)?"night":a.scene;};
+  /* o que o selvagem deixa cair quando perde ou é capturado em batalha */
+  function dropOf(foe){if(foe.boss||!exp()?.world||Math.random()>(foe.rarity==="common"?.4:.6))return;const l=rollLoot("wild",foe.types||[]);if(!l.slug)return;giveItem(l.slug,l.n);log(`${foe.name} deixou cair ${itemName(l.slug)} ×${l.n}.`,"good");ui.drop={L:[{...l,name:itemName(l.slug)}],text:`${foe.name} deixou cair`};save();}
   function afterBattle(foe,res){
-    const e=exp();if(!e)return;
+    ui.fighting=false;document.body.classList.remove("ex7-battle");const e=exp();if(!e)return;
     root.hidden=false;document.body.classList.add("ex7-open");
     Object.assign(e.teamHp,res.teamHp||{});
     const won=res.outcome==="caught"||res.outcome==="catch"||res.outcome==="leave";
     try{window.hhLife?.onBattle(team(),e.teamHp,won);}catch(err){}
+    if(won)dropOf(foe);
     if(foe.boss&&won)bossWon(foe,res.outcome==="caught");
     const g=(res.gains||[]).map(x=>`${x.m.name} +${x.n} PPg`).join(", ");
     if(res.outcome==="caught"){save();render();return;}
@@ -837,7 +867,7 @@
     ui.glBusy=false;
   }
   function groupsHtml(){
-    if(worldOn())return `<section class="ex7-group"><h3>👥 Explorar em grupo</h3><p class="ex7-hint">${mesaOn()?"Quem está na mesma Mesa aparece andando no mapa com você.":"Entrem na mesma <b>Mesa</b> (botão no topo da ficha) para se verem no mapa."}</p></section>`;
+    if(worldOn())return `<section class="ex7-group"><h3>👥 Explorar em grupo</h3><p class="ex7-hint">${mesaOn()?"Quem está na mesma Mesa aparece andando no mapa com você. Lá, o botão <b>Grupo</b> mostra onde cada um está.":"Entrem na mesma <b>Mesa</b> (botão no topo da ficha) para se verem no mapa."}</p></section>`;
     if(!mesaOn())return `<section class="ex7-group"><h3>👥 Explorar em grupo</h3><p class="ex7-hint">Entre na <b>Mesa</b> (botão no topo da ficha) para explorar junto com os outros jogadores.</p></section>`;
     const l=ui.groups||[];
     return `<section class="ex7-group"><h3>👥 Expedições do grupo</h3>${l.length?`<ul>${l.map(g=>`<li><span><b>${esc(g.areaName||g.area)}</b><small>${esc(REGIONS[g.region]?.name||g.region)} · ${Object.values(g.members||{}).map(m=>esc(m.name)).join(", ")}</small></span><button type="button" class="ex7-btn primary" data-ex="gjoin" data-v="${esc(g.id)}">Entrar</button></li>`).join("")}</ul>`
@@ -897,19 +927,21 @@
     {k:"vida",ico:"heart",t:"Vida",s:"Só o mato gasta Vida. Caminho e cidade são de graça.",f:[["Mato","1 de Vida a cada 4 passos (neve gasta mais)"],["Recarga","enche toda em 1 hora, mesmo com o site fechado"],["Vida 0","você acorda no Centro Pokémon"]]},
     {k:"selvagem",ico:"swords",t:"Selvagem",s:"Os Pokémon aparecem no mato alto, no cascalho das cavernas e na névoa.",f:[["Batalhar","na Arena com a sua Equipe"],["Capturar","lance uma Poké Ball direto"],["Fugir","custa 1 Vida"]]},
     GUIDE.find(g=>g.k==="captura"),
-    {k:"achados",ico:"it_potion",t:"Achados",s:"Trouxinhas, baús, ninhos e fontes estão espalhados.",f:[["Trouxinha","volta em 6 horas"],["Baú","volta em 20 horas"],["Ninho","um Pokémon mais raro, a cada 6 horas"],["Fonte","cura metade do time, a cada 1 hora"]]},
+    {k:"achados",ico:"it_potion",t:"Achados",s:"Trouxinhas, baús, ninhos e fontes estão espalhados.",f:[["Trouxinha","volta em 6 horas"],["Baú","volta em 20 horas"],["Ninho","um Pokémon mais raro, a cada 6 horas"],["Selvagens","às vezes deixam cair um item ao perder"],["Fonte","cura metade do time, a cada 1 hora"]]},
+    {k:"agua",ico:"ex_wave",t:"Água",s:"Olhe para a água e aperte Z (ou A).",f:[["Pescar","custa 1 Vida; puxe quando a boia afundar. Pescando mais, a vara melhora"],["Surf","com um Pokémon que sabe Surf no time, você anda sobre a água"],["Dive","nas manchas escuras, quem sabe Dive leva você a lugares secretos"],["Barris boiando","itens que só dá para pegar surfando"]]},
+    {k:"grupo",ico:"star",t:"Grupo",s:"Quem está na mesma Mesa anda no mesmo mapa.",f:[["Falar com um amigo","siga, dê itens, divida Vida ou toque aqui"],["Juntos","achados melhores, baús divididos e névoa revelada para todos"],["Chefe","cada amigo por perto tira parte do HP dele"]]},
     {k:"chefe",ico:"crown",t:"Chefe",s:"Um Pokémon forte guarda cada área.",f:[["Acorda","com 70% da área explorada"],["Força","dobro de HP"],["Volta","3 dias depois de vencido"]]},
     {k:"cidade",ico:"house",t:"Cidade",s:"Entre nas portas e fale com as pessoas.",f:[["Centro e Refúgio","curam o time"],["Loja","compra e vende"],["Estalagem","cura o time e metade da Vida, 1 vez por hora"]]},
     GUIDE.find(g=>g.k==="clima")
   ];
   const I8=(n,sz=20)=>window.hhIcons&&window.hhIcons.has(n)?window.hhIcons.svg(n,sz,"ex9-ic"):"";
   function guideHtml(){
-    const GL=worldOn()?GUIDE_W:GUIDE,cur=GL.find(g=>g.k===ui.guide)||GL[0];
+    const GL=worldOn()?GUIDE_W:GUIDE,cur=GL.find(g=>g.k===ui.guide)||null;
     return `<section class="ex9-guide" aria-label="Como funciona">
       <header class="ex9-ghead"><b>${I8("compass",18)} Como funciona</b><small>Toque num tópico</small></header>
-      <div class="ex9-gtabs" role="tablist">${GL.map(g=>`<button type="button" role="tab" aria-selected="${g===cur}" class="ex9-gtab${g===cur?" on":""}" data-ex="guide" data-v="${g.k}">${I8(g.ico,22)}<span>${esc(g.t)}</span></button>`).join("")}</div>
-      <article class="ex9-gcard" role="tabpanel"><span class="ex9-gbig">${I8(cur.ico,40)}</span><div><b>${esc(cur.t)}</b><p>${esc(cur.s)}</p>
-        <dl>${cur.f.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl></div></article>
+      <div class="ex9-gtabs" role="tablist" style="--n:${GL.length}">${GL.map(g=>`<button type="button" role="tab" aria-selected="${g===cur}" class="ex9-gtab${g===cur?" on":""}" data-ex="guide" data-v="${g.k}">${I8(g.ico,22)}<span>${esc(g.t)}</span></button>`).join("")}</div>
+      ${cur?`<article class="ex9-gcard" role="tabpanel"><span class="ex9-gbig">${I8(cur.ico,40)}</span><div><b>${esc(cur.t)}</b><p>${esc(cur.s)}</p>
+        <dl>${cur.f.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl></div></article>`:""}
     </section>`;
   }
   /* cartão da região tocada no mapa */
@@ -927,7 +959,7 @@
     const typhonOpen=gm.on||["typhon","lethe","neoastra"].some(known);
     let mp=ui.mapSel||mapOf(x.region);if(mp==="typhon"&&!typhonOpen)mp="elysius";
     const pins=ORDER.filter(id=>mapOf(id)===mp).map(id=>{const g=REGIONS[id];const k=known(id),here=id===x.region;
-      return `<div class="ex7-pin${here?" here":""}${k?"":" unknown"}${gm.on?" gm":""}" data-ex="pin" data-v="${id}" role="button" tabindex="0" style="left:${(g.pos[0]/MAPS[mp].w*100).toFixed(2)}%;top:${(g.pos[1]/MAPS[mp].h*100).toFixed(2)}%;--c:${g.color}" title="${k?esc(g.name+" · "+g.biome):"Região desconhecida"}">
+      return `<div class="ex7-pin${g.pos[1]/MAPS[mp].h>.86?" low":""}${here?" here":""}${k?"":" unknown"}${gm.on?" gm":""}" data-ex="pin" data-v="${id}" role="button" tabindex="0" style="left:${(g.pos[0]/MAPS[mp].w*100).toFixed(2)}%;top:${(g.pos[1]/MAPS[mp].h*100).toFixed(2)}%;--c:${g.color}" title="${k?esc(g.name+" · "+g.biome):"Região desconhecida"}">
         <span class="ex7-pin-name"><span class="ex7-pin-ico">${k?px(g.icon,14):"<b>?</b>"}</span>${k?esc(g.name):"???"}</span>${here?`<span class="ex7-here">${px("pin",16)} você está aqui</span>`:""}</div>`;}).join("");
     return `<div class="ex7-body ex9${ui.mapBig?" big":""}">
       <aside class="ex9-left ex8-region" style="--c:${r.color}">
@@ -1110,6 +1142,15 @@
       inner=ev.doneH?(ev.mon?`<span class="ex7-big ex7-pop"><img src="${esc(pImg(ev.mon))}" alt="" width="80" height="80"></span><b>O ovo chocou! Nasceu ${esc(ev.mon.name)}!</b><p>${ev.mon.shiny?"✨ É shiny! ":""}Ele foi para o PC no Lv. 1, já com um pouco de carinho por você.</p>`:`<b>O ovo ainda não quis chocar.</b><p>Sem conexão com a PokéAPI: tente andar mais um pouco.</p>`)+`<button type="button" class="ex7-btn primary" data-ex="ok">Continuar</button>`
         :`<span class="ex7-big ex7-egg-crack">🥚</span><b>Ué? O ovo está se mexendo!</b><p>Está chocando…</p>`;
     }
+    else if(ev.kind==="poke"&&ui.view==="world"){
+      const hasBall=balls().length>0,alive=teamState().some(x=>!x.fainted),f=ev.foe,sc=sceneOf(f),rar=RAR[f.rarity]||RAR.common;
+      return `<div class="w8-enc${f.boss?" boss":""}" role="dialog" aria-label="Encontro"><i class="w8-encbg" style="background-image:url('assets/arenas/${sc}.png?v=20261214g2')"></i>
+        <div class="w8-foe"><i style="background-image:url('assets/arenas/${sc}-platform.png?v=20261214g2')"></i><img src="${esc(f.img||f.sprite)}" alt="${esc(f.name)}">${f.shiny?`<b>✨</b>`:""}</div>
+        <div class="w8-me"><i style="background-image:url('assets/arenas/${sc}-platform.png?v=20261214g2')"></i><img src="${TS().url(myLook(),"up")}" alt=""></div>
+        <div class="w8-encbox"><div class="w8-encname"><b>${esc(f.name)}</b><small>Lv. ${f.level}</small><span>${f.types.map(chip).join("")}</span><em>${f.boss?`👑 Chefe · HP ×${String(f.mul||2).replace(".",",")}`:`${"★".repeat(rar.stars)} ${esc(rar.label)}`}${f.special?` · ✦ ${esc({inicial:"Inicial",pseudo:"Pseudo-lendário",fossil:"Fóssil",especial:"Especial"}[f.special]||"Especial")}`:""}</em></div>
+          <p>${f.boss?`${esc(f.name)} bloqueia o caminho!${f.help?` O grupo cansou o chefe.`:""}`:f.fished?`Um ${esc(f.name)} mordeu a isca!`:`Um ${esc(f.name)} selvagem apareceu!`}${alive?"":" Todo o time está desmaiado."}${hasBall?"":" Você está sem Poké Balls."}</p>
+          <div class="w8-encacts"><button type="button" class="go" data-ex="battle" ${alive?"":"disabled"}>Batalhar</button><button type="button" data-ex="ball" ${hasBall?"":"disabled"}>Poké Ball</button><button type="button" data-ex="flee">Fugir <small>−1 Vida</small></button></div></div></div>`;
+    }
     else if(ev.kind==="poke"){
       const hasBall=balls().length>0,alive=teamState().some(x=>!x.fainted);
       inner=`<p class="ex7-evtitle">${ev.foe.boss?"👑 O chefe da área apareceu!":"Um Pokémon selvagem apareceu!"}</p>${foeCard(ev.foe)}
@@ -1161,7 +1202,7 @@
   }
   let posN=0;
   function keepPos(force){const p=W8()?.pos;if(!p||W8().cur.region!==X().region)return;Object.assign(wst(),p);if(force||++posN%12===0)save();}
-  const ITEM_BACK=6*36e5,SPOT_BACK={spring:36e5,nest:6*36e5,chest:20*36e5};
+  const ITEM_BACK=6*36e5,SPOT_BACK={spring:36e5,nest:6*36e5,chest:20*36e5,clam:20*36e5};
   const bosses={};
   function loadBoss(m){
     const k=`${m.region}:${m.area}`,sp=BOSSES[m.region]?.[m.area];if(!sp||bosses[k])return;bosses[k]={species:sp,img:null,pad:0};
@@ -1172,27 +1213,84 @@
   const spotUse=(t,m,x,y)=>{wst().rest[`${t}:${m.id}:${x},${y}`]=Date.now();save();};
   let since=0,lifeN=0,eggN=0;
   const NAMES={enfermeira:"Enfermeira",vendedor:"Vendedor",ferreiro:"Ferreiro",guarda:"Guarda",anciao:"Ancião",cavaleira:"Cavaleira",minerador:"Minerador",coveiro:"Coveiro",viuva:"Viúva",crianca:"???"};
+  const dexOf=p=>{try{return Number(officialPokedexId(p))||0;}catch(e){return 0;}};
+  /* quem no time (de pé) sabe o move; o Mestre pode usar qualquer um para testar */
+  function knows(move){const alive=teamState().filter(x=>!x.fainted).map(x=>x.p),p=alive.find(p=>(p.moves||[]).some(q=>String(q?.name||"").trim().toLowerCase()===move))||(gm.on?alive[0]:null);if(!p)return null;const alt=/mega|gmax|alola|galar|hisui|paldea/i.test(p.name||"");return {id:alt?0:dexOf(p),shiny:!!p.shiny,name:p.name,url:pImg(p)};}
+  const RODS=[[0,"Vara Velha",.8,0],[8,"Vara Boa",1,1],[25,"Super Vara",1.2,3]],rod=()=>[...RODS].reverse().find(q=>Number(X().fish||0)>=q[0]);
+  async function dive(d){W8().stop();ui.busy=true;await window.hhEncFx?.cover("water");await W8().enter(d.to,d.x,d.y,"down",{now:1});ui.busy=false;await reveal();}
+  /* o baú de um é festa de todos: amigos por perto ganham um achado também */
+  function shareFind(what){W8().near(14).forEach(o=>W8().tell("find",{m:W8().cur.id,w:what},o.id));}
+  const placeName=o=>{const m=W8().maps().includes(o.map)&&W8().map(o.map);return !m?"":known(m.region)?m.name:"um lugar que você ainda não conhece";};
+  const mayGo=o=>{const m=W8().maps().includes(o.map)&&W8().map(o.map);if(!m)return "Não dá para chegar lá.";if(!known(m.region))return "Você ainda não descobriu essa região.";if(m.fundo&&!knows("dive"))return "É debaixo d'água: você precisa de um Pokémon com Dive.";return true;};
+  async function goTo(id){const o=(W8().peers||[]).find(q=>q.id===id);if(!o){toast("Seu amigo saiu do mapa.");return;}const k=mayGo(o);if(k!==true){toast(k);return;}ui.wgroup=false;W8().stop();render();ui.busy=true;await window.hhEncFx?.cover("tech");const m=W8().map(o.map),at=[[-1,0,"right"],[1,0,"left"],[0,1,"up"],[0,-1,"down"]].map(([a,b2,d])=>[o.x+a,o.y+b2,d]).find(([x,y])=>{const k=y*m.w+x;return x>=0&&y>=0&&x<m.w&&y<m.h&&m.reachS[k]&&!!m.wet[k]===!!m.wet[o.y*m.w+o.x]&&!m.warps.has(k)&&m.lvl[k]===m.lvl[o.y*m.w+o.x];})||[o.x,o.y,o.dir];await W8().enter(o.map,...at,{now:1});ui.busy=false;await reveal();}
+  const pend={},seenG=new Set();let findAt=0;
+  /* tudo que dá para dar de presente: Bolsa e Inventário de Viagem */
+  function giftable(){const out=[];try{BAG_CONSUMABLE_BY_SLUG.forEach((it,slug)=>{const q=bagQuantity(slug);if(q>0)out.push({slug,name:it.name,q});});}catch(e){}for(const i of invItems())if(i.apiName&&Number(i.qty||0)>0&&CATALOG()?.has(i.apiName)&&!out.some(o=>o.slug===i.apiName))out.push({slug:i.apiName,name:i.name,q:Math.floor(i.qty)});return out;}
+  function takeOne(slug){if(isBag(slug)&&bagQuantity(slug)>0){setBagQuantity(slug,bagQuantity(slug)-1,{render:false,save:false});return true;}const it=invItems().find(i=>i.apiName===slug&&Number(i.qty)>0);if(!it)return false;it.qty=Number(it.qty)-1;return true;}
+  function sendGift(slug){const to=ui.wgift;if(!to||!giftable().some(g=>g.slug===slug))return;const g=Math.random().toString(36).slice(2,10);pend[g]={slug,name:to.name};ui.wgift=null;if(!W8().tell("gift",{g,i:slug},to.id)){delete pend[g];toast("Sem conexão com a mesa.");}else setTimeout(()=>{if(pend[g]){delete pend[g];toast(`${to.name} não recebeu. O item continua com você.`);}},9000);render();}
+  function giftModal(){const L=giftable();return `<div class="ex7-modal" role="dialog" aria-label="Dar item"><div class="ex7-card w8-gift"><b>Dar para ${esc(ui.wgift.name)}</b>${L.length?`<div class="w8-gifts">${L.map(g=>`<button type="button" data-ex="wgive" data-v="${esc(g.slug)}"><img src="${esc(itemSprite(g.slug))}" alt="" width="34" height="34" loading="lazy"><span>${esc(g.name)}</span><small>×${g.q}</small></button>`).join("")}</div>`:"<p>Você não tem itens para dar.</p>"}<button type="button" class="ex7-btn ghost" data-ex="wgift-close">Cancelar</button></div></div>`;}
+  function groupPanel(){
+    if(!mesaOn())return `<aside class="w8-team w8-group"><b>Explorar junto</b><p>Entrem na mesma <b>Mesa</b> (botão no topo da ficha) para se verem no mapa.</p></aside>`;
+    const L=W8().peers||[];return `<aside class="w8-team w8-group"><b>Grupo</b>${L.length?L.map(o=>`<div class="w8-pal"><img src="${TS().url(okLook(o.look)||"ranger")}" alt=""><span><b>${esc(o.name)}</b><small>${o.st==="b"?"Em batalha · ":""}${esc(placeName(o))}</small>${o.v!=null?`<i class="ex7-hp"><i style="width:${o.v}%" class="${o.v<=25?"low":o.v<=50?"mid":""}"></i></i>`:""}</span><nav><button type="button" data-ex="wgoto" data-v="${esc(o.id)}">Ir até lá</button><button type="button" data-ex="wfollow" data-v="${esc(o.id)}">${W8().following===o.id?"Parar":"Seguir"}</button><button type="button" data-ex="wgift" data-v="${esc(o.id)}">Dar item</button></nav></div>`).join("")+`<button type="button" class="w8-callall" data-ex="wcall">Chamar todos para cá</button><p>Juntos no mesmo mapa: achados melhores, névoa dividida e chefes mais fracos.</p>`:`<p>Ninguém da mesa está andando agora.</p>`}</aside>`;
+  }
+  const paintGroup=()=>{const q=root.querySelector(".w8-group");if(q)q.outerHTML=groupPanel();};
+  const PEER={
+    find(p,o){if(p.m!==W8().cur?.id||Date.now()-findAt<15000)return;findAt=Date.now();const l=gain("ground",1,{quiet:true,text:`${o.name} dividiu com você:`})[0];W8().call(`<b>${esc(o.name)}</b> ${p.w==="abriu uma ostra"?"abriu uma ostra":"abriu um baú"} e dividiu com você: ${esc(l.money?l.name:`${l.name} ×${l.n}`)}`);},
+    boss(p,o){if(p.m!==W8().cur?.id||Date.now()-(PEER.at||0)<60000)return;PEER.at=Date.now();const n=clamp(Number(p.l)||1,1,80)*50,tr=trainer();tr.money=Number(tr.money||0)+n;const l=gain("chest",1,{quiet:true,text:"Ajudando contra o chefe, você ganhou"})[0];W8().call(`Vocês venceram o chefe <b>${esc(String(p.b||"").slice(0,24))}</b>! Sua parte: ₽ ${n.toLocaleString("pt-BR")} e ${esc(l.money?l.name:`${l.name} ×${l.n}`)}`);W8().emote("😄");},
+    gift(p,o){const k=String(p.i||"");if(!(isBag(k)||CATALOG()?.has(k)))return;W8().tell("gack",{g:p.g},o.id);if(seenG.has(p.g))return;seenG.add(p.g);giveItem(k,1);log(`${o.name} deu ${itemName(k)} para você.`,"good");save();try{renderAll();}catch(e){}if(HOOKS.blocked()||!W8().cur)W8().call(`<b>${esc(o.name)}</b> deu <b>${esc(itemName(k))}</b> para você`);else showGot([{slug:k,n:1,name:itemName(k)}],`${o.name} deu para você:`);},
+    gack(p){const g=pend[p.g];if(!g)return;delete pend[p.g];takeOne(g.slug);save();try{renderAll();}catch(e){}toast(`${g.name} recebeu ${itemName(g.slug)}.`);W8().emote("😄");},
+    hp(p,o){if(Date.now()-(PEER.hpAt||0)<3000)return;PEER.hpAt=Date.now();setHp(hpNow()+10);paintHp();sfx("heal");W8().call(`<b>${esc(o.name)}</b> dividiu 10 de Vida com você`);},
+    hi5(p,o){W8().emote("😄");if(Date.now()-Number(X().hi5||0)>36e5){X().hi5=Date.now();team().forEach(q=>window.hhLife?.addHappy(q,1));W8().call(`<b>${esc(o.name)}</b> tocou aqui! Seu time ficou mais feliz`);save();}else W8().call(`<b>${esc(o.name)}</b> tocou aqui!`,"",null,4000);},
+    call(p,o){W8().call(`<b>${esc(o.name)}</b> está chamando você em ${esc(placeName(o)||"outro lugar")}`,"Ir até lá",()=>goTo(o.id));sfx("level");},
+    say(p,o){W8().call(`<b>${esc(o.name)}</b>: ${esc(String(p.s||"").slice(0,70))}`,"",null,7000);}
+  };
   const HOOKS={
-    blocked:()=>root.hidden||ui.view!=="world"||!!ui.ev||!!ui.camp||!!ui.cap||ui.busy||ui.pwd||ui.gm||ui.looks||document.body.classList.contains("it7-open"),
+    open:()=>ui.view==="world"&&(!root.hidden||!!ui.fighting),fighting:()=>!!ui.fighting,life:()=>Math.round(100*hpNow()/maxHp()),
+    surfer:()=>knows("surf"),used:(m,t,x,y)=>spotLeft(t,m,x,y)>0,mayGo,
+    lost(o){toast(o?`Você perdeu ${o.name} de vista.`:"");},
+    /* perto da água: pescar, surfar e mergulhar */
+    water(m,{surf,dive:dv,fish}){
+      const O=[],L=[],di=dv&&knows("dive"),su=!surf&&knows("surf");
+      if(dv){if(di)O.push(["dive",`Mergulhar com ${di.name}`]);else L.push("A água aqui é funda e escura. Um Pokémon com Dive conseguiria descer.");}
+      if(fish)O.push(["fish","Pescar"]);if(su)O.push(["surf",`Surfar com ${su.name}`]);
+      const go=v=>{if(v==="dive")dive(dv);else if(v==="surf")setTimeout(()=>W8().surf(su),40);else if(v==="fish"){if(hpNow()<1){toast(`Você está exausto. Descanse antes de pescar (cheia em ${fmtTime(fullIn())}).`);return;}setHp(hpNow()-1);paintHp();setTimeout(()=>W8().fish(rod()[2]),40);}};
+      if(O.length===1&&O[0][0]==="fish"&&!L.length){go("fish");return;}
+      if(!O.length){W8().say("",L);return;}
+      W8().say("",[...L,dv&&di?"A água aqui é funda. O que fazer?":"O que fazer?"],go,[...O,["no","Nada"]]);
+    },
+    async fished(m){
+      const x=X(),was=rod()[1];x.fish=Number(x.fish||0)+1;const now=rod()[1];if(was!==now)setTimeout(()=>W8().call(`Você pescou ${x.fish} vezes e agora usa a <b>${now}</b>!`),1200);
+      const q=Math.random();if(q<.55){await encounter({k:"water"},{fish:1+rod()[3]});return;}
+      if(q<.95){gain("fish",1,{text:"Você pescou"});return;}
+      const n=R(1,4)*50,tr=trainer();tr.money=Number(tr.money||0)+n;save();W8().say("",["Uma bota velha…",`Dentro dela tinha ₽ ${n}!`]);
+    },
+    friend(o){W8().say(o.name,["O que fazer?"],v=>{
+      if(v==="hi5"){W8().emote("😄");W8().tell("hi5",{},o.id);}
+      if(v==="follow")W8().follow1(o.id);
+      if(v==="gift"){ui.wgift={id:o.id,name:o.name};render();}
+      if(v==="hp"){if(hpNow()<15){toast("Você está cansado demais para dividir Vida.");return;}setHp(hpNow()-10);paintHp();W8().tell("hp",{},o.id);W8().emote("❤️");}
+    },[["hi5","Toca aqui!"],["follow","Seguir"],["gift","Dar item"],["hp","Dividir 10 de Vida"],["no","Nada"]]);},
+    peer(k,p,o){if(ui.view!=="world")return;if(Object.hasOwn(PEER,k)&&typeof PEER[k]==="function")PEER[k](p,o);},
+    blocked:()=>root.hidden||!!ui.wgift||!!window.hhEncFx?.on||ui.view!=="world"||!!ui.ev||!!ui.camp||!!ui.cap||ui.busy||ui.pwd||ui.gm||ui.looks||document.body.classList.contains("it7-open"),
     cond,look:()=>myLook(),name:myName,npcName:n=>NAMES[n.id]||"",known,
-    follow(){const p=teamState().find(x=>!x.fainted)?.p;if(!p)return null;let id=0;try{id=officialPokedexId(p);}catch(e){}const S="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/",own=pImg(p),alt=/mega|gmax|alola|galar|hisui|paldea/i.test(p.name||"");
-      const u=[];if(id&&!alt){if(id<=807)u.push(`${S}versions/generation-vii/icons/${id}.png`);if(id<=905)u.push(`${S}versions/generation-viii/icons/${id}.png`);u.push(`${S}${p.shiny?"shiny/":""}${id}.png`);}if(own)u.push(own);return u.length?{key:`${p.id}|${id}|${own.slice(-40)}`,urls:u}:null;},
+    follow(){const p=teamState().find(x=>!x.fainted)?.p;if(!p)return null;const id=dexOf(p);const S="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/",own=pImg(p),alt=/mega|gmax|alola|galar|hisui|paldea/i.test(p.name||"");
+      const u=[];if(id&&!alt){if(id<=807)u.push(`${S}versions/generation-vii/icons/${id}.png`);if(id<=905)u.push(`${S}versions/generation-viii/icons/${id}.png`);u.push(`${S}${p.shiny?"shiny/":""}${id}.png`);}if(own)u.push(own);return u.length?{key:`${p.id}|${id}|${own.slice(-40)}`,urls:u,id:alt?0:id,shiny:!!p.shiny}:null;},
     onMap(m){if(m.region!==X().region)goRegion(m.region);const e=wexp(m);if(m.area)e.log=[{t:`Você entrou em ${m.name}.`,c:"info"}];e.boss=null;keepPos(true);loadBoss(m);W8().follow();paintWorld();},
     seen:m=>{const w=wst();return w.seen[m.id]=w.seen[m.id]||{};},
     onSeen(m,p){paintWorld();const k=`${m.region}:${m.area}`,w=wst();if(p>=.7&&m.boss&&BOSSES[m.region]?.[m.area]&&!w.woke[k]&&!bossAsleep({region:m.region,area:m.area})){w.woke[k]=1;save();sfx("encounter");W8().say("",[`O chão tremeu… O chefe de ${m.name} acordou!`]);}},
     boss(m){const k=`${m.region}:${m.area}`;if(!m.boss||!wst().woke[k]||bossAsleep({region:m.region,area:m.area}))return null;return bosses[k]||{};},
     async fightBoss(m){const e=exp(),b=BOSSES[m.region][m.area];W8().stop();e.boss={species:b,done:false};await bossEncounter({k:"rock"});},
     itemThere(m,i){return Date.now()-(wst().items[`${m.id}:${i}`]||0)>ITEM_BACK;},
-    takeItem(m,i){wst().items[`${m.id}:${i}`]=Date.now();const p=m.items[i];foundItem({k:m.tall[p[1]*m.w+p[0]]?"grass":"path"},Math.random()<.18);},
+    takeItem(m,i){wst().items[`${m.id}:${i}`]=Date.now();const p=m.items[i];foundItem({k:p[2]||m.fundo?"water":"path"},Math.random()<.12);},
     /* a cada passo: só o mato gasta Vida e tem encontro */
-    onStep(m,x,y,tall,ice){
+    onStep(m,x,y,tall,ice,surf){
       const e=exp();if(!e)return;e.steps++;keepPos();
       if(++eggN>=6){eggN=0;try{for(const q of window.hhLife?.onStep(team(),1)||[]){if(q.kind==="egg-ready")toast("A creche mandou avisar: apareceu um ovo!");if(q.kind==="hatch"){(ui.q=ui.q||[]).push({kind:"hatch",egg:q.egg});render();return "stop";}}}catch(err){console.error(err);}}
       if(!tall)return;since++;
-      if(++lifeN>=4){lifeN=0;setHp(hpNow()-costOf(tall));paintHp();if(hpNow()<1){endExpedition("Você desmaiou de cansaço. Quando acordou, já estava no Centro Pokémon.");return "stop";}}
+      if(++lifeN>=(surf?8:4)){lifeN=0;setHp(hpNow()-(surf?1:costOf(tall)));paintHp();if(hpNow()<1){endExpedition("Você desmaiou de cansaço. Quando acordou, já estava no Centro Pokémon.");return "stop";}}
       const C=cond(),h=(C.w.hazard||0)+(C.t.hazard||0);
-      if(since>3&&Math.random()<.11){since=0;W8().stop();encounter({k:tall});W8().alert(.9);return "stop";}
-      if(since>2&&Math.random()<.006+h*.0008){W8().stop();hazard({k:tall});return "stop";}
+      if(since>3&&Math.random()<(surf?.05:.11)){since=0;W8().stop();encounter({k:tall});W8().alert(.9);return "stop";}
+      if(!surf&&since>2&&Math.random()<.006+h*.0008){W8().stop();hazard({k:tall});return "stop";}
     },
     canStep(m,to){if(!m.tall[to.y*m.w+to.x])return true;if(hpNow()>=1)return true;if(!HOOKS.tired||Date.now()-HOOKS.tired>4000){HOOKS.tired=Date.now();toast(`Você está exausto. Descanse antes de entrar no mato (cheia em ${fmtTime(fullIn())}).`);}return false;},
     async act(t,m,x,y){
@@ -1200,6 +1298,7 @@
       if(t==="dive"){W8().say("",["Quer mergulhar até os Recifes Profundos?"],v=>{if(v==="yes")W8().enter("ner-recifes",36,4,"down");},[["yes","Mergulhar"],["no","Agora não"]]);return;}
       if(t==="spring"){const l=spotLeft(t,m,m.id,0);if(l){W8().say("",[`A água está parada. Ela volta a brilhar em ${fmtTime(l)}.`]);return;}spotUse(t,m,m.id,0);await special({special:"spring"});return;}
       if(t==="chest"){if(spotLeft(t,m,x,y)){W8().say("",["O baú está vazio."]);return;}spotUse(t,m,x,y);await special({special:"chest"});return;}
+      if(t==="clam"){const a=m.acts.get(y*m.w+x);x=a.x;if(spotLeft(t,m,x,y)){W8().say("",["A ostra está fechada. Ela faz uma pérola por dia."]);return;}spotUse(t,m,x,y);await special({special:"clam"});return;}
       if(t==="nest"){const l=spotLeft(t,m,x,y);if(l){W8().say("",["O ninho está vazio. Quem mora aqui saiu."]);return;}spotUse(t,m,x,y);await special({special:"nest",k:"grass"});}
     },
     npcAct(a){
@@ -1213,7 +1312,7 @@
     locked(id){const r2=REGIONS[id];W8().say("",id==="frostrine"?["O Passo Gelado está fechado.","Só passa quem tem a senha da história."]:id==="aelora"?["O vento lá em cima não deixa ninguém subir.","Só passa quem tem a senha da história."]:["O caminho continua, mas ainda não dá para passar.","Só passa quem tem a senha da história."],()=>{ui.pwd=true;render();});},
     leave(to){W8().say("",to==="helikon"?["A Rota do Dragão desce até Helikon.","As cidades de lá ainda não dá para percorrer a pé."]:["O caminho sobe até Aelora.","Lá em cima ainda não dá para percorrer a pé."],v=>{if(v==="map"){ui.view="map";render();}},[["map","Abrir o mapa"],["no","Ficar aqui"]]);},
     pet(){const p=teamState().find(x=>!x.fainted)?.p;if(p)toast(`${p.name} ${pick(["ficou feliz com o carinho.","encostou em você.","está atento a tudo em volta.","quer continuar andando."])}`);},
-    onPeers:()=>paintWorld()
+    onMini(){},onPeers(L,o,nw){paintWorld();paintGroup();if(o&&HOOKS.open())W8().call(nw?`<b>${esc(o.name)}</b> está em ${esc(placeName(o))}`:`<b>${esc(o.name)}</b> foi para ${esc(placeName(o))}`,"",null,3800);}
   };
   document.addEventListener("click",()=>{if(ui.view==="world"&&!root.hidden)setTimeout(()=>{if(!HOOKS.blocked()&&!document.activeElement?.matches?.("input,textarea,select,[data-o]"))W8()?.focus();},30);});
   function worldInfo(){
@@ -1226,9 +1325,9 @@
     const c=cond(),ts=teamState();
     return `<div class="w8-wrap"><span data-worldslot></span>
       <div class="w8-top"><div class="w8-info">${worldInfo()}</div><span class="w8-sky" title="${esc(c.w.tip)}">${c.t.ico} ${c.w.ico}</span>${hpBar()}
-        <nav class="w8-bar" aria-label="Exploração"><button type="button" data-ex="wmap" title="Mapa-múndi">${px("compass",20)}<span>Mundo</span></button><button type="button" data-ex="wmini" aria-pressed="${!!W8()?.miniOn()}" title="Mapinha (M)">${px("pin",20)}<span>Mapa</span></button><button type="button" data-ex="wteam" aria-pressed="${!!ui.wteam}" title="Equipe">${I8("pokeball",20)}<span>Equipe</span></button><button type="button" data-ex="wbag" title="Mochila">${I8("bag",20)}<span>Mochila</span></button><button type="button" data-ex="camp" data-v="eat" title="Comer">${px("meat",20)}<span>Comer</span></button><button type="button" data-ex="camp" data-v="rest" title="Descansar">${px("tent",20)}<span>Dormir</span></button>${mesaOn()?`<button type="button" data-ex="wemote" title="Emoji"><i>💬</i><span>Emoji</span></button>`:""}<button type="button" data-ex="looks" title="Trocar boneco"><img src="${TS().url(myLook())}" alt=""><span>Boneco</span></button><button type="button" data-ex="close" title="Sair">${px("door",20)}<span>Sair</span></button></nav></div>
+        <nav class="w8-bar" aria-label="Exploração"><button type="button" data-ex="wmap" title="Mapa-múndi">${px("compass",20)}<span>Mundo</span></button><button type="button" data-ex="wmini" aria-pressed="${!!W8()?.miniOn()}" title="Mapinha (M)">${px("pin",20)}<span>Mapa</span></button><button type="button" data-ex="wteam" aria-pressed="${!!ui.wteam}" title="Equipe">${I8("pokeball",20)}<span>Equipe</span></button><button type="button" data-ex="wgroup" aria-pressed="${!!ui.wgroup}" title="Grupo"><i>👥</i><span>Grupo</span></button><button type="button" data-ex="wbag" title="Mochila">${I8("bag",20)}<span>Mochila</span></button><button type="button" data-ex="camp" data-v="eat" title="Comer">${px("meat",20)}<span>Comer</span></button><button type="button" data-ex="camp" data-v="rest" title="Descansar">${px("tent",20)}<span>Dormir</span></button>${mesaOn()?`<button type="button" data-ex="wemote" title="Falar e gesticular"><i>💬</i><span>Falar</span></button>`:""}<button type="button" class="opt" data-ex="looks" title="Trocar boneco"><img src="${TS().url(myLook())}" alt=""><span>Boneco</span></button>${document.documentElement.requestFullscreen?`<button type="button" class="opt" data-ex="wfull" aria-pressed="${!!document.fullscreenElement}" title="Tela cheia"><i>⛶</i><span>Tela</span></button>`:""}<button type="button" data-ex="close" title="Sair">${px("door",20)}<span>Sair</span></button></nav></div>
       ${ui.wteam?`<aside class="w8-team">${ts.length?`<ul class="ex7-team">${ts.map(x=>`<li class="${x.fainted?"out":""}"><img src="${esc(pImg(x.p))}" alt="" width="34" height="34"><span><b>${esc(x.p.name)}</b><small>Lv. ${Number(x.p.level||1)}</small><i class="ex7-hp"><i style="width:${Math.round(x.pct*100)}%" class="${x.pct<=.25?"low":x.pct<=.5?"mid":""}"></i></i></span></li>`).join("")}</ul>`:`<p class="ex7-empty">Ponha Pokémon na Equipe para batalhar.</p>`}</aside>`:""}
-      ${ui.ev&&ui.ev.kind!=="alert"?evModal():""}${ui.pwd?pwdModal():""}</div>`;
+      ${ui.wgroup?groupPanel():""}${ui.wgift?giftModal():""}${ui.ev&&ui.ev.kind!=="alert"?evModal():""}${ui.pwd?pwdModal():""}</div>`;
   }
   function render(){
     if(root.hidden&&!ui.cap)return;
@@ -1249,6 +1348,7 @@
     const ws=root.querySelector("[data-worldslot]");if(ws&&W8())W8().mount(ws);
     const life=root.querySelector("[data-maplife]");if(life&&window.hhMapLife)window.hhMapLife.mount(life,life.dataset.maplife,known);
     afterRender();
+    if(ui.view==="world"){const go=root.querySelector(".w8-encacts button:not([disabled])");if(go)go.focus({preventScroll:true});else if(ui.drop&&!ui.ev&&!ui.cap&&!root.hidden){const d=ui.drop;ui.drop=null;setTimeout(()=>showGot(d.L,d.text),350);}}
     if(ui.pwd)setTimeout(()=>root.querySelector("#ex7Pwd")?.focus(),30);
   }
 
@@ -1261,11 +1361,19 @@
     if(a==="mapsel")ui.pin="";
     if(a==="mapzoom"){ui.mapBig=!ui.mapBig;sfx("select");render();return;}
     if(a==="mapsel"){ui.mapSel=v;sfx("page");render();return;}
-    if(a==="guide"){ui.guide=v;sfx("select");render();return;}
+    if(a==="guide"){ui.guide=ui.guide===v?"":v;sfx("select");render();return;}
     if(a==="wgo"){if(!team().length){toast("Ponha Pokémon na Equipe antes de sair.");return;}ui.view="world";sfx("page");startWorld();render();W8().focus();return;}
     if(a==="wmap"){W8().stop();keepPos(true);ui.view="map";ui.mapSel=null;sfx("page");render();return;}
     if(a==="wmini"){W8().toggleMini();b.setAttribute("aria-pressed",W8().miniOn());W8().focus();return;}
-    if(a==="wteam"){ui.wteam=!ui.wteam;sfx("select");render();return;}
+    if(a==="wgroup"){ui.wgroup=!ui.wgroup;ui.wteam=false;sfx("select");render();return;}
+    if(a==="wgoto"){goTo(v);return;}
+    if(a==="wfollow"){W8().follow1(W8().following===v?"":v);ui.wgroup=false;render();W8().focus();return;}
+    if(a==="wgift"){const o=(W8().peers||[]).find(q=>q.id===v);if(o){ui.wgift={id:o.id,name:o.name};render();}return;}
+    if(a==="wgift-close"){ui.wgift=null;render();return;}
+    if(a==="wgive"){sendGift(v);return;}
+    if(a==="wcall"){W8().tell("call");toast("Chamado enviado para o grupo.");ui.wgroup=false;render();return;}
+    if(a==="wfull"){try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen();}catch(err){toast("Este navegador não deixou abrir em tela cheia.");}return;}
+    if(a==="wteam"){ui.wgroup=false;ui.wteam=!ui.wteam;sfx("select");render();return;}
     if(a==="wbag"){W8().stop();window.hhItemsUI?.open("bag");return;}
     if(a==="wemote"){W8().emotes();return;}
     if(a==="wtp"&&gm.on){ui.gm=false;render();const m2=W8().map(v);if(m2.region!==X().region)goRegion(m2.region);W8().enter(v);return;}
@@ -1334,12 +1442,13 @@
   });
   document.addEventListener("keydown",e=>{
     if(root.hidden)return;
-    if(e.key==="Escape"){if(ui.looks){ui.looks=false;render();}else if(ui.gm){ui.gm=false;render();}else if(ui.camp){ui.camp=null;render();}else if(ui.pwd){ui.pwd=false;render();}else if(ui.wteam){ui.wteam=false;render();}else if(!ui.ev&&ui.view!=="world")close();return;}
+    if(e.key==="Escape"){if(ui.wgift){ui.wgift=null;render();}else if(ui.looks){ui.looks=false;render();}else if(ui.gm){ui.gm=false;render();}else if(ui.camp){ui.camp=null;render();}else if(ui.pwd){ui.pwd=false;render();}else if(ui.wteam||ui.wgroup){ui.wteam=ui.wgroup=false;render();}else if(!ui.ev&&ui.view!=="world")close();return;}
     // setas andam no mapa da área
     const e2=exp();
     if(ui.view==="area"&&e2&&!ui.ev&&!ui.busy){const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-W,ArrowDown:W}[e.key];if(d){const to=e2.pos+d;if(to>=0&&to<W*H&&neighbors(e2.pos).includes(to)){e.preventDefault();step(to);}}}
   });
 
+  document.addEventListener("fullscreenchange",()=>{const b=root.querySelector("[data-ex=wfull]");if(b)b.setAttribute("aria-pressed",!!document.fullscreenElement);});
   /* Entrada: o cartão de Exploração dentro da Aventura (botão ⚔ Aventura no topo) */
   function refreshHub(){try{if(!document.getElementById("hhArena")?.hidden)document.dispatchEvent(new CustomEvent("hh:render"));}catch(e){}}
   /* Modo Mestre compartilhado com a Mochila (Baú do Mestre) */

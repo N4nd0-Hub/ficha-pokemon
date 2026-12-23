@@ -168,6 +168,7 @@
     b.obj("caverna",48,15);b.warp(49,15,1,1,"alta-quartzo",61,13,"down",{door:1});b.path([[49,16],[49,20]],2,"dirt");
     b.tall("tg",10,40,5,4).tall("tg",38,24,5,4).tall("tg",58,24,4,4).tall("tg",56,36,6,3).tall("tg",40,54,5,3).tall("tg",56,53,6,3).tall("tg",12,20,5,4).tall("tg",78,40,3,5).tall("tg",78,20,3,5).tall("tg",9,53,4,2);
     b.ledge(34,35,5).ledge(52,49,5);
+    b.dive(22,34,"alta-fundo",29,8);
     b.m.boss=[78,50];b.obj("ninho",60,54).act(60,54,{t:"nest"}).obj("bau",8,12).act(8,12,{t:"chest"}).obj("fonteviva",56,18).act(56,18,{t:"spring"}).act(57,18,{t:"spring"});
     b.scatter(["rock1","rock0","rock2"],16,8,66,49,{dx:4,dy:3,p:.42,test:(x,y)=>b.m.mat[b.K(x,y)]===4}).scatter(TREES,0,7,88,57,{dx:3,dy:2,p:.62,test:(x,y)=>x<4||x>80||y>56||y<10}).scatter(["pine0","pine2"],0,0,88,7,{dx:2,dy:2,p:.6}).scatter(["tree0","tree1","bush0","rock0"],4,10,76,46,{dx:4,dy:3,p:.30}).decor(["fl0","fl2"],50);
     b.sign(6,28,["Oeste: Altamuralha","Leste: Pedras do Pescador"]).obj("banco",14,27).obj("barril",38,28);

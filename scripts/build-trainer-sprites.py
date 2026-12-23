@@ -277,7 +277,7 @@ def juniper(F, d, f, c, dy, bl):
         sk = Lay(WHITE).spans(25 + dy, [(13, 18), (12, 19), (12, 19), (13, 18), (14, 17)], [WHITE[0], WHITE[1], WHITE[2], WHITE[2], WHITE[4]]).dots([(13, 26 + dy), (14, 26 + dy), (17, 26 + dy), (18, 26 + dy), (13, 27 + dy), (14, 27 + dy), (17, 27 + dy), (18, 27 + dy), (15, 29 + dy)], "#2c2a34"); F.add(sk, False)
         F.add(Lay(WHITE).dots([(20, 34 + dy), (21, 35 + dy), (21, 36 + dy), (20, 37 + dy), (19, 36 + dy)], WHITE[2]), False)
         arms_front(F, c, dy, f, None, True, 3)
-        for x, k in ((6, -1 if f == 1 else 1 if f == 2 else 0), (22, 1 if f == 1 else -1 if f == 2 else 0)): F.add(Lay(belt).box(x, 31 + dy + k, x + 3, 32 + dy + k, belt).dot(x + 1, 31 + dy + k, "#e4e8f4"), False)
+        for x, k in ((6, -1 if f == 1 else 1 if f == 2 else 0), (22, 1 if f == 1 else -1 if f == 2 else 0)) if f < 4 else (): F.add(Lay(belt).box(x, 31 + dy + k, x + 3, 32 + dy + k, belt).dot(x + 1, 31 + dy + k, "#e4e8f4"), False)
         F.add(Lay(belt).box(12, 22 + dy, 19, 23 + dy, belt).dot(16, 23 + dy, "#e4e8f4")); head_front(F, c, dy, bl, h[3])
         T = Lay(h).ell(15.5, 10 + dy, 10.6, 8.4, h, y1=10 + dy); T.box(5, 9 + dy, 8, 22 + dy, h, sh=1).box(23, 9 + dy, 26, 22 + dy, h, sh=1)
         bang(T, [(8, 11 + dy, 3), (11, 11 + dy, 3), (14, 11 + dy, 5), (18, 11 + dy, 3), (21, 11 + dy, 3)], h)

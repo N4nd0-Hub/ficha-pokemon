@@ -13,7 +13,7 @@
   function Builder(id,o){
     const w=o.w,h=o.h,n=w*h,r=G.rng(o.seed||id.split("").reduce((a,c)=>a*31+c.charCodeAt(0)|0,7));
     const m={id,name:o.name,region:o.region,area:o.area||null,w,h,biome:o.biome,kind:o.kind||"out",icy:!!o.icy,mood:o.mood||"",mat:new Uint8Array(n).fill(M[o.base]),lvl:new Uint8Array(n),fs:new Uint8Array(n),stair:new Uint8Array(n),
-      solid:new Uint8Array(n),tall:new Uint8Array(n),ledge:new Uint8Array(n),objs:[],npcs:[],warps:new Map(),acts:new Map(),items:[],boss:null,maxLvl:0,spawn:o.spawn||null,title:o.title||"",falls:[],lights:[]};
+      solid:new Uint8Array(n),tall:new Uint8Array(n),ledge:new Uint8Array(n),objs:[],npcs:[],warps:new Map(),acts:new Map(),items:[],boss:null,maxLvl:0,spawn:o.spawn||null,title:o.title||"",falls:[],lights:[],wet:new Uint8Array(n),dives:new Map(),beams:[]};
     const keep=new Uint8Array(n),K=(x,y)=>y*w+x,ok=(x,y)=>x>=0&&y>=0&&x<w&&y<h;
     const each=(x,y,a,b,f)=>{for(let j=y;j<y+b;j++)for(let i=x;i<x+a;i++)if(ok(i,j))f(K(i,j),i,j);};
     const nA=G.pnoise(24,(o.seed||3)+17),nz=(x,y)=>nA[((y*5)%192)*192+((x*5)%192)];
@@ -33,7 +33,10 @@
       /* cavernas: sala oval e túnel no nível do chão */
       room(cx,cy,rx,ry,mat){each(Math.floor(cx-rx),Math.floor(cy-ry),Math.ceil(rx*2)+1,Math.ceil(ry*2)+1,(i,x,y)=>{if(Math.pow(Math.abs(x-cx)/rx,2.4)+Math.pow(Math.abs(y-cy)/ry,2.4)<1.02&&x>1&&y>3&&x<w-2&&y<h-2){m.lvl[i]=0;m.mat[i]=M[mat];}});return b;},
       tunnel(pts,wd,mat){for(let q=1;q<pts.length;q++){const [x0,y0]=pts[q-1],[x1,y1]=pts[q],s=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))*2;for(let t=0;t<=s;t++)each(Math.round(x0+(x1-x0)*t/s)-1,Math.round(y0+(y1-y0)*t/s)-1,wd,wd+1,i=>{m.lvl[i]=0;if(m.mat[i]===M.rocktop)m.mat[i]=M[mat];});}return b;},
-      spot(kind,x,y){if(kind==="spring"){b.obj("fonteviva",x,y);b.act(x,y,{t:"spring"});b.act(x+1,y,{t:"spring"});}else{b.obj(kind==="nest"?"ninho":"bau",x,y);b.act(x,y,{t:kind});}return b;},
+      spot(kind,x,y){if(kind==="spring"){b.obj("fonteviva",x,y);b.act(x,y,{t:"spring"});b.act(x+1,y,{t:"spring"});}else if(kind==="clam"){b.obj("ostra1",x,y);b.act(x,y,{t:"clam",x,y});b.act(x+1,y,{t:"clam",x,y});}else{b.obj(kind==="nest"?"ninho":"bau",x,y);b.act(x,y,{t:kind});}return b;},
+      /* água funda: com Dive dá para descer; no fundo, a coluna de luz leva de volta */
+      dive(x,y,to,tx,ty){for(let j=0;j<2;j++)for(let i=0;i<3;i++)m.dives.set(K(x+i,y+j),{to,x:tx,y:ty});return b;},
+      beam(x,y,to,tx,ty){m.beams.push([x,y]);for(let j=0;j<1;j++)for(let i=0;i<2;i++){const k=K(x+i,y+j);m.warps.set(k,{to,x:tx,y:ty,face:"down",surf:1});keep[k]=1;m.solid[k]=0;}return b;},
       lamps(n2,L){for(const [x,y] of L)if(!m.solid[K(x,y)])b.obj(n2,x,y);return b;},
       free(x,y){return ok(x,y)&&!m.solid[K(x,y)]&&!keep[K(x,y)]&&m.mat[K(x,y)]!==M.water&&m.mat[K(x,y)]!==M.lava&&!m.stair[K(x,y)]&&!G.faceAt(m,x,y);},
       obj(name,x,y,ex={}){const a=A[name];if(!a)throw new Error("sprite "+name);const [, , , , , ,fw,fd,d={}]=a;if(d.wall)ex={...ex,dy:a[3]-22};m.objs.push({n:name,x,y,...ex});
@@ -56,13 +59,17 @@
       col(name,x,y,c,skip=null){for(let j=y;j<y+c;j++)if(!skip||!skip(j))b.obj(name,x,j);return b;},
       decor(names,n2,test=null){for(let q=0;q<n2*6&&n2>0;q++){const x=b.R(1,w-2),y=b.R(1,h-2);if(!b.free(x,y)||m.tall[K(x,y)]||(test&&!test(x,y)))continue;m.objs.push({n:b.pick(names),x,y,ghost:1,flat:1});n2--;}return b;},
       done(){
-        // casas bloqueadas pelo relevo e pela água
+        // casas bloqueadas pelo relevo e pela água (wet = dá para surfar)
+        each(0,0,w,h,(i,x,y)=>{if(m.mat[i]===M.water&&!m.solid[i]&&!m.stair[i]&&!G.faceAt(m,x,y))m.wet[i]=1;});
         each(0,0,w,h,(i,x,y)=>{if(m.mat[i]===M.water||m.mat[i]===M.void||m.mat[i]===M.lava||(m.biome==="copa"&&m.mat[i]===M.rocktop)||G.faceAt(m,x,y))m.solid[i]=1;if(m.solid[i])m.tall[i]=0;});
         for(const [k] of m.warps)if(!m.warps.get(k).door)m.solid[k]=0;
-        m.sectors=null;m.reach=reach(m);
+        m.sectors=null;m.reach=reach(m);m.reachS=reach(m,null,canGoS);
         // achados: longe do caminho principal, espalhados
         const want=o.items||0,cand=[];each(1,1,w-2,h-2,(i,x,y)=>{if(m.reach[i]&&!keep[i]&&!m.tall[i]&&!m.warps.has(i)&&!m.acts.has(i)&&!m.ledge[i]&&m.mat[i]!==M.ice)cand.push([x,y]);});
         for(let q=0;q<want*40&&m.items.length<want&&cand.length;q++){const [x,y]=b.pick(cand);if(m.items.every(p=>Math.hypot(p[0]-x,p[1]-y)>w/Math.sqrt(want)*.62))m.items.push([x,y]);}
+        // barris boiando: só surfando
+        const sea=[];each(1,1,w-2,h-2,(i,x,y)=>{if(m.wet[i]&&m.reachS[i]&&!m.dives.has(i))sea.push([x,y]);});m.sea=sea.length;const wf=m.mood==="sea"?0:Math.min(7,Math.floor(sea.length/110));
+        for(let q=0,c=0;q<wf*40&&c<wf;q++){const [x,y]=b.pick(sea);if(m.items.every(p=>Math.hypot(p[0]-x,p[1]-y)>7)){m.items.push([x,y,1]);c++;}}
         m.keep=keep;return m;}
     };
     return b;
@@ -77,11 +84,19 @@
     if((m.stair[a]||m.stair[b])&&dx&&m.stair[a]!==m.stair[b])return null;
     return {x:nx,y:ny};
   }
-  function reach(m,from=null){
+  /* montado no Pokémon que sabe Surf: água livre e volta para a margem no mesmo nível */
+  function canGoS(m,x,y,d){
+    const [dx,dy]=DIRS[d],nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=m.w||ny>=m.h)return null;const a=y*m.w+x,b=ny*m.w+nx;
+    if(m.wet[b])return m.lvl[a]===m.lvl[b]&&!m.stair[a]?{x:nx,y:ny,wet:1}:null;
+    if(!m.wet[a])return canGo(m,x,y,d);
+    if(m.solid[b]||m.ledge[b]||m.warps.has(b)||m.lvl[a]!==m.lvl[b]||m.stair[b])return null;
+    return {x:nx,y:ny,land:1};
+  }
+  function reach(m,from=null,go=canGo){
     const s=from||m.spawn,o=new Uint8Array(m.w*m.h);if(!s)return o;const q=[[s[0],s[1]]];o[s[1]*m.w+s[0]]=1;
-    while(q.length){const [x,y]=q.pop();for(const d in DIRS){const t=canGo(m,x,y,d);if(!t)continue;const k=t.y*m.w+t.x;if(o[k])continue;o[k]=1;if(!m.warps.has(k))q.push([t.x,t.y]);}}
+    while(q.length){const [x,y]=q.pop();for(const d in DIRS){const t=go(m,x,y,d);if(!t)continue;const k=t.y*m.w+t.x;if(o[k])continue;o[k]=1;if(!m.warps.has(k))q.push([t.x,t.y]);}}
     return o;
   }
-  root.hhWorldBuilder={Builder,canGo,reach,TALL,TALL_NAME,TALL_K,DIRS};
+  root.hhWorldBuilder={Builder,canGo,canGoS,reach,TALL,TALL_NAME,TALL_K,DIRS};
   if(typeof module!=="undefined")module.exports=root.hhWorldBuilder;
 })(typeof window!=="undefined"?window:globalThis);

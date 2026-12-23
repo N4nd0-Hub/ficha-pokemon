@@ -104,7 +104,7 @@
     b.path([[0,31],[16,31],[26,24],[42,24]],2,"dirt").fill(42,23,10,3,"bridge",1).path([[52,24],[64,24],[64,42],[52,48]],2,"dirt").path([[16,31],[14,46],[28,50]],2,"dirt").fill(34,46,12,2,"bridge",1).path([[28,47],[34,47]],2,"dirt").path([[46,47],[52,48]],2,"dirt");
     b.tall("tf",26,34,7,4).tall("tf",14,18,6,4).tall("tf",60,16,6,4).tall("tf",20,42,4,3).tall("tf",58,34,4,5).tall("tf",60,52,6,3).tall("tf",24,54,4,2).tall("tf",34,16,4,3);
     for(const [x,y] of [[48,14],[46,20],[49,29],[40,38],[39,43],[38,53]])b.m.objs.push({n:"ninfeia",x,y,ghost:1,flat:1});
-    b.m.boss=[66,12];b.spot("nest",62,54).spot("chest",8,16).spot("spring",30,28);
+    b.dive(48,29,"syl-fundo",29,8);b.m.boss=[66,12];b.spot("nest",62,54).spot("chest",8,16).spot("spring",30,28);
     b.scatter(["tree1","tree0","dead1"],0,0,74,60,{dx:3,dy:2,p:.84,test:(x,y)=>x<4&&(y<28||y>35)||y<7||y>55||x>69}).scatter(["tree0","dead0","tree1","mushG2"],5,8,64,48,{dx:4,dy:3,p:.40}).scatter(["mush2","mush1","fern","rock0"],5,8,64,48,{dx:3,dy:3,p:.26});
     b.lamps("lampP",[[14,29],[40,21],[53,21],[62,40],[12,44]]);b.warp(0,30,1,3,"sylphora",82,53,"left",{slide:"y"});
     b.npc("encapuzado",20,29,["Aqui escurece mais cedo. O sol tem preguiça de descer até o chão."]).npc("crianca",58,44,["Quer brincar? Eu não canso nunca."],{ghost:1,night:1});return b.done();};
@@ -128,15 +128,17 @@
     b.house("casaN2",10,39,"Tem areia até na fechadura.",2,"pave").house("casaN1",18,39,["ner-casa-c",5,8,"up"],2,"pave").house("casaN0",48,39,"Fechada.",2,"pave").house("casaN2",56,39,"Fechada.",2,"pave");
     b.obj("fonte",35,33).obj("banca1",26,34).obj("banca0",44,34).obj("rede",12,46).obj("rede",56,46).obj("barril",24,46).obj("caixa",25,46).obj("caixa",42,46).obj("barril",41,46);
     b.obj("guarda0",18,49).obj("guarda1",28,50).obj("guarda0",50,49).obj("guarda1",62,49);b.lamps("lampiao",[[32,28],[41,28],[32,38],[41,38],[12,27],[60,27],[8,41],[66,45],[33,57],[40,57]]);b.obj("bandeiraN",31,31).obj("bandeiraN",42,31);
+    // só surfando: ilhota do tesouro e a água funda
+    b.blob(12,76,6,4,"sand",.35).tall("td",13,77,3,2).spot("chest",10,75).obj("palma0",15,74).dive(36,74,"ner-fundo",31,8);
     b.scatter(["palma0","palma1"],2,28,76,24,{dx:4,dy:3,p:.42}).scatter(["tree0","tree1","palma0"],0,0,80,20,{dx:3,dy:2,p:.62,test:(x,y)=>y<16}).decor(["concha","estrela"],50,(x,y)=>b.m.mat[b.K(x,y)]===M.sand).decor(["fl0","fl1"],30,(x,y)=>b.m.mat[b.K(x,y)]===M.grass);
     b.sign(41,3,["NERONA","Tire a areia do sapato antes de entrar."]).sign(3,28,"Oeste: Praia de Coral").sign(75,28,"Leste: Falésias do Vento");
     b.warp(35,0,3,1,"hel-rota",43,57,"up").warp(0,24,1,3,"ner-praia",74,20,"left",{slide:"y"}).warp(79,24,1,3,"ner-falesias",1,36,"right",{slide:"y"});
     b.npc("caseiro",37,60,["Do fim do píer dá para ver o recife brilhando. Quem mergulha não quer voltar."]).npc("moca",59,76,["Encoste o ouvido na parede da Concha. O ginásio inteiro é feito de mar."]).npc("menino",22,50,["Meu castelo de areia tem até fosso!"],{walk:2}).npc("moca",44,30,["O farol acende sozinho. Já desisti de perguntar."],{walk:3}).npc("vendedor",28,35,["Peixe fresco! Fresco mesmo, ele ainda está bravo."],{face:"up"}).npc("senhora",58,48,["Quando a maré baixa, aparecem as grutas. Fique de olho na volta."]);return b.done();};
   DEF["ner-praia"]=()=>{const b=Builder("ner-praia",{name:"Praia de Coral",region:"nerona",area:"praia",w:76,h:58,biome:"praia",base:"sand",seed:311,spawn:[73,21],items:9});
-    b.blob(38,4,50,12,"grass",.3);b.each(0,30,76,28,(i,x,y)=>{if(y>37+Math.sin(x*.22)*4+Math.sin(x*.5)*1.4)b.m.mat[i]=M.water;});b.blob(20,50,8,4,"sand",.3).blob(54,51,7,3.6,"sand",.3);b.fill(20,33,2,15,"bridge",1);b.level(0,0,76,5,1);
+    b.blob(38,4,50,12,"grass",.3);b.each(0,30,76,28,(i,x,y)=>{if(y>37+Math.sin(x*.22)*4+Math.sin(x*.5)*1.4)b.m.mat[i]=M.water;});b.blob(20,50,8,4,"sand",.3).blob(54,51,7,3.6,"sand",.3);b.fill(20,33,2,15,"bridge",1).blob(37,53,5,2.8,"sand",.3);b.level(0,0,76,5,1);b.dive(67,50,"ner-naufragio",33,7);
     b.path([[75,21],[60,22],[44,26],[26,24],[8,28]],2,null).path([[26,24],[21,36]],2,null);
     b.tall("td",50,14,8,4).tall("td",26,16,7,4).tall("td",12,20,5,4).tall("td",64,14,5,3).tall("td",38,30,7,2.4).tall("td",60,28,6,2.4).tall("td",20,50,5,2).tall("td",10,32,4,2);
-    b.m.boss=[23,51];b.keep[b.K(23,51)]=1;b.spot("nest",8,18).spot("chest",17,49).spot("spring",40,18);
+    b.m.boss=[23,51];b.keep[b.K(23,51)]=1;b.spot("nest",8,18).spot("chest",17,49).spot("spring",40,18).spot("chest",36,53).tall("td",39,53,2,1.4);
     // o mergulho para os recifes
     b.fill(54,32,2,17,"bridge",1);b.obj("barco1",56,46,{});b.act(56,46,{t:"dive"}).act(57,46,{t:"dive"}).act(58,46,{t:"dive"});b.sign(57,50,["Ponto de mergulho: Recifes Profundos","Fale com a barqueira."]);b.warp(54,53,2,1,"ner-recifes",36,4,"down",{same:1});b.each(53,49,4,4,i=>{b.m.mat[i]=M.sand;b.m.solid[i]=0;});b.each(54,53,2,1,i=>{b.m.mat[i]=M.water;});
     b.scatter(["palma0","palma1"],2,5,72,32,{dx:4,dy:3,p:.45}).scatter(["rock0","rock1","coral01","coral11","coral00"],2,8,72,46,{dx:4,dy:3,p:.26}).scatter(["rock2"],3,20,70,20,{dx:12,dy:7,p:.4}).decor(["concha","estrela"],110,(x,y)=>b.m.mat[b.K(x,y)]===M.sand);b.obj("guarda0",60,31).obj("guarda1",44,33).obj("rede",32,34);
@@ -149,7 +151,7 @@
     b.scatter(["coral00","coral01","coral02","coral10","coral11","coral12","coral22","coral31"],4,4,66,52,{dx:3,dy:2,p:.40}).scatter(["qrock1","qrock0","qrock2"],4,4,66,52,{dx:7,dy:5,p:.3}).decor(["concha","estrela"],90);
     b.each(35,0,3,1,i=>b.m.solid[i]=0);b.warp(35,0,3,1,"ner-praia",54,52,"up",{same:1});b.npc("moca",39,8,["Bolhas! Blub. (Ela aponta para o norte: é por ali que se volta.)"]);return b.done();};
   DEF["ner-falesias"]=()=>{const b=Builder("ner-falesias",{name:"Falésias do Vento",region:"nerona",area:"falesias",w:78,h:62,biome:"praia",base:"grass",seed:331,spawn:[3,37],items:8,mood:"wind"});
-    b.level(0,0,78,28,1).level(20,0,58,18,2).level(46,0,32,8,3);b.each(0,46,78,16,(i,x,y)=>{b.m.mat[i]=y>50+Math.sin(x*.4)*1.5?M.water:M.sand;});b.level(0,28,78,14,0);
+    b.level(0,0,78,28,1).level(20,0,58,18,2).level(46,0,32,8,3);b.each(0,46,78,16,(i,x,y)=>{b.m.mat[i]=y>50+Math.sin(x*.4)*1.5?M.water:M.sand;});b.level(0,28,78,14,0);b.blob(32,57,6,2.4,"sand",.3).spot("chest",30,57).tall("td",34,57,3,1.4);
     b.path([[0,37],[18,36],[30,32],[30,22],[44,22],[60,23],[60,13],[70,12]],2,"dirt").path([[30,34],[46,38],[62,38],[66,44]],2,"dirt").climb(29,28).climb(59,18).path([[18,36],[12,26],[12,18]],2,"dirt").climb(11,28);
     b.tall("tg",12,16,6,5).tall("tg",40,24,8,2.4).tall("tg",40,12,8,4).tall("tg",66,12,6,3).tall("tg",46,34,7,2.4).tall("tg",20,41,6,2).tall("tg",70,33,4,4).tall("tg",68,22,5,3);
     b.ledge(36,36,5).ledge(52,41,5);b.m.boss=[72,14];b.keep[b.K(72,14)]=1;b.spot("nest",28,10).spot("chest",8,12).spot("spring",50,22);b.obj("moinho",46,14).act(47,14,say(["O moinho gira tão rápido que assobia."]));
