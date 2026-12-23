@@ -968,7 +968,7 @@
         const got=cm==="physical"?aS.hurt.phys:cm==="special"?aS.hurt.spec:(aS.hurt.phys+aS.hurt.spec);
         if(!got){ev.fail=true;ev.why="não recebeu dano para devolver";return;}
         const amount=M.metalBurst?Math.floor(got*1.5):got*2;const hit={k:"hit",side:tSide,crit:false,mult:1,amount,fixed:amount,dice:0,rolls:[],notes:[M.metalBurst?"devolveu 1,5×":"devolveu o dobro"]};
-        tS.hp=Math.max(0,tS.hp-amount);hit.hp=tS.hp;events.push(hit);afterHit(b,s,move,events,hit,amount,ctx);return;
+        hit.lost=Math.min(amount,tS.hp);tS.hp=Math.max(0,tS.hp-amount);hit.hp=tS.hp;events.push(hit);afterHit(b,s,move,events,hit,amount,ctx);return;
       }
       if(!power)power=60;
       // Power que depende da situação
@@ -1015,7 +1015,7 @@
         if(amount>=tS.hp&&bondHold(b,tSide,T,tS,events))amount=tS.hp-1;
         if(subAbsorb(b,s,move,amount,events))return afterSub(b,s,move,M,events,amount);
         const hit={k:"hit",side:tSide,crit:false,mult:1,amount,fixed:amount,dice:0,rolls:[],notes:["dano fixo"]};
-        tS.hp=Math.max(0,tS.hp-amount);hit.hp=tS.hp;events.push(hit);afterHit(b,s,move,events,hit,amount,ctx);return;
+        hit.lost=Math.min(amount,tS.hp);tS.hp=Math.max(0,tS.hp-amount);hit.hp=tS.hp;events.push(hit);afterHit(b,s,move,events,hit,amount,ctx);return;
       }
       const gemIt=itemOf(b,s);
       if(gemIt?.gem&&gemIt.gem.type===normT(move.type)){power=Math.round(power*gemIt.gem.x);useUpItem(b,s,events,`deu Power ×${String(gemIt.gem.x).replace(".",",")} ao golpe`);}
@@ -1042,7 +1042,7 @@
       }
       // vários acertos: cada acerto rola o próprio dano e desce a vida separado
       if(hits>1){
-        const per=fx.hits?.perHit;let total=0,last=null;
+        const per=fx.hits?.perHit;let total=0,last=null,lost=0;
         for(let i=0;i<hits;i++){
           if(tS.fainted)break;
           const h={k:"hit",side:tSide,crit,hitNo:i+1,of:hits};
@@ -1062,13 +1062,14 @@
           if(a>=tS.hp&&bondHold(b,tSide,T,tS,events))a=tS.hp-1;
           if(subAbsorb(b,s,move,a,events)){total+=0;continue;}
           if(fx.falseSwipe&&a>=tS.hp)a=Math.max(0,tS.hp-1);
-          h.amount=a;tS.hp=Math.max(0,tS.hp-a);h.hp=tS.hp;total+=a;
+          h.amount=a;lost+=Math.min(a,tS.hp);tS.hp=Math.max(0,tS.hp-a);h.hp=tS.hp;total+=a;
           events.push(h);last=h;
           if(tS.hp<=0)break;
         }
         const done=last?last.hitNo:0;
         if(done>1)events.push({k:"info",text:`Acertou ${done} vez${done>1?"es":""}! (${total} de dano no total)`});
         if(!last)return afterSub(b,s,move,M,events,0);
+        last.lost=lost;
         afterHit(b,s,move,events,last,total,ctx);
         return;
       }
@@ -1094,7 +1095,7 @@
       if(amount>=tS.hp&&bondHold(b,tSide,T,tS,events))amount=tS.hp-1;
       if(subAbsorb(b,s,move,amount,events))return afterSub(b,s,move,M,events,amount);
       hit.amount=amount;
-      tS.hp=Math.max(0,tS.hp-amount);hit.hp=tS.hp;
+      hit.lost=Math.min(amount,tS.hp);tS.hp=Math.max(0,tS.hp-amount);hit.hp=tS.hp;
       events.push(hit);
       afterHit(b,s,move,events,hit,amount,ctx);
     }
@@ -1310,6 +1311,15 @@
       if(amount>0&&contact&&dIt?.contactHurt&&!aS.fainted){heldSay(b,tSide,events,"machucou quem encostou");hurt(b,s,Math.max(1,Math.floor(aS.maxHp*dIt.contactHurt)),events,dIt.name);}
       if(amount>0&&aIt?.recoil&&!aS.fainted){heldSay(b,s,events,"cobrou o preço");hurt(b,s,Math.max(1,Math.floor(aS.maxHp*aIt.recoil)),events,aIt.name);}
       if(!aS.fainted)itemPinch(b,s,events);
+      // revide da ability do alvo: fração do HP Máximo do atacante ou do dano que entrou
+      if(amount>0)for(const r of abil(b,tSide).hitBack){
+        if(aS.fainted)break;
+        if(r.cat&&r.cat!==cat||r.contact&&!contact||r.types&&!r.types.includes(mtype)||!chance(r.chance))continue;
+        const nm=abil(b,tSide).name;
+        events.push({k:"ability",side:tSide,mon:T.name,name:nm,text:r.of==="dealt"&&r.frac?"devolveu parte do dano!":"revidou o golpe!"});
+        if(r.frac)hurt(b,s,Math.max(1,Math.floor(r.of==="dealt"?(hit.lost??amount)*r.frac:aS.maxHp*r.frac)),events,nm);
+        if(r.stage&&!aS.fainted)addStage(b,s,r.stage.stat,r.stage.n,events,{src:nm,fromFoe:true});
+      }
       // contato contra ability do alvo (Static, Toxic Shell…)
       if(contact&&amount>0&&!aS.fainted){
         for(const o of abil(b,tSide).onHurtContact){
