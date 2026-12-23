@@ -53,6 +53,7 @@ t.legs_front, t.legs_side, t.arms_front, t.arm_side = legs_front, legs_side, arm
 def render(cid, d, k):
     c = t.CH[cid]; dy = 1 if k % 4 == 1 else 0; now["d"] = d; last.clear()
     for _ in range(2): F = t.Fig(); c["fn"](F, d, F0 + k, c, dy, False)   # a 1ª passada só descobre a manga
+    if c.get("post"): c["post"](F)
     im = Image.new("RGBA", (t.W, t.H))
     for (x, y), col in F.g.items():
         if d == "l": x -= round(2.6 * max(0, 34 - y) / 26)

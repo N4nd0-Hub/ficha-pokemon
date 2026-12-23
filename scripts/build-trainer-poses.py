@@ -85,6 +85,7 @@ t.legs_front, t.legs_side, t.arms_front, t.arm_side = legs_front, legs_side, arm
 def render(cid, d, f):
     F = t.Fig(); c = t.CH[cid]; dy = {RUN1: 1, RUN2: 0, RIDE: 0, SLEEP: 1, SW1: 0, SW2: 0}.get(f, 0)
     c["fn"](F, d, f, c, dy, f == SLEEP); over(F, d, f, c)
+    if c.get("post"): c["post"](F)
     lean = (3 if f in SWIM else 2 if f in RUN else 0) if d == "l" else 0
     im = Image.new("RGBA", (t.W, t.H))
     for (x, y), col in F.g.items():
