@@ -73,7 +73,7 @@
     const slots=(force)=>Array.from({length:6},(_,i)=>mon(party[i],force));
     const fields=[["player","JOGADOR",esc(t.player||"—")],["region","ORIGEM",esc(t.region||"—")],["age","IDADE",esc(t.age||"—")],["money","DINHEIRO",`₽ ${Number(t.money||0).toLocaleString("pt-BR")}`],["count","POKÉMON",String(state.pokemon.length)]].filter(f=>show(f[0]));
     const seen=Object.keys(dex.seen||{}).length,caught=Object.keys(dex.caught||{}).length;
-    const nums=[["POKÉDEX",caught,"/"+seen],["INSÍGNIAS",earned,"/"+Math.max(8,(t.badges||[]).length)],["RECORDE",Number(state.arenaSurvivalBest||0)," ondas"],["EQUIPE",party.length,"/6"]];
+    const nums=[["POKÉDEX",caught,"/"+seen],["INSÍGNIAS",earned,"/"+Math.max(8,(t.badges||[]).length)],["RECORDE",Number(state.arenaSurvivalBest||0)," andares"],["EQUIPE",party.length,"/6"]];
     const badges=[...(t.badges||[])].sort((p,q)=>(q.earned?1:0)-(p.earned?1:0)).slice(0,8);
     return {t,a,show,name,earned,party,partner,slots,fields,nums,photoImg,idno:x.id,n:x.stars,region:String(t.region||"").trim(),
       photo:`<div class="tc-photo">${photoImg}</div>`,

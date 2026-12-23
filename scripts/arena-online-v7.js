@@ -101,7 +101,7 @@
   const posCls=s=>{const base=baseOf(s)===mySide()?"me":"foe";return isDbl()?`${base}.s${String(s).length>2?1:0}`:base;};
   // batalha atual: {id,role:'p1'|'p2'|'spec',host:bool,state,teams,format,opp,names,playing}
   let B=null;
-  /* Desafio Sem Fim: corrida atual (time, HP que sobra entre ondas, onda) */
+  /* Desafio Sem Fim / Abismo: corrida atual (time, HP que sobra, andar) */
   let RUN=null,RANK={list:null,loading:false,error:"",mode:"endless"};
   const REG=id=>window.hhArenaSurvival?.REGIONS?.[id]||null;
   const regionBest=id=>Number(state.arenaRegionBest?.[id]||0);
@@ -617,12 +617,13 @@
       const s=B.queue.shift();
       for(const ev of s.events){
         if(!B)return;
+        if(ev.k==="reinforce")newFoe(ev);
         pushLog([ev]);
         const was=ev.k==="gimmick"&&ev.kind==="mega"?root.querySelector(`.ar7-mon.${posCls(ev.side)} img`)?.src:"";
         applyEventToView(ev);
         if(ev.k==="switch"){B.view.sides[ev.side].active=s.sides[ev.side].active;}
         if(ev.k==="faint"){B.view.sides[ev.side].team[B.view.sides[ev.side].active].fainted=true;}
-        if(ev.k==="switch"||ev.k==="gimmick"||ev.k==="revive"||(ev.k==="item"&&ev.revived))render(true);else patch();
+        if(ev.k==="reinforce"||ev.k==="aid"||ev.k==="switch"||ev.k==="gimmick"||ev.k==="revive"||(ev.k==="item"&&ev.revived))render(true);else patch();
         let teraMs=0;
         if(ev.k==="gimmick"){const el=root.querySelector(`.ar7-mon.${posCls(ev.side)}`);
           if(ev.kind==="tera"&&window.hhTera)teraMs=teraScene(ev);
@@ -644,10 +645,20 @@
         const f=root.querySelector(".ar7-field");
         if(f){const t=document.createElement("b");t.className="ar7-turnban";t.textContent="Turno "+B.view.turn;f.appendChild(t);setTimeout(()=>t.remove(),1500);}
       }
+      if(B.view.phase==="clear"&&B.solo&&B.host&&RUN&&!RUN.done){onFloorClear();render(true);}
       if(B.view.phase==="end"&&B.solo&&RUN&&!RUN.done){onWaveEnd();render(true);}
       if(B.view.phase==="end"){const f=root.querySelector(".ar7-field");if(f){const t=document.createElement("b");t.className="ar7-turnban end";t.textContent=B.view.winner?`${sideName(B.view.winner)} venceu!`:"Fim";f.appendChild(t);}}
     }
     if(B)B.playing=false;
+  }
+  /* Sem Fim: o oponente novo entra no mesmo campo */
+  function newFoe(ev){
+    if(!B.host){B.teams.p2=ev.mons;if(B.teams.p2b)B.teams.p2b=ev.mons;}
+    B.names={...B.names,p2:ev.name};
+    const v=B.view.sides,clean={stg:{},cnf:false,crit:0,swagger:false,sub:0,semi:null,perish:0,cursed:false,seeded:false,taunt:0,encore:null,disable:null,yawn:0,itemGone:false,needSwitch:false,gim:{mega:null,tera:null,z:false}};
+    const team=()=>ev.team.map(t=>({...t}));
+    Object.assign(v.p2,clean,{name:ev.name,active:0,team:team(),empty:false});if(v.p2b)Object.assign(v.p2b,clean,{name:ev.name,active:1,team:team(),empty:ev.team.length<2});
+    for(const k in lastHp)delete lastHp[k];
   }
   /* cena da Terastalização no campo; devolve quanto dura (0 = sem cena) */
   function teraScene(ev){
@@ -683,6 +694,7 @@
     if(ev.k==="terrain")v.terrain=ev.end?null:{kind:ev.kind,turns:ev.turns};
     if(ev.k==="domain")v.domain=ev.end?null:{kind:ev.kind,side:ev.side,owner:ev.mon,name:ev.name};
     if(ev.k==="field"&&sd){sd.field=sd.field||{};sd.field[ev.kind]=ev.end?0:ev.turns;}
+    if(ev.k==="aid")for(const k of ["p1","p1b"])if(v.sides[k])v.sides[k].team=ev.team.map(t=>({...t}));
     if(ev.k==="switch"&&sd){sd.stg={};sd.cnf=false;}
     if(ev.k==="faint"&&t){t.fainted=true;t.status=null;sd.stg={};sd.cnf=false;}
     if(ev.k==="gimmick"&&sd){
@@ -775,6 +787,8 @@
       else if(ev.k==="field")line=ev.end?`👑 O Campo Real de ${esc(sideName(ev.side))} acabou.`:`👑 <b>Campo Real</b> ${ev.extended?"estendido":"ativo"}: ${ev.turns} turnos.`;
       else if(ev.k==="ability"){line=`✦ <b>${esc(ev.mon)}</b>: <b class="ar7-ab">${esc(ev.name)}</b>${ev.text?` ${esc(ev.text)}`:""}`;cls="ability";}
       else if(ev.k==="hazard")line=ev.cleared?`${esc(ev.mon)} absorveu os Toxic Spikes.`:`Toxic Spikes no lado de ${esc(sideName(ev.side))} (${ev.layers} camada${ev.layers>1?"s":""}).`;
+      else if(ev.k==="reinforce"){line=`<b class="ar11-floor">${esc(ev.name)}</b> ${ev.mons.map(m=>`<b>${esc(m.name)}</b> Lv. ${Number(m.level||1)}`).join(" e ")} ${ev.mons.length>1?"chegaram":"chegou"}!`;cls="faint";}
+      else if(ev.k==="aid"){line=`✚ ${esc(ev.text)}`;cls="heal";}
       else if(ev.k==="info")line=esc(ev.text);
       else if(ev.k==="blocked")line=`${esc(monName(ev.side))} se protegeu do ataque!`;
       else if(ev.k==="faint"){line=`<b>${esc(ev.mon)}</b> desmaiou!`;cls="faint";}
@@ -797,6 +811,9 @@
       if(z){buzz([20,40,60,40,90]);return z.hit;}}catch(e){console.warn(e);}
     try{wait=window.hhArenaFx?.play(field,ev,{pos})||0;}catch(e){}
     if(ev.k==="move"&&!window.hhArenaFx){const el=field.querySelector(`.ar7-mon.${pos(ev.side)}`);el?.classList.remove("lunge");void el?.offsetWidth;el?.classList.add("lunge");}
+    if(ev.k==="reinforce"){
+      field.querySelectorAll(".ar7-mon.foe").forEach(el=>{el.classList.remove("enter");void el.offsetWidth;el.classList.add("enter");});
+      const t=document.createElement("b");t.className="ar7-turnban";t.textContent=ev.name;field.appendChild(t);setTimeout(()=>t.remove(),1500);sfx("page");return 1100;}
     if(ev.k==="switch"){const el=field.querySelector(`.ar7-mon.${pos(ev.side)}`);el?.classList.remove("enter");void el?.offsetWidth;el?.classList.add("enter");sfx("page");}
     if(ev.k==="hit"&&!ev.immune){
       const el=field.querySelector(`.ar7-mon.${pos(ev.side)}`);
@@ -1020,8 +1037,9 @@
       </article>
       <article class="ar10-mode endless ar8-frame">
         <span class="ar10-mico">${PX("tower",56)}</span>
-        <div class="ar10-ctxt"><small>Solo · ondas infinitas</small><h3>Desafio Sem Fim</h3>
-          <p>Recorde <b>${best}</b> · ${PX("refresh",14)} ${myAttempts("endless")}${top?` · líder <b>${esc(top.player)}</b> (${top.waves})`:""}</p></div>
+        <div class="ar10-ctxt"><small>Solo, sem parar: o campo continua de um andar para o outro</small><h3>Desafio Sem Fim</h3>
+          <p>Recorde <b>${best}</b> · ${PX("refresh",14)} ${myAttempts("endless")}${top?` · líder <b>${esc(top.player)}</b> (${top.waves})`:""}</p>
+          <p class="ar11-goal">${PX("trophy",14)} Prêmio na primeira vez no andar <b>${nextMile()}</b>: ₽ 2.000 e 1 Ultra Ball</p></div>
         <div class="ar10-acts"><button type="button" class="ar7-btn primary" data-ar="surv-start" ${myTeam.length?"":"disabled"}>▶ Começar</button><button type="button" class="ar7-btn" data-ar="rank-jump" data-v="endless" title="Ranking">${PX("trophy",18)}</button></div>
       </article></div>
     </section>
@@ -1054,7 +1072,7 @@
   }
   function roomTab(others,battles,myTeam,oldRuns=[]){
     const watchers={};Object.values(people).filter(p=>p.status==="watch").forEach(p=>{watchers[p.battle]=(watchers[p.battle]||0)+1;});
-    const badge=p=>p.status==="battle"?`${PX("swords",14)} em batalha${p.vs?` com ${esc(p.vs)}`:""}`:p.status==="watch"?`${PX("eye",14)} assistindo`:p.status==="explore"?`${PX("compass",14)} explorando`:p.status==="survival"?(p.region&&REG(p.region)?`${PX("abyss",14)} ${esc(REG(p.region).area)} · andar ${Number(p.wave)||1}`:`${PX("tower",14)} Desafio Sem Fim · onda ${Number(p.wave)||1}`):"● disponível";
+    const badge=p=>p.status==="battle"?`${PX("swords",14)} em batalha${p.vs?` com ${esc(p.vs)}`:""}`:p.status==="watch"?`${PX("eye",14)} assistindo`:p.status==="explore"?`${PX("compass",14)} explorando`:p.status==="survival"?(p.region&&REG(p.region)?`${PX("abyss",14)} ${esc(REG(p.region).area)} · andar ${Number(p.wave)||1}`:`${PX("tower",14)} Desafio Sem Fim · andar ${Number(p.wave)||1}`):"● disponível";
     return `<div class="ar8-sec">
       <h3>${PX("people",24)} Treinadores na sala <small>${others.length}</small></h3>
       ${others.length?`<ul class="ar8-people">${others.map(p=>{const l=(p.team||[])[0];return `<li class="ar8-person ${esc(p.status)}">
@@ -1068,16 +1086,16 @@
     </div>
     <div class="ar8-sec">
       <h3>${PX("eye",24)} Batalhas ao vivo <small>${Object.keys(battles).length}</small></h3>
-      ${Object.keys(battles).length?`<ul class="ar7-battles">${Object.values(battles).map(b=>`<li><span>${b.solo?`${b.region&&REG(b.region)?PX("abyss",14):PX("tower",14)} <b>${esc(b.players[0]||"?")}</b> <small>${b.region&&REG(b.region)?`${esc(REG(b.region).area)} · andar ${Number(b.wave)||1}`:`Desafio Sem Fim · onda ${Number(b.wave)||1}`}</small>`:`<b>${esc(b.names?.p1||b.players[0]||"?")}</b> <i class="ar8-vs">VS</i> <b>${esc(b.names?.p2||b.players[1]||"?")}</b>`}${watchers[b.id]?` <small>👁 ${watchers[b.id]}</small>`:""}</span>
+      ${Object.keys(battles).length?`<ul class="ar7-battles">${Object.values(battles).map(b=>`<li><span>${b.solo?`${b.region&&REG(b.region)?PX("abyss",14):PX("tower",14)} <b>${esc(b.players[0]||"?")}</b> <small>${b.region&&REG(b.region)?`${esc(REG(b.region).area)} · andar ${Number(b.wave)||1}`:`Desafio Sem Fim · andar ${Number(b.wave)||1}`}</small>`:`<b>${esc(b.names?.p1||b.players[0]||"?")}</b> <i class="ar8-vs">VS</i> <b>${esc(b.names?.p2||b.players[1]||"?")}</b>`}${watchers[b.id]?` <small>👁 ${watchers[b.id]}</small>`:""}</span>
         <button type="button" class="ar7-btn" data-ar="watch" data-id="${esc(b.id)}" data-p1="${esc(b.names?.p1||"")}" data-p2="${esc(b.names?.p2||"")}">👁 Assistir</button></li>`).join("")}</ul>`:oldRuns.length?"":`<p class="ar7-empty-text">Nenhuma batalha agora. Quando alguém lutar, aparece aqui para assistir.</p>`}
-      ${oldRuns.length?`<ul class="ar7-battles ar9-oldruns">${oldRuns.map(p=>`<li><span>${p.region&&REG(p.region)?PX("abyss",14):PX("tower",14)} <b>${esc(p.name)}</b> <small>${p.region&&REG(p.region)?`${esc(REG(p.region).area)} · andar ${Number(p.wave)||1}`:`Desafio Sem Fim · onda ${Number(p.wave)||1}`}</small></span>
+      ${oldRuns.length?`<ul class="ar7-battles ar9-oldruns">${oldRuns.map(p=>`<li><span>${p.region&&REG(p.region)?PX("abyss",14):PX("tower",14)} <b>${esc(p.name)}</b> <small>${p.region&&REG(p.region)?`${esc(REG(p.region).area)} · andar ${Number(p.wave)||1}`:`Desafio Sem Fim · andar ${Number(p.wave)||1}`}</small></span>
         <small class="ar9-oldtag">versão antiga da ficha: peça para atualizar a página (depois da corrida) para poder assistir</small></li>`).join("")}</ul>`:""}
     </div>`;
   }
   function rankTab(){
     const list=RANK.list,reg=RANK.mode!=="endless"?REG(RANK.mode):null;
     const best=reg?regionBest(reg.id):Number(state.arenaSurvivalBest||0);
-    const unit=n=>reg?`andar${n===1?"":"es"}`:`onda${n===1?"":"s"}`;
+    const unit=n=>reg?`andar${n===1?"":"es"}`:`andar${n===1?"":"es"}`;
     const me_=playerKey();
     const regions=Object.values(window.hhArenaSurvival?.REGIONS||{});
     const lead=list?.[0]?.waves||1;
@@ -1090,7 +1108,7 @@
     return `<div class="ar8-sec ar8-rank ar10-rank">
       <div class="ar8-rank-top"><h3>${PX("trophy",24)} Ranking</h3><button type="button" class="ar7-link" data-ar="rank-reload">atualizar</button></div>
       <div class="ar10-rmodes" role="tablist" aria-label="Modo do ranking"><button type="button" role="tab" aria-selected="${!reg}" class="${!reg?"on":""}" data-ar="rank-mode" data-v="endless">${PX("tower",20)}<span>Sem Fim</span></button>${regions.map(x=>`<button type="button" role="tab" aria-selected="${reg?.id===x.id}" class="${reg?.id===x.id?"on":""}" data-ar="rank-mode" data-v="${esc(x.id)}" style="--t:${typeColor(x.type)}">${PX(x.icon,20)}<span>${esc(x.city)}</span></button>`).join("")}</div>
-      <p class="ar8-sub">${reg?`<b>${esc(reg.area)}</b>: quem desceu mais fundo.`:"<b>Desafio Sem Fim</b>: quem venceu mais ondas seguidas."} Conta a melhor ${reg?"descida":"corrida"} de cada treinador.</p>
+      <p class="ar8-sub">${reg?`<b>${esc(reg.area)}</b>: quem desceu mais fundo.`:"<b>Desafio Sem Fim</b>: quem venceu mais andares seguidos."} Conta a melhor ${reg?"descida":"corrida"} de cada treinador.</p>
       ${RANK.loading&&!list?`<p class="ar7-empty-text">Carregando…</p>`:RANK.error&&!list?`<p class="ar7-empty-text">${esc(RANK.error)}</p>`:!list||!list.length?`<div class="ar8-empty">${PX("tower",40)}<p>Ninguém no ranking ainda. Seja o primeiro!</p></div>`:`
       ${mine}
       <ol class="ar10-board">${list.map((r,i)=>`<li class="${r.player_key===me_?"me":""} ${i<3?"top t"+(i+1):""}">
@@ -1182,7 +1200,7 @@
   function runSubtitle(){
     if(!RUN)return "";
     return RUN.region?`⛰ ${RUN.region.area} · Andar ${RUN.wave} · ${RUN.waveInfo?.depth||RUN.wave*40} m${RUN.waveInfo?.boss?" · GUARDIÃO":RUN.waveInfo?.elite?" · Montanhista":""} · ${RUN.attempt||1}ª tentativa`
-      :`🗼 Desafio Sem Fim · Onda ${RUN.wave} · ${RUN.attempt||1}ª tentativa`;
+      :`🗼 Desafio Sem Fim · Andar ${RUN.wave} · ${RUN.attempt||1}ª tentativa`;
   }
   function runStartPayload(){
     return {teams:B.teams,state:pub(B.state),names:B.names,format:6,arena:B.arena,dmg:B.dmg,fresh:true,sub:runSubtitle()};
@@ -1203,32 +1221,74 @@
     RUN.ch=null;if(battleCh===ch)battleCh=null;
     setTimeout(()=>{try{sb?.removeChannel(ch);}catch(e){}},800);
   }
+  /* Desafio Sem Fim: a batalha é uma só. A cada andar só o oponente muda. */
+  const PRIZE_EVERY=3,MILE_EVERY=10,MILE_MONEY=2000;
+  const refLevel=()=>Math.round(RUN.team.reduce((x,m)=>x+Number(m.level||1),0)/RUN.team.length);
+  const fetchFloor=n=>SURV().makeWave(n,refLevel(),{min:RUN.dbl?2:1});
+  const floorName=(w,n)=>`${w.boss?"Chefe do andar":w.elite?"Elite do andar":"Andar"} ${n}`;
+  // já busca o próximo oponente durante a luta, para ele chegar sem espera
+  function prepareNext(){if(!RUN||RUN.region||RUN.wild)return;const n=RUN.wave+1,p=fetchFloor(n);p.catch(()=>{});RUN.ahead={n,p};}
+  /* Marco: a primeira vez que o jogador chega nos andares 10, 20, 30… */
+  const milesOf=()=>state.arenaMilestones=state.arenaMilestones&&typeof state.arenaMilestones==="object"?state.arenaMilestones:{};
+  const nextMile=()=>{let n=MILE_EVERY;const M=milesOf();while(M[n])n+=MILE_EVERY;return n;};
+  function milestone(n){
+    if(!RUN||RUN.region||n%MILE_EVERY||milesOf()[n])return;
+    milesOf()[n]=Date.now();
+    const t=ensureTrainerData();t.money=Math.max(0,Number(t.money||0)+MILE_MONEY);
+    try{if(!window.hhItemsUI.addOfficial("ultra-ball",1))throw 0;}catch(e){state.combatBag=state.combatBag||{};state.combatBag["ultra-ball"]=Number(state.combatBag["ultra-ball"]||0)+1;}
+    try{saveState();}catch(e){}
+    setTimeout(()=>{try{renderAll();}catch(e){}},60);
+    const el=document.createElement("div");el.className="ar11-mile";el.setAttribute("role","status");
+    el.innerHTML=`<div><span>${PX("trophy",64)}</span><small>Primeira vez aqui</small><b>Andar ${n}</b><p><span>₽ ${MILE_MONEY.toLocaleString("pt-BR")}</span><span><img src="${esc(itemImg("ultra-ball"))}" alt="" width="34" height="34">1 Ultra Ball</span></p><em>Já está na sua Mochila. Próximo prêmio no andar ${nextMile()}.</em></div>`;
+    document.body.appendChild(el);sfx("level");buzz([30,50,30,50,80]);
+    const bye=()=>{el.classList.add("out");setTimeout(()=>el.remove(),300);};el.addEventListener("click",bye);setTimeout(bye,5200);
+  }
+  async function nextFloor(){
+    if(!RUN||RUN.over||RUN.loading||!B?.state||B.state.phase!=="clear")return;
+    const run=RUN,bt=B,n=RUN.wave+1;RUN.loading=true;RUN.prize=false;RUN.error="";render(true);
+    let wave;
+    try{wave=await (RUN.ahead?.n===n?RUN.ahead.p.catch(()=>fetchFloor(n)):fetchFloor(n));}
+    catch(e){if(RUN===run){RUN.loading=false;RUN.error="A PokéAPI não respondeu.";render(true);}return;}
+    if(RUN!==run||B!==bt||RUN.over)return;
+    RUN.wave=n;RUN.waveInfo=wave;RUN.loading=false;RUN.done=false;RUN.ahead=null;
+    milestone(n);
+    engine.reinforce(B.state,{team:wave.team,name:floorName(wave,n)});
+    B.names={p1:me.name,p2:B.state.sides.p2.name};
+    broadcastState();track();prepareNext();
+  }
+  /* oponente caiu: guarda o andar e segue; prêmio a cada 3 */
+  function onFloorClear(){
+    RUN.done=true;RUN.cleared=RUN.wave;
+    RUN.hp=B.state.sides.p1.team.map(t=>({hp:t.hp,maxHp:t.maxHp,fainted:t.fainted}));
+    if(RUN.cleared>Number(state.arenaSurvivalBest||0)){state.arenaSurvivalBest=RUN.cleared;saveNow();}
+    if(RUN.cleared%PRIZE_EVERY===0){RUN.prize=true;sfx("page");}
+    else setTimeout(nextFloor,700);
+  }
   async function nextWave(){
     RUN.wave++;RUN.done=false;RUN.error="";RUN.lastGains=[];
     const region=RUN.region;
-    B={id:"solo-"+uidShort(),role:"p1",host:true,solo:true,arena:region?region.scene:pickScene(scene),dmg:RUN.dmg,format:6,names:{p1:me.name,p2:(region?"Andar ":"Onda ")+RUN.wave},state:null,teams:null,pendingTeams:{},specs:{},queue:[],playing:false,log:[],chosen:false,sel:{}};
+    B={id:"solo-"+uidShort(),role:"p1",host:true,solo:true,arena:region?region.scene:pickScene(scene),dmg:RUN.dmg,format:6,names:{p1:me.name,p2:"Andar "+RUN.wave},state:null,teams:null,pendingTeams:{},specs:{},queue:[],playing:false,log:[],chosen:false,sel:{}};
     for(const k in lastHp)delete lastHp[k];
     sfx("page");render();track();
-    const ref=Math.round(RUN.team.reduce((x,m)=>x+Number(m.level||1),0)/RUN.team.length);
     let wave;
-    try{wave=region?await SURV().makeRegionWave(region.id,RUN.wave,{min:RUN.dbl?2:1}):await SURV().makeWave(RUN.wave,ref,{min:RUN.dbl?2:1});}
+    try{wave=region?await SURV().makeRegionWave(region.id,RUN.wave,{min:RUN.dbl?2:1}):await fetchFloor(RUN.wave);}
     catch(e){if(RUN){RUN.error="A PokéAPI não respondeu.";render();}return;}
     if(!B?.solo||!RUN)return;
     RUN.waveInfo=wave;
     const alive=RUN.team.map((m,i)=>i).filter(i=>!RUN.hp[i].fainted);
     RUN.alive=alive;
-    const foeName=region?`${wave.label} · Andar ${RUN.wave}`:`${wave.boss?"Chefe da onda":wave.elite?"Elite da onda":"Onda"} ${RUN.wave}`;
+    const foeName=region?`${wave.label} · Andar ${RUN.wave}`:floorName(wave,RUN.wave);
     B.done=new Set();
-    B.state=engine.newBattle({id:B.id,format:6,damage:RUN.dmg,slots:RUN.dbl&&alive.length>=2&&wave.team.length>=2?2:1,
+    B.state=engine.newBattle({id:B.id,format:6,damage:RUN.dmg,endless:!region,slots:RUN.dbl&&alive.length>=2&&wave.team.length>=2?2:1,
       // no desafio da cidade, golpes e abilities curam só metade
       p1:{id:me.id,name:me.name,team:alive.map(i=>RUN.team[i]),items:true,healMult:region?.5:1},
       p2:{id:"cpu",name:foeName,team:wave.team}});
-    // HP que sobrou das ondas anteriores e o treino acumulado
-    alive.forEach((ri,j)=>{const st=B.state.sides.p1.team[j];st.hp=Math.min(st.maxHp,RUN.hp[ri].hp);if(RUN.train){st.persist.atk=(st.persist.atk||0)+RUN.train;st.persist.spa=(st.persist.spa||0)+RUN.train;}});
+    // HP que sobrou dos andares anteriores
+    alive.forEach((ri,j)=>{const st=B.state.sides.p1.team[j];st.hp=Math.min(st.maxHp,RUN.hp[ri].hp);});
     B.teams=B.state.teams;B.names={p1:me.name,p2:B.state.sides.p2.name};B.started=true;
     applyState(pub(B.state),true);
     if(RUN.ch){battleCh=RUN.ch;send(RUN.ch,"start",runStartPayload());}
-    B.state.events=[];track();
+    B.state.events=[];track();prepareNext();
   }
   const saveNow=()=>{try{(typeof debouncedSave==="function"?debouncedSave:saveState)();}catch(e){}};
   /* PPg (regra 17): quem lutou no andar ganha 1 (selvagem), 2 (Montanhista)
@@ -1279,17 +1339,19 @@
         const id=RUN.region.id;state.arenaRegionBest=state.arenaRegionBest||{};
         if(RUN.cleared>regionBest(id)){state.arenaRegionBest[id]=RUN.cleared;saveNow();}
       }else{
-        // recupera 10% de todos de pé
-        RUN.hp.forEach(h=>{if(!h.fainted)h.hp=Math.min(h.maxHp,h.hp+Math.ceil(h.maxHp*.1));});
         if(RUN.cleared>Number(state.arenaSurvivalBest||0)){state.arenaSurvivalBest=RUN.cleared;saveNow();}
       }
       if(RUN.hp.every(h=>h.fainted))endRun();
-    }else endRun();
+    }else{
+      // os dois últimos caíram juntos: o andar conta
+      if(!RUN.region&&st?.sides.p2.team.every(t=>t.fainted))RUN.cleared=RUN.wave;
+      endRun();
+    }
   }
   function endRun(reason){
     if(!RUN||RUN.recorded)return;
     RUN.recorded=true;RUN.over=true;
-    if(RUN.ch)send(RUN.ch,"runend",{text:`${me.name} terminou a corrida: ${RUN.cleared} ${RUN.region?"andar(es)":"onda(s)"} vencido(s).`});
+    if(RUN.ch)send(RUN.ch,"runend",{text:`${me.name} terminou a corrida: ${RUN.cleared} andar(es) vencido(s).`});
     const foe=B?.teams?.p2?.[B?.state?.sides?.p2?.active||0]?.name||"";
     if(!RUN.region&&RUN.cleared>Number(state.arenaSurvivalBest||0)){state.arenaSurvivalBest=RUN.cleared;}
     saveNow();
@@ -1397,14 +1459,15 @@
       else render(true);
     });
   }
-  function applyReward(kind){
+  function applyReward(kind,idx){
     if(!RUN||RUN.over)return;
-    if(!RUN.region){
-      if(kind==="heal")RUN.hp.forEach(h=>{if(!h.fainted)h.hp=Math.min(h.maxHp,h.hp+Math.ceil(h.maxHp*.35));});
-      if(kind==="revive"){const h=RUN.hp.find(x=>x.fainted);if(h){h.fainted=false;h.hp=Math.ceil(h.maxHp*.5);}}
-      if(kind==="train")RUN.train=Math.min(3,RUN.train+1);
-    }
-    B=null;nextWave();
+    if(RUN.region){B=null;nextWave();return;}
+    // Sem Fim: o prêmio entra direto na batalha que continua
+    if(!RUN.prize||RUN.loading)return;
+    if(!engine.aid(B.state,kind,{idx:Number.isInteger(idx)?idx:-1}))return;
+    RUN.prize=false;RUN.reviving=false;RUN.train=B.state.trained||0;sfx("level");
+    broadcastState();
+    const go=()=>{if(!B||!RUN)return;if(B.playing)setTimeout(go,120);else nextFloor();};setTimeout(go,150);
   }
 
   /* ---------- Mochila (itens reais da Bolsa da ficha) ---------- */
@@ -1555,24 +1618,25 @@
   function survivalPanel(v){
     if(RUN?.wild)return wildPanel(v);
     if(RUN?.region)return regionPanel(v);
-    const won=v.winner==="p1"&&RUN&&!RUN.over;
-    if(won){
-      const anyFainted=RUN.hp.some(h=>h.fainted);
-      const next=SURV()?.waveInfo(RUN.wave+1,Math.round(RUN.team.reduce((x,m)=>x+Number(m.level||1),0)/RUN.team.length));
-      return `<div class="ar7-result win ar7-surv-win"><b>🏆 Onda ${RUN.wave} vencida!</b>
-        <small>Seu time recuperou 10% do HP. Escolha um prêmio antes da onda ${RUN.wave+1}${next?` (Lv. ${next.level}${next.boss?" · CHEFE":next.elite?" · Elite":""})`:""}:</small>
+    if(v.phase==="clear"&&RUN&&!RUN.over){
+      const n=RUN.wave,left=PRIZE_EVERY-n%PRIZE_EVERY,next=SURV()?.waveInfo(n+1,refLevel()),what=next?`Lv. ${next.level}${next.boss?", chefe":next.elite?", elite":""}`:"";
+      if(RUN.error)return `<div class="ar7-result ar11-next"><b>O próximo oponente não chegou</b><small>${esc(RUN.error)} A corrida está guardada.</small><button type="button" class="ar7-btn primary" data-ar="surv-retry">Tentar de novo</button></div>`;
+      if(!RUN.prize)return `<div class="ar7-result ar11-next" aria-live="polite"><b>Andar ${n} vencido!</b><small>${left===PRIZE_EVERY?`Subindo para o andar ${n+1}…`:`Prêmio em ${left} ${left===1?"andar":"andares"}. Subindo para o ${n+1} (${what})…`}</small></div>`;
+      const T=B.state.sides.p1.team,down=T.map((t,i)=>t.fainted?i:-1).filter(i=>i>=0),hurt=T.some(t=>!t.fainted&&t.hp<t.maxHp),tr=B.state.trained||0;
+      return `<div class="ar7-result win ar11-prize"><b>Andar ${n} vencido!</b>
+        <small>Escolha um prêmio. O próximo só vem no andar ${n+PRIZE_EVERY}. Depois sobe para o ${n+1} (${what}).</small>
         <div class="ar7-rewards">
-          <button type="button" class="ar7-reward" data-ar="surv-reward" data-v="heal"><span>💚</span><b>Curar</b><small>+35% de HP para todos de pé</small></button>
-          <button type="button" class="ar7-reward" data-ar="surv-reward" data-v="revive" ${anyFainted?"":"disabled"}><span>✨</span><b>Reviver</b><small>${anyFainted?"Um desmaiado volta com 50%":"Ninguém desmaiou"}</small></button>
-          <button type="button" class="ar7-reward" data-ar="surv-reward" data-v="train" ${RUN.train>=3?"disabled":""}><span>💪</span><b>Treinar</b><small>+1 Attack e Sp.Atk para o time (${RUN.train}/3)</small></button>
+          <button type="button" class="ar7-reward" data-ar="surv-reward" data-v="heal" ${hurt?"":"disabled"}><span>${PX("heart",34)||"💚"}</span><b>Curar</b><small>${hurt?"35% do HP para todos de pé":"Todos estão com o HP cheio"}</small></button>
+          <button type="button" class="ar7-reward" ${down.length>1?`data-ar="surv-revive" aria-expanded="${!!RUN.reviving}"`:`data-ar="surv-reward" data-v="revive" ${down.length?`data-i="${down[0]}"`:"disabled"}`}><span>${PX("star",34)||"✨"}</span><b>Reviver</b><small>${down.length>1?"Escolha quem volta com 50%":down.length?`${esc(B.teams.p1[down[0]].name)} volta com 50%`:"Ninguém desmaiou"}</small></button>
+          <button type="button" class="ar7-reward" data-ar="surv-reward" data-v="train" ${tr>=3?"disabled":""}><span>${PX("swords",34)||"💪"}</span><b>Treinar</b><small>${tr>=3?"Já treinou 3 vezes":`+1 Attack e Sp.Atk para o time (${tr} de 3)`}</small></button>
         </div>
-        <div class="ar7-surv-hp">${RUN.team.map((m,i)=>{const h=RUN.hp[i];const pc=Math.round(100*h.hp/h.maxHp);return `<span class="${h.fainted?"out":""}" title="${esc(m.name)}">${m.img?`<img src="${esc(m.img)}" alt="" width="28" height="28">`:""}<i style="--p:${h.fainted?0:pc}%"></i></span>`;}).join("")}</div>
-        ${runOrderRow()}
+        ${RUN.reviving&&down.length>1?`<div class="ar11-rev">${down.map(i=>`<button type="button" class="ar7-switch" data-ar="surv-reward" data-v="revive" data-i="${i}">${B.teams.p1[i].img?`<img src="${esc(B.teams.p1[i].img)}" alt="" width="34" height="34">`:""}<span><b>${esc(B.teams.p1[i].name)}</b><small>volta com 50%</small></span></button>`).join("")}</div>`:""}
+        <div class="ar7-surv-hp">${B.teams.p1.map((m,i)=>{const h=T[i],pc=Math.round(100*h.hp/h.maxHp);return `<span class="${h.fainted?"out":""}" title="${esc(m.name)}: ${h.fainted?"desmaiado":`${h.hp}/${h.maxHp}`}">${m.img?`<img src="${esc(m.img)}" alt="" width="28" height="28">`:""}<i style="--p:${h.fainted?0:pc}%"></i></span>`;}).join("")}</div>
       </div>`;
     }
     const best=Number(state.arenaSurvivalBest||0);
     return `<div class="ar7-result lose"><b>Fim da corrida!</b>
-      <small>Você venceu <b>${RUN?.cleared||0}</b> onda${(RUN?.cleared||0)===1?"":"s"}. Seu recorde: <b>${best}</b>. Esta foi a sua <b>${RUN?.attempt||myAttempts("endless")}ª tentativa</b>.${(RUN?.cleared||0)>=1?" A corrida foi para o ranking.":""}</small>
+      <small>Você venceu <b>${RUN?.cleared||0}</b> ${(RUN?.cleared||0)===1?"andar":"andares"}. Seu recorde: <b>${best}</b>. Esta foi a sua <b>${RUN?.attempt||myAttempts("endless")}ª tentativa</b>.${(RUN?.cleared||0)>=1?" A corrida foi para o ranking.":""}</small>
       <div class="ar7-modal-actions"><button type="button" class="ar7-btn" data-ar="leave">Voltar ao lobby</button><button type="button" class="ar7-btn primary" data-ar="surv-again">Jogar de novo</button></div></div>`;
   }
   /* ---------- Ordem do time antes de começar ---------- */
@@ -1605,7 +1669,7 @@
     sfx("select");render(true);
   }
   function runOrderRow(){
-    return `<div class="ar9-runorder"><p class="ar9-bag-title">🔀 Ordem para o próximo ${RUN.region?"andar":"onda"} <small>o 1º de pé começa</small></p>
+    return `<div class="ar9-runorder"><p class="ar9-bag-title">🔀 Ordem para o próximo andar <small>o 1º de pé começa</small></p>
       <ol>${RUN.team.map((m,i)=>{const h=RUN.hp[i];return `<li class="${h.fainted?"out":""}">${m.img?`<img src="${esc(m.img)}" alt="" width="30" height="30">`:""}<b>${esc(m.name)}</b><small>${h.fainted?"desmaiado":`${h.hp}/${h.maxHp}`}</small>
         ${i>0?`<span><button type="button" data-ar="run-lead" data-i="${i}" title="Começar com ${esc(m.name)}" aria-label="Começar com ${esc(m.name)}">★</button><button type="button" data-ar="run-up" data-i="${i}" aria-label="Subir ${esc(m.name)}">▲</button></span>`:"<em>1º</em>"}</li>`;}).join("")}</ol></div>`;
   }
@@ -1683,13 +1747,13 @@
   }
   const lastHp={};
   function battleView(){
-    if(B.solo&&(!B.view||!B.teams))return `<div class="ar7-card ar7-empty ar7-surv-load${RUN?.region?" ar9-abyss-load":""}"><span class="ar7-surv-ico">${RUN?.region?PX("abyss",56):PX("tower",56)}</span><b>${RUN?.error?esc(RUN.error):RUN?.region?`Andar ${RUN.wave} · ${RUN.wave*40} m: algo se mexe nas pedras…`:`Onda ${RUN?.wave||1}: chamando um Pokémon selvagem…`}</b><p>${RUN?.error?"Confira a internet e tente de novo.":RUN?.region?`Só Pokémon do tipo ${esc(RUN.region.typePt)} vivem no ${esc(RUN.region.area)}.`:"Buscando na PokéAPI e distribuindo os atributos."}</p>${RUN?.error?`<button type="button" class="ar7-btn primary" data-ar="surv-retry">Tentar de novo</button>`:""}<button type="button" class="ar7-btn" data-ar="leave">Voltar ao lobby</button></div>`;
+    if(B.solo&&(!B.view||!B.teams))return `<div class="ar7-card ar7-empty ar7-surv-load${RUN?.region?" ar9-abyss-load":""}"><span class="ar7-surv-ico">${RUN?.region?PX("abyss",56):PX("tower",56)}</span><b>${RUN?.error?esc(RUN.error):RUN?.region?`Andar ${RUN.wave} · ${RUN.wave*40} m: algo se mexe nas pedras…`:`Andar ${RUN?.wave||1}: chamando um Pokémon selvagem…`}</b><p>${RUN?.error?"Confira a internet e tente de novo.":RUN?.region?`Só Pokémon do tipo ${esc(RUN.region.typePt)} vivem no ${esc(RUN.region.area)}.`:"Buscando na PokéAPI e distribuindo os atributos."}</p>${RUN?.error?`<button type="button" class="ar7-btn primary" data-ar="surv-retry">Tentar de novo</button>`:""}<button type="button" class="ar7-btn" data-ar="leave">Voltar ao lobby</button></div>`;
     if(!B.view||!B.teams)return `<div class="ar7-card ar7-empty"><b>${B.role==="spec"?"Entrando para assistir…":"Preparando a batalha…"}</b><p>${B.role==="spec"?"Buscando o estado da batalha.":"Esperando os dois times chegarem."}</p><button type="button" class="ar7-btn" data-ar="leave">Voltar ao lobby</button></div>`;
     const v=B.view,mine=mySide(),foe=mine==="p1"?"p2":"p1";
     const specs=Object.values(B.specs||{});
     const ended=v.phase==="end";
     let panel="";
-    if(ended&&B.solo)panel=survivalPanel(v);
+    if((ended||v.phase==="clear")&&B.solo&&B.host)panel=survivalPanel(v);
     else if(ended){
       const win=v.winner;
       panel=`<div class="ar7-result ${win===B.role?"win":win?"lose":""}"><b>${win?(B.role===win?"🏆 Você venceu!":B.role==="spec"?`🏆 ${esc(sideName(win))} venceu!`:"Você perdeu…"):"Batalha encerrada"}</b>
@@ -1754,7 +1818,7 @@
       }
     }
     return `<section class="ar7-battle">
-      <div class="ar7-vs"><b>${esc(sideName(foe))}</b><span>VS</span><b>${esc(sideName(mine))}</b><small>${B.role==="spec"&&B.sub?`${esc(B.sub)} · `:""}${B.solo&&RUN?.attempt?`🔁 ${RUN.attempt}ª tentativa · `:""}${B.solo&&RUN?.region?`⛰ ${esc(RUN.region.area)} · Andar ${RUN.wave} · ${RUN.waveInfo?.depth||RUN.wave*40} m${RUN.waveInfo?.boss?" · GUARDIÃO":RUN.waveInfo?.elite?" · Montanhista":""} · `:B.solo?`🗼 Onda ${RUN?.wave||1}${RUN?.waveInfo?.boss?" · CHEFE":RUN?.waveInfo?.elite?" · Elite":""} · `:""}Turno ${v.turn}${specs.length?` · 👁 ${specs.length}`:""}${B.dmg==="matrix"?"":" · Dano antigo (d6)"}</small></div>
+      <div class="ar7-vs"><b>${esc(sideName(foe))}</b><span>VS</span><b>${esc(sideName(mine))}</b><small>${B.role==="spec"&&B.sub?`${esc(B.sub)} · `:""}${B.solo&&RUN?.attempt?`🔁 ${RUN.attempt}ª tentativa · `:""}${B.solo&&RUN?.region?`⛰ ${esc(RUN.region.area)} · Andar ${RUN.wave} · ${RUN.waveInfo?.depth||RUN.wave*40} m${RUN.waveInfo?.boss?" · GUARDIÃO":RUN.waveInfo?.elite?" · Montanhista":""} · `:B.solo?`🗼 Andar ${RUN?.wave||1}${RUN?.waveInfo?.boss?" · CHEFE":RUN?.waveInfo?.elite?" · Elite":""} · `:""}Turno ${v.turn}${specs.length?` · 👁 ${specs.length}`:""}${B.dmg==="matrix"?"":" · Dano antigo (d6)"}</small></div>
       <div class="ar7-field${isDbl()?" dbl":""}" data-scene="${esc(B.arena||"standard")}" data-weather="${esc(B.view.weather?.kind||"")}" data-fx="${esc(fxData())}" style="--ar7-t:-${(performance.now()/1000).toFixed(2)}s">
         <div class="ar7-fx" aria-hidden="true"></div><i class="ar7-plat foe" aria-hidden="true"></i><i class="ar7-plat me" aria-hidden="true"></i>
         ${posList(foe).map(p=>monCard(p)).join("")}${posList(mine).map(p=>monCard(p)).join("")}
@@ -1836,8 +1900,9 @@
     else if(a==="emote")emote(b.dataset.e);
     else if(a==="tab"){tab=b.dataset.v;ls.set("hh_arena_tab",tab);if(tab==="ranking")loadRank();sfx("select");render();root.querySelector(".ar8-tabs")?.scrollIntoView({block:"nearest",behavior:"smooth"});}
     else if(a==="surv-start")askOrder("");
-    else if(a==="surv-retry"){if(RUN){RUN.error="";RUN.wave--;nextWave();}}
-    else if(a==="surv-reward")applyReward(b.dataset.v);
+    else if(a==="surv-retry"){if(RUN){RUN.error="";if(B?.state?.phase==="clear")nextFloor();else{RUN.wave--;nextWave();}}}
+    else if(a==="surv-revive"){RUN.reviving=!RUN.reviving;render(true);}
+    else if(a==="surv-reward")applyReward(b.dataset.v,b.dataset.i==null?undefined:Number(b.dataset.i));
     else if(a==="surv-again"){closeRunCh();B=null;RUN=null;askOrder("");}
     else if(a==="rank-reload")loadRank(true);
     else if(a==="pick-add")editPick(ids=>ids.length<6&&!ids.includes(b.dataset.id)?[...ids,b.dataset.id]:ids);
