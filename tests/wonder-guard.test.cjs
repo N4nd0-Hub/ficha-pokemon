@@ -18,3 +18,10 @@ test("Wonder Guard: Mold Breaker atravessa, e outra ability com o mesmo texto ta
   o=duel(D("Casca Vazia",TX),mon("B",["Water"],{},L));go(o,0);assert.equal(o.bt.sides.p1.team[0].hp,200);
   assert.equal(R.parseAbility("Levitate","").wonder,false);
 });
+const SOUL="Moves diretos que não sejam super efetivos não causam dano ao usuário. Sempre que bloqueia um golpe assim, o atacante perde 1/8 do HP máximo. Uma vez por batalha, ao receber dano que o derrubaria, fica com 1 de HP.";
+for(const [ab,tx] of [["Unsealed Soul",SOUL],["Unsealed Soul",""],["Outra Alma",SOUL]])for(const hp of [1,40])test(`Unsealed Soul (${ab}, ${tx?"texto":"nome"}, HP ${hp}): bloqueia, devolve 1/8 e segura 1 vez`,()=>{
+  const o=duel(mon("Mega Shedinja",["Bug","Ghost"],{hp,spe:200},[nada],ab,tx),mon("B",["Water"],{spa:900},[...L,mv("Fire Blast","Fire","Special",400)]));const s=o.bt.sides.p1.team[0],f=o.bt.sides.p2.team[0];
+  go(o,0);assert.equal(s.hp,hp);assert.equal(f.hp,175);go(o,3);assert.equal(f.hp,150,"golpe de vários acertos devolve uma vez");
+  if(hp===1){go(o,6);assert.equal(s.hp,1);assert.ok(!s.fainted);go(o,6);assert.ok(s.fainted,"só uma vez");}
+  else{go(o,4);let n=0;while(!s.fainted&&n++<30){go(o,1);}assert.ok(s.soulUsed);assert.ok(s.fainted);}
+});

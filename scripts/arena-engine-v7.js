@@ -141,7 +141,13 @@
     /* item segurado ativo (não consumido e da espécie certa) */
     const itemOf=(b,s)=>{const it=activeMon(b,s).item;return it&&!it.inactive&&!activeState(b,s).itemGone?it:null;};
     /* Laço: um Pokémon com Felicidade 200+ aguenta 1 golpe fatal com 1 HP (uma vez por batalha) */
+  /* Unsealed Soul: uma vez por batalha, o dano que derrubaria deixa com 1 de HP */
+  function soulHold(side,T,tS,events){
+    if(!T?.abil?.soulOnce||tS.soulUsed||tS.fainted)return false;
+    tS.soulUsed=true;events.push({k:"ability",side,mon:T.name,name:T.abil.name});events.push({k:"info",text:`A alma de ${T.name} segurou a casca: ficou com 1 de HP!`});return true;
+  }
   function bondHold(b,side,T,tS,events){
+    if(!(tS.sub>0)&&soulHold(side,T,tS,events))return true;
     if(!T||Number(T.bond||0)<200||tS.bondUsed||tS.hp<=1)return false;
     tS.bondUsed=true;events.push({k:"info",text:`${T.name} aguentou firme com 1 HP para não decepcionar o treinador! (Laço)`});return true;
   }
@@ -594,6 +600,8 @@
     /* ---------- Dano ---------- */
     /* Wonder Guard: só golpe super efetivo causa dano. Struggle (sem tipo) e Mold Breaker passam */
     const wonderBlocks=(b,atkSide,move,mult)=>{const D=abil(b,other(atkSide));return !!D.wonder&&mult<=1&&!abil(b,atkSide).breakImmune&&key(move.name)!=="struggle";};
+    /* Unsealed Soul: quem teve o golpe bloqueado perde parte do HP */
+    function wonderBack(b,s,tSide,events){const D=abil(b,tSide);if(!D.wonderHurt||activeState(b,s).fainted)return;events.push({k:"ability",side:tSide,mon:activeMon(b,tSide).name,name:D.name});hurt(b,s,Math.max(1,Math.floor(activeState(b,s).maxHp*D.wonderHurt)),events,D.name);}
     function typeMult(b,atkSide,mtype){
       const defTypes=typesOf(b,other(atkSide));
       let mult=defTypes.length?rules.typeMultiplier(mtype,defTypes):1;
@@ -810,6 +818,7 @@
     }
     function hurt(b,s,amount,events,src,raw){
       const ms=activeState(b,s);if(ms.fainted)return;if(!raw)amount=Math.max(1,Math.round(amount*part(b,s)));
+      if(amount>=ms.hp&&soulHold(s,activeMon(b,s),ms,events)){amount=ms.hp-1;if(!amount)return;}
       ms.hp=Math.max(0,ms.hp-amount);hpEvent(events,"sdmg",s,b,amount,src);
       checkFaint(b,s,events);
     }
@@ -1025,7 +1034,7 @@
       // dano fixo, nocaute e golpes que custam a vida
       if(M.fixed||M.ohko||M.gambit||M.endeavor){
         if(typeMult(b,s,normT(move.type))===0){events.push({k:"hit",side:tSide,crit:false,mult:0,amount:0,immune:true,hp:tS.hp});if(abil(b,tSide).immuneHeal)heal(b,tSide,Math.ceil(tS.maxHp*abil(b,tSide).immuneHeal/100),events,abil(b,tSide).name);return;}
-        if(wonderBlocks(b,s,move,typeMult(b,s,normT(move.type)))){events.push({k:"hit",side:tSide,crit:false,mult:1,amount:0,immune:true,guard:abil(b,tSide).name,hp:tS.hp});return;}
+        if(wonderBlocks(b,s,move,typeMult(b,s,normT(move.type)))){events.push({k:"hit",side:tSide,crit:false,mult:1,amount:0,immune:true,guard:abil(b,tSide).name,hp:tS.hp});wonderBack(b,s,tSide,events);return;}
         let amount=0;
         if(M.ohko){
           if(boss(b,tSide)){fail(`${T.name} é forte demais para isso`);return;}
@@ -1079,7 +1088,7 @@
           const h={k:"hit",side:tSide,crit,hitNo:i+1,of:hits};
           const pw=per?.[i]??(per?power:power);
           let a=b.damage==="matrix"?matrixDamage(b,s,move,h,{crit,critKind:ev.critKind,power:per?per[i]:power,hits:1,follow:i>0}):damage(b,s,move,h,{crit,critKind:ev.critKind,power:per?per[i]:power});
-          if(h.immune){h.amount=0;h.hp=tS.hp;events.push(h);
+          if(h.immune){h.amount=0;h.hp=tS.hp;events.push(h);if(h.guard)wonderBack(b,s,tSide,events);
             const ab=abil(b,tSide);const mt=normT(move.type);
             if(ab.absorb?.[mt])heal(b,tSide,Math.ceil(tS.maxHp*ab.absorb[mt]/100),events,ab.name);
             else if(ab.immuneHeal&&h.guard==null)heal(b,tSide,Math.ceil(tS.maxHp*ab.immuneHeal/100),events,ab.name);
@@ -1109,7 +1118,7 @@
       if(b.damage==="matrix")amount=matrixDamage(b,s,move,hit,{crit,critKind:ev.critKind,power,hits});
       else for(let i=0;i<hits;i++)amount+=damage(b,s,move,hit,{crit,critKind:ev.critKind,power});
       if(hits>1)hit.hits=hits;
-      if(hit.immune){hit.amount=0;hit.hp=tS.hp;events.push(hit);
+      if(hit.immune){hit.amount=0;hit.hp=tS.hp;events.push(hit);if(hit.guard)wonderBack(b,s,tSide,events);
         const ab=abil(b,tSide);const mt=normT(move.type);
         if(ab.absorb?.[mt])heal(b,tSide,Math.ceil(tS.maxHp*ab.absorb[mt]/100),events,ab.name);
         else if(ab.immuneHeal&&hit.guard==null)heal(b,tSide,Math.ceil(tS.maxHp*ab.immuneHeal/100),events,ab.name);
