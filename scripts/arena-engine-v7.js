@@ -344,6 +344,7 @@
       return true;
     }
     function onEnter(b,s,events,start){
+      activeState(b,s).twinReady=!!abil(b,s).twin;
       const side=b.sides[s],ms=activeState(b,s),mon=activeMon(b,s),A=mon.abil,foe=other(s);
       ms.part=true;
       ms.enteredTurn=start?1:(b.phase==="switch"?b.turn:b.turn+1);
@@ -528,6 +529,7 @@
       b.teams[s][idx]=next;side.gim.mega=idx;
       events.push({k:"gimmick",kind:"mega",side:s,idx,mon:from,to:next.name,img:next.img,types:next.types,ability:next.ability,hp:ms.hp,maxHp:ms.maxHp});
       const A=next.abil;
+      ms.twinReady=!!A.twin;
       let said=false;const say=()=>{if(!said){said=true;events.push({k:"ability",side:s,mon:next.name,name:A.name});}};
       if(A.onEnter.weather){say();setWeather(b,A.onEnter.weather.kind,A.onEnter.weather.turns,events,A.name);}
       if(A.onEnter.terrain){say();setTerrain(b,A.onEnter.terrain.kind,A.onEnter.terrain.turns,events,A.name,s);}
@@ -1582,9 +1584,12 @@
         if(a.target)b._tg[o.s]=a.target;else delete b._tg[o.s];
         const mv=activeMon(b,o.s).moves[a.idx];
         const tg=targetsOf(b,o.s,mv);
-        if(tg&&tg.length>1){
-          tg.forEach((t,i)=>{if(b.phase==="end"||activeState(b,o.s).fainted&&i>0)return;b._tg[o.s]=t;useMove(b,o.s,a.idx,events,ctx,{spread:true,follow:i>0});});
-        }else useMove(b,o.s,a.idx,events,ctx);
+        const strike=()=>{if(tg&&tg.length>1)tg.forEach((t,i)=>{if(b.phase==="end"||activeState(b,o.s).fainted&&i>0)return;b._tg[o.s]=t;useMove(b,o.s,a.idx,events,ctx,{spread:true,follow:i>0});});else useMove(b,o.s,a.idx,events,ctx);};
+        const at=events.length;strike();
+        // Twin Strike: o primeiro golpe depois de entrar (ou de Mega Evoluir) sai de novo na hora
+        {const ms=activeState(b,o.s);if(ms.twinReady&&abil(b,o.s).twin&&!ms.fainted&&!ms.charge&&events.slice(at).some(e=>e.k==="move"&&e.side===o.s)){
+          ms.twinReady=false;const fx=mv?.fx||{},st=String(mv?.category||"").toLowerCase()==="status",up=(tg&&tg.length?tg:[other(o.s)]).some(t=>upAt(b,t));
+          if(!ctx.z.has(o.s)&&!fx.protect&&!ctx.selfKO.has(o.s)&&(st||up)){events.push({k:"ability",side:o.s,mon:activeMon(b,o.s).name,name:abil(b,o.s).name});strike();}}}
         delete b._tg[o.s];
         if(ctx.selfKO.has(o.s)){const ms=activeState(b,o.s);if(!ms.fainted){ms.hp=0;checkFaint(b,o.s,events);}ctx.selfKO.delete(o.s);}
         ctx.acted.add(o.s);
