@@ -23,10 +23,16 @@
   const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
   const pick=a=>a[Math.floor(Math.random()*a.length)];
   const cap=s=>String(s||"").split("-").map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(" ");
+  /* sem limite de tempo, uma resposta que nunca chega deixava o andar carregando para sempre */
+  const WAIT=8000;
+  async function pull(url){
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),WAIT);
+    try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error("PokéAPI "+r.status);return await r.json();}finally{clearTimeout(t);}
+  }
   async function get(path){
     const url=path.startsWith("http")?path:API+path;
     if(cache.has(url))return cache.get(url);
-    const p=fetch(url).then(r=>{if(!r.ok)throw new Error("PokéAPI "+r.status);return r.json();});
+    const p=pull(url).catch(()=>pull(url));
     cache.set(url,p);
     try{return await p;}catch(e){cache.delete(url);throw e;}
   }
@@ -309,6 +315,9 @@
       if(!a.gimmick&&(ms.evadeStreak||0)<2&&Math.random()<.12)a.react=true;
       return a;
     };
+    // Choice Band, Specs e Scarf prendem no primeiro golpe: outro golpe seria recusado
+    const own=engine.view?engine.view(b,side).lock:null;
+    if(own!=null&&me.moves[own])return extra({kind:"move",idx:own});
     const scored=me.moves.map((m,i)=>{
       const cat=String(m.category||"").toLowerCase();
       if(cat==="status"){

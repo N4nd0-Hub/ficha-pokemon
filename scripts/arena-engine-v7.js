@@ -1628,6 +1628,14 @@
     /* o chefe da raid fica furioso na metade da Vida */
     function rage(b){if(b.phase!=="choose"||activeState(b,"p2").fainted)return null;const events=[{k:"info",text:`${activeMon(b,"p2").name} ficou furioso!`}];for(const k of ["atk","spa"])addStage(b,"p2",k,1,events,{src:"Fúria"});return b.events=events;}
 
+    /* Um erro no meio do turno não pode prender a luta: descarta as ações e volta para a escolha. */
+    function recover(b){
+      const events=[{k:"info",text:"O turno se perdeu na poeira. Escolha de novo."}];
+      for(const x of ["p1","p1b","p2","p2b"])if(b.sides[x])b.sides[x].pending=null;
+      if(b.phase!=="end"&&!finish(b,events))settle(b,events,false);
+      floorClear(b);return b.events=events;
+    }
+
     /* Saída de um jogador: vitória por W.O. para o outro. */
     function walkover(b,leftSide){
       if(b.phase==="end")return [];
@@ -1645,7 +1653,7 @@
     }
 
     const W=f=>(b,...a)=>{CB=b;return f(b,...a);};
-    return {newBattle,reinforce:W(reinforce),aid:W(aid),allied:W(allied),rage:W(rage),submit:W(submit),resolve:W(resolve),walkover:W(walkover),canAct:W(canAct),movePriority,activeMon,activeState,view:W(view),stageTotal,effStat:W(effStat),gimmickOptions:W(gimmickOptions),zMoveOk,zPower,zDice,
+    return {newBattle,reinforce:W(reinforce),aid:W(aid),allied:W(allied),rage:W(rage),submit:W(submit),resolve:W(resolve),recover:W(recover),walkover:W(walkover),canAct:W(canAct),movePriority,activeMon,activeState,view:W(view),stageTotal,effStat:W(effStat),gimmickOptions:W(gimmickOptions),zMoveOk,zPower,zDice,
       posOf,foesOf,allyOf,benchOf:W(benchOf),targetsOf:W(targetsOf),baseOf,
       spreadKind:name=>{const k=key(name);return SPREAD_FOES.has(k)?"foes":SPREAD_ALL.has(k)?"all":null;}};
   }
