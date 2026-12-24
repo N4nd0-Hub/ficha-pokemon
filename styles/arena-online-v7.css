@@ -1082,10 +1082,20 @@ html[data-theme-skin] .ar7{background:var(--sk-body,var(--bg,#121316))}
 .ar7-field.dbl .ar7-plat.foe{right:2%;width:50%}
 .ar7-field.dbl .ar7-plat.me{width:66%}
 .ar7-field.dbl .ar7-hud{width:min(260px,34%);padding:4px 8px 5px}
-.ar7-field.dbl .ar7-hud .ar7-hud-name b{font-size:12px}
+.ar7-field.dbl .ar7-hud .ar7-hud-name b{font-size:12px;min-width:0}
+.ar7-hud-name small{flex:none;white-space:nowrap}
+.ar7-field.dbl .ar7-hud{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.ar7-field.dbl .ar7-hud>*{margin:0;min-width:0}
+.ar7-field.dbl .ar7-hud>:is(.ar7-hud-name,.ar7-hp,.ar7-badges){flex:1 0 100%}
+.ar7-field.dbl .ar7-hud>.ar7-badges:empty{display:none}
+.ar7-field.dbl .ar7-hud>.ar7-hud-types{flex:none;order:0}
+.ar7-field.dbl .ar7-hud>.ar9-hud-item{flex:1 1 0;order:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ar7-field.dbl .ar7-hud>:is(.ar7-hp,.ar7-balls,.ar7-badges,.ar13-plate){order:2}
+.ar7-field.dbl .ar7-spot.foe .ar7-hud{transform-origin:0 0;scale:var(--hudz-f,1)}
+.ar7-field.dbl .ar7-spot.me .ar7-hud{transform-origin:100% 100%;scale:var(--hudz-m,1)}
 .ar7-field.dbl .ar7-spot.foe.s0 .ar7-hud{left:2%;top:3%}
-.ar7-field.dbl .ar7-spot.foe.s1 .ar7-hud{left:2%;top:calc(3% + 90px)}
-.ar7-field.dbl .ar7-spot.me.s0 .ar7-hud{right:2%;bottom:calc(5% + 84px)}
+.ar7-field.dbl .ar7-spot.foe.s1 .ar7-hud{left:2%;top:calc(3% + var(--hud-f,90px))}
+.ar7-field.dbl .ar7-spot.me.s0 .ar7-hud{right:2%;bottom:calc(5% + var(--hud-m,84px))}
 .ar7-field.dbl .ar7-spot.me.s1 .ar7-hud{right:2%;bottom:5%}
 .ar7-field.dbl .ar7-spot.me .ar7-hud::after{display:none}
 .ar7-field.dbl .ar7-spot.foe.s0 .ar7-dmg{right:36%;top:14%}
@@ -1100,8 +1110,6 @@ html[data-theme-skin] .ar7{background:var(--sk-body,var(--bg,#121316))}
   .ar7-field.dbl .ar7-mon.foe.s1{right:4%;top:10%;width:26%;height:30%}
   .ar7-field.dbl .ar7-mon.me.s0{left:0;width:36%;height:44%}
   .ar7-field.dbl .ar7-mon.me.s1{left:34%;width:36%;height:44%}
-  .ar7-field.dbl .ar7-spot.foe.s1 .ar7-hud{top:calc(3% + 62px)}
-  .ar7-field.dbl .ar7-spot.me.s0 .ar7-hud{bottom:calc(5% + 64px)}
 }
 
 /* ---------- Golpes de dois turnos: quem sumiu fica sumido entre os turnos ---------- */
@@ -1147,3 +1155,23 @@ html[data-theme-skin] .ar7{background:var(--sk-body,var(--bg,#121316))}
 .ar7-vs{width:fit-content;max-width:100%;margin-inline:auto;padding:7px 16px;border-radius:12px;background:rgba(20,22,34,.88);color:#fff}
 .ar7-vs span{color:#ff8a80}.ar7-vs small{color:#d5d9ea!important}
 @media (max-width:620px){.ar7-chips{max-width:42%}.ar7-chips .ar7-chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+/* dupla em tela estreita: barras menores e campo mais alto, para não esconder os Pokémon */
+.ar7-field.dbl .ar7-hud>.ar7-balls{order:1;flex:none;margin-left:auto}
+@media (max-width:900px){
+  .ar7-field.dbl .ar7-hud{width:min(230px,42%);padding:3px 7px 4px;gap:3px 5px}
+  .ar7-field.dbl .ar7-hud>.ar9-hud-item{display:none}
+  .ar7-field.dbl .ar7-hud .ar7-hud-types i{font-size:7px;padding:1px 5px}
+  .ar7-field.dbl .ar7-hud .ar7-hud-name :is(b,small){font-size:9.5px}
+  .ar7-field.dbl .ar7-hud .ar7-badges{display:flex;flex-wrap:wrap;gap:2px}
+  .ar7-field.dbl .ar7-hud .ar7-badges>*{font-size:7px;padding:1px 4px;margin:0}
+}
+@media (max-width:560px){
+  .ar7-field.dbl{aspect-ratio:1/1.04}
+  .ar7-field.dbl .ar7-hud{width:45%}
+  .ar7-field.dbl .ar7-hud .ar7-hud-name :is(b,small){font-size:8.5px}
+  .ar7-field.dbl .ar7-hp-num{font-size:8px}
+  .ar7-field.dbl .ar7-mon.foe.s0{right:26%;top:19%;width:27%;height:25%}
+  .ar7-field.dbl .ar7-mon.foe.s1{right:1%;top:9%;width:27%;height:25%}
+  .ar7-field.dbl .ar7-mon.me.s0{left:0;bottom:24%;width:32%;height:32%}
+  .ar7-field.dbl .ar7-mon.me.s1{left:21%;bottom:5%;width:34%;height:34%}
+}

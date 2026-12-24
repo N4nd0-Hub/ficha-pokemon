@@ -807,10 +807,13 @@
     wind:{ico:"🌀",sum:"Vento a favor (Speed ×2) para o time, golpes Flying +30% e prioridade bloqueada."},
     rock:{ico:"🪨",sum:"O campo vira tempestade de areia, os perigos ficam mais fortes e fragmentos cortam quem entra."},
     poison:{ico:"🧪",sum:"Golpes Poison +30%, veneno em quem entrar, Toxic escala em dobro e o veneno não pode ser curado enquanto durar."},
-    water:{ico:"🌊",sum:"Golpes Water +30%, Fire/Ground/Rock −30%, perigos lavados e inimigos com −10 de Precisão."}};
+    water:{ico:"🌊",sum:"Golpes Water +30%, Fire/Ground/Rock −30%, perigos lavados e inimigos com −10 de Precisão."},
+    bug:{ico:"🕸",sum:"Golpes Bug +30%, cura para aliados Bug, Speed e ataques do time não caem, e o inimigo que entra fica preso na teia por uma rodada."},
+    electric:{ico:"⚡",sum:"Golpes Electric +30% e acertam todos, paralisia em quem entra, choque em quem perde a ação e Pokémon Electric imunes a Electric."},
+    grass:{ico:"🌿",sum:"Golpes Grass +30%, o time cura 1/8 por rodada, os inimigos não trocam e o roubo de vida cura o dobro."}};
   const W_ICON={rain:"🌧",sun:"☀",sand:"🌪",hail:"🧊",snow:"❄"};
   const SRC_LABEL={evade:"o cansaço de tanto esquivar",psn:"o veneno",tox:"o veneno (Toxic)",brn:"a queimadura",dbrn:"a queimadura profunda",sand:"a tempestade de areia",hail:"o granizo",cnf:"a confusão",recoil:"o recuo"};
-  const CANT={slp:"está dormindo.",frz:"está congelado!",par:"está paralisado e não conseguiu se mover!",flinch:"hesitou e não atacou!",cnf:"está confuso e se feriu!",powder:"é imune a golpes de pó.",recharge:"precisa recarregar!"};
+  const CANT={slp:"está dormindo.",frz:"está congelado!",par:"está paralisado e não conseguiu se mover!",flinch:"hesitou e não atacou!",cnf:"está confuso e se feriu!",powder:"é imune a golpes de pó.",recharge:"precisa recarregar!",web:"está preso nas teias e perdeu a rodada!"};
   function pushLog(events){
     for(const ev of events){
       let line="",cls="";
@@ -949,6 +952,17 @@
   function hpPct(m){return Math.max(0,Math.min(100,Math.round(100*m.hp/Math.max(1,m.maxHp))));}
   function hpClass(p){return p>50?"":p>20?"mid":"low";}
 
+  /* Dupla: a segunda barra de vida começa onde a primeira termina, qualquer que seja a altura dela */
+  const hudRO=typeof ResizeObserver!=="undefined"?new ResizeObserver(()=>stackHuds()):null;
+  function stackHuds(){
+    const f=root.querySelector(".ar7-field.dbl");if(!f||!f.clientHeight)return;
+    for(const [k,a,b] of [["f",".foe.s0",".foe.s1"],["m",".me.s1",".me.s0"]]){
+      const A=f.querySelector(`.ar7-spot${a} .ar7-hud`),Z=f.querySelector(`.ar7-spot${b} .ar7-hud`),h1=A?.offsetHeight||0,h2=Z?.offsetHeight||0;
+      const z=Math.min(1,f.clientHeight*.9/Math.max(1,h1+h2+6));
+      root.style.setProperty(`--hud-${k}`,(h1?Math.ceil(h1*z)+6:0)+"px");root.style.setProperty(`--hudz-${k}`,z.toFixed(3));
+      for(const q of [A,Z])if(q)hudRO?.observe(q);
+    }
+  }
   function render(force){
     if(root.hidden)return;
     if(!force&&(B?.playing||B?.intro)&&root.querySelector(".ar7-field")){patch();return;}
@@ -967,6 +981,7 @@
       ${seeCard&&!incoming&&!B?cardDialog():""}
       ${orderAsk&&!B?orderDialog():""}
     </div>`);
+    stackHuds();
     if(keptScroll){const n=root.querySelector(".ar7-scenes");if(n)n.scrollLeft=keptScroll;}
     Object.entries(kept).forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.value=v;});
     if(focus){const el=document.getElementById(focus);if(el&&el.tagName==="INPUT"){el.focus();try{el.setSelectionRange(el.value.length,el.value.length);}catch(e){}}}
@@ -1852,6 +1867,7 @@
     if(s.swagger)h+=`<i class="ar7-stg swag" title="Swagger Mode">SWAGGER</i>`;
     if(s.semi)h+=`<i class="ar7-stg semi" title="Invulnerável neste turno">${{fly:"🪽 NO AR",dig:"⛏ SUBTERRÂNEO",dive:"🌊 SUBMERSO",phantom:"👻 SUMIDO"}[s.semi]||"OCULTO"}</i>`;
     if(s.sub)h+=`<i class="ar7-stg sub" title="Substituto com ${s.sub} HP">🧸 SUB ${s.sub}</i>`;
+    if(s.forced==="web")h+=`<i class="ar7-stg down" title="Preso nas teias: perde a próxima ação">NA TEIA</i>`;
     if(s.forced==="recharge")h+=`<i class="ar7-stg down" title="Precisa recarregar">RECARGA</i>`;
     if(s.perish)h+=`<i class="ar7-stg down" title="Perish Song">💀 ${s.perish}</i>`;
     if(s.cursed)h+=`<i class="ar7-stg down" title="Amaldiçoado: perde 1/4 do HP por turno">MALDIÇÃO</i>`;
@@ -1954,10 +1970,10 @@
         const streak=s.evadeStreak||0;
         panel=`${mustSwitch?`<p class="ar7-ask">${esc(mon.name)} ${s.team?.[s.active]&&!s.team[s.active].fainted?"saiu de campo pelo item!":"desmaiou!"} Escolha o próximo:</p>`:`<p class="ar7-ask">O que <b>${esc(mon.name)}</b> vai fazer? ${step}</p>`}
           ${D&&!mustSwitch&&!s.forced&&foesUp.length>1?`<div class="ar9-targets" role="group" aria-label="Escolha o alvo"><span>🎯 Alvo:</span>${foesUp.map(p=>{const fm=B.teams[foe][v.sides[p].active];return `<button type="button" class="${tgt===p?"on":""}" data-ar="target" data-v="${esc(p)}" aria-pressed="${tgt===p}">${fm?.img?`<img src="${esc(fm.img)}" alt="" width="28" height="28">`:""}${esc(fm?.name||"?")}</button>`;}).join("")}</div>`:""}
-          ${!mustSwitch&&s.forced?`<div class="ar9-forced"><p>${s.forced==="recharge"?`<b>${esc(mon.name)}</b> precisa recarregar depois do golpe forte.`:`<b>${esc(mon.name)}</b> continua o <b>${esc(s.forced)}</b>${s.semi?" (ainda invulnerável)":""}.`}</p><button type="button" class="ar7-btn primary" data-ar="move" data-idx="${s.forcedIdx??0}">▶ Continuar</button></div>`:""}
+          ${!mustSwitch&&s.forced?`<div class="ar9-forced"><p>${s.forced==="web"?`<b>${esc(mon.name)}</b> está preso nas teias e perde esta rodada.`:s.forced==="recharge"?`<b>${esc(mon.name)}</b> precisa recarregar depois do golpe forte.`:`<b>${esc(mon.name)}</b> continua o <b>${esc(s.forced)}</b>${s.semi?" (ainda invulnerável)":""}.`}</p><button type="button" class="ar7-btn primary" data-ar="move" data-idx="${s.forcedIdx??0}">▶ Continuar</button></div>`:""}
           ${mustSwitch||s.forced?"":`<div class="ar7-moves">${mon.moves.map((m,i)=>{const zOk=zOn&&engine.zMoveOk(mon,m,g.z);const rb=isRevival(m);const rbOff=rb&&(s.revivalUsed||!downOf(mine).length);
             const locked=(s.lock!=null&&s.lock!==i)||(s.encore!=null&&s.encore!==i)||s.disable===i||(s.taunt>0&&String(m.category).toLowerCase()==="status")||rbOff;const zp=zOk?engine.zPower(m.power):0;return `<button type="button" class="ar7-move${zOk?" zmove":""}" data-ar="move" data-idx="${i}" ${(zOn&&!zOk)||locked?"disabled":""} ${rbOff?`title="${s.revivalUsed?"Revival Blessing já foi usado nesta batalha":"Ninguém do time desmaiou"}"`:locked?`title="Bloqueado (Choice, Encore, Disable ou Taunt)"`:""} style="--t:${typeColor(m.type)};--td:${typeDark(m.type)}" title="${esc(m.desc)}">
-            <b>${zOk?"Z-":""}${esc(m.name)}</b>${D&&engine.spreadKind?.(m.name)?`<em class="ar9-spread" title="Acerta ${engine.spreadKind(m.name)==="all"?"todos em volta, até o parceiro":"os dois oponentes"} com ×0,75">${engine.spreadKind(m.name)==="all"?"TODOS":"2 ALVOS"}</em>`:""}<small>${esc(m.type)} · ${m.category==="Physical"?"Físico":m.category==="Special"?"Especial":"Status"}${(()=>{const q=m.power?qdPreview(v,B.cur,m,zOk?zp:Number(m.power),tgt||undefined,{z:zOk,tera:sel.gimmick==="tera"?g.tera:""}):null;const dmg=q?` · <em class="ar9-qd${q.mult>1?" se":q.mult<1?" nve":""}" title="${esc(q.title)}">${esc(q.label)}</em>`:"";return zOk?`${dmg} · não erra`:`${dmg}${m.accuracy!=null?` · ${m.accuracy}%`:""}`;})()}</small></button>`;}).join("")}</div>
+            <b>${zOk?"Z-":""}${esc(m.name)}</b>${D&&engine.spreadKind?.(m.name,m,v.domain)?`<em class="ar9-spread" title="Acerta ${engine.spreadKind(m.name,m,v.domain)==="all"?"todos em volta, até o parceiro":"os dois oponentes"} com ×0,75">${engine.spreadKind(m.name,m,v.domain)==="all"?"TODOS":"2 ALVOS"}</em>`:""}<small>${esc(m.type)} · ${m.category==="Physical"?"Físico":m.category==="Special"?"Especial":"Status"}${(()=>{const q=m.power?qdPreview(v,B.cur,m,zOk?zp:Number(m.power),tgt||undefined,{z:zOk,tera:sel.gimmick==="tera"?g.tera:""}):null;const dmg=q?` · <em class="ar9-qd${q.mult>1?" se":q.mult<1?" nve":""}" title="${esc(q.title)}">${esc(q.label)}</em>`:"";return zOk?`${dmg} · não erra`:`${dmg}${m.accuracy!=null?` · ${m.accuracy}%`:""}`;})()}</small></button>`;}).join("")}</div>
           <div class="ar9-tactics">
             ${g.mega.length||g.tera||g.z?`<div class="ar9-gims" role="group" aria-label="Gimmicks (uma de cada por batalha)">
               ${g.mega.map((f,i)=>`<button type="button" class="ar9-gim mega${sel.gimmick==="mega"&&(sel.form||0)===i?" on":""}" data-ar="gim" data-v="mega" data-form="${i}" aria-pressed="${sel.gimmick==="mega"&&(sel.form||0)===i}" title="Mega Evolui antes de atacar: ${esc(f.name)} (${esc((f.types||[]).join("/"))})"><img class="ar9-zico" src="${window.hhMegaStone?.icon||"assets/items/mega-stone.png?v=2"}" alt="">${g.mega.length>1?esc(f.name):"Mega Evoluir"}</button>`).join("")}
@@ -1972,8 +1988,8 @@
             </div>
             ${streak>=2?`<p class="ar9-tired">${streak>=3?"⚠ Cansado: a próxima evasão custa 1/16 do HP.":"Mais uma evasão seguida e o cansaço começa."}</p>`:""}
           </div>`}
-          <p class="ar7-party-title">${mustSwitch?"Escolha quem entra:":`Trocar Pokémon <small>(gasta o turno)</small>`}</p>
-          <div class="ar7-party">${team.map((m,i)=>{const st=s.team[i];const dis=st.fainted||i===s.active||partnerIdx.includes(i);return `<button type="button" class="ar7-switch" data-ar="switch" data-idx="${i}" ${dis?"disabled":""} title="Trocar para ${esc(m.name)}">
+          <p class="ar7-party-title">${mustSwitch?"Escolha quem entra:":s.trapped?`Trocar Pokémon <small>(as raízes do Domínio não deixam)</small>`:`Trocar Pokémon <small>(gasta o turno)</small>`}</p>
+          <div class="ar7-party">${team.map((m,i)=>{const st=s.team[i];const held=!mustSwitch&&!!s.trapped,dis=held||st.fainted||i===s.active||partnerIdx.includes(i);return `<button type="button" class="ar7-switch" data-ar="switch" data-idx="${i}" ${dis?"disabled":""} title="${held?"As raízes do Domínio não deixam trocar":`Trocar para ${esc(m.name)}`}">
             ${m.img?`<img src="${esc(m.img)}" alt="" width="34" height="34">`:`<i>${esc(m.name.slice(0,1))}</i>`}<span><b>${esc(m.name)}</b><small class="${hpClass(hpPct(st))}">${st.fainted?"desmaiado":`${st.hp}/${st.maxHp}`}</small></span></button>`;}).join("")}</div>
           ${mustSwitch?"":RUN?.wild?`<button type="button" class="ar7-btn ar7-forfeit" data-ar="wild-flee">${RUN.wild.trainer?"🏳 Desistir":RUN.wild.raid?"🏃 Sair da raid":"🏃 Fugir"}</button>`:`<button type="button" class="ar7-btn ar7-forfeit" data-ar="forfeit">🏳 Desistir</button>`}`;
       }

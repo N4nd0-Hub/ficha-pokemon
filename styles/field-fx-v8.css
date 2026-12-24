@@ -50,3 +50,15 @@
 .ar7-p.s-domain.k-poison i{border-color:#c8f070;background:radial-gradient(circle at 50% 60%,#e8ffb0 0 14%,#8ad83a 28%,#8a3aa8 55%,#2a0a3a 76%);box-shadow:0 0 14px #b060d8}
 .ar7-p.s-domain.k-poison b{color:#e8ffb0;text-shadow:0 2px 0 #1e0a28}.ar7-p.s-domain.k-poison small{color:#e0c0ff}
 .ar7-chip.dom-poison{background:linear-gradient(90deg,#3a1050,#8a3aa8);border-color:#c8f070;color:#f4e8ff;box-shadow:0 0 10px rgba(180,90,230,.6)}
+.ar7-p.s-domain.k-bug{border-color:#f4ffd0;background:linear-gradient(90deg,#232a06,#76861a 45%,#b8d038);box-shadow:0 0 0 3px #232a06,0 0 34px rgba(200,225,70,.7)}
+.ar7-p.s-domain.k-bug i{border-color:#f4ffd0;background:repeating-conic-gradient(#fbffd8 0 4deg,#76861a 4deg 45deg);box-shadow:0 0 14px #c8e048}
+.ar7-p.s-domain.k-bug b{color:#fbffd8;text-shadow:0 2px 0 #232a06}.ar7-p.s-domain.k-bug small{color:#eaf5b0}
+.ar7-chip.dom-bug{background:linear-gradient(90deg,#3a4408,#8a9c20);border-color:#f4ffd0;color:#fff;box-shadow:0 0 10px rgba(200,225,70,.6)}
+.ar7-p.s-domain.k-electric{border-color:#fff27a;background:linear-gradient(90deg,#1c1640,#5a4a10 40%,#e8b010);box-shadow:0 0 0 3px #1c1640,0 0 34px rgba(255,220,60,.8)}
+.ar7-p.s-domain.k-electric i{border-color:#fff27a;background:repeating-conic-gradient(#fffef0 0 12deg,#ffd21e 12deg 36deg,#5a4a10 36deg 60deg);box-shadow:0 0 14px #ffe45c}
+.ar7-p.s-domain.k-electric b{color:#fff9c0;text-shadow:0 2px 0 #1c1640}.ar7-p.s-domain.k-electric small{color:#fff27a}
+.ar7-chip.dom-electric{background:linear-gradient(90deg,#1c1640,#8a6a08);border-color:#fff27a;color:#fff9c0;box-shadow:0 0 10px rgba(255,220,60,.7)}
+.ar7-p.s-domain.k-grass{border-color:#c8ffa0;background:linear-gradient(90deg,#08240e,#236a2c 45%,#5ab84a);box-shadow:0 0 0 3px #08240e,0 0 34px rgba(110,210,90,.7)}
+.ar7-p.s-domain.k-grass i{border-color:#c8ffa0;background:repeating-conic-gradient(#a8ec78 0 30deg,#236a2c 30deg 60deg);box-shadow:0 0 14px #7fd05a}
+.ar7-p.s-domain.k-grass b{color:#eaffd8;text-shadow:0 2px 0 #08240e}.ar7-p.s-domain.k-grass small{color:#c8ffa0}
+.ar7-chip.dom-grass{background:linear-gradient(90deg,#0c3a16,#3a9440);border-color:#c8ffa0;color:#fff;box-shadow:0 0 10px rgba(110,210,90,.6)}
