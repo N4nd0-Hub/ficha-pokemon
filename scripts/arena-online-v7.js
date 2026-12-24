@@ -1497,7 +1497,7 @@
     root.hidden=false;document.body.classList.add("ar7-open");
     B={id:"wild-"+uidShort(),role:"p1",host:true,solo:true,arena:sceneOk(opt.scene)?opt.scene:"standard",dmg:RUN.dmg,format:6,names:{p1:me.name,p2:rival},state:null,teams:null,pendingTeams:{},specs:{},queue:[],playing:false,log:[],chosen:false,sel:{}};
     root.querySelectorAll(".ar7-turnban").forEach(q=>q.remove());for(const k in lastHp)delete lastHp[k];
-    B.state=engine.newBattle({id:B.id,format:6,damage:RUN.dmg,
+    B.state=engine.newBattle({id:B.id,format:6,damage:RUN.dmg,deep:B.arena==="ocean",
       p1:{id:me.id,name:me.name,team:alive.map(i=>RUN.team[i]),items:true},
       p2:{id:"cpu",name:rival,team:foes}});
     alive.forEach((ri,j)=>{const st=B.state.sides.p1.team[j];st.hp=Math.min(st.maxHp,RUN.hp[ri].hp);for(const k in opt.boost||{})st.persist[k]=(st.persist[k]||0)+1;});
@@ -1544,7 +1544,7 @@
   function raidBack(){
     const R=RUN?.wild?.raid;if(!R||!RUN.done||RUN.result==="won"||R.dead||backIn()>0||(R.solo?R.backs>0:!R.alive()))return;
     const max=B.state.sides.p2.team[0].maxHp,oth=Math.floor(R.others()),hp=max-(R.mine||0)-oth;if(hp<1)return;
-    B.state=engine.newBattle({id:B.id,format:6,damage:RUN.dmg,p1:{id:me.id,name:me.name,team:RUN.alive.map(i=>RUN.team[i]),items:true},p2:{id:"cpu",name:B.names.p2,team:[RUN.wild.foe]}});
+    B.state=engine.newBattle({id:B.id,format:6,damage:RUN.dmg,deep:B.arena==="ocean",p1:{id:me.id,name:me.name,team:RUN.alive.map(i=>RUN.team[i]),items:true},p2:{id:"cpu",name:B.names.p2,team:[RUN.wild.foe]}});
     B.state.sides.p1.team.forEach(t=>{t.hp=Math.max(1,Math.ceil(t.maxHp/2));});B.state.sides.p2.team[0].hp=hp;
     R.took=oth;R.tk=Object.fromEntries(R.party().map(q=>[q.id,Math.floor(q.d)]));R.took=Object.values(R.tk).reduce((a,b)=>a+b,0);B.state.sides.p2.team[0].hp=Math.max(1,max-(R.mine||0)-R.took);R.backs=(R.backs||0)+1;R.fell=0;R.raged=0;
     Object.assign(RUN,{done:false,over:false,result:null,snap:null,foeEnd:null});B.queue=[];B.playing=false;B.chosen=false;B.sel={};B.bagOpen=false;B.shownTurn=1;B.teams=B.state.teams;for(const k in lastHp)delete lastHp[k];
