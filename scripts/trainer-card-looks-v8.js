@@ -71,11 +71,11 @@
       return `<span class="tcl-slot" style="--ty:${TYPE[p.type1]||"#9aa0ae"}"><span class="tc-mon" title="${esc(p.name)} • Lv. ${Number(p.level||1)}">${s?`<img src="${esc(s)}" alt="${esc(p.name)}" loading="lazy" draggable="false">`:"◓"}</span>${a.names||extra?`<span class="tcl-mname"><b>${esc(p.name)}</b><small>Lv. ${Number(p.level||1)}</small></span>`:""}</span>`;
     };
     const slots=(force)=>Array.from({length:6},(_,i)=>mon(party[i],force));
-    const fields=[["player","JOGADOR",esc(t.player||"—")],["region","ORIGEM",esc(t.region||"—")],["age","IDADE",esc(t.age||"—")],["money","DINHEIRO",`₽ ${Number(t.money||0).toLocaleString("pt-BR")}`],["count","POKÉMON",String(state.pokemon.length)]].filter(f=>show(f[0]));
-    const seen=Object.keys(dex.seen||{}).length,caught=Object.keys(dex.caught||{}).length;
-    const nums=[["POKÉDEX",caught,"/"+seen],["INSÍGNIAS",earned,"/"+Math.max(8,(t.badges||[]).length)],["RECORDE",Number(state.arenaSurvivalBest||0)," andares"],["EQUIPE",party.length,"/6"]];
+    const fields=[["player","JOGADOR",esc(t.player||"—")],["region","ORIGEM",esc(t.region||"—")],["age","IDADE",esc(t.age||"—")],["money","DINHEIRO",`₽ ${Number(t.money||0).toLocaleString("pt-BR")}`],["count","POKÉMON",String(x.count??state.pokemon.length)]].filter(f=>show(f[0]));
+    const size=v=>typeof v==="number"?v:Object.keys(v||{}).length,seen=size(dex.seen),caught=size(dex.caught);
+    const nums=[["POKÉDEX",caught,"/"+seen],["INSÍGNIAS",earned,"/"+Math.max(8,(t.badges||[]).length)],["RECORDE",Number(x.best??state.arenaSurvivalBest??0)," andares"],["EQUIPE",party.length,"/6"]];
     const badges=[...(t.badges||[])].sort((p,q)=>(q.earned?1:0)-(p.earned?1:0)).slice(0,8);
-    return {t,a,show,name,earned,party,partner,slots,fields,nums,photoImg,idno:x.id,n:x.stars,region:String(t.region||"").trim(),
+    return {t,a,show,name,earned,count:x.count??state.pokemon.length,party,partner,slots,fields,nums,photoImg,idno:x.id,n:x.stars,region:String(t.region||"").trim(),
       photo:`<div class="tc-photo">${photoImg}</div>`,
       stars:show("stars")?`<span class="tc-stars" aria-label="${x.stars} estrelas">${"★".repeat(x.stars)}<i>${"★".repeat(5-x.stars)}</i></span>`:"",
       title:a.title?`<span class="tcl-title">${esc(a.title)}</span>`:"",phrase:a.phrase?`<p class="tcl-phrase">“${esc(a.phrase)}”</p>`:"",
@@ -95,7 +95,7 @@
         <div class="tcl-pf"><div class="tcl-pname"><small>NOME</small><b>${esc(p.name)}</b>${p.title}</div>${p.dl(false)}${p.phrase}<div class="tcl-sign"><i>${esc(p.name)}</i><small>ASSINATURA DO PORTADOR</small></div></div>
         ${p.earned?`<span class="tcl-stamp" aria-hidden="true"><b>${p.earned}</b><small>${p.earned===1?"INSÍGNIA":"INSÍGNIAS"}</small></span>`:""}</div>
       ${p.show("party")?`<h5 class="tcl-h">COMPANHEIROS DE VIAGEM</h5>${p.partyRow(true)}`:""}${p.stats}${p.badges}
-      <div class="tcl-mrz" aria-hidden="true"><span>${esc((`P<TRN${mrz(p.name)}<<${mrz(p.region)}`).padEnd(44,"<").slice(0,44))}</span><span>${esc((`${p.idno}<${p.earned}INS${state.pokemon.length}PKM`).padEnd(44,"<").slice(0,44))}</span></div>${p.hint}`,
+      <div class="tcl-mrz" aria-hidden="true"><span>${esc((`P<TRN${mrz(p.name)}<<${mrz(p.region)}`).padEnd(44,"<").slice(0,44))}</span><span>${esc((`${p.idno}<${p.earned}INS${p.count}PKM`).padEnd(44,"<").slice(0,44))}</span></div>${p.hint}`,
     poster:p=>`<div class="tcl-bg" aria-hidden="true">${p.t.photo?p.photoImg:""}</div><div class="tcl-hero">${p.photo}</div>
       <div class="tcl-pt"><header>${p.stars}<span class="tc-idno">IDNo. ${p.idno}</span></header>
         <div class="tcl-big">${p.title}<h3>${esc(p.name)}</h3>${p.phrase}<ul class="tcl-chips">${p.fields.map(([k,l,v])=>`<li><small>${l}</small><b${k==="money"?' class="tc-money"':""}>${v}</b></li>`).join("")}</ul></div>

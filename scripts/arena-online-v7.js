@@ -391,7 +391,7 @@
   };
   document.addEventListener("hh:render",onFichaChange);
   document.addEventListener("hh:pokemonchange",onFichaChange);
-  window.hhArena={open,close,wild:o=>startWild(o),aid:(t,p)=>wildAid(t,p),bag:o=>bagList(o),get busy(){return !!B;},get battle(){return B;},get rank(){return RANK;}};
+  window.hhArena={open,close,duel:o=>startDuel(o),wild:o=>startWild(o),aid:(t,p)=>wildAid(t,p),bag:o=>bagList(o),get busy(){return !!B;},get battle(){return B;},get rank(){return RANK;}};
 
   /* Botão ⚔ Arena no topo: já foi criado no começo do arquivo (mountArenaBtn) */
 
@@ -414,6 +414,8 @@
       lobby.on("broadcast",{event:"challenge"},({payload})=>onChallenge(payload));
       lobby.on("broadcast",{event:"challenge-cancel"},({payload})=>{if(incoming&&incoming.id===payload.id){incoming=null;render();}});
       lobby.on("broadcast",{event:"challenge-reply"},({payload})=>onReply(payload));
+      lobby.on("broadcast",{event:"card-req"},({payload:p})=>{if(p?.to!==me.id||!window.hhPubCard)return;hhPubCard.mine().then(card=>send(lobby,"card",{to:p.from,from:me.id,card})).catch(()=>{});});
+      lobby.on("broadcast",{event:"card"},({payload:p})=>{if(p?.to!==me.id||!CARDS.has(p.from))return;CARDS.set(p.from,{at:Date.now(),card:hhPubCard.clean(p.card)});if(incoming?.from===p.from||seeCard===p.from)render(true);});
       await new Promise((ok,ko)=>lobby.subscribe(st=>{if(st==="SUBSCRIBED")ok();else if(st==="CHANNEL_ERROR"||st==="TIMED_OUT")ko(new Error(st));}));
       status="on";await track();loadRank();
     }catch(e){status="error";lobby=null;}
@@ -442,8 +444,22 @@
   }
   const send=(ch,event,payload)=>ch?.send({type:"broadcast",event,payload});
 
+  /* ---------- Cartão dos outros treinadores ---------- */
+  const CARDS=new Map();let seeCard="";
+  function askCard(id){
+    const c=CARDS.get(id);if(!id||!window.hhPubCard||c&&Date.now()-c.at<(c.card?6e4:6e3))return;
+    CARDS.set(id,{at:Date.now(),card:c?.card||null});send(lobby,"card-req",{to:id,from:me.id});setTimeout(()=>{if(!CARDS.get(id)?.card&&(incoming?.from===id||seeCard===id))render(true);},6100);
+  }
+  function cardBox(id){const c=CARDS.get(id);if(c?.card)return hhPubCard.html(c.card);return `<p class="pc8-wait">${c&&Date.now()-c.at<6000?"Buscando o cartão…":"O cartão deste treinador não chegou."}</p>`;}
+  function cardDialog(){
+    const p=people[seeCard];if(!p)return "";const free=!B&&!outgoing&&!incoming&&(p.status||"idle")==="idle";
+    return `<div class="ar7-modal" role="dialog" aria-modal="true" aria-label="Cartão de ${esc(p.name)}"><div class="ar7-modal-box pc8-box">${cardBox(p.id)}
+      <div class="ar7-modal-actions"><button type="button" class="ar7-btn" data-ar="card-close">Fechar</button>${free?`<button type="button" class="ar7-btn primary" data-ar="challenge" data-to="${esc(p.id)}" data-format="6">Desafiar</button>`:""}</div></div></div>`;
+  }
+
   /* ---------- Desafios ---------- */
   function challenge(to,format){
+    seeCard="";
     const id="b"+uidShort();
     outgoing={id,to,format,at:Date.now(),dbl:dblOn()&&format!==1};
     outgoing.arena=pickScene(scene);outgoing.dmg=dmgMode;
@@ -454,7 +470,7 @@
   function onChallenge(p){
     if(p.to!==me.id)return;
     if(B||incoming){send(lobby,"challenge-reply",{id:p.id,to:p.from,from:me.id,accept:false,busy:true});return;}
-    incoming=p;sfx("select");buzz([60,40,60]);
+    incoming=p;seeCard="";askCard(p.from);sfx("select");buzz([60,40,60]);
     if(root.hidden)document.getElementById("hhArenaBtn")?.querySelector(".ar7-open-dot")?.removeAttribute("hidden");
     render();
   }
@@ -504,6 +520,17 @@
     }
     await track();render();
   }
+  /* duelo entre dois amigos na Aventura: mesma batalha da Arena, sem passar pelo lobby */
+  async function startDuel({id,role,names,format,scene:sc,onEnd}){
+    if(B){toast("Termine a batalha atual primeiro.");return false;}
+    if(!engine){toast("A Arena ainda está carregando.");return false;}
+    if(!teamSource().length){toast("Coloque Pokémon na Equipe primeiro.");return false;}
+    try{await loadSb();}catch(e){toast("Sem conexão com a Arena.");return false;}
+    sb=sb||window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+    root.hidden=false;document.body.classList.add("ar7-open");
+    const go=joinBattle({id,role,format,names,arena:sc||"coliseum",dmg:dmgMode,dbl:false});B.duel=onEnd||(()=>{});render(true);
+    go.catch(()=>{toast("A conexão com seu amigo falhou.");leaveBattle();});return true;
+  }
   function onBattlePresence(){
     if(!B||!battleCh)return;
     const list=Object.values(battleCh.presenceState()).map(a=>a[a.length-1]);
@@ -537,7 +564,9 @@
       else send(battleCh,"action",{side:B.role,action:{kind:"forfeit"},turn:B.state.turn});
     }
     clearInterval(B.resend);
+    const duel=B.duel,won=B.view?.phase==="end"&&B.view.winner===B.role,ended=B.view?.phase==="end",noGo=!B.view;
     const ch=battleCh;battleCh=null;B=null;
+    if(duel){root.hidden=true;document.body.classList.remove("ar7-open");silent=true;setTimeout(()=>{try{duel({won,ended,noGo});}catch(e){console.error(e);}},0);}
     setTimeout(()=>{try{ch&&sb?.removeChannel(ch);}catch(e){}},600);
     track();if(!silent)render();
   }
@@ -932,6 +961,7 @@
       <div class="ar7-body">${B?battleView():lobbyView()}</div>
       <p class="ar7-toast" role="status" hidden></p>
       ${incoming?challengeDialog():""}
+      ${seeCard&&!incoming&&!B?cardDialog():""}
       ${orderAsk&&!B?orderDialog():""}
     </div>`);
     if(keptScroll){const n=root.querySelector(".ar7-scenes");if(n)n.scrollLeft=keptScroll;}
@@ -1132,7 +1162,7 @@
         ${p.status==="idle"&&!outgoing&&myTeam.length?`<div class="ar7-formats" role="group" aria-label="Desafiar ${esc(p.name)}">
           <button type="button" class="ar7-btn primary ar7-ch-main" data-ar="challenge" data-to="${esc(p.id)}" data-format="6">⚔ Desafiar <small>time todo</small></button>
           <button type="button" class="ar7-btn" data-ar="challenge" data-to="${esc(p.id)}" data-format="3">3 vs 3</button>
-          ${dblOn()?`<button type="button" class="ar7-btn" data-ar="challenge" data-to="${esc(p.id)}" data-format="2">2 vs 2</button>`:`<button type="button" class="ar7-btn" data-ar="challenge" data-to="${esc(p.id)}" data-format="1">1 vs 1</button>`}</div>`:""}
+          ${dblOn()?`<button type="button" class="ar7-btn" data-ar="challenge" data-to="${esc(p.id)}" data-format="2">2 vs 2</button>`:`<button type="button" class="ar7-btn" data-ar="challenge" data-to="${esc(p.id)}" data-format="1">1 vs 1</button>`}<button type="button" class="ar7-btn" data-ar="card" data-v="${esc(p.id)}">Ver cartão</button></div>`:`<div class="ar7-ch-acts"><button type="button" class="ar7-btn" data-ar="card" data-v="${esc(p.id)}">Ver cartão</button></div>`}
       </li>`;}).join("")}</ul>`:`<div class="ar8-empty">${PX("people",48)}<p>${status==="on"?"Ninguém mais nesta sala ainda.":"Conectando…"}</p>${status==="on"?`<button type="button" class="ar7-btn primary" data-ar="share">${PX("link",14)} Mandar convite</button>`:""}</div>`}
     </div>
     <div class="ar8-sec">
@@ -1803,9 +1833,9 @@
   function challengeDialog(){
     const p=incoming;
     return `<div class="ar7-modal" role="alertdialog" aria-modal="true" aria-labelledby="ar7ChTitle">
-      <div class="ar7-modal-box"><span class="ar7-modal-ico" aria-hidden="true">⚔</span>
+      <div class="ar7-modal-box pc8-box">
         <h3 id="ar7ChTitle">${esc(p.fromName)} te desafiou!</h3>
-        ${sceneOk(p.arena)?`<i class="ar7-modal-scene" style="background-image:url('assets/arenas/${esc(p.arena)}.png?v=20261214g2')"></i>`:""}<p>Formato: <b>${p.dbl?"⚔⚔ Dupla · ":""}${p.format===1?"1 vs 1":p.format>=6?"time todo (até 6)":`${p.format} vs ${p.format}`}</b>${sceneOk(p.arena)?` · Ambiente: <b>${esc(sceneLabel(p.arena))}</b>`:""} · <b>${DMG_LABEL[p.dmg==="matrix"?"matrix":"classic"]}</b>. Vai o time que você montou na arena (o primeiro começa).</p>
+        <p>Formato: <b>${p.dbl?"⚔⚔ Dupla · ":""}${p.format===1?"1 vs 1":p.format>=6?"time todo (até 6)":`${p.format} vs ${p.format}`}</b>${sceneOk(p.arena)?` · Ambiente: <b>${esc(sceneLabel(p.arena))}</b>`:""} · <b>${DMG_LABEL[p.dmg==="matrix"?"matrix":"classic"]}</b>. Vai o time que você montou na arena (o primeiro começa).</p>${cardBox(p.from)}
         <div class="ar7-modal-actions"><button type="button" class="ar7-btn" data-ar="decline">Recusar</button><button type="button" class="ar7-btn primary" data-ar="accept">Aceitar</button></div>
       </div></div>`;
   }
@@ -1876,7 +1906,7 @@
   const lastHp={};
   function battleView(){
     if(B.solo&&(!B.view||!B.teams))return `<div class="ar7-card ar7-empty ar7-surv-load${RUN?.region?" ar9-abyss-load":""}"><span class="ar7-surv-ico">${RUN?.region?PX("abyss",56):PX("tower",56)}</span><b>${RUN?.error?esc(RUN.error):RUN?.region?`Andar ${RUN.wave} · ${RUN.wave*40} m: algo se mexe nas pedras…`:`Andar ${RUN?.wave||1}: chamando um Pokémon selvagem…`}</b><p>${RUN?.error?"Confira a internet e tente de novo.":RUN?.region?`Só Pokémon do tipo ${esc(RUN.region.typePt)} vivem no ${esc(RUN.region.area)}.`:"Buscando na PokéAPI e distribuindo os atributos."}</p>${RUN?.error?`<button type="button" class="ar7-btn primary" data-ar="surv-retry">Tentar de novo</button>`:""}<button type="button" class="ar7-btn" data-ar="leave">Voltar ao lobby</button></div>`;
-    if(!B.view||!B.teams)return `<div class="ar7-card ar7-empty"><b>${B.role==="spec"?"Entrando para assistir…":"Preparando a batalha…"}</b><p>${B.role==="spec"?"Buscando o estado da batalha.":"Esperando os dois times chegarem."}</p><button type="button" class="ar7-btn" data-ar="leave">Voltar ao lobby</button></div>`;
+    if(!B.view||!B.teams)return `<div class="ar7-card ar7-empty"><b>${B.role==="spec"?"Entrando para assistir…":"Preparando a batalha…"}</b><p>${B.role==="spec"?"Buscando o estado da batalha.":"Esperando os dois times chegarem."}</p><button type="button" class="ar7-btn" data-ar="leave">${B.duel?"Voltar ao mapa":"Voltar ao lobby"}</button></div>`;
     const v=B.view,mine=mySide(),foe=mine==="p1"?"p2":"p1";
     const specs=Object.values(B.specs||{});
     const ended=v.phase==="end";
@@ -1885,7 +1915,7 @@
     else if(ended){
       const win=v.winner;
       panel=`<div class="ar7-result ${win===B.role?"win":win?"lose":""}"><b>${win?(B.role===win?"🏆 Você venceu!":B.role==="spec"?`🏆 ${esc(sideName(win))} venceu!`:"Você perdeu…"):"Batalha encerrada"}</b>
-        <button type="button" class="ar7-btn primary" data-ar="leave">Voltar ao lobby</button></div>`;
+        <button type="button" class="ar7-btn primary" data-ar="leave">${B.duel?"Voltar ao mapa":"Voltar ao lobby"}</button></div>`;
     }else if(B.role==="spec"){
       panel=`<div class="ar7-waiting">👁 Você está assistindo${isDbl()?" (dupla)":""}. ${["p1","p2"].map(s=>`${esc(sideName(s))}: ${v.sides[s].ready?"✓ escolheu":"pensando…"}`).join(" · ")}</div>`;
     }else{
@@ -1968,7 +1998,9 @@
   root.addEventListener("click",async e=>{
     const b=e.target.closest("[data-ar]");if(!b)return;
     const a=b.dataset.ar;
-    if(a==="close")close();
+    if(a==="card"){seeCard=b.dataset.v;askCard(seeCard);sfx("page");render(true);}
+    else if(a==="card-close"){seeCard="";render(true);}
+    else if(a==="close")close();
     else if(a==="fmt"){FMT=b.dataset.v==="double"?"double":"single";try{localStorage.setItem("hh_arena_fmt",FMT);}catch(err){}sfx("select");render(true);}
     else if(a==="explore"){window.hhExplore?.open({from:"arena"});}
     else if(a==="chalet"){window.hhChalet?.open();}
@@ -2058,6 +2090,7 @@
   });
   root.addEventListener("keydown",e=>{
     if(e.key==="Enter"&&e.target.id==="ar7Room"){e.preventDefault();switchRoom(e.target.value);}
+    if(e.key==="Escape"&&seeCard&&!incoming){seeCard="";render(true);return;}
     if(e.key==="Escape"&&orderAsk){orderAsk=null;render();return;}
     if(e.key==="Escape"&&!incoming&&!B&&!document.body.classList.contains("ex7-open"))close();
   });

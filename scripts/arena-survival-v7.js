@@ -160,11 +160,12 @@
     for(const d of dmg){if(chosen.length>=3)break;if(!chosen.some(c=>c.type.name===d.type.name))chosen.push(d);}
     if(status.length&&chosen.length<4)chosen.push(pick(status));
     for(const d of dmg){if(chosen.length>=4)break;if(!chosen.includes(d))chosen.push(d);}
-    const out=chosen.slice(0,4).map(d=>({name:cap(d.name),type:cap(d.type.name),category:cap(d.damage_class?.name||"status"),
-      power:Number(d.power||0),accuracy:d.accuracy==null?null:Math.min(100,d.accuracy),alwaysHits:d.accuracy==null&&d.damage_class?.name!=="status",desc:describe(d).slice(0,400)}));
+    const out=chosen.slice(0,4).map(moveOf);
     if(!out.some(m=>m.power>0))out.unshift({name:"Tackle",type:"Normal",category:"Physical",power:40,accuracy:100,desc:""});
     return out.slice(0,4);
   }
+  const moveOf=d=>({name:cap(d.name),type:cap(d.type.name),category:cap(d.damage_class?.name||"status"),
+      power:Number(d.power||0),accuracy:d.accuracy==null?null:Math.min(100,d.accuracy),alwaysHits:d.accuracy==null&&d.damage_class?.name!=="status",desc:describe(d).slice(0,400)});
 
   async function randomSpecies(info,avoid,pool){
     let best=null;
@@ -274,10 +275,12 @@
     return foeFrom(chosen.p,level,bonus,chosen);
   }
   /* um Pokémon específico (chefes de área da Exploração) */
-  async function makeSpecies(name,level,bonus=0){
+  async function makeSpecies(name,level,bonus=0,moves=null){
     const p=await get("pokemon/"+String(name).toLowerCase());
     const bst=p.stats.reduce((a,s)=>a+s.base_stat,0);
-    return foeFrom(p,level,bonus,{bst,rar:"veryrare"});
+    const f=await foeFrom(p,level,bonus,{bst,rar:"veryrare"});
+    if(moves?.length){const d=(await Promise.all(moves.map(m=>get("move/"+m).catch(()=>null)))).filter(Boolean).map(moveOf);if(d.some(m=>m.power>0))f.moves=d.slice(0,4);}
+    return f;
   }
   async function foeFrom(p,level,bonus,chosen){
     const base={};p.stats.forEach(s=>{base[STAT_KEY[s.stat.name]]=s.base_stat;});

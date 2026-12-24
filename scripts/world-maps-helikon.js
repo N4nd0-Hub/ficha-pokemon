@@ -25,16 +25,43 @@
     b.house("centro",22,38,["hel-centro",6,8,"up"],2,"pave").house("loja",46,38,["hel-loja",5,8,"up"],2,"pave").house("estalagem",54,38,"Lotada! Parece que todo mundo resolveu viajar hoje.",2,"pave");
     b.house("casa0",7,37,["hel-casa-a",5,8,"up"],3,"pave").house("casa1",14,37,"Fechada.",3,"pave").house("casa3",66,37,["hel-casa-b",5,8,"up"],3,"pave").house("casa2",7,54,"Fechada.",2).house("casa0",20,54,"Tem um gato dormindo na soleira.",2).house("casa1",28,54,"Fechada.",2).house("casa4",46,54,"Fechada.",2).house("casa2",54,54,"Fechada.",2).house("casa3",64,54,"Fechada.",0);
     b.obj("banca0",27,46).obj("banca2",45,46).obj("banco",30,48).obj("banco",43,49).obj("vaso",33,47).obj("vaso",42,47);
-    b.scatter(["tree0","tree1","tree4"],0,0,76,68,{dx:3,dy:2,p:.8,test:(x,y)=>y<7||y>61||x<4||x>71}).scatter(["tree0","tree4","bush0"],5,9,66,52,{dx:4,dy:3,p:.34}).decor(["fl0","fl1","fl2","fl3"],80);
+    b.scatter(["tree0","tree1","tree4"],0,0,76,68,{dx:3,dy:2,p:.8,test:(x,y)=>y<7||y>61||x<4&&(y<37||y>45)||x>71}).scatter(["tree0","tree4","bush0"],5,9,66,52,{dx:4,dy:3,p:.34}).decor(["fl0","fl1","fl2","fl3"],80);
     b.row("cerca",16,60,17).row("cerca",42,60,17);
-    b.warp(75,40,1,3,"hel-rota",1,30,"right",{slide:"y"});
-    b.sign(70,39,["Leste: Rota do Dragão"]);
+    b.warp(75,40,1,3,"hel-rota",1,30,"right",{slide:"y"}).warp(0,40,1,3,"hel-arena",62,33,"left",{slide:"y"});
+    b.sign(70,39,["Leste: Rota do Dragão"]).sign(4,39,["Oeste: Coliseu de Helikon"]);
     b.npc("anciao",38,18,["Daqui parte a Rota do Dragão. Quem chega ao fim dela volta diferente."]).npc("menino",40,47,["Vou percorrer a Rota do Dragão inteira! …Quando minha mãe deixar."],{walk:3}).npc("moca",18,41,["O caminho para Sylphora sai da rota, pelo norte."],{walk:2}).npc("guarda",73,38,["Boa viagem! A estrada é longa, mas é bonita."]).npc("senhora",52,43,["O mar de Nerona fica depois da rota. Quando venta, dá para sentir o cheiro."]);
     return b.done();};
   DEF["hel-salao"]=()=>{const b=inn("hel-salao","Salão de Helikon",20,16,{sx:9,dw:2,ret:["helikon",36,16],floor:"slab",region:"sylphora",biome:"salao"});b.fill(8,4,4,11,"carpet",1);b.obj("ovo",8,8);for(let x=8;x<12;x++)b.act(x,8,say(["Uma réplica do Ovo do Dragão, talhada em pedra."]));
     for(const x of [1,3,15,17])b.obj("estante",x,3);b.obj("pilar",5,8).obj("pilar",14,8).obj("pilar",5,12).obj("pilar",14,12).obj("planta",1,14).obj("planta",18,14).spot("chest",17,12).npc("anciao",7,10,["Todo treinador que sai pela rota passa aqui primeiro.","Boa sorte. E escreva para a sua mãe."],{face:"right"});return b.done();};
   centro("hel-centro","sylphora",["helikon",25,39]);loja("hel-loja","sylphora","Loja de Helikon",["helikon",49,39]);
   casa("hel-casa-a","sylphora",["helikon",9,38],0,"senhora",["Meu filho saiu em viagem ontem. Se encontrar ele, diga para usar casaco."]);casa("hel-casa-b","sylphora",["helikon",66,38],1,"cavaleira",["Já fui até o pico mais alto de Dragons Peak. A volta é que é difícil."]);
+
+  /* ===================== Coliseu de Helikon: a esplanada e a arena ===================== */
+  const leao=(b,x,y)=>{b.obj("leao",x,y);for(let i=0;i<5;i++)b.act(x+i,y,{t:"sign",say:["O GUARDIÃO DE HELIKON","\u201cQuem entra traz o nome. Quem vence deixa a história.\u201d"]});return b;};
+  DEF["hel-arena"]=()=>{const b=Builder("hel-arena",{name:"Esplanada do Coliseu",region:"sylphora",w:64,h:52,biome:"altam",base:"grass",seed:219,spawn:[60,34],items:5});
+    b.fill(0,16,64,2,"grass",1).fill(17,17,26,5,"pave",1).fill(26,17,8,32,"pave",1).fill(29,17,2,18,"slab",1).fill(30,33,34,3,"pave",1).fill(8,33,24,3,"pave",1).blob(29.5,34,11,7,"pave",.06,1).blob(29.5,34,8,5,"slab",.05,1);
+    b.house("coliseu",19,16,["hel-coliseu",17,28,"up",1]);b.obj("fonte",28,35);
+    leao(b,20,21);leao(b,35,21);
+    for(const y of [24,30])b.obj("colunaG",25,y).obj("colunaG",34,y);b.obj("pira",27,20).obj("pira",32,20).obj("pira",27,27).obj("pira",32,27);
+    b.obj("vitoria",21,31).obj("heroi",37,31).obj("heroi",21,39).obj("vitoria",37,39);for(const [x,y,n] of [[21,31,"A VITÓRIA"],[37,31,"O PRIMEIRO CAMPEÃO"],[21,39,"O PRIMEIRO CAMPEÃO"],[37,39,"A VITÓRIA"]])for(const i of [0,1])b.act(x+i,y,{t:"sign",say:[n,n[2]==="V"?"Ela só levanta a coroa para quem continua de pé.":"Lutou sete vezes no mesmo dia. Perdeu seis."]});
+    for(const x of [43,49,55])b.obj("colunaG",x,32).obj("colunaG",x,38).obj("oliveira0",x+3,31).obj("oliveira1",x+3,38);
+    b.obj("colunaR",9,31).obj("colunaR",13,38).obj("colunaG",16,31).obj("colunaR",5,37).blob(11,45,5,3,"water",.3).obj("banca0",44,40).obj("banca2",50,40).obj("anfora",48,40).obj("anfora",24,42).obj("anfora",35,42).obj("banco",23,45).obj("banco",34,45).obj("banco",17,24).obj("banco",41,24);
+    b.path([[29,42],[29,48]],4,"pave").obj("heroi",29,49);b.act(29,49,{t:"sign",say:["O PRIMEIRO CAMPEÃO","Lutou sete vezes no mesmo dia. Perdeu seis."]}).act(30,49,{t:"sign",say:["O PRIMEIRO CAMPEÃO"]});
+    b.sign(58,32,["Coliseu de Helikon: siga as colunas","Leste: Cidade de Helikon"]);
+    b.scatter(["oliveira0","oliveira1"],0,18,64,34,{dx:4,dy:3,p:.5,test:(x,y)=>(x<16||x>43)&&x<61&&(y<29||y>41)}).scatter(["tree0","tree1","oliveira0"],0,0,64,52,{dx:3,dy:2,p:.8,test:(x,y)=>y>48&&(x<24||x>36)||x<3||x>60&&(y<30||y>39)||y<16&&(x<15||x>45)}).scatter(["bush0","bush1","anfora"],3,20,58,28,{dx:5,dy:4,p:.3}).decor(["fl0","fl1","fl3"],70);
+    b.warp(63,33,1,3,"helikon",1,40,"right",{slide:"y"});
+    b.npc("vendedor",46,42,["Azeitona, pão e queijo! Ninguém batalha direito de barriga vazia."],{face:"up"}).npc("menino",33,38,["Um dia a estátua vai ser minha!"],{walk:2}).npc("veterano",26,38,["Já desafiei os sete Mestres. O Campeão, só vi de longe."],{face:"right"}).npc("moca",24,28,["Dizem que o leão muda de cara quando ninguém está olhando."],{face:"up"}).npc("guarda",32,23,["O Coliseu está aberto. Lá dentro você desafia os Mestres ou um amigo."],{face:"left"}).npc("senhora",12,42,["Este lado é a arena velha. Eu gosto mais dela assim, quietinha."],{walk:2});
+    return b.done();};
+  DEF["hel-coliseu"]=()=>{const b=inn("hel-coliseu","Coliseu de Helikon",36,30,{sx:17,dw:2,ret:["hel-arena",29,17],floor:"slab",region:"sylphora",biome:"arena"});
+    b.fill(1,2,34,8,"pave").blob(17.5,18,12,7.4,"sand",.04,1).fill(17,24,2,5,"carpet",1);
+    for(const [q,x] of [1,4,7,10,13,20,23,26,29,32].entries())b.obj("arquib"+q%4,x,5).obj("arquib"+(q+2)%4,x,8);
+    b.obj("leao",15,8);for(let i=0;i<5;i++)b.act(15+i,8,{t:"sign",say:["O GUARDIÃO DE HELIKON"]});b.each(13,3,9,6,i=>b.m.solid[i]=1);
+    for(let x=1;x<35;x++)if(x<14||x>20)b.obj("muroG",x,9);b.obj("pira",14,10).obj("pira",20,10).obj("emblemaG",14,20,{ghost:1});
+    for(const y of [13,19,25]){b.obj("colunaG",2,y);b.obj("colunaG",33,y);}b.obj("pira",2,27).obj("pira",33,27).obj("anfora",1,18).obj("anfora",34,18).obj("anfora",12,28).obj("anfora",22,28).obj("vitoria",13,27).obj("vitoria",21,27);
+    const M=[["gr_ferro",4,13],["gr_fogo",4,17],["gr_mata",4,21],["gr_sombra",4,25],["gr_mar",31,13],["gr_raio",31,17],["gr_oraculo",31,21]];for(const [id,x,y] of M)b.npc(id,x,y,["…"],{face:x<9?"right":"left",ar:id.slice(3)});
+    b.npc("gr_campeao",17,11,["…"],{ar:"campeao"});b.npc("enfermeira",30,26,["Oi! Deixa que eu cuido dos seus Pokémon."],{act:"heal"});
+    b.obj("mural",7,27);for(let i=0;i<3;i++)b.act(7+i,27,{t:"mural"});b.npc("guarda",11,26,["O mural é para chamar um amigo para a arena.","Aqui dentro ninguém perde dinheiro. Só o orgulho."]);
+    return b.done();};
 
   /* ===================== Rota do Dragão ===================== */
   DEF["hel-rota"]=()=>{const b=Builder("hel-rota",{name:"Rota do Dragão",region:"nerona",area:"rota",w:92,h:60,biome:"altam",base:"grass",seed:215,spawn:[3,31],items:8});

@@ -27,7 +27,7 @@
       if(!window.hhArena?.wild){c.toast("A Arena ainda está carregando.");return false;}
       ui.busy=true;await c.cover(cv);ui.busy=false;ui.fighting=true;document.body.classList.add("ex7-battle");c.root.hidden=true;document.body.classList.remove("ex7-open");
       const back=()=>{ui.fighting=false;document.body.classList.remove("ex7-battle");c.root.hidden=false;document.body.classList.add("ex7-open");};
-      const ok=await window.hhArena.wild({scene:c.scene(),area:c.area()?.name||"",teamHp:c.exp().teamHp,weather:c.cond().w.battle||"",boost:window.hhFood?.boost(),...opt,onEnd:res=>{back();const e=c.exp();if(e)Object.assign(e.teamHp,res.teamHp||{});try{window.hhLife?.onBattle(c.team(),e.teamHp,!!res.won);}catch(err){}onEnd(res);}});
+      const ok=await window.hhArena.wild({scene:c.scene(),area:c.area()?.name||"",teamHp:c.exp().teamHp,weather:c.cond().w.battle||"",boost:window.hhFood?.boost(),...opt,onEnd:res=>{back();const e=c.exp();if(e&&!opt.keep)Object.assign(e.teamHp,res.teamHp||{});try{window.hhLife?.onBattle(c.team(),e.teamHp,!!res.won);}catch(err){}onEnd(res);}});
       if(!ok)back();await c.reveal();return ok;
     }
     const gains=res=>(res.gains||[]).map(x=>`${x.m.name} +${x.n} PPg`).join(", ");
@@ -208,7 +208,7 @@
       const r=m.den&&raidOpen(m);if(r){const [x,y]=m.den;if(x>x0-4&&x<x1+1&&y>y0-1&&y<y1+9)E.push({z:(y+1)*T+.2,fn(){const g=q.g,cx=x*T+36;if(!q.L)for(let i=0;i<3;i++){g.globalAlpha=.13+.05*Math.sin(t*2+i);const w=26-i*7;for(let k=0;k<190;k+=3)px(cx-w,(y+1)*T-40-k,w*2,3,"#ff8cd8");}g.globalAlpha=1;for(let i=0;i<r.stars;i++){const sx=cx-(r.stars-1)*6+i*12,sy=(y+1)*T-92+Math.sin(t*3+i*.7)*2;px(sx-1,sy-4,2,9,"#ffd23f");px(sx-4,sy-1,9,3,"#ffd23f");px(sx-2,sy-2,5,5,"#fff2a8");}}});}
     }
 
-    return {people,talk,onStep,tick,onMap,ents,stop,openRaid,modal,peer,used:(m,t)=>t==="raid"?!!raidOpen(m):null,
+    return {fight,makeFoes,people,talk,onStep,tick,onMap,ents,stop,openRaid,modal,peer,used:(m,t)=>t==="raid"?!!raidOpen(m):null,
       hint:a=>a?.t==="stop"?"Girar":a?.t==="raid"?"Raid":"",name:n=>n.tr?.name||"",
       click(a){if(a==="raid-out")closeRaid();else if(a==="raid-inv")invite();else if(a==="raid-go")startRaid();else return false;return true;},
       robbed(p,o){const m=W().maps().includes(p.m)&&W().map(p.m);if(!m||!c.known(m.region))return;sfx("encounter");W().call(`A Equipe Balance cercou <b>${esc(o.name)}</b> em ${esc(m.name)}`,"Ajudar",()=>{W().tell("help",{},o.id);if(!ui.fighting)c.goTo(o.id);},20000);},
