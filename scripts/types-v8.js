@@ -41,6 +41,7 @@
     for(const t of T){
       const base=mul(t,types),o={base,v:base,dice:0,cat:{},why:[]};
       if(A?.immune?.types?.has(t)&&base!==0){o.v=0;o.why.push({n:A.name,s:A.absorb?.[t]?`anula o golpe e recupera ${String(A.absorb[t]).replace(".",",")}% do HP`:"anula golpes desse tipo"});}
+      if(A?.wonder&&o.v>0&&o.v<=1){o.v=0;o.why.push({n:A.name,s:"só golpe super efetivo causa dano"});}
       if(t==="Ground"&&I?.battle?.groundImmune&&o.v!==0){o.v=0;o.why.push({n:p.heldItem,s:"imune a Ground até levar dano"});}
       if(o.v!==0){
         for(const g of A?.dmgTaken||[])if(g.type===t||!g.type){o.why.push({n:A.name,all:!g.type,s:`${dd(g.dice)}${g.fullHp?" com o HP cheio":""}`});if(!g.fullHp||Number(p.currentHp)>=Number(p.maxHp))o.dice+=g.dice;}

@@ -11450,9 +11450,11 @@ function calculateIncomingDamage(){
   const defendingTypes=[normalizeTypeName(current.type1),normalizeTypeName(current.type2)]
     .filter(Boolean);
   const uniqueDefending=[...new Set(defendingTypes)];
-  const multiplier=uniqueDefending.length
+  let multiplier=uniqueDefending.length
     ? defensiveMultiplier(damageType,uniqueDefending)
     : 1;
+  // Wonder Guard: o que não é super efetivo não causa dano
+  try{if(multiplier<=1&&window.hhArenaRules?.parseAbility(current.abilityName||"",current.abilityText||"").wonder)multiplier=0;}catch(e){}
 
   const matchup=incomingMatchupInfo(multiplier);
 
