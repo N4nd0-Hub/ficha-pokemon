@@ -1,0 +1,13 @@
+/* Guarda-roupa (guarda-roupa-v8.js) */
+.gr8{--s:system-ui,-apple-system,"Segoe UI",sans-serif;position:fixed;inset:0;z-index:10090;display:grid;place-items:center;padding:14px;background:rgba(14,14,26,.62)}.gr8[hidden]{display:none}.gr8 *{box-sizing:border-box;font-family:var(--s)}
+.gr8-card{display:grid;gap:14px;width:min(620px,100%);max-height:100%;overflow:auto;padding:16px 18px 18px;border:4px solid #181a24;border-radius:16px;background:#fffdf3;color:#1d1f29;box-shadow:inset 0 0 0 3px #d9c49e,0 6px 0 rgba(0,0,0,.45);font:500 15px/1.45 var(--s)}
+.gr8 header{display:flex;align-items:center;justify-content:space-between;gap:10px}.gr8 h2{margin:0;color:#1d1f29;font:800 20px/1.2 var(--s);letter-spacing:0;text-transform:none}.gr8 p{margin:0;color:#1d1f29}
+.gr8 header button{flex:none;width:44px;height:44px;border:3px solid #181a24;border-radius:10px;background:#f3ecd8;color:#1d1f29;font:800 16px var(--s);cursor:pointer}
+.gr8-list{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.gr8-list>*{display:grid;justify-items:center;gap:3px;padding:10px 6px 12px;border:3px solid #d9c49e;border-radius:13px;background:#f6efdc;color:#1d1f29;text-align:center}
+.gr8-list>button{cursor:pointer}.gr8-list>button:hover{border-color:#181a24;background:#ffeeb0}.gr8-list>button[aria-pressed=true]{border-color:#181a24;background:#ffd23f}.gr8 b{font:800 16px/1.2 var(--s);letter-spacing:0}.gr8 small{font:700 13px var(--s);color:#3a3e4c}
+.gr8-art{display:grid;place-items:end center;width:100%;height:158px;padding-bottom:6px;border-radius:9px;background:radial-gradient(ellipse 46px 10px at 50% calc(100% - 10px),rgba(20,20,40,.28) 98%,transparent),color-mix(in srgb,var(--k) 26%,#fff)}
+.gr8-art>i{display:block;width:96px;height:144px;background-size:384px 144px;image-rendering:pixelated;animation:gr8w .72s steps(4) infinite}@keyframes gr8w{to{background-position:-384px 0}}
+.gr8-swap{min-height:44px;padding:6px 18px;border:3px solid #181a24;border-radius:11px;background:#fffdf3;color:#1d1f29;font:800 15px var(--s);cursor:pointer;justify-self:start}.gr8-swap:hover{background:#ffeeb0}.gr8 button:focus-visible{outline:3px solid #2f6cba;outline-offset:2px}
+@media(max-width:480px){.gr8-list{gap:7px}.gr8-list>*{padding:7px 3px 10px}.gr8-art{height:114px}.gr8-art>i{width:64px;height:96px;background-size:256px 96px;animation-name:gr8s}@keyframes gr8s{to{background-position:-256px 0}}.gr8 b{font-size:14.5px}}
+@media(prefers-reduced-motion:reduce){.gr8-art>i{animation:none;background-position:-96px 0}}.hh-lite .gr8-art>i{animation:none}
+.ex7-roupa{display:block;margin:0 auto 12px;min-height:44px;padding:6px 20px;border:3px solid #181a24;border-radius:11px;background:#ffd23f;color:#2a1a00;font:800 15px system-ui,sans-serif;cursor:pointer}

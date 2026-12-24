@@ -557,6 +557,7 @@
       else if(a==="job")await startJob(v,w.split(":")[0],Number(w.split(":")[1]));
       else if(a==="claim")await claimJob(v);
       else if(/^ac[a-z]+$/.test(a)&&a!=="ac")await AC.act(a,v,root);
+      else if(a==="roupa"){const id=TSP()?.byName?.(v)?.id;if(id)window.hhRoupa?.open(id,{me:avatarOf()||id,done:()=>{root._html="";render();}});}
       else if(a==="allclk")ui.allClk=!ui.allClk;
       else if(a==="work"){await setWork(v,w);ui.picker=null;}
       else if(a==="workoff"){await settle();await setWork(v,"");}
@@ -785,7 +786,7 @@
   function roomsTab(s){
     const G=window.hhChaletGame,my=myRoom(),day=BRT().day,seen=n=>{const t=Number(s.visits[n]||0);if(!t)return "Ainda não veio";const m=Math.round((Date.now()-t)/6e4);return m<45?"No chalé agora":m<60?`Veio há ${m} min`:m<1440?`Veio há ${Math.round(m/60)}h`:`Veio há ${pl(Math.round(m/1440),"dia","dias")}`;};
     return `${my?"":`<p>Seu nome na mesa (${esc(myName())}) não tem um quarto. Dá para visitar os outros.</p>`}<div class="cm8-rooms">${[...ROOMS].sort((a,b)=>(b.n===my?.n)-(a.n===my?.n)).map(r=>{const o=s.rooms[r.n]||{},u=G?.roomShot?.(r.n)||"",mineR=my?.n===r.n,on=Date.now()-Number(s.visits[r.n]||0)<45*6e4,liked=o.by?.[myKey()]===day;
-      return `<article class="cm8-room${mineR?" mine":""}" style="--rc:${esc(o.deco?.color||r.color)}"><button type="button" class="shot" data-ch="room" data-v="${esc(r.n)}" aria-label="Entrar no quarto de ${esc(r.n)}">${u?`<img class="px" src="${u}" alt="">`:""}</button><div>${chibi(r)}<span><b>${esc(r.n)}</b><small class="${on?"good":""}">${seen(r.n)}</small></span>${mineR?`<span class="cm8-heart">♥ ${Number(o.hearts||0)}</span>`:`<button type="button" class="cm8-heart" data-ch="like" data-v="${esc(r.n)}" ${liked?"disabled":""} aria-label="Deixar um coração para ${esc(r.n)}">♥ ${Number(o.hearts||0)}</button>`}</div>${o.motto?`<p>“${esc(o.motto)}”</p>`:""}${mineR?`<footer>${btn("Decorar","room",r.n,{w:"build",cls:"gold"})}${btn("Baixar foto","png",r.n,{cls:"mini"})}</footer><form class="cm8-inline" data-cmf="motto"><input data-motto maxlength="90" value="${esc(ui.motto??o.motto??"")}" placeholder="Frase na porta" aria-label="Frase na porta"><button type="submit" class="cm8-btn mini">Salvar</button></form>`:""}</article>`;}).join("")}</div>`;
+      return `<article class="cm8-room${mineR?" mine":""}" style="--rc:${esc(o.deco?.color||r.color)}"><button type="button" class="shot" data-ch="room" data-v="${esc(r.n)}" aria-label="Entrar no quarto de ${esc(r.n)}">${u?`<img class="px" src="${u}" alt="">`:""}</button><div>${chibi(r)}<span><b>${esc(r.n)}</b><small class="${on?"good":""}">${seen(r.n)}</small></span>${mineR?`<span class="cm8-heart">♥ ${Number(o.hearts||0)}</span>`:`<button type="button" class="cm8-heart" data-ch="like" data-v="${esc(r.n)}" ${liked?"disabled":""} aria-label="Deixar um coração para ${esc(r.n)}">♥ ${Number(o.hearts||0)}</button>`}</div>${o.motto?`<p>“${esc(o.motto)}”</p>`:""}${mineR?`<footer>${btn("Decorar","room",r.n,{w:"build",cls:"gold"})}${btn("Armário","roupa",r.n,{cls:"mini"})}${btn("Baixar foto","png",r.n,{cls:"mini"})}</footer><form class="cm8-inline" data-cmf="motto"><input data-motto maxlength="90" value="${esc(ui.motto??o.motto??"")}" placeholder="Frase na porta" aria-label="Frase na porta"><button type="submit" class="cm8-btn mini">Salvar</button></form>`:""}</article>`;}).join("")}</div>`;
   }
   /* ---- obras ---- */
   function buildTab(s){
@@ -822,7 +823,7 @@
   function topBar(s){
     const f=s&&farm(),t=BRT(),S=TSP(),av=s&&S?(avatarOf()||(gmMode()?"lyra":"")):"",who=gmMode()?`Mestre · ${esc(mesa().state.gmName||"Mesa")}`:inMesa()?esc(mesa().state.mesaName||"Mesa"):"do grupo";
     const wx=f?({rain:"🌧️",wind:"🍃",fog:"🌫️",neve:"❄️"})[f.wx]:"";
-    return `<header class="cm8-top">${av?`<button type="button" class="cm8-av" data-ch="pick" title="Trocar visual" aria-label="Trocar visual" style="background-image:url(${stripOf(av,"w",["down"]).u})"></button>`:""}
+    return `<header class="cm8-top">${av?`<button type="button" class="cm8-av" data-ch="pick" title="Trocar visual" aria-label="Trocar visual" style="background-image:url(${stripOf(window.hhRoupa?.dress(av)||av,"w",["down"]).u})"></button>`:""}
       <div class="cm8-name"><b>Chalé</b><small>${who}${s?` · ${esc(LEVELS[s.level].label)}`:""}</small></div>
       <div class="cm8-pill sky"><i>${wx||({night:"🌙",dusk:"🌅",dawn:"🌅"})[phaseOf(t.hf)[2]]||"☀️"}</i><b class="cm8-clock">${String(t.h).padStart(2,"0")}:${String(t.m).padStart(2,"0")}</b></div>
       ${f?`<div class="cm8-pill mats">${f.store.map(q=>`<span title="${q.n}">${ic("ic_"+q.k,22)}<b>${q.q}</b></span>`).join("")}</div>`:""}

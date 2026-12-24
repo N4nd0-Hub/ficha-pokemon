@@ -1064,10 +1064,12 @@
   /* treinador(a) no mapa: olha para onde andou; ao andar, desliza da casa anterior */
   const TS=()=>window.hhTrainerSprites;
   /* Lyra, Kleon e Adrien só aparecem para quem é Mestre */
-  const looks=()=>{const M=gm.on||!!window.hhMesa?.isGm?.()&&!window.hhMesa?.joined?.();return TS().all.filter(c=>!c.gm||M);};
+  const looks=()=>{const M=gm.on||!!window.hhMesa?.isGm?.()&&!window.hhMesa?.joined?.();return TS().all.filter(c=>!c.outfit&&(!c.gm||M));};
   const okLook=id=>TS()?.all.some(c=>c.id===id)?id:"";
   /* visual do boneco: o escolhido aqui, o do Chalé, o do nome do treinador ou o Explorador */
-  function myLook(){let ch="";try{ch=window.hhChalet?.api?.avatarOf?.()||"";}catch(e){}return okLook(X().look)||okLook(ch)||okLook(TS()?.byName(trainer().name)?.id)||"ranger";}
+  function myLook(){let ch="";try{ch=window.hhChalet?.api?.avatarOf?.()||"";}catch(e){}const id=okLook(X().look)||okLook(ch)||okLook(TS()?.byName(trainer().name)?.id)||"ranger";return window.hhRoupa?.dress(id)||id;}
+  const baseLook=()=>myLook().split(":")[0];
+  document.addEventListener("hh:roupa",()=>{if(root.hidden)return;render();try{groupSync(true);}catch(e){}});
   function sprite(id,face,cls=""){
     const S=TS(),d=["left","right","up"].includes(face)?face:"down";
     return `<span class="ex7-trainer ${cls}"><i class="sp" style="background-image:url(${S.strip(id,d)})"></i>${d==="up"?"":`<i class="bk" style="background-image:url(${S.url(id,d,3)})"></i>`}</span>`;
@@ -1077,7 +1079,7 @@
   }
   /* primeira vez na Aventura: apresenta o mundo e pede o boneco (fica salvo em X().intro) */
   function introModal(){
-    const cur=ui.pick||myLook(),c=TS().all.find(q=>q.id===cur)||TS().all[0];
+    const cur=ui.pick||baseLook(),c=TS().all.find(q=>q.id===cur)||TS().all[0];
     return `<div class="w8-intro" role="dialog" aria-modal="true" aria-labelledby="w8IntroT"><div class="w8-introcard">
       <header><h2 id="w8IntroT">Bem-vindo à nova Aventura!</h2>
         <p>Agora dá para andar pelas cidades e áreas da campanha. Passe pelo mato alto para achar Pokémon, pesque, procure itens e encontre no mapa os amigos da sua Mesa.</p></header>
@@ -1099,10 +1101,10 @@
   }
   /* escolha do boneco */
   function looksModal(){
-    const cur=myLook();
+    const cur=baseLook();
     return `<div class="ex7-modal" role="dialog" aria-label="Escolher boneco"><div class="ex7-card ex7-looks">
       <b>Quem vai explorar?</b>
-      <div class="ex7-lookgrid">${looks().map(c=>`<button type="button" class="ex7-look${c.id===cur?" on":""}" style="--k:${c.color}" data-ex="look" data-v="${c.id}" aria-pressed="${c.id===cur}">
+      ${window.hhRoupa?.list(myLook()).length?`<button type="button" class="ex7-roupa" data-ex="roupa">Abrir o guarda-roupa</button>`:""}<div class="ex7-lookgrid">${looks().map(c=>`<button type="button" class="ex7-look${c.id===cur?" on":""}" style="--k:${c.color}" data-ex="look" data-v="${c.id}" aria-pressed="${c.id===cur}">
         <span class="ex7-lookst"><i class="ex7-shadow"></i>${sprite(c.id,"down","front")}${sprite(c.id,"left","side")}</span><b>${esc(c.n)}</b></button>`).join("")}</div>
       <button type="button" class="ex7-btn ghost" data-ex="looks-close">Fechar</button></div></div>`;
   }
@@ -1437,8 +1439,9 @@
     const b=e.target.closest("[data-ex]");if(!b||b.disabled)return;
     const a=b.dataset.ex,v=b.dataset.v;
     if(a==="intro-pick"){ui.pick=v;sfx("select");const c=TS().all.find(q=>q.id===v),me=root.querySelector(".w8-introme");root.querySelectorAll(".w8-intrgrid button").forEach(q=>q.setAttribute("aria-pressed",q===b));me.style.setProperty("--k",c.color);me.querySelector("b").textContent=c.n;introShow();return;}
-    if(a==="intro-go"){const x=X();x.look=ui.pick||myLook();x.intro=1;ui.intro=false;clearInterval(introT);save();sfx("level");render();setTimeout(joinedPeer,900);W8()?.redraw?.();W8()?.focus?.();if(ui.view==="world")W8().emote("👋");return;}
+    if(a==="intro-go"){const x=X();x.look=ui.pick||baseLook();x.intro=1;ui.intro=false;clearInterval(introT);save();sfx("level");render();setTimeout(joinedPeer,900);W8()?.redraw?.();W8()?.focus?.();if(ui.view==="world")W8().emote("👋");return;}
     if(a==="looks"||a==="looks-close"){ui.looks=a==="looks";sfx("select");render();return;}
+    if(a==="roupa"){window.hhRoupa?.open(baseLook());return;}
     if(a==="look"){X().look=v;ui.looks=false;save();sfx("level");render();try{groupSync(true);}catch(e2){}return;}
     if(a==="mapsel")ui.pin="";
     if(a==="mapzoom"){ui.mapBig=!ui.mapBig;sfx("select");render();return;}
