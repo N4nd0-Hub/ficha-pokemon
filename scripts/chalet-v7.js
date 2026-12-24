@@ -860,16 +860,16 @@
   const strips=new Map();const stripOf=(id,k,dirs)=>{const key=id+k;if(!strips.has(key))strips.set(key,strip(id,dirs));return strips.get(key);};
   function picker(s){
     const S=TSP(),mineName=S.byName(myName())?.id,cur=avatarOf();
-    const taken=id=>gmMode()?null:Object.entries(s.avatars).find(([pid,a])=>a.id===id&&pid!==me());
+    /* dois jogadores podem usar o mesmo personagem: aqui só mostra quem mais está com ele */
+    const also=id=>Object.entries(s.avatars).filter(([pid,a])=>a.id===id&&pid!==me()).map(([,a])=>a.name||"outra pessoa");
     return `<div class="cm8-center"><div class="cm8-card pick"><h2>${gmMode()?"Testar como quem?":"Quem é você no sítio?"}</h2>${gmMode()?"<p>O visual aparece para os jogadores com o nome Mestre.</p>":""}
-      <div class="cm8-look">${[...(gmMode()?S.gms:[]),...S.list].map(c=>{const t=taken(c.id),w=stripOf(c.id,"w",["down"]);
-        return `<button type="button" style="--c:${c.color}" data-ch="avatar" data-v="${c.id}" ${cur===c.id?`aria-pressed="true"`:""} ${t?"disabled":""}><i style="background-image:url(${w.u})"></i><b>${esc(c.n)}</b><small>${t?`Já é de ${esc(t[1].name||"outra pessoa")}`:mineName===c.id?"É você?":""}</small></button>`;}).join("")}</div>
+      <div class="cm8-look">${[...(gmMode()?S.gms:[]),...S.list].map(c=>{const t=also(c.id),w=stripOf(c.id,"w",["down"]);
+        return `<button type="button" style="--c:${c.color}" data-ch="avatar" data-v="${c.id}" ${cur===c.id?`aria-pressed="true"`:""}><i style="background-image:url(${w.u})"></i><b>${esc(c.n)}</b><small>${t.length?`Com ${esc(t.join(", "))}`:mineName===c.id?"É você?":""}</small></button>`;}).join("")}</div>
       ${cur?btn("Voltar","pickclose"):""}</div></div>`;
   }
   async function chooseAvatar(id){
     const S=TSP();const c=[...(gmMode()?S.gms:[]),...S.list].find(x=>x.id===id);if(!c)return;
-    const ok=await mutate(s=>{const t=gmMode()?null:Object.entries(s.avatars).find(([pid,a])=>a.id===id&&pid!==me());if(t){toast(`${c.n} já foi escolhido por ${t[1].name||"outra pessoa"}.`);return false;}
-      const first=!s.avatars[me()];s.avatars[me()]={id,name:myName(),at:Date.now()};if(first)say(s,`${myName()} chegou ao chalé como ${c.n}!`);});
+    const ok=await mutate(s=>{const first=!s.avatars[me()];s.avatars[me()]={id,name:myName(),at:Date.now()};if(first)say(s,`${myName()} chegou ao chalé como ${c.n}!`);});
     if(ok===true){ui.pick=false;ui.top=true;sfx("level");burst(ui.rect,["✨","⭐","🎉"],16);try{window.hhChaletGame?.notify?.();}catch(e){}}
   }
   function locked(text,mesaBtn){
