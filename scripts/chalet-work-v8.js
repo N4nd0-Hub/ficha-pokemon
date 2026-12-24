@@ -113,7 +113,7 @@
     cozinha:{n:"Cozinha Gourmet",ic:"h_stove",lv:[{c:70000,m:{madeira:120,pedra:150},d:"Mais 2 bocas no fogão, e tudo cozinha 25% mais rápido."}]},
     hospedes:{n:"Ala de Hóspedes",ic:"cama",lv:[{c:90000,m:{madeira:300,fibra:150},d:"Mais 4 camas para moradores."}]},
     guilda:{n:"Guilda dos Trabalhadores",ic:"vagonete",lv:[{c:100000,m:{madeira:200,pedra:200},d:"Cada posto de trabalho recebe mais 1 Pokémon."}]},
-    labtipo:{n:"Câmara de Tipagem",ic:"h_prisma",need:["lab",3],lv:[{c:200000,m:{pedra:500,madeira:500,cristal:12},d:"Laboratório no nível 4: troca para sempre um dos tipos de um Pokémon."}]},
+    labtipo:{n:"Câmara de Tipagem",ic:"h_prisma",need:["lab",3],lv:[{c:1e9,m:{pedra:500,madeira:500,cristal:12},d:"Laboratório no nível 4: troca para sempre um dos tipos de um Pokémon."}]},
     correio:{n:"Correio Dourado",ic:"correio",lv:[{c:40000,m:{madeira:60},d:"A carta do dia vem com dois presentes."}]},
     termas:{n:"Fonte Termal",ic:"termas",lv:[{c:75000,m:{pedra:300,madeira:60},d:"No Bosque Encantado. Uma vez por dia, um banho recupera sua Vida e o time da exploração."}]},
     farol:{n:"Farol da Enseada",ic:"farol",lv:[{c:85000,m:{pedra:350,madeira:100},d:"Na Enseada. A pesca do chalé traz achados melhores, ainda mais à noite."}]},
