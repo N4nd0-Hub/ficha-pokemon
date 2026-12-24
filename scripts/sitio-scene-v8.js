@@ -35,7 +35,7 @@
     for(const e of L){if(e.x>C.x+vw||e.x+e.a[2]<C.x||e.y>C.y+vh||e.y+e.a[3]<C.y)continue;if(e.z<0)spr(e.a,e.x,e.y);else E.push({z:e.z,fn(){spr(e.a,e.x,e.y);}});}
     S.draw.flat(q,m);S.draw.ents(E,q,m);
     // você, na frente de casa
-    const id=me_();if(id)E.push({z:34*T,fn(){const c=window.hhTrainerSprites?.canvas(id,"down",t%3.6<.12?3:0);if(!c)return;shadow(54*T+12,34*T-2);g.drawImage(c,0,0,c.width,c.height,Math.round(54*T-4-C.x),Math.round(33*T-26-C.y),32,48);}});
+    const id=me_();if(id)E.push({z:34*T,fn(){const c=window.hhTrainerSprites?.canvas(id,"down",window.hhTrainerSprites.still(t));if(!c)return;shadow(54*T+12,34*T-2);g.drawImage(c,0,0,c.width,c.height,Math.round(54*T-4-C.x),Math.round(33*T-26-C.y),32,48);}});
     E.sort((a,b)=>a.z-b.z);for(const e of E)e.fn();
     if(!l){if(smoke.length&&Math.random()<dt*4){const s=smoke[Math.random()*smoke.length|0];spark.push({x:s[0],y:s[1],l:0});}spark=spark.filter(p=>(p.l+=dt)<2.4);for(const p of spark){p.x+=6*dt;p.y-=12*dt;g.globalAlpha=.5*(1-p.l/2.4);px(p.x,p.y,3,3,"#e8ebf4");}g.globalAlpha=1;}
     // luz e clima

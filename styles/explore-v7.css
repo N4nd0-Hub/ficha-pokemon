@@ -125,10 +125,10 @@ body.ex7-open{overflow:hidden}
 /* treinador(a): respira e pisca parado; andando, roda os 4 quadros do passo */
 .ex7-trainer{position:relative;width:60%;aspect-ratio:2/3;display:block;animation:ex7-breathe 1.8s ease-in-out infinite;transform-origin:50% 100%;filter:drop-shadow(0 2px 0 rgba(0,0,0,.28))}
 .ex7-trainer i{position:absolute;inset:0;image-rendering:pixelated;background-repeat:no-repeat}
-.ex7-trainer .sp{background-size:400% 100%;background-position:33.333% 0}
+.ex7-trainer .sp{background-size:800% 100%;background-position:28.5714% 0}
 .ex7-trainer .bk{background-size:100% 100%;opacity:0;animation:ex7-blink 3.6s steps(1) infinite}
 .ex7-me.walking .ex7-trainer{animation:none}.ex7-me.walking .bk{animation:none}
-.ex7-me.walking .sp,.ex7-look:is(:hover,.on,:focus-visible) .sp{animation:ex7-step .36s steps(4,jump-none) infinite}
+.ex7-me.walking .sp,.ex7-look:is(:hover,.on,:focus-visible) .sp{animation:ex7-step .5s steps(8,jump-none) infinite}
 @keyframes ex7-step{from{background-position:0 0}to{background-position:100% 0}}
 @keyframes ex7-blink{0%{opacity:0}94%{opacity:1}98%{opacity:0}}
 /* escolher o boneco */

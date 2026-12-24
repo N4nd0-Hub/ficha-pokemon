@@ -11,7 +11,7 @@ test("viagem: de onde dá para sair",()=>{
   assert.equal(V.trava("fly",M[0]),"");assert.ok(V.trava("fly",M[2]));assert.ok(V.trava("fly",M[3]));assert.equal(V.trava("es",M[2]),"");assert.ok(V.trava("es",M[0],true));assert.ok(V.trava("es",M[4]));
 });
 test("viagem: chega na porta do Centro Pokémon",()=>{const m=mapa("c","nerona");m.warps.set(1*4+2,{to:"x-centro",door:1});assert.deepEqual(V.chegada(m,["x-centro"]),[2,2]);assert.deepEqual(V.chegada(m,[]),[1,1]);});
-test("rodas: a folha tem uma linha por treinador e roupa",()=>{const b=fs.readFileSync("assets/chalet/trainer-wheels.png"),q=fs.readFileSync("assets/chalet/trainer-poses.png");assert.equal(b.readUInt32BE(16),48*24);assert.equal(b.readUInt32BE(20)/60,q.readUInt32BE(20)/48);});
+test("rodas: a folha tem uma linha por treinador e roupa",()=>{const b=fs.readFileSync("assets/chalet/trainer-wheels.png"),q=fs.readFileSync("assets/chalet/trainer-poses.png");assert.equal(b.readUInt32BE(16),48*48);assert.equal(b.readUInt32BE(20)/60,q.readUInt32BE(20)/48);});
 test("Teleport: sai de qualquer lugar e leva só às cidades descobertas",()=>{
   for(const m of M)assert.equal(V.trava("tp",m,true),"");assert.deepEqual(V.destinos("tp",M,{...o,seen:()=>true}).map(d=>d.id),["ner"]);
 });

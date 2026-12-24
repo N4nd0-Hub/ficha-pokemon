@@ -1,0 +1,17 @@
+/* abertura da batalha com os treinadores. --q encurta tudo nos selvagens */
+.ar7-field:has(.tb8){--q:1}.ar7-field:has(.tb8.solo){--q:.8}
+.tb8{position:absolute;z-index:1;height:50%;aspect-ratio:1;background:url("../assets/chalet/trainer-battle.png?v=20261224az1") 0 var(--r)/800% 1200% no-repeat;image-rendering:pixelated;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
+.tb8.foe{right:5%;top:0;animation:tb8-foe calc(var(--q)*2.35s) both,tb8-f calc(var(--q)*2.35s) steps(1) both}
+.tb8.me{left:5%;bottom:0;animation:tb8-me calc(var(--q)*2.35s) both,tb8-f calc(var(--q)*2.35s) steps(1) both}
+@keyframes tb8-f{0%,100%{background-position-x:0}15%{background-position-x:14.2857%}26%{background-position-x:28.5714%}37%{background-position-x:42.8571%}46%{background-position-x:0}55%{background-position-x:71.4286%}65%{background-position-x:85.7143%}72%,99.9%{background-position-x:100%}}
+@keyframes tb8-foe{0%{transform:translateX(130%);opacity:0}16%,84%{transform:none;opacity:1}100%{transform:translateX(130%);opacity:0}}
+@keyframes tb8-me{0%{transform:translateX(-130%) scaleX(-1);opacity:0}16%,84%{transform:scaleX(-1);opacity:1}100%{transform:translateX(-130%) scaleX(-1);opacity:0}}
+.ar7-vsintro:has(.tb8){animation-delay:calc(var(--q)*2.05s)}
+.ar7-vsintro:has(.tb8)>b,.ar7-vsintro:has(.tb8)>span:not(.ar12-tr){grid-row:1;z-index:2}
+.ar7-vsintro:has(.tb8)>span:not(.ar12-tr){grid-column:2}
+.ar7-vsintro:has(.tb8) b.l{grid-column:1/-1;margin:3% 38% 0 0;text-align:left}
+.ar7-vsintro:has(.tb8) b.r{grid-column:1/-1;margin:0 0 5% 38%;text-align:right}
+.ar7-field:has(.tb8) .ar7-hud{animation-delay:calc(var(--q)*2.2s)}
+.ar7-field:has(.tb8) .ar7-mon.intro{animation:tb8-mon .6s calc(var(--q)*1.95s) cubic-bezier(.2,.8,.3,1.2) both;transform-origin:50% 90%}
+@keyframes tb8-mon{0%{transform:scale(.08);opacity:0;filter:brightness(8)}25%{opacity:1}60%{filter:brightness(5)}100%{transform:none;opacity:1;filter:none}}
+@media (prefers-reduced-motion:reduce){.tb8.foe{animation:none}.tb8.me{animation:none;transform:scaleX(-1)}}
