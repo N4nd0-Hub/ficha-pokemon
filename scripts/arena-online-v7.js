@@ -438,14 +438,10 @@
     if(B.role==="spec")return {status:"watch",battle:B.id};
     return {status:"battle",battle:B.id,vs:B.names?.[B.role==="p1"?"p2":"p1"]||""};
   }
-  /* quem está no comando de cada lado, para a abertura com os treinadores */
-  const myTr=()=>{try{return window.hhTreinador?.who(window.hhExplore?.look?.(),me.name)||"";}catch(e){return "";}};
-  function trOf(s){const H=window.hhTreinador;if(!H||!B)return "";if(B.role!=="spec"&&s===mySide())return myTr();const n=sideName(s),p=Object.values(people).find(q=>q.id!==me.id&&q.name===n);return p?H.who(p.look,n):RUN?.wild&&!RUN.wild.trainer?"":H.who("",n);}
-  function introTr(foe,mine){const H=window.hhTreinador;if(!H)return "";const a=RUN?.wild?.art?"":trOf(foe),b=trOf(mine);return H.html(a,"foe")+H.html(b,"me"+(a||RUN?.wild?.art?"":" solo"));}
   async function track(){
     if(!lobby)return;
     lastTrackedName=me.name;
-    try{await lobby.track({id:me.id,name:me.name,team:teamPreview(),at:Date.now(),...myStatus(),names:B?.names||null,look:myTr(),ver:window.hhBuild||""});}catch(e){}
+    try{await lobby.track({id:me.id,name:me.name,team:teamPreview(),at:Date.now(),...myStatus(),names:B?.names||null,ver:window.hhBuild||""});}catch(e){}
   }
   const send=(ch,event,payload)=>ch?.send({type:"broadcast",event,payload});
 
@@ -679,9 +675,9 @@
   function applyState(s,initial){
     if(!B)return;
     const events=s.events||[];
-    if(initial||!B.view){if(!B.view){B.intro=true;setTimeout(()=>{if(B){B.intro=false;if(!B.playing)render(true);}},window.hhTreinador?2850:2200);}B.view=JSON.parse(JSON.stringify(s));B.view.events=[];if(events.length)pushLog(events);render();
+    if(initial||!B.view){if(!B.view){B.intro=true;setTimeout(()=>{if(B){B.intro=false;if(!B.playing)render(true);}},2200);}B.view=JSON.parse(JSON.stringify(s));B.view.events=[];if(events.length)pushLog(events);render();
       // Domínio invocado logo na entrada: a abertura toca depois do "VS"
-      const dom=events.find(e=>e.k==="domain"&&!e.end);if(dom)setTimeout(()=>{if(B)animate(dom);},window.hhTreinador?3150:2500);
+      const dom=events.find(e=>e.k==="domain"&&!e.end);if(dom)setTimeout(()=>{if(B)animate(dom);},2500);
       return;}
     if(!events.length){
       // só mudou quem já escolheu
@@ -2003,7 +1999,7 @@
       <div class="ar7-field${isDbl()?" dbl":""}${RUN?.wild?.raid?" raid":""}" data-scene="${esc(B.arena||"standard")}" data-weather="${esc(B.view.weather?.kind||"")}" data-fx="${esc(fxData())}" style="--ar7-t:-${(performance.now()/1000).toFixed(2)}s">
         <div class="ar7-fx" aria-hidden="true"></div><i class="ar7-plat foe" aria-hidden="true"></i><i class="ar7-plat me" aria-hidden="true"></i>
         ${posList(foe).map(p=>monCard(p)).join("")}${matesHtml()}${posList(mine).map(p=>monCard(p)).join("")}
-        ${B.intro?`<div class="ar7-vsintro" aria-hidden="true">${RUN?.wild?.art?`<span class="ar12-tr">${RUN.wild.art.map(u=>`<img src="${u}" alt="">`).join("")}</span>`:""}${introTr(foe,mine)}<b class="l">${esc(sideName(foe))}</b><span>VS</span><b class="r">${esc(sideName(mine))}</b></div>`:""}
+        ${B.intro?`<div class="ar7-vsintro" aria-hidden="true">${RUN?.wild?.art?`<span class="ar12-tr">${RUN.wild.art.map(u=>`<img src="${u}" alt="">`).join("")}</span>`:""}<b class="l">${esc(sideName(foe))}</b><span>VS</span><b class="r">${esc(sideName(mine))}</b></div>`:""}
         <div class="ar7-wx" aria-hidden="true"></div>
         <div class="ar7-chips">${fieldChips()}</div>
         <span class="ar7-scene-tag">${esc(sceneLabel(B.arena))}</span>
