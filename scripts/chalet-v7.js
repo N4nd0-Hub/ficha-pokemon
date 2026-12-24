@@ -26,7 +26,7 @@
   const WK=window.hhChaletWork;
   const T=()=>{try{return ensureTrainerData();}catch(e){return state.trainer||(state.trainer={});}};
   const mesa=()=>window.hhMesa;
-  /* modo Mestre: quem está conectado como Mestre (e não como jogador) entra direto, mesmo com o chalé trancado */
+  /* modo Mestre: quem está conectado como Mestre (e não como jogador) entra direto */
   const gmMode=()=>!mesa()?.joined?.()&&!!mesa()?.isGm?.();
   const inMesa=()=>!!mesa()?.joined?.()||gmMode();
   const gmCred=()=>({p_code:mesa().state.gmCode,p_gm:mesa().state.gm});
@@ -148,7 +148,7 @@
     const n=LEVELS[s.level].plots+PLOT_EXTRA[b.farm];s.plots=fit(s.plots,n);s.trees=fit(s.trees,APR_N[b.apricorn]);s.orchard=fit(s.orchard,ORCHARD_N[b.farm]);s.forge=fit(s.forge,FORGE_N[b.forge]);s.cook=fit(s.cook,2);s.prest=s.prest&&typeof s.prest==="object"?s.prest:{};s.fund=s.fund&&typeof s.fund==="object"?s.fund:{};if(pr(s,"cozinha"))s.cook2=fit(s.cook2,2);if(pr(s,"matriz"))s.mtrees=fit(s.mtrees,7);if(pr(s,"moinho"))s.mill=fit(s.mill,2);s.lots=s.lots&&typeof s.lots==="object"?s.lots:{};{const n=WK.lotN(s,"forja");if(n||s.forge2)s.forge2=fit(s.forge2,n);}s.daycare=s.daycare||{a:"",b:""};if(pr(s,"crninho"))s.daycare2=s.daycare2||{a:"",b:""};s.log=Array.isArray(s.log)?s.log.slice(0,40):[];return s;}
   async function load(){
     if(!inMesa())return;
-    try{const r=gmMode()?await mesa().rpc("hh_gm_chalet",gmCred()):await mesa().prpc("hh_chalet_get",{});C.locked=!r.unlocked;C.unlocked=!!r.unlocked||gmMode();C.state=norm(r.state);C.rev=Number(r.rev||0);C.loaded=true;C.err="";}
+    try{const r=gmMode()?await mesa().rpc("hh_gm_chalet",gmCred()):await mesa().prpc("hh_chalet_get",{});C.unlocked=true;C.state=norm(r.state);C.rev=Number(r.rev||0);C.loaded=true;C.err="";}
     catch(e){C.err=e.message||"Sem conexão.";C.loaded=true;}
   }
   /* muda o estado da mesa: pega a versão mais nova, aplica e salva (tenta de novo se alguém mexeu junto) */
@@ -824,7 +824,6 @@
     const wx=f?({rain:"🌧️",wind:"🍃",fog:"🌫️"})[f.wx]:"";
     return `<header class="cm8-top">${av?`<button type="button" class="cm8-av" data-ch="pick" title="Trocar visual" aria-label="Trocar visual" style="background-image:url(${stripOf(av,"w",["down"]).u})"></button>`:""}
       <div class="cm8-name"><b>Chalé</b><small>${who}${s?` · ${esc(LEVELS[s.level].label)}`:""}</small></div>
-      ${gmMode()&&C.locked?`<div class="cm8-pill warn">Trancado para os jogadores</div>`:""}
       <div class="cm8-pill sky"><i>${wx||({night:"🌙",dusk:"🌅",dawn:"🌅"})[phaseOf(t.hf)[2]]||"☀️"}</i><b class="cm8-clock">${String(t.h).padStart(2,"0")}:${String(t.m).padStart(2,"0")}</b></div>
       ${f?`<div class="cm8-pill mats">${f.store.map(q=>`<span title="${q.n}">${ic("ic_"+q.k,22)}<b>${q.q}</b></span>`).join("")}</div>`:""}
       ${s?`<div class="cm8-pill"><i class="rs">₽</i><b>${money().toLocaleString("pt-BR")}</b></div>`:""}
@@ -835,7 +834,6 @@
     if(!inMesa())inner=locked("O Chalé é do grupo inteiro. Entre na <b>Mesa</b> do Mestre para ver.",true);
     else if(!C.loaded)inner=`<div class="cm8-center"><p class="cm8-card">Abrindo o chalé…</p></div>`;
     else if(C.err&&!C.state)inner=locked(esc(C.err));
-    else if(!C.unlocked)inner=locked("O Mestre libera depois dos <b>5 ginásios</b>.");
     else if(TSP()&&(ui.pick||(!s.avatars[me()]&&!gmMode())))inner=picker(s);
     else{const rc=readyCount(s);k=ui.tab;let html="";try{html=VIEW[k](s);}catch(e){console.error(e);html="<p>Esta parte não abriu. Feche e abra o chalé de novo.</p>";}
       inner=`<button type="button" class="cm8-play" data-ch="play">${ic("chale0",52)}<span><b>${ST()?.on?"Voltar ao sítio":"Entrar no sítio"}</b><small>andar, plantar e construir</small></span></button>
@@ -874,8 +872,7 @@
     if(ok===true){ui.pick=false;ui.top=true;sfx("level");burst(ui.rect,["✨","⭐","🎉"],16);try{window.hhChaletGame?.notify?.();}catch(e){}}
   }
   function locked(text,mesaBtn){
-    const badges=(T().badges||[]).filter(b=>b&&b.earned).length;
-    return `<div class="cm8-center"><div class="cm8-card lock">${PX("lock",56)}<h2>Chalé trancado</h2><p>${text}</p>${mesaBtn?btn("Abrir a Mesa","mesa","",{cls:"gold big"}):`<div class="medals" aria-label="${badges} de 5 insígnias">${Array.from({length:5},(_,i)=>`<i class="${i<badges?"on":""}">${PX("medal",30)}</i>`).join("")}</div>`}</div></div>`;
+    return `<div class="cm8-center"><div class="cm8-card lock">${ic("chale0",96)}<h2>${mesaBtn?"Chalé":"O Chalé não abriu"}</h2><p>${text}</p>${mesaBtn?btn("Abrir a Mesa","mesa","",{cls:"gold big"}):""}</div></div>`;
   }
   function paintTimers(){
     if(!root)return;let done=false;
@@ -887,6 +884,6 @@
     ready:C.state?Object.values(readyCount(C.state)).reduce((a,n)=>a+n,0):0};}
   /* o jogo (scripts/chalet-game-v7.js) usa estas peças */
   const api={pens:()=>C.state?pens(C.state):[],eggOk:n=>eggOk(C.state,pens(C.state)[n]),eggAt:n=>eggAt(C.state,pens(C.state)[n]),takeEgg,lotBuild,lotClear,lots:()=>C.state?.lots||{},lotN:o=>WK.lotN(C.state,o),pr:k=>pr(C.state,k),trees:()=>C.state?treesOf(C.state):[],harvestMatrix,aprPut,aprTake,aprStore,feed,eatMeal,settle,clocks,acad:AC,nextOf:r=>{const q=WK.next(r);return q&&q.s?{...q,name:nextName(q)}:null;},syncMine,setWork,cookStart,cookClaim,pantryTake,pantryPut,give,spendItem,pImg,waterPlot,openOver:t=>{ui.tab=t;open();},avatarOf,APRS,RECIPES,BUILDS,harvestTree,harvestOrchard,plantTree,plantOrchard,forgeStart,forgeClaim,recipeNeed,ownQ,aprSlug,TREE_COST,openTab:t=>{ui.tab=t;window.hhChaletGame?.close();open();},get state(){return C.state;},load,plant,harvest,openMail,likeRoom,postMural,mutate,cropOf,cropName,CROPS,LEVELS,ROOMS,myRoom,myKey,myName,me,BRT,skyAt,guestLook,itemSprite,itemName,ui,say,burst,TYPE_COLOR};
-  function play(){if(!C.unlocked||!C.state){toast("O chalé ainda está trancado.");return;}window.hhSitio?.open();}
+  function play(){if(!C.unlocked||!C.state){toast(inMesa()?"O chalé ainda está abrindo.":"Entre na Mesa para abrir o chalé.");return;}window.hhSitio?.open();}
   window.hhChalet={open,close,summary,get data(){return C;},load,api,play};
 })();

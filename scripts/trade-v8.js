@@ -53,7 +53,7 @@
   const as=(q,n)=>q.a?{a:q.a,n}:{i:q.i,n};
   let ready=false;
   root.hhStash={LIST:STASH.filter(q=>!q.a||okSlug(q.a)),NOTE,
-    async load(){const M=root.hhMesa;if(!M?.joined?.()&&!M?.isGm?.())return "Entre na Mesa para ver o depósito do Chalé.";try{if(!CH().data.loaded||!CH().data.state)await CH().load();if(!CH().data.unlocked)return "O Chalé ainda está trancado.";await ST().pull();ready=true;return "";}catch(e){return e.message||"Sem conexão.";}},
+    async load(){const M=root.hhMesa;if(!M?.joined?.()&&!M?.isGm?.())return "Entre na Mesa para ver o depósito do Chalé.";try{if(!CH().data.loaded||!CH().data.state)await CH().load();await ST().pull();ready=true;return "";}catch(e){return e.message||"Sem conexão.";}},
     get ready(){return ready;},store:q=>Number(ST()?.store?.[q.k]||0),mine:q=>have(as(q,1))+(q.conv&&okSlug(q.conv)?have({a:q.conv,n:1}):0),name:q=>q.a?nameOf({a:q.a}):q.n,
     async get(q,n){n=Math.min(500,n,this.store(q));if(n<1)return 0;if(!await ST().stock({[q.k]:-n},1))return 0;put([as(q,n)]);await keep();redraw();return n;},
     async give(q,n){n=Math.min(500,n,this.mine(q));if(n<1)return 0;const own=Math.min(n,have(as(q,1))),L=[...(own?[as(q,own)]:[]),...(n>own?[{a:q.conv,n:n-own}]:[])];if(!take(L))return 0;await keep();let ok=false;try{ok=await ST().stock({[q.k]:n},1);}catch(e){}if(!ok){put(L);await keep();}redraw();return ok?n:0;}};
