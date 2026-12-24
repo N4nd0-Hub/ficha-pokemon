@@ -410,9 +410,15 @@
   }
 
   /* ---------------- Abilities ---------------- */
+  /* atributos citados num trecho: "Defesa e Defesa Especial" → def, spd */
+  function statsIn(t){
+    let x=" "+String(t||"").toLowerCase()+" ";const o=[],take=(rx,k)=>{if(rx.test(x)){o.push(k);x=x.replace(rx," ");}};
+    take(/(?:ataque especial|especial attack|special attack|sp\.?\s*atk)/g,"spa");take(/(?:defesa especial|especial defense|special defense|sp\.?\s*def)/g,"spd");
+    take(/(?:ataque|attack)/g,"atk");take(/(?:defesa|defense)/g,"def");take(/(?:velocidade|speed)/g,"spe");return o;
+  }
   function emptyAbility(name){
     return {name:String(name||""),onEnter:{stages:[],weather:null,terrain:null,field:null,foeAccFirstTurn:0},onHit:[],onKO:{stages:[],healPct:0,nextPhys:0},
-      lowHp:null,weatherSpeed:null,weatherBoost:[],pinch:null,immune:{status:new Set(),flinch:false,powder:false,drain:false,types:new Set(),intimidate:false,statDrop:false},
+      lowHp:null,weatherSpeed:null,weatherBoost:[],pinch:null,immune:{status:new Set(),flinch:false,powder:false,drain:false,types:new Set(),intimidate:false,statDrop:false,stats:[],teamStats:[]},stageHeal:null,
       absorb:{},onHurtContact:[],hitBack:[],dmgTaken:[],tinted:false,maxHits:false,endTurn:{stages:[],healPct:0},sturdy:false,guts:false,
       critMode:null,aerial:false,keepOnMiss:false,ruin:[],notes:[],dmgBoost:[],guard:[],autoCrit:[],prio:[],seFlat:0,scale:[],entryTurn:null};
   }
@@ -636,6 +642,8 @@
         if(/de p[óo]|powder/i.test(s))a.immune.powder=true;
         if(/drenam|leech seed|drain/i.test(s))a.immune.drain=true;
         if(/intimida|medo|intimidate/i.test(s))a.immune.intimidate=true;
+        // "imune a redução de Defesa Especial": só aquele atributo; "toda sua equipe imune" vale para o time
+        {const m=/imunes?\s+(?:a|à|às)\s+redu(?:ção|coes|ções|cao)\s+(?:de|d[oa]s?)\s+([^.;]+)/i.exec(s);if(m){const L=statsIn(m[1]);if(L.length)a.immune[/(?:equipe|time|aliados)[^.]*imune/i.test(s)?"teamStats":"stats"].push(...L);}}
         if(/redu[çc][õo]es de (attack|ataque)|stat drops?|redu[çc][õo]es de atributos/i.test(s))a.immune.statDrop=true;
         const tm=/(?:imune a|immune to) (?:golpes |moves |ataques )?(?:do tipo )?(\w+)/i.exec(s);
         if(tm){const t=TYPES.find(x=>x.toLowerCase()===tm[1].toLowerCase())||TYPE_PT[tm[1].toLowerCase()];if(t)a.immune.types.add(t);}
@@ -652,6 +660,9 @@
         if(!dm&&!a.weatherSpeed)a.notes.push(s);
         continue;
       }
+      // "sempre que receber / ocorrer um aumento de Estágios…, cura em 1/6 a vida de toda a equipe"
+      {const m=/(receb\w*|ocorr\w*|ganh\w*|houver)\s+(?:um\s+|qualquer\s+)?aumento\s+(?:de|nos?)\s+est[áa]gios?([^,]*),\s*(?:cura|recupera)\w*\s+(?:em\s+)?(?:(\d+)\s*\/\s*(\d+)|(\d+)\s*%)[^.]*(?:equipe|time|aliados)/i.exec(s);
+        if(m){a.stageHeal={team:/equipe|time|aliad/i.test(m[2]),stats:statsIn(m[2]),frac:m[5]?Number(m[5])/100:Number(m[3])/Number(m[4])};continue;}}
       // ao entrar em campo
       if(/ao entrar em campo|sempre que entra|quando entra em campo|on (?:switch|entering)|ao entrar na batalha|ao ser enviado/i.test(s)){
         const wk2=weatherKey(s);
@@ -729,6 +740,10 @@
   const SPECIAL={
     "royal field":a=>{a.onEnter.field={kind:"royal",turns:3};a.onEnter.stages=a.onEnter.stages.filter(x=>!(x.who==="foe"&&x.stat==="spe"));a.immune.powder=true;a.royal=true;},
     "command pheromone":a=>{a.onEnter.stages=[{who:"team",stat:"atk",n:1,cap:3}];a.onEnter.foeAccFirstTurn=-1;a.onKO.healPct=a.onKO.healPct||10;},
+    // valem mesmo se a ficha tiver só o nome da ability, sem o texto
+    "sire pheromone":a=>{a.stageHeal=a.stageHeal||{team:false,stats:["def","spd"],frac:1/6};if(!a.immune.stats.length)a.immune.stats=["spd"];},
+    "queen fragrancy":a=>{a.stageHeal=a.stageHeal||{team:true,stats:[],frac:1/6};if(!a.immune.teamStats.length)a.immune.teamStats=["spd"];},
+    "superior commander":a=>{if(!a.onEnter.stages.length)a.onEnter.stages=["atk","def","spa"].map(stat=>({who:"team",stat,n:1,cap:3}));a.onEnter.foeAccFirstTurn=a.onEnter.foeAccFirstTurn||-2;a.onKO.healPct=a.onKO.healPct||25;},
     "swagger drive":a=>{a.onEnter.stages=[{who:"self",stat:"atk",n:1}];a.onHit=a.onHit.filter(h=>!h.cond.crit);a.critMode={turns:2,physDice:1,immuneDrops:["atk","spe"]};},
     "toxic shell":a=>{a.onHurtContact=[{st:"psn",chance:35}];a.immune.status.add("tox");a.immune.drain=true;},
     "emergency dash":a=>{a.lowHp={pct:50,stages:[{who:"self",stat:"spe",n:2}],once:true};},

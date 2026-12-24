@@ -767,6 +767,7 @@
     const v=B.view;if(!v)return;
     const sd=ev.side?v.sides[ev.side]:null,t=sd?sd.team[sd.active]:null;
     if((ev.k==="hit"||ev.k==="heal"||ev.k==="sdmg")&&t&&ev.hp!=null)t.hp=ev.hp;
+    if(ev.k==="teamheal"&&sd)ev.list.forEach(q=>{if(sd.team[q.idx])sd.team[q.idx].hp=q.hp;});
     if(ev.k==="move"&&sd){if(ev.semiStart){sd.semi=ev.semiStart;sd.semiType=ev.type;}else if(ev.fromSemi){sd.semi=null;}}
     if(ev.k==="status"&&!ev.fail&&sd){if(ev.st==="cnf")sd.cnf=true;else if(t)t.status=ev.st;}
     if(ev.k==="statusEnd"&&sd){if(ev.st==="cnf")sd.cnf=false;else if(t)t.status=null;}
@@ -848,7 +849,8 @@
         line=`✨ <b>${esc(ev.src||"Revival Blessing")}</b>: ${esc(ev.mon)} voltou ao time com ${ev.hp}/${ev.maxHp} HP!`;
       }else if(ev.k==="item"){
         line=ev.fail?`${esc(sideName(ev.side))} usou ${esc(ev.item)}, mas não teve efeito.`:`🎒 ${esc(sideName(ev.side))} usou <b>${esc(ev.item)}</b> em ${esc(ev.mon)}${ev.revived?": voltou à luta!":ev.healed?`: +${ev.healed} HP`:""}${ev.cured?" (status curado)":""}.`;cls="heal";
-      }else if(ev.k==="heal")line=`${esc(monName(ev.side))} recuperou <b>${ev.amount}</b> HP${ev.src?` <small class="ar7-src">${esc(ev.src)}</small>`:""}.`;
+      }else if(ev.k==="teamheal")line=`${ev.list.map(q=>`${esc(monName(ev.side,q.idx))} +${q.amount}`).join(", ")} HP <small class="ar7-src">${esc(ev.src)}</small>`;
+      else if(ev.k==="heal")line=`${esc(monName(ev.side))} recuperou <b>${ev.amount}</b> HP${ev.src?` <small class="ar7-src">${esc(ev.src)}</small>`:""}.`;
       else if(ev.k==="sdmg"){line=`${esc(ev.mon)} perdeu <b>${ev.amount}</b> HP por ${SRC_LABEL[ev.src]||esc(ev.src)}.`;cls="weak";}
       else if(ev.k==="stage"){
         const lab=STAT_PT[ev.stat]||ev.stat;
