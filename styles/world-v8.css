@@ -246,3 +246,6 @@ body.hh-fala-nova :is([data-st="emote"],[data-ex="wemote"]){position:relative}bo
 @media (max-width:1290px){.w8-bar [data-ex=wfly]{display:none!important}}@media (max-width:1120px) and (min-width:861px){.w8-bar [data-ex=wrun].opt{display:grid!important}}
 .ex7-win .fv8-cena p small{font-size:14px!important}.ex7-win .fv8-cena p b{font-size:22px!important}
 @media (max-width:1290px) and (min-width:861px){.w8-top:has(nav) .w8-info b{overflow:hidden;max-width:136px;text-overflow:ellipsis;white-space:nowrap}.w8-top:has(nav) .w8-pct{display:none}}
+/* três golpes na viagem rápida */
+.fv8-card nav{grid-template-columns:repeat(3,minmax(0,1fr))}.fv8-card nav .t-tp[aria-selected=true]{background:#f0c8ff}
+@media (max-width:560px){.fv8-card nav button{flex-direction:column;justify-content:center;gap:2px;padding:5px 2px;text-align:center}.fv8-card nav span{width:100%}.fv8-card nav b{font-size:12.5px!important}.fv8-card nav small{font-size:12px}}

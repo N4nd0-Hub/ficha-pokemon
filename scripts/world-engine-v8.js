@@ -8,7 +8,7 @@
   "use strict";
   const G=window.hhWorldGround,A=window.hhWorldAtlas,BD=window.hhWorldBuilder,DEF=window.hhWorldDefs;
   if(!G||!A||!BD||!DEF)return;
-  const T=24,V="20261224aw1",{canGo,canGoS,TALL_NAME,TALL_K,DIRS}=BD;
+  const T=24,V="20261224ax1",{canGo,canGoS,TALL_NAME,TALL_K,DIRS}=BD;
   const atlas=new Image(),npcs=new Image();let loaded=false;
   function load(){if(loaded)return;loaded=true;atlas.src="assets/world/atlas.png?v="+V;npcs.src="assets/world/npcs.png?v="+V;TS()?.loadPoses?.();}
   const NPC=["enfermeira","vendedor","ferreiro","guarda","senhora","menino","moca","minerador","anciao","encapuzado","viuva","caseiro","coveiro","crianca","cavaleira","campista","montanhista","pescador","nadadora","insetos","carateca","medium","dragoes","esquiadora","cientista","punk","motoqueiro","jardineira","corredor","veterano","dancarina","arqueologa","mergulhadora","balancam","balancaf","balancax","gr_ferro","gr_mar","gr_fogo","gr_mata","gr_raio","gr_oraculo","gr_sombra","gr_campeao"];
@@ -228,7 +228,7 @@
   /* ações: as sem tempo ficam até o treinador andar; as com tempo acabam sozinhas. Todas aparecem para o grupo */
   const ACOES=[["Sentar e deitar",[["floor","Sentar"],["cross","Pernas cruzadas"],["hug","Abraçar os joelhos"],["ceu","Deitar de costas"],["lado","Deitar de lado"],["barriga","Deitar de bruços"],["soneca","Tirar uma soneca"]]],
     ["Gestos",[["wave","Acenar",1.8],["clap","Bater palmas",2.4],["point","Apontar",2.6],["think","Pensar",3.6],["armsx","Cruzar os braços",4],["cry","Chorar",3.2]]],["Animação",[["cheer","Comemorar",1.8],["jump","Pular",1.6],["spin","Girar",1.4],["dance","Dançar",4.2],["merg","Mergulhar",1.9]]]];
-  const ACT=/^(fish|sleep|item|tool|sit|lie|floor|cross|hug|ceu|lado|barriga|soneca|cama|reto|salto|merg|wave|clap|cry|armsx|point|think|cheer|jump|spin|dance|giro|voa|pousa|foge|chega)$/,TRIP=/^(voa|pousa|foge|chega)$/,LAY=/^(ceu|lado|barriga|soneca|cama)$/,PER=/^(sit|lie|cama|reto)$/;
+  const ACT=/^(fish|sleep|item|tool|sit|lie|floor|cross|hug|ceu|lado|barriga|soneca|cama|reto|salto|merg|wave|clap|cry|armsx|point|think|cheer|jump|spin|dance|giro|voa|pousa|foge|chega|some|surge)$/,TRIP=/^(voa|pousa|foge|chega|some|surge)$/,LAY=/^(ceu|lado|barriga|soneca|cama)$/,PER=/^(sit|lie|cama|reto)$/;
   function gesto(k){const q=ACOES.flatMap(z=>z[1]).find(z=>z[0]===k);if(!q||!m||P.surf||FI||P.mv||paused())return false;if(P.act===k){stand();send(true);go();return true;}if(k==="merg"&&!H.nada?.(P)){H.seco?.();return false;}path=null;goal=null;P.act=k;P.at=t;P.au=q[2]?t+q[2]:0;P.idle=0;send(true);go();return true;}
   function gest(o,e){const q=GEST[e];if(q&&!o.surf&&o.act!=="fish"&&!PER.test(o.act)&&!LAY.test(o.act)&&!/^(floor|cross|hug)$/.test(o.act)){o.act=q[0];o.at=t;o.au=t+q[1];}}
   function got(img,lines,cb){stand();P.act="item";P.im=img;P.at=t;P.dir="down";sfx("coin");send(true);say("",lines,v=>{stand();send(true);cb?.(v);});}
@@ -252,14 +252,21 @@
   }
   /* deitado: o próprio desenho do treinador virado de lado, com a cabeça para onde ele olhava */
   /* ---------- viagem rápida: Fly (voa, pousa) e Extreme Speed (foge, chega) ---------- */
-  const TRIPS={voa:1.75,pousa:1.35,foge:1,chega:.9};
-  function viagem(k,q){path=null;goal=null;keys.length=0;P.fol="";P.sc=null;FI=null;P.surf=null;P.tm=q?.id||0;P.ts=!!q?.shiny;P.tq=mount(q);P.act=k;P.at=t;P.au=0;P.lock=t+TRIPS[k]+.1;F.hide=1;if(k==="foge"||k==="chega")P.dir="right";sfx("throw");send(true);go();
+  const TRIPS={voa:1.75,pousa:1.35,foge:1,chega:.9,some:1.25,surge:1.05};
+  function viagem(k,q){path=null;goal=null;keys.length=0;P.fol="";P.sc=null;FI=null;P.surf=null;P.tm=q?.id||0;P.ts=!!q?.shiny;P.tq=mount(q);P.act=k;P.at=t;P.au=0;P.lock=t+TRIPS[k]+.1;F.hide=1;if(k==="foge"||k==="chega")P.dir="right";else if(k==="some"||k==="surge")P.dir="down";sfx("throw");send(true);go();
     return new Promise(ok=>{const t0=performance.now(),iv=setInterval(()=>{if(P.act!==k||t-P.at>=TRIPS[k]||performance.now()-t0>TRIPS[k]*1000+1500){clearInterval(iv);ok();}},30);});}
   function pousado(){if(TRIP.test(P.act)){stand();P.lock=0;F.hide=1;send(true);go();}}
   function trip(o,id,x,y){
     const k=o.act,q=t-(o.at||0),im=o===P?(P.tq?.img||(P.tm?mon(P.tm,P.ts,1):null)):o.tm?mon(o.tm,o.ts,1):null,D_=TRIPS[k],L=lite(),cl=(a,b)=>Math.max(0,Math.min(1,(q-a)/(b-a))),io=v=>v*v*(3-2*v),H_=im?.height||30,W_=im?.width||30,gx=x+12,gy=y+22;
     const M=(mx,my,rt,sy=1,al=1)=>{g.globalAlpha=al;if(im){const h=Math.round(H_*sy),X=Math.round(mx-W_/2-cam.x),Y=Math.round(my-h-cam.y);if(rt){g.save();g.translate(X+W_,Y);g.scale(-1,1);g.drawImage(im,0,0,W_,h);g.restore();}else g.drawImage(im,X,Y,W_,h);}else{px(mx-14,my-12,28,8,"#ffffff");px(mx-20,my-16,8,5,"#e4f4ff");px(mx+12,my-16,8,5,"#e4f4ff");}g.globalAlpha=1;};
     const TR=(tx,ty,d,al=1)=>{const c=TS()?.canvas(id,d,TS()?.POSE?.ride??0);if(!c)return;g.globalAlpha=al;g.drawImage(c,Math.round(tx-16-cam.x),Math.round(ty-48-cam.y),32,48);g.globalAlpha=1;},st=(d,f=0,yy=0)=>person(id,d,f,x,y+yy),seat=Math.round(H_*.6),flap=L?1:1+Math.sin(t*20)*.07;
+    if(k==="some"||k==="surge"){   // Teleport: o treinador afina, estica e vira um feixe de luz (ou o contrário)
+      const out=k==="some",v=out?io(cl(.55,1.15)):1-io(cl(0,.5)),al=out?cl(0,.3)*(1-cl(.75,1.1)):cl(.35,.55)*(1-cl(.75,D_)),c=TS()?.canvas(id,"down",0),lz=Math.min(1,out?cl(.3,.7)*(1-cl(1.1,D_)):1-cl(.45,.9));
+      if(!L)for(let i=0;i<3;i++){const z=(t*1.6+i/3)%1,R=8+z*22;g.globalAlpha=(1-z)*lz;for(let j=0;j<22;j++){const a=j/22*6.283;px(gx+Math.cos(a)*R,gy-1+Math.sin(a)*R*.42,2,1,i%2?"#ff8ad8":"#c8a0ff");}}g.globalAlpha=1;
+      if(v<.9)shadow(gx,gy,Math.max(3,Math.round(9*(1-v))));if(al>0)M(gx+30,gy-3-(L?0:Math.sin(t*6)*2),0,1,al);
+      if(lz>0){const H2=vh*.8*Math.max(.25,v),w=6+Math.round(14*lz*(1-v*.7));g.globalAlpha=.28*lz;px(gx-w,gy-H2,w*2,H2,"#d8a8ff");g.globalAlpha=.5*lz;px(gx-w*.5,gy-H2,w,H2,"#ffffff");g.globalAlpha=1;}
+      if(c&&v<1){const w=Math.max(1,Math.round(32*(1-v))),h=Math.round(48*(1+v*1.7));g.globalAlpha=1-v*.5;g.drawImage(c,Math.round(gx-w/2-cam.x),Math.round(gy-1-h-v*18-cam.y),w,h);g.globalAlpha=1;}
+      if(!L)for(let i=0;i<8;i++){const z=(t*1.5+i*.13)%1;g.globalAlpha=(1-z)*lz;px(gx+Math.sin(i*2.1)*15,gy-z*64,2,3,i%2?"#ffffff":"#ffb0e8");}g.globalAlpha=1;return;}
     if(k==="voa"){const a=io(cl(0,.55)),j=cl(.55,.8),u=cl(.85,D_),up=u*u*(vh*.72),sw=L?0:Math.sin(u*5)*14*u;
       if(j<1){shadow(gx,gy,9);M(gx+(1-a)*150+a*26*(1-j),gy-4-(1-a)*170,0,flap);if(!j)st("right");else{const h=Math.sin(j*Math.PI)*16;TR(gx,gy-j*(seat-6)-h,"left");}}
       else{g.globalAlpha=1;shadow(gx,gy,Math.max(3,Math.round(14*(1-u))));TR(gx+sw,gy-up-seat+4,"left");M(gx+sw,gy-4-up,0,flap);
