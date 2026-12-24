@@ -417,10 +417,10 @@
     take(/(?:ataque|attack)/g,"atk");take(/(?:defesa|defense)/g,"def");take(/(?:velocidade|speed)/g,"spe");return o;
   }
   function emptyAbility(name){
-    return {name:String(name||""),onEnter:{stages:[],weather:null,terrain:null,field:null,foeAccFirstTurn:0},onHit:[],onKO:{stages:[],healPct:0,nextPhys:0},
+    return {name:String(name||""),onEnter:{stages:[],foeStatus:null,weather:null,terrain:null,field:null,foeAccFirstTurn:0},onHit:[],onKO:{stages:[],healPct:0,nextPhys:0},
       lowHp:null,weatherSpeed:null,weatherBoost:[],pinch:null,immune:{status:new Set(),flinch:false,powder:false,drain:false,types:new Set(),intimidate:false,statDrop:false,stats:[],teamStats:[]},stageHeal:null,wonder:false,wonderHurt:0,soulOnce:false,twin:false,breakImmune:false,
       absorb:{},onHurtContact:[],hitBack:[],dmgTaken:[],tinted:false,maxHits:false,endTurn:{stages:[],healPct:0},sturdy:false,guts:false,
-      critMode:null,aerial:false,keepOnMiss:false,ruin:[],notes:[],dmgBoost:[],guard:[],autoCrit:[],prio:[],seFlat:0,scale:[],entryTurn:null};
+      critMode:null,aerial:false,keepOnMiss:false,ruin:[],notes:[],dmgBoost:[],guard:[],autoCrit:[],prio:[],seFlat:0,scale:[],entryTurn:null,sandCore:false,hurtStage:null,deepBoost:null,noCrit:false,plate:false};
   }
   const OFFICIAL={
     "intimidate":a=>a.onEnter.stages.push({who:"foe",stat:"atk",n:-1}),
@@ -765,6 +765,14 @@
     "sire pheromone":a=>{a.stageHeal=a.stageHeal||{team:false,stats:["def","spd"],frac:1/6};if(!a.immune.stats.length)a.immune.stats=["spd"];},
     "queen fragrancy":a=>{a.stageHeal=a.stageHeal||{team:true,stats:[],frac:1/6};if(!a.immune.teamStats.length)a.immune.teamStats=["spd"];},
     "superior commander":a=>{if(!a.onEnter.stages.length)a.onEnter.stages=["atk","def","spa"].map(stat=>({who:"team",stat,n:1,cap:3}));a.onEnter.foeAccFirstTurn=a.onEnter.foeAccFirstTurn||-2;a.onKO.healPct=a.onKO.healPct||25;},
+    // névoa ao entrar: envenena todos os inimigos em campo
+    "toxic aura":a=>{a.onEnter.foeStatus="psn";a.notes=[];},
+    // abaixo de 50% do HP, uma vez por batalha e até o fim dela: −1 QD recebido e Defense não cai
+    "sand core":a=>{a.sandCore=true;a.lowHp=null;a.dmgTaken=[];a.notes=[];},
+    // +1 Defense a cada golpe físico; +1 QD em Water na chuva ou em água profunda
+    "pressure reef":a=>{a.hurtStage={cat:"physical",stat:"def",n:1};a.deepBoost={type:"Water",dice:1};a.weatherBoost=[];a.notes=[];},
+    // sem críticos, −5 em golpe super efetivo e metade dos dados no primeiro golpe físico da batalha
+    "battle armor":a=>{a.noCrit=true;a.seFlat=5;a.plate=true;a.notes=[];},
     "swagger drive":a=>{a.onEnter.stages=[{who:"self",stat:"atk",n:1}];a.onHit=a.onHit.filter(h=>!h.cond.crit);a.critMode={turns:2,physDice:1,immuneDrops:["atk","spe"]};},
     "toxic shell":a=>{a.onHurtContact=[{st:"psn",chance:35}];a.immune.status.add("tox");a.immune.drain=true;},
     "emergency dash":a=>{a.lowHp={pct:50,stages:[{who:"self",stat:"spe",n:2}],once:true};},

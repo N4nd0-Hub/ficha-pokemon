@@ -108,12 +108,12 @@
         hurt:{phys:0,spec:0,any:false},used:{},protectStreak:0,abilStages:[],evadeStreak:0,part:false,itemGone:false,lock:null,metro:{k:"",n:0},
         semi:null,charge:null,recharge:false,sub:0,destiny:false,perish:0,cursed:false,seeded:null,taunt:0,encore:null,disable:null,yawn:0,lastIdx:-1,baton:false};
     }
-    function newBattle({id,format,p1,p2,damage:dmgMode,slots,endless}){
+    function newBattle({id,format,p1,p2,damage:dmgMode,slots,endless,deep}){
       const side=(info)=>({id:info.id,name:info.name,active:0,needSwitch:false,pending:null,hazards:{tspikes:0,rocks:false,spikes:0,web:false},field:{},faintedLastTurn:false,
         gim:{mega:null,tera:null,z:false},items:!!info.items,healMult:info.healMult??1,
         team:info.team.map(monState)});
       const b={id,format,turn:1,phase:"choose",winner:null,reason:"",weather:null,terrain:null,trickRoom:0,damage:dmgMode==="matrix"?"matrix":"classic",
-        sides:{p1:side(p1),p2:side(p2)},teams:{p1:p1.team.map(prepMon),p2:p2.team.map(prepMon)},events:[],dbl:slots===2,endless:!!endless,_tg:{}};
+        sides:{p1:side(p1),p2:side(p2)},teams:{p1:p1.team.map(prepMon),p2:p2.team.map(prepMon)},events:[],dbl:slots===2,endless:!!endless,deep:!!deep,_tg:{}};
       if(b.dbl){
         // segundo Pokémon de cada treinador: herda time, perigos, campo e gimmicks do lado
         for(const k of ["p1","p2"]){
@@ -231,6 +231,7 @@
         if(mon.abil.immune.statDrop||(ms.swagger>0&&mon.abil.critMode?.immuneDrops?.includes(stat))){
           events.push({k:"stage",side:s,mon:mon.name,stat,n,applied:0,blocked:true,total:stageTotal(ms,stat),src:mon.abil.name});return 0;
         }
+        if(stat==="def"&&mon.abil.sandCore&&ms.used.sandCore){events.push({k:"stage",side:s,mon:mon.name,stat,n,applied:0,blocked:true,total:stageTotal(ms,stat),src:mon.abil.name});return 0;}
         if(b.domain?.guard?.includes(stat)&&domAlly(b,s)){events.push({k:"stage",side:s,mon:mon.name,stat,n,applied:0,blocked:true,total:stageTotal(ms,stat),src:b.domain.name});return 0;}
         // imune só à queda de um atributo (Sire Pheromone) ou protegido por um aliado em campo (Queen Fragrancy)
         const guard=idx===side.active&&mon.abil.immune.stats?.includes(stat)?mon:matesUp(b,s).map(x=>activeMon(b,x)).find(m=>m.abil.immune.teamStats?.includes(stat));
@@ -359,6 +360,12 @@
       for(const x of posOf(b))if(b.sides[x].active!=null)paradoxCheck(b,x,events);
       return true;
     }
+    // status em todos os inimigos em campo ao entrar (Toxic Aura)
+    function enterStatus(b,s,A,events,say){
+      const st=A.onEnter.foeStatus;if(!st||activeState(b,s).fainted)return;
+      const foes=foesOf(b,s).filter(x=>upAt(b,x));if(foes.length)say();
+      for(const f of foes)giveStatus(b,f,st,events,A.name);
+    }
     function onEnter(b,s,events,start){
       activeState(b,s).twinReady=!!abil(b,s).twin;
       const side=b.sides[s],ms=activeState(b,s),mon=activeMon(b,s),A=mon.abil,foe=other(s);
@@ -405,6 +412,7 @@
       if(A.onEnter.terrain){say();setTerrain(b,A.onEnter.terrain.kind,A.onEnter.terrain.turns,events,A.name,s);}
       if(A.onEnter.field?.kind==="royal"){say();side.field.royal=A.onEnter.field.turns;side.field.royalOwner=side.active;events.push({k:"field",side:s,kind:"royal",turns:side.field.royal});
         if(!activeState(b,foe).fainted)addStage(b,foe,"spe",-1,events,{src:"Campo Real",fromFoe:true});}
+      enterStatus(b,s,A,events,say);
       for(const st of A.onEnter.stages){
         say();
         if(st.who==="self")addStage(b,s,st.stat,st.n,events,{src:A.name,cap:st.cap});
@@ -554,6 +562,7 @@
       let said=false;const say=()=>{if(!said){said=true;events.push({k:"ability",side:s,mon:next.name,name:A.name});}};
       if(A.onEnter.weather){say();setWeather(b,A.onEnter.weather.kind,A.onEnter.weather.turns,events,A.name);}
       if(A.onEnter.terrain){say();setTerrain(b,A.onEnter.terrain.kind,A.onEnter.terrain.turns,events,A.name,s);}
+      enterStatus(b,s,A,events,say);
       // a Ability nova também "entra em campo" ao Mega Evoluir (Intimidate, All Glamour…)
       for(const st of A.onEnter.stages){
         if(st.who==="self"){say();addStage(b,s,st.stat,st.n,events,{src:A.name,cap:st.cap});}
@@ -663,6 +672,7 @@
       let critFixed=0;
       if(crit){critFixed=base*(critKind==="natural"?6:4);base=0;if(critKind==="natural")defDice=Math.max(0,defDice-1);}
       let dice=Math.max(0,base+bonusDice+add-pen-defDice);
+      if(plateUp(b,defSide,physical)&&dice>1){dice=Math.floor(dice/2);notes.push(`${abil(b,defSide).name} ½ dos dados`);}
       if(dice<=0&&!critFixed)dice=1;
       const rolls=roll(dice);
       let total=Math.max(1,sum(rolls)+fixed+critFixed-defFixed);
@@ -705,6 +715,8 @@
       if(b.domain){const Dm=b.domain;
         if(Dm.rainGuard&&b.weather?.kind==="rain"&&domAlly(b,defSide)&&typesOf(b,defSide).includes("Water"))q(-Dm.rainGuard,`${Dm.name} (Chuva) −${Dm.rainGuard} QD`);
         if(Dm.bastion&&physical&&domAlly(b,defSide)&&typesOf(b,defSide).includes("Rock"))q(-1,`${Dm.name} (Bastião) −1 QD`);}
+      if(D.abil.sandCore&&dS.used.sandCore)q(-1,`${D.abil.name} −1 QD`);
+      {const w=A.abil.deepBoost;if(w&&w.type===mtype&&(b.weather?.kind==="rain"&&!umb||b.deep||b.domain?.kind==="water"))q(w.dice,`${A.abil.name} +${w.dice} QD`);}
       for(const t of D.abil.dmgTaken)if((!t.type||t.type===mtype)&&(!t.fullHp||dS.hp>=dS.maxHp))q(t.dice,`${D.abil.name} ${t.dice} QD`);
       // abilities escritas na ficha: "Moves Dark causam +1 dado da QD", "golpes físicos contra o usuário sofrem −1"
       for(const x of A.abil.dmgBoost||[])if(condOk(x.cond,b,atkSide,atkSide,move,mtype,physical))q(x.dice,`${A.abil.name} +${x.dice} QD`);
@@ -739,6 +751,8 @@
       if(D.abil.seFlat&&typeMult(b,atkSide,mtype)>=2){flat-=D.abil.seFlat;notes.push(`${D.abil.name} −${D.abil.seFlat}`);}
       return {add,pen,notes,qa,qp,flat,qs};
     }
+    // couraça inteira (Battle Armor): só o primeiro golpe físico da batalha
+    const plateUp=(b,x,physical)=>physical&&abil(b,x).plate&&!activeState(b,x).used.plate&&!(activeState(b,x).sub>0);
     function finalMods(b,atkSide,cat,physical,total,notes,mult){
       const aS=activeState(b,atkSide),dS=activeState(b,other(atkSide));
       {const DA=abil(b,other(atkSide));if(DA.neutralGuard&&mult===1){total=Math.max(1,Math.floor(total*DA.neutralGuard));notes.push(`${DA.name} ×${+DA.neutralGuard.toFixed(2)}`);}}
@@ -800,6 +814,7 @@
       // STAB, clima e bônus de abilities/itens: tudo em dados da QD (o mesmo dado do golpe)
       let stab=sd?(ab==="adaptability"||sd>1?2:1):0;if(sd>1)ev.tera=true;
       count=Math.max(1,count+stab+(ex.qa||0)-(ex.qp||0)+(ex.add||0)-(ex.pen||0));
+      if(plateUp(b,defSide,physical)&&count>1){count=Math.floor(count/2);ex.notes.push(`${abil(b,defSide).name} ½ dos dados`);}
       const extra=0;
       // acertos seguintes de um golpe de vários acertos não somam o bônus fixo de nível
       const level=follow?0:Math.floor(Number(A.level||1)/5);
@@ -855,6 +870,7 @@
     }
     function lowHpCheck(b,s,events){
       const ms=activeState(b,s),A=abil(b,s);
+      if(A.sandCore&&!ms.fainted&&!ms.used.sandCore&&ms.hp*2<ms.maxHp){ms.used.sandCore=true;events.push({k:"ability",side:s,mon:activeMon(b,s).name,name:A.name,text:"se cobriu de poeira rochosa!"});}
       if(!A.lowHp||ms.fainted)return;
       if(A.lowHp.once&&ms.used.lowHp)return;
       if(ms.hp*100<=ms.maxHp*A.lowHp.pct&&!ms.used.lowHpNow){
@@ -1022,6 +1038,7 @@
       }
       // Domínio do Eclipse: o inimigo que errou leva crítico do próximo golpe Dark
       if(b.domain?.missCrit&&tS.eclipse&&normT(move.type)===b.domain.type&&(crit||acc==null||r<=acc)){tS.eclipse=false;if(!crit){crit=true;ev.crit=true;ev.critKind="boosted";events.push({k:"info",text:`${T.name} errou no escuro e ficou exposto!`});}}
+      if(crit&&abil(b,tSide).noCrit&&tSide!==s){crit=false;ev.crit=false;ev.critKind="";if(!(acc!=null&&r>acc))events.push({k:"ability",side:tSide,mon:T.name,name:abil(b,tSide).name,text:"impediu o golpe crítico!"});}
       if(!crit&&acc!=null&&r>acc){
         ev.miss=true;aS.fury=0;if(ctx.evade?.[tSide]&&r<=acc+ctx.evade[tSide])ev.dodged=true;blunder(b,s,events);
         if(A.abil.keepOnMiss&&aS.abilStages.length){aS.stages=aS.stages.filter(x=>!aS.abilStages.includes(x));aS.abilStages=[];events.push({k:"info",text:`${A.name} errou e perdeu o embalo da ${A.abil.name}.`});}
@@ -1341,6 +1358,9 @@
       if(!fainted){
         if(fx.flinch&&!itemOf(b,tSide)?.cloak&&!ctx.acted.has(tSide)&&!abil(b,tSide).immune.flinch&&chance(fx.flinch)){tS.flinch=true;flinched=true;}
         lowHpCheck(b,tSide,events);
+        const D=abil(b,tSide);
+        if(D.plate&&physical&&amount>0&&!tS.used.plate){tS.used.plate=true;events.push({k:"ability",side:tSide,mon:T.name,name:D.name,text:"segurou o golpe, mas a couraça rachou!"});}
+        if(D.hurtStage&&amount>0&&D.hurtStage.cat===cat){events.push({k:"ability",side:tSide,mon:T.name,name:D.name});addStage(b,tSide,D.hurtStage.stat,D.hurtStage.n,events,{src:D.name});}
       }
       // ability do atacante ao acertar
       for(const h of A.abil.onHit){
