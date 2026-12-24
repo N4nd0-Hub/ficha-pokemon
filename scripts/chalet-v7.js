@@ -821,7 +821,7 @@
   /* ---- moldura ---- */
   function topBar(s){
     const f=s&&farm(),t=BRT(),S=TSP(),av=s&&S?(avatarOf()||(gmMode()?"lyra":"")):"",who=gmMode()?`Mestre · ${esc(mesa().state.gmName||"Mesa")}`:inMesa()?esc(mesa().state.mesaName||"Mesa"):"do grupo";
-    const wx=f?({rain:"🌧️",wind:"🍃",fog:"🌫️"})[f.wx]:"";
+    const wx=f?({rain:"🌧️",wind:"🍃",fog:"🌫️",neve:"❄️"})[f.wx]:"";
     return `<header class="cm8-top">${av?`<button type="button" class="cm8-av" data-ch="pick" title="Trocar visual" aria-label="Trocar visual" style="background-image:url(${stripOf(av,"w",["down"]).u})"></button>`:""}
       <div class="cm8-name"><b>Chalé</b><small>${who}${s?` · ${esc(LEVELS[s.level].label)}`:""}</small></div>
       <div class="cm8-pill sky"><i>${wx||({night:"🌙",dusk:"🌅",dawn:"🌅"})[phaseOf(t.hf)[2]]||"☀️"}</i><b class="cm8-clock">${String(t.h).padStart(2,"0")}:${String(t.m).padStart(2,"0")}</b></div>

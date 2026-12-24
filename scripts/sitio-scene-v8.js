@@ -39,10 +39,11 @@
     E.sort((a,b)=>a.z-b.z);for(const e of E)e.fn();
     if(!l){if(smoke.length&&Math.random()<dt*4){const s=smoke[Math.random()*smoke.length|0];spark.push({x:s[0],y:s[1],l:0});}spark=spark.filter(p=>(p.l+=dt)<2.4);for(const p of spark){p.x+=6*dt;p.y-=12*dt;g.globalAlpha=.5*(1-p.l/2.4);px(p.x,p.y,3,3,"#e8ebf4");}g.globalAlpha=1;}
     // luz e clima
-    const tk=S.dayTk(),wx=S.wxAt(Date.now()),amb=tk==="night"?[92,104,176]:tk==="dusk"?[255,206,164]:wx==="rain"||wx==="fog"?[206,212,226]:null;
+    const tk=S.dayTk(),wx=S.skyNow(),amb=tk==="night"?[92,104,176]:tk==="dusk"?[255,206,164]:wx==="rain"||wx==="fog"?[206,212,226]:null;
     if(amb){lg.globalCompositeOperation="source-over";lg.fillStyle=`rgb(${amb})`;lg.fillRect(0,0,vw,vh);lg.globalCompositeOperation="lighter";const k=tk==="night"?.95:.4;
       for(const [x,y,r,c] of [...lit,...sc.D.L.map(q=>[q[0],q[1],q[2],"255,180,100"])]){const X=x-C.x,Y=y-C.y;if(X<-r||Y<-r||X>vw+r||Y>vh+r)continue;const G2=lg.createRadialGradient(X,Y,2,X,Y,r);G2.addColorStop(0,`rgba(${c},${k})`);G2.addColorStop(1,`rgba(${c},0)`);lg.fillStyle=G2;lg.fillRect(X-r,Y-r,r*2,r*2);}
       g.globalCompositeOperation="multiply";g.drawImage(lc,0,0);g.globalCompositeOperation="source-over";}
+    if(wx==="neve"){g.fillStyle="#fff";for(let i=0;i<vw*vh/600*(l?.4:1);i++){const s=1+i%3;g.globalAlpha=.55+.15*s;g.fillRect((((i*97.3-t*(8+s*6)+Math.sin(t*1.4+i)*4)%vw)+vw)%vw|0,(i*61.7+t*(24+s*15))%vh|0,(s>2?2:1)+i%2,(s>2?2:1)+i%2);}g.globalAlpha=1;}
     if(wx==="rain"){g.fillStyle="#cfe6ff";g.globalAlpha=.55;for(let i=0;i<vw*vh/1500;i++)g.fillRect(((i*83.1-t*90)%vw+vw)%vw|0,((i*47.9+t*420)%vh+vh)%vh|0,1,7);g.globalAlpha=1;}
     else if(wx==="wind"&&!l)for(let i=0;i<14;i++){g.fillStyle=["#8edc68","#ffe88c","#ffc0da"][i%3];g.fillRect(((i*131.7+t*96)%vw)|0,((i*71.3+Math.sin(t*2+i)*12+t*12)%vh)|0,3,2);}
   }
