@@ -1094,10 +1094,10 @@
   let introT=0;
   function introShow(){
     clearInterval(introT);if(!ui.intro)return;TS().loadPoses?.();
-    const Q=TS().POSE,W=[1,0,2,0],still=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||document.documentElement.classList.contains("hh-lite");
-    const L=[...["down","left","up","right"].flatMap(d=>[...W,...W].map(f=>[d,f])),...Array.from({length:16},(_,i)=>["left",Q.run+i%8]),...Array.from({length:8},(_,i)=>["down",i%2?Q.wave2:Q.wave1])];let i=0;
+    const Q=TS().POSE,W=[...Array(8)].map((_,i)=>Q.walk+i),still=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||document.documentElement.classList.contains("hh-lite");
+    const L=[...["down","left","up","right"].flatMap(d=>[...W,...W].map(f=>[d,f])),...Array.from({length:16},(_,i)=>["left",Q.run+i%8]),...Array.from({length:16},(_,i)=>["down",Q.wave+i%4])];let i=0;
     const f=()=>{const c=root.querySelector("[data-introcv]");if(!c||root.hidden){clearInterval(introT);return;}const [d,fr]=still?["down",0]:L[i++%L.length],g=c.getContext("2d");g.clearRect(0,0,c.width,c.height);g.drawImage(TS().canvas(ui.pick||myLook(),d,fr),0,0);};
-    f();introT=setInterval(f,still?600:150);
+    f();introT=setInterval(f,still?600:80);
   }
   /* escolha do boneco */
   function looksModal(){
@@ -1413,7 +1413,7 @@
   function paintWorld(){const el=root.querySelector(".w8-info");if(el)el.innerHTML=worldInfo();}
   const foodChip=()=>{const F=window.hhFood,A=F?.active()||[];return A.length?`<span class="w8-sky w8-food" title="${esc(A.map(a=>`${F.FX[a.k].n}: ${F.FX[a.k].d}`).join(". "))}">${A.map(a=>`${F.FX[a.k].ic}<small>${fmtTime(a.end-Date.now())}</small>`).join("")}</span>`:"";};
   /* botão de como andar: mostra o modo atual */
-  const andaBtn=()=>{const k=W8()?.modo()||"walk",im=/bike|skate/.test(k)&&window.hhTrainerSprites?.wheels?.(myLook(),"left",k==="bike"?0:5);return `<button type="button" class="opt" data-ex="wrun" aria-pressed="${k!=="walk"}" title="Como andar: correr (Shift), patins (N), bicicleta (B)"><i>${im?`<img class="w8-roda" src="${im.toDataURL()}" alt="">`:I8("it_shoes",32)}</i><span>${({walk:"Andar",run:"Correr",skate:"Patins",bike:"Bike"})[k]}</span></button>`;};
+  const andaBtn=()=>{const k=W8()?.modo()||"walk",im=/bike|skate/.test(k)&&window.hhTrainerSprites?.wheels?.(myLook(),"left",k==="bike"?0:8);return `<button type="button" class="opt" data-ex="wrun" aria-pressed="${k!=="walk"}" title="Como andar: correr (Shift), patins (N), bicicleta (B)"><i>${im?`<img class="w8-roda" src="${im.toDataURL()}" alt="">`:I8("it_shoes",32)}</i><span>${({walk:"Andar",run:"Correr",skate:"Patins",bike:"Bike"})[k]}</span></button>`;};
   function worldView(){
     const c=cond(),ts=teamState();
     return `<div class="w8-wrap"><span data-worldslot></span>
@@ -1565,5 +1565,5 @@
   function refreshHub(){try{if(!document.getElementById("hhArena")?.hidden)document.dispatchEvent(new CustomEvent("hh:render"));}catch(e){}}
   /* Modo Mestre compartilhado com a Mochila (Baú do Mestre) */
   window.hhGm={isOn:()=>!!gm.on,async unlock(pwd){let h="";try{h=await sha("hh-gm:"+pwd);}catch(e){}if(h!==GM_HASH)return false;gm.on=true;gmSave();try{render();}catch(e){}return true;},lock(){gm.on=false;gmSave();}};
-  window.hhExplore={tireFish,fishVida,restore({vida=0,team:tm=false}={}){if(vida)setHp(hpNow()+Math.ceil(maxHp()*vida));if(tm&&X().exp)X().exp.teamHp={};paintHp();save();},open,close,accept,REGIONS,hpNow,maxHp,get state(){return X();}};
+  window.hhExplore={look:()=>myLook(),tireFish,fishVida,restore({vida=0,team:tm=false}={}){if(vida)setHp(hpNow()+Math.ceil(maxHp()*vida));if(tm&&X().exp)X().exp.teamHp={};paintHp();save();},open,close,accept,REGIONS,hpNow,maxHp,get state(){return X();}};
 })();

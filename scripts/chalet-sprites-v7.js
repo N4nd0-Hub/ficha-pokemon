@@ -5,7 +5,7 @@
    quadros: 0 parado, 1 e 2 passos, 3 piscando. Enquanto ela carrega (ou se
    falhar), vale o desenho por código de 16×24, ampliado.
    API: hhTrainerSprites.list (Chalé) · all (Exploração) · canvas/url(id,dir,quadro)
-        · strip(id,dir) = passo completo em 4 quadros
+        · strip(id,dir) = passo completo em 8 quadros · still(t) = quadro de parado
    ============================================================ */
 (function(){
   "use strict";
@@ -91,29 +91,35 @@
   const OUTFITS=["frio","natal","banho"],DRESSED=["virgil","faye","juniper","owen","adson","kiichi","lyra","kleon","adrien","haruto"];
   const ALL=[...LIST,...EXTRA,...GMS];for(const b of DRESSED){const c=ALL.find(q=>q.id===b);for(const k of OUTFITS)ALL.push({...c,id:`${b}:${k}`,outfit:k,base:b});}
   const ORDER=["virgil","faye","juniper","owen","adson","kiichi","ranger","scout","lyra","kleon","adrien",...DRESSED.filter(b=>b!=="haruto").flatMap(b=>["frio","natal"].map(k=>`${b}:${k}`)),"haruto","haruto:frio","haruto:natal",...DRESSED.map(b=>`${b}:banho`)],COL={down:0,left:4,right:4,up:8};
-  const sheet=new Image(),poses=new Image(),runs=new Image(),rests=new Image();let sheetOk=false,posesOk=false,runsOk=false,restsOk=false;
+  const sheet=new Image(),poses=new Image(),runs=new Image(),rests=new Image(),flows=new Image();let sheetOk=false,posesOk=false,runsOk=false,restsOk=false,flowOk=false;
   const POSE={run1:4,run2:5,up:6,rod:7,ride:8,swim1:9,swim2:10,sleep:11,wave1:12,wave2:13,run:14,   // run: 14 a 21, ciclo de 8 quadros
-    floor:22,cross:23,hug:24,chair:25,clap1:26,clap2:27,cry:28,armsx:29,point:30,think:31};   // sentar e gestos: trainer-rest.png
+    floor:22,cross:23,hug:24,chair:25,clap1:26,clap2:27,cry:28,armsx:29,point:30,think:31,
+    walk:32,idle:40,swim:44,wave:50,clap:54,weep:58,blink:60};   // sentar e gestos: trainer-rest.png
   function loadPoses(){if(poses.src)return;poses.onload=()=>{posesOk=true;for(const [key,c] of cache){const [id,dir,fr]=key.split("|");if(fr>=4&&fr<14)paintSheet(c,id,dir,Number(fr));}};poses.src="assets/chalet/trainer-poses.png?v=20261224av1";
     runs.onload=()=>{runsOk=true;for(const [key,c] of cache){const [id,dir,fr]=key.split("|");if(fr>=14&&fr<22)paintSheet(c,id,dir,Number(fr));}};runs.src="assets/chalet/trainer-run.png?v=20261224av1";
-    rests.onload=()=>{restsOk=true;for(const [key,c] of cache){const [id,dir,fr]=key.split("|");if(fr>=22)paintSheet(c,id,dir,Number(fr));}};rests.src="assets/chalet/trainer-rest.png?v=20261224av1";}
+    rests.onload=()=>{restsOk=true;for(const [key,c] of cache){const [id,dir,fr]=key.split("|");if(fr>=22)paintSheet(c,id,dir,Number(fr));}};rests.src="assets/chalet/trainer-rest.png?v=20261224av1";
+    flows.onload=()=>{flowOk=true;for(const key of [...cache.keys()])if(Number(key.split("|")[2])>=32)cache.delete(key);urls.clear();strips.clear();};flows.src="assets/chalet/trainer-flow.png?v=20261224az1";}
+  /* enquanto a folha nova não chega, cada quadro dela cai no mais parecido das antigas */
+  const OLD=f=>f<40?[1,1,0,0,2,2,0,0][f-32]:f<44?0:f<50?9+((f-44)/3|0):f<54?12+((f-50)/2|0):f<58?26+((f-54)%2):f<60?28:3;
+  /* parado: respira devagar e pisca de vez em quando. t em segundos */
+  function still(t){if(!flowOk)return t%3.6<.12?3:0;const c=t/2.4,p=c%1*2.4;return Math.floor(c)%2&&p<.13?60:40+[0,0,0,1,2,2,2,3][Math.floor(c%1*8)];}
   function paintSheet(c,id,dir,frame){
     const row=ORDER.indexOf(id);if(row<0||!sheetOk)return false;
     const g=c.getContext("2d");g.clearRect(0,0,SW,SH);g.imageSmoothingEnabled=false;
     // quadros 4 em diante são as poses do mundo (correr, erguer, pescar, montar, nadar, dormir, acenar)
-    if(frame>=22&&!restsOk)frame=frame<=25?8:0;const rest=frame>=22;
-    if(!rest&&frame>=14&&!runsOk)frame=4+(Math.floor((frame-14)/4)&1);const run=!rest&&frame>=14,pose=!run&&!rest&&frame>=4&&posesOk;if(!run&&!rest&&frame>=4&&!pose)frame=0;g.save();
+    if(frame>=32&&!flowOk)frame=OLD(frame);const flow=frame>=32;if(!flow&&frame>=22&&!restsOk)frame=frame<=25?8:0;const rest=!flow&&frame>=22;
+    if(!flow&&!rest&&frame>=14&&!runsOk)frame=4+(Math.floor((frame-14)/4)&1);const run=!flow&&!rest&&frame>=14,pose=!flow&&!run&&!rest&&frame>=4&&posesOk;if(!flow&&!run&&!rest&&frame>=4&&!pose)frame=0;g.save();
     if(dir==="right"){g.translate(SW,0);g.scale(-1,1);}
-    if(rest)g.drawImage(rests,(({down:0,left:10,right:10,up:20})[dir]+Math.min(9,frame-22))*SW,row*SH,SW,SH,0,0,SW,SH);else if(run)g.drawImage(runs,(({down:0,left:8,right:8,up:16})[dir]+Math.min(7,frame-14))*SW,row*SH,SW,SH,0,0,SW,SH);else if(pose)g.drawImage(poses,(({down:0,left:10,right:10,up:20})[dir]+Math.min(9,frame-4))*SW,row*SH,SW,SH,0,0,SW,SH);else g.drawImage(sheet,((COL[dir]??0)+Math.max(0,Math.min(3,frame|0)))*SW,row*SH,SW,SH,0,0,SW,SH);g.restore();return true;
+    if(flow)g.drawImage(flows,(({down:0,left:29,right:29,up:58})[dir]+Math.min(28,frame-32))*SW,row*SH,SW,SH,0,0,SW,SH);else if(rest)g.drawImage(rests,(({down:0,left:10,right:10,up:20})[dir]+Math.min(9,frame-22))*SW,row*SH,SW,SH,0,0,SW,SH);else if(run)g.drawImage(runs,(({down:0,left:8,right:8,up:16})[dir]+Math.min(7,frame-14))*SW,row*SH,SW,SH,0,0,SW,SH);else if(pose)g.drawImage(poses,(({down:0,left:10,right:10,up:20})[dir]+Math.min(9,frame-4))*SW,row*SH,SW,SH,0,0,SW,SH);else g.drawImage(sheet,((COL[dir]??0)+Math.max(0,Math.min(3,frame|0)))*SW,row*SH,SW,SH,0,0,SW,SH);g.restore();return true;
   }
   sheet.onload=()=>{sheetOk=true;
     for(const [key,c] of cache){const [id,dir,fr]=key.split("|");paintSheet(c,id,dir,Number(fr));}
     urls.clear();strips.clear();try{dispatchEvent(new CustomEvent("hh:trainer-sprites"));}catch(e){}};
   sheet.src="assets/chalet/trainers-v2.png?v=20261224av1";
-  /* de rodas: quadros de 48 × 60 (0 a 3 bicicleta, 4 a 7 patins). null enquanto a folha não chega */
+  /* de rodas: quadros de 48 × 60 (0 a 7 bicicleta, 8 a 15 patins). null enquanto a folha não chega */
   const whl=new Image(),wCache=new Map();
-  function wheels(id,dir="down",f=0){if(!whl.src)whl.src="assets/chalet/trainer-wheels.png?v=20261224aw1";if(!whl.complete||!whl.naturalWidth)return null;const row=ORDER.indexOf(id);if(row<0)return null;
-    const key=`${id}|${dir}|${f}`;let c=wCache.get(key);if(c)return c;c=document.createElement("canvas");c.width=48;c.height=60;const g=c.getContext("2d");if(dir==="right"){g.translate(48,0);g.scale(-1,1);}g.drawImage(whl,(({down:0,left:8,right:8,up:16})[dir]+f)*48,row*60,48,60,0,0,48,60);wCache.set(key,c);return c;}
+  function wheels(id,dir="down",f=0){if(!whl.src)whl.src="assets/chalet/trainer-wheels.png?v=20261224az1";if(!whl.complete||!whl.naturalWidth)return null;const row=ORDER.indexOf(id);if(row<0)return null;
+    const key=`${id}|${dir}|${f}`;let c=wCache.get(key);if(c)return c;c=document.createElement("canvas");c.width=48;c.height=60;const g=c.getContext("2d");if(dir==="right"){g.translate(48,0);g.scale(-1,1);}g.drawImage(whl,(({down:0,left:16,right:16,up:32})[dir]+f)*48,row*60,48,60,0,0,48,60);wCache.set(key,c);return c;}
   const cache=new Map(),urls=new Map();
   function canvas(id,dir="down",frame=0){
     const key=`${id}|${dir}|${frame}`;let c=cache.get(key);if(c)return c;
@@ -142,6 +148,6 @@
     const url=(id,dir="down",frame=0)=>{const k=`${id}|${dir}|${frame}`;let u=urls.get(k);if(!u){u=canvas(id,dir,frame).toDataURL();urls.set(k,u);}return u;};
   const byName=n=>{const f=String(n||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();return LIST.find(x=>f===x.id||f.split(/\s+/).includes(x.id)||f.startsWith(x.id))||null;};
   const strips=new Map();
-  function strip(id,dir="down"){const k=id+"|"+dir;let u=strips.get(k);if(!u){const c=document.createElement("canvas");c.width=SW*4;c.height=SH;const g=c.getContext("2d");[1,0,2,0].forEach((f,i)=>g.drawImage(canvas(id,dir,f),i*SW,0));u=c.toDataURL();strips.set(k,u);}return u;}
-  window.hhTrainerSprites={wheels,POSE,loadPoses,list:LIST,gms:GMS,all:ALL,canvas,url,strip,byName,outfits:b=>DRESSED.includes(b)?OUTFITS:[],W:SW,H:SH};
+  function strip(id,dir="down"){const k=id+"|"+dir;let u=strips.get(k);if(!u){const c=document.createElement("canvas");c.width=SW*8;c.height=SH;const g=c.getContext("2d");for(let i=0;i<8;i++)g.drawImage(canvas(id,dir,POSE.walk+i),i*SW,0);u=c.toDataURL();strips.set(k,u);}return u;}
+  window.hhTrainerSprites={wheels,still,POSE,loadPoses,list:LIST,gms:GMS,all:ALL,canvas,url,strip,byName,outfits:b=>DRESSED.includes(b)?OUTFITS:[],W:SW,H:SH};
 })();
