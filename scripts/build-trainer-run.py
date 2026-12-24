@@ -34,7 +34,7 @@ def legs_front(F, c, f):
         if c.get("boot"): c["boot"](F, x, bot, "f")
 
 def limb(F, c, pts, r, long, dark=False):
-    s = SKIN[c["skin"]]; s = far(s) if dark else s; r = far(r) if dark else r; e, q = pts[-1], pts[-2]
+    s = SKIN[c.get("hand", c["skin"])]; s = far(s) if dark else s; r = far(r) if dark else r; e, q = pts[-1], pts[-2]
     F.add(Lay(s).limb(pts + [(e[0] + (e[0] - q[0]) * .22, e[1] + (e[1] - q[1]) * .22)], 4, s))
     if long: F.add(Lay(r).limb(pts if long >= 8 else [pts[0], ((pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2)], 4, r))
 def arm(F, c, dy, k, r, long, dark=False):

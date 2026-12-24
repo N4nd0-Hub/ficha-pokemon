@@ -378,12 +378,12 @@
   /* ---------- Lyra, Kleon e Adrien: moram na Casa da Vila e passeiam por perto ---------- */
   const VILA=[{id:"lyra",n:"Lyra",z:"z-vlyra",say:["Fica à vontade. Só não mexe no meu violão.","A mesa anda caprichando neste sítio, hein?","Se cansar da estrada, tem sofá aqui."]},{id:"kleon",n:"Kleon",z:"z-vkleon",say:["As plantas daqui estão mais bonitas a cada dia.","Já deu água para a horta hoje?","Tem um quarto vago aqui. Quem será que vem?"]},{id:"adrien",n:"Adrien",z:"z-vadrien",say:["Eu estava lendo sobre os ventos de Helikon.","Aquela Rua dos Lotes vai longe, pode anotar.","Silêncio bom, o desta casa."]}];
   /* se o Mestre está jogando com um deles, ele não aparece em dobro */
-  const asPlayer=id=>HOOKS.look()===id||(W().peers||[]).some(o=>o.look===id&&o.map);
+  const bs=id=>String(id||"").split(":")[0],asPlayer=id=>bs(HOOKS.look())===bs(id)||(W().peers||[]).some(o=>bs(o.look)===bs(id)&&o.map);
   function vilaPeople(m){if(m.id==="sitio-academia")return [{id:"carateca",nm:"Instrutor",x:13,y:6,face:"down",walk:0,say:[A().acad.all().length?"Postura firme! Eles estão indo bem.":"O tatame está vazio. Traga alguém para treinar!"],act:"academia"}];if(m.id!=="sitio"&&m.id!=="sitio-vila")return [];const nt=dayTk()==="night",sl=Math.floor(now()/(2*H)),L=[];
     VILA.forEach((q,i)=>{if(asPlayer(q.id))return;const r=h2(sl,i,55),at=nt||r<.3?q.z:r<.65?"z-vsala":"fora";let p=null;
       if(m.id==="sitio"){if(at!=="fora")return;const S_=[];for(let y=28;y<35;y++)for(let x=62;x<71;x++)if(m.reach[y*m.w+x]&&!m.solid[y*m.w+x]&&!m.warps.has(y*m.w+x)&&!L.some(o=>o.x===x&&o.y===y))S_.push([x,y]);p=S_[Math.floor(h2(sl,i,56)*S_.length)];}
       else if(at!=="fora"){const S_=(CA()?.spots(at)||[]).filter(([x,y])=>!L.some(o=>o.x===x&&o.y===y));p=S_[Math.floor(h2(sl,i,57)*S_.length)];}
-      if(p)L.push({id:"vila-"+q.id,skin:q.id,nm:q.n,x:p[0],y:p[1],face:"down",walk:nt?0:2,say:[q.say[Math.floor(h2(sl,i,58)*q.say.length)]]});});return L;}
+      if(p)L.push({id:"vila-"+q.id,skin:natal()?q.id+":natal":q.id,nm:q.n,x:p[0],y:p[1],face:"down",walk:nt?0:2,say:[q.say[Math.floor(h2(sl,i,58)*q.say.length)]]});});return L;}
   const vilaSync=()=>{for(const n of [...(W().people?.()||[])])if(n.skin&&asPlayer(n.skin))W().despawn(n);};
   function obra(k){const o=OBRAS[k];if(!o||S.cells["o:"+k])return;const have=Object.entries(o.c).every(([q,n])=>(S.store[q]||0)>=n),cost=Object.entries(o.c).map(([q,n])=>`${n} de ${MN[q].toLowerCase()} (tem ${S.store[q]||0})`).join(", ");
     W().say(o.n,[o.d,`Precisa de ${cost}.`],v=>{if(v!=="y")return;const i=pay(o.c);if(!i)return;busyFx(()=>finish(k,i));},have?[["y","Construir"],["n","Agora não"]]:undefined);}
@@ -509,7 +509,7 @@
   const HOOKS={
     open:()=>on,blocked:()=>!on||hidden()||!!ui.modal||!!ui.pory||!S.loaded||!!CA()?.editing,ghost:()=>!!window.hhParty?.hidden&&gm(),gm,
     channel:()=>on?`hh-sitio-${mesa()?.state?.mesa||mesa()?.state?.gmCode||""}`:"",
-    name:()=>A()?.myName?.()||"",look:()=>{const c=A(),a=c?.avatarOf?.();return (a&&TS()?.all?.some(q=>q.id===a)?a:TS()?.byName?.(c?.myName?.())?.id)||(gm()?"lyra":"ranger");},life:()=>null,
+    name:()=>A()?.myName?.()||"",look:()=>{const c=A(),a=c?.avatarOf?.(),id=(a&&TS()?.all?.some(q=>q.id===a)?a:TS()?.byName?.(c?.myName?.())?.id)||(gm()?"lyra":"ranger");return window.hhRoupa?.dress(id)||id;},life:()=>null,
     cond:()=>({wk:skyNow(),tk:dayTk()}),known:()=>true,
     follow(){const p=team().find(q=>Number(q.apiData?.pokemonId||0)>0)||team()[0];if(!p)return null;const id=(()=>{try{return Number(officialPokedexId(p))||0;}catch(e){return 0;}})(),u=A()?.pImg?.(p)||p.imageUrl||"";const S_="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/";return {key:p.id+u.slice(-20),id,shiny:!!p.shiny,urls:[...(id&&id<=807?[`${S_}versions/generation-vii/icons/${id}.png`]:[]),...(id&&id<=905?[`${S_}versions/generation-viii/icons/${id}.png`]:[]),...(id?[`${S_}${id}.png`]:[]),u].filter(Boolean)};},
     pet(){},surfer,fished,use(m,x,y,a){if(!m.casa)return use(m,x,y,a);const r=RS.find(q=>q.map===m.id&&Math.round(q.px/T)===x&&Math.round(q.py/T)===y);if(r){pet(r);return true;}return CA().use(m,x,y,a);},
@@ -549,5 +549,5 @@
   let mm=null,mk="",mb=null;
   function menuMap(){const f=A()?.state?flags():{},k=JSON.stringify(f);if(!mm||k!==mk){const old=window.hhSitioFlags;window.hhSitioFlags=f;mm=window.hhWorldDefs.sitio();window.hhSitioFlags=old;mk=k;mb=mm.solid.slice();mm.key=k;}return mm;}
   const menuScene=()=>{const m=menuMap();return {m,D:compose(m,mb)};};
-  window.hhSitio={missions:()=>S.loaded?missions():null,missGet,lotCrops,reflag(){refresh();},open,close,rebase,stock,autoWork,role,$:{hud,modal,closeModal},get store(){return S.store;},icon,info:info_,buildObra,deliver,pull,menuScene,draw:H_draw,step:stepRes,sync:syncRes,wxAt,natal,skyNow,dayTk,get on(){return on;},_:{S,ui,refresh,grown,durOf,probe,use,change,pull,flush,BUILD,OBRAS,get RS(){return RS;},get OCC(){return OCC;},hits,order,wxAt,set wx(v){fakeWx=v;}}};
+  window.hhSitio={missions:()=>S.loaded?missions():null,missGet,lotCrops,reflag(){refresh();},open,close,rebase,stock,autoWork,role,$:{hud,modal,closeModal},get store(){return S.store;},icon,info:info_,buildObra,deliver,pull,menuScene,draw:H_draw,step:stepRes,sync:syncRes,wxAt,natal,skyNow,dayTk,get on(){return on;},_:{look:()=>HOOKS.look(),S,ui,refresh,grown,durOf,probe,use,change,pull,flush,BUILD,OBRAS,get RS(){return RS;},get OCC(){return OCC;},hits,order,wxAt,set wx(v){fakeWx=v;}}};
 })();

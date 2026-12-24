@@ -183,7 +183,7 @@ def torso_side(F, c, dy, r=None):
     F.add(Lay(r).spans(23 + dy, [(12, 18), (11, 19), (11, 20)] + [(11, 20)] * 6 + [(12, 20), (12, 20)], r))
 
 def arms_front(F, c, dy, f, r=None, hand=True, long=8):
-    r = r or c["sleeve"]; s = SKIN[c["skin"]]
+    r = r or c["sleeve"]; s = SKIN[c.get("hand", c["skin"])]
     for x, d in ((6, -1 if f == 1 else 1 if f == 2 else 0), (22, 1 if f == 1 else -1 if f == 2 else 0)):
         y = 24 + dy; L = Lay(r); rows = [(x + 1, x + 3) if x < 10 else (x, x + 2)] + [(x, x + 3)] * (long + d)
         if long < 8:   # manga curta: pele no resto
@@ -192,7 +192,7 @@ def arms_front(F, c, dy, f, r=None, hand=True, long=8):
         if long > 0: L.spans(y, rows, r); F.add(L)
 
 def arm_side(F, c, dy, f, r=None, long=8):
-    r = r or c["sleeve"]; s = SKIN[c["skin"]]; y = 25 + dy
+    r = r or c["sleeve"]; s = SKIN[c.get("hand", c["skin"])]; y = 25 + dy
     d = {0: 0, 3: 0, 1: 4, 2: -4}[f]; sh = (16, y); el = (16 + d * .4, y + 4); hd = (16 + d, y + 8)
     F.add(Lay(s).limb([sh, el, hd, (hd[0], hd[1] + 1)], 3, s))
     if long: F.add(Lay(r).limb([sh, el, hd], 4, r).cut(lambda a, b: b > y + long - 1))
@@ -576,6 +576,174 @@ CH = {
     "kleon": dict(fn=kleon, skin="light", eye="#7cd42c", blush=hx("#ffb8a8"), shirt=WHITE, sleeve=KS, pants=WHITE, lower=ramp("#c8f47c", "#7ccc3c", "#54a030", "#387828", "#143814"), split=39, shoe=WHITE, sole="#2a2834", boot=dots_, post=kleon_post),
     "adrien": dict(fn=adrien, skin="fair", eye="#e8b830", shirt=ramp("#ffffff", "#f4f1ec", "#d2ccc8", "#a49ea2", "#4a4450"), sleeve=ramp("#ffffff", "#f4f1ec", "#d2ccc8", "#a49ea2", "#4a4450"), pants=ramp("#5a6688", "#3c4664", "#2c344c", "#202638", "#0f121c"), lower=ramp("#5a6688", "#3c4664", "#2c344c", "#202638", "#0f121c"), split=99, shoe=ramp("#a87850", "#744c34", "#543626", "#3c261c", "#1c100c"), sole="#2c1c16"),
 }
+# ---------------------------------------------------------------- roupas (frio e Natal)
+# O boneco é o mesmo: o desenho original roda com um filtro que só deixa passar rosto e cabelo,
+# e a roupa nova entra no lugar da antiga, com as cores de cada um. ID da linha: "faye:natal".
+HAIR = {"virgil": ["#140e1c"], "faye": ["#4c3070"], "juniper": ["#22400f"], "owen": ["#0e0d13"], "adson": ["#523210"], "kiichi": ["#401408", "#4e1c3c"], "lyra": ["#141a44"], "kleon": ["#173c1c"], "adrien": ["#182c48"]}
+class Veil:
+    """Fig que esconde a roupa original"""
+    def __init__(s, F, hair, skin): s.F, s.hair, s.skin, s.on, s.head = F, hair, skin, 0, False
+    @property
+    def g(s): return s.F.g
+    def add(s, lay, line=True):
+        if s.on or lay.line in s.hair or (s.head and lay.line == s.skin): s.F.add(lay, line)
+        return s
+
+FUR = ramp("#ffffff", "#f3f5fb", "#d2d8e8", "#a8b0c8", "#4a5070")
+def fuzz(L, pts, r=FUR):
+    for i, (x, y) in enumerate(pts): L.dot(x, y, r[0] if i % 3 == 0 else r[1] if i % 3 == 1 else r[2])
+    return L
+
+def coat_body(F, d, c, dy):
+    o = c["out"]; r = o["coat"]; tr = o["trim"]; k = o["cut"]; end = {"puffer": 34, "santa": 36, "long": 38}[k]; n = end - 23 + 1
+    if d == "l": rows = [(12, 18), (11, 19), (11, 20)] + [(11, 20)] * (n - 5) + [(10, 21)] * 2; a, b = 10, 21
+    else: rows = [(12, 19), (10, 21), (9, 22)] + [(9, 22)] * (n - 5) + [(8, 23)] * 2; a, b = 8, 23
+    L = Lay(r).spans(23 + dy, rows, r, 1, 3); mid = 11 if d == "l" else 15
+    if k == "puffer":   # gomos
+        for y in (26, 29, 32):
+            for x in range(a, b + 1):
+                if (x, y + dy) in L.p: L.p[(x, y + dy)] = r[3]
+                if (x, y + 1 + dy) in L.p and x < b - 3: L.p[(x, y + 1 + dy)] = r[0] if x < b - 7 else r[1]
+        F.add(L); F.add(Lay(tr).flat(a, end + dy, b, end + dy, tr[1]).flat(b - 2, end + dy, b, end + dy, tr[2]), False)
+        if d == "d": F.add(Lay(tr).flat(15, 25 + dy, 16, end - 1 + dy, tr[2]).dots([(15, y + dy) for y in range(25, end, 2)], tr[0]), False)
+        if d == "l": F.add(Lay(tr).flat(11, 25 + dy, 11, end - 1 + dy, tr[2]), False)
+    elif k == "santa":  # casaco com barra de pelo, cinto e fivela
+        F.add(L); be = o.get("belt", BLACK); H = Lay(FUR); fuzz(H, [(x, y + dy) for y in (end, end + 1) for x in range(a, b + 1)])
+        if d == "d": fuzz(H, [(x, y + dy) for y in range(24, end) for x in (15, 16)])
+        if d == "l": fuzz(H, [(x, y + dy) for y in range(24, end) for x in (11, 12)])
+        F.add(H); x0, x1 = (11, 20) if d == "l" else (9, 22); F.add(Lay(be).flat(x0, 30 + dy, x1, 31 + dy, be[1]).flat(x0, 31 + dy, x1, 31 + dy, be[2]), False)
+        if d == "d": F.add(Lay(tr).flat(14, 29 + dy, 17, 32 + dy, tr[1]).flat(15, 30 + dy, 16, 31 + dy, be[2]).dots([(14, 29 + dy), (15, 29 + dy)], tr[0]).dots([(17, 32 + dy), (16, 32 + dy)], tr[3]), False)
+        if d == "l": F.add(Lay(tr).flat(10, 29 + dy, 12, 32 + dy, tr[1]).dot(11, 30 + dy, be[2]).dot(11, 31 + dy, be[2]).dot(10, 29 + dy, tr[0]), False)
+    else:               # sobretudo com botões e barra na cor de detalhe
+        F.add(L); F.add(Lay(tr).flat(a, end - 1 + dy, b, end - 1 + dy, tr[1]).flat(b - 3, end - 1 + dy, b, end - 1 + dy, tr[2]), False)
+        if d == "d":
+            F.add(Lay(r).dots([(16, y + dy) for y in range(26, end + 1)], r[3]), False)
+            F.add(Lay(tr).dots([(x, y + dy) for x in (13, 18) for y in (27, 30, 33)], tr[0]), False); F.add(Lay(r).flat(10, 32 + dy, 12, 32 + dy, r[3]).flat(19, 32 + dy, 21, 32 + dy, r[3]), False)
+        elif d == "u": F.add(Lay(r).dots([(15, y + dy) for y in range(31, end + 1)], r[3]).flat(11, 30 + dy, 20, 30 + dy, r[3]), False)
+        else: F.add(Lay(tr).dots([(12, y + dy) for y in (27, 30, 33)], tr[0]).dots([(17, 32 + dy), (18, 32 + dy), (19, 32 + dy)], r[3]), False)
+
+def collar(F, d, c, dy):
+    o = c["out"]; sc = o.get("scarf")
+    if o.get("fur"):
+        L = Lay(FUR); rows = [(9, 20), (9, 21), (10, 20)] if d == "l" else [(9, 22), (8, 23), (8, 23), (11, 20)]
+        F.add(fuzz(L, [(x, 22 + i + dy) for i, (a, b) in enumerate(rows) for x in range(a, b + 1)]))
+    if not sc: return
+    st = o.get("stripe"); L = Lay(sc)
+    if d == "l": L.spans(26 + dy, [(17, 20)] * 6, sc).spans(22 + dy, [(10, 20), (9, 21), (9, 21), (10, 20)], sc)
+    elif d == "u": L.spans(26 + dy, [(11, 14)] * 6, sc).spans(22 + dy, [(9, 22), (8, 23), (8, 23), (10, 21)], sc)
+    else: L.spans(26 + dy, [(17, 20)] * 7, sc).spans(22 + dy, [(9, 22), (8, 23), (8, 23), (10, 21)], sc)
+    tail = {"l": (17, 20, 31), "u": (11, 14, 31), "d": (17, 20, 32)}[d]
+    if st:
+        for x in range(tail[0], tail[1] + 1):
+            for y in (27, 29): L.p[(x, y + dy)] = st[1] if x < tail[1] else st[2]
+        for x in range(8, 24):
+            if (x, 24 + dy) in L.p and x % 5 < 2:
+                for y in (22, 23, 24, 25):
+                    if (x, y + dy) in L.p: L.p[(x, y + dy)] = st[1]
+    for x in range(tail[0], tail[1] + 1, 2): L.dot(x, tail[2] + 1 + dy, sc[1])
+    F.add(L)
+    if o.get("bell") and d != "u": x = 14 if d == "d" else 10; F.add(Lay(GOLDB).ell(x + 1, 27 + dy, 1.9, 1.9, GOLDB).dot(x + 1, 28 + dy, GOLDB[4]))
+GOLDB = ramp("#fff0a0", "#f4c63c", "#c8902c", "#8c6020", "#442c10")
+
+def headwear(F, d, c, dy):
+    o = c["out"]; k = o.get("hat"); r = o.get("hatc"); q = o.get("hatd", FUR)
+    if not k: return
+    cx = 16 if d == "l" else 15.5; x0, x1 = (6, 26) if d == "l" else (5, 26)
+    if k == "muffs":    # arco e protetor de orelha; o cabelo aparece
+        if d == "l": F.add(Lay(q).spans(3 + dy, [(16, 18)] * 9, q)); F.add(Lay(r).ell(17.5, 15 + dy, 3.6, 4, r).ell(16.6, 14 + dy, 1.6, 1.8, [r[0]] * 5)); return
+        T = Lay(q)
+        for x in range(4, 28):
+            v = (x - 15.5) / 12
+            if abs(v) <= 1:
+                y = 13 - 11 * (1 - v * v) ** .5
+                for j in range(2 if abs(v) < .8 else 4): T.dot(x, int(round(y)) + dy + j, q[1] if j == 0 else q[2])
+        F.add(T); [F.add(Lay(r).ell(x, 15 + dy, 3.4, 4, r)) for x in (4.6, 26.4)]; return
+    for key in [p for p in F.g if p[1] < 9 + dy]: del F.F.g[key]   # nada de cabelo por cima da touca
+    if k == "beanie":
+        L = Lay(r).ell(cx, 9.6 + dy, 10.6, 8.2, r, y1=8 + dy)
+        for x in range(x0 + 2, x1, 3): L.streak([(x, 2 + dy), (x, 8 + dy)], r[2])
+        F.add(L); B = Lay(q).spans(7 + dy, [(x0, x1), (x0 - 1, x1 + 1), (x0, x1)], q)
+        for x in range(x0, x1 + 1, 2): B.streak([(x, 7 + dy), (x, 9 + dy)], q[2])
+        F.add(B); F.add(fuzz(Lay(FUR).ell(cx, 1.6 + dy, 2.8, 2.4, FUR), []) if not o.get("pom") else Lay(o["pom"]).ell(cx, 1.6 + dy, 2.8, 2.4, o["pom"]))
+    elif k == "trapper":  # gorro de aba com pelo
+        F.add(Lay(r).ell(cx, 9.4 + dy, 10.4, 8, r, y1=8 + dy).streak([(cx, 1 + dy), (cx, 5 + dy)], r[2])); L = Lay(q)
+        if d == "l": fuzz(L, [(x, y + dy) for y in range(6, 10) for x in range(5, 27)] + [(x, y + dy) for y in range(10, 20) for x in range(16, 22)], q)
+        else: fuzz(L, [(x, y + dy) for y in range(6, 10) for x in range(5, 27)] + [(x, y + dy) for y in range(10, 20) for x in ((3, 4, 5, 6, 25, 26, 27, 28) if y < 18 else (4, 5, 26, 27))], q)
+        F.add(L)
+    else:                 # gorro de Natal: ponta caída, pompom e barra de pelo
+        L = Lay(r).ell(cx, 9 + dy, 10.4, 8.4, r, y1=7 + dy); s = -1 if d == "u" else 1; X = (lambda x: x) if s > 0 else (lambda x: 31 - x)
+        P = [(17, 1), (21, 1), (24, 3), (26, 6), (27, 10)]; T = Lay(r)
+        for (xa, ya), (xb, yb), w in zip(P, P[1:], (6, 5, 4, 3)):
+            for i in range(9):
+                x, y = xa + (xb - xa) * i / 8, ya + (yb - ya) * i / 8
+                for a in range(-w // 2, w // 2 + 1):
+                    for b in range(-w // 2, w // 2 + 1):
+                        if a * a + b * b <= w * w / 4 + .3: T.dot(X(int(round(x + a))), int(round(y + b)) + dy, r[1] if a + b < 1 else r[2] if a + b < 3 else r[3])
+        if o.get("hats"):
+            for LL in (L, T):
+                for (x, y), col in list(LL.p.items()):
+                    if ((y - dy) // 3) % 2 and col in r[:4]: LL.p[(x, y)] = o["hats"][r.index(col)]
+        L.streak([(12, 3 + dy), (9, 6 + dy)], r[0]); F.add(L); F.add(T); F.add(Lay(q).ell(X(27.5) if s > 0 else 3.5, 12 + dy, 2.7, 2.7, q))
+        B = Lay(q); fuzz(B, [(x, y + dy) for y, (a, b) in zip((7, 8, 9), ((x0, x1), (x0 - 1, x1 + 1), (x0, x1))) for x in range(a, b + 1)], q); F.add(B)
+
+def dressed(base):
+    def fn(F0, d, f, c, dy, bl):
+        G = globals(); names = ("legs_front", "legs_side", "torso_front", "torso_side", "arms_front", "arm_side", "head_front", "head_side"); old = {n: G[n] for n in names}
+        F = Veil(F0, [hx(v) for v in HAIR[base]], SKIN[c["skin"]][4])
+        def on(g):
+            def w(*a, **k):
+                F.on += 1
+                try: return g(*a, **k)
+                finally: F.on -= 1
+            return w
+        def nop(*a, **k): pass
+        def arms(g):
+            def w(F_, c_, dy_, f_, r=None, *a, **k):
+                coat_body(F, d, c, dy_); g(F, c, dy_, f_); cuffs(F, c); collar(F, d, c, dy_)
+            return on(w)
+        def head(g):
+            def w(*a, **k): g(*a, **k); F.head = True
+            return on(w)
+        G.update(legs_front=on(old["legs_front"]), legs_side=on(old["legs_side"]), torso_front=nop, torso_side=nop, arms_front=arms(old["arms_front"]), arm_side=arms(old["arm_side"]), head_front=head(old["head_front"]), head_side=head(old["head_side"]))
+        try: CH[base]["fn"](F, d, f, c, dy, bl); F.on = 1; headwear(F, d, c, dy)
+        finally: G.update(old)
+    return fn
+def cuffs(F, c):
+    """punho de pelo onde a manga encontra a luva, em qualquer pose"""
+    if c["out"]["cut"] == "puffer": return
+    gl = set(SKIN[c["hand"]][:4]); sl = set(c["sleeve"][:4]); g = F.g; hand = [k for k, v in g.items() if v in gl and k[1] < 42]
+    if not hand: return
+    for k in [k for k, v in g.items() if v in sl]:
+        if min(abs(k[0] - a) + abs(k[1] - b) for a, b in hand) <= 2 and any(abs(k[0] - a) <= 1 and abs(k[1] - b) <= 2 for a, b in hand): g[k] = FUR[1] if (k[0] + k[1]) % 3 else FUR[2]
+
+def warm(base, kind, **o):
+    b = CH[base]; key = f"{base}:{kind}"; SKIN["luva " + key] = [(r, g, min(255, b + 1)) for r, g, b in o["glove"]]; bt = o["boot"]
+    CH[key] = {**b, "fn": dressed(base), "shirt": o["coat"], "sleeve": o.get("sleeve", o["coat"]), "pants": o.get("pants", b["pants"]), "lower": bt, "split": 39, "shoe": bt, "sole": o.get("sole", b["sole"]), "hand": "luva " + key, "boot": lambda F, x, y, k: F.add(fuzz(Lay(FUR), [(q, y - 3) for q in (range(x - 1, x + 5) if k == "f" else range(x - 1, x + 4))], FUR), False), "post": None, "out": o}
+R_ = ramp
+NAVY = R_("#5a78d8", "#34489c", "#26356f", "#1c2650", "#10142e"); BEIGE = R_("#f6e6c4", "#e2cb9e", "#c0a274", "#96794f", "#4a3428"); LILAC = R_("#f6dcff", "#d8b0ee", "#b488d0", "#8c62ac", "#4c3070"); PINKF = R_("#ffb8e4", "#ee8ed0", "#cc62b0", "#9c4490", "#4c2058")
+MAG = R_("#f06a92", "#c83a66", "#98284e", "#6c1c3a", "#300a1c"); LIME = R_("#dcff8c", "#aee24c", "#7dba30", "#54881f", "#22400e"); REDO = R_("#f07864", "#c83e3c", "#9a2a32", "#701e28", "#320a14"); BLUO = R_("#a8cdf0", "#6c98cc", "#4a72a8", "#355482", "#182848"); TANB = R_("#eec070", "#c08c3c", "#94682a", "#6c4a20", "#30200c")
+PURA = R_("#c89cff", "#9450ea", "#6c34b8", "#4a2284", "#220e44"); TEALK = R_("#64c8cc", "#2c8c98", "#1f6874", "#164c58", "#08242c"); PNKK = R_("#ffc4d4", "#f590ac", "#cf6488", "#9c4468", "#4e1c3b"); BLUK = R_("#bfeaff", "#7cc4ea", "#4f97c8", "#36709e", "#173450")
+YEL = R_("#fff2a0", "#ffd23c", "#e0a028", "#a8701c", "#4a2c10"); CYA = R_("#b4fff6", "#4ee4f0", "#2cb0dc", "#2484bc", "#14446c"); BLUL = R_("#7f9cf4", "#4f68d8", "#3a4ab0", "#2c367e", "#141a45"); GRK = R_("#c8f47c", "#7ccc3c", "#54a030", "#387828", "#143814"); GOK = R_("#ffdc94", "#d89c48", "#ac7430", "#7c5020", "#3c2410")
+NAVA = R_("#5470b0", "#36508a", "#283c6c", "#1e2c50", "#0e1528"); APA = R_("#8cb0e8", "#5a86c8", "#40659c", "#2e4a78", "#14243f"); BROA = R_("#a87850", "#744c34", "#543626", "#3c261c", "#1c100c"); IVO = R_("#ffffff", "#f4f1ec", "#d2ccc8", "#a49ea2", "#4a4450"); DORG = R_("#7a4a2a", "#5a3420", "#442818", "#301c12", "#180c08")
+warm("virgil", "frio", cut="puffer", coat=BLACK, trim=ORANGE, scarf=GREY, hat="beanie", hatc=ORANGE, hatd=BLACK, pom=ORANGE, glove=GREY, boot=GREY)
+warm("virgil", "natal", cut="santa", coat=ORANGE, trim=GREY, belt=BLACK, fur=1, hat="santa", hatc=ORANGE, glove=BLACK, boot=BLACK, pants=BLACK)
+warm("faye", "frio", cut="long", coat=BEIGE, trim=NAVY, scarf=NAVY, stripe=WHITE, hat="muffs", hatc=PINKF, hatd=NAVY, glove=PINKF, boot=NAVY, pants=GREY)
+warm("faye", "natal", cut="santa", coat=NAVY, trim=YEL, belt=LILAC, fur=1, hat="santa", hatc=NAVY, glove=WHITE, boot=NAVY, pants=GREY)
+warm("juniper", "frio", cut="puffer", coat=BLACK, trim=MAG, scarf=MAG, stripe=BLACK, hat="beanie", hatc=BLACK, hatd=MAG, pom=MAG, glove=MAG, boot=BLACK)
+warm("juniper", "natal", cut="santa", coat=MAG, trim=WHITE, belt=BLACK, fur=1, hat="santa", hatc=MAG, glove=BLACK, boot=BLACK, pants=BLACK)
+warm("owen", "frio", cut="long", coat=REDO, trim=TANB, scarf=BLUO, hat="trapper", hatc=REDO, hatd=BEIGE, glove=BLUO, boot=TANB)
+warm("owen", "natal", cut="santa", coat=REDO, trim=YEL, belt=BLACK, scarf=BLUO, bell=1, hat="santa", hatc=REDO, glove=BLUO, boot=TANB)
+warm("adson", "frio", cut="long", coat=WHITE, trim=PURA, scarf=BLACK, stripe=PURA, hat="muffs", hatc=PURA, hatd=BLACK, glove=BLACK, boot=BLACK)
+warm("adson", "natal", cut="santa", coat=PURA, trim=WHITE, belt=BLACK, fur=1, hat="santa", hatc=PURA, glove=BLACK, boot=BLACK)
+warm("kiichi", "frio", cut="puffer", coat=TEALK, trim=PNKK, scarf=PNKK, stripe=BLUK, glove=PNKK, boot=BLACK)
+warm("kiichi", "natal", cut="santa", coat=TEALK, trim=YEL, belt=DORG, fur=1, hat="santa", hatc=PNKK, hats=BLUK, glove=WHITE, boot=BLACK)
+warm("lyra", "frio", cut="puffer", coat=BLACK, trim=CYA, scarf=YEL, stripe=BLACK, hat="muffs", hatc=YEL, hatd=BLACK, glove=CYA, boot=BLACK)
+warm("lyra", "natal", cut="santa", coat=BLUL, trim=YEL, belt=BLACK, fur=1, hat="santa", hatc=BLUL, glove=BLACK, boot=BLACK)
+warm("kleon", "frio", cut="long", coat=WHITE, trim=GOK, scarf=GRK, hat="muffs", hatc=GRK, hatd=GOK, glove=BLACK, boot=GRK)
+warm("kleon", "natal", cut="santa", coat=GRK, trim=GOK, belt=BLACK, scarf=WHITE, bell=1, hat="santa", hatc=GRK, glove=BLACK, boot=BLACK, pants=WHITE)
+warm("adrien", "frio", cut="long", coat=NAVA, trim=IVO, scarf=IVO, stripe=APA, hat="beanie", hatc=APA, hatd=NAVA, glove=BROA, boot=BROA)
+warm("adrien", "natal", cut="santa", coat=APA, trim=YEL, belt=BROA, fur=1, hat="santa", hatc=APA, glove=NAVA, boot=BROA)
+
 ORDER = list(CH)
 
 def render(cid, d, f):

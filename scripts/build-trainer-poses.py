@@ -44,7 +44,7 @@ def legs_side(F, c, f):
         if c.get("boot"): c["boot"](F, int(sx), int(sy), "s")
 
 def limb(F, c, pts, r, long, hand=True):
-    s = SKIN[c["skin"]]; e = pts[-1]
+    s = SKIN[c.get("hand", c["skin"])]; e = pts[-1]
     F.add(Lay(s).limb(pts + [(e[0] + (e[0] - pts[-2][0]) * .18, e[1] + (e[1] - pts[-2][1]) * .18)], 4, s))
     if long: L = Lay(r).limb(pts if long >= 8 else [pts[0], ((pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2)], 4, r); F.add(L)
 
