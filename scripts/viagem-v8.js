@@ -67,7 +67,7 @@
         let el=now-t0;if(skip&&!ent)el=Math.max(el,T_*.8);const K=Math.min(1,el/T_),t=now/1000;
         if(k==="fly"){
           const two=ma!==mb,seg=two&&K>=.5?1:0,u=two?(K-seg*.5)*2:K,e=two?u:u*u*(3-2*u),mp=two&&seg?mb:ma,a=two&&seg?LADO[mb]:A,b=two?(seg?B:LADO[ma]):B,x=a[0]+(b[0]-a[0])*e,y=a[1]+(b[1]-a[1])*e;
-          const mw=MP[mp].w*SC,mh=MP[mp].h*SC,cx=mw<=Wd?mw/2-Wd/2:Math.max(0,Math.min(mw-Wd,x*SC-Wd/2)),cy=mh<=Hg?mh/2-Hg/2:Math.max(0,Math.min(mh-Hg,y*SC-Hg/2+20)),sx=x*SC-cx,sy=Math.max(y*SC-cy,Math.min(Hg*.6,160)),rt=b[0]>=a[0];
+          const mw=MP[mp].w*SC,mh=MP[mp].h*SC,cx=mw<=Wd?mw/2-Wd/2:Math.max(0,Math.min(mw-Wd,x*SC-Wd/2)),cy=mh<=Hg?mh/2-Hg/2:Math.max(0,Math.min(mh-Hg-5,y*SC-Hg/2+20)),sx=x*SC-cx,sy=Math.max(y*SC-cy,Math.min(Hg*.8,200)),rt=b[0]>=a[0];
           rc(0,0,Wd,Hg,mp==="elysius"?"#1f4a94":"#3a2a4c");if(art[mp]?.im){g.drawImage(art[mp].im,-cx,-cy,mw,mh);for(const f of art[mp].fog)g.drawImage(f,-cx,-cy,mw,mh);}if(night){g.globalAlpha=.42;rc(0,0,Wd,Hg,"#101a4c");g.globalAlpha=1;}
           g.globalAlpha=.3;rc(sx-16,sy+34,32,6,"#0c1430");rc(sx-11,sy+32,22,10,"#0c1430");g.globalAlpha=1;
           const dir=rt?-1:1;for(let i=0;i<9;i++){const s=1+i%3*.6,W2=Wd+160,nx=((i*173+dir*t*(70+s*70))%W2+W2)%W2-80,ny=(i*97)%Hg;if(i%3===2)continue;g.globalAlpha=.55;nuvem(nx,ny,s);}g.globalAlpha=1;
