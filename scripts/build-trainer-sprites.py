@@ -579,7 +579,7 @@ CH = {
 # ---------------------------------------------------------------- roupas (frio e Natal)
 # O boneco é o mesmo: o desenho original roda com um filtro que só deixa passar rosto e cabelo,
 # e a roupa nova entra no lugar da antiga, com as cores de cada um. ID da linha: "faye:natal".
-HAIR = {"virgil": ["#140e1c"], "faye": ["#4c3070"], "juniper": ["#22400f"], "owen": ["#0e0d13"], "adson": ["#523210"], "kiichi": ["#401408", "#4e1c3c"], "lyra": ["#141a44"], "kleon": ["#173c1c"], "adrien": ["#182c48"]}
+HAIR = {"virgil": ["#140e1c"], "faye": ["#4c3070"], "juniper": ["#22400f"], "owen": ["#0e0d13"], "adson": ["#523210"], "kiichi": ["#401408", "#4e1c3c"], "lyra": ["#141a44"], "kleon": ["#173c1c"], "adrien": ["#182c48"], "haruto": ["#4a1c0c"]}
 class Veil:
     """Fig que esconde a roupa original"""
     def __init__(s, F, hair, skin): s.F, s.hair, s.skin, s.on, s.head = F, hair, skin, 0, False
@@ -743,6 +743,64 @@ warm("kleon", "frio", cut="long", coat=WHITE, trim=GOK, scarf=GRK, hat="muffs", 
 warm("kleon", "natal", cut="santa", coat=GRK, trim=GOK, belt=BLACK, scarf=WHITE, bell=1, hat="santa", hatc=GRK, glove=BLACK, boot=BLACK, pants=WHITE)
 warm("adrien", "frio", cut="long", coat=NAVA, trim=IVO, scarf=IVO, stripe=APA, hat="beanie", hatc=APA, hatd=NAVA, glove=BROA, boot=BROA)
 warm("adrien", "natal", cut="santa", coat=APA, trim=YEL, belt=BROA, fur=1, hat="santa", hatc=APA, glove=NAVA, boot=BROA)
+
+# ---------------------------------------------------------------- Haruto (Mestre). Fica depois das roupas dos outros para nenhuma linha antiga da folha mudar de lugar
+CREAM = R_("#fffdf0", "#ece8d6", "#cdc7b0", "#a09a86", "#444034"); CHOC = R_("#6c5c58", "#463a38", "#342a2a", "#261e20", "#120e10"); ORH = R_("#ffc890", "#f79a4e", "#d8702c", "#a44c20", "#4a1c0c"); TIP = R_("#c4ece4", "#84c4bc", "#5c9c9c", "#40747c", "#4a1c0c"); AQUA = R_("#a8f0e4", "#4cc4bc", "#2f9a9c", "#24727c", "#0c343c")
+def haruto(F, d, f, c, dy, bl):
+    """Haruto: cabelo laranja repicado de pontas verde-água, jaqueta creme aberta, moletom branco, gola escura e mochila"""
+    h = ORH; t = TIP; hi = hx("#ffe6c4"); jk = c["sleeve"]; w = WHITE
+    def flicks(L, pts):   # mechas para fora; a ponta puxa para o verde-água
+        for x, y, n, sx in pts:
+            for i in range(n):
+                for k in range(3 if i < n - 2 else 2 if i < n - 1 else 1): L.dot(x + sx * i, y + dy + i // 2 + k, (t if y > 16 else h)[1 if k < 2 else 2])
+    def top(T, x):        # topete
+        for y, x0, x1 in ((3, -2, 5), (2, -3, 4), (1, -4, 1), (0, -4, -2)):
+            for q in range(x0, x1 + 1): T.dot(x + q, y + dy, h[0] if q == x0 else h[1] if q < x1 else h[2])
+        T.dots([(x + 4, 1 + dy), (x + 5, 1 + dy)], h[2])
+    def smile(): F.add(Lay(SKIN[c["skin"]]).dots([(14, 20 + dy), (17, 20 + dy)], SKIN[c["skin"]][3]), False)
+    def dip(L, y0):       # pontas do cabelo
+        for (x, y), col in list(L.p.items()):
+            if y - dy >= y0 and col in h[:4] and ((x + y) % 2 or y - dy > y0): L.p[(x, y)] = t[h.index(col)]
+        return L
+    if d == "d":
+        B = Lay(h).spans(13 + dy, [(6, 25)] * 7 + [(6, 25), (7, 24)], [h[2], h[2], h[3], h[3], h[4]]); flicks(B, [(7, 19, 4, -1), (24, 19, 4, 1)]); F.add(dip(B, 19))
+        legs_front(F, c, f); torso_front(F, c, dy)
+        F.add(Lay(w).dots([(12, 29 + dy), (13, 30 + dy), (18, 30 + dy), (19, 29 + dy), (13, 32 + dy), (16, 32 + dy)], w[2]), False)
+        F.add(Lay(CHOC).spans(28 + dy, [(14, 17), (13, 18), (14, 17)], [ORH[2], CHOC[1], CHOC[1], ORH[2], CHOC[4]], 0, 0, False), False)   # estampa lisa
+        F.add(Lay(jk).spans(23 + dy, [(9, 13), (9, 13), (9, 12)] + [(9, 12)] * 8 + [(8, 12)] * 3, jk, sh=1)); F.add(Lay(jk).spans(23 + dy, [(18, 22), (18, 22), (19, 22)] + [(19, 22)] * 8 + [(19, 23)] * 3, jk, sh=2))
+        F.add(Lay(jk).dots([(12, y + dy) for y in range(26, 36, 2)] + [(19, y + dy) for y in range(26, 36, 2)], CHOC[1]).dots([(21, 29 + dy), (20, 29 + dy)], jk[3]).dot(21, 30 + dy, ORH[1]), False)
+        arms_front(F, c, dy, f)
+        F.add(Lay(CHOC).spans(23 + dy, [(10, 11)] * 10, CHOC, 1, 1).dots([(10, 30 + dy), (11, 30 + dy)], GREY[1]))      # alça da mochila
+        F.add(Lay(w).spans(21 + dy, [(8, 23), (8, 23), (9, 22), (10, 21), (12, 19)], w)); F.add(Lay(CHOC).spans(21 + dy, [(12, 19), (12, 19), (13, 18), (14, 17)], CHOC), False)
+        F.add(Lay(w).dots([(13, 26 + dy), (18, 26 + dy), (13, 28 + dy), (18, 28 + dy)], CHOC[1]).dots([(13, 25 + dy), (18, 25 + dy), (13, 27 + dy), (18, 27 + dy)], w[0]), False)   # cordões
+        head_front(F, c, dy, bl); smile()
+        T = Lay(h).ell(15.5, 10 + dy, 10, 7.8, h, y1=10 + dy).spans(10 + dy, [(5, 8), (5, 8), (5, 7), (5, 7), (5, 7), (5, 7), (6, 7), (6, 7), (6, 6)], h, 1, 1).spans(10 + dy, [(23, 26), (23, 26), (24, 26), (24, 26), (24, 26), (24, 26), (24, 25), (24, 25), (25, 25)], h, 1, 1)
+        dip(T, 16); flicks(T, [(6, 6, 3, -1), (6, 12, 3, -1), (25, 7, 3, 1), (25, 13, 3, 1)]); top(T, 13); bang(T, [(8, 11 + dy, 2), (11, 11 + dy, 3), (14, 11 + dy, 5), (17, 11 + dy, 3), (21, 11 + dy, 1)], h)
+        T.streak([(15, 2 + dy), (12, 7 + dy), (12, 14 + dy)], h[2]).streak([(17, 2 + dy), (19, 8 + dy), (18, 13 + dy)], h[2]).streak([(11, 4 + dy), (14, 5 + dy)], hi).streak([(18, 5 + dy), (21, 4 + dy)], hi)
+        T.dots([(21, 8 + dy), (22, 8 + dy), (21, 9 + dy), (22, 9 + dy)], "#ffe066").dots([(21, 10 + dy), (22, 10 + dy)], "#c8902c"); F.add(T)
+    elif d == "u":
+        legs_front(F, c, f); torso_front(F, c, dy, jk); arms_front(F, c, dy, f); F.add(Lay(jk).spans(24 + dy, [(9, 22)] * 9 + [(8, 23)] * 3, jk, 1, 3))
+        F.add(Lay(CHOC).spans(24 + dy, [(11, 20), (10, 21)] + [(10, 21)] * 8 + [(11, 20)], CHOC, 1, 3).box(12, 30 + dy, 19, 32 + dy, CHOC).dots([(x, 29 + dy) for x in range(11, 21)], CHOC[3]).dots([(15, 31 + dy), (16, 31 + dy)], ORH[1]))
+        F.add(Lay(w).spans(21 + dy, [(8, 23), (8, 23), (9, 22), (11, 20)], w))
+        T = Lay(h).ell(15.5, 12 + dy, 10, 9.6, h).spans(15 + dy, [(6, 25)] * 5 + [(7, 24)], h, 1, 3)
+        for x, n in ((8, 3), (12, 4), (16, 3), (20, 4)):
+            for i in range(n): T.dot(x, 20 + dy + i, h[1]).dot(x + 1, 20 + dy + i, h[2]).dot(x + 2, 20 + dy + min(i, n - 2), h[2])
+        dip(T, 20); flicks(T, [(6, 7, 3, -1), (6, 14, 3, -1), (7, 18, 4, -1), (25, 8, 3, 1), (25, 14, 3, 1), (24, 18, 4, 1)]); top(T, 14)
+        for a, b in (((13, 3), (9, 17)), ((16, 3), (15, 20)), ((19, 4), (22, 17))): T.streak([(a[0], a[1] + dy), (b[0], b[1] + dy)], h[2])
+        T.streak([(11, 5 + dy), (8, 11 + dy)], hi).streak([(18, 4 + dy), (20, 9 + dy)], h[0]); F.add(T)
+    else:
+        F.add(Lay(CHOC).spans(24 + dy, [(20, 24), (20, 25)] + [(20, 26)] * 7 + [(20, 25)], CHOC, 1, 2).dots([(x, 28 + dy) for x in range(21, 26)], CHOC[3]).dot(24, 30 + dy, ORH[1]))
+        legs_side(F, c, f); torso_side(F, c, dy); F.add(Lay(jk).spans(24 + dy, [(13, 20)] * 9 + [(13, 21)] * 3, jk, 1, 2)); F.add(Lay(jk).dots([(13, y + dy) for y in range(25, 35, 2)], CHOC[1]), False)
+        arm_side(F, c, dy, f); F.add(Lay(CHOC).spans(23 + dy, [(17, 19), (18, 20), (18, 20), (19, 20)], CHOC, 1, 1))
+        F.add(Lay(w).spans(21 + dy, [(11, 21), (11, 21), (12, 21), (13, 19)], w)); F.add(Lay(CHOC).spans(21 + dy, [(11, 15), (11, 15), (12, 14)], CHOC), False); head_side(F, c, dy, bl)
+        T = Lay(h).ell(16, 10 + dy, 9.6, 8.4, h, y1=10 + dy).spans(10 + dy, [(16, 25), (17, 25)] + [(20, 25)] * 6 + [(20, 24), (20, 24)], h, 1, 3)
+        dip(T, 17); flicks(T, [(24, 6, 3, 1), (25, 12, 3, 1), (24, 17, 4, 1), (21, 19, 4, 1)]); top(T, 13); bang(T, [(7, 11 + dy, 2), (9, 11 + dy, 3), (13, 11 + dy, 4)], h)
+        T.streak([(17, 2 + dy), (13, 7 + dy), (12, 13 + dy)], h[2]).streak([(19, 3 + dy), (23, 14 + dy)], h[2]).streak([(11, 4 + dy), (9, 7 + dy)], hi); F.add(T)
+
+SLACK = R_("#7c7484", "#524c5c", "#3c3846", "#2a2834", "#14121a")
+CH["haruto"] = dict(fn=haruto, skin="fair", eye="#e8a838", blush=hx("#f8b498"), shirt=WHITE, sleeve=CREAM, pants=SLACK, lower=SLACK, split=99, shoe=CHOC, sole="#ece8d6")
+warm("haruto", "frio", cut="long", coat=CREAM, trim=ORANGE, scarf=AQUA, stripe=WHITE, hat="beanie", hatc=CHOC, hatd=ORANGE, pom=CREAM, glove=CHOC, boot=CHOC)
+warm("haruto", "natal", cut="santa", coat=AQUA, trim=YEL, belt=CHOC, fur=1, hat="santa", hatc=AQUA, glove=ORANGE, boot=CHOC)
 
 ORDER = list(CH)
 

@@ -86,15 +86,15 @@
   /* só na Exploração, para quem não é um dos personagens da mesa */
   const EXTRA=[{id:"ranger",n:"Explorador",color:"#4f9a6a"},{id:"scout",n:"Exploradora",color:"#3fb8b8"}];
   /* só o Mestre pode escolher */
-  const GMS=[{id:"lyra",n:"Lyra",color:"#4f8df0",gm:1},{id:"kleon",n:"Kleon",color:"#7ccc3c",gm:1},{id:"adrien",n:"Adrien",color:"#5a90c8",gm:1}];
+  const GMS=[{id:"lyra",n:"Lyra",color:"#4f8df0",gm:1},{id:"kleon",n:"Kleon",color:"#7ccc3c",gm:1},{id:"adrien",n:"Adrien",color:"#5a90c8",gm:1},{id:"haruto",n:"Haruto",color:"#f79a4e",gm:1}];
   /* roupas: mesma pessoa, outra linha da folha (id "faye:natal"). Ficam em `all`, marcadas com outfit, para valer em qualquer tela */
-  const OUTFITS=["frio","natal"],DRESSED=["virgil","faye","juniper","owen","adson","kiichi","lyra","kleon","adrien"];
+  const OUTFITS=["frio","natal"],DRESSED=["virgil","faye","juniper","owen","adson","kiichi","lyra","kleon","adrien","haruto"];
   const ALL=[...LIST,...EXTRA,...GMS];for(const b of DRESSED){const c=ALL.find(q=>q.id===b);for(const k of OUTFITS)ALL.push({...c,id:`${b}:${k}`,outfit:k,base:b});}
-  const ORDER=["virgil","faye","juniper","owen","adson","kiichi","ranger","scout","lyra","kleon","adrien",...DRESSED.flatMap(b=>OUTFITS.map(k=>`${b}:${k}`))],COL={down:0,left:4,right:4,up:8};
+  const ORDER=["virgil","faye","juniper","owen","adson","kiichi","ranger","scout","lyra","kleon","adrien",...DRESSED.filter(b=>b!=="haruto").flatMap(b=>OUTFITS.map(k=>`${b}:${k}`)),"haruto","haruto:frio","haruto:natal"],COL={down:0,left:4,right:4,up:8};
   const sheet=new Image(),poses=new Image(),runs=new Image();let sheetOk=false,posesOk=false,runsOk=false;
   const POSE={run1:4,run2:5,up:6,rod:7,ride:8,swim1:9,swim2:10,sleep:11,wave1:12,wave2:13,run:14};   // run: 14 a 21, ciclo de 8 quadros
-  function loadPoses(){if(poses.src)return;poses.onload=()=>{posesOk=true;for(const [key,c] of cache){const [id,dir,fr]=key.split("|");if(fr>=4&&fr<14)paintSheet(c,id,dir,Number(fr));}};poses.src="assets/chalet/trainer-poses.png?v=20261223av1";
-    runs.onload=()=>{runsOk=true;for(const [key,c] of cache){const [id,dir,fr]=key.split("|");if(fr>=14)paintSheet(c,id,dir,Number(fr));}};runs.src="assets/chalet/trainer-run.png?v=20261223av1";}
+  function loadPoses(){if(poses.src)return;poses.onload=()=>{posesOk=true;for(const [key,c] of cache){const [id,dir,fr]=key.split("|");if(fr>=4&&fr<14)paintSheet(c,id,dir,Number(fr));}};poses.src="assets/chalet/trainer-poses.png?v=20261224aa1";
+    runs.onload=()=>{runsOk=true;for(const [key,c] of cache){const [id,dir,fr]=key.split("|");if(fr>=14)paintSheet(c,id,dir,Number(fr));}};runs.src="assets/chalet/trainer-run.png?v=20261224aa1";}
   function paintSheet(c,id,dir,frame){
     const row=ORDER.indexOf(id);if(row<0||!sheetOk)return false;
     const g=c.getContext("2d");g.clearRect(0,0,SW,SH);g.imageSmoothingEnabled=false;
@@ -106,7 +106,7 @@
   sheet.onload=()=>{sheetOk=true;
     for(const [key,c] of cache){const [id,dir,fr]=key.split("|");paintSheet(c,id,dir,Number(fr));}
     urls.clear();strips.clear();try{dispatchEvent(new CustomEvent("hh:trainer-sprites"));}catch(e){}};
-  sheet.src="assets/chalet/trainers-v2.png?v=20261223av1";
+  sheet.src="assets/chalet/trainers-v2.png?v=20261224aa1";
   const cache=new Map(),urls=new Map();
   function canvas(id,dir="down",frame=0){
     const key=`${id}|${dir}|${frame}`;let c=cache.get(key);if(c)return c;
