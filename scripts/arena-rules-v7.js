@@ -418,7 +418,7 @@
   }
   function emptyAbility(name){
     return {name:String(name||""),onEnter:{stages:[],weather:null,terrain:null,field:null,foeAccFirstTurn:0},onHit:[],onKO:{stages:[],healPct:0,nextPhys:0},
-      lowHp:null,weatherSpeed:null,weatherBoost:[],pinch:null,immune:{status:new Set(),flinch:false,powder:false,drain:false,types:new Set(),intimidate:false,statDrop:false,stats:[],teamStats:[]},stageHeal:null,wonder:false,breakImmune:false,
+      lowHp:null,weatherSpeed:null,weatherBoost:[],pinch:null,immune:{status:new Set(),flinch:false,powder:false,drain:false,types:new Set(),intimidate:false,statDrop:false,stats:[],teamStats:[]},stageHeal:null,wonder:false,wonderHurt:0,soulOnce:false,breakImmune:false,
       absorb:{},onHurtContact:[],hitBack:[],dmgTaken:[],tinted:false,maxHits:false,endTurn:{stages:[],healPct:0},sturdy:false,guts:false,
       critMode:null,aerial:false,keepOnMiss:false,ruin:[],notes:[],dmgBoost:[],guard:[],autoCrit:[],prio:[],seFlat:0,scale:[],entryTurn:null};
   }
@@ -434,7 +434,7 @@
     "swift swim":a=>a.weatherSpeed="rain","chlorophyll":a=>a.weatherSpeed="sun","sand rush":a=>a.weatherSpeed="sand","slush rush":a=>a.weatherSpeed="hail",
     "speed boost":a=>a.endTurn.stages.push({who:"self",stat:"spe",n:1}),
     "static":a=>a.onHurtContact.push({st:"par",chance:30}),"poison point":a=>a.onHurtContact.push({st:"psn",chance:30}),"flame body":a=>a.onHurtContact.push({st:"brn",chance:30}),
-    "wonder guard":a=>{a.wonder=true;},"mold breaker":a=>{a.breakImmune=true;},"teravolt":a=>{a.breakImmune=true;},"turboblaze":a=>{a.breakImmune=true;},
+    "wonder guard":a=>{a.wonder=true;},"unsealed soul":a=>{a.wonder=true;a.wonderHurt=a.wonderHurt||1/8;a.soulOnce=true;},"mold breaker":a=>{a.breakImmune=true;},"teravolt":a=>{a.breakImmune=true;},"turboblaze":a=>{a.breakImmune=true;},
     "levitate":a=>a.immune.types.add("Ground"),"flash fire":a=>{a.immune.types.add("Fire");},
     "water absorb":a=>{a.immune.types.add("Water");a.absorb.Water??=25;},"volt absorb":a=>{a.immune.types.add("Electric");a.absorb.Electric??=25;},
     "sap sipper":a=>{a.immune.types.add("Grass");},"lightning rod":a=>a.immune.types.add("Electric"),"storm drain":a=>a.immune.types.add("Water"),"motor drive":a=>a.immune.types.add("Electric"),
@@ -663,6 +663,9 @@
       }
       // Wonder Guard escrita na ficha: "Moves diretos que não sejam super efetivos não causam dano ao usuário"
       if(/(?:n[ãa]o (?:sejam|s[ãa]o|forem) super[- ]?efetivos?[^.]*(?:n[ãa]o causam|sem) dano|s[óo] (?:é atingido|recebe dano|sofre dano)[^.]*super[- ]?efetiv)/i.test(s)){a.wonder=true;continue;}
+      // Unsealed Soul: o golpe bloqueado volta em quem bateu, e a alma segura a casca uma vez
+      {const m=/bloque\w*[^.]*(?:atacante|inimigo|agressor)[^.]*perde\s+(\d+)\s*\/\s*(\d+)/i.exec(s);if(m){a.wonderHurt=Number(m[1])/Number(m[2]);continue;}}
+      if(/(?:uma|1) vez por batalha[^.]*(?:derrub|nocaut|desmai)[^.]*(?:fica|permanece|sobrevive)[^.]*1 (?:de )?(?:hp|vida)/i.test(s)){a.soulOnce=true;continue;}
       if(/ignora[^.]*imunidades?[^.]*(?:habilidades?|abilit(?:y|ies))/i.test(s)){a.breakImmune=true;continue;}
       // "sempre que receber / ocorrer um aumento de Estágios…, cura em 1/6 a vida de toda a equipe"
       {const m=/(receb\w*|ocorr\w*|ganh\w*|houver)\s+(?:um\s+|qualquer\s+)?aumento\s+(?:de|nos?)\s+est[áa]gios?([^,]*),\s*(?:cura|recupera)\w*\s+(?:em\s+)?(?:(\d+)\s*\/\s*(\d+)|(\d+)\s*%)[^.]*(?:equipe|time|aliados)/i.exec(s);
