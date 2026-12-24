@@ -937,7 +937,7 @@
     {k:"selvagem",ico:"swords",t:"Selvagem",s:"Os Pokémon aparecem no mato alto, no cascalho das cavernas e na névoa.",f:[["Batalhar","na Arena com a sua Equipe"],["Capturar","lance uma Poké Ball direto"],["Fugir","custa 1 Vida"]]},
     GUIDE.find(g=>g.k==="captura"),
     {k:"achados",ico:"it_potion",t:"Achados",s:"Trouxinhas, baús, ninhos e fontes estão espalhados.",f:[["Trouxinha","volta em 6 horas"],["Baú","volta em 20 horas"],["Ninho","um Pokémon mais raro, a cada 6 horas"],["Selvagens","às vezes deixam cair um item ao perder"],["Fonte","cura metade do time, a cada 1 hora"]]},
-    {k:"agua",ico:"ex_wave",t:"Água",s:"Olhe para a água e aperte Z (ou A).",f:[["Pescar","custa 1 Vida; puxe quando a boia afundar. Pescando mais, a vara melhora"],["Surf","com um Pokémon que sabe Surf no time, você anda sobre a água"],["Dive","nas manchas escuras, quem sabe Dive leva você a lugares secretos"],["Barris boiando","itens que só dá para pegar surfando"]]},
+    {k:"agua",ico:"ex_wave",t:"Água",s:"Olhe para a água e aperte Z (ou A).",f:[["Pescar","custa 4 de Vida, aqui e no Chalé; puxe quando a boia afundar. Pescando mais, a vara melhora"],["Surf","com um Pokémon que sabe Surf no time, você anda sobre a água"],["Dive","nas manchas escuras, quem sabe Dive leva você a lugares secretos"],["Barris boiando","itens que só dá para pegar surfando"]]},
     {k:"grupo",ico:"star",t:"Grupo",s:"Botão Grupo: ande junto com os amigos.",f:[["Sessão","quem está na mesma Mesa já aparece; ou crie uma com código e mande o convite"],["Convidar","chama quem está online na Mesa, mesmo fora da Aventura"],["Falar com um amigo","siga, dê itens, divida Vida ou toque aqui"],["Juntos","achados melhores, baús divididos e névoa revelada para todos"],["Chefe","cada amigo por perto tira parte do HP dele"]]},
     {k:"chefe",ico:"crown",t:"Chefe",s:"Um Pokémon forte guarda cada área.",f:[["Acorda","com 70% da área explorada"],["Força","dobro de HP"],["Volta","3 dias depois de vencido"]]},
     {k:"cidade",ico:"house",t:"Cidade",s:"Entre nas portas e fale com as pessoas.",f:[["Centro e Refúgio","curam o time"],["Loja","compra e vende"],["Estalagem","cura o time e metade da Vida, 1 vez por hora"]]},
@@ -1253,6 +1253,9 @@
   /* quem no time (de pé) sabe o move; o Mestre pode usar qualquer um para testar */
   function knows(move){const alive=teamState().filter(x=>!x.fainted).map(x=>x.p),p=alive.find(p=>(p.moves||[]).some(q=>String(q?.name||"").trim().toLowerCase()===move))||(gm.on?alive[0]:null);if(!p)return null;const alt=/mega|gmax|alola|galar|hisui|paldea/i.test(p.name||"");return {id:alt?0:dexOf(p),shiny:!!p.shiny,name:p.name,url:pImg(p)};}
   const RODS=[[0,"Vara Velha",.8,0],[8,"Vara Boa",1,1],[25,"Super Vara",1.2,3]],rod=()=>[...RODS].reverse().find(q=>Number(X().fish||0)>=q[0]);
+  /* jogar a linha cansa, na Aventura e no Chalé: false = Vida insuficiente */
+  const fishVida=()=>window.hhLoot.FISH.vida;
+  function tireFish(){const n=fishVida(),h=hpNow();if(h<n){const ms=Math.ceil((n-h)/maxHp()*REGEN_MS);W8().say("",[`Você está cansado demais para pescar: custa ${n} de Vida. Dá para tentar em ${fmtTime(ms)}.`]);return false;}setHp(h-n);return true;}
   async function dive(d){W8().stop();ui.busy=true;await window.hhEncFx?.cover("water");await W8().enter(d.to,d.x,d.y,"down",{now:1});ui.busy=false;await reveal();}
   /* o baú de um é festa de todos: amigos por perto ganham um achado também */
   function shareFind(what){W8().near(14).forEach(o=>W8().tell("find",{m:W8().cur.id,w:what},o.id));}
@@ -1327,17 +1330,18 @@
     water(m,{surf,dive:dv,fish}){
       const O=[],L=[],di=dv&&knows("dive"),su=!surf&&knows("surf");
       if(dv){if(di)O.push(["dive",`Mergulhar com ${di.name}`]);else L.push("A água aqui é funda e escura. Um Pokémon com Dive conseguiria descer.");}
-      if(fish)O.push(["fish","Pescar"]);if(su)O.push(["surf",`Surfar com ${su.name}`]);
-      const go=v=>{if(v==="dive")dive(dv);else if(v==="surf")setTimeout(()=>W8().surf(su),40);else if(v==="fish"){if(hpNow()<1){toast(`Você está exausto. Descanse antes de pescar (cheia em ${fmtTime(fullIn())}).`);return;}setHp(hpNow()-1);paintHp();setTimeout(()=>W8().fish(rod()[2]),40);}};
+      if(fish)O.push(["fish",`Pescar (${fishVida()} de Vida)`]);if(su)O.push(["surf",`Surfar com ${su.name}`]);
+      const go=v=>{if(v==="dive")dive(dv);else if(v==="surf")setTimeout(()=>W8().surf(su),40);else if(v==="fish"){if(!tireFish())return;paintHp();setTimeout(()=>W8().fish(rod()[2]),40);}};
       if(O.length===1&&O[0][0]==="fish"&&!L.length){go("fish");return;}
       if(!O.length){W8().say("",L);return;}
       W8().say("",[...L,dv&&di?"A água aqui é funda. O que fazer?":"O que fazer?"],go,[...O,["no","Nada"]]);
     },
     async fished(m){
-      const x=X(),was=rod()[1];x.fish=Number(x.fish||0)+1;const now=rod()[1];if(was!==now)setTimeout(()=>W8().call(`Você pescou ${x.fish} vezes e agora usa a <b>${now}</b>!`),1200);
-      const q=Math.random();if(q<.55){await encounter({k:"water"},{fish:1+rod()[3]});return;}
-      if(q<.95){gain("fish",1,{text:"Você pescou"});return;}
-      const n=R(1,4)*50,tr=trainer();tr.money=Number(tr.money||0)+n;save();W8().say("",["Uma bota velha…",`Dentro dela tinha ₽ ${n}!`]);
+      const FS=window.hhLoot.FISH,x=X(),was=rod()[1];x.fish=Number(x.fish||0)+1;const now=rod()[1];if(was!==now)setTimeout(()=>W8().call(`Você pescou ${x.fish} vezes e agora usa a <b>${now}</b>!`),1200);
+      const q=Math.random();if(q<FS.mon){await encounter({k:"water"},{fish:1+rod()[3]});return;}
+      if(q<FS.mon+FS.item){gain("fish",1,{text:"Você pescou"});return;}
+      if(q<1-FS.bota){W8().say("",[pick(["Só algas. Nada desta vez.","Um galho molhado. De volta para a água.","O anzol voltou limpo. Comeram a isca!"])]);return;}
+      const n=R(1,4)*25,tr=trainer();tr.money=Number(tr.money||0)+n;save();W8().say("",["Uma bota velha…",`Dentro dela tinha ₽ ${n}!`]);
     },
     friend(o){W8().say(o.name,["O que fazer?"],v=>{
       if(v==="hi5"){W8().emote("😄");W8().tell("hi5",{},o.id);}
@@ -1550,5 +1554,5 @@
   function refreshHub(){try{if(!document.getElementById("hhArena")?.hidden)document.dispatchEvent(new CustomEvent("hh:render"));}catch(e){}}
   /* Modo Mestre compartilhado com a Mochila (Baú do Mestre) */
   window.hhGm={isOn:()=>!!gm.on,async unlock(pwd){let h="";try{h=await sha("hh-gm:"+pwd);}catch(e){}if(h!==GM_HASH)return false;gm.on=true;gmSave();try{render();}catch(e){}return true;},lock(){gm.on=false;gmSave();}};
-  window.hhExplore={restore({vida=0,team:tm=false}={}){if(vida)setHp(hpNow()+Math.ceil(maxHp()*vida));if(tm&&X().exp)X().exp.teamHp={};paintHp();save();},open,close,accept,REGIONS,hpNow,maxHp,get state(){return X();}};
+  window.hhExplore={tireFish,fishVida,restore({vida=0,team:tm=false}={}){if(vida)setHp(hpNow()+Math.ceil(maxHp()*vida));if(tm&&X().exp)X().exp.teamHp={};paintHp();save();},open,close,accept,REGIONS,hpNow,maxHp,get state(){return X();}};
 })();
