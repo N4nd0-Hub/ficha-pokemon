@@ -123,6 +123,12 @@ def npc(F, d, f, c, dy, bl):
         F.add(T)
     else:
         (head_side if side else head_front)(F, c, dy, bl, h[3])
+        if o("chin"):   # barba só no queixo: não encosta nos olhos
+            b = o("chin"); L = Lay(b)
+            R_ = ((20, 8, 9), (20, 22, 23), (21, 8, 12), (21, 19, 23), (22, 9, 22), (23, 10, 21), (24, 12, 19), (25, 14, 17)) if not side else ((19, 15, 17), (20, 14, 17), (21, 11, 16), (22, 8, 16), (23, 8, 14), (24, 9, 12))
+            for y, x0, x1 in R_:
+                for x in range(x0, x1 + 1): L.p[(x, y + dy)] = b[2 if x > (17 if not side else 13) or y >= 24 else 1]
+            F.add(L, False); F.add(Lay(b).dots([(x, 26 + dy) for x in range(14, 18)] + [(12, 25 + dy), (13, 25 + dy), (18, 25 + dy), (19, 25 + dy)] if not side else [(x, 25 + dy) for x in range(9, 13)] + [(7, 22 + dy), (7, 23 + dy)], b[4]), False)
         if o("beard"):
             b = o("beard"); L = Lay(b)
             # costeletas, bigode e queixo, com a boca aparecendo
@@ -214,8 +220,8 @@ NPC = {
     "balancax": D(skin="light", eye="#ffcc3c", hair=SUITB, st="long", shirt=SUITA, sleeve=SUITA, pants=SUITA, lower=SUITA, shoe=BLACK, half=(SUITA, SUITB), cloak=SUITB, glass="#ffcc3c"),
     # ---- Coliseu de Helikon: os oito mestres
     "gr_ferro": D(skin="deep", eye="#e08a3c", hair=DARKH, st="long", shirt=BRZ, sleeve=SKIN["deep"], pants=RED_, lower=SKIN["deep"], split=36, shoe=BRZ, cloak=RED_, belt=GOLDR, hat=("grego", BRZ), tab=RED_),
-    "gr_mar": D(skin="tan", eye="#2894b0", hair=TEALR, beard=TEALR, robe=AQUA, sleeve=SKIN["tan"], belt=GOLDR, shoe=LEATH, laurel=GOLDR),
-    "gr_fogo": D(skin="tan", eye="#e0602a", hair=REDH, beard=REDH, bigb=1, shirt=LEATH, sleeve=SKIN["tan"], apron=BLACK, pants=RED_, lower=SKIN["tan"], split=37, shoe=LEATH, band=GOLDR),
+    "gr_mar": D(skin="tan", eye="#2894b0", hair=TEALR, robe=WHITE, sleeve=WHITE, cloak=AQUA, belt=GOLDR, shoe=LEATH, laurel=GOLDR),
+    "gr_fogo": D(skin="tan", eye="#e0602a", hair=REDH, chin=REDH, shirt=LEATH, sleeve=SKIN["tan"], apron=BLACK, pants=RED_, lower=SKIN["tan"], split=37, shoe=LEATH, band=GOLDR),
     "gr_mata": D(skin="light", eye="#4aa05c", blush=hx("#ffb0a8"), hair=GREENR, st="long", robe=CREAM, sleeve=SKIN["light"], belt=GREENR, shoe=LEATH, laurel=GREENR, flor=PINKH),
     "gr_raio": D(skin="fair", eye="#e0a820", hair=BLOND, shirt=WHITE, sleeve=SKIN["fair"], cloak=BLOND, pants=WHITE, lower=SKIN["fair"], split=35, shoe=GOLDR, belt=GOLDR, laurel=GOLDR),
     "gr_oraculo": D(skin="light", eye="#c45cf0", hair=PINKH, st="long", robe=WHITE, sleeve=WHITE, cloak=PURPL, belt=GOLDR, laurel=GOLDR),
