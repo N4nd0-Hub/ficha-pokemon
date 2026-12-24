@@ -62,3 +62,15 @@
 .ar7-p.s-domain.k-grass i{border-color:#c8ffa0;background:repeating-conic-gradient(#a8ec78 0 30deg,#236a2c 30deg 60deg);box-shadow:0 0 14px #7fd05a}
 .ar7-p.s-domain.k-grass b{color:#eaffd8;text-shadow:0 2px 0 #08240e}.ar7-p.s-domain.k-grass small{color:#c8ffa0}
 .ar7-chip.dom-grass{background:linear-gradient(90deg,#0c3a16,#3a9440);border-color:#c8ffa0;color:#fff;box-shadow:0 0 10px rgba(110,210,90,.6)}
+.ar7-p.s-domain.k-ice{border-color:#e8fbff;background:linear-gradient(90deg,#0c2a52,#3a86c0 45%,#a8e4ff);box-shadow:0 0 0 3px #0c2a52,0 0 34px rgba(170,230,255,.8)}
+.ar7-p.s-domain.k-ice i{border-color:#ffffff;background:repeating-conic-gradient(#ffffff 0 8deg,#7ac8f0 8deg 30deg,#2a6aa8 30deg 60deg);box-shadow:0 0 14px #bfeaff}
+.ar7-p.s-domain.k-ice b{color:#ffffff;text-shadow:0 2px 0 #0c2a52}.ar7-p.s-domain.k-ice small{color:#e0f6ff}
+.ar7-chip.dom-ice{background:linear-gradient(90deg,#0c3a6a,#4aa0d8);border-color:#e8fbff;color:#fff;box-shadow:0 0 10px rgba(170,230,255,.7)}
+.ar7-p.s-domain.k-dark{border-color:#ffd08a;background:linear-gradient(90deg,#07040f,#2a1048 45%,#6a2a8a);box-shadow:0 0 0 3px #07040f,0 0 34px rgba(255,150,90,.55)}
+.ar7-p.s-domain.k-dark i{border-color:#ffd08a;background:radial-gradient(circle,#07040f 0 52%,#fff4d8 56%,#ff9a5a 70%);box-shadow:0 0 16px #ff9a5a;animation:none}
+.ar7-p.s-domain.k-dark b{color:#ffe8c0;text-shadow:0 2px 0 #07040f}.ar7-p.s-domain.k-dark small{color:#e0b8ff}
+.ar7-chip.dom-dark{background:linear-gradient(90deg,#07040f,#4a1a70);border-color:#ffd08a;color:#ffe8c0;box-shadow:0 0 10px rgba(255,150,90,.5)}
+.ar7-p.s-domain.k-psychic{border-color:#ffd0f4;background:linear-gradient(90deg,#2a0a44,#a02a98 45%,#ff7ad0);box-shadow:0 0 0 3px #2a0a44,0 0 34px rgba(255,130,220,.75)}
+.ar7-p.s-domain.k-psychic i{border-color:#ffd0f4;background:repeating-radial-gradient(circle,#fff0ff 0 3px,#ff5ac0 3px 6px,#5a1a8a 6px 9px);box-shadow:0 0 14px #ff9ee0}
+.ar7-p.s-domain.k-psychic b{color:#ffffff;text-shadow:0 2px 0 #2a0a44}.ar7-p.s-domain.k-psychic small{color:#ffe0fa}
+.ar7-chip.dom-psychic{background:linear-gradient(90deg,#4a1470,#d048a8);border-color:#ffd0f4;color:#fff;box-shadow:0 0 10px rgba(255,130,220,.65)}

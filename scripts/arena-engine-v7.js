@@ -208,6 +208,7 @@
       // Areia: Rock ganha SP.DEF ×1,5 · Neve: Ice ganha DEF ×1,5
       if(sandOn(b)&&stat==="spd"&&typesOf(b,s).includes("Rock"))v=Math.floor(v*1.5);
       if(b.weather?.kind==="snow"&&stat==="def"&&typesOf(b,s).includes("Ice"))v=Math.floor(v*1.5);
+      {const B=b.domain?.statBuff;if(B&&B.stats.includes(stat)&&typesOf(b,s).includes(b.domain.type))v=Math.floor(v*B.mult);}
       if(stat==="spe"){
         if(ms.status==="par")v=Math.floor(v/2);
         if(b.weather&&(m.abil.weatherSpeed===b.weather.kind||(m.abil.weatherSpeed==="hail"&&b.weather.kind==="snow")))v*=2;
@@ -289,7 +290,7 @@
       if(why){if(why==="ability"||why==="type")events.push({k:"status",side:s,mon:mon.name,st,fail:why,src:why==="ability"?mon.abil.name:""});
         else if(why==="terrain")events.push({k:"info",text:`O ${T_LABEL()[b.terrain.kind]} protegeu ${mon.name}!`});return false;}
       if(st==="cnf")ms.cnf=d(3);
-      else{ms.status=st;if(st==="slp")ms.slp=d(3);if(st==="tox")ms.tox=1;}
+      else{ms.status=st;if(st==="slp")ms.slp=d(3);ms.frzHold=st==="frz"?b.domain?.frzHold||0:0;if(st==="tox")ms.tox=1;}
       events.push({k:"status",side:s,mon:mon.name,st,src});
       ms.stLock=!!(b.domain?.lockStatus&&src===b.domain.name);
       // bagas que curam status na hora (Lum, Cheri…) e Mental Herb (confusão)
@@ -318,6 +319,7 @@
       events.push({k:"domain",kind:D.kind,side:s,mon:mon.name,name:D.name});
       if(D.sweep)clearHazards(b,D.sweep==="all"?posOf(b):posOf(b).filter(x=>baseSide(x)===baseSide(s)),events,D.sweep==="all"?`As marés do ${D.name} lavaram todos os perigos do campo!`:`O ${D.name} varreu os perigos do lado de ${mon.name}!`);
       if(b.weather&&D.blockWeather?.includes(b.weather.kind)){const w=b.weather.kind;b.weather=null;events.push({k:"weather",kind:w,turns:0,end:true});events.push({k:"info",text:`O ${D.name} dissipou ${WX_PT[w]||w}!`});for(const x of posOf(b))if(b.sides[x].active!=null)paradoxCheck(b,x,events);}
+      if(D.hail)setWeather(b,"hail",99,events,D.name);
       for(const x of posOf(b)){if(x===s||!upAt(b,x))continue;
         if(D.burnOnInvoke&&d(100)<=D.burnOnInvoke)giveStatus(b,x,D.status,events,D.name);}
     }
@@ -334,6 +336,7 @@
     function statusLocked(b,ms){return !!(ms?.stLock&&b.domain?.lockStatus);}
     function endDomain(b,events,why){
       const D=b.domain;if(!D)return;b.domain=null;
+      if(D.hail&&b.weather?.kind==="hail"){b.weather=null;events.push({k:"weather",kind:"hail",turns:0,end:true});}
       if(D.lockStatus)for(const x of Object.keys(b.sides))for(const t of b.sides[x].team||[])t.stLock=false;
       events.push({k:"domain",kind:D.kind,side:D.side,mon:D.owner,name:D.name,end:true,why});
     }
@@ -459,7 +462,7 @@
     }
     function resetVolatile(ms){
       ms.stages=[];ms.cnf=0;ms.crit=0;ms.flinch=false;ms.eject=false;ms.nextAcc=0;ms.nextFirst=false;ms.fury=0;ms.swagger=0;ms.protectStreak=0;ms.abilStages=[];ms.nextDouble=null;ms.nextHalf=false;ms.evadeStreak=0;ms.lock=null;ms.metro={k:"",n:0};
-      ms.webbed=false;ms.boosterOn=false;ms.protoOn=false;ms.protoGuardTurn=0;
+      ms.webbed=false;ms.eclipse=false;ms.boosterOn=false;ms.protoOn=false;ms.protoGuardTurn=0;
       ms.semi=null;ms.charge=null;ms.recharge=false;ms.sub=0;ms.destiny=false;ms.perish=0;ms.cursed=false;ms.seeded=null;ms.taunt=0;ms.encore=null;ms.disable=null;ms.yawn=0;ms.lastIdx=-1;ms.baton=false;
       if(ms.status==="tox")ms.tox=1;
     }
@@ -887,14 +890,15 @@
         aS.status=null;events.push({k:"statusEnd",side:s,mon:A.name,st:"slp"});
       }
       if(aS.status==="frz"&&!opt.follow){
-        if(d(6)>=5){aS.status=null;events.push({k:"statusEnd",side:s,mon:A.name,st:"frz"});}
+        const held=aS.frzHold>0;if(held)aS.frzHold--;
+        if(!held&&d(6)>=5){aS.status=null;events.push({k:"statusEnd",side:s,mon:A.name,st:"frz"});}
         else{aS.nextDouble=null;events.push({k:"cant",side:s,mon:A.name,reason:"frz"});return;}
       }
       if(aS.flinch&&!opt.follow){aS.flinch=false;aS.nextDouble=null;events.push({k:"cant",side:s,mon:A.name,reason:"flinch"});return;}
       if(aS.status==="par"&&!opt.follow&&d(4)===1){events.push({k:"cant",side:s,mon:A.name,reason:"par"});if(b.domain?.parHurt)hurt(b,s,Math.max(1,Math.floor(aS.maxHp*b.domain.parHurt)),events,b.domain.name);return;}
       if(aS.cnf>0&&!opt.follow){
         aS.cnf--;
-        if(d(6)<=3){const dmg=sum(roll(1,8))+Math.floor(Number(A.level||1)/5);events.push({k:"cant",side:s,mon:A.name,reason:"cnf"});hurt(b,s,dmg,events,"cnf");return;}
+        if(d(6)<=3||(b.domain?.cnfHurt&&!domAlly(b,s))){const dmg=sum(roll(1,8))+Math.floor(Number(A.level||1)/5);events.push({k:"cant",side:s,mon:A.name,reason:"cnf"});hurt(b,s,dmg,events,"cnf");return;}
         if(aS.cnf===0)events.push({k:"statusEnd",side:s,mon:A.name,st:"cnf"});
       }
       const ev={k:"move",side:s,mon:A.name,move:move.name,type:move.type,category:move.category};
@@ -1016,6 +1020,8 @@
       if(!crit&&(acc==null||r<=acc)&&(A.abil.autoCrit||[]).some(c=>condOk(c,b,s,s,move,normT(move.type)||"Normal",String(move.category||"").toLowerCase()==="physical"))){
         crit=true;ev.crit=true;ev.critKind="boosted";events.push({k:"ability",side:s,mon:A.name,name:A.abil.name});
       }
+      // Domínio do Eclipse: o inimigo que errou leva crítico do próximo golpe Dark
+      if(b.domain?.missCrit&&tS.eclipse&&normT(move.type)===b.domain.type&&(crit||acc==null||r<=acc)){tS.eclipse=false;if(!crit){crit=true;ev.crit=true;ev.critKind="boosted";events.push({k:"info",text:`${T.name} errou no escuro e ficou exposto!`});}}
       if(!crit&&acc!=null&&r>acc){
         ev.miss=true;aS.fury=0;if(ctx.evade?.[tSide]&&r<=acc+ctx.evade[tSide])ev.dodged=true;blunder(b,s,events);
         if(A.abil.keepOnMiss&&aS.abilStages.length){aS.stages=aS.stages.filter(x=>!aS.abilStages.includes(x));aS.abilStages=[];events.push({k:"info",text:`${A.name} errou e perdeu o embalo da ${A.abil.name}.`});}
@@ -1425,7 +1431,7 @@
       }
       for(const st of fx.status){
         if(cloak&&st.who!=="self"||o.fainted&&st.who!=="self"||o.follow&&st.who==="self")continue;
-        if(!happens(st.chance??100))continue;
+        if(!happens(st.st==="frz"&&b.domain?.frzX?Math.min(100,(st.chance??100)*b.domain.frzX):st.chance??100))continue;
         const target=st.who==="self"?s:tSide;
         if(!activeState(b,target).fainted)giveStatus(b,target,st.st,events,move.name);
       }
@@ -1512,7 +1518,9 @@
         if(ms.encore){ms.encore.n--;if(ms.encore.n<=0)ms.encore=null;}
         if(ms.disable){ms.disable.n--;if(ms.disable.n<=0)ms.disable=null;}
         if(b.dbl&&s.length>2&&!b.sides[baseOf(s)].empty)continue;
-        for(const f of ["reflect","light","veil","tailwind"])if(side.field[f]>0){side.field[f]--;if(!side.field[f])events.push({k:"info",text:`${{reflect:"Reflect",light:"Light Screen",veil:"Aurora Veil",tailwind:"O vento a favor"}[f]} acabou para o time de ${side.name}.`});}
+        // Domínio da Mente: as barreiras só gastam um turno a cada duas rodadas
+        side.scrHold=b.domain?.screens2?!side.scrHold:false;
+        for(const f of ["reflect","light","veil","tailwind"])if(side.field[f]>0&&!(side.scrHold&&f!=="tailwind")){side.field[f]--;if(!side.field[f])events.push({k:"info",text:`${{reflect:"Reflect",light:"Light Screen",veil:"Aurora Veil",tailwind:"O vento a favor"}[f]} acabou para o time de ${side.name}.`});}
       }
       if(b.trickRoom>0){b.trickRoom--;if(!b.trickRoom)events.push({k:"info",text:"As dimensões voltaram ao normal."});}
       // durações
@@ -1611,10 +1619,11 @@
         const tg=targetsOf(b,o.s,mv);
         const strike=()=>{if(tg&&tg.length>1)tg.forEach((t,i)=>{if(b.phase==="end"||activeState(b,o.s).fainted&&i>0)return;b._tg[o.s]=t;useMove(b,o.s,a.idx,events,ctx,{spread:true,follow:i>0});});else useMove(b,o.s,a.idx,events,ctx);};
         const at=events.length;strike();
+        const marks=()=>{if(b.domain?.missCrit&&!domAlly(b,o.s)&&events.slice(at).some(e=>e.k==="move"&&e.side===o.s&&e.miss))activeState(b,o.s).eclipse=true;};marks();
         // Twin Strike: o primeiro golpe depois de entrar (ou de Mega Evoluir) sai de novo na hora
         {const ms=activeState(b,o.s);if(ms.twinReady&&abil(b,o.s).twin&&!ms.fainted&&!ms.charge&&events.slice(at).some(e=>e.k==="move"&&e.side===o.s)){
           ms.twinReady=false;const fx=mv?.fx||{},st=String(mv?.category||"").toLowerCase()==="status",up=(tg&&tg.length?tg:[other(o.s)]).some(t=>upAt(b,t));
-          if(!ctx.z.has(o.s)&&!fx.protect&&!ctx.selfKO.has(o.s)&&(st||up)){events.push({k:"ability",side:o.s,mon:activeMon(b,o.s).name,name:abil(b,o.s).name});strike();}}}
+          if(!ctx.z.has(o.s)&&!fx.protect&&!ctx.selfKO.has(o.s)&&(st||up)){events.push({k:"ability",side:o.s,mon:activeMon(b,o.s).name,name:abil(b,o.s).name});strike();marks();}}}
         delete b._tg[o.s];
         if(ctx.selfKO.has(o.s)){const ms=activeState(b,o.s);if(!ms.fainted){ms.hp=0;checkFaint(b,o.s,events);}ctx.selfKO.delete(o.s);}
         ctx.acted.add(o.s);
@@ -1714,7 +1723,7 @@
       const side=b.sides[s],ms=activeState(b,s);
       const stg={};STAT_KEYS.forEach(k=>{const v=stageTotal(ms,k);if(v)stg[k]=v;});
       return {stg,cnf:ms.cnf>0,crit:ms.crit||0,swagger:ms.swagger>0,field:{...side.field},hazards:{...side.hazards},gim:{...side.gim},items:side.items,evadeStreak:ms.evadeStreak||0,lock:itemOf(b,s)?.choiceLock?ms.lock:null,itemGone:!!ms.itemGone,
-        semi:ms.semi||null,trapped:trapped(b,s),forced:ms.webbed&&b.domain?.entryStun&&!domAlly(b,s)?"web":ms.recharge?"recharge":ms.charge?ms.charge.name:null,forcedIdx:ms.charge?ms.charge.idx:null,sub:ms.sub||0,perish:ms.perish>0?ms.perish:0,
+        semi:ms.semi||null,trapped:trapped(b,s),eclipse:!!(ms.eclipse&&b.domain?.missCrit),forced:ms.webbed&&b.domain?.entryStun&&!domAlly(b,s)?"web":ms.recharge?"recharge":ms.charge?ms.charge.name:null,forcedIdx:ms.charge?ms.charge.idx:null,sub:ms.sub||0,perish:ms.perish>0?ms.perish:0,
         cursed:!!ms.cursed,seeded:!!ms.seeded,taunt:ms.taunt||0,encore:ms.encore?ms.encore.idx:null,disable:ms.disable?ms.disable.idx:null,yawn:ms.yawn||0,trick:b.trickRoom||0,domain:b.domain?{kind:b.domain.kind,side:b.domain.side,owner:b.domain.owner,name:b.domain.name}:null,revivalUsed:!!b.revivalUsed?.[String(s).replace(/b$/,"")]};
     }
 

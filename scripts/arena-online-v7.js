@@ -810,7 +810,10 @@
     water:{ico:"🌊",sum:"Golpes Water +30%, Fire/Ground/Rock −30%, perigos lavados e inimigos com −10 de Precisão."},
     bug:{ico:"🕸",sum:"Golpes Bug +30%, cura para aliados Bug, Speed e ataques do time não caem, e o inimigo que entra fica preso na teia por uma rodada."},
     electric:{ico:"⚡",sum:"Golpes Electric +30% e acertam todos, paralisia em quem entra, choque em quem perde a ação e Pokémon Electric imunes a Electric."},
-    grass:{ico:"🌿",sum:"Golpes Grass +30%, o time cura 1/8 por rodada, os inimigos não trocam e o roubo de vida cura o dobro."}};
+    grass:{ico:"🌿",sum:"Golpes Grass +30%, o time cura 1/8 por rodada, os inimigos não trocam e o roubo de vida cura o dobro."},
+    ice:{ico:"❄",sum:"Granizo sem fim, golpes Ice +30%, Pokémon Ice com +50% de Defense e Sp. Def, e congelar fica mais fácil e dura mais."},
+    dark:{ico:"🌑",sum:"Golpes Dark +30%, inimigos com −15 de Precisão, e quem errar leva crítico do próximo golpe Dark."},
+    psychic:{ico:"🔮",sum:"Golpes Psychic +30%, Pokémon Psychic com +50% de Sp. Atk e Sp. Def, barreiras duram o dobro e inimigo confuso sempre se fere."}};
   const W_ICON={rain:"🌧",sun:"☀",sand:"🌪",hail:"🧊",snow:"❄"};
   const SRC_LABEL={evade:"o cansaço de tanto esquivar",psn:"o veneno",tox:"o veneno (Toxic)",brn:"a queimadura",dbrn:"a queimadura profunda",sand:"a tempestade de areia",hail:"o granizo",cnf:"a confusão",recoil:"o recuo"};
   const CANT={slp:"está dormindo.",frz:"está congelado!",par:"está paralisado e não conseguiu se mover!",flinch:"hesitou e não atacou!",cnf:"está confuso e se feriu!",powder:"é imune a golpes de pó.",recharge:"precisa recarregar!",web:"está preso nas teias e perdeu a rodada!"};
@@ -868,7 +871,7 @@
       }
       else if(ev.k==="statusEnd")line=`${esc(ev.mon)} ${ev.st==="slp"?"acordou!":ev.st==="frz"?"descongelou!":ev.st==="cnf"?"saiu da confusão.":"se recuperou."}`;
       else if(ev.k==="cant"){line=`${esc(ev.mon)} ${CANT[ev.reason]||"não conseguiu agir."}${ev.src&&ev.reason==="powder"?` <small class="ar7-src">${esc(ev.src)}</small>`:""}`;cls="miss";}
-      else if(ev.k==="weather")line=ev.end?`${W_ICON[ev.kind]||""} ${W_LABEL[ev.kind]||ev.kind} acabou.`:`${W_ICON[ev.kind]||""} <b>${W_LABEL[ev.kind]||ev.kind}</b> por ${ev.turns} turnos!${ev.src?` <small class="ar7-src">${esc(ev.src)}</small>`:""}`;
+      else if(ev.k==="weather")line=ev.end?`${W_ICON[ev.kind]||""} ${W_LABEL[ev.kind]||ev.kind} acabou.`:`${W_ICON[ev.kind]||""} <b>${W_LABEL[ev.kind]||ev.kind}</b> ${ev.turns>90?"sem fim":`por ${ev.turns} turnos`}!${ev.src?` <small class="ar7-src">${esc(ev.src)}</small>`:""}`;
       else if(ev.k==="terrain"){const U=TER_UI[ev.kind]||{ico:"✨",name:ev.kind,sum:""};line=ev.end?`${U.ico} O <b>${U.name}</b> se desfez.`:`${U.ico} <b>${U.name}</b> por ${ev.turns} turnos! ${U.sum}${ev.src?` <small class="ar7-src">${esc(ev.src)}</small>`:""}`;}
       else if(ev.k==="domain"){const U=DOM_UI[ev.kind]||DOM_UI.fire;line=ev.end?`${U.ico} O <b>${esc(ev.name)}</b> se desfez: ${esc(ev.mon)} ${esc(ev.why||"saiu de campo")}.`:`${U.ico} ${esc(ev.mon)} invocou o <b>${esc(ev.name)}</b>! ${U.sum}`;}
       else if(ev.k==="field")line=ev.end?`👑 O Campo Real de ${esc(sideName(ev.side))} acabou.`:`👑 <b>Campo Real</b> ${ev.extended?"estendido":"ativo"}: ${ev.turns} turnos.`;
@@ -1498,7 +1501,7 @@
       p1:{id:me.id,name:me.name,team:alive.map(i=>RUN.team[i]),items:true},
       p2:{id:"cpu",name:rival,team:foes}});
     alive.forEach((ri,j)=>{const st=B.state.sides.p1.team[j];st.hp=Math.min(st.maxHp,RUN.hp[ri].hp);for(const k in opt.boost||{})st.persist[k]=(st.persist[k]||0)+1;});
-    if(opt.weather&&["rain","sun","snow","sand"].includes(opt.weather))B.state.weather={kind:opt.weather,turns:8};
+    if(opt.weather&&["rain","sun","snow","sand"].includes(opt.weather)&&!B.state.domain?.blockWeather?.includes(opt.weather))B.state.weather={kind:opt.weather,turns:8};
     B.teams=B.state.teams;B.names={p1:me.name,p2:B.state.sides.p2.name};B.started=true;
     applyState(pub(B.state),true);B.state.events=[];
     sfx("page");track();render(true);if(opt.raid){clearInterval(raidT);raidT=setInterval(raidTick,900);}
@@ -1856,6 +1859,7 @@
     if(s.swagger)h+=`<i class="ar7-stg swag" title="Swagger Mode">SWAGGER</i>`;
     if(s.semi)h+=`<i class="ar7-stg semi" title="Invulnerável neste turno">${{fly:"🪽 NO AR",dig:"⛏ SUBTERRÂNEO",dive:"🌊 SUBMERSO",phantom:"👻 SUMIDO"}[s.semi]||"OCULTO"}</i>`;
     if(s.sub)h+=`<i class="ar7-stg sub" title="Substituto com ${s.sub} HP">🧸 SUB ${s.sub}</i>`;
+    if(s.eclipse)h+=`<i class="ar7-stg down" title="Errou no escuro: o próximo golpe Dark contra ele é crítico">EXPOSTO</i>`;
     if(s.forced==="web")h+=`<i class="ar7-stg down" title="Preso nas teias: perde a próxima ação">NA TEIA</i>`;
     if(s.forced==="recharge")h+=`<i class="ar7-stg down" title="Precisa recarregar">RECARGA</i>`;
     if(s.perish)h+=`<i class="ar7-stg down" title="Perish Song">💀 ${s.perish}</i>`;
@@ -1875,7 +1879,7 @@
     const v=B.view;let h="";
     if(v.terrain){const U=TER_UI[v.terrain.kind];if(U)h+=`<b class="ar7-chip ter-${esc(v.terrain.kind)}">${U.ico} ${U.name} <small>${v.terrain.turns}</small></b>`;}
     if(v.domain)h+=`<b class="ar7-chip dom-${esc(v.domain.kind)}">${(DOM_UI[v.domain.kind]||DOM_UI.fire).ico} ${esc(v.domain.name)} · ${esc(v.domain.owner||"")}</b>`;
-    if(v.weather)h+=`<b class="ar7-chip w-${v.weather.kind}">${W_ICON[v.weather.kind]||""} ${W_LABEL[v.weather.kind]||""} <small>${v.weather.turns}</small></b>`;
+    if(v.weather)h+=`<b class="ar7-chip w-${v.weather.kind}">${W_ICON[v.weather.kind]||""} ${W_LABEL[v.weather.kind]||""} <small>${v.domain?.kind==="ice"&&v.weather.kind==="hail"?"∞":v.weather.turns}</small></b>`;
     for(const k of ["p1","p2"]){const f=v.sides[k].field||{},hz=v.sides[k].hazards||{},nm=esc(sideName(k));
       if(f.royal>0)h+=`<b class="ar7-chip royal">👑 Campo Real · ${nm} <small>${f.royal}</small></b>`;
       if(f.reflect>0)h+=`<b class="ar7-chip scr">🛡 Reflect · ${nm} <small>${f.reflect}</small></b>`;
