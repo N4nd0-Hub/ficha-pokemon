@@ -354,6 +354,7 @@
             addMegas(activeMatch,true);
           }
         }
+        megasForAll();
         return catalog;
       } catch(err) {
         try {
@@ -382,29 +383,28 @@
     }) || null;
   }
   function currentMatch(species) {
-    if (!species || typeof current==='undefined' || !current) return false;
-    var api = current.apiData || {};
-    var currentKeys = [current.name,api.speciesName,api.pokemonName,api.integratedSpeciesId,api.gmCatalogId]
+    return typeof current!=='undefined' && matches(current,species);
+  }
+  function matches(p,species) {
+    if (!species || !p) return false;
+    var api = p.apiData || {};
+    var currentKeys = [p.name,api.speciesName,api.pokemonName,api.integratedSpeciesId,api.gmCatalogId]
       .map(key).filter(Boolean);
-    var currentDex = Number(current.dex || api.pokemonId || 0);
+    var currentDex = Number(p.dex || api.pokemonId || 0);
     return [species.id,species.gmId,species.name,species.slug]
       .map(key).some(function(k){return currentKeys.indexOf(k)>=0;})
       /* Fakemon pode usar o número de um Pokémon oficial: o número sozinho não basta */
       || !!(species.dex && currentDex && Number(species.dex)===currentDex
         && !(species.classification==='fakemon' && (api.speciesName || api.pokemonName || api.pokemonId)));
   }
-  function addMegas(species,quiet) {
-    if(!species || !currentMatch(species)) {
-      if(!quiet) notify('Selecione primeiro um Pokémon correspondente à espécie.');
-      return 0;
-    }
-    if (typeof ensurePage2Data!=='function' || typeof integratedFormToMega!=='function') return 0;
-    ensurePage2Data(current);
+  /* põe na ficha de p as Megas publicadas da espécie; devolve quantas existem */
+  function megasInto(p,species) {
+    ensurePage2Data(p);
     var gmForms=species.forms.filter(function(f){return f.formType==='mega';});
-    var old=current.gimmicks.mega.customForms || [];
+    var old=p.gimmicks.mega.customForms || [];
     var existing=old.filter(function(f){
       return !f.gmCatalogFormId ||
-        (current.gimmicks.mega.active && current.gimmicks.mega.formName==='custom:'+f.id);
+        (p.gimmicks.mega.active && p.gimmicks.mega.formName==='custom:'+f.id);
     });
     var mapped=gmForms.map(function(f){
       var form=integratedFormToMega(species,f);
@@ -419,12 +419,35 @@
       if (!had) existing.push(f);
       else if (!had.imageUrl) had.imageUrl=f.imageUrl; // arte publicada depois da Mega
     });
-    current.gimmicks.mega.customForms=existing;
-    dedupeMegaForms(current);
+    p.gimmicks.mega.customForms=existing;
+    dedupeMegaForms(p);
+    return mapped.length;
+  }
+  /* ao sincronizar, todos os Pokémon da ficha recebem as Megas, não só o que está aberto */
+  function megasForAll() {
+    if (typeof state==='undefined' || typeof ensurePage2Data!=='function' || typeof integratedFormToMega!=='function') return;
+    var changed=false;
+    (state.pokemon||[]).forEach(function(p){
+      try{
+        var sp=catalog.find(function(s){return matches(p,s);});
+        if(!sp || !sp.forms.some(function(f){return f.formType==='mega';})) return;
+        var ids=function(){return ((((p.gimmicks||{}).mega||{}).customForms)||[]).map(function(f){return f.id;}).join();};
+        var before=ids();megasInto(p,sp);if(ids()!==before) changed=true;
+      }catch(e){console.warn('Pokédex GM Mega sync:',e);}
+    });
+    if(changed && typeof saveState==='function') saveState();
+  }
+  function addMegas(species,quiet) {
+    if(!species || !currentMatch(species)) {
+      if(!quiet) notify('Selecione primeiro um Pokémon correspondente à espécie.');
+      return 0;
+    }
+    if (typeof ensurePage2Data!=='function' || typeof integratedFormToMega!=='function') return 0;
+    var n=megasInto(current,species);
     if(typeof renderCustomMegaOptions==='function') renderCustomMegaOptions();
     if(typeof saveState==='function') saveState();
-    if(!quiet)notify(mapped.length+' Mega(s) registradas em Gimmicks.');
-    return mapped.length;
+    if(!quiet)notify(n+' Mega(s) registradas em Gimmicks.');
+    return n;
   }
   /* MEGA_DEDUPE_V1 — a mesma Mega podia entrar duas vezes: uma pela
      integração da espécie (id "integrated-…") e outra pela sincronização da
