@@ -91,17 +91,20 @@
   const OUTFITS=["frio","natal"],DRESSED=["virgil","faye","juniper","owen","adson","kiichi","lyra","kleon","adrien","haruto"];
   const ALL=[...LIST,...EXTRA,...GMS];for(const b of DRESSED){const c=ALL.find(q=>q.id===b);for(const k of OUTFITS)ALL.push({...c,id:`${b}:${k}`,outfit:k,base:b});}
   const ORDER=["virgil","faye","juniper","owen","adson","kiichi","ranger","scout","lyra","kleon","adrien",...DRESSED.filter(b=>b!=="haruto").flatMap(b=>OUTFITS.map(k=>`${b}:${k}`)),"haruto","haruto:frio","haruto:natal"],COL={down:0,left:4,right:4,up:8};
-  const sheet=new Image(),poses=new Image(),runs=new Image();let sheetOk=false,posesOk=false,runsOk=false;
-  const POSE={run1:4,run2:5,up:6,rod:7,ride:8,swim1:9,swim2:10,sleep:11,wave1:12,wave2:13,run:14};   // run: 14 a 21, ciclo de 8 quadros
+  const sheet=new Image(),poses=new Image(),runs=new Image(),rests=new Image();let sheetOk=false,posesOk=false,runsOk=false,restsOk=false;
+  const POSE={run1:4,run2:5,up:6,rod:7,ride:8,swim1:9,swim2:10,sleep:11,wave1:12,wave2:13,run:14,   // run: 14 a 21, ciclo de 8 quadros
+    floor:22,cross:23,hug:24,chair:25,clap1:26,clap2:27,cry:28,armsx:29,point:30,think:31};   // sentar e gestos: trainer-rest.png
   function loadPoses(){if(poses.src)return;poses.onload=()=>{posesOk=true;for(const [key,c] of cache){const [id,dir,fr]=key.split("|");if(fr>=4&&fr<14)paintSheet(c,id,dir,Number(fr));}};poses.src="assets/chalet/trainer-poses.png?v=20261224aa1";
-    runs.onload=()=>{runsOk=true;for(const [key,c] of cache){const [id,dir,fr]=key.split("|");if(fr>=14)paintSheet(c,id,dir,Number(fr));}};runs.src="assets/chalet/trainer-run.png?v=20261224aa1";}
+    runs.onload=()=>{runsOk=true;for(const [key,c] of cache){const [id,dir,fr]=key.split("|");if(fr>=14&&fr<22)paintSheet(c,id,dir,Number(fr));}};runs.src="assets/chalet/trainer-run.png?v=20261224aa1";
+    rests.onload=()=>{restsOk=true;for(const [key,c] of cache){const [id,dir,fr]=key.split("|");if(fr>=22)paintSheet(c,id,dir,Number(fr));}};rests.src="assets/chalet/trainer-rest.png?v=20261224at1";}
   function paintSheet(c,id,dir,frame){
     const row=ORDER.indexOf(id);if(row<0||!sheetOk)return false;
     const g=c.getContext("2d");g.clearRect(0,0,SW,SH);g.imageSmoothingEnabled=false;
     // quadros 4 em diante são as poses do mundo (correr, erguer, pescar, montar, nadar, dormir, acenar)
-    if(frame>=14&&!runsOk)frame=4+(Math.floor((frame-14)/4)&1);const run=frame>=14,pose=!run&&frame>=4&&posesOk;if(!run&&frame>=4&&!pose)frame=0;g.save();
+    if(frame>=22&&!restsOk)frame=frame<=25?8:0;const rest=frame>=22;
+    if(!rest&&frame>=14&&!runsOk)frame=4+(Math.floor((frame-14)/4)&1);const run=!rest&&frame>=14,pose=!run&&!rest&&frame>=4&&posesOk;if(!run&&!rest&&frame>=4&&!pose)frame=0;g.save();
     if(dir==="right"){g.translate(SW,0);g.scale(-1,1);}
-    if(run)g.drawImage(runs,(({down:0,left:8,right:8,up:16})[dir]+Math.min(7,frame-14))*SW,row*SH,SW,SH,0,0,SW,SH);else if(pose)g.drawImage(poses,(({down:0,left:10,right:10,up:20})[dir]+Math.min(9,frame-4))*SW,row*SH,SW,SH,0,0,SW,SH);else g.drawImage(sheet,((COL[dir]??0)+Math.max(0,Math.min(3,frame|0)))*SW,row*SH,SW,SH,0,0,SW,SH);g.restore();return true;
+    if(rest)g.drawImage(rests,(({down:0,left:10,right:10,up:20})[dir]+Math.min(9,frame-22))*SW,row*SH,SW,SH,0,0,SW,SH);else if(run)g.drawImage(runs,(({down:0,left:8,right:8,up:16})[dir]+Math.min(7,frame-14))*SW,row*SH,SW,SH,0,0,SW,SH);else if(pose)g.drawImage(poses,(({down:0,left:10,right:10,up:20})[dir]+Math.min(9,frame-4))*SW,row*SH,SW,SH,0,0,SW,SH);else g.drawImage(sheet,((COL[dir]??0)+Math.max(0,Math.min(3,frame|0)))*SW,row*SH,SW,SH,0,0,SW,SH);g.restore();return true;
   }
   sheet.onload=()=>{sheetOk=true;
     for(const [key,c] of cache){const [id,dir,fr]=key.split("|");paintSheet(c,id,dir,Number(fr));}

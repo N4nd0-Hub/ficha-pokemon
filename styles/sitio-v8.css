@@ -60,3 +60,16 @@ body.ch7-open .st8 :is(.st8-hot,.st8-build,.st8-cats,.w8-pad,.w8-hint,.w8-mini,.
 .st8-cats button,.st8-build{border:0;border-radius:0;box-shadow:0 -3px 0 #181a24,0 3px 0 #181a24,-3px 0 0 #181a24,3px 0 0 #181a24}.st8-cats{gap:11px}
 @media (max-width:860px){.st8 .st8-mats{gap:6px;padding:0 8px;max-width:100%}.w8-top .st8-mats b{font:800 12.5px/1 var(--s)!important}.st8-mats span{gap:2px}.st8-mats img,.w8-top .st8-mats svg{width:20px;height:20px}.st8 .w8-calls{top:166px}.st8 .w8-mini,.st8 .w8-emotes{top:166px}.st8 .w8-place{top:170px}}
 @media (hover:none) and (max-width:699px){.st8-hot{gap:9px;padding:8px 9px}.st8-hot button{width:46px;height:46px}}
+/* construir ao ar livre: abas que correm de lado e a linha de opções (pincel, tamanho, giro, cor) */
+.st8.bld .w8-cv{touch-action:none}
+.st8-cats{max-width:calc(100% - 24px);padding:3px;overflow-x:auto;scrollbar-width:none;gap:11px}.st8-cats::-webkit-scrollbar{display:none}.st8-cats button{flex:none}
+.st8-opt{position:absolute;left:50%;bottom:calc(var(--trb) + var(--tray,104px) + 54px);z-index:5;display:flex;align-items:center;gap:12px;max-width:calc(100% - 24px);padding:5px 8px;overflow-x:auto;scrollbar-width:none;transform:translateX(-50%);background:#fffdf3;box-shadow:0 -3px 0 #181a24,0 3px 0 #181a24,-3px 0 0 #181a24,3px 0 0 #181a24}.st8-opt[hidden]{display:none}.st8-opt::-webkit-scrollbar{display:none}
+.st8-opt span{display:flex;gap:4px;flex:none}.st8-opt em{flex:none;font:600 12.5px/1 var(--s);color:#4a4f60}.st8-opt button{display:grid;place-items:center;min-width:34px;min-height:34px;padding:2px 10px;border:2px solid #d9c49e;background:#fff8e6;color:#1d1f29;font:700 13px/1 var(--s);cursor:pointer}.st8-opt button:hover{background:#ffeeb0}.st8-opt button[aria-pressed="true"]{border-color:#181a24;background:#ffd23f}.st8-opt button i{display:block;background:#1d1f29}.st8-opt button:focus-visible{outline:3px solid #2f6cba}
+.st8-opt .cor button{min-width:28px;min-height:28px;padding:0;border-color:#181a24;background:var(--c)}.st8-opt .cor button[aria-pressed="true"]{box-shadow:inset 0 0 0 3px #fffdf3;background:var(--c)}
+.st8.opt .w8-hint{bottom:calc(var(--trb) + var(--tray,104px) + 106px)}
+.st8.inc .st8-opt,body.ch7-open .st8 .st8-opt{display:none}.st8:has(.w8-dlg:not([hidden])) .st8-opt,.st8:has(.w8-emotes:not([hidden])) :is(.st8-opt,.st8-cats,.st8-build){visibility:hidden}
+@media (hover:none),(pointer:coarse){.st8-opt{padding:4px 6px;gap:8px}.st8-opt em{display:none}}
+/* celular: construindo, a barra de cima e as ferramentas saem da frente e o mapa fica livre */
+.st8-opt .fim{display:none}
+@media (max-width:699px){.st8.cats{--trb:186px}.st8.cats :is(.st8-hot,.w8-bar){display:none}.st8.cats .st8-opt{left:12px;right:12px;width:max-content;max-width:calc(100% - 24px);transform:none}.st8-opt .fim{display:grid;flex:none;order:-1;border-color:#181a24;background:#4fae5c;color:#0d2412}.st8.cats .w8-hint{display:none}.st8-cats{left:12px;transform:none}.st8-cats button{min-height:38px}}
+@media (min-width:700px){.st8-opt.so{display:none}}

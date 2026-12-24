@@ -478,7 +478,7 @@
       for(const p of L.sort((a,b)=>(b.F.flat?1:0)-(a.F.flat?1:0)||(b.F.wall?1:0)-(a.F.wall?1:0)||a.zz-b.zz))blit(g,p,0,0,night());u=c.toDataURL();}catch(e){u="";}finally{E=sv;}
     shots.set(k+z,{key,u});return u;}
 
-  window.hhCasa={go,edit,leave,refresh,hub,visit,look,closet:()=>closet({k:"z-sala"}),peerUse,draw:DRAW,use,hint,here,title,canEdit,spots,roomShot,point,cam,tap:()=>!!E,get editing(){return !!E;},
+  window.hhCasa={tint:(n,c)=>{load();return spr(n,c);},go,edit,leave,refresh,hub,visit,look,closet:()=>closet({k:"z-sala"}),peerUse,draw:DRAW,use,hint,here,title,canEdit,spots,roomShot,point,cam,tap:()=>!!E,get editing(){return !!E;},
     pick(m,x,y){for(const j of [0,1,2]){const p=C?.OCC.get((y+j)*m.w+x);if(p&&(j===0||(AT["h_"+p.F.spr]?.[3]||0)>24+j*20))return [x,y+j];}const w=C?.WL.get(y*m.w+x)||C?.WL.get((y+1)*m.w+x);if(w)return [x,w.y];return m.acts.has((y+1)*m.w+x)?[x,y+1]:null;},
     _:{FURN,CAT,PRESETS,fm,turn,place,ZDEF,valid,pathOk,layoutOf,defLayout,zoneOf,zonesOf,fixOf,THEMES,get E(){return E;},get C(){return C;}}};
   window.hhChaletGame={roomShot,notify(){refresh();},open(){},close(){},get open_(){return false;}};
