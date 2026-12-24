@@ -557,7 +557,13 @@
       blockWeather:["sand"],holdWeather:["rain"]},
     "shardstorm bastion":{kind:"rock",type:"Rock",name:"Domínio de Pedra",sand:true,hazardBoost:true,shards:true,dust:10,bastion:true},
     "tidefall":{kind:"water",type:"Water",name:"Domínio das Marés",powerPct:30,weaken:{types:["Fire","Ground","Rock"],pct:30},sweep:"all",blockHazards:"all",foeAcc:10,
-      blockWeather:["sun"],holdWeather:["rain"],rainGuard:1}
+      blockWeather:["sun"],holdWeather:["rain"],rainGuard:1},
+    // guard: atributos do lado do dono que o inimigo não reduz; webEntry/entryStun: quem entra fica preso
+    "silken swarm":{kind:"bug",type:"Bug",name:"Domínio do Enxame",powerPct:30,turnHeal:{frac:1/8,type:"Bug"},guard:["spe","atk","spa"],webEntry:true,entryStun:true},
+    // parHurt: dano de quem perde a ação por paralisia; immuneSelf: Pokémon do tipo imunes a golpes do tipo; spreadType: golpes do tipo acertam todos
+    "thunder throne":{kind:"electric",type:"Electric",name:"Domínio dos Trovões",powerPct:30,burnOnInvoke:50,burnOnEntry:true,status:"par",parHurt:1/6,immuneSelf:true,spreadType:true},
+    // trap: inimigos não trocam; drainX: roubo de vida cura mais
+    "verdant prison":{kind:"grass",type:"Grass",name:"Domínio da Selva",powerPct:30,turnHeal:{frac:1/8,bench:true},trap:true,drainX:2}
   };
   /* Revide: o que o atacante sofre ao atingir o dono da ability.
      "Quando atingido por golpe físico, o atacante perde 1/8 da Vida" → fração do HP Máximo de quem atacou;

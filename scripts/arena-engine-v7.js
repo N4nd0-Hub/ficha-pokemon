@@ -157,7 +157,9 @@
       events.push({k:"held",side:s,mon:activeMon(b,s).name,item:it.name,text:text||"foi consumido"});
     }
     /* ainda tem alguém no banco para entrar? */
-    const canEject=(b,s)=>benchOf(b,s).length>0&&!activeState(b,s).fainted;
+    const canEject=(b,s)=>benchOf(b,s).length>0&&!activeState(b,s).fainted&&!trapped(b,s);
+    /* Domínio da Selva: o lado inimigo do dono não troca enquanto ele durar (quem desmaia sai normalmente) */
+    const trapped=(b,s)=>!!(b.domain?.trap&&!domAlly(b,s));
     const SOUND=/^(boomburst|bug buzz|chatter|clanging scales|clangorous soul|clangorous soulblaze|confide|disarming voice|echoed voice|eerie spell|grass whistle|growl|heal bell|hyper voice|metal sound|noble roar|overdrive|parting shot|perish song|psychic noise|relic song|roar|round|screech|sing|snarl|snore|sparkling aria|supersonic|torch song|alluring voice|uproar)$/;
     const PUNCH=/punch|^(hammer arm|ice hammer|meteor mash|sky uppercut|rage fist|headlong rush|double iron bash|plasma fists|surging strikes|wicked blow)$/;
     const grounded=(b,s)=>!typesOf(b,s).includes("Flying")&&key(abil(b,s).name)!=="levitate"&&!itemOf(b,s)?.groundImmune;
@@ -228,6 +230,7 @@
         if(mon.abil.immune.statDrop||(ms.swagger>0&&mon.abil.critMode?.immuneDrops?.includes(stat))){
           events.push({k:"stage",side:s,mon:mon.name,stat,n,applied:0,blocked:true,total:stageTotal(ms,stat),src:mon.abil.name});return 0;
         }
+        if(b.domain?.guard?.includes(stat)&&domAlly(b,s)){events.push({k:"stage",side:s,mon:mon.name,stat,n,applied:0,blocked:true,total:stageTotal(ms,stat),src:b.domain.name});return 0;}
         // imune só à queda de um atributo (Sire Pheromone) ou protegido por um aliado em campo (Queen Fragrancy)
         const guard=idx===side.active&&mon.abil.immune.stats?.includes(stat)?mon:matesUp(b,s).map(x=>activeMon(b,x)).find(m=>m.abil.immune.teamStats?.includes(stat));
         if(guard){events.push({k:"stage",side:s,mon:mon.name,stat,n,applied:0,blocked:true,total:stageTotal(ms,stat),src:guard.abil.name});return 0;}
@@ -318,6 +321,16 @@
       for(const x of posOf(b)){if(x===s||!upAt(b,x))continue;
         if(D.burnOnInvoke&&d(100)<=D.burnOnInvoke)giveStatus(b,x,D.status,events,D.name);}
     }
+    /* cura de fim de rodada do Domínio: o lado do dono, só um tipo ou também o banco */
+    function domainHeal(b,events){
+      const D=b.domain,H=D?.turnHeal;if(!H)return;const x=baseSide(D.side),T=b.sides[x].team,list=[];
+      const act=new Map(posOf(b).filter(p=>baseSide(p)===x&&upAt(b,p)).map(p=>[b.sides[p].active,p]));
+      T.forEach((m,i)=>{
+        if(m.fainted||m.hp>=m.maxHp)return;const n=Math.max(1,Math.floor(m.maxHp*H.frac));
+        if(act.has(i)){const p=act.get(i);if(!H.type||typesOf(b,p).includes(H.type))heal(b,p,n,events,D.name);return;}
+        if(!H.bench)return;const was=m.hp;m.hp=Math.min(m.maxHp,m.hp+Math.max(1,Math.floor(n*(b.sides[x].healMult??1))));list.push({idx:i,amount:m.hp-was,hp:m.hp});});
+      if(list.length)events.push({k:"teamheal",side:x,src:D.name,list});
+    }
     function statusLocked(b,ms){return !!(ms?.stLock&&b.domain?.lockStatus);}
     function endDomain(b,events,why){
       const D=b.domain;if(!D)return;b.domain=null;
@@ -378,6 +391,10 @@
       // entrou com um Domínio já ativo: recebe o efeito na hora
       if(!start&&b.domain&&!(b.domain.side===s&&b.domain.idx===side.active)&&b.domain.burnOnEntry&&!ms.fainted){
         events.push({k:"info",text:`${mon.name} entrou no ${b.domain.name}!`});giveStatus(b,s,b.domain.status,events,b.domain.name);}
+      // Domínio do Enxame: o inimigo que entra cai na teia e perde a próxima ação
+      if(!start&&b.domain&&!domAlly(b,s)&&!ms.fainted){const Dw=b.domain;
+        if(Dw.webEntry&&!itemOf(b,s)?.boots&&!(side.hazards.web&&grounded(b,s))){events.push({k:"info",text:`${mon.name} caiu nas teias do ${Dw.name}!`});addStage(b,s,"spe",-1,events,{src:Dw.name,fromFoe:true});}
+        if(Dw.entryStun)ms.webbed=true;}
       const shown=[];
       const say=()=>{if(!shown.length){shown.push(1);events.push({k:"ability",side:s,mon:mon.name,name:A.name});}};
       if(A.domain&&!ms.fainted){say();invokeDomain(b,s,A.domain,events);}
@@ -442,7 +459,7 @@
     }
     function resetVolatile(ms){
       ms.stages=[];ms.cnf=0;ms.crit=0;ms.flinch=false;ms.eject=false;ms.nextAcc=0;ms.nextFirst=false;ms.fury=0;ms.swagger=0;ms.protectStreak=0;ms.abilStages=[];ms.nextDouble=null;ms.nextHalf=false;ms.evadeStreak=0;ms.lock=null;ms.metro={k:"",n:0};
-      ms.boosterOn=false;ms.protoOn=false;ms.protoGuardTurn=0;
+      ms.webbed=false;ms.boosterOn=false;ms.protoOn=false;ms.protoGuardTurn=0;
       ms.semi=null;ms.charge=null;ms.recharge=false;ms.sub=0;ms.destiny=false;ms.perish=0;ms.cursed=false;ms.seeded=null;ms.taunt=0;ms.encore=null;ms.disable=null;ms.yawn=0;ms.lastIdx=-1;ms.baton=false;
       if(ms.status==="tox")ms.tox=1;
     }
@@ -462,6 +479,7 @@
       if(action.kind==="switch"){
         const t=side.team[action.idx];
         if(!t||t.fainted||action.idx===side.active)return false;
+        if(b.phase!=="switch"&&trapped(b,s))return false;
         if(b.dbl){const al=allyOf(b,s);if(al&&(b.sides[al].active===action.idx||(b.sides[al].pending?.kind==="switch"&&b.sides[al].pending.idx===action.idx)))return false;}
         action={kind:"switch",idx:action.idx};
       }else if(action.kind==="move"){
@@ -543,6 +561,7 @@
         else if(st.who==="team"){say();side.team.forEach((t,i)=>{if(!t.fainted)addStage(b,s,st.stat,st.n,events,{src:A.name,cap:st.cap??3,persist:true,monIdx:i});});
           events.push({k:"info",text:`${next.name} inspirou o time: +${st.n} de ${RULES.STAT_LABEL[st.stat]} para todos (máx. +${st.cap??3}).`});}
       }
+      if(A.domain){say();invokeDomain(b,s,A.domain,events);}
       if(A.onEnter.foeAccFirstTurn)for(const foe of foesOf(b,s))if(upAt(b,foe)){say();addStage(b,foe,"acc",A.onEnter.foeAccFirstTurn,events,{src:A.name,fromFoe:true,rounds:1});}
     }
     function terastallize(b,s,events){
@@ -608,6 +627,7 @@
       const defTypes=typesOf(b,other(atkSide));
       let mult=defTypes.length?rules.typeMultiplier(mtype,defTypes):1;
       if(mult===0&&itemOf(b,other(atkSide))?.ringTarget)mult=defTypes.reduce((x,t)=>{const v=rules.typeMultiplier(mtype,[t]);return x*(v===0?1:v);},1);
+      if(b.domain?.immuneSelf&&mtype===b.domain.type&&defTypes.includes(mtype))mult=0;
       if(abil(b,other(atkSide)).immune.types.has(mtype)&&!abil(b,atkSide).breakImmune)mult=0;
       if(mtype==="Ground"&&itemOf(b,other(atkSide))?.groundImmune)mult=0;
       if(mult===0&&abil(b,atkSide).pierceImmune)mult=abil(b,atkSide).pierceImmune;
@@ -871,7 +891,7 @@
         else{aS.nextDouble=null;events.push({k:"cant",side:s,mon:A.name,reason:"frz"});return;}
       }
       if(aS.flinch&&!opt.follow){aS.flinch=false;aS.nextDouble=null;events.push({k:"cant",side:s,mon:A.name,reason:"flinch"});return;}
-      if(aS.status==="par"&&!opt.follow&&d(4)===1){events.push({k:"cant",side:s,mon:A.name,reason:"par"});return;}
+      if(aS.status==="par"&&!opt.follow&&d(4)===1){events.push({k:"cant",side:s,mon:A.name,reason:"par"});if(b.domain?.parHurt)hurt(b,s,Math.max(1,Math.floor(aS.maxHp*b.domain.parHurt)),events,b.domain.name);return;}
       if(aS.cnf>0&&!opt.follow){
         aS.cnf--;
         if(d(6)<=3){const dmg=sum(roll(1,8))+Math.floor(Number(A.level||1)/5);events.push({k:"cant",side:s,mon:A.name,reason:"cnf"});hurt(b,s,dmg,events,"cnf");return;}
@@ -1300,7 +1320,7 @@
       // dreno e recuo
       if(fx.drain&&amount>0){
         if(abil(b,tSide).immune.drain)events.push({k:"info",text:`${T.name} não pode ser drenado (${abil(b,tSide).name}).`});
-        else heal(b,s,Math.max(1,Math.floor(amount*fx.drain/100*(itemOf(b,s)?.bigRoot||1))),events,move.name);
+        else heal(b,s,Math.max(1,Math.floor(amount*fx.drain/100*(itemOf(b,s)?.bigRoot||1)*(b.domain?.drainX||1))),events,move.name);
       }
       const fainted=checkFaint(b,tSide,events);
       if(!fainted&&amount>0&&b.domain?.upgrade&&mtype===b.domain.type&&d(100)<=b.domain.upgrade.chance){
@@ -1472,7 +1492,7 @@
         }
         // maldição, sementes, sono do Yawn
         if(ms.cursed){events.push({k:"info",text:`${mon.name} sofre com a maldição!`});hurt(b,s,Math.max(1,Math.floor(ms.maxHp/4)),events,"Curse");if(ms.fainted)continue;}
-        if(ms.seeded){const src=ms.seeded,dmg=Math.max(1,Math.floor(ms.maxHp*part(b,s)/8));hurt(b,s,dmg,events,"Leech Seed",true);if(!activeState(b,src).fainted)heal(b,src,dmg,events,"Leech Seed");if(ms.fainted)continue;}
+        if(ms.seeded){const src=ms.seeded,dmg=Math.max(1,Math.floor(ms.maxHp*part(b,s)/8));hurt(b,s,dmg,events,"Leech Seed",true);if(!activeState(b,src).fainted)heal(b,src,dmg*(b.domain?.drainX||1),events,"Leech Seed");if(ms.fainted)continue;}
         if(ms.yawn>0){ms.yawn--;if(ms.yawn===0&&!ms.status)giveStatus(b,s,"slp",events,"Yawn");}
         // Campo Real cura os aliados
         if(side.field.royal>0)heal(b,s,Math.max(1,Math.floor(ms.maxHp/16)),events,"Campo Real");
@@ -1482,6 +1502,7 @@
         if(A.endTurn.healPct)heal(b,s,Math.max(1,Math.floor(ms.maxHp*A.endTurn.healPct/100)),events,A.name);
         lowHpCheck(b,s,events);
       }
+      domainHeal(b,events);
       // Perish Song, Wish e contadores
       for(const s of order){
         const ms=activeState(b,s),side=b.sides[s];
@@ -1515,9 +1536,12 @@
     const SPREAD_FOES=new Set(["rock slide","heat wave","blizzard","hyper voice","dazzling gleam","icy wind","snarl","muddy water","eruption","water spout","electroweb","struggle bug","breaking swipe","razor leaf","make it rain","glacial lance","astral barrage","origin pulse","precipice blades","diamond storm","air cutter","bubble","acid","powder snow","twister","swift","leer","growl","tail whip","string shot","sweet scent","cotton spore","poison gas","captivate","venom drench","bleakwind storm","wildbox storm","sandsear storm","springtide storm","matcha gotcha","overdrive","burning jealousy","clanging scales","core enforcer","dragon energy","hyperspace fury","thousand arrows","thousand waves","fiery wrath","mortal spin","relic song","disarming voice","icicle crash"].filter(x=>x!=="icicle crash"));
     const SPREAD_ALL=new Set(["earthquake","surf","discharge","explosion","self-destruct","bulldoze","magnitude","lava plume","sludge wave","boomburst","parabolic charge","petal blizzard","searing shot","mind blown","misty explosion","synchronoise","brutal swing","teeter dance","corrosive gas"]);
     for(const S of [SPREAD_FOES,SPREAD_ALL])for(const x of [...S])S.add(x.replace(/'/g,"").replace(/-/g," "));
+    /* Domínio dos Trovões: golpes Electric que atingem alguém pegam todos em volta */
+    const domSpread=(D,m)=>!!(D?.spreadType&&m&&normT(m.type)===D.type&&(String(m.category||"").toLowerCase()!=="status"||(m.fx?.status||[]).some(x=>x.who==="foe")||(m.fx?.stages||[]).some(x=>x.who==="foe")));
     function targetsOf(b,s,move){
       if(!b.dbl)return null;
       const k=key(move?.name);
+      if(domSpread(b.domain,move))return posOf(b).filter(x=>x!==s&&upAt(b,x));
       if(SPREAD_FOES.has(k))return foesOf(b,s).filter(x=>upAt(b,x));
       if(SPREAD_ALL.has(k))return posOf(b).filter(x=>x!==s&&upAt(b,x));
       return null;
@@ -1543,6 +1567,7 @@
       // ações forçadas: recarga, segundo turno de Fly/Dig/Solar Beam e Encore
       for(const s of POS){
         const ms=activeState(b,s),a=P[s];if(!a||ms.fainted)continue;
+        if(ms.webbed){ms.webbed=false;if(b.domain?.entryStun&&!domAlly(b,s)){ms.recharge=false;P[s]={kind:"webbed"};events.push({k:"cant",side:s,mon:activeMon(b,s).name,reason:"web"});continue;}}
         if(ms.recharge)P[s]={kind:"recharge"};
         else if(ms.charge)P[s]={kind:"move",idx:ms.charge.idx,react:false,target:a.target||""};
         else if(a.kind==="move"&&ms.encore&&activeMon(b,s).moves[ms.encore.idx])P[s]={...a,idx:ms.encore.idx};
@@ -1689,14 +1714,14 @@
       const side=b.sides[s],ms=activeState(b,s);
       const stg={};STAT_KEYS.forEach(k=>{const v=stageTotal(ms,k);if(v)stg[k]=v;});
       return {stg,cnf:ms.cnf>0,crit:ms.crit||0,swagger:ms.swagger>0,field:{...side.field},hazards:{...side.hazards},gim:{...side.gim},items:side.items,evadeStreak:ms.evadeStreak||0,lock:itemOf(b,s)?.choiceLock?ms.lock:null,itemGone:!!ms.itemGone,
-        semi:ms.semi||null,forced:ms.recharge?"recharge":ms.charge?ms.charge.name:null,forcedIdx:ms.charge?ms.charge.idx:null,sub:ms.sub||0,perish:ms.perish>0?ms.perish:0,
+        semi:ms.semi||null,trapped:trapped(b,s),forced:ms.webbed&&b.domain?.entryStun&&!domAlly(b,s)?"web":ms.recharge?"recharge":ms.charge?ms.charge.name:null,forcedIdx:ms.charge?ms.charge.idx:null,sub:ms.sub||0,perish:ms.perish>0?ms.perish:0,
         cursed:!!ms.cursed,seeded:!!ms.seeded,taunt:ms.taunt||0,encore:ms.encore?ms.encore.idx:null,disable:ms.disable?ms.disable.idx:null,yawn:ms.yawn||0,trick:b.trickRoom||0,domain:b.domain?{kind:b.domain.kind,side:b.domain.side,owner:b.domain.owner,name:b.domain.name}:null,revivalUsed:!!b.revivalUsed?.[String(s).replace(/b$/,"")]};
     }
 
     const W=f=>(b,...a)=>{CB=b;return f(b,...a);};
     return {newBattle,reinforce:W(reinforce),aid:W(aid),allied:W(allied),rage:W(rage),submit:W(submit),resolve:W(resolve),recover:W(recover),walkover:W(walkover),canAct:W(canAct),movePriority,activeMon,activeState,view:W(view),stageTotal,effStat:W(effStat),gimmickOptions:W(gimmickOptions),zMoveOk,zPower,zDice,
       posOf,foesOf,allyOf,benchOf:W(benchOf),targetsOf:W(targetsOf),baseOf,
-      spreadKind:name=>{const k=key(name);return SPREAD_FOES.has(k)?"foes":SPREAD_ALL.has(k)?"all":null;}};
+      spreadKind:(name,m,D)=>{const k=key(name);if(D?.kind==="electric"&&domSpread({spreadType:true,type:"Electric"},m))return "all";return SPREAD_FOES.has(k)?"foes":SPREAD_ALL.has(k)?"all":null;}};
   }
 
   const api={create,movePriority};
