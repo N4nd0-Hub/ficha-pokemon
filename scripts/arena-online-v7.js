@@ -563,19 +563,30 @@
     if(!B?.host||!B.state)return;
     if(turn!=null&&turn!==B.state.turn&&action.kind!=="forfeit")return;
     let ready=engine.submit(B.state,side,action);
+    // jogada recusada pelas regras: devolve a escolha em vez de esperar para sempre
+    if(!ready&&baseOf(side)===mySide()&&!B.state.sides[side]?.pending&&engine.canAct(B.state,side)){B.chosen=false;B.done?.delete(side);if(B.picked)delete B.picked[side];toast("Essa jogada não vale agora. Escolha outra.");return;}
     if(B.solo&&baseOf(side)==="p1"&&!ready)ready=aiAct();
-    if(ready){engine.resolve(B.state);broadcastState();if(B.solo)soloFollowUp();}
+    if(ready){resolveTurn();broadcastState();if(B.solo)soloFollowUp();}
     else{broadcastState(true);}
+  }
+  function resolveTurn(){try{engine.resolve(B.state);}catch(e){console.error("arena: turno",e);engine.recover(B.state);}}
+  /* última saída do computador: a primeira jogada que as regras aceitarem */
+  function aiAny(pos){
+    const s=B.state.sides[pos],n=engine.activeMon(B.state,pos)?.moves?.length||0;
+    const L=B.state.phase==="switch"?s.team.map((_,idx)=>({kind:"switch",idx})):[...Array.from({length:n},(_,idx)=>({kind:"move",idx})),{kind:"evade"}];
+    for(const a of L){const r=engine.submit(B.state,pos,a);if(s.pending)return r;}
+    return false;
   }
   function aiAct(){
     if(!B?.solo||!B.state||B.state.phase==="end")return false;
     let ready=false;
     for(const pos of (B.state.dbl?["p2","p2b"]:["p2"])){
       if(!B.state.sides[pos]||!engine.canAct(B.state,pos))continue;
-      let a=SURV()?.choose(B.state,engine,pos,aiRules);
+      let a=null;try{a=SURV()?.choose(B.state,engine,pos,aiRules);}catch(e){console.error("arena: oponente",e);}
       if(B.state.dbl&&a?.kind==="switch"){const bench=engine.benchOf(B.state,pos);a=bench.length?{kind:"switch",idx:bench[0]}:null;}
       if(B.state.dbl&&a?.kind==="move"){const foes=engine.foesOf(B.state,pos).filter(x=>{const sd=B.state.sides[x];return !sd.team[sd.active]?.fainted;});if(foes.length)a.target=foes[Math.floor(Math.random()*foes.length)];}
       if(a)ready=engine.submit(B.state,pos,a)||ready;
+      if(!B.state.sides[pos].pending)ready=aiAny(pos)||ready;
     }
     return ready;
   }
@@ -584,7 +595,7 @@
     const p2need=()=>(B.state.dbl?["p2","p2b"]:["p2"]).some(x=>B.state.sides[x]&&B.state.sides[x].needSwitch&&!B.state.sides[x].pending);
     for(let k=0;k<6&&B?.state?.phase==="switch"&&p2need();k++){
       const ready=aiAct();
-      if(ready){engine.resolve(B.state);broadcastState();}else break;
+      if(ready){resolveTurn();broadcastState();}else break;
     }
   }
   function pub(s){
@@ -646,29 +657,34 @@
     B.queue.push(s);
     if(!B.playing)playQueue();
   }
+  /* mostra um evento da luta e devolve quanto esperar por ele */
+  function playEvent(ev,s){
+    if(ev.k==="reinforce")newFoe(ev);
+    if(ev.k==="move"&&ev.side==="p1"&&RUN?.wild?.raid)Object.assign(RUN.wild.raid,{mv:ev.move||ev.name||"",mt:ev.type||"Normal",mk:(RUN.wild.raid.mk||0)+1});
+    pushLog([ev]);
+    const was=ev.k==="gimmick"&&ev.kind==="mega"?root.querySelector(`.ar7-mon.${posCls(ev.side)} img`)?.src:"";
+    applyEventToView(ev);
+    if(ev.k==="switch"){B.view.sides[ev.side].active=s.sides[ev.side].active;}
+    if(ev.k==="faint"){B.view.sides[ev.side].team[B.view.sides[ev.side].active].fainted=true;}
+    if(ev.k==="reinforce"||ev.k==="aid"||ev.k==="switch"||ev.k==="gimmick"||ev.k==="revive"||(ev.k==="item"&&ev.revived))render(true);else patch();
+    let teraMs=0;
+    if(ev.k==="gimmick"){const el=root.querySelector(`.ar7-mon.${posCls(ev.side)}`);
+      if(ev.kind==="tera"&&window.hhTera)teraMs=teraScene(ev);
+      else if(ev.kind==="mega"&&(teraMs=megaScene(ev,was))){}
+      else{el?.classList.add("ar9-evolve",ev.kind);sfx("page");}
+      buzz([20,30,60]);}
+    if(ev.k==="evade"&&!ev.fail){const el=root.querySelector(`.ar7-mon.${posCls(ev.side)}`);el?.classList.remove("ar9-dodge");void el?.offsetWidth;el?.classList.add("ar9-dodge");}
+    const wait=animate(ev);
+    return Math.max(wait||0,ev.k==="move"?450:ev.k==="hit"?(ev.hitNo&&ev.hitNo<ev.of?480:850):ev.k==="faint"?1000:ev.k==="gimmick"?(teraMs||1400):500);
+  }
   async function playQueue(){
     if(!B)return;B.playing=true;
     while(B&&B.queue.length){
       const s=B.queue.shift();
       for(const ev of s.events){
         if(!B)return;
-        if(ev.k==="reinforce")newFoe(ev);
-        if(ev.k==="move"&&ev.side==="p1"&&RUN?.wild?.raid)Object.assign(RUN.wild.raid,{mv:ev.move||ev.name||"",mt:ev.type||"Normal",mk:(RUN.wild.raid.mk||0)+1});
-        pushLog([ev]);
-        const was=ev.k==="gimmick"&&ev.kind==="mega"?root.querySelector(`.ar7-mon.${posCls(ev.side)} img`)?.src:"";
-        applyEventToView(ev);
-        if(ev.k==="switch"){B.view.sides[ev.side].active=s.sides[ev.side].active;}
-        if(ev.k==="faint"){B.view.sides[ev.side].team[B.view.sides[ev.side].active].fainted=true;}
-        if(ev.k==="reinforce"||ev.k==="aid"||ev.k==="switch"||ev.k==="gimmick"||ev.k==="revive"||(ev.k==="item"&&ev.revived))render(true);else patch();
-        let teraMs=0;
-        if(ev.k==="gimmick"){const el=root.querySelector(`.ar7-mon.${posCls(ev.side)}`);
-          if(ev.kind==="tera"&&window.hhTera)teraMs=teraScene(ev);
-          else if(ev.kind==="mega"&&(teraMs=megaScene(ev,was))){}
-          else{el?.classList.add("ar9-evolve",ev.kind);sfx("page");}
-          buzz([20,30,60]);}
-        if(ev.k==="evade"&&!ev.fail){const el=root.querySelector(`.ar7-mon.${posCls(ev.side)}`);el?.classList.remove("ar9-dodge");void el?.offsetWidth;el?.classList.add("ar9-dodge");}
-        const wait=animate(ev);
-        await new Promise(r=>setTimeout(r,Math.max(wait||0,ev.k==="move"?450:ev.k==="hit"?(ev.hitNo&&ev.hitNo<ev.of?480:850):ev.k==="faint"?1000:ev.k==="gimmick"?(teraMs||1400):500)));
+        let ms=500;try{ms=playEvent(ev,s);}catch(e){console.error("arena: animação",ev.k,e);}
+        await new Promise(r=>setTimeout(r,ms));
       }
       if(!B)return;
       B.view=JSON.parse(JSON.stringify(s));B.view.events=[];B.chosen=false;B.done=new Set();B.picked={};
@@ -1259,10 +1275,14 @@
   /* Desafio Sem Fim: a batalha é uma só. A cada andar só o oponente muda. */
   const PRIZE_EVERY=3,MILE_EVERY=10,MILE_MONEY=2000;
   const refLevel=()=>Math.round(RUN.team.reduce((x,m)=>x+Number(m.level||1),0)/RUN.team.length);
-  const fetchFloor=n=>SURV().makeWave(n,refLevel(),{min:RUN.dbl?2:1});
+  const FLOOR_WAIT=25000;
+  /* o andar chega ou avisa que não veio: nunca fica carregando para sempre */
+  const inTime=p=>{let t;return Promise.race([p,new Promise((_,no)=>{t=setTimeout(()=>no(new Error("tempo")),FLOOR_WAIT);})]).finally(()=>clearTimeout(t));};
+  const makeFloor=n=>RUN.region?SURV().makeRegionWave(RUN.region.id,n,{min:RUN.dbl?2:1}):SURV().makeWave(n,refLevel(),{min:RUN.dbl?2:1});
+  const fetchFloor=n=>{const a=RUN.ahead?.n===n?RUN.ahead.p:null;return inTime(a?a.catch(()=>makeFloor(n)):makeFloor(n));};
   const floorName=(w,n)=>`${w.boss?"Chefe do andar":w.elite?"Elite do andar":"Andar"} ${n}`;
   // já busca o próximo oponente durante a luta, para ele chegar sem espera
-  function prepareNext(){if(!RUN||RUN.region||RUN.wild)return;const n=RUN.wave+1,p=fetchFloor(n);p.catch(()=>{});RUN.ahead={n,p};}
+  function prepareNext(){if(!RUN||RUN.wild)return;const n=RUN.wave+1,p=makeFloor(n);p.catch(()=>{});RUN.ahead={n,p};}
   /* Marco: a primeira vez que o jogador chega nos andares 10, 20, 30… */
   const milesOf=()=>state.arenaMilestones=state.arenaMilestones&&typeof state.arenaMilestones==="object"?state.arenaMilestones:{};
   const nextMile=()=>{let n=MILE_EVERY;const M=milesOf();while(M[n])n+=MILE_EVERY;return n;};
@@ -1282,8 +1302,8 @@
     if(!RUN||RUN.over||RUN.loading||!B?.state||B.state.phase!=="clear")return;
     const run=RUN,bt=B,n=RUN.wave+1;RUN.loading=true;RUN.prize=false;RUN.error="";render(true);
     let wave;
-    try{wave=await (RUN.ahead?.n===n?RUN.ahead.p.catch(()=>fetchFloor(n)):fetchFloor(n));}
-    catch(e){if(RUN===run){RUN.loading=false;RUN.error="A PokéAPI não respondeu.";render(true);}return;}
+    try{wave=await fetchFloor(n);}
+    catch(e){if(RUN===run){RUN.loading=false;RUN.ahead=null;RUN.error="A PokéAPI não respondeu.";render(true);}return;}
     if(RUN!==run||B!==bt||RUN.over)return;
     RUN.wave=n;RUN.waveInfo=wave;RUN.loading=false;RUN.done=false;RUN.ahead=null;
     milestone(n);
@@ -1306,9 +1326,11 @@
     for(const k in lastHp)delete lastHp[k];
     sfx("page");render();track();
     let wave;
-    try{wave=region?await SURV().makeRegionWave(region.id,RUN.wave,{min:RUN.dbl?2:1}):await fetchFloor(RUN.wave);}
-    catch(e){if(RUN){RUN.error="A PokéAPI não respondeu.";render();}return;}
-    if(!B?.solo||!RUN)return;
+    const run=RUN,bt=B;
+    try{wave=await fetchFloor(RUN.wave);}
+    catch(e){if(RUN===run&&B===bt){RUN.ahead=null;RUN.error="A PokéAPI não respondeu.";render();}return;}
+    if(RUN!==run||B!==bt)return;
+    RUN.ahead=null;
     RUN.waveInfo=wave;
     const alive=RUN.team.map((m,i)=>i).filter(i=>!RUN.hp[i].fainted);
     RUN.alive=alive;
