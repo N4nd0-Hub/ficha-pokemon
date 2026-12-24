@@ -511,7 +511,7 @@
     ui.stale=false;
     const d=ui.data,scroll=root.querySelector(".gp-body")?.scrollTop||0,ds=root.querySelector(".gp-dbody")?.scrollTop||0,sl=root.querySelector(".gp-slots")?.scrollLeft||0,fk=focusKey(a),had=!!root.querySelector(".gp-dlg");
     const body=ui.view==="player"?playerView():ui.view==="combat"?combatView():ui.view==="give"?giveView():ui.view==="log"?logView():mesaView();
-    const title=ui.view==="player"?(P(ui.pid)?.name||"Jogador"):VIEWS.find(v=>v[0]===ui.view)?.[2]||"",code=esc(d?.mesa||M().gmCode),ch=!!ui.chalet?.unlocked;
+    const title=ui.view==="player"?(P(ui.pid)?.name||"Jogador"):VIEWS.find(v=>v[0]===ui.view)?.[2]||"",code=esc(d?.mesa||M().gmCode);
     const html=`<div class="gp-win v-${ui.view}">
       <aside class="gp-side">
         <div class="gp-brand"><span class="gp-crown">${px("crown",30)}</span><div><small>Painel do Mestre</small>${ui.renaming?`<form class="gp-rename" data-gm-form="rename"><input name="name" maxlength="60" value="${esc(d?.name||M().gmName||"")}" aria-label="Nome da mesa" autocomplete="off"><button type="submit" class="gp-icon ok" title="Salvar">✓</button><button type="button" class="gp-icon" data-gm="rename-cancel" title="Cancelar">✕</button></form>`
@@ -519,7 +519,7 @@
         <button type="button" class="gp-codebox" data-gm="copy" data-v="${code}" title="Copiar o código da mesa"><span>Código da mesa</span><b>${code}</b></button>
         <nav class="gp-nav">${VIEWS.map(([k,i,l])=>`<button type="button" ${ui.view===k?'aria-current="page"':""} data-gm="view" data-v="${k}">${px(i,20)}<span>${l}</span></button>`).join("")}</nav>
         <div class="gp-plist"><small>Jogadores</small>${players().map(p=>{const t=roster(p.id).filter(m=>m.group==="team").slice(0,6);return `<button type="button" ${ui.view==="player"&&ui.pid===p.id?'aria-current="page"':""} data-gm="player" data-id="${esc(p.id)}">${avatar(p)}<span><b>${esc(p.name)}</b><u>${t.map(m=>`<i class="${hpc(m)}" title="${esc(m.name)}"></i>`).join("")}</u></span>${dot(p)}</button>`;}).join("")||`<em>Ninguém ainda</em>`}</div>
-        <div class="gp-chalet">${px("house",22)}<span><b>Chalé</b><small>${ch?"aberto para a mesa":"trancado"}</small></span><button type="button" data-gm="chalet-open" title="Entrar como Mestre, mesmo trancado">Entrar</button><button type="button" data-gm="chalet">${ch?"Trancar":"Destrancar"}</button></div>
+        <div class="gp-chalet">${px("house",22)}<span><b>Chalé</b><small>aberto para a mesa</small></span><button type="button" data-gm="chalet-open" title="Entrar como Mestre">Entrar</button></div>
       </aside>
       <section class="gp-main">
         <header class="gp-head">${ui.view==="player"?`<button type="button" class="gp-icon" data-gm="view" data-v="mesa" title="Voltar para a mesa" aria-label="Voltar">←</button>`:""}<h2>${esc(title)}</h2>
@@ -577,8 +577,6 @@
       else if(a==="refresh")refresh();
       else if(a==="clr"){ui.err="";paint();}
       else if(a==="chalet-open"){if(!window.hhChalet){toast("O Chalé ainda está carregando.");return;}close();window.hhChalet.open();return;}
-      else if(a==="chalet"){const on=!ui.chalet?.unlocked;if(!confirm(on?"Destrancar o Chalé para todos da mesa?\n(Normalmente depois dos 5 ginásios.)":"Trancar o Chalé? Os jogadores param de ver, mas nada se perde."))return;
-        try{ui.chalet=await rpc("hh_gm_chalet",{...cred(),p_unlock:on});toast(on?"Chalé destrancado para a mesa!":"Chalé trancado.");}catch(err){ui.err=err.message;}paint();}
       else if(a==="view"){ui.view=b.dataset.v;ui.err="";if(ui.view==="log")refresh();else{paint("top");if(ui.view==="combat"){await Promise.all(players().map(p=>loadSheet(p.id)));paint();}}}
       else if(a==="mon"){const same=ui.view==="player"&&ui.pid===b.dataset.id&&ui.tab==="team";ui.view="player";ui.pid=b.dataset.id;ui.tab="team";ui.mon[ui.pid]=mid;paint(same?undefined:"top");await loadSheet(ui.pid);paint();}
       else if(a==="tab"){ui.tab=b.dataset.v;paint();}

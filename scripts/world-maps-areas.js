@@ -66,7 +66,7 @@
     if(f.mina){b.obj("caverna",60,18);m.solid[b.K(61,18)]=1;m.warps.set(b.K(61,18),{to:"sitio-mina",x:20,y:33,face:"up",door:1});b.keep[b.K(61,19)]=1;}else b.prest("mina",61,19);b.each(58,17,8,8,i=>b.keep[i]=1);b.path([[61,20],[61,26]],2,"dirt");
     b.obj("lapidaria",32,25);for(const q of [0,1])b.act(32+q,25,{t:"lapida"});b.obj("vagonete",56,24).obj("vagonete",26,33).obj("barril",35,25).obj("caixa",30,25).obj("sacos",54,24);
     for(const [i,[x,y]] of [[14,24],[24,38],[36,40],[52,38],[70,28],[74,36],[48,52],[30,9],[52,10],[70,8],[12,42]].entries())b.node("veio","veio"+i%3,x,y);
-    b.lamps("lampiao",[[12,28],[44,26],[58,22]]).obj("tenda0",16,22).obj("fogueira0",20,24).obj("banco",13,34).sign(6,27,["Pedreira Velha. Os veios brilham de novo a cada manhã."]);
+    b.lamps("lampiao",[[12,28],[44,24],[59,22]]).obj("tenda0",16,22).obj("fogueira0",20,24).obj("banco",13,34).sign(6,27,["Pedreira Velha. Os veios brilham de novo a cada manhã."]);
     for(const [x,y] of [[44,42],[64,34],[34,46],[72,20]])b.obj("rock2",x,y);
     b.warp(0,29,1,3,"sitio",110,53,"left",{slide:"y"});
     rim(b,["pine0","pine1","tree1","rock1"],W,H,(x,y)=>x<6&&y>26&&y<34);

@@ -57,7 +57,7 @@
     const ch=A["chale"+f.lv],dx=ch[8].door,hx=52-dx;b.house("chale"+f.lv,hx,30,["#casa",0,0,"up"]);b.each(40,22,26,9,i=>b.keep[i]=1);
     b.obj("correio",58,33).act(58,33,{t:"correio"}).obj("mural",60,31).act(60,31,{t:"mural"}).act(61,31,{t:"mural"});
     for(const [n,x,y] of [["flor0",dx>2?hx-1:48,30],["bush2",44,30],["flor3",43,29],["bush0",42,27],["tree3",40,26],["tree1",44,21],["tree0",48,20],["pine0",52,20],["tree1",55,21],["tree4",59,22],["girassol",61,28],["girassol",62,28],["girassol",63,28],["flor1",62,29],["mesa",42,33],["banco",42,35]])if(b.free(x,y)||b.keep[K(x,y)]&&!m.solid[K(x,y)])b.obj(n,x,y);
-    b.lamps("lampiao",[[47,32],[56,32],[43,37],[61,37],[33,40],[71,38],[45,55],[37,79]]).obj("banco",45,31).obj("vaso",48,31).obj("vaso",55,31);
+    b.lamps("lampiao",[[47,32],[56,32],[45,39],[62,36],[31,39],[70,39],[37,79]]).obj("banco",45,31).obj("vaso",48,31).obj("vaso",55,31);
     if(f.poco)b.obj("poco",64,31).act(64,31,{t:"poco"}).act(65,31,{t:"poco"});else b.obj("obra",64,31).act(64,31,{t:"obra",v:"poco"});b.each(63,30,4,3,i=>b.keep[i]=1);
     // horta cercada
     b.each(70,16,19,19,i=>{if(m.mat[i]!==G.MAT.water)b.keep[i]=1;});
@@ -80,18 +80,18 @@
     else b.obj("obra",tx+3,ty).act(tx+3,ty,{t:"terreno",v:"toca"});
     // Academia, entre a estrada e a Creche
     const [ax,ay]=ACAD;b.each(ax-2,ay-5,12,7,i=>b.keep[i]=1);b.path([[ax+4,ay+1.5],[48,ay+1.5]],2,"dirt");
-    if(f.academia){const d=doorOf("academia"+f.academia,ax,ay);b.house("academia"+f.academia,ax,ay,["sitio-academia",11,14,"up"],2,"dirt");for(const [n,x,y] of [["flor3",ax,ay+1],["flor0",ax+1,ay+1],["flor1",ax+6,ay+1],["lampiao",ax+9,ay+1],["banco",ax-2,ay+1]])if(x!==d[0]&&!m.solid[K(x,y)])b.obj(n,x,y);}
+    if(f.academia){const d=doorOf("academia"+f.academia,ax,ay);b.house("academia"+f.academia,ax,ay,["sitio-academia",11,14,"up"],2,"dirt");for(const [n,x,y] of [["flor3",ax,ay+1],["flor0",ax+1,ay+1],["flor1",ax+6,ay+1],["lampiao",ax+9,ay],["banco",ax-2,ay+1]])if(x!==d[0]&&!m.solid[K(x,y)])b.obj(n,x,y);}
     else b.obj("obra",ax+3,ay).act(ax+3,ay,{t:"terreno",v:"academia"});
     // fazendinha da Creche, entre a casa dos Pokémon e a estrada
     const [cx,cy]=CR;b.each(33,42,11,20,i=>b.keep[i]=1);b.path([[39.5,58],[45,58]],2,"dirt");b.fill(39,56,2,2,"dirt",1);
     for(let x=34;x<43;x++){if(x<cx||x>cx+5||!f.crcasa)b.obj("cerca",x,cy);if(x!==39&&x!==40)b.obj("cerca",x,56);}for(let y=cy+1;y<56;y++)b.obj("cercav",34,y).obj("cercav",42,y);
     if(f.crcasa){b.obj("creche",cx,cy);for(let q=0;q<6;q++)b.act(cx+q,cy,{t:"creche"});}else b.obj("obra",38,49).act(38,49,{t:"creche"});
     CRN.forEach(([x,y],i)=>{if(i&&!f.crninho)return;b.obj("ninhocr",x,y,{flat:1});for(const q of [0,1])b.act(x+q,y,{t:"ninho",i});});
-    b.obj("painelcr",36,58);for(const q of [0,1])b.act(36+q,58,{t:"creche"});b.obj("lampiao",38,58).obj("lampiao",42,59).obj("cocho",40,49).obj("feno",35,49);
+    b.obj("painelcr",36,58);for(const q of [0,1])b.act(36+q,58,{t:"creche"});b.obj("lampiao",38,58).obj("lampiao",42,60).obj("cocho",40,49).obj("feno",35,49);
     if(f.crchoca)b.obj("chocadeira",41,53).act(41,53,{t:"creche"});
     if(f.crlago){b.obj("lagoinha",35,55);for(const q of [0,1,2])b.act(35+q,55,{t:"brincar"}).act(35+q,54,{t:"brincar"});b.obj("brinquedos",40,55);for(const q of [0,1])b.act(40+q,55,{t:"brincar"});}
     for(const [n,x,y] of f.crlago?[["flor0",33,50],["flor1",33,52],["flor3",33,54],["flor2",43,50],["flor1",43,52],["bush2",34,57],["flor3",35,57],["flor0",42,57],["girassol",41,48],["girassol",42,47],["arcoflor",38,57]]:[["bush0",35,57],["flor1",42,57]])if(n!=="arcoflor"&&!m.solid[K(x,y)])b.obj(n,x,y);
-    if(f.crsorte)for(const [n,x,y] of [["lampiao",34,59],["lampiao",43,56]])if(!m.solid[K(x,y)])b.obj(n,x,y);
+    if(f.crsorte)for(const [n,x,y] of [["lampiao",34,59],["lampiao",43,54]])if(!m.solid[K(x,y)])b.obj(n,x,y);
     // Casa da Vila: Lyra, Kleon e Adrien
     const [vx,vy]=VILA,vd=doorOf("vila",vx,vy);b.each(vx-1,vy-6,10,8,i=>b.keep[i]=1);b.path([[vd[0]+.5,vy+1],[vd[0]+.5,33]],2,"pave").house("vila",vx,vy,["sitio-vila",17,21,"up"],0);
     for(const [n,x,y] of [["flor0",vx,vy+1],["flor2",vx+1,vy+1],["flor3",vx+6,vy+1],["flor1",vx+7,vy+1],["lampiao",vd[0]+3,vy+3],["bush2",vx-1,vy]])if(!m.solid[K(x,y)])b.obj(n,x,y);

@@ -1005,20 +1005,18 @@
     const open_=joined&&C.unlocked&&C.state;
     const n=open_?C.state.residents.length:0;
     const ready=open_?C.state.plots.filter(p=>p&&Date.now()>=p.end).length:0;
-    const badges=(state.trainer?.badges||[]).filter(b=>b&&b.earned).length;
     /* céu ao vivo de Brasília atrás da arte do chalé */
     let sky="";try{const A=H.api,k=A.skyAt(A.BRT().hf);sky=`--sky1:${k.top};--sky2:${k.bot};--dim:${k.dim.toFixed(2)};--glow:${Math.max(0,Math.min(1,(.86-k.dim)/.26)).toFixed(2)}`;}catch(e){}
     const S=open_?C.state:null,lvl=S?(["Chalé simples","Chalé reformado","Casa de campo"][S.level]||""):"";
     const trees=S?(S.trees||[]).filter(t=>t&&Date.now()>=t.next).length:0,free=S?S.plots.filter(p=>!p).length:0;
     const chips=open_?[[PX("bed",14),`${n} morador${n===1?"":"es"}`],ready?[PX("sprout",14),`${ready} pronto${ready>1?"s":""}`,"hot"]:[PX("sprout",14),`${free} canteiro${free===1?"":"s"} livre${free===1?"":"s"}`],trees?[PX("basket",14),`${trees} árvore${trees>1?"s":""} com fruto`,"hot"]:null].filter(Boolean)
       .map(([ic,t,h])=>`<span class="ar10-chip${h?" hot":""}">${ic}${t}</span>`).join(""):"";
-    const pips=Array.from({length:5},(_,i)=>`<i class="${i<badges?"on":""}">${PX("medal",16)}</i>`).join("");
-    return `<article class="ar10-card ar10-chalet v2 ar8-frame${open_?"":" locked"}" style="${sky}">
-      <div class="ar10-cart" aria-hidden="true"><i class="ar10-chglow"></i>${open_?"":`<span class="ar10-lock">${PX("lock",30)}</span>`}</div>
+    return `<article class="ar10-card ar10-chalet v2 ar8-frame" style="${sky}">
+      <div class="ar10-cart" aria-hidden="true"><i class="ar10-chglow"></i></div>
       <div class="ar10-ctxt"><small>${PX("house",14)} Do grupo${lvl?` · ${lvl}`:""}</small><h3>Chalé</h3>
-        <p>${open_?"Sítio, casa, horta e creche":!joined?"Entre na Mesa para ver o chalé do grupo":"Abre depois dos 5 ginásios"}</p>
-        ${open_?`<span class="ar10-chips">${chips}</span>`:`<span class="ar10-pips" title="${badges}/5 insígnias">${pips}<b>${badges}/5</b></span>`}</div>
-      <button type="button" class="ar10-cta ${open_?"":"ghost"}" data-ar="chalet">${open_?"Entrar ›":!joined?"Ver ›":"Espiar ›"}</button>
+        <p>${open_?"Sítio, casa, horta e creche":!joined?"Entre na Mesa para ver o chalé do grupo":"Sítio, casa, horta e creche"}</p>
+        ${open_?`<span class="ar10-chips">${chips}</span>`:""}</div>
+      <button type="button" class="ar10-cta ${open_?"":"ghost"}" data-ar="chalet">${open_?"Entrar ›":!joined?"Ver ›":"Entrar ›"}</button>
     </article>`;
   }
   function fmtToggle(){
