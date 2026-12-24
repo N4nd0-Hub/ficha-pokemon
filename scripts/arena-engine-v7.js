@@ -222,6 +222,9 @@
         if(mon.abil.immune.statDrop||(ms.swagger>0&&mon.abil.critMode?.immuneDrops?.includes(stat))){
           events.push({k:"stage",side:s,mon:mon.name,stat,n,applied:0,blocked:true,total:stageTotal(ms,stat),src:mon.abil.name});return 0;
         }
+        // imune só à queda de um atributo (Sire Pheromone) ou protegido por um aliado em campo (Queen Fragrancy)
+        const guard=idx===side.active&&mon.abil.immune.stats?.includes(stat)?mon:matesUp(b,s).map(x=>activeMon(b,x)).find(m=>m.abil.immune.teamStats?.includes(stat));
+        if(guard){events.push({k:"stage",side:s,mon:mon.name,stat,n,applied:0,blocked:true,total:stageTotal(ms,stat),src:guard.abil.name});return 0;}
       }
       const cur=stageTotal(ms,stat);
       let applied=n>0?Math.min(n,6-cur):Math.max(n,-6-cur);
@@ -237,7 +240,23 @@
         const o=other(s);
         if(applied>0&&!noMirror&&!activeState(b,o).fainted&&itemOf(b,o)?.mirrorHerb){useUpItem(b,o,events,"copiou o aumento");addStage(b,o,stat,applied,events,{src:"Mirror Herb",noMirror:true});}
       }
+      if(applied>0)stageHeal(b,s,idx,stat,events);
       return applied;
+    }
+    const matesUp=(b,s)=>posOf(b).filter(x=>baseOf(x)===baseOf(s)&&upAt(b,x));
+    /* "aumento de Estágios cura a equipe": uma vez por ação, mesmo que ela suba vários atributos */
+    function stageHeal(b,s,idx,stat,events){
+      for(const x of matesUp(b,s)){
+        const A=activeMon(b,x).abil,H=A.stageHeal;if(!H||(H.stats.length&&!H.stats.includes(stat))||(!H.team&&(x!==s||idx!==b.sides[x].active)))continue;
+        let done=false;for(let i=events.length-1;i>=0&&/^(stage|heal|teamheal|info|ability)$/.test(events[i].k);i--)if(events[i].stageHeal===x){done=true;break;}
+        if(done)continue;
+        const T=b.sides[x].team,act=new Map(matesUp(b,x).map(p=>[b.sides[p].active,p]));if(!T.some(m=>!m.fainted&&m.hp<m.maxHp))continue;
+        events.push({k:"ability",side:x,mon:activeMon(b,x).name,name:A.name,stageHeal:x});
+        const list=[];T.forEach((m,i)=>{
+          if(m.fainted||m.hp>=m.maxHp)return;const n=Math.max(1,Math.floor(m.maxHp*H.frac));if(act.has(i)){heal(b,act.get(i),n,events,A.name);return;}
+          const was=m.hp;m.hp=Math.min(m.maxHp,m.hp+Math.max(1,Math.floor(n*(b.sides[x].healMult??1))));list.push({idx:i,amount:m.hp-was,hp:m.hp});});
+        if(list.length)events.push({k:"teamheal",side:x,src:A.name,list});
+      }
     }
 
     /* ---------- Status ---------- */
@@ -513,7 +532,10 @@
           if(activeState(b,foe).fainted)continue;say();const F=abil(b,foe);
           if(F.immune.intimidate&&st.n<0)events.push({k:"stage",side:foe,mon:activeMon(b,foe).name,stat:st.stat,n:st.n,applied:0,blocked:true,total:stageTotal(activeState(b,foe),st.stat),src:F.name});
           else addStage(b,foe,st.stat,st.n,events,{src:A.name,fromFoe:true,rounds:st.rounds});}
+        else if(st.who==="team"){say();side.team.forEach((t,i)=>{if(!t.fainted)addStage(b,s,st.stat,st.n,events,{src:A.name,cap:st.cap??3,persist:true,monIdx:i});});
+          events.push({k:"info",text:`${next.name} inspirou o time: +${st.n} de ${RULES.STAT_LABEL[st.stat]} para todos (máx. +${st.cap??3}).`});}
       }
+      if(A.onEnter.foeAccFirstTurn)for(const foe of foesOf(b,s))if(upAt(b,foe)){say();addStage(b,foe,"acc",A.onEnter.foeAccFirstTurn,events,{src:A.name,fromFoe:true,rounds:1});}
     }
     function terastallize(b,s,events){
       const side=b.sides[s],idx=side.active,mon=activeMon(b,s);
