@@ -563,7 +563,13 @@
     // parHurt: dano de quem perde a ação por paralisia; immuneSelf: Pokémon do tipo imunes a golpes do tipo; spreadType: golpes do tipo acertam todos
     "thunder throne":{kind:"electric",type:"Electric",name:"Domínio dos Trovões",powerPct:30,burnOnInvoke:50,burnOnEntry:true,status:"par",parHurt:1/6,immuneSelf:true,spreadType:true},
     // trap: inimigos não trocam; drainX: roubo de vida cura mais
-    "verdant prison":{kind:"grass",type:"Grass",name:"Domínio da Selva",powerPct:30,turnHeal:{frac:1/8,bench:true},trap:true,drainX:2}
+    "verdant prison":{kind:"grass",type:"Grass",name:"Domínio da Selva",powerPct:30,turnHeal:{frac:1/8,bench:true},trap:true,drainX:2},
+    // hail: Granizo sem fim; statBuff: Pokémon do tipo com atributos ×mult; frzX/frzHold: congela mais e por uma rodada a mais
+    "endless winter":{kind:"ice",type:"Ice",name:"Domínio do Gelo Eterno",powerPct:30,hail:true,holdWeather:["hail"],blockWeather:["rain","sun","sand","snow"],statBuff:{stats:["def","spd"],mult:1.5},frzX:2,frzHold:1},
+    // missCrit: o inimigo que erra leva crítico do próximo golpe do tipo
+    "total eclipse":{kind:"dark",type:"Dark",name:"Domínio do Eclipse",powerPct:30,foeAcc:15,missCrit:true},
+    // screens2: barreiras gastam um turno a cada duas rodadas; cnfHurt: inimigo confuso sempre se fere
+    "sovereign mind":{kind:"psychic",type:"Psychic",name:"Domínio da Mente",powerPct:30,statBuff:{stats:["spa","spd"],mult:1.5},screens2:true,cnfHurt:true}
   };
   /* Revide: o que o atacante sofre ao atingir o dono da ability.
      "Quando atingido por golpe físico, o atacante perde 1/8 da Vida" → fração do HP Máximo de quem atacou;
