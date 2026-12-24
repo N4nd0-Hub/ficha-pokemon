@@ -117,3 +117,18 @@
 .lb8-types{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:7px}.lb8-types button{min-height:44px;border:3px solid transparent;border-radius:11px;background:color-mix(in srgb,var(--t) 62%,#14161f);color:#fff;font:800 14.5px var(--s)}.lb8-types button.on{border-color:#181a24;box-shadow:0 0 0 3px var(--gold)}
 .lb8-res .ac8-type{margin:0 3px}
 @media(max-width:560px){.cm8 .lb8-m{grid-template-columns:repeat(3,1fr)}.cm8 .lb8-e{grid-template-columns:1fr 1fr}}
+
+/* ===== dentro do jogo: painel por cima, com o treinador parado onde estava ===== */
+.cm8.over{background:none;pointer-events:none}.cm8.over .cm8-cv,.cm8.boot .cm8-cv{display:none}.cm8.boot{background:#2b1c14}
+.cm8.over .cm8-panel{top:88px;grid-template-rows:auto minmax(0,1fr)}
+.cm8-hd{display:flex;align-items:center;gap:12px;padding:11px 13px 9px 16px;border-bottom:2px solid var(--line)}.cm8-hd h2{flex:1;min-width:0;margin:0;font:800 22px/1.2 var(--s);letter-spacing:0;color:var(--ink)}.cm8-hd h2 small{margin-left:6px;font:600 14px var(--s);color:var(--sub)}
+.cm8-hd .cm8-av{width:44px;height:44px;min-height:0;background-size:auto 60px;box-shadow:none}.cm8-hd .cm8-close{width:44px;min-height:44px;margin:0;box-shadow:none}
+.cm8.over .cm8-center{inset:0;background:rgba(14,18,30,.5)}
+@media (max-width:860px){.cm8.over .cm8-panel{top:min(40vh,330px)}.cm8-hd{padding:7px 8px 6px 12px}.cm8-hd h2{font-size:19px}}
+/* molduras em pixel, iguais às da barra do topo */
+.cm8-dock{gap:12px;padding:10px 11px;border:0;border-radius:0;box-shadow:0 -3px 0 #181a24,0 3px 0 #181a24,-3px 0 0 #181a24,3px 0 0 #181a24,inset 0 3px 0 #e8b478,inset 0 -3px 0 #9a6236,0 8px 0 rgba(0,0,0,.35)}
+.cm8-dock button{flex-basis:clamp(68px,calc((100vw - 220px)/14),80px);height:68px;border:0;border-radius:0;box-shadow:0 -3px 0 #6e452b,0 3px 0 #6e452b,-3px 0 0 #6e452b,3px 0 0 #6e452b,inset 0 3px 0 #fff,inset -3px -3px 0 #e2c998}
+.cm8-dock button[aria-current]{box-shadow:0 -3px 0 #181a24,0 3px 0 #181a24,-3px 0 0 #181a24,3px 0 0 #181a24,inset 0 3px 0 #fff0a8,inset -3px -3px 0 #d99a1c}.cm8-dock em{border-radius:0;right:-6px;top:-7px}
+.cm8.over .cm8-panel,.cm8-panel{border:0;border-radius:0;box-shadow:0 -4px 0 #181a24,0 4px 0 #181a24,-4px 0 0 #181a24,4px 0 0 #181a24,inset 0 0 0 3px var(--line),0 9px 0 rgba(0,0,0,.35)}
+.cm8-hd h2{font:700 21px/1.15 "Silkscreen",monospace!important}.cm8-hd h2 small{font:600 14px var(--s)!important}.cm8-hd :is(.cm8-close,.cm8-av){border:0;border-radius:0;box-shadow:0 -3px 0 #181a24,0 3px 0 #181a24,-3px 0 0 #181a24,3px 0 0 #181a24,inset 0 3px 0 rgba(255,255,255,.7)}.cm8-hd .cm8-close{width:38px;min-height:38px;margin:3px;background-color:#f2b9a0}.cm8-hd .cm8-av{width:40px;height:40px;margin:3px}
+@media (max-width:860px){.cm8-dock{padding:9px 11px calc(9px + env(safe-area-inset-bottom));box-shadow:0 -3px 0 #181a24,inset 0 3px 0 #e8b478}.cm8-dock button{flex:0 0 72px;height:62px}.cm8.over .cm8-panel{bottom:96px;left:10px;right:10px}}

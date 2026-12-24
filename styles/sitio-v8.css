@@ -45,3 +45,18 @@ body.st8-open .toast{z-index:10150}
 .st8-clk{display:grid!important;gap:6px}.st8-clk>button{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 12px 6px 8px;border:2px solid #d9c49e;border-radius:11px;background:#f6efdc;color:#1d1f29;text-align:left;cursor:pointer}.st8-clk>button:hover{border-color:#181a24;background:#ffeeb0}.st8-clk>button.ok{border-color:#7cb86a;background:#e4f5d6}.st8-clk>button>span{display:grid;gap:2px;min-width:0}.st8-clk b{font:700 14.5px/1.25 var(--s)!important;overflow-wrap:anywhere}.st8-clk small{font:600 12.5px var(--s);color:#4a4f60}.st8-clk em{font:800 15px var(--s);white-space:nowrap}
 .st8-clk .cm8-face{display:grid;place-items:center;width:40px;height:40px;overflow:hidden;border:2px solid #181a24;border-radius:10px;background:color-mix(in srgb,var(--t) 34%,#fff)}.st8-clk .cm8-face img{width:100%;height:100%;object-fit:contain}.st8-clk .bar{display:block;height:8px;border:2px solid #181a24;border-radius:6px;background:#d8d2c0;overflow:hidden}.st8-clk .bar i{display:block;height:100%;background:#3fae5c}
 .tmp8>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tmp8>div>div{display:grid;justify-items:center;gap:1px;padding:9px;border:2px solid #d9c49e;border-radius:11px;background:#f6efdc}.st8-card .tmp8 b{font:800 20px/1.2 var(--s)!important}.tmp8 small{font:600 13px var(--s);color:#4a4f60}
+
+/* entrando: capa enquanto o sítio carrega */
+.st8-load{position:absolute;inset:0;z-index:30;display:none;place-content:center;justify-items:center;gap:18px;background:#2b1c14;color:#ffe9bd}.st8.wait .st8-load{display:grid}.st8-load b{font:700 18px/1.2 "Silkscreen",monospace!important}
+.st8-load i{width:16px;height:16px;background:#ffd23f;animation:st8ld 1s steps(4) infinite}@keyframes st8ld{from{box-shadow:24px 0 0 #6e452b,48px 0 0 #6e452b,-24px 0 0 #ffd23f}to{box-shadow:24px 0 0 #ffd23f,48px 0 0 #ffd23f,-24px 0 0 #6e452b}}
+/* painel do Chalé aberto: o jogo continua à vista, sem as ferramentas por baixo */
+body.ch7-open .st8 :is(.st8-hot,.st8-build,.st8-cats,.w8-pad,.w8-hint,.w8-mini,.w8-place,.w8-emotes){visibility:hidden}
+@media (prefers-reduced-motion:reduce){.st8-load i{animation:none}}
+/* faixa de ferramentas com a mesma moldura da barra do topo */
+.st8-hot{gap:12px;padding:10px 11px;border:0;border-radius:0;box-shadow:0 -3px 0 #181a24,0 3px 0 #181a24,-3px 0 0 #181a24,3px 0 0 #181a24,inset 0 3px 0 #e8b478,inset 0 -3px 0 #9a6236,0 8px 0 rgba(0,0,0,.35)}
+.st8-hot button{border:0;border-radius:0;background:#fff3d6;box-shadow:0 -3px 0 #6e452b,0 3px 0 #6e452b,-3px 0 0 #6e452b,3px 0 0 #6e452b,inset 0 3px 0 #fff,inset -3px -3px 0 #e2c998}
+.st8-hot button[aria-pressed="true"]{background:#ffd23f;box-shadow:0 -3px 0 #181a24,0 3px 0 #181a24,-3px 0 0 #181a24,3px 0 0 #181a24,inset 0 3px 0 #fff0a8,inset -3px -3px 0 #d99a1c}
+.st8-hot b{top:-37px;border:0;border-radius:0;box-shadow:0 -3px 0 #181a24,0 3px 0 #181a24,-3px 0 0 #181a24,3px 0 0 #181a24;font:700 13px/1.2 "Silkscreen",monospace!important}.st8-hot em{border-radius:0}.st8-hot small{font:700 11px/1.2 "Silkscreen",monospace}
+.st8-cats button,.st8-build{border:0;border-radius:0;box-shadow:0 -3px 0 #181a24,0 3px 0 #181a24,-3px 0 0 #181a24,3px 0 0 #181a24}.st8-cats{gap:11px}
+@media (max-width:860px){.st8 .st8-mats{gap:6px;padding:0 8px;max-width:100%}.w8-top .st8-mats b{font:800 12.5px/1 var(--s)!important}.st8-mats span{gap:2px}.st8-mats img,.w8-top .st8-mats svg{width:20px;height:20px}.st8 .w8-calls{top:166px}.st8 .w8-mini,.st8 .w8-emotes{top:166px}.st8 .w8-place{top:170px}}
+@media (hover:none) and (max-width:699px){.st8-hot{gap:9px;padding:8px 9px}.st8-hot button{width:46px;height:46px}}

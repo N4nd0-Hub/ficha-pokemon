@@ -184,3 +184,32 @@ body.ex7-open .it8-fly,body.ex7-open .it8-float{z-index:10095!important}
 .ar7-field.raid .ar7-spot.foe .ar7-build{display:none}@media (max-width:860px){.ar13-plate{font-size:12px!important}}
 
 .w8-tempo{cursor:pointer;font-family:var(--s)}.w8-tempo small{font:700 13px var(--s)!important;color:#4a4f60}
+
+/* ===== barra do topo em pixel art (Aventura e Chalé): moldura sem curvas, com os cantos recortados ===== */
+.w8-top{--px:"Silkscreen",ui-monospace,monospace;--ik:#181a24;gap:14px;left:15px;right:15px;top:13px}
+.w8-top>:is(.w8-info,.w8-sky,.st8-mats,.ex7-life),.w8-bar button{border:0!important;border-radius:0!important;box-shadow:0 -3px 0 var(--ik),0 3px 0 var(--ik),-3px 0 0 var(--ik),3px 0 0 var(--ik),inset 0 3px 0 #fff,inset -3px -3px 0 #dcc79a,0 7px 0 rgba(0,0,0,.35)!important}
+.w8-top>:is(.w8-info,.w8-sky,.st8-mats,.ex7-life){min-height:40px;background:#fff6df}
+.w8-top :is(.w8-info b,.w8-info small,.w8-sky small,.st8-mats b,.ex7-lifebar b){font-family:var(--px)!important;letter-spacing:0!important}
+.w8-top .w8-info b{font:700 16px/1 var(--px)!important}.w8-top .w8-info small,.w8-top .w8-sky small{font:700 13px/1 var(--px)!important;color:#4a4f60}.w8-top .st8-mats b{font:700 15px/1 var(--px)!important}
+.w8-top :is(.w8-sky,.st8-mats,.ex7-life) svg{flex:none;width:24px;height:24px}.w8-top .w8-sky{gap:7px}button.w8-sky{cursor:pointer}button.w8-sky:hover{background:#ffeeb0}
+.w8-pct,.w8-top .ex7-lifebar{border-radius:0!important}
+.w8-bar{gap:10px;--c:#f3dcae}
+.w8-bar button{position:relative;display:grid;grid-template-rows:38px 17px;justify-items:stretch;gap:0;min-width:60px;min-height:55px;padding:0;overflow:visible;background:var(--c);color:#fff}
+.w8-bar button>i{display:grid;place-items:center;width:auto;height:38px;padding-top:3px;background:none}
+.w8-bar button>i svg{display:block;width:32px;height:32px}.w8-bar button>i img{width:24px;height:32px;object-fit:cover;object-position:50% 0}
+.w8-bar button>span{display:grid;place-items:center;padding:0 5px 1px;background:var(--ik);color:#fff;font:700 11px/1 var(--px)!important;text-transform:uppercase;white-space:nowrap}
+.w8-bar .py-call{background:var(--c)}.w8-bar .py-call>i{position:relative}.w8-bar button.py-call>i{width:24px;height:22px;margin:11px auto 5px;padding:0;background:url(../assets/pory/pory-mini.png) -18px 0/480px 56px no-repeat}
+.w8-bar :is([data-st=panel],[data-ex=wteam]){--c:#f2b9a0}.w8-bar :is([data-st=map],[data-ex=wmini],[data-ex=wmap]){--c:#bfe3a0}.w8-bar .py-call{--c:#a9dcf2}.w8-bar :is([data-st=tempos],[data-ex=camp]){--c:#f6dc94}.w8-bar :is([data-st=emote],[data-ex=wgroup],[data-ex=wemote]){--c:#cfc3f0}.w8-bar :is([data-st=deco],[data-ex=wbag]){--c:#f4c7d3}.w8-bar :is([data-st=exit],[data-ex=close]){--c:#d9cdbd}
+.w8-bar button:hover{background:color-mix(in srgb,var(--c) 55%,#fff)}
+.w8-bar button[aria-pressed="true"]{background:#ffd23f}.w8-bar button[aria-pressed="true"]>span{background:#8a4a10}
+.w8-bar button:active{transform:translateY(4px);box-shadow:0 -3px 0 var(--ik),0 3px 0 var(--ik),-3px 0 0 var(--ik),3px 0 0 var(--ik),inset 0 3px 0 rgba(0,0,0,.18)!important}
+.w8-bar button:focus-visible{outline:3px solid #2f6cba;outline-offset:5px}
+@media (max-width:1380px){.w8-bar{gap:8px}.w8-bar button{min-width:52px!important;padding:0!important}.w8-bar button>span{padding:0 3px 1px;font-size:10px!important}}
+@media (max-width:860px){.w8-top{left:9px;right:9px;top:9px;gap:9px 8px}.w8-top>:is(.w8-info,.w8-sky,.st8-mats,.ex7-life){min-height:32px}.w8-top .w8-info b{font-size:13px!important}.w8-bar{gap:7px!important;padding:0}.w8-bar button{grid-template-rows:32px 15px;min-height:47px;min-width:0!important;padding:0!important}.w8-bar button>i{height:32px;padding-top:2px}.w8-bar button>i svg{width:24px;height:24px}.w8-bar button>i img{width:18px;height:26px}.w8-bar button.py-call>i{margin:7px auto 3px}.w8-bar button>span{padding:0 0 1px;font-size:8px!important;overflow:hidden}}
+.w8-place{border:0;border-radius:0;box-shadow:0 -3px 0 #181a24,0 3px 0 #181a24,-3px 0 0 #181a24,3px 0 0 #181a24,inset 0 3px 0 #fff,inset -3px -3px 0 #dcc79a,0 7px 0 rgba(0,0,0,.35);background:#fff6df;font:700 19px/1.2 "Silkscreen",monospace!important}
+@media (max-width:860px){.w8-place{font-size:14px!important;top:150px}.w8-mini,.w8-team,.w8-emotes{top:122px}}
+/* a barra da Aventura tem mais botões: encolhe antes de quebrar a linha */
+@media (max-width:1700px){nav.w8-bar{gap:8px}nav.w8-bar button{min-width:50px!important}nav.w8-bar button>span{padding:0 3px 1px;font-size:10px!important}}
+@media (max-width:1420px){nav.w8-bar{gap:7px;flex-wrap:nowrap}nav.w8-bar button{min-width:42px!important}nav.w8-bar button>span{padding:0 2px 1px;font:700 10.5px/1 var(--s)!important;text-transform:none}.w8-top:has(nav){gap:11px}.w8-top:has(nav)>:is(.w8-info,.w8-sky,.ex7-life){padding:0 9px}}
+@media (max-width:860px){.w8-top:has(nav){gap:9px 7px}nav.w8-bar{gap:5px!important}nav.w8-bar button{box-shadow:0 -2px 0 var(--ik),0 2px 0 var(--ik),-2px 0 0 var(--ik),2px 0 0 var(--ik),0 5px 0 rgba(0,0,0,.35)!important}nav.w8-bar button>span{padding:0 0 1px;font-size:9.5px!important;letter-spacing:-.04em!important;overflow:visible}}
+@media (max-width:860px){nav.w8-bar button{min-width:0!important}.w8-top:has(nav)>:is(.w8-info,.w8-sky,.ex7-life){padding:0 6px}.w8-top:has(nav) .w8-tempo svg{display:none}.w8-top:has(nav) .ex7-lifebar{width:58px!important}.w8-top:has(nav) .w8-info b{font-size:12px!important}}
