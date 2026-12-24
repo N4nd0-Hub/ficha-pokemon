@@ -802,6 +802,89 @@ CH["haruto"] = dict(fn=haruto, skin="fair", eye="#e8a838", blush=hx("#f8b498"), 
 warm("haruto", "frio", cut="long", coat=CREAM, trim=ORANGE, scarf=AQUA, stripe=WHITE, hat="beanie", hatc=CHOC, hatd=ORANGE, pom=CREAM, glove=CHOC, boot=CHOC)
 warm("haruto", "natal", cut="santa", coat=AQUA, trim=YEL, belt=CHOC, fur=1, hat="santa", hatc=AQUA, glove=ORANGE, boot=CHOC)
 
+# ---------------------------------------------------------------- roupa de banho
+# Mesmo filtro das roupas de inverno: ficam rosto e cabelo. top: conj (duas peças esportivo), lycra (blusa de banho),
+# flor (camisa florida aberta) ou nada (só o short). De baixo: short, ou saia curta por cima dele.
+def flower(L, x, y, q, z): L.dots([(x, y), (x + 2, y), (x + 1, y - 1), (x + 1, y + 1)], q).dot(x + 1, y, z)
+def bath_body(F, d, c, dy):
+    o = c["out"]; s = SKIN[c["skin"]]; r = o["coat"]; tr = o["trim"]; k = o["top"]; b = o["pants"]; side = d == "l"
+    rows = [(12, 18), (12, 19)] + [(12, 19)] * 9 if side else [(12, 19), (10, 21), (10, 21)] + [(10, 21)] * 8
+    F.add(Lay(s).spans(23 + dy, rows, s)); x0, x1 = (12, 19) if side else (10, 21)
+    if k == "conj":     # regata curta de alças largas
+        T = Lay(r).spans(24 + dy, [(x0, x1)] * 5, r)
+        if d == "d": T.flat(14, 23 + dy, 17, 24 + dy, s[1]); T.p.update({(x, 23 + dy): r[1] for x in (11, 12, 13, 18, 19, 20)})
+        F.add(T); F.add(Lay(tr).flat(x0, 28 + dy, x1, 28 + dy, tr[1]).flat(x1 - 1, 28 + dy, x1, 28 + dy, tr[2]), False)
+        if d == "d": F.add(Lay(tr).dots([(15, 25 + dy), (16, 25 + dy)], tr[0]), False)
+    elif k == "lycra":
+        F.add(Lay(r).spans(23 + dy, rows, r)); L = Lay(tr)
+        if o.get("listra"):
+            for y in (25, 28, 31): L.flat(x0, y + dy, x1, y + dy, tr[1]).flat(x1 - 2, y + dy, x1, y + dy, tr[2])
+        else: L.flat(x0, 26 + dy, x1, 27 + dy, tr[1]).flat(x1 - 2, 26 + dy, x1, 27 + dy, tr[2])
+        F.add(L, False)
+    elif k == "flor":
+        T = Lay(r).spans(23 + dy, [(11, 19)] + [(11, 20)] * 10 if side else [(10, 21)] + [(9, 22)] * 10, r)
+        if d == "d":
+            for y in range(23, 34):
+                for x in ((14, 15, 16, 17) if y < 30 else (15, 16)): T.p[(x, y + dy)] = s[1] if x < 17 else s[2]
+        if side:
+            for y in range(24, 34): T.p[(11, y + dy)] = s[1]
+        for x, y in ({"d": [(9, 25), (11, 29), (19, 26), (18, 31)], "u": [(10, 25), (17, 26), (13, 29), (18, 31)], "l": [(13, 25), (17, 28), (13, 31)]}[d]): flower(T, x, y + dy, tr[1], o.get("miolo", YEL)[1])
+        F.add(T)
+    elif o.get("cordao") and d == "d": F.add(Lay(tr).dots([(12, 23 + dy), (13, 24 + dy), (14, 25 + dy), (17, 25 + dy), (18, 24 + dy), (19, 23 + dy)], tr[2]).dots([(15, 26 + dy), (16, 26 + dy)], tr[0]), False)
+    a, z = (11, 20) if side else (9, 22) if o.get("saia") else (10, 21)
+    if o.get("saia"): F.add(Lay(b).spans(31 + dy, [(x0, x1), (x0, x1), (a, z), (a, z), (a, z)], b)); F.add(Lay(tr).flat(a, 35 + dy, z, 35 + dy, tr[1]).flat(z - 2, 35 + dy, z, 35 + dy, tr[2]), False)
+    else: F.add(Lay(b).spans(31 + dy, [(x0, x1)] * 4, b))
+    F.add(Lay(tr).flat(x0, 31 + dy, x1, 31 + dy, tr[1]).flat(x1 - 2, 31 + dy, x1, 31 + dy, tr[2]), False)
+    if k == "conj": F.add(Lay(s).flat(x0, 29 + dy, x1, 30 + dy, s[1]).flat(x1 - 2, 29 + dy, x1, 30 + dy, s[2]), False)
+    if d == "d" and not o.get("saia"): F.add(Lay(WHITE).dots([(15, 32 + dy), (16, 32 + dy), (15, 33 + dy)], "#f4f6ff"), False)
+
+def bath_head(F, d, c, dy):
+    o = c["out"]; k = o.get("hat"); r = o.get("hatc")
+    if k == "flor":     # flor no cabelo
+        if d == "u": return
+        x, y = (22, 8) if d == "d" else (18, 9)
+        L = Lay(r); [L.ell(x + a, y + b + dy, 1.7, 1.7, r) for a, b in ((-2, 0), (2, 0), (0, -2), (0, 2))]; L.ell(x, y + dy, 1.1, 1.1, [YEL[1]] * 5); F.add(L)
+    if k == "oculos":   # óculos de natação na testa
+        B = Lay(BLACK).flat(5 if d != "l" else 7, 8 + dy, 26, 8 + dy, BLACK[2]); F.add(B, False)
+        if d == "d": [F.add(Lay(r).spans(7 + dy, [(x, x + 4), (x, x + 4), (x, x + 4)], r).dot(x + 1, 7 + dy, "#ffffff")) for x in (9, 18)]
+        if d == "l": F.add(Lay(r).spans(7 + dy, [(6, 9), (6, 9), (6, 9)], r).dot(7, 7 + dy, "#ffffff"))
+    if k == "sol":      # óculos de sol no alto da cabeça
+        if d == "d": F.add(Lay(BLACK).spans(6 + dy, [(8, 23), (8, 14), (9, 13)], BLACK).dots([(x, y + dy) for x in range(17, 24) for y in (7,)] + [(x, 8 + dy) for x in range(18, 23)], BLACK[1]).dots([(10, 7 + dy), (19, 7 + dy)], "#ffffff"))
+        if d == "l": F.add(Lay(BLACK).spans(6 + dy, [(6, 18), (6, 10), (7, 10)], BLACK).dot(7, 7 + dy, "#ffffff"))
+
+def bathed(base):
+    def fn(F0, d, f, c, dy, bl):
+        G = globals(); names = ("legs_front", "legs_side", "torso_front", "torso_side", "arms_front", "arm_side", "head_front", "head_side"); old = {n: G[n] for n in names}
+        F = Veil(F0, [hx(v) for v in HAIR[base]], SKIN[c["skin"]][4]); lg = {"lycra": c["out"].get("manga", 3), "flor": 4}.get(c["out"]["top"], 0)
+        def on(g):
+            def w(*a, **k):
+                F.on += 1
+                try: return g(*a, **k)
+                finally: F.on -= 1
+            return w
+        def nop(*a, **k): pass
+        def arms(g):
+            def w(F_, c_, dy_, f_, r=None, *a, **k): bath_body(F, d, c, dy_); g(F, c, dy_, f_, long=lg)
+            return on(w)
+        def head(g):
+            def w(*a, **k): g(*a, **k); F.head = True
+            return on(w)
+        G.update(legs_front=on(old["legs_front"]), legs_side=on(old["legs_side"]), torso_front=nop, torso_side=nop, arms_front=arms(old["arms_front"]), arm_side=arms(old["arm_side"]), head_front=head(old["head_front"]), head_side=head(old["head_side"]))
+        try: CH[base]["fn"](F, d, f, c, dy, bl); F.on = 1; bath_head(F, d, c, dy)
+        finally: G.update(old)
+    return fn
+def bath(base, **o):
+    b = CH[base]; s = SKIN[b["skin"]]; CH[base + ":banho"] = {**{k: v for k, v in b.items() if k not in ("boot", "post", "hand")}, "fn": bathed(base), "shirt": o["coat"], "sleeve": o["coat"], "pants": o["pants"], "lower": s, "split": 35 if o.get("saia") else 37, "shoe": s, "sole": "#%02x%02x%02x" % tuple(s[2]), "out": o}
+bath("virgil", top="lycra", manga=0, coat=BLACK, trim=ORANGE, pants=ORANGE, hat="oculos", hatc=ORANGE)
+bath("faye", top="conj", coat=LILAC, trim=NAVY, pants=LILAC, saia=1, hat="flor", hatc=PINKF)
+bath("juniper", top="conj", coat=BLACK, trim=MAG, pants=MAG, hat="sol")
+bath("owen", top="flor", coat=REDO, trim=BEIGE, pants=TANB, hat="oculos", hatc=BLUO)
+bath("adson", top="nada", coat=PURA, trim=WHITE, pants=PURA, cordao=1, hat="sol")
+bath("kiichi", top="lycra", manga=8, listra=1, coat=PNKK, trim=BLUK, pants=TEALK)
+bath("lyra", top="conj", coat=BLUL, trim=YEL, pants=BLACK, hat="oculos", hatc=CYA)
+bath("kleon", top="flor", coat=GRK, trim=WHITE, pants=WHITE, hat="sol")
+bath("adrien", top="lycra", manga=3, coat=NAVA, trim=IVO, pants=APA)
+bath("haruto", top="flor", coat=AQUA, trim=ORANGE, miolo=WHITE, pants=ORANGE, hat="oculos", hatc=AQUA)
 ORDER = list(CH)
 
 def render(cid, d, f):

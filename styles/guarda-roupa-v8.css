@@ -11,3 +11,4 @@
 @media(max-width:480px){.gr8-list{gap:7px}.gr8-list>*{padding:7px 3px 10px}.gr8-art{height:114px}.gr8-art>i{width:64px;height:96px;background-size:256px 96px;animation-name:gr8s}@keyframes gr8s{to{background-position:-256px 0}}.gr8 b{font-size:14.5px}}
 @media(prefers-reduced-motion:reduce){.gr8-art>i{animation:none;background-position:-96px 0}}.hh-lite .gr8-art>i{animation:none}
 .ex7-roupa{display:block;margin:0 auto 12px;min-height:44px;padding:6px 20px;border:3px solid #181a24;border-radius:11px;background:#ffd23f;color:#2a1a00;font:800 15px system-ui,sans-serif;cursor:pointer}
+.gr8-card{width:min(760px,calc(100vw - 24px));max-width:none}.gr8-list{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:640px){.gr8-list{grid-template-columns:repeat(2,minmax(0,1fr))}}

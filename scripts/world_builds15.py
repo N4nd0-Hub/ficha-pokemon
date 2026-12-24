@@ -37,8 +37,32 @@ c = cv(3, 46); b = c.b; [c.line(x, b - 40, x2, b - 26, WT[2]) for x, x2 in ((8, 
 ob("target", lambda c, b: ([c.line(15, b - 34, x, b, WOOD[2], 3) for x in (6, 25)], [c.ell(15.5, b - 24, r, r, flat5(k)) for r, k in ((13, "#f4e8c8"), (10, "#d8352f"), (7, "#f4e8c8"), (4, "#d8352f"), (1.6, "#ffd45c"))], c.line(18, b - 26, 26, b - 34, WOOD[1]), c.line(24, b - 35, 28, b - 33, WT[0], 2)), 44)
 ob("kite", lambda c, b: (pil(c, 6, b - 20, b, WOOD, 2), c.line(7, b - 20, 18, b - 44, WT[2]), c.poly([(20, b - 70), (29, b - 56), (18, b - 42), (10, b - 58)], TN[1]), c.poly([(20, b - 70), (29, b - 56), (18, b - 42)], TN[2]), c.line(20, b - 70, 18, b - 42, TN[0]), [c.box(x, y, x + 3, y + 2, k) for x, y, k in ((15, b - 38, "#ffd45c"), (18, b - 33, "#ff7a8c"), (14, b - 28, "#54d4f0"))]), 74)
 # ---- água
-def poolk(c, x, y): e = ((x - 23.5) / 23) ** 2 + ((y - 23.5) / 21) ** 2; c.put(e < 1, TN[1]); c.put((e < 1) & (y > 34), TN[2]); c.put(e < .84, TN[3]); c.idx(e < .78, 1 + (noise(48, 48, 5, 4) > .55), WTR); [c.box(a, b, a + 5, b, WTR[0]) for a, b in ((14, 16), (28, 22), (18, 31))]; c.ell(32, 30, 4, 3, GOLD); c.ell(29, 27, 2.4, 2.4, GOLD); c.dot(28, 27, "#181a24"); c.put((e < .98) & (e > .84) & (np.floor(np.arctan2(y - 23.5, x - 23.5) * 5) % 2 == 0), TN[0])
-oflat("kidpool", 2, 2, poolk)
+def poolk(c, x, y, n=2):
+    R_ = n * 12; e = ((x - R_ + .5) / (R_ - .5)) ** 2 + ((y - R_ + .5) / (R_ - 2.5)) ** 2; k = 1 - 3.6 / R_; k2 = 1 - 5.2 / R_; c.put(e < 1, TN[1]); c.put((e < 1) & (y > R_ * 1.45), TN[2]); c.put(e < k * k, TN[3]); c.idx(e < k2 * k2, 1 + (noise(c.h, c.w, 5, 4) > .55), WTR); rr = random.Random(n)
+    for i in range(n * n): a, q = rr.uniform(0, 6.2), rr.uniform(0, .75); X, Y = R_ + math.cos(a) * q * R_, R_ + math.sin(a) * q * R_ * .9; c.box(X - 3, Y, X + 3, Y, WTR[0])
+    if n == 2: c.ell(32, 30, 4, 3, GOLD); c.ell(29, 27, 2.4, 2.4, GOLD); c.dot(28, 27, "#181a24")
+    c.put((e < .98) & (e > k * k) & (np.floor(np.arctan2(y - R_, x - R_) * 5) % 2 == 0), TN[0])
+oflat("kidpool", 2, 2, poolk); oflat("kidpool1", 3, 3, lambda c, x, y: poolk(c, x, y, 3)); oflat("kidpool2", 4, 4, lambda c, x, y: poolk(c, x, y, 4))
+def boia(k):
+    c = cv(1, 30); b = c.b; c.ell(15.5, b - 9, 14, 9, TN); [c.poly([(15.5 + math.cos(a) * 14, b - 9 + math.sin(a) * 9), (15.5 + math.cos(a + .5) * 14, b - 9 + math.sin(a + .5) * 9), (15.5 + math.cos(a + .5) * 7, b - 10 + math.sin(a + .5) * 4), (15.5 + math.cos(a) * 7, b - 10 + math.sin(a) * 4)], WT[1 + (math.sin(a) > 0)]) for a in (0.1, 1.67, 3.24, 4.81)]; c.ell(15.5, b - 10, 6.6, 3.8, [WTR[3], WTR[2], WTR[2], WTR[2], WTR[1]]); return c
+op("boia", boia(0), sh=0)
+def patob(): c = cv(2, 54); b = c.b; c.ell(28, b - 9, 24, 10, GOLD); c.ell(28, b - 11, 13, 4.6, [WTR[3], WTR[2], WTR[2], WTR[2], WTR[1]]); c.line(8, b - 14, 9, b - 30, GOLD[1], 8); c.ell(11, b - 36, 9, 8, GOLD); c.poly([(1, b - 37), (6, b - 38), (6, b - 33), (0, b - 34)], ORG[1]); c.box(9, b - 39, 10, b - 37, "#181a24"); c.dot(9, b - 39, "#ffffff"); c.poly([(48, b - 14), (55, b - 22), (52, b - 8)], GOLD[2]); return c
+op("patoboia", patob(), 2, 1, sh=0)
+def colch(): c = cv(2, 34); b = c.b; c.box(3, b - 18, 53, b - 2, TN[1]); [c.box(x, b - 18, x + 4, b - 2, WT[1]) for x in range(12, 50, 10)]; [c.box(x, b - 18, x, b - 2, TN[3]) for x in range(8, 53, 5)]; c.box(3, b - 18, 53, b - 18, TN[0]); c.box(3, b - 3, 53, b - 2, TN[3]); c.box(3, b - 21, 12, b - 3, TN[2]); c.box(3, b - 21, 12, b - 20, TN[0]); return c
+op("colchao", colch(), 2, 1, sh=0)
+def tramp(): c = cv(1, 74); b = c.b; [pil(c, x, b - 26, b - 20, IRON, 2) for x in (5, 24)]; bk(c, 5, 26, b - 2, 14, 5, STONE); bk(c, 8, 23, b - 14, 3, 48, WT); [c.box(8, y, 23, y, TN[2]) for y in range(int(b) - 58, int(b) - 20, 5)]; [(c.line(x, b - 20, x, b - 40, IRON[0], 2), c.line(x, b - 40, x, b - 54, IRON[1], 2)) for x in (6, 25)]; return c
+op("trampolim", tramp(), 1, 2)
+def salva(): c = cv(1, 74); b = c.b; [c.line(x, b, x2, b - 40, WT[1], 3) for x, x2 in ((4, 8), (27, 23))]; [c.box(5, y, 26, y + 2, WT[2]) for y in (b - 10, b - 20, b - 30)]; bk(c, 5, 26, b - 38, 4, 7, WT); c.box(6, b - 66, 25, b - 48, TN[1]); c.box(6, b - 66, 25, b - 65, TN[0]); c.box(23, b - 66, 25, b - 48, TN[2]); c.box(14, b - 62, 17, b - 53, WT[0]); c.box(11, b - 59, 20, b - 56, WT[0]); return c
+op("salvavidas", salva())
+def tobo():
+    c = cv(3, 108); b = c.b; [pil(c, x, b - 80, b - 4, IRON, 3) for x in (6, 24)]; [c.box(6, y, 26, y + 1, IRON[0]) for y in range(int(b) - 74, int(b) - 6, 8)]; bk(c, 4, 28, b - 76, 4, 10, TN); [pil(c, x, b - 102, b - 86, IRON, 2) for x in (5, 26)]; c.box(5, b - 103, 27, b - 101, TN[0])
+    P_ = [(26, b - 84), (44, b - 76), (62, b - 62), (66, b - 46), (54, b - 34), (46, b - 24), (52, b - 10), (66, b - 5)]
+    for w, r in ((17, OUTW), (15, TN[1]), (9, TN[2]), (5, WTR[1])):
+        for (x, y), (x2, y2) in zip(P_, P_[1:]):
+            n = 24
+            for i in range(n + 1): X, Y = x + (x2 - x) * i / n, y + (y2 - y) * i / n; c.ell(X, Y, w / 2, w / 2 * .72, flat5(r) if isinstance(r, str) else [r] * 5)
+    [pil(c, 60, b - 40, b, IRON, 3)]; return c
+op("toboagua", tobo(), 3, 2)
 def fonte2(): c = cv(2, 66); b = c.b; c.ell(28, b - 12, 25, 13, STONE); c.box(3, b - 14, 53, b - 11, STONE[2]); c.ell(28, b - 16, 21, 9, WTR); c.box(25, b - 40, 31, b - 16, STONE[1]); c.box(30, b - 40, 31, b - 16, STONE[3]); c.ell(28, b - 41, 13, 5, STONE); c.ell(28, b - 42, 10, 3, WTR); c.box(26, b - 54, 30, b - 43, STONE[1]); c.ell(28, b - 56, 4, 4, STONE); return c
 op("fountain", fonte2(), 2, 2)
 ob("pump", lambda c, b: (bk(c, 6, 25, b, 6, 6, STONE), pil(c, 12, b - 38, b - 9, TN, 7), c.box(10, b - 40, 20, b - 37, TN[0]), c.line(19, b - 30, 26, b - 28, TN[1], 3), c.box(25, b - 28, 27, b - 23, TN[2]), c.line(15, b - 40, 5, b - 48, IRON[1], 2), c.box(20, b - 8, 28, b, WOOD[1]), c.box(21, b - 8, 27, b - 7, WTR[1])), 52)
@@ -46,9 +70,6 @@ def casc():
     c = cv(3, 84); b = c.b; r1, r2, r3 = rock(66, 46, 8), rock(48, 40, 5), rock(30, 24, 2); c.over(r1, 4, b - 74); c.over(r2, 26, b - 76); c.ell(40, b - 12, 34, 12, STONE); c.ell(40, b - 14, 29, 8, WTR); c.poly([(30, b - 62), (48, b - 62), (52, b - 16), (28, b - 16)], WTR[2]); [c.line(x, b - 62, x + d, b - 16, WTR[k], w) for x, d, k, w in ((33, -2, 0, 2), (38, 0, 1, 1), (43, 2, 0, 2), (47, 3, 1, 1))]; c.ell(40, b - 63, 10, 3, WTR); [c.ell(x, b - 16, 4, 2.4, WT) for x in (30, 38, 47)]; [c.ell(x, y, 5, 4, LEAF) for x, y in ((9, b - 12), (70, b - 14), (14, b - 60))]; return c
 op("cascade", casc(), 3, 2)
 ob("waterbarrel", lambda c, b: (c.over(barrel(), 3, b - 29), c.ell(14.5, b - 24, 8, 3, WTR), c.ell(12, b - 25, 3, 1.6, LEAF), c.dot(12, b - 26, "#ff9ec4")), 34)
-def poolbig(c, x, y):
-    c.box(0, 0, 95, 71, STONE[1]); c.idx((x % 12 == 0) | (y % 12 == 0), 2, STONE); c.box(0, 0, 95, 0, STONE[0]); c.box(6, 6, 89, 65, "#2c74a8"); c.box(6, 6, 89, 10, "#e4faff"); m = (x > 7) & (x < 88) & (y > 10) & (y < 65); c.idx(m, 1 + (((y + np.round(2 * np.sin(x * math.pi / 10)).astype(int)) % 11) == 0) * -1 + (noise(72, 96, 9, 5) > .55), WTR); c.ell(66, 44, 10, 7, RED); c.ell(66, 44, 5, 3, [WTR[1]] * 5); [c.box(a, 2, a + 2, 16, IRON[0]) for a in (14, 24)]; [c.box(14, q, 26, q, IRON[0]) for q in (8, 13)]
-oflat("pool", 4, 3, poolbig)
 # ---- luz
 ob("torch", lambda c, b: (c.line(15, b, 15, b - 34, WOOD[2], 4), c.box(11, b - 40, 20, b - 34, IRON[2]), c.box(11, b - 40, 20, b - 39, IRON[0])), 58, fire=[12, -38])
 ob("stonelamp", lambda c, b: (bk(c, 6, 25, b, 5, 5, STONE), pil(c, 12, b - 24, b - 8, STONE, 7), bk(c, 7, 24, b - 23, 4, 4, STONE), c.box(9, b - 42, 22, b - 31, STONE[1]), c.box(11, b - 40, 20, b - 32, "#fff0a8"), c.box(15, b - 40, 16, b - 32, STONE[3]), c.poly([(3, b - 41), (28, b - 41), (21, b - 50), (10, b - 50)], STONE[2]), c.box(3, b - 42, 28, b - 41, STONE[0]), c.ell(15.5, b - 52, 3, 3, STONE)), 58, lamp=[12, -36])
@@ -133,33 +154,79 @@ def bamf(v):
 fen("bamboofence", bamf(0), bamf(1), 34)
 def ropef(v): c = CC(24, 34); b = 30; c.box(9, b - 20, 14, b, WOOD[1]); c.box(14, b - 20, 14, b, WOOD[3]); c.box(8, b - 21, 15, b - 19, OCHRE[1]); [c.box(x, y, x, y + 1, OCHRE[2]) for x, y in ([(x, b - 14 + 4 * (1 - (abs(x - 24 if x > 11 else x) / 12.) ** 2)) for x in range(24) if x < 9 or x > 14] if not v else [(12, y) for y in range(int(b) - 34, int(b) - 20)])]; return c
 fen("ropefence", ropef(0), ropef(1))
-# ---- caminhos novos
-def path16(name, fn, edge=None, rough=.6, sep=0):
-    for k in range(16):
-        c = CC(24, 24); x, y = c.xx, c.yy; e = [9 if k & a else 0 for a in (1, 2, 4, 8)]; n = noise(24, 24, 3, k * 3 + 1); q = np.minimum(np.minimum(y + e[0], 23 - x + e[1]), np.minimum(23 - y + e[2], x + e[3])).astype(float)
-        for bit, (cx, cy) in ((9, (6, 6)), (3, (17, 6)), (6, (17, 17)), (12, (6, 17))):
-            if not k & bit: m_ = ((x < cx) if cx < 12 else (x > cx)) & ((y < cy) if cy < 12 else (y > cy)); q = np.where(m_, np.minimum(q, 6.4 - np.hypot(x - cx, y - cy)), q)
-        m = q >= .6 + (n - .5) * rough; fn(c, x, y, m, q, k)
-        if edge: c.put(m & (q < 1.6), edge)
-        reg(f"{name}{k}", c, 1, 1, 0, 24, flat=1)
-n1_, n2_ = noise(24, 24, 1.5, 7), noise(24, 24, 3, 9)
-path16("o_careia", lambda c, x, y, m, q, k: c.idx(m, 1 + (n2_ > .62) - (n1_ > .82), P("#fff4cc", "#f6dfa4", "#e8cc8c", "#ccaa6c")), "#dcc084", 1.8)
-path16("o_ccascalho", lambda c, x, y, m, q, k: c.idx(m, np.clip(np.round(1.4 + (n1_ - .5) * 5), 0, 4), P("#f0ece8", "#d0ccc8", "#aca8a8", "#888488", "#686468")), "#8c888c", 1.8)
-def passos(c, x, y, m, q, k):
-    for i, (a, b, u, v) in enumerate(((6, 6, 5, 4.4), (18, 9, 4.6, 5), (8, 18, 5, 4.4), (19, 20, 3.6, 3))): c.ell(a, b, u, v, STONE); 
-    c.ring("#5c7a44")
-path16("o_cpassos", passos)
-path16("o_cmarmore", lambda c, x, y, m, q, k: (c.idx(m, ((x // 12 + y // 12) % 2) * 1 + (np.abs(noise(24, 24, 6, 5) - .5) < .04) * 1, MARB), c.put(m & ((x % 12 == 0) | (y % 12 == 0)), MARB[3])), MARB[3], 0)
-path16("o_cdeck", lambda c, x, y, m, q, k: (c.idx(m, planks(6, True, 5)(x, y, 0, 0), P("#a8744c", "#865638", "#6c4430", "#4e3026", "#38221e")), c.put(m & (y % 6 == 3) & ((x == 2) | (x == 21)), "#d8b088")), "#38221e", 0)
-path16("o_cespinha", lambda c, x, y, m, q, k: c.idx(m, np.where((x // 6) % 2 == 0, (x + y) % 6, (y - x) % 6) // 2 + (x % 6 == 0), P("#f4b894", "#dc8c64", "#c07048", "#8c4a30")), "#7c4430", 0)
-path16("o_chexa", lambda c, x, y, m, q, k: (c.idx(m, ((x // 8 + y // 8) % 3), P("#e8dcc4", "#d8c4a0", "#c4ac84")), c.put(m & (((x + (y // 8 % 2) * 4) % 8 == 0) | (y % 8 == 0)), "#947c5c")), "#7c6448", 0)
-path16("o_cflorida", lambda c, x, y, m, q, k: (c.idx(m, 1 + (n2_ > .55) + (n1_ > .8), GRS), [c.put(m & (np.abs(x - a) + np.abs(y - b) < 2), h) or c.dot(a, b, "#ffd45c") for a, b, h in ((5, 5, "#ffffff"), (16, 9, "#ff9ec4"), (8, 17, "#b48cff"), (19, 19, "#ffffff"))]), None, 2.2)
-path16("o_cfolhas", lambda c, x, y, m, q, k: c.idx(m, np.clip(np.floor(n1_ * 5.4), 0, 4), P("#ffd884", "#f2b04a", "#d9822e", "#b8502c", "#7c3c28")), None, 2.6)
-path16("o_cneve", lambda c, x, y, m, q, k: c.idx(m, 0 + (n2_ > .6) + (n1_ > .85), P("#ffffff", "#ecf4fe", "#d4e2f4", "#b8cce8")), "#c4d5ec", 1.8)
-path16("o_criacho", lambda c, x, y, m, q, k: (c.idx(m, 2 + (n2_ > .6) - (((y * 2 + x) % 17) < 2) * 1, WTR), c.idx(m & (q < 3), 1 + (n1_ > .5), STONE)), "#6d5a47", 1.2)
-path16("o_ctapete", lambda c, x, y, m, q, k: (c.put(m, RED[2]), c.put(m & (q > 2.4) & (q < 4), GOLD[1]), c.idx(m & (q > 5) & ((x + y) % 8 < 1), 1, RED)), RED[4], 0)
-path16("o_cxadrez", lambda c, x, y, m, q, k: c.idx(m, ((x // 12 + y // 12) % 2) * 2, P("#f6f4ee", "#a4a0a0", "#5a6078")), "#2c3044", 0)
-path16("o_ccristal", lambda c, x, y, m, q, k: (c.idx(m, np.clip(np.round(1.5 + (n2_ - .5) * 4), 0, 3), P("#e4fbff", "#a8ecf4", "#74c8e4", "#4c94c4")), c.put(m & (np.abs(x - y) % 11 == 0), "#ffffff")), "#3a6c9c", .4)
+# ---- pisos: uma textura de 48 x 48 que emenda em si mesma. A borda e os cantos quem faz é o jogo (scripts/pisos-v8.js)
+def pn(sc, seed, n=48):   # ruído que se repete sem emenda
+    g = np.random.RandomState(seed).rand(n // sc, n // sc); k = n // sc; u = np.arange(n) / sc; i = np.floor(u).astype(int); f = u - i; f = f * f * (3 - 2 * f)
+    A = lambda a, b: g[np.ix_((i + a) % k, (i + b) % k)]; fy, fx = f[:, None], f[None, :]; return (A(0, 0) * (1 - fx) + A(0, 1) * fx) * (1 - fy) + (A(1, 0) * (1 - fx) + A(1, 1) * fx) * fy
+Q1, Q2, Q3, Q4 = pn(2, 3), pn(4, 5), pn(8, 7), np.random.RandomState(9).rand(48, 48)
+def tx(n, l, r): c = CC(48, 48); c.idx(c.xx >= 0, np.clip(np.round(l), 0, len(r) - 1), r); return c
+def ptx(n, c): S["pt_" + n] = dict(im=Image.fromarray(c.a), ax=0, ay=48, fw=2, fd=2, flat=1)
+YY, XX = np.mgrid[0:48, 0:48]
+TER = P("#ecc98c", "#dcb274", "#c89a60", "#a97c4e")
+ptx("cterra", tx(0, 1.1 + (Q2 - .5) * 2 + (Q3 - .5) * 1.4 + (Q4 > .94) * 1.4 - (Q4 < .05), TER))
+def voro(seed, n, r, gap, line, kx=1.):
+    rr = random.Random(seed); pts = []
+    for _ in range(4000):
+        q = (rr.uniform(0, 48), rr.uniform(0, 48))
+        if all(min(abs(q[0] - a), 48 - abs(q[0] - a)) ** 2 + min(abs(q[1] - b), 48 - abs(q[1] - b)) ** 2 > n * n for a, b in pts): pts.append(q)
+    dx = lambda a: (XX - a + 24) % 48 - 24; dy = lambda b: (YY - b + 24) % 48 - 24
+    d = np.stack([np.hypot(dx(a) * kx, dy(b) * 1.12) for a, b in pts]); so = np.sort(d, 0); i = d.argmin(0); tom = np.array([rr.choice((0, 0, 1, 1, 2)) for _ in pts]); U = np.stack([dx(a) + dy(b) for a, b in pts]); u = np.take_along_axis(U, i[None], 0)[0]
+    c = tx(0, .7 + tom[i] * .8 + (u > 4) * .7 - (u < -5) * .8 + (Q4 > .9) * .6, r); c.put(so[1] - so[0] < gap, line); return c
+ptx("cpedra", voro(5, 9.5, P("#e8e4dc", "#c8c2ba", "#b0aaa4", "#928c8c"), 1.7, "#5c6a4c"))
+def boards(r, h=6, nail="", seed=3):
+    c = CC(48, 48); rr = random.Random(seed)
+    for k in range(48 // h):
+        j = (k * 17 + 5) % 48; t = rr.choice((0, 1, 1, 2)); y = k * h; t2 = rr.choice((0, 1, 1, 2)); w = 22 + (k * 7) % 9; row = (YY >= y) & (YY < y + h); a = ((XX - j) % 48) < w
+        c.idx(row, np.clip(np.where(a, t, t2) + ((XX * 1 + k * 5) % 13 < 3) * (YY % h == h // 2) * 1 + (Q4 > .93), 0, 3), r); c.put((YY == y) & row, r[max(0, t - 1)]); c.put(YY == y + h - 1, r[4])
+        for e in (j % 48, (j + w) % 48): c.put(row & (XX == e), r[4]); [c.put((YY == y + 2) & (XX == (e + o) % 48), nail or r[4]) for o in (-2, 2)]
+    return c
+ptx("ctabua", boards(WOOD)); ptx("o_cdeck", boards(P("#a8744c", "#865638", "#6c4430", "#4e3026", "#38221e"), 6, "#d8b088", 8))
+def tijol(r, w, h, seed):
+    k = YY // h; x = (XX + (k % 2) * (w // 2)) % 48; i = x // w; H_ = np.random.RandomState(seed).rand(48 // h, 48 // w)[k % (48 // h), i % (48 // w)]
+    c = tx(0, np.floor(H_ * 2.6) + (Q4 > .93), r); c.put((YY % h == 0) | (x % w == 0), r[4]); c.put((YY % h == 1) & (x % w > 1), r[0]); return c
+ptx("ctijolo", tijol(P("#f4a884", "#d87c5c", "#c46a50", "#b05a48", "#8c4038"), 12, 6, 4))
+ptx("o_careia", tx(0, 1 + (Q3 - .5) * 2.2 + (Q4 > .95) - (Q4 < .06) + (((YY + np.round(1.6 * np.sin(XX * math.pi / 12))) % 12) == 0) * .8, P("#fff4cc", "#f6dfa4", "#e8cc8c", "#d4b476")))
+ptx("o_ccascalho", voro(8, 3.4, P("#f0ece8", "#d4d0cc", "#b4b0b0", "#949094"), .8, "#747074"))
+def passos():
+    c = CC(48, 48)
+    for a, b, u, v in ((7, 7, 5.6, 5), (19, 5, 4, 3.6), (31, 7, 5, 4.6), (42, 6, 4.2, 4.4), (6, 19, 4, 3.8), (17, 17, 5.4, 4.8), (30, 19, 4.4, 4.2), (41, 18, 5, 4.6), (7, 31, 5, 4.6), (19, 30, 4.2, 4), (30, 31, 5.6, 5), (42, 30, 4, 3.8), (6, 42, 4.4, 4), (17, 42, 5.2, 4.6), (30, 43, 4, 3.6), (41, 42, 5.4, 4.8)): c.ell(a, b, u, v, STONE)
+    c.ring("#5c7a44"); return c
+ptx("o_cpassos", passos())
+def lajes(r, cel, line, seed):   # lajes de tamanhos misturados numa grade de 8
+    c = CC(48, 48); g = [[0] * 6 for _ in range(6)]; rr = random.Random(seed); n = 0
+    for y in range(6):
+        for x in range(6):
+            if g[y][x]: continue
+            w, h = rr.choice(cel)
+            if x + w > 6 or any(g[y][q] for q in range(x, x + w)): w = 1
+            if y + h > 6: h = 1
+            n += 1
+            for j in range(h):
+                for i in range(w): g[y + j][x + i] = n
+            t = rr.choice((0, 1, 1, 2)); X, Y = x * 8, y * 8; c.box(X, Y, X + w * 8 - 1, Y + h * 8 - 1, r[t]); c.box(X, Y, X + w * 8 - 1, Y, line); c.box(X, Y, X, Y + h * 8 - 1, line); c.box(X + 1, Y + 1, X + w * 8 - 1, Y + 1, r[max(0, t - 1)])
+    c.put((Q4 > .95) & (c.a[..., 0] != int(line[1:3], 16)), r[3]); return c
+ptx("o_chexa", lajes(P("#f0e6d0", "#e0d0ac", "#d0bc94", "#b89f76"), ((2, 2), (2, 1), (1, 2), (1, 1), (2, 2)), "#947c5c", 6))
+def marmo():
+    c = tx(0, ((XX // 24 + YY // 24) % 2) * .8 + (Q3 - .5) * 1.2, MARB); c.put(np.abs(Q3 - .52) < .018, MARB[2]); c.put((XX % 24 == 0) | (YY % 24 == 0), MARB[3]); c.put((XX % 24 == 1) & (YY % 24 > 0) | (YY % 24 == 1) & (XX % 24 > 0), "#ffffff"); return c
+ptx("o_cmarmore", marmo())
+def xadr(): c = tx(0, ((XX // 12 + YY // 12) % 2) * 2 + (Q4 > .96) * 1, P("#f6f4ee", "#dcd8d0", "#5a6078", "#6c728a")); c.put(((XX % 12 == 0) | (YY % 12 == 0)) & ((XX // 12 + YY // 12) % 2 == 1), "#484e64"); return c
+ptx("o_cxadrez", xadr())
+ptx("o_cespinha", tx(0, np.where((XX // 6) % 2 == 0, (XX + YY) % 6, (YY - XX) % 6) // 2 + (XX % 6 == 0) + (Q4 > .95), P("#f4b894", "#dc8c64", "#c07048", "#8c4a30")))
+def tapt(): c = tx(0, 2 + (Q4 > .9) * .0, RED); c.put(((XX % 24 - 12) ** 2 + 0 >= 0) & (np.abs(XX % 24 - 12) + np.abs(YY % 24 - 12) == 6), GOLD[1]); c.put(np.abs(XX % 24 - 12) + np.abs(YY % 24 - 12) < 3, RED[1]); c.put((XX + YY) % 4 == 0, None) if False else None; return c
+ptx("o_ctapete", tapt())
+def flori():
+    c = tx(0, 1 + (Q2 - .5) * 2.2 + (Q1 > .8), GRS); rr = random.Random(4)
+    for a, b in ((5, 6), (17, 10), (30, 5), (41, 12), (9, 20), (24, 22), (37, 24), (4, 34), (18, 35), (30, 38), (43, 36), (11, 44), (25, 45)): h = rr.choice(("#ffffff", "#ff9ec4", "#b48cff", "#ffe08a")); c.put(np.abs(XX - a) + np.abs(YY - b) < 2, h); c.dot(a, b, "#ffb03c" if h == "#ffe08a" else "#ffd45c")
+    return c
+ptx("o_cflorida", flori())
+ptx("o_cfolhas", tx(0, Q1 * 3.2 + (Q4 - .5) * 1.6 + .3, P("#ffd884", "#f2b04a", "#d9822e", "#b8502c", "#8c4430")))
+ptx("o_cneve", tx(0, (Q3 > .56) * 1. + (Q2 > .74) * .8 + (Q4 > .97) * 1, P("#ffffff", "#ecf4fe", "#d8e6f6", "#c0d2ec")))
+def agua(f, r, rio=0):   # quatro momentos da água: a rede de luz anda e volta ao começo
+    a = f * math.pi / 2; w = np.sin((XX + 3 * math.cos(a)) * math.pi / 12 + 1.7 * np.sin(YY * math.pi / 12 + a)) + np.sin((YY + 3 * math.sin(a)) * math.pi / 8 + 1.5 * np.sin(XX * math.pi / 24 + a)); c = tx(0, 2 + (Q3 > .55) * 1, r); c.put(np.abs(w) < .16, r[1]); c.put((np.abs(w) < .10) & (Q2 > .45), r[0]); return c
+for f in range(4): ptx(f"o_agua{f}", agua(f, WTR)); ptx(f"o_criacho{f}", agua(f, P("#f0fbff", "#b4e0f4", "#6cb4dc", "#5aa4d0", "#4894c4")))
+def crist(): u = (XX + YY) % 24; v = (XX - YY) % 24; c = tx(0, ((XX + YY) // 24 % 2) * .8 + ((XX - YY) // 24 % 2) * 1. + (Q2 - .5) * 1.2, P("#e4fbff", "#a8ecf4", "#74c8e4", "#4c94c4")); c.put((u == 0) | (v == 0), "#ffffff"); c.put((u == 23) | (v == 23), "#4c94c4"); return c
+ptx("o_ccristal", crist())
+for n_, r_ in (("solo", SOLO), ("molh", MOLH)): f_ = (YY + (np.sin(XX * math.pi / 6) > .4)) % 6; ptx(n_, tx(0, np.where(f_ < 1, 0, np.where(f_ < 3, 1, np.where(f_ < 4, 2, 3))) + (Q1 > .78) * 1 - (Q1 < .18) * 1, r_))
 # ---- coberturas abertas: teto, colunas da frente, colunas de trás e piso, em três tamanhos
 PLH = P("#fff0a8", "#f0d070", "#d8ac48", "#b08434", "#7c5a28", "#3c2818")
 def cover(name, i, w, d, H, slope, ridge, post, floor=None, val=None, rail=None, peak=0, extra=None, beams=0):
