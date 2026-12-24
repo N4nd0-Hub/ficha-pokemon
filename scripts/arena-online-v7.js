@@ -925,7 +925,8 @@
       const bar=sp.querySelector(".ar7-hp i");if(bar){bar.dataset.to=pct;bar.style.setProperty("--w",pct+"%");}
       lastHp[side]=pct;
       const pl=sp.querySelector(".ar13-plate");if(pl)pl.textContent=pl.textContent.replace(/· .*/,`· ${st.hp.toLocaleString("pt-BR")} HP`);
-      const num=sp.querySelector(".ar7-hp-num");if(num)num.textContent=`${st.hp} / ${st.maxHp}`;
+      const num=sp.querySelector(".ar7-hp-num");if(num)num.textContent=num.closest(".dz")&&pos.startsWith("foe")?`${pct}%`:`${st.hp} / ${st.maxHp}`;
+      {const nm=sp.querySelector(".dz .ar7-hud-name");if(nm){nm.querySelector(".ar7-st")?.remove();if(st.status)nm.querySelector("small")?.insertAdjacentHTML("beforebegin",`<em class="ar7-st ${st.status}">${ST_SHORT[st.status]||st.status}</em>`);}}
       sp.querySelectorAll(".ar7-balls i").forEach((b,i)=>b.classList.toggle("out",!!s.team[i]?.fainted));
       sp.querySelector(".ar7-mon")?.classList.toggle("fainted",!!st.fainted);
       const bd=sp.querySelector(".ar7-badges");if(bd)bd.innerHTML=hudBadges(s);
@@ -952,17 +953,6 @@
   function hpPct(m){return Math.max(0,Math.min(100,Math.round(100*m.hp/Math.max(1,m.maxHp))));}
   function hpClass(p){return p>50?"":p>20?"mid":"low";}
 
-  /* Dupla: a segunda barra de vida começa onde a primeira termina, qualquer que seja a altura dela */
-  const hudRO=typeof ResizeObserver!=="undefined"?new ResizeObserver(()=>stackHuds()):null;
-  function stackHuds(){
-    const f=root.querySelector(".ar7-field.dbl");if(!f||!f.clientHeight)return;
-    for(const [k,a,b] of [["f",".foe.s0",".foe.s1"],["m",".me.s1",".me.s0"]]){
-      const A=f.querySelector(`.ar7-spot${a} .ar7-hud`),Z=f.querySelector(`.ar7-spot${b} .ar7-hud`),h1=A?.offsetHeight||0,h2=Z?.offsetHeight||0;
-      const z=Math.min(1,f.clientHeight*.9/Math.max(1,h1+h2+6));
-      root.style.setProperty(`--hud-${k}`,(h1?Math.ceil(h1*z)+6:0)+"px");root.style.setProperty(`--hudz-${k}`,z.toFixed(3));
-      for(const q of [A,Z])if(q)hudRO?.observe(q);
-    }
-  }
   function render(force){
     if(root.hidden)return;
     if(!force&&(B?.playing||B?.intro)&&root.querySelector(".ar7-field")){patch();return;}
@@ -981,7 +971,6 @@
       ${seeCard&&!incoming&&!B?cardDialog():""}
       ${orderAsk&&!B?orderDialog():""}
     </div>`);
-    stackHuds();
     if(keptScroll){const n=root.querySelector(".ar7-scenes");if(n)n.scrollLeft=keptScroll;}
     Object.entries(kept).forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.value=v;});
     if(focus){const el=document.getElementById(focus);if(el&&el.tagName==="INPUT"){el.focus();try{el.setSelectionRange(el.value.length,el.value.length);}catch(e){}}}
@@ -1909,16 +1898,23 @@
     const tgt=isDbl()&&B.sel?.target===side&&pos==="foe"&&!B.playing;
     // o motor já resolveu o turno inteiro: a Tera só aparece quando a vez dela chega na tela
     const teraOn=!!m.tera&&s.gim?.tera===s.active,types=m.tera&&!teraOn&&m.origTypes?.length?m.origTypes:m.types||[];
+    const balls=`<div class="ar7-balls">${s.team.map(x=>`<i class="${x.fainted?"out":""}"></i>`).join("")}</div>`;
+    // dupla: placa fina, com tipos e efeitos soltos ao lado dela em vez de uma caixa alta
+    const slim=isDbl()?`<div class="ar7-hud dz" style="--t1:${typeColor(types[0]||"Normal")};--t2:${typeColor(types[1]||types[0]||"Normal")}">
+        <div class="dz-plate"><div class="ar7-hud-name"><b title="${esc(m.name)}">${esc(m.name)}</b>${st.status?`<em class="ar7-st ${st.status}">${ST_SHORT[st.status]||st.status}</em>`:""}<small>${m.level}</small></div>
+          <div class="ar7-hp ${hpClass(pct)}"><div><i data-to="${pct}" style="--w:${lastHp[side]??pct}%"></i></div><small class="ar7-hp-num">${pos==="me"?`${st.hp} / ${st.maxHp}`:`${pct}%`}</small></div></div>
+        <div class="dz-tags">${String(side).length===2?balls:""}<div class="ar7-hud-types">${types.map(x=>`<i style="--t:${typeColor(x)};--td:${typeDark(x)}">${esc(x)}</i>`).join("")}</div>${m.item?.name&&!s.itemGone?`<small class="ar9-hud-item" title="Item segurado">${esc(m.item.name)}</small>`:""}<div class="ar7-badges">${hudBadges(s)}</div></div>
+      </div>`:"";
     return `<div class="ar7-spot ${cls}${tgt?" tgt":""}">
-      <div class="ar7-hud"><div class="ar7-hud-name"><b>${esc(m.name)}</b><small>Lv. ${m.level}</small></div>
-        ${m.build&&pos==="foe"&&!isDbl()?`<small class="ar7-build">${esc(m.build)}${m.ability?` · ${esc(m.ability)}`:""}</small>`:""}
+      ${slim||`<div class="ar7-hud"><div class="ar7-hud-name"><b>${esc(m.name)}</b><small>Lv. ${m.level}</small></div>
+        ${m.build&&pos==="foe"?`<small class="ar7-build">${esc(m.build)}${m.ability?` · ${esc(m.ability)}`:""}</small>`:""}
         ${m.item?.name&&!s.itemGone?`<small class="ar9-hud-item" title="Item segurado">🎒 ${esc(m.item.name)}</small>`:""}
         <div class="ar7-hud-types">${types.map(x=>`<i style="--t:${typeColor(x)};--td:${typeDark(x)}">${esc(x)}</i>`).join("")}</div>
         <div class="ar7-hp ${hpClass(pct)}"><span>HP</span><div><i data-to="${pct}" style="--w:${lastHp[side]??pct}%"></i></div>${pos==="me"?`<small class="ar7-hp-num">${st.hp} / ${st.maxHp}</small>`:""}</div>
-        ${!isDbl()||String(side).length===2?`<div class="ar7-balls">${s.team.map(x=>`<i class="${x.fainted?"out":""}"></i>`).join("")}</div>`:""}
+        ${balls}
         ${m.raid?`<small class="ar13-plate" title="Todo golpe causa menos dano neste chefe">🛡 Couraça ${Math.round(100*m.raid.dr)}% · ${st.hp.toLocaleString("pt-BR")} HP</small>`:""}
         <div class="ar7-badges">${hudBadges(s)}</div>
-      </div>
+      </div>`}
       <div class="ar7-mon ${cls}${st.fainted?" fainted":""}${B.intro?" intro":""}${s.semi&&!st.fainted?` semi semi-${s.semi}`:""}" ${s.semi?`style="--semi:${esc(window.hhArenaFx?.look(s.semiType||m.moves?.[s.forcedIdx]?.type||"Normal")?.glow||"#fff")}"`:""}>${m.img?`<img src="${esc(hiImg(m.img))}" alt="${esc(m.name)}">`:`<i>${esc(m.name.slice(0,1))}</i>`}${teraOn&&m.img&&!st.fainted&&window.hhTera?window.hhTera.html(m.tera,hiImg(m.img),{flip:pos==="me",crest:m.gimmick?.crest,onReady:()=>{if(B)render(true);}}):""}</div>
     </div>`;
   }
