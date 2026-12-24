@@ -840,6 +840,16 @@ def bath_body(F, d, c, dy):
 
 def bath_head(F, d, c, dy):
     o = c["out"]; k = o.get("hat"); r = o.get("hatc")
+    if o.get("topo"):   # quem só tem cabelo em volta do boné ganha o alto da cabeça
+        h = o["topo"]; cx = 17 if d == "l" else 15.5; L = Lay(h).ell(cx, 10 + dy, 11 if d != "l" else 10.4, 9.4, h, y1=(9 if d != "u" else 11) + dy); rr = [(7, 5), (12, 3), (18, 4), (23, 6), (10, 7), (15, 6), (20, 8), (25, 9)]
+        for x, y in rr:
+            if (x, y + dy) in L.p: L.p[(x, y + dy)] = h[0]
+        if d == "d": L.dots([(x, 10 + dy) for x in range(8, 24, 3)] + [(x + 1, 10 + dy) for x in range(8, 24, 3)], h[1])
+        F.add(L); g = F.g; hs = set(h[:4])
+        for _ in range(2):   # sem linha entre o alto e os lados: é um cabelo só
+            for x in range(3, 29):
+                for y in range(7 + dy, 16 + dy):
+                    if g.get((x, y)) == h[4] and any(g.get((x, y - q)) in hs for q in (1, 2, 3)) and any(g.get((x, y + q)) in hs for q in (1, 2, 3)) and g.get((x + 1, y)) and g.get((x - 1, y)): g[(x, y)] = h[1] if x < 14 else h[2]
     if k == "flor":     # flor no cabelo
         if d == "u": return
         x, y = (22, 8) if d == "d" else (18, 9)
@@ -878,7 +888,7 @@ def bath(base, **o):
 bath("virgil", top="lycra", manga=0, coat=BLACK, trim=ORANGE, pants=ORANGE, hat="oculos", hatc=ORANGE)
 bath("faye", top="conj", coat=LILAC, trim=NAVY, pants=LILAC, saia=1, hat="flor", hatc=PINKF)
 bath("juniper", top="conj", coat=BLACK, trim=MAG, pants=MAG, hat="sol")
-bath("owen", top="flor", coat=REDO, trim=BEIGE, pants=TANB, hat="oculos", hatc=BLUO)
+bath("owen", top="flor", coat=REDO, trim=BEIGE, pants=TANB, hat="oculos", hatc=BLUO, topo=ramp("#5c5a70", "#36343f", "#26242e", "#1b1a22", "#0e0d13"))
 bath("adson", top="nada", coat=PURA, trim=WHITE, pants=PURA, cordao=1, hat="sol")
 bath("kiichi", top="lycra", manga=8, listra=1, coat=PNKK, trim=BLUK, pants=TEALK)
 bath("lyra", top="conj", coat=BLUL, trim=YEL, pants=BLACK, hat="oculos", hatc=CYA)
