@@ -270,7 +270,7 @@
     const G=window.hhGmPatch;
     if("nature" in op){const n=findPokemonNature(op.nature);if(n){X.natureName=n.name;X.naturePlus=n.plus;X.natureMinus=n.minus;syncNatureBonus(X);}}
     if(op.invest){G.setStats(X,G.totals(X,X.baseStats,{...G.investOf(X),...op.invest}));}
-    if(op.types){X.type1=op.types[0]||X.type1;X.type2=op.types[1]&&op.types[1]!==X.type1?op.types[1]:"";}
+    if(op.types){delete X.labType;X.type1=op.types[0]||X.type1;X.type2=op.types[1]&&op.types[1]!==X.type1?op.types[1]:"";}
     if(op.ability){X.abilityName=String(op.ability.name||"").slice(0,60);let tx=op.ability.text;
       if(!tx){tx=findCustomAbility(X.abilityName)?.description||"";if(!tx)try{tx=await fetchAbilityDescription(X.abilityName.toLowerCase().replace(/[^a-z0-9]+/g,"-"));}catch(e){}}
       X.abilityText=String(tx||"").slice(0,3000);X.abilityFromSpecies=op.ability.text?X.abilityName:"";}

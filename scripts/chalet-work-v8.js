@@ -113,6 +113,7 @@
     cozinha:{n:"Cozinha Gourmet",ic:"h_stove",lv:[{c:70000,m:{madeira:120,pedra:150},d:"Mais 2 bocas no fogão, e tudo cozinha 25% mais rápido."}]},
     hospedes:{n:"Ala de Hóspedes",ic:"cama",lv:[{c:90000,m:{madeira:300,fibra:150},d:"Mais 4 camas para moradores."}]},
     guilda:{n:"Guilda dos Trabalhadores",ic:"vagonete",lv:[{c:100000,m:{madeira:200,pedra:200},d:"Cada posto de trabalho recebe mais 1 Pokémon."}]},
+    labtipo:{n:"Câmara de Tipagem",ic:"h_prisma",need:["lab",3],lv:[{c:200000,m:{pedra:500,madeira:500,cristal:12},d:"Laboratório no nível 4: troca para sempre um dos tipos de um Pokémon."}]},
     correio:{n:"Correio Dourado",ic:"correio",lv:[{c:40000,m:{madeira:60},d:"A carta do dia vem com dois presentes."}]},
     termas:{n:"Fonte Termal",ic:"termas",lv:[{c:75000,m:{pedra:300,madeira:60},d:"No Bosque Encantado. Uma vez por dia, um banho recupera sua Vida e o time da exploração."}]},
     farol:{n:"Farol da Enseada",ic:"farol",lv:[{c:85000,m:{pedra:350,madeira:100},d:"Na Enseada. A pesca do chalé traz achados melhores, ainda mais à noite."}]},
@@ -146,6 +147,19 @@
     step:(lv,tv)=>tv?1:lv>1?3:4,done:(q,now)=>Math.max(0,Math.min(q.req-q.got,Math.floor((now-q.start)/q.step))),end:q=>q.start+(q.req-q.got)*q.step,
     next:(q,now)=>{const d=Math.min(q.req-q.got-1,Math.max(0,Math.floor((now-q.start)/q.step)));return {from:q.start+d*q.step,at:q.start+(d+1)*q.step,n:q.got+d+1};}};
   const LOTE_N=6,TOCA_BEDS=[0,4,8],lotN=(s,o)=>Object.values(s?.lots||{}).filter(q=>q?.o===o).length;
-  root.hhChaletWork={ACAD,LOTES,LOTE_N,TOCA_BEDS,lotN,POSTS,SERV,FR,fk,abilOf,spOf,has,happy,perks,canDo,native,base,cap,overseer,cycle,shift,startWork,next,due,settle,yieldOf,PANTRY,PANTRY2,PN,RECIPES,GRAINS,MILL,DISHES,PREST,HERA,fruits,cost,seed};
+  /* Laboratório: h = horas, pay = dinheiro de quem usa, mat = material do celeiro, need = nível.
+     Rare Candy e fóssil custam mais do que o Pory paga por eles, para não virarem fábrica de dinheiro */
+  const LAB={need:{candy:1,fossil:2,revive:2,clone:3,edit:3,type:4},n:{candy:"Doceira",fossil:"Escavação",revive:"Câmara de fósseis",clone:"Tubos de clonagem",edit:"Editor",type:"Câmara de Tipagem"},max:3,
+    h:{candy:6,fossil:3,revive:8,clone:24,edit:6,type:24},pay:{candy:6000,fossil:5000,revive:2000,clone:25000,type:50000},edit:{nature:5000,pts:10000,abil:15000,shiny:30000},
+    mat:{candy:{mel:3},fossil:{pedra:40},clone:{cristal:2,ovo:1},type:{cristal:3}},
+    FOSSIL:[["helix-fossil","omanyte"],["dome-fossil","kabuto"],["old-amber","aerodactyl"],["root-fossil","lileep"],["claw-fossil","anorith"],["skull-fossil","cranidos"],["armor-fossil","shieldon"],["cover-fossil","tirtouga"],["plume-fossil","archen"],["jaw-fossil","tyrunt"],["sail-fossil","amaura"],
+      ["fossilized-bird fossilized-drake","dracozolt"],["fossilized-bird fossilized-dino","arctozolt"],["fossilized-fish fossilized-drake","dracovish"],["fossilized-fish fossilized-dino","arctovish"]].map(([i,p])=>({i:i.split(" "),p,n:p[0].toUpperCase()+p.slice(1)})),
+    dig(r){const L=[...new Set(LAB.FOSSIL.flatMap(q=>q.i))];return L[Math.floor(r()*L.length)];},
+    /* tipos trocados: a = principal, b = secundário. Nunca repete o mesmo tipo dos dois lados */
+    mark(T,L,slot,t){const o={...(L||{})};o[slot===1?"a":"b"]=t;if(o.a&&o.a===o.b)delete o[slot===1?"b":"a"];return o;},
+    types([x,y],L){const a=L?.a||x||"",b=L?.b||y||"";if(a!==b)return [a,b];const o=L?.a?x:y;return [a,o&&o!==a?o:""];},
+    /* cópia para o PC: o item segurado, os treinos e o que é só do original ficam de fora */
+    clone(p,id){const c=JSON.parse(JSON.stringify(p));for(const k of ["evolutionHistory","_life","abilTrain","vessel"])delete c[k];return Object.assign(c,{id,heldItem:"",itemMemory:[],trainingMoves:[],favorite:false,storageGroup:"box",conditions:[],currentHp:Math.max(1,Number(c.maxHp||1)),clone:{of:p.id,name:String(p.name||"")}});}};
+  root.hhChaletWork={LAB,ACAD,LOTES,LOTE_N,TOCA_BEDS,lotN,POSTS,SERV,FR,fk,abilOf,spOf,has,happy,perks,canDo,native,base,cap,overseer,cycle,shift,startWork,next,due,settle,yieldOf,PANTRY,PANTRY2,PN,RECIPES,GRAINS,MILL,DISHES,PREST,HERA,fruits,cost,seed};
   if(typeof module!=="undefined")module.exports=root.hhChaletWork;
 })(typeof window!=="undefined"?window:globalThis);

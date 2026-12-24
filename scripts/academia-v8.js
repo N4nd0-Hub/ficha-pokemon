@@ -120,6 +120,6 @@
       else if(a==="acgo")await start();else if(a==="acstop")await stop(v);if(/^ac(move|old|tm|abil|find)$/.test(a))ui.acTop=1;
     }
     const clocks=s=>all(s).map(q=>({h:face(q),t:`${q.name}: ${q.w}`,sub:`${q.k==="tv"?"Telão":"Academia"}, aula ${A.next(q,now()).n} de ${q.req}`,at:A.end(q),from:q.start-q.got*q.step}));
-    return {tab,act,sync,clocks,all:()=>all(C.state),lv:()=>lv(C.state),info:key=>{const q=C.state?.acad?.[key];return q?{...q,at:A.next(q,now()).at,n:A.next(q,now()).n,end:A.end(q)}:null;}};
+    return {own,tab,act,sync,clocks,all:()=>all(C.state),lv:()=>lv(C.state),info:key=>{const q=C.state?.acad?.[key];return q?{...q,at:A.next(q,now()).at,n:A.next(q,now()).n,end:A.end(q)}:null;}};
   };
 })();
