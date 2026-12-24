@@ -82,6 +82,9 @@
   /* ---------- hora e clima ---------- */
   let fakeWx="";try{fakeWx=new URLSearchParams(location.search).get("sitioClima")||"";}catch(e){}
   const now=()=>Date.now(),wxAt=t=>{if(fakeWx)return fakeWx;const q=h2(Math.floor(t/SLOT),77,1);return q<.2?"rain":q<.28?"wind":q<.33?"fog":"clear";};
+  /* Natal de 2026: árvore na sala e neve do lado de fora até o fim do dia 26 (hora de Brasília). Só muda o que se vê: a chuva de cada dia continua regando */
+  const NATAL_FIM=Date.UTC(2026,11,27,3);let fakeNt="";try{fakeNt=new URLSearchParams(location.search).get("natal")||"";}catch(e){}
+  const natal=()=>fakeNt?fakeNt==="1":now()<NATAL_FIM,skyNow=()=>natal()?"neve":wxAt(now());
   const dayTk=()=>{const h=A()?.BRT?.().hf??12;return h<5||h>=19?"night":h<6.5||h>=17?"dusk":"day";};
   const today=()=>A()?.BRT?.().day||new Date().toISOString().slice(0,10),dayN=()=>Math.floor(Date.parse(today())/864e5);
 
@@ -460,9 +463,9 @@
   /* troca a semente ou a construção sem abrir nada: teclas [ e ] */
   function cycleOpt(n){const L=ui.tool==="sementes"?SEEDS():ui.tool==="martelo"?BCAT.find(q=>q[0]===ui.bcat)[2]:null;if(!L)return;const k=ui.tool==="sementes"?"seed":"build";ui[k]=L[(L.indexOf(ui[k])+n+L.length)%L.length];if(k==="seed")mem("semente",ui.seed);ui.see=1;sfx("select");hud();}
   function hud(){
-    if(!on||!root)return;const inC=!!W().cur?.casa;root.classList.toggle("inc",inC);const b=A().BRT(),wx=wxAt(now()),tk=dayTk();
+    if(!on||!root)return;const inC=!!W().cur?.casa;root.classList.toggle("inc",inC);const b=A().BRT(),wx=skyNow(),tk=dayTk();
     root.querySelector(".w8-info").innerHTML=`<b>${inC?esc(CA().here()?CA().title(CA().here()):W().cur.name):inGlass()?"Estufa":W().cur?.id==="sitio"?"Sítio":esc(W().cur?.name||"")}</b>${inC?"":`<small>${planted()}/${cap()} plantas</small>`}`;
-    root.querySelector(".w8-sky").innerHTML=`<span title="${({rain:"Chuva: rega tudo sozinha",wind:"Vento",fog:"Neblina",clear:"Céu limpo"})[wx]||""}">${({rain:"🌧️",wind:"🍃",fog:"🌫️",snow:"❄️"})[wx]||(tk==="night"?"🌙":tk==="dusk"?"🌅":"☀️")}</span><small>${String(b.h).padStart(2,"0")}:${String(b.m).padStart(2,"0")}</small>`;
+    root.querySelector(".w8-sky").innerHTML=`<span title="${({rain:"Chuva: rega tudo sozinha",wind:"Vento",fog:"Neblina",clear:"Céu limpo",neve:wxAt(now())==="rain"?"Neve de Natal: hoje ela rega tudo sozinha":"Neve de Natal"})[wx]||""}">${({rain:"🌧️",wind:"🍃",fog:"🌫️",neve:"❄️"})[wx]||(tk==="night"?"🌙":tk==="dusk"?"🌅":"☀️")}</span><small>${String(b.h).padStart(2,"0")}:${String(b.m).padStart(2,"0")}</small>`;
     root.querySelector(".st8-mats").innerHTML=MATS.map(k=>`<span title="${MN[k]}">${ico("ic_"+k,22)}<b>${S.store[k]||0}</b></span>`).join("")+`<span title="Seu dinheiro"><i>₽</i><b>${money().toLocaleString("pt-BR")}</b></span>`;
     const peers=(W().peers||[]).length;
     root.querySelector(".w8-bar").innerHTML=[["panel","🏡","Chalé"],inC?["deco","🛋️","Decorar"]:["map","🗺️","Mapa",W().miniOn()],...(PORY?[["pory","","Pory"]]:[]),["tempos","⏱️","Tempos"],["emote","💬",peers?`Grupo ${peers+1}`:"Falar"],["run","👟","Correr",W().running],["exit","🚪","Sair"]].map(([k,i,n,p])=>`<button type="button" data-st="${k}" ${k==="pory"?`class="py-call" title="Chamar o Pory: PC, cura, depósito do Chalé, trocas e venda"`:""} ${p!=null?`aria-pressed="${!!p}"`:""}><i>${i}</i><span>${n}</span>${k==="pory"&&window.hhTrade?.count()?`<em class="py-dot">${window.hhTrade.count()}</em>`:""}</button>`).join("");
@@ -507,7 +510,7 @@
     open:()=>on,blocked:()=>!on||hidden()||!!ui.modal||!!ui.pory||!S.loaded||!!CA()?.editing,ghost:()=>!!window.hhParty?.hidden&&gm(),gm,
     channel:()=>on?`hh-sitio-${mesa()?.state?.mesa||mesa()?.state?.gmCode||""}`:"",
     name:()=>A()?.myName?.()||"",look:()=>{const c=A(),a=c?.avatarOf?.();return (a&&TS()?.all?.some(q=>q.id===a)?a:TS()?.byName?.(c?.myName?.())?.id)||(gm()?"lyra":"ranger");},life:()=>null,
-    cond:()=>({wk:wxAt(now()),tk:dayTk()}),known:()=>true,
+    cond:()=>({wk:skyNow(),tk:dayTk()}),known:()=>true,
     follow(){const p=team().find(q=>Number(q.apiData?.pokemonId||0)>0)||team()[0];if(!p)return null;const id=(()=>{try{return Number(officialPokedexId(p))||0;}catch(e){return 0;}})(),u=A()?.pImg?.(p)||p.imageUrl||"";const S_="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/";return {key:p.id+u.slice(-20),id,shiny:!!p.shiny,urls:[...(id&&id<=807?[`${S_}versions/generation-vii/icons/${id}.png`]:[]),...(id&&id<=905?[`${S_}versions/generation-viii/icons/${id}.png`]:[]),...(id?[`${S_}${id}.png`]:[]),u].filter(Boolean)};},
     pet(){},surfer,fished,use(m,x,y,a){if(!m.casa)return use(m,x,y,a);const r=RS.find(q=>q.map===m.id&&Math.round(q.px/T)===x&&Math.round(q.py/T)===y);if(r){pet(r);return true;}return CA().use(m,x,y,a);},
     /* no celular a faixa de sementes e construções ocupa o meio: a câmera sobe o treinador */
@@ -541,10 +544,10 @@
   function close(){if(!on)return;CA()?.leave(true);on=false;flush();clearInterval(iv);if(ui.modal)closeModal();root.hidden=true;document.body.classList.remove("st8-open");W().vanish();W().stop();W().setup(prev&&prev!==HOOKS?prev:{});W().connect();W().el.remove();const w=root.querySelector(".w8-wrap");if(!w.querySelector("[data-slot]")){const d=document.createElement("div");d.dataset.slot="";w.prepend(d);}try{document.dispatchEvent(new CustomEvent("hh:render"));}catch(e){}}
   /* resumo do campo para o menu do chalé */
   function info_(){let ripe=0,dry=0,n=0;const m=menuMap(),gw={};CM=m;try{for(const k in S.cells){const v=S.cells[k];if(v.t!=="c")continue;n++;const [x,y]=k.slice(2).split(",").map(Number);CM=mapOf(k);const g=grown(v,x,y),d=durOf(v),wt=wetNow(v,x,y);if(g>=d)ripe++;else{if(!wt)dry++;const e=now()+(d-g)/(wt?1:.4);(gw[v.c]=gw[v.c]||[]).push(e);}}}finally{CM=null;}
-    let clear=0;for(const k of m.wild.keys())if(S.cells[`s:${k%m.w},${k/m.w|0}`])clear++;const grow=Object.entries(gw).map(([c,L])=>{L.sort((a,b)=>a-b);const f=L.filter(e=>e-L[0]<6e5).length;return {c,at:Math.ceil(L[0]/6e4)*6e4,n:f,more:L.length-f};});return {n,grow,cap:cap(),ripe,dry,clean:m.wild.size?clear/m.wild.size:0,store:MATS.map(k=>({k,n:MN[k],q:S.store[k]||0})),obras:Object.entries(OBRAS).map(([k,o])=>({k,...o,done:!!S.cells["o:"+k],can:can(o.c),c:Object.entries(o.c).map(([q,n])=>({k:q,n,name:MN[q],have:S.store[q]||0}))})),order:{...order(),done:orderDone(),by:S.cells["o:pedido"]?.b||"",mn:MN},loaded:S.loaded,wx:wxAt(now()),tk:dayTk()};}
+    let clear=0;for(const k of m.wild.keys())if(S.cells[`s:${k%m.w},${k/m.w|0}`])clear++;const grow=Object.entries(gw).map(([c,L])=>{L.sort((a,b)=>a-b);const f=L.filter(e=>e-L[0]<6e5).length;return {c,at:Math.ceil(L[0]/6e4)*6e4,n:f,more:L.length-f};});return {n,grow,cap:cap(),ripe,dry,clean:m.wild.size?clear/m.wild.size:0,store:MATS.map(k=>({k,n:MN[k],q:S.store[k]||0})),obras:Object.entries(OBRAS).map(([k,o])=>({k,...o,done:!!S.cells["o:"+k],can:can(o.c),c:Object.entries(o.c).map(([q,n])=>({k:q,n,name:MN[q],have:S.store[q]||0}))})),order:{...order(),done:orderDone(),by:S.cells["o:pedido"]?.b||"",mn:MN},loaded:S.loaded,wx:skyNow(),tk:dayTk()};}
   /* mapa só do menu: segue as obras e reformas sem mexer no jogo */
   let mm=null,mk="",mb=null;
   function menuMap(){const f=A()?.state?flags():{},k=JSON.stringify(f);if(!mm||k!==mk){const old=window.hhSitioFlags;window.hhSitioFlags=f;mm=window.hhWorldDefs.sitio();window.hhSitioFlags=old;mk=k;mb=mm.solid.slice();mm.key=k;}return mm;}
   const menuScene=()=>{const m=menuMap();return {m,D:compose(m,mb)};};
-  window.hhSitio={missions:()=>S.loaded?missions():null,missGet,lotCrops,reflag(){refresh();},open,close,rebase,stock,autoWork,role,$:{hud,modal,closeModal},get store(){return S.store;},icon,info:info_,buildObra,deliver,pull,menuScene,draw:H_draw,step:stepRes,sync:syncRes,wxAt,dayTk,get on(){return on;},_:{S,ui,refresh,grown,durOf,probe,use,change,pull,flush,BUILD,OBRAS,get RS(){return RS;},get OCC(){return OCC;},hits,order,wxAt,set wx(v){fakeWx=v;}}};
+  window.hhSitio={missions:()=>S.loaded?missions():null,missGet,lotCrops,reflag(){refresh();},open,close,rebase,stock,autoWork,role,$:{hud,modal,closeModal},get store(){return S.store;},icon,info:info_,buildObra,deliver,pull,menuScene,draw:H_draw,step:stepRes,sync:syncRes,wxAt,natal,skyNow,dayTk,get on(){return on;},_:{S,ui,refresh,grown,durOf,probe,use,change,pull,flush,BUILD,OBRAS,get RS(){return RS;},get OCC(){return OCC;},hits,order,wxAt,set wx(v){fakeWx=v;}}};
 })();

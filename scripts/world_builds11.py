@@ -60,3 +60,36 @@ def tatami(w, h):   # placas de encaixe, com a borda na cor escolhida
 rreg("tatami", tatami(5, 4), 5, 4)
 ici("tm", lambda c: (c.ell(12.5, 13, 10, 10, P("#ffffff", "#d8ecff", "#a4c8f0", "#8c9ce0", "#6c70b4", "#2c2c54")), c.ell(12.5, 13, 4, 4, GOLD), c.ell(12.5, 13, 1.6, 1.6, P(*["#2c2c54"] * 6)), c.line(6, 7, 10, 10, "#ffffff")))
 ici("haltere", lambda c: bell(c, 12, 13, 6, IRON, 7))
+# ================================================================== Natal: a árvore grande da sala (aparece por data, em sitio-v8.js)
+def natal():
+    q = pine(122, 176, 77, P("#a4e08c", "#5cb860", "#38904c", "#24703f", "#185034", "#0c2c20"), .16); W, H = 150, 206; c = C(W, H); ox = (W - q.w) // 2; oy = 14; cx = ox + q.w / 2; b = H - 6; top = oy + int(np.where(q.a[..., 3] > 0)[0].min())
+    q.a[(q.a[..., 3] > 0) & (q.a[..., 3] < 255)] = 0; c.over(q, ox, oy); green = c.a[..., 3] == 255; bulbs = []; ye = oy + 160
+    def span(y): xs = np.where(green[int(y)])[0]; return (xs.min(), xs.max()) if len(xs) else (cx, cx)
+    # festão dourado em voltas
+    for k, y in enumerate(range(top + 24, ye - 8, 22)):
+        l, r = span(y); w = r - l
+        for i in range(int(w) + 1):
+            t = i / max(1, w); X = l + i; Y = y + 9 * np.sin(t * np.pi) + 6 * (t - .5) * (1 if k % 2 else -1)
+            if green[int(Y), int(X)] and green[min(H - 1, int(Y) + 1), int(X)]: c.dot(X, Y, "#ffe48a" if i % 4 < 2 else "#e8b23c"); c.dot(X, Y + 1, "#b87c24"); c.dot(X, Y + 2, "#185034")
+    # bolas e luzinhas
+    rr = random.Random(12); R_ = [RED, GOLD, BLUE, P("#ffd8ec", "#f48cbc", "#d05c94", "#9c3c6c", "#682848", "#381428"), P("#ffffff", "#e8eef8", "#bcc8e0", "#8c98b8", "#5c6484", "#282c44")]; put_ = []
+    for y in range(top + 16, ye, 13):
+        l, r = span(y); n = max(1, int((r - l) / 15))
+        for i in range(n):
+            X = l + (i + .5) * (r - l) / n + rr.uniform(-4, 4); Y = y + rr.uniform(-3, 3)
+            if not green[int(Y), int(np.clip(X, 0, W - 1))] or any((X - a) ** 2 + (Y - d) ** 2 < 130 for a, d in put_): continue
+            put_.append((X, Y))
+            if len(put_) % 3: k = R_[rr.randrange(5)]; c.ell(X, Y, 4.6, 4.6, [k[5]] * 6); c.ell(X, Y, 3.7, 3.7, k); c.dot(X - 1, Y - 2, "#ffffff"); c.box(X, Y - 5, X, Y - 4, GOLD[1])
+            else: c.box(X - 1, Y - 1, X + 1, Y + 1, "#fff6c0"); bulbs.append([int(X), int(Y)])
+    # estrela
+    pts = []; sy = top - 1
+    for i in range(10): a = -np.pi / 2 + i * np.pi / 5; r = 12 if i % 2 == 0 else 5; pts.append((cx + r * np.cos(a), sy + r * np.sin(a)))
+    c.poly(pts, "#ffd23f"); c.poly([pts[0], pts[1], (cx, sy)], "#fff6b8"); c.poly([pts[8], pts[9], (cx, sy)], "#fff0a0"); c.poly([pts[4], pts[5], (cx, sy)], "#e0982c"); c.poly([pts[3], pts[4], (cx, sy)], "#f0b030")
+    # vaso e presentes
+    c.box(cx - 13, b - 20, cx + 12, b - 2, RED[2]); c.box(cx - 13, b - 20, cx - 9, b - 2, RED[1]); c.box(cx + 8, b - 20, cx + 12, b - 2, RED[3]); c.box(cx - 15, b - 23, cx + 14, b - 18, GOLD[1]); c.box(cx - 15, b - 23, cx + 14, b - 22, GOLD[0]); c.box(cx - 15, b - 18, cx + 14, b - 18, GOLD[3])
+    def gift(x, y, w, h, r, f):
+        c.box(x, y - h, x + w, y, r[2]); c.box(x, y - h, x + w, y - h + 5, r[1]); c.box(x, y - h, x + w, y - h, r[0]); c.box(x, y - h + 6, x + w, y - h + 6, r[3]); m = x + w // 2; c.box(m - 1, y - h, m + 1, y, f[1]); c.box(m + 2, y - h, m + 2, y, f[3]); c.ell(m - 4, y - h - 2, 4, 3, f); c.ell(m + 4, y - h - 2, 4, 3, f); c.box(m - 1, y - h - 2, m + 1, y - h, f[2]); c.box(x, y, x + w, y, r[4])
+    gift(cx - 58, b - 4, 26, 19, BLUE, GOLD); gift(cx + 32, b - 5, 24, 22, GOLD, RED); gift(cx - 36, b, 18, 14, P("#c8f4b0", "#7cd06c", "#4ca450", "#347840", "#205030", "#102818"), RED); gift(cx + 16, b, 20, 13, VIO, P("#ffffff", "#f4f0e4", "#d8d0c0", "#a8a094", "#706a68", "#302c34"))
+    c.ring("#141c1c"); c.eshadow(cx + 1, b, 62, 7, 80); x0 = int(cx - 36)
+    reg("h_natal", c, 3, 2, x0, b, bulbs=[[x - x0, y - b] for x, y in bulbs], star=[int(cx) - x0, sy - b])
+natal()
