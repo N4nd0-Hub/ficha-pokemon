@@ -521,6 +521,17 @@
   /* ---------------- tela ---------------- */
   let root=null,timer=0;
   const ui={tab:"inicio",busy:false,picker:null,draft:{},cform:false,note:"",deco:null,undo:[],cat:"wall",view:null,rect:null,justPlanted:-1,mailGift:null};
+  /* o Chalé abre direto no jogo, onde o treinador parou. O menu é um painel por cima, sem trocar de cena.
+     Se o sítio não carregar (sem rede), sobra o menu sozinho (ui.stuck) para nada ficar trancado. */
+  const inGame=()=>!!ST()?.on,canEnter=()=>C.unlocked&&!!C.state&&!!ST()&&inMesa()&&!(TSP()&&(ui.pick||(!C.state.avatars[me()]&&!gmMode())));
+  async function enter(){
+    if(ui.entering)return;ui.entering=true;const t=ui.after;ui.after="";
+    try{root.hidden=true;document.body.classList.remove("ch7-open");await ST().open();}catch(e){console.error(e);}
+    ui.entering=false;if(!inGame()){ui.stuck=true;open();return;}
+    chores().catch(e=>console.error(e));if(t)api.openOver(t);
+  }
+  /* o que antes rodava ao abrir o menu: moradores, visita e entregas */
+  async function chores(){await load();await syncMine();await claimLiving();await visit().catch(()=>{});await ST()?.arrive?.();await ST()?.autoWork();ST()?.reflag?.();if(!root.hidden)render();}
   function open(){
     if(!root){root=document.createElement("div");root.className="cm8";root.hidden=true;root.innerHTML=`<canvas class="cm8-cv" aria-hidden="true"></canvas><div class="cm8-ui"></div>`;document.body.appendChild(root);
       root.addEventListener("click",e=>{const b=e.target.closest("[data-ch]");if(b&&!b.disabled){ui.rect=b.getBoundingClientRect();act(b.dataset.ch,b.dataset.v,b.dataset.w);}});
@@ -533,13 +544,14 @@
         if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))||e.ctrlKey||e.metaKey||e.altKey)return;
         if(/^[0-9]$/.test(e.key)&&root.querySelector(".cm8-dock")){e.preventDefault();act("tab",PLACES[(Number(e.key)+9)%10][0]);sfx("select");}},true);
       document.addEventListener("hh:sitio-icons",()=>{if(!root.hidden)render();});addEventListener("resize",()=>{if(!root.hidden)aim(ui.tab);});}
-    ui.goForge=ui.tab==="forja"?1:0;ui.top=true;root.hidden=false;document.body.classList.add("ch7-open");window.hhSitioScene?.mount(root.querySelector(".cm8-cv"));root._html="";render();sfx("page");
-    const sync=async()=>{await load();if(C.unlocked&&ST()&&inMesa()){ST().sync();await ST().pull();}window.hhSitioScene?.refresh();render();};
-    (async()=>{await sync();if(C.unlocked){(async()=>{await syncMine();await claimLiving();await settle();await AC.sync();await LB.sync();await ST()?.autoWork();})().then(render).catch(e=>console.error(e));visit().then(render).catch(()=>{});}})();
+    const over=inGame();if(!over&&!ui.stuck&&canEnter()){enter();return;}
+    ui.goForge=ui.tab==="forja"?1:0;ui.top=true;root.hidden=false;root.classList.toggle("over",over);document.body.classList.add("ch7-open");if(!over)window.hhSitioScene?.mount(root.querySelector(".cm8-cv"));root._html="";render();if(over)ST().$.hud();sfx("page");
+    const sync=async()=>{await load();if(C.unlocked&&ST()&&inMesa()){ST().sync();await ST().pull();}if(!inGame())window.hhSitioScene?.refresh();render();};
+    (async()=>{await sync();if(!root.hidden&&!inGame()&&!ui.stuck&&canEnter()){enter();return;}if(C.unlocked&&!over){(async()=>{await syncMine();await claimLiving();await settle();await AC.sync();await LB.sync();await ST()?.autoWork();})().then(render).catch(e=>console.error(e));visit().then(render).catch(()=>{});}})();
     clearInterval(timer);timer=setInterval(()=>{if(root.hidden){clearInterval(timer);return;}if(!document.hidden)sync();},10000);
     clearInterval(open.tick);open.tick=setInterval(()=>{if(!root.hidden){paintTimers();paintClock();}},1000);
   }
-  function close(){if(!root||root.hidden)return;root.hidden=true;ui.picker=null;ui.motto=undefined;document.body.classList.remove("ch7-open");clearInterval(timer);clearInterval(open.tick);if(ST()?.on)window.hhWorld?.focus?.();try{document.dispatchEvent(new CustomEvent("hh:render"));}catch(e){}}
+  function close(){if(!root||root.hidden)return;root.hidden=true;ui.picker=null;ui.pick=false;ui.stuck=false;ui.motto=undefined;document.body.classList.remove("ch7-open");clearInterval(timer);clearInterval(open.tick);if(ST()?.on){ST().$.hud();window.hhWorld?.focus?.();}try{document.dispatchEvent(new CustomEvent("hh:render"));}catch(e){}}
   async function act(a,v,w){
     if(a==="close")return close();
     if(a==="tab"){ui.tab=v;ui.picker=null;ui.top=true;render();return;}
@@ -609,7 +621,7 @@
       else if(a==="ndel")await delMural(v);
       else if(a==="mail")await openMail();
     }catch(e){toast(e.message||String(e));}
-    ui.busy=false;window.hhSitioScene?.refresh();render();
+    ui.busy=false;if(inGame()){ST().reflag();ST().$.hud();}else window.hhSitioScene?.refresh();render();
   }
   /* ---------------- o menu: painéis por cima do sítio ao vivo ---------------- */
   const ST=()=>window.hhSitio,ic=(n,s=28,c="")=>{const u=ST()?.icon(n);return `<img class="px ${c}" ${u?`src="${u}"`:""} alt="" width="${s}" height="${s}">`;};
@@ -837,17 +849,19 @@
       ${s?`<div class="cm8-pill"><i class="rs">₽</i><b>${money().toLocaleString("pt-BR")}</b></div>`:""}
       <button type="button" class="cm8-close" data-ch="close" aria-label="Fechar">✕</button></header>`;
   }
+  /* dentro do jogo o painel tem a própria barra: o topo da tela continua sendo o do sítio */
+  function head(s,k){const S=TSP(),av=S?(avatarOf()||(gmMode()?"lyra":"")):"";return `<header class="cm8-hd">${av?`<button type="button" class="cm8-av" data-ch="pick" title="Trocar visual" aria-label="Trocar visual" style="background-image:url(${stripOf(window.hhRoupa?.dress(av)||av,"w",["down"]).u})"></button>`:""}<h2>${TITLE[k]||`Chalé <small>${esc(LEVELS[s.level].label)}</small>`}</h2><button type="button" class="cm8-close" data-ch="close" aria-label="Fechar">✕</button></header>`;}
   function render(){
-    if(!root||root.hidden)return;const s=C.unlocked?C.state:null;let inner,k="";ui.tab=ALIAS[ui.tab]||ui.tab;if(!VIEW[ui.tab])ui.tab="inicio";
+    if(!root||root.hidden)return;const over=inGame();root.classList.toggle("over",over);root.classList.toggle("boot",!over&&!C.loaded&&inMesa());const s=C.unlocked?C.state:null;let inner,k="";ui.tab=ALIAS[ui.tab]||ui.tab;if(!VIEW[ui.tab])ui.tab="inicio";
     if(!inMesa())inner=locked("O Chalé é do grupo inteiro. Entre na <b>Mesa</b> do Mestre para ver.",true);
     else if(!C.loaded)inner=`<div class="cm8-center"><p class="cm8-card">Abrindo o chalé…</p></div>`;
     else if(C.err&&!C.state)inner=locked(esc(C.err));
     else if(TSP()&&(ui.pick||(!s.avatars[me()]&&!gmMode())))inner=picker(s);
     else{const rc=readyCount(s);k=ui.tab;let html="";try{html=VIEW[k](s);}catch(e){console.error(e);html="<p>Esta parte não abriu. Feche e abra o chalé de novo.</p>";}
-      inner=`<button type="button" class="cm8-play" data-ch="play">${ic("chale0",52)}<span><b>${ST()?.on?"Voltar ao sítio":"Entrar no sítio"}</b><small>andar, plantar e construir</small></span></button>
-        <section class="cm8-panel${ui.busy?" busy":""}" data-tab="${k}" aria-label="${esc(TITLE[k]||"Início")}">${TITLE[k]?`<h2>${TITLE[k]}</h2>`:""}<div class="cm8-body">${html}</div></section>
+      inner=`${over?"":`<button type="button" class="cm8-play" data-ch="play">${ic("chale0",52)}<span><b>${ST()?.on?"Voltar ao sítio":"Entrar no sítio"}</b><small>andar, plantar e construir</small></span></button>`}
+        <section class="cm8-panel${ui.busy?" busy":""}" data-tab="${k}" aria-label="${esc(TITLE[k]||"Início")}">${over?head(s,k):TITLE[k]?`<h2>${TITLE[k]}</h2>`:""}<div class="cm8-body">${html}</div></section>
         <nav class="cm8-dock" aria-label="Lugares do chalé">${PLACES.map(([p,n,i])=>`<button type="button" data-ch="tab" data-v="${p}" ${p===k?`aria-current="page"`:""}>${ic(i,36)}<span>${n}</span>${rc[p]?`<em>${rc[p]}</em>`:""}</button>`).join("")}</nav>`;}
-    const html=topBar(s)+inner;if(root._html===html)return;root._html=html;
+    const html=(over?"":topBar(s))+inner;if(root._html===html)return;root._html=html;
     const el=root.querySelector(".cm8-ui"),bd=el.querySelector(".cm8-body"),sc=bd?.scrollTop||0,dk=el.querySelector(".cm8-dock")?.scrollLeft,fx=document.activeElement,fk=fx&&el.contains(fx)?(fx.dataset.draft?`[data-draft="${fx.dataset.draft}"]`:fx.dataset.note!==undefined?"[data-note]":fx.dataset.motto!==undefined?"[data-motto]":fx.dataset.filter!==undefined?"[data-filter]":fx.dataset.ch?`[data-ch="${fx.dataset.ch}"][data-v="${CSS.escape(fx.dataset.v||"")}"]`:""):"",fv=fx?.value;
     el.innerHTML=html;const b=el.querySelector(".cm8-body"),d=el.querySelector(".cm8-dock");if(b)b.scrollTop=ui.top?0:sc;
     if(d){if(dk!=null)d.scrollLeft=dk;if(ui.top||dk==null){const on=d.querySelector("[aria-current]");if(on)d.scrollLeft=on.offsetLeft-d.clientWidth/2+on.offsetWidth/2;}}
@@ -859,7 +873,7 @@
   }
   function filter(q){const v=fold(q.value),b0=q.closest(".cm8-pick")||q.parentElement;if(ui.ac&&b0.classList.contains("ac8-pick"))ui.ac.q=q.value;b0.querySelectorAll("[data-n]").forEach(b=>{b.hidden=!!v&&!b.dataset.n.includes(v);});}
   /* a câmera do sítio mira o lugar escolhido, fora do painel */
-  function aim(k){const S=window.hhSitioScene;if(!S)return;const p=root.querySelector(".cm8-panel"),w=innerWidth,m=w<861;S.pad(!p?{l:0,r:0,t:0,b:0}:m?{l:0,r:0,t:60,b:Math.max(0,innerHeight-p.getBoundingClientRect().top)}:{l:0,r:w-p.getBoundingClientRect().left,t:70,b:110});S.focus(k);}
+  function aim(k){const S=window.hhSitioScene;if(!S||inGame())return;const p=root.querySelector(".cm8-panel"),w=innerWidth,m=w<861;S.pad(!p?{l:0,r:0,t:0,b:0}:m?{l:0,r:0,t:60,b:Math.max(0,innerHeight-p.getBoundingClientRect().top)}:{l:0,r:w-p.getBoundingClientRect().left,t:70,b:110});S.focus(k);}
   function paintClock(){const e=root?.querySelector(".cm8-clock");if(e){const t=BRT();e.textContent=`${String(t.h).padStart(2,"0")}:${String(t.m).padStart(2,"0")}`;}}
   /* escolha do visual na primeira vez que abre o chalé */
   function strip(id,dirs){const S=TSP(),c=document.createElement("canvas");const fr=[];for(const d of dirs)for(const f of (dirs.length>1?[0]:[0,1,0,2]))fr.push([d,f]);c.width=S.W*fr.length;c.height=S.H;const g=c.getContext("2d");fr.forEach(([d,f],i)=>g.drawImage(S.canvas(id,d,f),i*S.W,0));return {u:c.toDataURL(),n:fr.length};}
@@ -877,7 +891,7 @@
   async function chooseAvatar(id){
     const S=TSP();const c=[...(gmMode()?S.gms:[]),...S.list].find(x=>x.id===id);if(!c)return;
     const ok=await mutate(s=>{const first=!s.avatars[me()];s.avatars[me()]={id,name:myName(),at:Date.now()};if(first)say(s,`${myName()} chegou ao chalé como ${c.n}!`);});
-    if(ok===true){ui.pick=false;ui.top=true;sfx("level");burst(ui.rect,["✨","⭐","🎉"],16);try{window.hhChaletGame?.notify?.();}catch(e){}}
+    if(ok===true){ui.pick=false;ui.top=true;sfx("level");if(!inGame()&&!ui.stuck){setTimeout(enter,700);}burst(ui.rect,["✨","⭐","🎉"],16);try{window.hhChaletGame?.notify?.();}catch(e){}}
   }
   function locked(text,mesaBtn){
     return `<div class="cm8-center"><div class="cm8-card lock">${ic("chale0",96)}<h2>${mesaBtn?"Chalé":"O Chalé não abriu"}</h2><p>${text}</p>${mesaBtn?btn("Abrir a Mesa","mesa","",{cls:"gold big"}):""}</div></div>`;
@@ -891,7 +905,7 @@
   async function summary(){if(inMesa()&&!C.loaded)await load();return {joined:!!mesa()?.joined?.(),unlocked:C.unlocked,residents:C.state?.residents?.length||0,
     ready:C.state?Object.values(readyCount(C.state)).reduce((a,n)=>a+n,0):0};}
   /* o jogo (scripts/chalet-game-v7.js) usa estas peças */
-  const api={pens:()=>C.state?pens(C.state):[],eggOk:n=>eggOk(C.state,pens(C.state)[n]),eggAt:n=>eggAt(C.state,pens(C.state)[n]),takeEgg,lotBuild,lotClear,lots:()=>C.state?.lots||{},lotN:o=>WK.lotN(C.state,o),pr:k=>pr(C.state,k),trees:()=>C.state?treesOf(C.state):[],harvestMatrix,aprPut,aprTake,aprStore,feed,eatMeal,settle,clocks,acad:AC,lab:LB,nextOf:r=>{const q=WK.next(r);return q&&q.s?{...q,name:nextName(q)}:null;},syncMine,setWork,cookStart,cookClaim,pantryTake,pantryPut,give,spendItem,pImg,waterPlot,openOver:t=>{ui.tab=t;open();},avatarOf,APRS,RECIPES,BUILDS,harvestTree,harvestOrchard,plantTree,plantOrchard,forgeStart,forgeClaim,recipeNeed,ownQ,aprSlug,TREE_COST,openTab:t=>{ui.tab=t;window.hhChaletGame?.close();open();},get state(){return C.state;},load,plant,harvest,openMail,likeRoom,postMural,mutate,cropOf,cropName,CROPS,LEVELS,ROOMS,myRoom,myKey,myName,me,BRT,skyAt,guestLook,itemSprite,itemName,ui,say,burst,TYPE_COLOR};
+  const api={pens:()=>C.state?pens(C.state):[],eggOk:n=>eggOk(C.state,pens(C.state)[n]),eggAt:n=>eggAt(C.state,pens(C.state)[n]),takeEgg,lotBuild,lotClear,lots:()=>C.state?.lots||{},lotN:o=>WK.lotN(C.state,o),pr:k=>pr(C.state,k),trees:()=>C.state?treesOf(C.state):[],harvestMatrix,aprPut,aprTake,aprStore,feed,eatMeal,settle,clocks,acad:AC,lab:LB,nextOf:r=>{const q=WK.next(r);return q&&q.s?{...q,name:nextName(q)}:null;},syncMine,setWork,cookStart,cookClaim,pantryTake,pantryPut,give,spendItem,pImg,waterPlot,openOver:t=>{ui.tab=t;if(!inGame()&&!ui.stuck)ui.after=t;open();},avatarOf,APRS,RECIPES,BUILDS,harvestTree,harvestOrchard,plantTree,plantOrchard,forgeStart,forgeClaim,recipeNeed,ownQ,aprSlug,TREE_COST,openTab:t=>{window.hhChaletGame?.close();api.openOver(t);},get state(){return C.state;},load,plant,harvest,openMail,likeRoom,postMural,mutate,cropOf,cropName,CROPS,LEVELS,ROOMS,myRoom,myKey,myName,me,BRT,skyAt,guestLook,itemSprite,itemName,ui,say,burst,TYPE_COLOR};
   function play(){if(!C.unlocked||!C.state){toast(inMesa()?"O chalé ainda está abrindo.":"Entre na Mesa para abrir o chalé.");return;}window.hhSitio?.open();}
   window.hhChalet={open,close,summary,get data(){return C;},load,api,play};
 })();
