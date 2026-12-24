@@ -8,10 +8,10 @@
   "use strict";
   const G=window.hhWorldGround,A=window.hhWorldAtlas,BD=window.hhWorldBuilder,DEF=window.hhWorldDefs;
   if(!G||!A||!BD||!DEF)return;
-  const T=24,V="20261224ab1",{canGo,canGoS,TALL_NAME,TALL_K,DIRS}=BD;
+  const T=24,V="20261224ag1",{canGo,canGoS,TALL_NAME,TALL_K,DIRS}=BD;
   const atlas=new Image(),npcs=new Image();let loaded=false;
   function load(){if(loaded)return;loaded=true;atlas.src="assets/world/atlas.png?v="+V;npcs.src="assets/world/npcs.png?v="+V;TS()?.loadPoses?.();}
-  const NPC=["enfermeira","vendedor","ferreiro","guarda","senhora","menino","moca","minerador","anciao","encapuzado","viuva","caseiro","coveiro","crianca","cavaleira","campista","montanhista","pescador","nadadora","insetos","carateca","medium","dragoes","esquiadora","cientista","punk","motoqueiro","jardineira","corredor","veterano","dancarina","arqueologa","mergulhadora","balancam","balancaf","balancax"];
+  const NPC=["enfermeira","vendedor","ferreiro","guarda","senhora","menino","moca","minerador","anciao","encapuzado","viuva","caseiro","coveiro","crianca","cavaleira","campista","montanhista","pescador","nadadora","insetos","carateca","medium","dragoes","esquiadora","cientista","punk","motoqueiro","jardineira","corredor","veterano","dancarina","arqueologa","mergulhadora","balancam","balancaf","balancax","gr_ferro","gr_mar","gr_fogo","gr_mata","gr_raio","gr_oraculo","gr_sombra","gr_campeao"];
   let H={};                                   // ganchos
   const lite=()=>document.documentElement.classList.contains("hh-lite")||!!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   const TS=()=>window.hhTrainerSprites,rnd=(a,b)=>a+Math.random()*(b-a),sfx=n=>{try{window.hhClassicSfx?.[n]?.();}catch(e){}};

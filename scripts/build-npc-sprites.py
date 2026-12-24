@@ -50,6 +50,10 @@ def extras(F, c, d, f, dy, side):
         k = o("pack")
         if d == "u": F.add(Lay(k).spans(23 + dy, [(10, 21), (9, 22)] + [(8, 23)] * 8 + [(9, 22)], k)); F.add(Lay(k).spans(24 + dy, [(11, 20)] * 3, [k[0], k[0], k[1], k[2], k[3]]))
         else: F.add(Lay(k).spans(24 + dy, [(19, 24), (19, 25)] + [(19, 26)] * 6 + [(19, 25)], k))
+    if o("laurel"):   # coroa de louros
+        k = o("laurel"); L = Lay(k)
+        for i, x in enumerate(range(6 if not side else 7, 26, 2)): e = abs(x - 15) // 5; L.dots([(x, 9 + dy - e), (x + 1, 8 + dy - e)], k[i % 2]).dots([(x + 1, 9 + dy - e)], k[2])
+        F.add(L)
     if o("band"):
         k = o("band"); F.add(Lay(k).box(6 if not side else 7, 8 + dy, 25, 9 + dy, k, base=False))
         if d == "u": F.add(Lay(k).dots([(17, 10 + dy), (18, 11 + dy), (18, 12 + dy), (19, 13 + dy), (14, 10 + dy), (13, 11 + dy), (13, 12 + dy)], k[1]))
@@ -154,6 +158,11 @@ def npc(F, d, f, c, dy, bl):
         kind, k = hat
         if kind == "nurse": F.add(Lay(k).spans(2 + dy, [(10, 21), (9, 22), (9, 22), (9, 22), (10, 21)], k)); F.add(Lay(k).dots([(14, 3 + dy), (17, 3 + dy), (14, 4 + dy), (15, 4 + dy), (16, 4 + dy), (17, 4 + dy), (15, 5 + dy), (16, 5 + dy)], "#e0405a"), False) if d == "d" else None
         if kind == "helm": F.add(Lay(k).ell(15.5, 9.6 + dy, 10, 8.4, k, y1=10 + dy)); F.add(Lay(k).spans(10 + dy, [(4, 27)], k)); F.add(Lay(c["tab"]).spans(-1 + dy, [(14, 17), (14, 18), (14, 18)], c["tab"]))
+        if kind == "grego":   # elmo com crista
+            F.add(Lay(c["tab"]).spans(-1 + dy, [(13, 18)] * 5 if d == "d" else [(9, 22), (7, 24), (7, 25), (8, 25), (20, 26)] + [(22, 26)] * 9 if side else [(13, 18)] * 16, c["tab"])); F.add(Lay(k).ell(15.5, 10 + dy, 9.8, 8, k, y1=10 + dy))
+            if d == "d": [F.add(Lay(k).box(x, 11 + dy, x + 2, 18 + dy, k)) for x in (5, 24)]; F.add(Lay(k).box(6, 10 + dy, 25, 11 + dy, [k[0]] * 5), False)
+            elif side: F.add(Lay(k).box(14, 11 + dy, 18, 18 + dy, k)); F.add(Lay(k).box(6, 10 + dy, 24, 11 + dy, [k[0]] * 5), False)
+            else: F.add(Lay(c["tab"]).spans(-1 + dy, [(14, 17)] * 17, c["tab"]))
         if kind == "miner": F.add(Lay(k).ell(15.5, 9 + dy, 9.8, 7.6, k, y1=9 + dy)); F.add(Lay(k).spans(9 + dy, [(4, 27), (5, 26)], k)); F.add(Lay(BLOND).ell(15.5 if d == "d" else 8, 5 + dy, 2.6, 2.4, [hx("#ffffff"), hx("#fff6b8"), hx("#ffd84a"), hx("#d8a020"), hx("#5c3c10")])) if d != "u" else None
         if kind == "wide": F.add(Lay(k).ell(15.5, 7 + dy, 7.4, 7, k, y1=7 + dy)); F.add(Lay(k).spans(8 + dy, [(3, 28), (1, 30), (3, 28)], k))
         if kind == "cap": F.add(Lay(k).ell(15.5, 9 + dy, 9.8, 7.8, k, y1=8 + dy)); F.add(Lay(k).spans(9 + dy, [(6, 25), (7, 24)] if d == "d" else [(2, 16)] if side else [(6, 25)], k))
@@ -163,6 +172,7 @@ def D(**k):
 RED_ = R("#f58a76", "#d84c44", "#a83640", "#7a2632", "#34101a"); CREAM = R("#fff8e8", "#f0e0c0", "#ccb48c", "#9c8464", "#4c3a2c"); OLIVE = R("#d8c890", "#a89858", "#7c7040", "#5a5030", "#282414"); PURP = R("#c8a4e8", "#8c64b4", "#684888", "#4a3464", "#1e142c")
 GOLDR = R("#fff2a8", "#ffcc3c", "#d09420", "#946018", "#3c2408"); GLASSR = R("#ffffff", "#a8e8ff", "#5cb4e0", "#3a80b4", "#183450"); STRAW = R("#fff4c0", "#f0d47c", "#cca44c", "#987434", "#40300f")
 SUITA = R("#5c5866", "#34313d", "#25232d", "#1a1920", "#0b0a0f"); SUITB = R("#ffffff", "#f1f0f4", "#cccad6", "#9c9aac", "#2c2a38"); AQUA = R("#9cf4f4", "#3cc4d4", "#2894b0", "#1f6c88", "#0a2c3c"); PURPL = R("#d0a4ff", "#9458dc", "#6c3cac", "#4a2a7c", "#1e1038")
+BRZ = R("#ffe9a0", "#e0a848", "#b07830", "#7c4e24", "#2a1812")
 NPC = {
     "enfermeira": D(skin="light", eye="#d85c8c", blush=hx("#ffb0b4"), hair=PINKH, st="bun", robe=R("#ffd8e4", "#f8a8c0", "#d87c9c", "#a85878", "#4c2038"), sleeve=R("#ffd8e4", "#f8a8c0", "#d87c9c", "#a85878", "#4c2038"), apron=WHITE, mark="#e0405a", hat=("nurse", WHITE)),
     "vendedor": D(skin="tan", eye="#3c6cae", shirt=CREAM, sleeve=CREAM, apron=R("#8cc0f4", "#4a86d8", "#3464a8", "#26487c", "#10203c"), hat=("cap", R("#8cc0f4", "#4a86d8", "#3464a8", "#26487c", "#10203c"))),
@@ -202,6 +212,15 @@ NPC = {
     "balancam": D(skin="fair", eye="#e0a820", hair=DARKH, shirt=SUITA, sleeve=SUITA, pants=SUITA, lower=SUITA, shoe=BLACK, half=(SUITA, SUITB), hat=("cap", SUITA)),
     "balancaf": D(skin="tan", eye="#e0a820", hair=GREYH, st="long", shirt=SUITA, sleeve=SUITA, pants=SUITA, lower=SUITA, shoe=BLACK, half=(SUITA, SUITB), band=GOLDR),
     "balancax": D(skin="light", eye="#ffcc3c", hair=SUITB, st="long", shirt=SUITA, sleeve=SUITA, pants=SUITA, lower=SUITA, shoe=BLACK, half=(SUITA, SUITB), cloak=SUITB, glass="#ffcc3c"),
+    # ---- Coliseu de Helikon: os oito mestres
+    "gr_ferro": D(skin="deep", eye="#e08a3c", hair=DARKH, st="long", shirt=BRZ, sleeve=SKIN["deep"], pants=RED_, lower=SKIN["deep"], split=36, shoe=BRZ, cloak=RED_, belt=GOLDR, hat=("grego", BRZ), tab=RED_),
+    "gr_mar": D(skin="tan", eye="#2894b0", hair=TEALR, beard=TEALR, robe=AQUA, sleeve=SKIN["tan"], belt=GOLDR, shoe=LEATH, laurel=GOLDR),
+    "gr_fogo": D(skin="tan", eye="#e0602a", hair=REDH, beard=REDH, bigb=1, shirt=LEATH, sleeve=SKIN["tan"], apron=BLACK, pants=RED_, lower=SKIN["tan"], split=37, shoe=LEATH, band=GOLDR),
+    "gr_mata": D(skin="light", eye="#4aa05c", blush=hx("#ffb0a8"), hair=GREENR, st="long", robe=CREAM, sleeve=SKIN["light"], belt=GREENR, shoe=LEATH, laurel=GREENR, flor=PINKH),
+    "gr_raio": D(skin="fair", eye="#e0a820", hair=BLOND, shirt=WHITE, sleeve=SKIN["fair"], cloak=BLOND, pants=WHITE, lower=SKIN["fair"], split=35, shoe=GOLDR, belt=GOLDR, laurel=GOLDR),
+    "gr_oraculo": D(skin="light", eye="#c45cf0", hair=PINKH, st="long", robe=WHITE, sleeve=WHITE, cloak=PURPL, belt=GOLDR, laurel=GOLDR),
+    "gr_sombra": D(skin="pale", eye="#e83048", hair=BLACK, st="long", robe=BLACK, sleeve=SKIN["pale"], cloak=PURP, belt=GREYH, shoe=BLACK, laurel=GREYH),
+    "gr_campeao": D(skin="tan", eye="#ffb43c", hair=BROWN, shirt=WHITE, sleeve=SKIN["tan"], tab=GOLDR, cloak=RED_, pants=WHITE, lower=SKIN["tan"], split=36, shoe=GOLDR, belt=GOLDR, laurel=GOLDR),
 }
 def render(cid, d, f):
     F = Fig(); c = NPC[cid]; c["fn"](F, d, f, c, 1 if f in (1, 2) else 0, f == 3); im = Image.new("RGBA", (W, H))
@@ -214,7 +233,7 @@ if __name__ == "__main__":
         for k, d in enumerate("dlu"):
             for f in range(4): out.paste(render(cid, d, f), ((k * 4 + f) * W, r * H))
     os.makedirs("assets/world", exist_ok=True); out.save("assets/world/npcs.png"); print(ids)
-    p = Image.new("RGBA", (W * 6 * 3, H * 13), (150, 176, 130, 255))
+    p = Image.new("RGBA", (W * 6 * 3, H * 15), (150, 176, 130, 255))
     for i, cid in enumerate(ids):
         for j, cc in enumerate((0, 1, 4, 5, 8, 9)): p.alpha_composite(out.crop((cc * W, i * H, cc * W + W, i * H + H)), (((i % 3) * 6 + j) * W, i // 3 * H))
     p.resize((p.width * 3, p.height * 3), 0).save("/tmp/npc.png")

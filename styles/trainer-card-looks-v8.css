@@ -261,3 +261,18 @@
 }
 @media (max-width:1099px){#pageTrainer .tcl-open .tp7-side{grid-template-columns:minmax(0,1fr)!important}}
 @media (max-width:900px){.tcl-models{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin}.tcl-models button{flex:0 0 106px}}
+
+/* ---------- cartão de outro treinador (public-card-v8.js) ---------- */
+.pc8{width:100%;min-width:0;text-align:left}
+.pc8 .tc-scene{width:100%;margin:0 auto}
+.pc8 .tc-card{cursor:default;transform:none}
+.pc8 .tc-face{box-shadow:none}
+.pc8 .tc-hint{display:none}
+.pc8.px .tc-photo img{image-rendering:pixelated}
+.pc8-wait{margin:0;padding:34px 12px;text-align:center}
+.pc8-t{font-size:20px;line-height:1.25}
+.ar7-modal-box.pc8-box,.ex7-card.pc8-box{width:min(640px,100%);max-height:100%;overflow:auto}
+.ar7-modal-box.pc8-box h3{margin:0 0 12px}
+.pc8-box :is(.ex7-acts,.ar7-modal-actions){position:sticky;bottom:0;z-index:3;width:100%;margin:0;padding:10px 0 12px;background:inherit}
+.ar7-modal-box.pc8-box,.ex7-card.pc8-box{padding-bottom:0}
+.ar7-modal-box.pc8-box p{margin:8px 0 12px}
