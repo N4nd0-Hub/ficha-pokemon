@@ -76,6 +76,7 @@
       const oq=qualityOf(atk),dq=qualityOf(def),gap=oq-dq;
       const mult=defensiveMultiplier(normalizeTypeName(move.type),(D.types||[]).map(normalizeTypeName).filter(Boolean));
       if(mult===0)return {label:"imune",title:"O alvo é imune a esse tipo"};
+      if(D.abil?.wonder&&!A.abil?.breakImmune&&mult<=1&&!/^struggle$/i.test(move.name||""))return {label:"imune",title:`${D.abil.name}: só golpe super efetivo causa dano`};
       // vários acertos: 2–5 vira 3 fixos (5 no crítico natural), Power somado
       let hits=1;try{const H=window.hhArenaRules?.parseMove?.(move)?.hits;if(H&&!gim.z)hits=H.min===H.max?H.max:(H.min===2&&H.max===5)?3:H.max===10?5:Math.round((H.min+H.max)/2);if(H?.perHit&&!gim.z)power=Math.round(H.perHit.slice(0,hits).reduce((x,y)=>x+y,0)/hits);}catch(e){}
       let qi=gap<0?0:Math.min(7,gap+1),n=gim.z?engine.zDice(power):pdiceOf(power);
@@ -825,7 +826,7 @@
         if(ev.fail)line+=` — <i>falhou${ev.why?` (${esc(ev.why)})`:""}.</i>`;
         if(ev.critKind==="boosted"&&ev.crit)line+=" <small>crítico pela margem aumentada</small>";
       }else if(ev.k==="hit"){
-        if(ev.immune){line=`${effText(0)}`;cls="weak";}
+        if(ev.immune){line=ev.guard?`<b>${esc(ev.guard)}</b> bloqueou o golpe: só o que é super efetivo causa dano.`:`${effText(0)}`;cls="weak";}
         else{
           line=ev.mode==="matrix"
             ?`${ev.crit?"<b class='ar7-crit'>CRÍTICO!</b> ":""}${esc(monName(ev.side))} perdeu <b>${ev.amount}</b> HP <span class="ar7-dice">🧪 ${esc(ev.expr)} [${(ev.rolls||[]).join(", ")}] · QD ${esc(ev.qd)} (Q${ev.offQ} vs Q${ev.defQ})${ev.stab?" · STAB":""}</span>`
