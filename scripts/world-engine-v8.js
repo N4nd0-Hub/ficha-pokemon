@@ -172,7 +172,7 @@
   let hintT="";
   function hint(){
     let h="";if(FI)h=FI.ph==="bite"?"Puxe!":"";else if(dlg.hidden&&!paused()&&!P.mv&&!path){const [dx,dy]=DIRS[P.dir],x=P.x+dx,y=P.y+dy,k=y*m.w+x,a=m.acts.get(k),n=npcAt(x,y),o=[...others.values()].find(q=>q.map===m.id&&q.x===x&&q.y===y);
-      const hh=!n&&!o&&H.hint?.(m,x,y,a);if(hh)h=hh;else if(P.surf&&m.dives.get(P.y*m.w+P.x))h="Mergulhar";else if(n||a?.t==="npc")h="Falar";else if(o)h=o.name;else if(a)h=({sign:"Ler",chest:"Abrir",clam:"Abrir",nest:"Olhar",spring:"Beber",dive:"Mergulhar"})[a.t]||"";else if(x>=0&&y>=0&&x<m.w&&y<m.h&&m.wet[k])h=P.surf?"Pescar":H.surfer?.()?"Pescar ou surfar":"Pescar";}
+      const hh=!n&&!o&&H.hint?.(m,x,y,a);if(hh)h=hh;else if(P.surf&&m.dives.get(P.y*m.w+P.x))h="Mergulhar";else if(n||a?.t==="npc")h="Falar";else if(o)h=o.name;else if(a)h=({sign:"Ler",chest:"Abrir",clam:"Abrir",nest:"Olhar",spring:"Beber",dive:"Mergulhar"})[a.t]||"";else if(x>=0&&y>=0&&x<m.w&&y<m.h&&m.wet[k]){const v=window.hhLoot?.FISH?.vida,c=v?` (${v} de Vida)`:"";h=!P.surf&&H.surfer?.()?"Pescar ou surfar":"Pescar"+c;}}
     if(h===hintT)return;hintT=h;const q=$(".w8-hint");q.hidden=!h;if(h){q.innerHTML=`<kbd>${matchMedia("(pointer:coarse)").matches?"A":"Z"}</kbd>${esc(h)}`;q.classList.toggle("hot",!!FI);}
   }
 

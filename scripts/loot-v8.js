@@ -8,7 +8,10 @@
   "use strict";
   const T=["c","u","r","e"],LABEL={c:"Comum",u:"Incomum",r:"Raro",e:"Épico"};
   /* peso por raridade em cada lugar */
-  const ODDS={ground:[62,27,9.5,1.5],water:[50,33,14,3],chest:[18,42,31,9],fish:[55,30,12,3],sea:[34,38,22,6],clam:[0,30,48,22],boss:[0,26,50,24],wild:[58,30,10.5,1.5]};
+  const ODDS={ground:[62,27,9.5,1.5],water:[50,33,14,3],chest:[18,42,31,9],fish:[72,21,6,1],sea:[34,38,22,6],clam:[0,30,48,22],boss:[0,26,50,24],wild:[58,30,10.5,1.5]};
+  /* pesca, igual na Aventura e no Chalé: quanto de Vida custa jogar a linha e a chance de cada coisa.
+     mon = Pokémon, item = achado (o resto é nada ou uma bota); chale = achado no sítio (o resto é galho) */
+  const FISH={vida:4,mon:.45,item:.3,bota:.03,chale:.55,pier:.4,farol:.3,farolN:.6};
   const s=x=>x.split(" ");
   const POOL={
     ground:{c:s("poke-ball potion oran-berry antidote paralyze-heal awakening burn-heal ice-heal pecha-berry cheri-berry chesto-berry rawst-berry aspear-berry persim-berry tiny-mushroom repel poke-doll honey fresh-water stick"),
@@ -43,11 +46,11 @@
       const q=rnd();if(source==="wild"){list=t===0?(types.length&&q<.6?["oran-berry",TYPE[types[0]]?.[2]||"honey"]:POOL.ground.c):types.length&&q<.75?(TYPE[pick(types,rnd)]||POOL.ground.u).slice(0,2):POOL.ground[k];}
       else if(REGION[region]?.[k]&&q<(source==="ground"||source==="chest"||source==="boss"?.45:.12))list=REGION[region][k];
       const slug=pick(list,rnd);if(!slug||!ok(slug)||(tries<8&&avoid.includes(slug)))continue;
-      return {slug,tier:k,n:t===0?1+Math.floor(rnd()*3):t===1&&/ball|potion|berry|wing|gem|shard/.test(slug)&&rnd()<.4?2:1};
+      return {slug,tier:k,n:source==="fish"?1:t===0?1+Math.floor(rnd()*3):t===1&&/ball|potion|berry|wing|gem|shard/.test(slug)&&rnd()<.4?2:1};
     }
     return {slug:"potion",tier:"c",n:1};
   }
   const all=()=>{const o=new Set();const add=x=>{for(const v of Object.values(x))for(const z of v)o.add(z);};Object.values(POOL).forEach(add);Object.values(REGION).forEach(add);add(TYPE);return [...o];};
-  root.hhLoot={roll,all,LABEL,POOL,REGION,TYPE,ODDS};
+  root.hhLoot={FISH,roll,all,LABEL,POOL,REGION,TYPE,ODDS};
   if(typeof module!=="undefined")module.exports=root.hhLoot;
 })(typeof window!=="undefined"?window:globalThis);
