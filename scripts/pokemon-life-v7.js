@@ -196,28 +196,33 @@
     eggs().push({id:uid(),species:name,gm,need:Number(d.need||40),steps:0,at:Date.now(),from:d.ids.map(id=>byId(id)?.name).filter(Boolean)});
     d.egg=null;save();sfx("level");toast("🥚 Você pegou um ovo! Ele choca enquanto você anda na exploração.");
   }
-  async function hatch(egg){
-    const list=eggs();if(!list.includes(egg)||typeof createBlankPokemon!=="function")return null;
-    const back=cur();
+  /* cria um filhote de Lv. 1 no PC. strict: sem internet não nasce (devolve null) */
+  async function birth(species,{gm,official,lucky,strict,note,title,text}={}){
+    if(typeof createBlankPokemon!=="function")return null;const back=cur(),app=document.getElementById("app"),open=app?.classList.contains("drawer-open");let p=null;
+    const home=()=>{if(back&&mons().includes(back)){current=back;state.currentId=back.id;}if(!open)app?.classList.remove("drawer-open");};
     try{
-      createBlankPokemon();const p=cur();
+      createBlankPokemon();p=cur();
       let ok=false;
-      if(egg.gm){let sp=null;try{sp=(window.HH_GM_CATALOG_BRIDGE?.getCatalog()||[]).find(s=>String(s.name).toLowerCase()===String(egg.species).toLowerCase());}catch(e){}
+      if(gm){let sp=null;try{sp=(window.HH_GM_CATALOG_BRIDGE?.getCatalog()||[]).find(s=>String(s.name).toLowerCase()===String(species).toLowerCase());}catch(e){}
         if(sp){await searchPokemonFromApi(sp.id,{});ok=true;}}
-      else{try{await searchPokemonFromApi(egg.species,{official:true});ok=true;}catch(e){}}
-      if(!ok||!p.name)p.name=pretty(egg.species);
-      p.storageGroup="box";p.level=1;p.happiness=120;if(Math.random()<(egg.lucky?1/32:1/64))p.shiny=true;
+      else{try{await searchPokemonFromApi(species,{official:true});ok=true;}catch(e){}}
+      if(strict&&(!ok||!p.apiData?.pokemonId&&!p.type1)){state.pokemon=mons().filter(x=>x!==p);home();try{renderAll();}catch(e){}save();return null;}
+      if(!ok||!p.name)p.name=pretty(species);
+      p.storageGroup="box";p.level=1;p.happiness=120;if(Math.random()<(lucky?1/32:1/64))p.shiny=true;
       try{syncLevelDependentData(p);}catch(e){}
       p.currentHp=Number(p.maxHp||p.currentHp||1);
-      p.notes=[p.notes,`Nasceu de um ovo${egg.from?.length?` (pais: ${egg.from.join(" e ")})`:""}.`].filter(Boolean).join("\n");
+      p.notes=[p.notes,note].filter(Boolean).join("\n");
       p._life={lv:1,evoAt:0};
-      addEntry(p,{kind:"story",title:"Nasceu!",text:`Saiu do ovo depois de ${egg.steps} passos${egg.from?.length?`. Pais: ${egg.from.join(" e ")}`:""}.`});
-      state.pokemon.splice(0,0);
-      T().eggs=list.filter(x=>x!==egg);
-      if(back&&mons().includes(back)){current=back;state.currentId=back.id;}
-      try{renderAll();}catch(e){}save();
+      addEntry(p,{kind:"story",title,text});
+      home();try{renderAll();}catch(e){}save();
       return p;
-    }catch(e){console.error(e);egg.hatching=false;if(back&&mons().includes(back)){current=back;state.currentId=back.id;}return null;}
+    }catch(e){console.error(e);if(strict&&p)state.pokemon=mons().filter(x=>x!==p);home();return null;}
+  }
+  async function hatch(egg){
+    if(!eggs().includes(egg))return null;const from=egg.from?.length?egg.from.join(" e "):"";
+    const p=await birth(egg.species,{gm:egg.gm,lucky:egg.lucky,note:`Nasceu de um ovo${from?` (pais: ${from})`:""}.`,title:"Nasceu!",text:`Saiu do ovo depois de ${egg.steps} passos${from?`. Pais: ${from}`:""}.`});
+    if(!p){egg.hatching=false;return null;}
+    T().eggs=eggs().filter(x=>x!==egg);save();return p;
   }
   /* bloco da Creche dentro da Exploração (tela do mapa) */
   function daycareHtml(){
@@ -240,6 +245,6 @@
   /* ---------------- ligar ---------------- */
   function boot(){hookSave();try{watch();}catch(e){}renderCard();}
   ["hh:render","hh:pokemonchange"].forEach(ev=>document.addEventListener(ev,()=>{try{renderCard();}catch(e){}}));
-  window.hhLife={addHappy,addEntry,onStep,onBattle,daycareHtml,handle,hatch,eggs,daycare,checkPair,BOND,openDiary};
+  window.hhLife={addHappy,addEntry,onStep,onBattle,daycareHtml,handle,hatch,birth,eggs,daycare,checkPair,BOND,openDiary};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(boot,500));else setTimeout(boot,500);
 })();

@@ -11,7 +11,8 @@
   const RAR={common:{n:"Comum",s:1,base:100,lv:12},uncommon:{n:"Incomum",s:2,base:200,lv:22},rare:{n:"Raro",s:3,base:400,lv:40},veryrare:{n:"Muito Raro",s:4,base:900,lv:75},legendary:{n:"Lendário",s:5,base:5000,lv:200}};
   /* mesma régua da captura (soma dos atributos base). Sem atributos base, vale como Raro */
   function rarityOf(p,dex=0){if(LEGEND.has(Number(dex)))return "legendary";const b=Object.values(p?.baseStats||{}).reduce((a,v)=>a+(Number(v)||0),0);return b<150?"rare":b<=330?"common":b<=420?"uncommon":b<=480?"rare":"veryrare";}
-  function monPrice(p,dex=0){const r=RAR[rarityOf(p,dex)],lv=Math.max(1,Math.min(100,Math.floor(Number(p?.level)||1)));return Math.round((r.base+lv*r.lv)*(p?.shiny?2:1)/10)*10;}
+  /* clone vale um décimo: senão clonar viraria dinheiro */
+  function monPrice(p,dex=0){const r=RAR[rarityOf(p,dex)],lv=Math.max(1,Math.min(100,Math.floor(Number(p?.level)||1)));return Math.round((r.base+lv*r.lv)*(p?.shiny?2:1)*(p?.clone?.1:1)/10)*10;}
   /* metade do valor oficial; sem valor oficial, metade da base da loja (até ₽ 5.000) */
   const NOSELL=new Set(["master-ball"]);
   function itemPrice({slug="",cost=0,base=0,price=0}={}){if(NOSELL.has(slug))return 0;const v=slug?(Number(cost)>0?Number(cost):Math.min(10000,Number(base)||0)):Number(price)||0;return Math.floor(v/20)*10;}

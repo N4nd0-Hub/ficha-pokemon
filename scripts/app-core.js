@@ -4121,7 +4121,7 @@ function applyLocalEvolution(template){
     preserved[stat]=Number(newBase[stat]||0)+invested;
   });
   current.name=template.name;current.dex=template.dex||current.dex||"";
-  current.type1=template.type1||"";current.type2=template.type2||"";
+  current.type1=template.type1||"";current.type2=template.type2||"";window.hhLab?.keep(current);
   current.imageUrl=template.imageUrl||current.imageUrl||"";
   current.baseStats={...newBase};current.stats=preserved;
   current.abilityName=template.abilityName||current.abilityName||"";

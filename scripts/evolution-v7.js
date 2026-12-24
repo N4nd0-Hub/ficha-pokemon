@@ -425,6 +425,7 @@
     busy=false;
     if(!changed||q.id!==snap.id){toast("Não foi possível evoluir agora. Confira a internet e tente de novo.");if(btn){btn.disabled=false;btn.textContent="🧬 Evoluir!";}return;}
     if(nick)q.name=fromName;
+    window.hhLab?.keep(q);
     if(o.item&&bagHas(o.item)){try{setBagQuantity(o.item,bagQuantity(o.item)-1,{render:false,save:false});}catch(e){}}
     q.evolutionHistory=[...(q.evolutionHistory||[]),{at:Date.now(),fromName,toName:o.name,snap,...(early?{story:true,level:Number(q.level||1)}:{})}].slice(-1);
     q.evoAlerted=[];
@@ -442,9 +443,10 @@
   function undo(){
     const p=cur();const h=(p?.evolutionHistory||[]).slice(-1)[0];if(!h)return;
     if(!confirm(`Desfazer a evolução e voltar para ${h.fromName}? O nível, HP e golpes voltam a como estavam antes de evoluir.`))return;
-    const id=p.id,rest=(p.evolutionHistory||[]).slice(0,-1);
+    const id=p.id,rest=(p.evolutionHistory||[]).slice(0,-1),lab=p.labType;
     Object.keys(p).forEach(k=>{delete p[k];});
     Object.assign(p,JSON.parse(JSON.stringify(h.snap)),{id,evolutionHistory:rest});
+    if(lab){p.labType=lab;window.hhLab?.keep(p);}
     p.evoAlerted=[...(p.evoAlerted||[])];
     try{renderAll();}catch(e){}
     save();toast(`↩ ${p.name} voltou à forma anterior.`);
