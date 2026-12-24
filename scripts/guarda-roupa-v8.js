@@ -6,7 +6,7 @@
    ============================================================ */
 (function(){
   "use strict";
-  const TS=()=>window.hhTrainerSprites,NAME={"":"Do dia a dia",frio:"Frio",natal:"Natal"};
+  const TS=()=>window.hhTrainerSprites,NAME={"":"Do dia a dia",frio:"Frio",natal:"Natal",banho:"Banho"};
   const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const T=()=>{try{return ensureTrainerData();}catch(e){return {};}},sfx=n=>{try{window.hhClassicSfx?.[n]?.();}catch(e){}};
   const base=id=>String(id||"").split(":")[0],list=id=>TS()?.outfits?.(base(id))||[];
