@@ -932,7 +932,7 @@
   ];
   /* o mesmo guia para as regiões em que se anda pelo mapa */
   const GUIDE_W=[
-    {k:"andar",ico:"compass",t:"Andar",s:"Setas ou WASD. No celular, os botões da tela.",f:[["Correr","um toque no Shift liga e outro desliga; segurar também corre. No celular, o botão B"],["Virar no lugar","um toque rápido na direção, ou a tecla R"],["Falar e pegar","Z, Espaço ou o botão A"],["Tocar no mapa","o boneco vai até lá sozinho"],["Mapinha","tecla M"]]},
+    {k:"andar",ico:"compass",t:"Andar",s:"Setas ou WASD. No celular, os botões da tela.",f:[["Correr","um toque no Shift liga e outro desliga; segurar também corre"],["Patins e bicicleta","teclas N e B, ou o botão Andar. No celular, o botão B da tela"],["Fly e Extreme Speed","com um Pokémon que sabe o golpe na Equipe, tecla F ou o botão Viajar"],["Virar no lugar","um toque rápido na direção, ou a tecla R"],["Falar e pegar","Z, Espaço ou o botão A"],["Tocar no mapa","o boneco vai até lá sozinho"],["Mapinha","tecla M"]]},
     {k:"vida",ico:"heart",t:"Vida",s:"Só o mato gasta Vida. Caminho e cidade são de graça.",f:[["Mato","1 de Vida a cada 4 passos (neve gasta mais)"],["Recarga","enche toda em 1 hora, mesmo com o site fechado"],["Vida 0","você acorda no Centro Pokémon"]]},
     {k:"selvagem",ico:"swords",t:"Selvagem",s:"Os Pokémon aparecem no mato alto, no cascalho das cavernas e na névoa.",f:[["Batalhar","na Arena com a sua Equipe"],["Capturar","lance uma Poké Ball direto"],["Fugir","custa 1 Vida"]]},
     GUIDE.find(g=>g.k==="captura"),
@@ -961,7 +961,7 @@
       <header><span>${k?px(g.icon,26):"<b>?</b>"}</span><div><b>${k?esc(g.name):"???"}</b>${k?`<small>${esc(g.biome)}</small>`:""}</div><button type="button" data-ex="pin" data-v="" aria-label="Fechar">✕</button></header>
       ${k?`<p><b>Lv. ${g.lv[0]}–${g.lv[1]}</b>${g.gym?`<i style="--g:${typeof TYPE_COLORS!=="undefined"&&TYPE_COLORS[g.gym.type]||g.color}">${esc(g.gym.label)}</i>`:""}</p>
       <ul>${g.areas.map(a=>`<li><span>${esc(a.name)}</span><em>${a.types.map(chip).join("")}</em></li>`).join("")}</ul>`:"<p>Ainda não descoberta</p>"}
-      ${here?"<strong>Você está aqui</strong>":gm.on?`<button type="button" class="go" data-ex="gmgo" data-v="${id}">Viajar como Mestre</button>`:""}</aside>`;
+      ${here?"<strong>Você está aqui</strong>":gm.on?`<button type="button" class="go" data-ex="gmgo" data-v="${id}">Viajar como Mestre</button>`:k&&worldOn()&&VIAG?.pode("fly")?`<button type="button" class="go" data-ex="fv-pin" data-v="${id}">Voar para cá</button>`:""}</aside>`;
   }
   function mapView(){
     const x=X(),r=region();
@@ -1251,7 +1251,7 @@
   const NAMES={enfermeira:"Enfermeira",vendedor:"Vendedor",ferreiro:"Ferreiro",guarda:"Guarda",anciao:"Ancião",cavaleira:"Cavaleira",minerador:"Minerador",coveiro:"Coveiro",viuva:"Viúva",crianca:"???"};
   const dexOf=p=>{try{return Number(officialPokedexId(p))||0;}catch(e){return 0;}};
   /* quem no time (de pé) sabe o move; o Mestre pode usar qualquer um para testar */
-  function knows(move){const alive=teamState().filter(x=>!x.fainted).map(x=>x.p),p=alive.find(p=>(p.moves||[]).some(q=>String(q?.name||"").trim().toLowerCase()===move))||(gm.on?alive[0]:null);if(!p)return null;const alt=/mega|gmax|alola|galar|hisui|paldea/i.test(p.name||"");return {id:alt?0:dexOf(p),shiny:!!p.shiny,name:p.name,url:pImg(p)};}
+  function knows(move){const alive=teamState().filter(x=>!x.fainted).map(x=>x.p),p=alive.find(p=>(p.moves||[]).some(q=>String(q?.name||"").toLowerCase().replace(/[^a-z]/g,"")===move.replace(/[^a-z]/g,"")))||(gm.on?alive[0]:null);if(!p)return null;const alt=/mega|gmax|alola|galar|hisui|paldea/i.test(p.name||"");return {id:alt?0:dexOf(p),shiny:!!p.shiny,name:p.name,url:pImg(p)};}
   const RODS=[[0,"Vara Velha",.8,0],[8,"Vara Boa",1,1],[25,"Super Vara",1.2,3]],rod=()=>[...RODS].reverse().find(q=>Number(X().fish||0)>=q[0]);
   /* jogar a linha cansa, na Aventura e no Chalé: false = Vida insuficiente */
   const fishVida=()=>window.hhLoot.FISH.vida;
@@ -1320,6 +1320,8 @@
   const LIFE=window.hhExploreLife?.(LCTX)||null,COL=LIFE&&window.hhColiseu?.({...LCTX,fight:LIFE.fight})||null;PEER.duel=(p,o)=>COL?.peer(p,o);
   /* Pory: PC, cura e venda no meio da exploração (pory-v8.js) */
   const PORY=window.hhPory?.({ui,X,save,render,renderAll:()=>renderAll(),trainer,exp,invItems,itemSprite,catalog:CATALOG,pImg,dexOf,esc,sfx,blocked:()=>HOOKS.blocked()})||null;
+  /* Fly e Extreme Speed (viagem-v8.js) */
+  const VIAG=window.hhViagem?.({...LCTX,knows,maps:MAPS,mapOf,order:ORDER,px,keepPos})||null;PEER.viaj=(p,o)=>VIAG?.peer(p,o);
   PEER.raid=(p,o)=>LIFE?.peer(p,o);PEER.rob=(p,o)=>LIFE?.robbed(p,o);PEER.help=(p,o)=>LIFE?.help(p,o);
   const HOOKS={
     ghost:()=>!!PT()?.hidden,gm:()=>gm.on||(!!PT()?.isGm()&&!mesaOn()),
@@ -1352,7 +1354,7 @@
       if(v==="hp"){if(hpNow()<15){toast("Você está cansado demais para dividir Vida.");return;}setHp(hpNow()-10);paintHp();W8().tell("hp",{},o.id);W8().emote("❤️");}
     },[["hi5","Toca aqui!"],["duel","Ver cartão e batalhar"],["follow","Seguir"],["gift","Dar item"],["hp","Dividir 10 de Vida"],["no","Nada"]]);},
     peer(k,p,o){if(k==="trade"){window.hhTrade?.sync();return;}if(ui.view!=="world")return;if(Object.hasOwn(PEER,k)&&typeof PEER[k]==="function")PEER[k](p,o);},
-    blocked:()=>root.hidden||!!ui.wgift||!!window.hhEncFx?.on||ui.view!=="world"||!!ui.ev||!!ui.camp||!!ui.cap||ui.busy||ui.pwd||ui.gm||ui.looks||ui.intro||!!ui.raid||!!ui.col||!!ui.pory||document.body.classList.contains("it7-open"),
+    blocked:()=>root.hidden||!!ui.wgift||!!window.hhEncFx?.on||ui.view!=="world"||!!ui.ev||!!ui.camp||!!ui.cap||ui.busy||ui.pwd||ui.gm||ui.looks||ui.intro||!!ui.raid||!!ui.col||!!ui.pory||!!ui.viag||document.body.classList.contains("it7-open"),
     cond,look:()=>myLook(),name:myName,npcName:n=>COL?.name(n)||LIFE?.name(n)||NAMES[n.id]||"",known,
     follow(){const p=teamState().find(x=>!x.fainted)?.p;if(!p)return null;const id=dexOf(p);const S="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/",own=pImg(p),alt=/mega|gmax|alola|galar|hisui|paldea/i.test(p.name||"");
       const u=[];if(id&&!alt){if(id<=807)u.push(`${S}versions/generation-vii/icons/${id}.png`);if(id<=905)u.push(`${S}versions/generation-viii/icons/${id}.png`);u.push(`${S}${p.shiny?"shiny/":""}${id}.png`);}if(own)u.push(own);return u.length?{key:`${p.id}|${id}|${own.slice(-40)}`,urls:u,id:alt?0:id,shiny:!!p.shiny}:null;},
@@ -1398,7 +1400,8 @@
     locked(id){const r2=REGIONS[id];W8().say("",id==="frostrine"?["O Passo Gelado está fechado.","Só passa quem tem a senha da história."]:id==="aelora"?["O vento lá em cima não deixa ninguém subir.","Só passa quem tem a senha da história."]:["O caminho continua, mas ainda não dá para passar.","Só passa quem tem a senha da história."],()=>{ui.pwd=true;render();});},
     leave(to){W8().say("",to==="helikon"?["A Rota do Dragão desce até Helikon.","As cidades de lá ainda não dá para percorrer a pé."]:["O caminho sobe até Aelora.","Lá em cima ainda não dá para percorrer a pé."],v=>{if(v==="map"){ui.view="map";render();}},[["map","Abrir o mapa"],["no","Ficar aqui"]]);},
     pet(){const p=teamState().find(x=>!x.fainted)?.p;if(p)toast(`${p.name} ${pick(["ficou feliz com o carinho.","encostou em você.","está atento a tudo em volta.","quer continuar andando."])}`);},
-    onRun(v){const b=root.querySelector("[data-ex=wrun]");if(b)b.setAttribute("aria-pressed",v);sfx("select");toast(v?"Corrida ligada":"Corrida desligada");},
+    onRun(){const b=root.querySelector("[data-ex=wrun]");if(b)b.outerHTML=andaBtn();sfx("select");toast(W8().modoNome());},
+    viajar(){if(VIAG&&!HOOKS.blocked())VIAG.open();},semRoda:()=>toast("Aqui dentro é a pé. As rodas voltam lá fora."),
     onMini(){},onPeers(L,o,nw){paintWorld();paintGroup();if(o)setTimeout(joinedPeer,300);if(o&&HOOKS.open())W8().call(nw?`<b>${esc(o.name)}</b> está em ${esc(placeName(o))}`:`<b>${esc(o.name)}</b> foi para ${esc(placeName(o))}`,"",null,3800);}
   };
   document.addEventListener("click",()=>{if(ui.view==="world"&&!root.hidden)setTimeout(()=>{if(!HOOKS.blocked()&&!document.activeElement?.matches?.("input,textarea,select,[data-o]"))W8()?.focus();},30);});
@@ -1409,13 +1412,15 @@
   }
   function paintWorld(){const el=root.querySelector(".w8-info");if(el)el.innerHTML=worldInfo();}
   const foodChip=()=>{const F=window.hhFood,A=F?.active()||[];return A.length?`<span class="w8-sky w8-food" title="${esc(A.map(a=>`${F.FX[a.k].n}: ${F.FX[a.k].d}`).join(". "))}">${A.map(a=>`${F.FX[a.k].ic}<small>${fmtTime(a.end-Date.now())}</small>`).join("")}</span>`:"";};
+  /* botão de como andar: mostra o modo atual */
+  const andaBtn=()=>{const k=W8()?.modo()||"walk",im=/bike|skate/.test(k)&&window.hhTrainerSprites?.wheels?.(myLook(),"left",k==="bike"?0:5);return `<button type="button" class="opt" data-ex="wrun" aria-pressed="${k!=="walk"}" title="Como andar: correr (Shift), patins (N), bicicleta (B)"><i>${im?`<img class="w8-roda" src="${im.toDataURL()}" alt="">`:I8("it_shoes",32)}</i><span>${({walk:"Andar",run:"Correr",skate:"Patins",bike:"Bike"})[k]}</span></button>`;};
   function worldView(){
     const c=cond(),ts=teamState();
     return `<div class="w8-wrap"><span data-worldslot></span>
       <div class="w8-top"><div class="w8-info">${worldInfo()}</div><span class="w8-sky" title="${esc(c.w.tip)}">${I8(({day:"sun",dusk:"auto",night:"moon"})[c.tk]||"sun",24)}${c.wk==="clear"?"":I8(({rain:"rain",fog:"ex_cloud",wind:"leaf",snow:"flake",sand:"ex_sand"})[c.wk],24)||c.w.ico}</span>${foodChip()}${window.hhTempo?`<button type="button" class="w8-sky w8-tempo" data-ex="tempo" title="Seu tempo na Aventura" aria-label="Seu tempo na Aventura">${I8("clock",24)}<small data-tempo="av">${hhTempo.fmt("av")}</small></button>`:""}${hpBar()}
-        <nav class="w8-bar" aria-label="Exploração"><button type="button" data-ex="wmap" title="Mapa-múndi"><i>${I8("compass",32)}</i><span>Mundo</span></button><button type="button" data-ex="wmini" aria-pressed="${!!W8()?.miniOn()}" title="Mapinha (M)"><i>${I8("map",32)}</i><span>Mapa</span></button><button type="button" data-ex="wteam" aria-pressed="${!!ui.wteam}" title="Equipe"><i>${I8("pokeball",32)}</i><span>Equipe</span></button>${PORY?`<button type="button" class="py-call" data-ex="wpory" title="Chamar o Pory: PC, cura, depósito do Chalé, trocas e venda"><i></i><span>Pory</span>${window.hhTrade?.count()?`<em class="py-dot">${hhTrade.count()}</em>`:""}</button>`:""}<button type="button" data-ex="wgroup" aria-pressed="${!!ui.wgroup}" title="Grupo"><i>${I8("people",32)}</i><span>Grupo</span></button><button type="button" data-ex="wbag" title="Mochila"><i>${I8("bag",32)}</i><span>Mochila</span></button><button type="button" data-ex="camp" data-v="eat" title="Comer"><i>${I8("ex_meat",32)}</i><span>Comer</span></button><button type="button" data-ex="camp" data-v="rest" title="Descansar"><i>${I8("it_tent",32)}</i><span>Dormir</span></button>${netOn()?`<button type="button" data-ex="wemote" title="Falar e gesticular"><i>${I8("chat",32)}</i><span>Falar</span></button>`:""}<button type="button" class="opt" data-ex="wrun" aria-pressed="${!!W8()?.running}" title="Correr sempre (toque no Shift)"><i>${I8("it_shoes",32)}</i><span>Correr</span></button><button type="button" class="opt" data-ex="looks" title="Trocar boneco"><i><img src="${TS().url(myLook())}" alt=""></i><span>Boneco</span></button>${document.documentElement.requestFullscreen?`<button type="button" class="opt" data-ex="wfull" aria-pressed="${!!document.fullscreenElement}" title="Tela cheia"><i>${I8("full",32)}</i><span>Tela</span></button>`:""}<button type="button" data-ex="close" title="Sair"><i>${I8("door",32)}</i><span>Sair</span></button></nav></div>
+        <nav class="w8-bar" aria-label="Exploração"><button type="button" data-ex="wmap" title="Mapa-múndi"><i>${I8("compass",32)}</i><span>Mundo</span></button><button type="button" data-ex="wmini" aria-pressed="${!!W8()?.miniOn()}" title="Mapinha (M)"><i>${I8("map",32)}</i><span>Mapa</span></button><button type="button" data-ex="wteam" aria-pressed="${!!ui.wteam}" title="Equipe"><i>${I8("pokeball",32)}</i><span>Equipe</span></button>${PORY?`<button type="button" class="py-call" data-ex="wpory" title="Chamar o Pory: PC, cura, depósito do Chalé, trocas e venda"><i></i><span>Pory</span>${window.hhTrade?.count()?`<em class="py-dot">${hhTrade.count()}</em>`:""}</button>`:""}<button type="button" data-ex="wgroup" aria-pressed="${!!ui.wgroup}" title="Grupo"><i>${I8("people",32)}</i><span>Grupo</span></button><button type="button" data-ex="wbag" title="Mochila"><i>${I8("bag",32)}</i><span>Mochila</span></button><button type="button" data-ex="camp" data-v="eat" title="Comer"><i>${I8("ex_meat",32)}</i><span>Comer</span></button><button type="button" data-ex="camp" data-v="rest" title="Descansar"><i>${I8("it_tent",32)}</i><span>Dormir</span></button>${netOn()?`<button type="button" data-ex="wemote" title="Falar e gesticular"><i>${I8("chat",32)}</i><span>Falar</span></button>`:""}${andaBtn()}${VIAG?`<button type="button" class="opt" data-ex="wfly" title="Viagem rápida: Fly e Extreme Speed (F)"><i><img class="fv8-ic" src="assets/world/viagem.png?v=20261224aw1" alt=""></i><span>Viajar</span></button>`:""}<button type="button" class="opt" data-ex="looks" title="Trocar boneco"><i><img src="${TS().url(myLook())}" alt=""></i><span>Boneco</span></button>${document.documentElement.requestFullscreen?`<button type="button" class="opt" data-ex="wfull" aria-pressed="${!!document.fullscreenElement}" title="Tela cheia"><i>${I8("full",32)}</i><span>Tela</span></button>`:""}<button type="button" data-ex="close" title="Sair"><i>${I8("door",32)}</i><span>Sair</span></button></nav></div>
       ${ui.wteam?`<aside class="w8-team">${ts.length?`<ul class="ex7-team">${ts.map(x=>`<li class="${x.fainted?"out":""}"><img src="${esc(pImg(x.p))}" alt="" width="34" height="34"><span><b>${esc(x.p.name)}</b><small>Lv. ${Number(x.p.level||1)}</small><i class="ex7-hp"><i style="width:${Math.round(x.pct*100)}%" class="${x.pct<=.25?"low":x.pct<=.5?"mid":""}"></i></i></span></li>`).join("")}</ul>`:`<p class="ex7-empty">Ponha Pokémon na Equipe para batalhar.</p>`}</aside>`:""}
-      ${ui.wgroup?groupPanel():""}${ui.wgift?giftModal():""}${ui.ev&&ui.ev.kind!=="alert"?evModal():""}${ui.pwd?pwdModal():""}</div>`;
+      ${ui.wgroup?groupPanel():""}${ui.wgift?giftModal():""}${ui.ev&&ui.ev.kind!=="alert"?evModal():""}${ui.pwd?pwdModal():""}${ui.viag&&VIAG?VIAG.modal():""}</div>`;
   }
   function render(){
     if(root.hidden&&!ui.cap)return;
@@ -1463,7 +1468,9 @@
     if(a==="wmap"){W8().stop();keepPos(true);ui.view="map";ui.mapSel=null;sfx("page");render();return;}
     if(a==="wmini"){W8().toggleMini();b.setAttribute("aria-pressed",W8().miniOn());W8().focus();return;}
     if(a==="tempo"){const F=window.hhTempo.fmt;W8().call(`<b>Aventura:</b> ${F("av")} (hoje ${F("hav")})<br><b>Chalé:</b> ${F("ch")} (hoje ${F("hch")})`,"",null,6000);W8().focus();return;}
-    if(a==="wrun"){W8().toggleRun();W8().focus();return;}
+    if(a==="wrun"){W8().andar();return;}
+    if(a==="wfly"){VIAG?.open();return;}
+    if(a.startsWith("fv-")){VIAG?.click(a,v);return;}
     if(a==="wgroup"){ui.wgroup=!ui.wgroup;ui.wteam=false;sfx("select");render();return;}
     if(a==="screate"){if(ui.fighting)return;PT().create();ui.joinTo="";W8().connect();sfx("level");render();return;}
     if(a==="sjoin"){enterSession(v);return;}
