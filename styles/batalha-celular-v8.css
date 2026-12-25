@@ -1,0 +1,154 @@
+/* Celular: barra de baixo e tela de batalha — V8 (scripts/batalha-celular-v8.js) */
+.bt-px{display:inline-block;width:16px;height:16px;margin-right:6px;vertical-align:-3px;background:var(--bc-dado) center/contain no-repeat;image-rendering:pixelated;text-decoration:none;flex:none}
+.bt-px.mira{background-image:var(--bc-mira)}.bt-px.crit{background-image:var(--bc-crit)}.bt-px.lapis{background-image:var(--bc-lapis)}
+.bn-marca,.bc-alvo,#bnImportar{display:none}
+#bcPoderes:empty{display:none}
+
+/* ---------- barra de baixo ---------- */
+@media (max-width:900px){
+  html body .mobile-bottom-nav.bn-cel.bn-cel.mn-v6{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom))!important;overflow:visible!important;
+    background:linear-gradient(#ffffff1c 0 0) 0 0/100% 3px no-repeat,conic-gradient(#ffffff0a 25%,#0000 0 50%,#ffffff0a 0 75%,#0000 0) 0 0/8px 8px,var(--cl-panel,#262a36)!important}
+  html body .bn-cel .bn-fora{display:none!important}
+  html body .bn-cel.mn-v6.mn-v6 .mobile-nav-btn{z-index:1;gap:5px!important;background:none!important;border:0!important;box-shadow:none!important;transform:none!important;padding:0!important}
+  html body .bn-cel.mn-v6.mn-v6 .mobile-nav-btn .mn-ico{width:34px!important;height:32px!important}
+  html body .bn-cel.mn-v6.mn-v6 .mn-px{width:24px;height:24px}
+  html body .mobile-bottom-nav.bn-cel.mn-v6.mn-v6 .mobile-nav-btn b{margin:0!important;font-size:8px!important;color:#c9cdd8!important}
+  html body .mobile-bottom-nav.bn-cel.mn-v6.mn-v6 .mobile-nav-btn.active b{color:var(--cl-text,#181a24)!important}
+  /* marcador que desliza */
+  html body .bn-cel .bn-marca{display:block;position:absolute;left:0;top:-8px;bottom:calc(1px + env(safe-area-inset-bottom));box-sizing:border-box;border:3px solid var(--cl-ink,#181a24);border-radius:12px;pointer-events:none;
+    background:linear-gradient(var(--mn,#e0393e) 0 0) 0 100%/100% 5px no-repeat,linear-gradient(var(--mn,#e0393e) 0 0) 0 0/100% 4px no-repeat,var(--cl-card,#f4f4ec);box-shadow:0 2px 0 var(--cl-ink,#181a24);transition:transform .26s cubic-bezier(.3,1.35,.5,1)}
+  html body .bn-cel .bn-marca[hidden]{display:none}
+  html body .bn-cel.mn-v6.mn-v6 .mobile-nav-btn.active .mn-ico{transform:translateY(-3px) scale(1.12)}
+  html body .bn-cel.mn-v6.mn-v6 .mobile-nav-btn.active .mn-px{animation:bnPulo .42s steps(6) 1}
+  @keyframes bnPulo{35%{transform:translateY(-7px) rotate(-10deg)}70%{transform:translateY(1px) rotate(6deg)}}
+  html.hh-lite body .bn-cel .bn-marca{transition:none}
+  html body #mobileToolsPanel #bnImportar{display:flex;grid-column:1/-1;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;font:400 10px/1 "Silkscreen",monospace!important}
+  #bnImportar svg{width:22px;height:22px}
+}
+@media (prefers-reduced-motion:reduce){html body .bn-cel .bn-marca{transition:none}html body .bn-cel .mn-px{animation:none!important}}
+
+/* ---------- batalha ---------- */
+@media (max-width:760px){
+  html body .sheet #page2.bc-cel .combat-center{gap:12px!important}
+  html body .sheet #page2.bc-cel .combat-screen{height:252px!important;min-height:0!important;aspect-ratio:auto!important}
+  /* placa: uma linha com nome, tipos e nível; embaixo o HP */
+  html body .sheet #page2.bc-cel .combat-hud{inset:8px 8px auto 8px!important;width:auto!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;padding:7px 9px 8px!important;border:2px solid #181a24!important;border-radius:9px!important}
+  html body .sheet #page2.bc-cel .combat-hud-top{display:flex!important;align-items:center!important;gap:6px!important;margin:0 0 6px!important}
+  html body .sheet #page2.bc-cel .combat-hud-top>div:first-child{display:flex!important;align-items:center;gap:6px;flex:1;min-width:0}
+  html body .sheet #page2.bc-cel .combat-hud-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0!important;font:400 13px/1.2 "Silkscreen",monospace!important;letter-spacing:-.4px!important}
+  html body .sheet #page2.bc-cel .combat-hud-types{display:flex!important;flex-wrap:nowrap!important;gap:3px!important;margin:0!important;flex:none}
+  html body .sheet #page2.bc-cel .combat-hud-types .type-icon-badge{zoom:.72}
+  html body .sheet #page2.bc-cel .combat-hud-level-stack{flex:none;margin:0!important}
+  html body .sheet #page2.bc-cel .combat-hud-level{font:400 12px/1.2 "Silkscreen",monospace!important;letter-spacing:-.3px!important;margin:0!important}
+  html body .sheet #page2.bc-cel .combat-hp-line{margin:0!important;gap:6px!important}
+  html body .sheet #page2.bc-cel .combat-hp-line :is(span,b){font:400 11px/1.1 "Silkscreen",monospace!important;letter-spacing:-.3px!important;white-space:nowrap}
+  html body .sheet #page2.bc-cel .combat-pokemon-stage{inset:62px 0 4px 0!important;width:auto!important;height:auto!important;transform:none!important}
+  html body .sheet #page2.bc-cel .combat-pokemon-stage #combatPortraitImg{object-fit:contain!important;object-position:50% 100%!important}
+  html body .sheet #page2.bc-cel .combat-arena-picker{left:8px!important;bottom:8px!important}
+  html body .sheet #page2.bc-cel .combat-arena-picker .ar-btn{padding:3px 6px 3px 4px!important;gap:5px!important;min-height:0!important}
+  html body .sheet #page2.bc-cel .combat-arena-picker .ar-thumb{width:30px!important;height:17px!important}
+  html body .sheet #page2.bc-cel .combat-arena-picker .ar-btn-text b{font:400 8px/1 "Silkscreen",monospace!important;letter-spacing:-.2px!important}
+
+  /* poderes numa fileira */
+  html body .sheet #page2.bc-cel #bcPoderes .combat-gimmicks{position:static!important;inset:auto!important;width:auto!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;overflow:visible!important;transform:none!important}
+  html body #page2.bc-cel #bcPoderes :is(.gx-dock-head,.gx-ring){display:none!important}
+  html body .sheet #page2.bc-cel #bcPoderes .gimmick-fab-stack{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none!important;gap:7px!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+  html body .sheet #page2.bc-cel #bcPoderes .gimmick-fab{--gx:#9aa0a8;position:relative!important;display:flex!important;align-items:center;justify-content:center;gap:5px;box-sizing:border-box;width:auto!important;height:44px!important;min-height:0!important;margin:0!important;padding:0 4px 3px!important;border:2px solid #181a24!important;border-radius:10px!important;transform:none!important;filter:none!important;opacity:1!important;
+    background:linear-gradient(#ffffff90 0 0) 0 0/100% 3px no-repeat,linear-gradient(#0000 0 calc(100% - 4px),#0002 0),color-mix(in srgb,var(--gx) 38%,#fff)!important;box-shadow:0 3px 0 #181a24!important}
+  html body .sheet #page2.bc-cel #bcPoderes .gx-tera{--gx:#5fd8ea}html body .sheet #page2.bc-cel #bcPoderes .gx-z{--gx:#f2c230}html body .sheet #page2.bc-cel #bcPoderes .gx-mega{--gx:#c38cff}
+  html body .sheet #page2.bc-cel #bcPoderes .gimmick-fab::after{display:none!important}
+  html body .sheet #page2.bc-cel #bcPoderes .gimmick-fab:active{transform:translateY(3px)!important;box-shadow:none!important}
+  html body .sheet #page2.bc-cel #bcPoderes .gimmick-fab[data-gx-state="on"]{outline:3px solid #ffd84c;outline-offset:1px}
+  html body .sheet #page2.bc-cel #bcPoderes .gimmick-fab[data-gx-state="used"]{background:#b8bac4!important}
+  html body .sheet #page2.bc-cel #bcPoderes .gx-tile{width:28px!important;height:28px!important;border:0!important;background:none!important;box-shadow:none!important;flex:none}
+  html body .sheet #page2.bc-cel #bcPoderes .gx-tile :is(img,svg,canvas,i){width:28px!important;height:28px!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background-color:#0000!important;box-shadow:none!important}
+  html body .sheet #page2.bc-cel #bcPoderes .gx-label b{font:400 10px/1 "Silkscreen",monospace!important;letter-spacing:-.3px!important;color:#181a24!important}
+  html body .sheet #page2.bc-cel #bcPoderes .gx-led{top:3px!important;right:3px!important}
+
+  /* fala e comandos */
+  html body .sheet #page2.bc-cel .bt-command{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important;padding:8px!important;border-width:3px!important}
+  html body .sheet #page2.bc-cel .bt-text{min-height:0!important;padding:10px 11px!important;font:400 11px/1.35 "Silkscreen",monospace!important;letter-spacing:-.2px!important;min-block-size:36px!important;border-width:3px!important}
+  html body .sheet #page2.bc-cel .bt-menu{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px 6px!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+  html body .sheet #page2.bc-cel .bt-cmd{grid-column:auto!important;position:relative;display:flex!important;flex-direction:column;align-items:center!important;justify-content:center!important;gap:3px;min-height:54px!important;height:54px!important;margin:0!important;padding:3px 2px 4px!important;text-align:center!important;border:2px solid #181a24!important;border-radius:10px!important;font:400 9px/1 "Silkscreen",monospace!important;letter-spacing:-.2px!important;text-shadow:1px 1px 0 #181a24a0!important;box-shadow:0 3px 0 #181a24!important}
+  html body .sheet #page2.bc-cel .bt-cmd.party{display:none!important}
+  html body .sheet #page2.bc-cel .bt-cmd::after{display:none!important}
+  html body .sheet #page2.bc-cel .bt-cmd::before{content:""!important;position:static!important;display:block!important;width:26px;height:26px;transform:none!important;background:var(--bc-lutar) center/contain no-repeat;image-rendering:pixelated;animation:none!important;filter:drop-shadow(1px 1px 0 #0005)}
+  html body .sheet #page2.bc-cel .bt-cmd.bag::before{background-image:var(--bc-bolsa)}html body .sheet #page2.bc-cel .bt-cmd.hp::before{background-image:var(--bc-vida)}html body .sheet #page2.bc-cel .bt-cmd.status::before{background-image:var(--bc-estado)}html body .sheet #page2.bc-cel .bt-cmd.capture::before{background-image:var(--bc-ball)}html body .sheet #page2.bc-cel .bt-cmd.trainer::before{background-image:var(--bc-cap)}
+  html body .sheet #page2.bc-cel .bt-cmd.active{outline:3px solid #ffd84c!important;outline-offset:0!important}
+  html body .sheet #page2.bc-cel .bt-cmd.active::before{animation:bnPulo .42s steps(6) 1!important}
+  html body .sheet #page2.bc-cel .bt-cmd:active{transform:translateY(3px)!important;box-shadow:none!important}
+
+  html body .sheet #page2.bc-cel .bt-panels{padding:8px!important;border-width:3px!important}
+  html body .sheet #page2.bc-cel .bt-panel .bt-adopted.combat-info-card{border:0!important;box-shadow:none!important;padding:0!important;background:none!important}
+
+  /* alvo resumido */
+  html body .sheet #page2.bc-cel .bt-matrix{display:grid;gap:7px;margin:0 0 9px!important}
+  html body .sheet #page2.bc-cel .dm-panel{order:2;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;overflow:visible!important}
+  html body .sheet #page2.bc-cel .bt-matrix .dm-head{display:none!important}
+  html body .sheet #page2.bc-cel .bt-matrix:not(.bc-aberto) :is(.dm-target,.dm-help){display:none!important}
+  html body .sheet #page2.bc-cel .bt-matrix .dm-target{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;margin:0 0 8px!important;padding:0!important}
+  html body .sheet #page2.bc-cel .dm-tcard{padding:7px!important;min-width:0}
+  html body .sheet #page2.bc-cel .dm-tcard-top span{font:400 8px/1.1 "Silkscreen",monospace!important;letter-spacing:-.2px!important}
+  html body .sheet #page2.bc-cel .dm-step{display:grid!important;grid-template-columns:30px minmax(0,1fr) 30px!important;gap:4px!important}
+  html body .sheet #page2.bc-cel .dm-step :is(button,input){width:100%!important;min-width:0!important;height:34px!important;min-height:0!important;padding:0!important;text-align:center}
+  html body .sheet #page2.bc-cel .dm-vs{flex-wrap:wrap;gap:4px!important}html body .sheet #page2.bc-cel .dm-vs span{font-size:11px!important}
+  html body .sheet #page2.bc-cel .dm-eff{margin:0!important;padding:0!important}
+  html body .sheet #page2.bc-cel .dm-eff-label{display:none!important}
+  html body .sheet #page2.bc-cel .dm-eff-row{display:grid!important;grid-template-columns:1.5fr repeat(5,minmax(0,1fr))!important;gap:4px!important}
+  html body .sheet #page2.bc-cel .dm-effbtn{min-width:0!important;min-height:36px!important;height:36px!important;padding:0!important;font:400 10px/1 "Silkscreen",monospace!important;letter-spacing:-.4px!important;border-width:2px!important;border-radius:8px!important}
+  html body .sheet #page2.bc-cel .bc-alvo{order:1;display:flex;align-items:center;gap:10px;min-height:38px;padding:0 10px;border:2px solid #181a24;border-radius:9px;background:linear-gradient(#ffffff26 0 0) 0 0/100% 3px no-repeat,#3a4358;color:#fff;font:400 10px/1 "Silkscreen",monospace;letter-spacing:-.2px;text-transform:uppercase;box-shadow:0 3px 0 #181a24}
+  html body .sheet #page2.bc-cel .bc-alvo b{font-weight:400;color:#ffd84c}html body .sheet #page2.bc-cel .bc-alvo strong{font-weight:400;color:#9fe0ff}
+  html body .sheet #page2.bc-cel .bc-alvo i{margin-left:auto;width:10px;height:6px;background:linear-gradient(#fff 0 0) 0 0/10px 2px no-repeat,linear-gradient(#fff 0 0) 2px 2px/6px 2px no-repeat,linear-gradient(#fff 0 0) 4px 4px/2px 2px no-repeat}
+  html body .sheet #page2.bc-cel .bc-aberto .bc-alvo i{transform:scaleY(-1)}
+
+  /* golpes em duas colunas */
+  html body .sheet #page2.bc-cel .bt-moves{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px 7px!important}
+  html body .sheet #page2.bc-cel .bt-move{display:grid!important;align-content:space-between;gap:6px!important;min-width:0;min-height:88px;margin:0!important;padding:8px 7px 7px!important;border-width:2px!important;border-radius:10px!important}
+  html body .sheet #page2.bc-cel .bt-move:last-child:nth-child(odd){grid-column:1/-1;min-height:0}
+  html body .sheet #page2.bc-cel .bt-move>b{font:400 11px/1.15 "Silkscreen",monospace!important;letter-spacing:-.4px!important;text-shadow:1px 1px 0 #181a24,-1px -1px 0 #181a24,1px -1px 0 #181a24,-1px 1px 0 #181a24!important;overflow-wrap:anywhere}
+  html body .sheet #page2.bc-cel .bt-move-meta{gap:4px!important;zoom:.78}
+  html body .sheet #page2.bc-cel .bt-move-nums{gap:8px!important;font:400 8px/1 "Silkscreen",monospace!important;letter-spacing:-.2px!important;white-space:nowrap}
+  html body .sheet #page2.bc-cel .bt-move-dmg{justify-self:start;margin:0!important;padding:3px 5px!important;font:400 10px/1.1 "Silkscreen",monospace!important;letter-spacing:-.4px!important;white-space:nowrap}
+  html body .sheet #page2.bc-cel .bt-move-dmg i{display:none}
+  html body .sheet #page2.bc-cel .bt-move-dmg .bt-px{width:13px;height:13px;margin-right:4px;vertical-align:-2px}
+  html body .sheet #page2.bc-cel .bt-move.chosen{box-shadow:0 3px 0 #181a24,0 0 0 3px #ffd84c!important}
+
+  /* rolagem do golpe */
+  html body .sheet #page2.bc-cel .bt-roll{margin-top:10px!important;padding:10px!important}
+  html body .sheet #page2.bc-cel .bt-roll-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px!important}
+  html body .sheet #page2.bc-cel .bt-roll-actions button{display:flex;align-items:center;justify-content:center;min-height:46px;margin:0!important;padding:4px 6px!important;font:400 10px/1.2 "Silkscreen",monospace!important;letter-spacing:-.3px!important}
+  html body .sheet #page2.bc-cel .bt-roll-actions .bt-px{width:20px;height:20px}
+
+  /* estágios: uma linha por atributo */
+  html body .sheet #page2.bc-cel #combatStagePanel .pokemon-stage-header{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:7px!important;height:auto!important;padding:8px!important}
+  html body .sheet #page2.bc-cel #combatStagePanel .pokemon-stage-kicker{display:none!important}
+  html body .sheet #page2.bc-cel #combatStagePanel .pokemon-stage-title h2{font-size:14px!important;margin:0!important}
+  html body .sheet #page2.bc-cel #combatStagePanel .pokemon-stage-header-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;width:100%!important}
+  html body .sheet #page2.bc-cel #combatStagePanel .pokemon-stage-header-actions>*{position:static!important;display:flex!important;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;width:auto!important;min-width:0!important;max-width:none!important;height:34px!important;margin:0!important;padding:0 4px!important;font:400 9px/1 "Silkscreen",monospace!important;letter-spacing:-.3px!important;white-space:nowrap}
+  html body .sheet #page2.bc-cel .combat-center>*{margin-top:0!important;margin-bottom:0!important}
+  html body .sheet #page2.bc-cel #bcPoderes{margin:2px 0 4px!important}
+  html body .sheet #page2.bc-cel .bt-box{display:grid!important;gap:12px!important;padding:0!important}
+  html body .sheet #page2.bc-cel .combat-pokemon-stage{display:block!important;overflow:visible!important}
+  html body .sheet #page2.bc-cel .combat-pokemon-stage #combatPortraitImg{position:absolute!important;inset:auto auto 6px 50%!important;height:auto!important;max-height:172px!important;width:auto!important;max-width:200px!important;margin:0!important;translate:-50% 0}
+  html body .sheet #page2.bc-cel #combatPortraitImg[src*="/sprites/pokemon/"]:not([src*="other"]){width:150px!important;image-rendering:pixelated}
+  html body .sheet #page2.bc-cel #bcPoderes .gx-mega .gx-tile :is(img,svg,canvas,i){border-radius:8px!important}
+
+  html body .sheet #page2.bc-cel #combatStagePanel .pokemon-stage-body{padding:8px!important}
+  html body .sheet #page2.bc-cel #combatStageSummary{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:6px!important}
+  html body .sheet #page2.bc-cel #combatStageSummary .pokemon-stage-slot{grid-column:auto!important;display:grid!important;grid-template-columns:46px 46px minmax(0,1fr) 104px!important;grid-template-rows:auto!important;align-items:center!important;gap:0 6px!important;min-height:44px!important;height:44px!important;padding:3px 5px 3px 11px!important;text-align:left!important}
+  html body .sheet #page2.bc-cel #combatStageSummary .pokemon-stage-slot::before{left:0!important;right:auto!important;top:0!important;bottom:0!important;width:6px!important;height:auto!important}
+  html body .sheet #page2.bc-cel #combatStageSummary .pokemon-stage-slot>*{grid-row:1!important;margin:0!important;position:static!important}
+  html body .sheet #page2.bc-cel #combatStageSummary .pokemon-stage-slot-label{grid-column:1!important;font:400 9px/1 "Silkscreen",monospace!important;letter-spacing:-.3px!important;text-align:left!important;white-space:nowrap}
+  html body .sheet #page2.bc-cel #combatStageSummary .pokemon-stage-slot-effective{grid-column:2!important;font:400 14px/1 "Silkscreen",monospace!important;letter-spacing:-.5px!important;text-align:left!important}
+  html body .sheet #page2.bc-cel #combatStageSummary .pokemon-stage-slot-base{display:none!important}
+  html body .sheet #page2.bc-cel #combatStageSummary .cp-pips{grid-column:3!important;display:flex!important;justify-self:stretch!important;gap:1px!important;width:100%!important;min-width:0;height:8px!important}
+  html body .sheet #page2.bc-cel #combatStageSummary .cp-pips i{flex:1 1 0!important;height:8px!important;width:auto!important;min-width:0!important}
+  html body .sheet #page2.bc-cel #combatStageSummary .cp-step{grid-column:4!important;display:flex!important;justify-content:space-between!important;width:104px!important}
+  html body .sheet #page2.bc-cel #combatStageSummary .cp-step button{flex:none!important;width:34px!important;height:34px!important;min-height:0!important;padding:0!important}
+  html body .sheet #page2.bc-cel #combatStageSummary .pokemon-stage-slot-stage{grid-column:4!important;justify-self:center!important;z-index:1;width:30px!important;min-width:0!important;padding:4px 0!important;text-align:center!important}
+  /* no golpe: primeiro rolar, depois a explicação */
+  html body .sheet #page2.bc-cel .bt-roll:not([hidden]){display:grid!important;gap:8px}
+  html body .sheet #page2.bc-cel .bt-roll>*{margin:0!important}
+  html body .sheet #page2.bc-cel .bt-roll>:is(.bt-roll-matrix,.bt-roll-desc){order:3}
+  html body .sheet #page2.bc-cel .bt-dice:empty{display:none!important}
+}

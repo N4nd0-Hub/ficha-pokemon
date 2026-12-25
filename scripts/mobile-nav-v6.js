@@ -19,12 +19,13 @@
   };
   const ICON={page1:"ball",pageTrainer:"cap",page2:"swords",page3:"bag",page4:"dex",page5:"pc"};
   const COLOR={page1:"#e0393e",pageTrainer:"#e39a12",page2:"#ea5f1f",page3:"#2a9a63",page4:"#2f74d4",page5:"#7a5ad0",drawer:"#5a6070"};
-  const LABEL={page1:"Pokémon",pageTrainer:"Treino",page2:"Batalha",page3:"Arquivo",page4:"Dex",page5:"Troca",drawer:"Time"};
+  const LABEL={page1:"Pokémon",pageTrainer:"Treinador",page2:"Batalha",page3:"Arquivo",page4:"Pokédex",page5:"Importar",drawer:"Time"};
   function svg(name){
     const rows=PX[name];let r="";
     rows.forEach((row,y)=>{row=row.replace(/ /g,".");let x=0;while(x<16){const ch=row[x];if(!ch||ch==="."){x++;continue;}let w=1;while(x+w<16&&row[x+w]===ch)w++;r+=`<rect x="${x}" y="${y}" width="${w}" height="1" fill="${PAL[ch]||"#000"}"/>`;x+=w;}});
     return `<svg class="mn-px" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${r}</svg>`;
   }
+  window.hhNavPx={svg,PAL};
   nav.classList.add("mn-v6");
   nav.querySelectorAll(".mobile-nav-btn").forEach(btn=>{
     const key=btn.dataset.mobilePage||(btn.id==="mobileDrawerNav"?"drawer":"");
