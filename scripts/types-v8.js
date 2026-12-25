@@ -71,7 +71,7 @@
     const n=Math.max(1,Math.max(1,n0+st+over)+o.dice+(o.cat[ui.cat]||0)),d=QD[q];
     return {avg:Math.round(n*d.reduce((a,x)=>a+(x+1)/2,0)),lo:n*d.length,hi:n*d.reduce((a,x)=>a+x,0),base,now:expr(n,q),dv};
   }
-  const attacks=p=>(p.moves||[]).filter(m=>m.active&&norm(m.type)&&!/status/i.test(m.category||""));
+  const attacks=p=>(p.moves||[]).filter(m=>m.active&&norm(m.type)&&!/status/i.test(m.category||"")).map(m=>{const c=window.hhDamageMatrix?.convert?.(m,p)||m;return c===m?m:{...c,power:c.convPower};});
 
   /* ---------- Desenho ---------- */
   const tile=(t,v,sub,on,extra="")=>`<button type="button" class="ty9-tile c-${cls(v)}${on?" on":""}" data-ty9t="${t}" aria-pressed="${!!on}" style="--tc:${TINT[t]}">${gem(t)}<span><b>${t}</b><small>${E(sub)}</small></span><em>${lab(v)}</em>${extra}</button>`;

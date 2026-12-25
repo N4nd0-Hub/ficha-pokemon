@@ -119,3 +119,15 @@ test('Régua mostra o degrau base e o final quando a efetividade muda a QD',()=>
   assert.match(html,/is-base">d8</);
   assert.match(html,/sobe 1 degrau/);
 });
+
+test('Pixilate na ficha: Normal vira Fairy com STAB e +30% de Power; Z-Move e golpe salvo não mudam',()=>{
+  const p=blaziken({type1:'Fairy',type2:'',abilityName:'Pixilate'}),dm=load(p);
+  const q=move('Swift','Normal','Special',60);
+  assert.equal(dm.profile(q).stab,0,'sem as regras da Arena, nada quebra');
+  const ctx=Object.create(null);Object.assign(ctx,{hhArenaRules:require('../scripts/arena-rules-v7.js')});
+  const box={state:{damageMatrix:{targetDef:100,targetSpd:100,effectiveness:1}},current:p,normalizeTypeName:t=>t||'',combatEffectiveStat:(x,k)=>x.stats[k],document:{dispatchEvent(){},addEventListener(){},getElementById:()=>null},CustomEvent:function(){},Math,...ctx};
+  box.window=box;vm.createContext(box);vm.runInContext(SOURCE,box);const d=box.hhDamageMatrix,r=d.profile(q);
+  assert.equal(r.stab,1);assert.equal(r.effectiveBP,78);assert.equal(r.count,5);
+  assert.equal(d.convert(q).type,'Fairy');assert.equal(q.type,'Normal');
+  assert.equal(d.profile(q,p,{z:true}).stab,0);
+});

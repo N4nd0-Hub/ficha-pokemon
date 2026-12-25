@@ -630,7 +630,7 @@
     }
     return out;
   }
-  const CONVERT={pixilate:{kind:"pixilate",from:"Normal",to:"Fairy",pct:20,drop:{stat:"spa",n:-1,rounds:3}}};
+  const CONVERT={pixilate:{kind:"pixilate",from:"Normal",to:"Fairy",pct:30,drop:{stat:"spa",n:-1,rounds:3}}};
   /* golpes que escolhem o próprio tipo ficam de fora */
   const SELF_TYPE=/^(struggle|weather ball|terrain pulse|tera blast|tera starstorm|hidden power|judgment|multi-attack|techno blast|natural gift|revelation dance)$/;
   /* o golpe como ele sai com a Ability: usado pelo motor, pelo botão e pelo computador */
