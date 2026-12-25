@@ -727,12 +727,24 @@
     const wait=animate(ev);
     return Math.max(wait||0,ev.k==="move"?450:ev.k==="hit"?(ev.hitNo&&ev.hitNo<ev.of?480:850):ev.k==="faint"?1000:ev.k==="gimmick"?(teraMs||1400):500);
   }
+  /* golpe que nunca erra não rola nada, a não ser que o d100 tenha dado crítico */
+  function rolaDado(ev){
+    if(ev.k!=="move"||ev.roll==null||ev.acc==null&&!ev.crit||!window.hhDado)return 0;
+    const field=root.querySelector(".ar7-field");if(!field)return 0;
+    const alvo=ev.target||(baseOf(ev.side)==="p1"?"p2":"p1"),msg=root.querySelector(".ar7-msg p");
+    if(msg)msg.innerHTML=`<b>${esc(ev.mon||monName(ev.side))}</b> vai usar <b>${esc(ev.move||ev.name||"")}</b>…`;
+    const r=window.hhDado.play(field,{roll:ev.roll,acc:ev.acc,miss:!!ev.miss,dodged:!!ev.dodged,crit:!!ev.crit&&!ev.miss,cor:typeColor(ev.type),lado:baseOf(alvo)===mySide()?"me":"foe"});
+    return r?.ms||0;
+  }
   async function playQueue(){
     if(!B)return;B.playing=true;
     while(B&&B.queue.length){
       const s=B.queue.shift();
       for(const ev of s.events){
         if(!B)return;
+        // o dado de acerto rola antes, para o texto não entregar o resultado
+        let dado=0;try{dado=rolaDado(ev);}catch(e){console.error("arena: dado",e);}
+        if(dado){await new Promise(r=>setTimeout(r,dado));if(!B)return;}
         let ms=500;try{ms=playEvent(ev,s);}catch(e){console.error("arena: animação",ev.k,e);}
         await new Promise(r=>setTimeout(r,ms));
       }
@@ -1013,7 +1025,7 @@
   /* Redesenho sem piscar: em vez de trocar o HTML inteiro, compara com o
      novo e muda só o que mudou. Imagens, animações e efeitos em andamento
      continuam no lugar (antes tudo era recriado a cada mensagem/presença). */
-  const TRANSIENT=/(?:^|\s)(?:ar7-emote|ar7-dmg|ar7-turnban|ar7-fxl|ar7-p|tera8-cv|tera8-chip)(?:\s|$)/;
+  const TRANSIENT=/(?:^|\s)(?:dado8|ar7-emote|ar7-dmg|ar7-turnban|ar7-fxl|ar7-p|tera8-cv|tera8-chip)(?:\s|$)/;
   const isTransient=n=>n.nodeType===1&&TRANSIENT.test(n.getAttribute("class")||"");
   function morph(parent,html){
     const tpl=document.createElement("template");tpl.innerHTML=html;

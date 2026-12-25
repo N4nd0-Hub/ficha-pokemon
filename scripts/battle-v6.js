@@ -243,6 +243,11 @@
     const plan=rollPlan(m);
     const v=d(100);
     const hit=plan.acc?v<=plan.acc:true;
+    const tray=box.querySelector("#btDice");
+    if(window.hhDado&&tray&&!reduceMotion()){
+      tray.innerHTML="";const x=window.hhDado.play(tray,{roll:v,acc:plan.acc||null,miss:!hit,crit:hit&&v<=5,cor:(()=>{try{return moveTypePalette(m.type).main;}catch(e){return "";}})(),preso:true});
+      if(x){setTimeout(()=>say(hit?`O ataque de ${name()} acertou!`:`O ataque de ${name()} errou!`),x.ms);return;}
+    }
     animateDice([v],{sides:100,label:"Acerto",total:v,verdict:{cls:hit?"hit":"miss",text:hit?"ACERTOU!":"ERROU!"}});
     setTimeout(()=>say(hit?`O ataque de ${name()} acertou!`:`O ataque de ${name()} errou!`),reduceMotion()?0:700);
   }

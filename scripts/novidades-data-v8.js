@@ -10,6 +10,7 @@
 (root=>{
   const P=[
     {id:"2026/2.7",quieto:true,data:"25/12/2026",nome:"Mais leve e PPg certo",itens:[
+      ["novo","Dado de acerto na luta","O d100 rola em pixel art no canto do alvo antes do golpe, com a precisão na régua. Vale também na ficha."],
       ["certo","Travadas com texto na tela","Conversas e avisos derrubavam os quadros por segundo no mapa, no Sítio e na ficha. Agora aparecem sem pesar."],
       ["melhor","Mapa mais liso","A ficha descansa enquanto o mapa está aberto, e achar um item não dá mais tranco."],
       ["melhor","Site abre mais rápido","Menos trabalho ao abrir, e as visitas seguintes baixam só o que mudou."],
