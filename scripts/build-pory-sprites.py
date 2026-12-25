@@ -4,6 +4,7 @@ Um esqueleto só gera todos os quadros: o corpo gira no próprio eixo (frente, l
 as asas dobram; olhos, bico e tela mudam. Nada é ampliado: cada quadro é pintado no tamanho final.
    assets/pory/pory.png       128×128 por quadro, uma linha por animação de ANIM (painel)
    assets/pory/pory-mini.png  88×84 por quadro, as mesmas linhas (mapa)
+   assets/pory/pory-icone.png 32×32, o botão da barra
    scripts/pory-anim-v8.js    quantos quadros tem cada linha e a velocidade (gerado aqui)
 Conferir: build-pory-sprites.py saida.png [animações] [zoom]"""
 import json, math, os, sys
@@ -182,5 +183,6 @@ if __name__ == "__main__":
         for r, n in enumerate(ANIM):
             for i in range(ANIM[n][1]): o.paste(frame(n, i, **kw), (i * w, r * h))
         o.save(os.path.join(ROOT, "assets/pory", name + ".png"), optimize=False)
+    ic = render(P(al=.55, ar=.55, bl=-.3, br=-.3, sh=.3), W=32, HH=32, k=.0335, ox=16, oy=16.6); ic.save(os.path.join(ROOT, "assets/pory/pory-icone.png"))   # barra do mapa e do Chalé
     js = json.dumps({n: [r, c, f, l] for r, (n, (_, c, f, l)) in enumerate(ANIM.items())}, separators=(",", ":"))
     open(os.path.join(ROOT, "scripts/pory-anim-v8.js"), "w").write("/* Gerado por scripts/build-pory-sprites.py: [linha, quadros, quadros por segundo, repete] */\n(function(r){const A=" + js + ';if(typeof module!=="undefined"&&module.exports)module.exports=A;else r.hhPoryAnim=A;})(typeof window!=="undefined"?window:globalThis);\n')
