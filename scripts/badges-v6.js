@@ -257,9 +257,17 @@
     return `<img class="${cls}${b?.earned?" earned":""}" src="${url(t,!!b?.earned)}" alt="${esc(b?.name||"Insígnia")}" draggable="false">`;
   }
 
+  /* cartão de outra pessoa (public-card-v8.js): mesma arte, com as insígnias dela */
+  function decora(box,badges,tot){
+    if(!box)return;box.parentElement.dataset.hbStyle=style;
+    [...box.querySelectorAll(".tc-badge")].forEach((s,i)=>{const b=badges[i];s.classList.add("hb-slot");if(b?.type||b?.earned)s.innerHTML=`<i class="hb-glow" aria-hidden="true"></i>${img(b)}<small>${esc(b.name||"")}</small>`;else s.classList.add("hb-empty");});
+    for(let i=box.children.length;i<8;i++)box.insertAdjacentHTML("beforeend",`<span class="tc-badge hb-slot hb-empty" aria-hidden="true"></span>`);
+    if(tot)box.parentElement.querySelector("small")?.insertAdjacentHTML("afterend",`<span class="hb-tools"><b class="hb-count">${tot[0]}/${Math.max(18,tot[1])}</b></span>`);
+  }
+
   /* ---------- Estojo do Trainer Card ---------- */
   function decorateCase(){
-    const box=document.querySelector(".tc-badgecase>div");if(!box||typeof ensureTrainerData!=="function")return;
+    const box=document.querySelector("#pageTrainer .tc-badgecase>div");if(!box||typeof ensureTrainerData!=="function")return;
     const badges=[...(ensureTrainerData().badges||[])].sort((x,y)=>(y.earned?1:0)-(x.earned?1:0)).slice(0,8);
     const spans=[...box.querySelectorAll(".tc-badge:not(.hb-empty)")];
     if(!spans.length||spans[0].querySelector("img"))return;
@@ -296,7 +304,7 @@
   function run(){try{decorateCase();decorateEditor();}catch(e){}}
   function redecorate(){
     // recria as imagens do estojo no estilo novo
-    const box=document.querySelector(".tc-badgecase>div");
+    const box=document.querySelector("#pageTrainer .tc-badgecase>div");
     if(box&&typeof ensureTrainerData==="function"){
       const badges=[...(ensureTrainerData().badges||[])].sort((x,y)=>(y.earned?1:0)-(x.earned?1:0)).slice(0,8);
       box.querySelectorAll(".hb-slot:not(.hb-empty)").forEach((s,i)=>{const b=badges[i];if(b)s.innerHTML=`<i class="hb-glow" aria-hidden="true"></i>${img(b)}<small>${esc(b.name||"")}</small>`;});
@@ -311,5 +319,5 @@
   const schedule=()=>{if(!queued)queued=requestAnimationFrame(()=>{queued=0;run();});};
   if(page)new MutationObserver(schedule).observe(page,{childList:true,subtree:true});
   run();
-  window.hhBadgeArt={url,img,draw,drawGreek,setStyle,STYLES,NAMES,TYPES:Object.keys(TYPE),get style(){return style;}};
+  window.hhBadgeArt={decora,url,img,draw,drawGreek,setStyle,STYLES,NAMES,TYPES:Object.keys(TYPE),get style(){return style;}};
 })();
