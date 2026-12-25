@@ -63,7 +63,7 @@
     function after(n,crew,foes,res){
       const tr=n.tr,bal=!!tr.bal,lv=Math.max(...foes.map(f=>f.level)),lines=[];grace=5;
       if(res.won){
-        st().beat[tr.key]=bkey(tr);const win=Math.round(lv*20*foes.length*(tr.hard?1.5:1)*(window.hhFood?.has("ouro")?1.5:1)/10)*10;money(win);
+        st().beat[tr.key]=bkey(tr);c.fato?.({k:"treinador"});const win=Math.round(lv*20*foes.length*(tr.hard?1.5:1)*(window.hhFood?.has("ouro")?1.5:1)/10)*10;money(win);
         lines.push(tr.win,`Você ganhou ${br(win)}${gains(res)?`. ${gains(res)}`:""}.`);
         let got=null;if(Math.random()<(bal||tr.hard?.6:.25)){const l=c.rollLoot(tr.hard?"chest":"wild",tr.types);if(l.slug){c.giveItem(l.slug,l.n);got={...l,name:c.itemName(l.slug)};lines.push(`${tr.name} deixou ${got.name} ×${l.n} com você.`);}}
         if(bal){const w=st();w.bal=Number(w.bal||0)+1;if(tr.bal===2)w.balX=w.bal;const s=w.stolen;if(s&&(s.money||Object.keys(s.items||{}).length)){if(s.money)money(s.money);for(const k in s.items)c.giveItem(k,s.items[k]);lines.push(`Você recuperou o que a Balance tinha levado: ${lootText(s)}.`);delete w.stolen;}}
