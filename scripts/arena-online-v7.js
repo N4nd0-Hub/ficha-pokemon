@@ -1663,9 +1663,11 @@
     if(RUN.region){B=null;nextWave();return;}
     // Sem Fim: o prêmio entra direto na batalha que continua
     if(!RUN.prize||RUN.loading)return;
-    if(!engine.aid(B.state,kind,{idx:Number.isInteger(idx)?idx:-1}))return;
-    RUN.prize=false;RUN.reviving=false;RUN.train=B.state.trained||0;sfx("level");
-    broadcastState();
+    // "skip": sobe sem prêmio. Precisa existir sempre: com HP cheio, ninguém caído e treino no máximo, os três prêmios ficam desligados
+    const skip=kind==="skip";
+    if(!skip&&!engine.aid(B.state,kind,{idx:Number.isInteger(idx)?idx:-1}))return;
+    RUN.prize=false;RUN.reviving=false;RUN.train=B.state.trained||0;sfx(skip?"page":"level");
+    if(!skip)broadcastState();
     const go=()=>{if(!B||!RUN)return;if(B.playing)setTimeout(go,120);else nextFloor();};setTimeout(go,150);
   }
 
@@ -1821,14 +1823,17 @@
       const n=RUN.wave,left=PRIZE_EVERY-n%PRIZE_EVERY,next=SURV()?.waveInfo(n+1,refLevel()),what=next?`Lv. ${next.level}${next.boss?", chefe":next.elite?", elite":""}`:"";
       if(RUN.error)return `<div class="ar7-result ar11-next"><b>O próximo oponente não chegou</b><small>${esc(RUN.error)} A corrida está guardada.</small><button type="button" class="ar7-btn primary" data-ar="surv-retry">Tentar de novo</button></div>`;
       if(!RUN.prize)return `<div class="ar7-result ar11-next" aria-live="polite"><b>Andar ${n} vencido!</b><small>${left===PRIZE_EVERY?`Subindo para o andar ${n+1}…`:`Prêmio em ${left} ${left===1?"andar":"andares"}. Subindo para o ${n+1} (${what})…`}</small></div>`;
-      const T=B.state.sides.p1.team,down=T.map((t,i)=>t.fainted?i:-1).filter(i=>i>=0),hurt=T.some(t=>!t.fainted&&t.hp<t.maxHp),tr=B.state.trained||0;
+      const T=B.state.sides.p1.team,down=T.map((t,i)=>t.fainted?i:-1).filter(i=>i>=0),hurt=T.some(t=>!t.fainted&&t.hp<t.maxHp),tr=B.state.trained||0,nada=!hurt&&!down.length&&tr>=3;
+      const sobe=`<button type="button" class="ar7-btn ar11-skip${nada?" primary":""}" data-ar="surv-reward" data-v="skip">${nada?`Subir para o andar ${n+1}`:"Subir sem prêmio"}</button>`;
       return `<div class="ar7-result win ar11-prize"><b>Andar ${n} vencido!</b>
-        <small>Escolha um prêmio. O próximo só vem no andar ${n+PRIZE_EVERY}. Depois sobe para o ${n+1} (${what}).</small>
+        <small>${nada?"Seu time está no máximo: nenhum prêmio serve agora.":"Escolha um prêmio."} O próximo só vem no andar ${n+PRIZE_EVERY}. Depois sobe para o ${n+1} (${what}).</small>
+        ${nada?sobe:""}
         <div class="ar7-rewards">
           <button type="button" class="ar7-reward" data-ar="surv-reward" data-v="heal" ${hurt?"":"disabled"}><span>${PX("heart",34)||"💚"}</span><b>Curar</b><small>${hurt?"35% do HP para todos de pé":"Todos estão com o HP cheio"}</small></button>
           <button type="button" class="ar7-reward" ${down.length>1?`data-ar="surv-revive" aria-expanded="${!!RUN.reviving}"`:`data-ar="surv-reward" data-v="revive" ${down.length?`data-i="${down[0]}"`:"disabled"}`}><span>${PX("star",34)||"✨"}</span><b>Reviver</b><small>${down.length>1?"Escolha quem volta com 50%":down.length?`${esc(B.teams.p1[down[0]].name)} volta com 50%`:"Ninguém desmaiou"}</small></button>
           <button type="button" class="ar7-reward" data-ar="surv-reward" data-v="train" ${tr>=3?"disabled":""}><span>${PX("swords",34)||"💪"}</span><b>Treinar</b><small>${tr>=3?"Já treinou 3 vezes":`+1 Attack e Sp.Atk para o time (${tr} de 3)`}</small></button>
         </div>
+        ${nada?"":sobe}
         ${RUN.reviving&&down.length>1?`<div class="ar11-rev">${down.map(i=>`<button type="button" class="ar7-switch" data-ar="surv-reward" data-v="revive" data-i="${i}">${B.teams.p1[i].img?`<img src="${esc(B.teams.p1[i].img)}" alt="" width="34" height="34">`:""}<span><b>${esc(B.teams.p1[i].name)}</b><small>volta com 50%</small></span></button>`).join("")}</div>`:""}
         <div class="ar7-surv-hp">${B.teams.p1.map((m,i)=>{const h=T[i],pc=Math.round(100*h.hp/h.maxHp);return `<span class="${h.fainted?"out":""}" title="${esc(m.name)}: ${h.fainted?"desmaiado":`${h.hp}/${h.maxHp}`}">${m.img?`<img src="${esc(m.img)}" alt="" width="28" height="28">`:""}<i style="--p:${h.fainted?0:pc}%"></i></span>`;}).join("")}</div>
       </div>`;
