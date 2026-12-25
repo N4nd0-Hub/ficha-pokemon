@@ -74,3 +74,5 @@ body.st8-open .tp-modal{z-index:10140}body.ex7-open .tp-modal,body.tp-open.ex7-o
 @media (max-width:860px){.py{padding:8px 8px 14px}.py-win{grid-template-rows:minmax(184px,27%) minmax(0,1fr)}.py-stage{border-bottom-color:var(--ik)}.py-stage p{left:52%;right:62px;top:14px}.py-stage p::after{left:-9px;top:16px;bottom:auto;margin:0;width:9px;height:12px;box-shadow:0 -3px 0 var(--ik),0 3px 0 var(--ik),-3px 0 0 var(--ik);clip-path:inset(-3px 0 -3px -3px)}.py-poke{right:48%;top:0}.py nav{gap:10px;padding:11px 12px 13px}.py nav button{min-height:40px}.py-cash{right:14px;top:calc(27% - 40px)}.py-body{padding:12px}.py-body footer{margin:10px -12px -14px}}
 @media (max-height:480px) and (min-width:560px){.py-stage p{left:11px;right:11px;top:11px}.py-poke{right:0}}
 @media (prefers-reduced-motion:reduce){.py-win{animation:none}}
+.py-stage .py-fundo{position:absolute;right:14px;bottom:14px;z-index:1;display:grid;place-items:center;min-height:36px;padding:5px 8px;background:#fff6df}.py-fundo svg{display:block}
+@media (max-width:860px){.py-stage .py-fundo{right:auto;left:50%;bottom:9px;min-height:34px;padding:4px 6px}}
