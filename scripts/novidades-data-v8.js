@@ -8,6 +8,10 @@
    ========================================================================= */
 (root=>{
   const P=[
+    {id:"2026/2.4",data:"25/12/2026",nome:"Arena no celular",itens:[
+      ["melhor","Batalhas da Aventura no celular","As placas ficaram finas e não cobrem mais nenhum Pokémon. O campo e os golpes cabem juntos na tela."],
+      ["melhor","Golpes mais fáceis de ler","Cada botão mostra o tipo, a categoria, os dados e a precisão. Os dados ficam verdes contra fraqueza e vermelhos contra resistência."],
+      ["melhor","Esquiva, Evasão e Mochila","Ícones novos em pixel art e botões do mesmo tamanho. A equipe para trocar ocupa só duas fileiras."]]},
     {id:"2026/2.3",data:"25/12/2026",nome:"Batalha na palma da mão",itens:[
       ["melhor","Batalha no celular","O Pokémon aparece inteiro, com nome, tipos e HP numa placa só. Tera, Z-Move e Mega ficam numa fileira, e os golpes em duas colunas.","page2"],
       ["melhor","Barras do celular","Em cima, seis botões do mesmo tamanho com nome. Embaixo, as cinco páginas da ficha. A importação por texto agora fica em Mais."],
