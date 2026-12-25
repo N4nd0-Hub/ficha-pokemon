@@ -258,3 +258,22 @@ body.hh-fala-nova :is([data-st="emote"],[data-ex="wemote"]){position:relative}bo
 .w8-btns button:active{box-shadow:none;filter:brightness(.92)}}
 /* avisos no canto, no mesmo quadro em degrau */
 .w8-calls>div{border:0;border-radius:0;background:#fff6df;box-shadow:0 -3px 0 #181a24,0 3px 0 #181a24,-3px 0 0 #181a24,3px 0 0 #181a24,inset 3px 3px 0 #fff,inset -3px -3px 0 #dcc79a,0 7px 0 rgba(0,0,0,.35)}.w8-calls>div button{border-radius:0!important;box-shadow:inset 2px 2px 0 #fff8,inset -2px -2px 0 #0003}
+/* ---------- celular deitado: menu só com ícones numa linha fina, o resto da tela é do mapa ---------- */
+@media (max-height:480px) and (min-width:500px){
+  .w8-top{left:9px;right:9px;top:8px;gap:9px 9px;flex-wrap:wrap}
+  .w8-top>:is(.w8-info,.w8-sky,.st8-mats,.ex7-life){min-height:28px!important;height:28px;padding:0 8px!important;box-sizing:border-box}
+  .w8-top .w8-info b{font-size:12px!important}.w8-top .w8-info small,.w8-top .w8-sky small{font-size:10.5px!important}.w8-top :is(.w8-sky,.st8-mats,.ex7-life) :is(svg,img){width:17px!important;height:17px!important}.w8-top .w8-sky{gap:5px}
+  .w8-top .w8-bar{order:3;display:flex;flex:0 0 auto;flex-wrap:nowrap;width:auto;margin-left:auto;padding:0;gap:8px!important}
+  .w8-top .w8-bar button{display:block;position:relative;width:31px;min-width:0!important;min-height:0!important;height:28px;padding:0!important}
+  .w8-top .w8-bar button>i{display:grid;place-items:center;width:100%;height:28px;padding:0;margin:0}.w8-top .w8-bar button>i svg{width:20px;height:20px}.w8-top .w8-bar button>i img{width:auto;height:22px}.w8-top .w8-bar button.py-call>i{width:26px;height:26px;margin:1px auto 0;background-size:26px 26px}
+  .w8-top .w8-bar button>span{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+  .w8-pad{bottom:9px}.w8-dpad{zoom:.88}.w8-btns{zoom:.88}
+  .w8-mini,.w8-emotes,.w8-team,.w8-calls{top:50px!important}.w8-mini{left:auto;right:12px;width:auto;max-width:42vw;height:calc(100% - 162px);max-height:none}.w8-emotes{max-height:calc(100% - 60px)!important}
+  .w8-place{top:54px!important;padding:5px 14px;font-size:13px!important}
+  .w8-dlg{bottom:12px;min-height:70px;padding:12px 38px 12px 18px}.w8-dlg p{font-size:16px!important}
+  .w8-calls p{font-size:13px!important}
+}
+/* dica do botão A e conversa sem cantos redondos */
+.w8-hint{border:0;border-radius:0;background:#fff6df;box-shadow:0 -3px 0 #181a24,0 3px 0 #181a24,-3px 0 0 #181a24,3px 0 0 #181a24,inset 2px 2px 0 #fff,inset -2px -2px 0 #dcc79a,0 6px 0 rgba(0,0,0,.35)}.w8-hint kbd{border:0;border-radius:0;font:400 14px/1 "Silkscreen",monospace;box-shadow:inset 2px 2px 0 #f59a8a,inset -2px -2px 0 #a5302c}
+.w8-dlg{border:0;border-radius:0;box-shadow:0 -4px 0 #181a24,0 4px 0 #181a24,-4px 0 0 #181a24,4px 0 0 #181a24,inset 4px 4px 0 #fff,inset -4px -4px 0 #d9c49e,0 9px 0 rgba(0,0,0,.35)}.w8-dlg>b{border:0;border-radius:0;font:400 14px/1.2 "Silkscreen",monospace!important;box-shadow:0 -3px 0 #181a24,0 3px 0 #181a24,-3px 0 0 #181a24,3px 0 0 #181a24,inset 2px 2px 0 #fff0a8,inset -2px -2px 0 #d99a1c}
+@media (max-height:480px) and (min-width:500px) and (max-width:880px){.w8-wrap:has(nav.w8-bar) :is(.w8-mini,.w8-emotes,.w8-team,.w8-calls){top:86px!important}.w8-wrap:has(nav.w8-bar) .w8-emotes{max-height:calc(100% - 96px)!important}}
