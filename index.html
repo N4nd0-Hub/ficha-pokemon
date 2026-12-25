@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="hh-build" content="20261225k1">
+<meta name="hh-build" content="20261225l1">
 <meta charset="UTF-8" />
 <script src="scripts/lite-mode-v8.js?v=20261221a1"></script>
 <script src="scripts/pokeapi-guard-v8.js?v=20261224aq1"></script>
@@ -74,7 +74,7 @@
 <link rel="stylesheet" href="styles/concurso-v8.css?v=20261225d1" />
 <link rel="stylesheet" href="styles/torneio-v8.css?v=20261225f1" />
 <link rel="stylesheet" href="styles/missoes-v8.css?v=20261225f1" />
-<link rel="stylesheet" href="styles/pokedex-modo-v8.css?v=20261225k1" />
+<link rel="stylesheet" href="styles/pokedex-modo-v8.css?v=20261225l1" />
 <link rel="stylesheet" href="styles/sitio-v8.css?v=20261224at1" />
 <link rel="stylesheet" href="styles/guarda-roupa-v8.css?v=20261224az1" />
 <link rel="stylesheet" href="styles/life-v7.css?v=20261207n1" />
@@ -90,7 +90,6 @@
 <link rel="stylesheet" href="styles/archive-v8.css?v=20261222f1" />
 <link rel="stylesheet" href="styles/stat-chart-v7.css?v=20261127q3" />
 <link rel="stylesheet" href="styles/mobile-polish-v6.css?v=20261125m" />
-<link rel="stylesheet" href="styles/encyclopedia-device-v6.css?v=20261109-archive-2" />
 <link rel="stylesheet" href="styles/pokedex-v7.css?v=20261222f1" />
 <link rel="stylesheet" href="styles/combat-panels-v7.css?v=20261214r2" />
 <link rel="stylesheet" href="styles/destaque-v7.css?v=20261211g1" />
@@ -103,7 +102,7 @@
 <link rel="stylesheet" href="styles/types-v8.css?v=20261222i1" />
 <link rel="stylesheet" href="styles/mega-v8.css?v=20261223h1" />
 <link rel="stylesheet" href="styles/z-v8.css?v=20261223c1" />
-<link rel="stylesheet" href="styles/dex-v8.css?v=20261217h1" />
+<link rel="stylesheet" href="styles/dex-v8.css?v=20261225l1" />
 <link rel="stylesheet" href="styles/lite-mode-v8.css?v=20261221a1">
 </head>
 <body>
@@ -1155,7 +1154,7 @@
                 <div class="pokemon-stage-title">
                   <span class="pokeball-mini pokemon-stage-pokeball"></span>
                   <div>
-                    <span class="pokemon-stage-kicker">BATTLE STATUS</span>
+                    <span class="pokemon-stage-kicker">EM BATALHA</span>
                     <h2>Estágios</h2>
                   </div>
                 </div>
@@ -1481,110 +1480,49 @@
       </div>
 
       <div class="page" id="page4">
-  <section class="encyclopedia-page">
-    <header class="encyclopedia-hero">
-      <div class="encyclopedia-crest" aria-hidden="true"><span></span></div>
-      <div>
-        <div class="pokedex-led-row" aria-hidden="true"><i class="red"></i><i class="yellow"></i><i class="green"></i></div>
-        <span class="encyclopedia-hero-kicker">POKÉDEX • BANCO DE DADOS</span>
-        <h3>Enciclopédia Pokédex</h3>
-        
-      </div>
-      <div class="encyclopedia-hero-side">
-        <div class="encyclopedia-hero-stats">
-          <div class="encyclopedia-hero-stat"><span>ABILITIES</span><b id="encyclopediaAbilityCount">379</b></div>
-          <div class="encyclopedia-hero-stat"><span>MOVES</span><b id="encyclopediaMoveCount">—</b></div>
-          <div class="encyclopedia-hero-stat"><span>ARQUIVO</span><b id="encyclopediaSourceStatus">LOCAL</b></div>
-        </div>
-        <div class="pokedex-color-quick" aria-label="Cor da Pokédex">
-          <label for="pokedexColorQuick">COR DA CARCAÇA</label>
-          <input id="pokedexColorQuick" type="color" value="#e31b3d" aria-label="Escolher cor da Pokédex" />
-          <button id="pokedexFollowThemeQuick" type="button" aria-pressed="true">SEGUIR TEMA</button>
-        </div>
-
-
-
+  <section class="en9" aria-label="Enciclopédia">
+    <header class="en9-topo">
+      <h3>Enciclopédia</h3>
+      <div class="encyclopedia-mode-switch en9-abas" role="tablist" aria-label="Conteúdo da Enciclopédia">
+        <button class="active" type="button" data-ency-mode="abilities" role="tab" aria-selected="true"><i class="en9-ic ab"></i><b>Abilities</b><small id="encyclopediaAbilityCount">379</small></button>
+        <button type="button" data-en9="dominios" role="tab" aria-selected="false"><i class="en9-ic dom"></i><b>Domínios</b><small id="encyDominios">11</small></button>
+        <button type="button" data-ency-mode="moves" role="tab" aria-selected="false"><i class="en9-ic mv"></i><b>Moves</b><small id="encyclopediaMoveCount">-</small></button>
+        <button id="encyclopediaRulesBtn" type="button" role="tab" aria-selected="false"><i class="en9-ic rg"></i><b>Regras</b><small>28</small></button>
+        <button type="button" data-en9="quiz" role="tab" aria-selected="false"><i class="en9-ic qz"></i><b>Desafio</b><small id="encyRecorde">0</small></button>
       </div>
     </header>
-
     <div class="encyclopedia-console">
-      <div class="encyclopedia-toolbar">
-        <div class="encyclopedia-mode-switch" role="tablist" aria-label="Conteúdo da Enciclopédia">
-          <button class="encyclopedia-mode-btn active" type="button" data-ency-mode="abilities" role="tab" aria-selected="true">
-            <span>AB</span><span><b>Abilities</b><small>379 registros</small></span>
-          </button>
-          <button class="encyclopedia-mode-btn" type="button" data-ency-mode="moves" role="tab" aria-selected="false">
-            <span>MV</span><span><b>Moves</b><small id="encyclopediaMoveTabCount">Biblioteca</small></span>
-          </button>
-          <button class="encyclopedia-mode-btn" id="encyclopediaRulesBtn" type="button" role="tab" aria-selected="false">
-            <span>RG</span><span><b>Regras</b><small>Manual do RPG</small></span>
-          </button>
+      <div class="en9-lado">
+        <div class="en9-busca">
+          <label for="encyclopediaSearch">Buscar por nome ou efeito</label>
+          <input class="input" id="encyclopediaSearch" type="search" autocomplete="off" placeholder="Nome, efeito, geração ou Pokémon..." />
+          <button id="encyclopediaClearBtn" type="button">Limpar</button>
         </div>
-
-        <div class="encyclopedia-field">
-          <label for="encyclopediaSearch">BUSCAR NO ÍNDICE</label>
-          <div class="encyclopedia-search-wrap">
-            <input class="input encyclopedia-search" id="encyclopediaSearch" type="search" autocomplete="off" placeholder="Nome, efeito, geração ou Pokémon..." />
-          </div>
-        </div>
-
-        <div class="encyclopedia-field">
-          <label for="encyclopediaFilter">FILTRO DO BANCO</label>
-          <select class="input encyclopedia-filter" id="encyclopediaFilter"></select>
-        </div>
-
-        <button class="btn encyclopedia-clear" id="encyclopediaClearBtn" type="button" title="Limpar busca e filtros">LIMPAR</button>
+        <div class="en9-filtros" id="encyFiltros"></div>
+        <label class="en9-sel" for="encyclopediaFilter"><span>Mostrar</span><select class="input" id="encyclopediaFilter"></select></label>
+        <div class="encyclopedia-alphabet en9-abc" id="encyclopediaAlphabet" aria-label="Filtro alfabético"></div>
+        <div class="en9-indice"><b id="encyclopediaIndexTitle">Abilities</b><span id="encyclopediaResultCount" aria-live="polite">379 REGISTROS</span></div>
+        <div class="encyclopedia-list" id="encyclopediaList"></div>
       </div>
-
-      <div class="encyclopedia-alphabet" id="encyclopediaAlphabet" aria-label="Filtro alfabético"></div>
-
-      <div class="encyclopedia-content">
-        <aside class="encyclopedia-index">
-          <div class="encyclopedia-index-head">
-            <b id="encyclopediaIndexTitle">ÍNDICE DE ABILITIES</b>
-            <span id="encyclopediaResultCount" aria-live="polite">379 REGISTROS</span>
-          </div>
-          <div class="dex-archive-controls" role="group" aria-label="Controles do índice">
-            <button class="dex-chip" type="button" data-archive="prev" aria-label="Registro anterior">▲</button>
-            <button class="dex-chip" type="button" data-archive="next" aria-label="Próximo registro">▼</button>
-            <button class="dex-chip" type="button" data-archive="open">A · VER REGISTRO</button>
-          </div>
-          <div class="encyclopedia-list" id="encyclopediaList"></div>
-        </aside>
-
-        <div class="pokedex-hinge" aria-hidden="true"><i></i><i></i><i></i></div>
-
-        <section class="dex-archive-visor" aria-label="Visor da Enciclopédia">
-          <div class="dex-archive-head">
-            <span class="dex-top-leds" aria-hidden="true"><i class="r"></i><i class="y"></i><i class="g"></i></span>
-            <div><span class="dex-device-title">VISOR DO RPG</span><b id="dexArchiveName" aria-live="polite">Selecione um registro</b></div>
-            <div class="dex-archive-actions" role="group" aria-label="Áudio da Enciclopédia">
-              <button class="dex-chip" type="button" data-archive="voice" aria-pressed="false">B · LER</button>
-              <button class="dex-chip" type="button" data-archive="sound" aria-pressed="true">♪ SOM</button>
-            </div>
-          </div>
-          <div class="dex-archive-display">
-            <div class="dex-screen-grid" aria-hidden="true"></div>
-            <div class="dex-archive-sweep" aria-hidden="true"></div>
-            <article class="encyclopedia-reader" id="encyclopediaReader" aria-label="Ficha do registro" tabindex="0">
-              <div class="encyclopedia-open-book">
-                <section class="encyclopedia-paper">
-                  <span class="encyclopedia-volume-label">TELA DE IDENTIFICAÇÃO</span>
-                  <div class="encyclopedia-emblem">DEX</div>
-                  <h2>Selecione um registro</h2>
-                  <div class="encyclopedia-page-number">AGUARDANDO</div>
-                </section>
-                <section class="encyclopedia-paper">
-                  <h3>Banco de Combate</h3>
-                  <p>Escolha uma Ability ou um Move no visor ao lado para abrir os dados completos.</p>
-                  <div class="encyclopedia-page-number">SISTEMA H&amp;H</div>
-                </section>
-              </div>
-            </article>
-          </div>
-        </section>
-      </div>
+      <section class="dex-archive-visor en9-visor" aria-label="Registro aberto">
+        <div class="en9-barra">
+          <button type="button" data-en9="volta" aria-label="Registro que você viu antes" title="Voltar">◀</button>
+          <b id="dexArchiveName" aria-live="polite">Selecione um registro</b>
+          <button type="button" data-archive="prev" aria-label="Registro anterior" title="Anterior">▲</button>
+          <button type="button" data-archive="next" aria-label="Próximo registro" title="Próximo">▼</button>
+          <button type="button" data-en9="sorte" title="Abrir um registro qualquer">Sorteio</button>
+          <button type="button" data-archive="voice" aria-pressed="false">Ouvir</button>
+          <button type="button" data-archive="sound" aria-pressed="true">Som</button>
+          <button type="button" data-archive="open" hidden>Ver</button>
+        </div>
+        <div class="dex-archive-sweep" aria-hidden="true"></div>
+        <article class="encyclopedia-reader" id="encyclopediaReader" aria-label="Ficha do registro" tabindex="0"></article>
+      </section>
     </div>
+    <footer class="en9-pe">
+      <span hidden id="encyclopediaMoveTabCount"></span><span hidden id="encyclopediaSourceStatus"></span>
+      <label for="pokedexColorQuick">Cor da carcaça</label><input id="pokedexColorQuick" type="color" value="#e31b3d" aria-label="Escolher cor da Pokédex" /><button id="pokedexFollowThemeQuick" type="button" aria-pressed="true">Seguir tema</button>
+    </footer>
   </section>
 </div>
 
@@ -1950,7 +1888,7 @@
       <section class="gimmick-modern-hero">
         <div class="gimmick-modern-hero-symbol">✦</div>
         <div>
-          <small>TERA SYSTEM</small>
+          <small>TERASTALIZAÇÃO</small>
           <h3>Reescreva a tipagem em combate</h3>
           <p>Transforma o Pokémon em monotipo do Tera Type escolhido e concede STAB duplo (+2 dados) aos golpes desse tipo.</p>
         </div>
@@ -2403,6 +2341,7 @@
 <script src="scripts/app-core.js?v=20261225b1"></script>
 <script src="scripts/effects-pt-data-v8.js?v=20261217h1"></script>
 <script src="scripts/effects-pt-v8.js?v=20261217h1"></script>
+<script src="scripts/effects-novos-v8.js?v=20261225l1" defer></script>
 <script src="scripts/domains-v8.js?v=20261224an1"></script>
 <script src="scripts/mega-stone-v8.js?v=20261223c1"></script>
 <script src="scripts/z-crystals-v8.js?v=20261223c1"></script>
@@ -2411,9 +2350,9 @@
   <script src="scripts/pokedex-gm-bridge.js?v=20261224ac1" defer></script>
   <!-- V6: animações da ficha e Pokédex como aparelho -->
   <script src="scripts/sheet-motion-v6.js?v=20261125m" defer></script>
-  <script src="scripts/dex-arte-v8.js?v=20261225j1" defer></script>
-  <script src="scripts/pokedex-device-v6.js?v=20261225j1" defer></script>
-  <script src="scripts/encyclopedia-device-v6.js?v=20261109-archive" defer></script>
+  <script src="scripts/dex-arte-v8.js?v=20261225l1" defer></script>
+  <script src="scripts/pokedex-device-v6.js?v=20261225l1" defer></script>
+  <script src="scripts/encyclopedia-device-v6.js?v=20261225l1-archive" defer></script>
   <script src="scripts/pixel-icons-v8.js?v=20261224ar1" defer></script>
   <script src="scripts/classic-ui-v6.js?v=20261222f1" defer></script>
   <script src="scripts/pc-core-v8.js?v=20261223g1" defer></script>
@@ -2506,7 +2445,7 @@
   <script src="scripts/types-v8.js?v=20261224ai1" defer></script>
   <script src="scripts/mega-v8.js?v=20261223h1" defer></script>
   <script src="scripts/z-move-v8.js?v=20261223c1" defer></script>
-  <script src="scripts/dex-v8.js?v=20261217h1" defer></script>
+  <script src="scripts/dex-v8.js?v=20261225l1" defer></script>
   <script src="scripts/gm-patch-v8.js?v=20261223f1" defer></script>
   <script src="scripts/mesa-v7.js?v=20261224ab1" defer></script>
   <script src="scripts/gm-panel-v8.js?v=20261223at1" defer></script>
@@ -2534,7 +2473,7 @@
   <script src="scripts/sitio-v8.js?v=20261225e1" defer></script>
   <script src="scripts/sitio-scene-v8.js?v=20261224az1" defer></script>
   <script src="scripts/profiles-v7.js?v=20261217f1" defer></script>
-  <script src="scripts/dex-library-v7.js?v=20261218b1" defer></script>
+  <script src="scripts/dex-library-v7.js?v=20261225l1" defer></script>
   <script src="scripts/mobile-polish-v6.js?v=20261125m" defer></script>
 </body>
 </html>

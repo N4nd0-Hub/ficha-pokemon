@@ -1,86 +1,74 @@
-/* Enciclopédia Pokédex — V8 (visor novo, índice colorido, alfabeto compacto) */
-
-/* alfabeto: uma faixa de teclas pequenas */
-#page4 .encyclopedia-alphabet{display:flex!important;flex-wrap:wrap;gap:4px!important;padding:8px 10px!important}
-#page4 .encyclopedia-letter{flex:1 0 30px;min-width:30px!important;height:30px!important;padding:0!important;border-radius:8px!important;font-size:11px!important;
-  box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 2px 0 rgba(0,0,0,.35)!important;transition:transform .1s}
-#page4 .encyclopedia-letter[data-ency-letter="all"]{flex:0 0 72px}
-#page4 .encyclopedia-letter:hover{transform:translateY(-2px)}
-#page4 .encyclopedia-letter.active{transform:translateY(1px);box-shadow:inset 0 3px 0 rgba(0,0,0,.25)!important}
-
-/* índice */
-#page4 .encyclopedia-index-head{display:flex;align-items:center;gap:8px}
-#page4 .encyclopedia-index-head #encyclopediaResultCount{margin-left:auto}
-#page4 .dx8-rand{width:30px;height:30px;border:2px solid rgba(255,255,255,.35);border-radius:8px;background:rgba(255,255,255,.08);cursor:pointer;font-size:15px;transition:transform .2s}
-#page4 .dx8-rand:hover{transform:rotate(20deg) scale(1.1)}
-#page4 .encyclopedia-entry{--tc:#4fb0e8;position:relative;border-left:5px solid var(--tc)!important;transition:transform .12s,background .12s!important;
-  background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 18%,transparent),transparent 60%)!important}
-#page4 .encyclopedia-entry:hover{transform:translateX(4px)}
-#page4 .encyclopedia-entry.active{background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 40%,transparent),color-mix(in srgb,var(--tc) 10%,transparent))!important;box-shadow:0 0 0 2px var(--tc),0 0 14px color-mix(in srgb,var(--tc) 50%,transparent)!important}
-#page4 .encyclopedia-entry-code{border-color:var(--tc)!important;color:#fff!important;background:color-mix(in srgb,var(--tc) 55%,#10141e)!important}
-#page4 .encyclopedia-entry-code.dx8-code{font-size:15px!important}
-
-/* visor */
-#page4 .encyclopedia-reader{padding:14px!important}
-.dx8{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:16px;align-items:start;color:#e8f4ff}
-.dx8.in{animation:dx8Boot .45s steps(6)}
-@keyframes dx8Boot{0%{opacity:0;filter:brightness(2) saturate(0)}50%{opacity:1;filter:brightness(1.6)}100%{filter:none}}
-.dx8-empty{display:grid;place-items:center;min-height:260px;font:700 12px var(--cl-pixel,monospace);color:#9fd8ff;letter-spacing:.08em}
-.dx8-blink{animation:dx8Blink 1s steps(1) infinite;margin-right:6px}
-@keyframes dx8Blink{50%{opacity:0}}
-
-/* tela de identificação */
-.dx8 .dx8-id{position:relative;display:grid;justify-items:center;gap:10px;padding:14px 14px 16px;border:3px solid #0b0f18;border-radius:16px;overflow:hidden;
-  background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--tc) 55%,#fff) 0%,color-mix(in srgb,var(--tc) 70%,#0b1220) 45%,#0b1220 100%);
-  box-shadow:inset 0 0 0 3px rgba(255,255,255,.12),0 5px 0 #0b0f18}
-.dx8-id::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
-.dx8-id::after{content:"";position:absolute;left:-40%;top:-20%;width:60%;height:140%;transform:rotate(18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);animation:dx8Sweep 4.5s ease-in-out infinite;pointer-events:none}
-@keyframes dx8Sweep{0%,60%{left:-60%}100%{left:130%}}
-.dx8-id>*{position:relative;z-index:1}
-.dx8-top{width:100%;display:flex;justify-content:space-between;align-items:center;gap:6px}
-.dx8-kind{padding:3px 8px;border:2px solid rgba(0,0,0,.5);border-radius:6px;background:rgba(0,0,0,.35);font:700 9px var(--cl-pixel,monospace);letter-spacing:.08em}
-.dx8-no{font:700 12px var(--cl-pixel,monospace);text-shadow:0 2px 0 rgba(0,0,0,.5)}.dx8-no i{font-style:normal;opacity:.6;font-size:9px}
-#page4 .dx8 .dx8-emblem{width:118px;height:118px;display:grid;place-items:center;border-radius:50%!important;border:4px solid #0b0f18;
-  background:radial-gradient(circle at 38% 30%,color-mix(in srgb,var(--tc) 30%,#fff) 0%,var(--tc) 55%,color-mix(in srgb,var(--tc) 60%,#000) 100%)!important;
-  box-shadow:0 0 0 6px rgba(255,255,255,.12),0 0 28px color-mix(in srgb,var(--tc) 70%,transparent),inset 0 -8px 0 rgba(0,0,0,.2);animation:dx8Float 3s ease-in-out infinite}
-@keyframes dx8Float{50%{transform:translateY(-5px)}}
-.dx8-emblem span,.dx8-emblem .dx8-cat{font-style:normal;font-size:54px;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.4);animation:dx8Spin 8s linear infinite}
-@keyframes dx8Spin{to{transform:rotate(360deg)}}
-.dx8-emblem .dx8-cat.status{animation:none}
-.dx8-name{margin:0;max-width:100%;text-align:center;font:400 clamp(15px,1.5vw,21px) var(--cl-title,var(--cl-pixel,monospace));color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.5);line-height:1.15;word-break:break-word}
-.dx8-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
-.dx8-tags>span{padding:3px 9px;border:2px solid rgba(0,0,0,.45);border-radius:99px;background:rgba(255,255,255,.88);color:#1a2030;font:700 9.5px var(--cl-pixel,monospace)}
-.dx8-tags>span.gold{background:linear-gradient(#fff3b8,#ffd23f)}
-.dx8-tags>span.ty{padding:0;border:0;background:none}
-.dx8-tags>span.cat{color:#fff}.dx8-tags .cat.physical{background:#e8613a}.dx8-tags .cat.special{background:#4f6fe0}.dx8-tags .cat.status{background:#8a8f9c}
-
-/* dados */
-.dx8-data{display:grid;gap:12px;min-width:0}
-.dx8-box{padding:12px 14px;border:3px solid #0b0f18;border-radius:14px;background:linear-gradient(180deg,#0f2a20,#0b1d17);box-shadow:inset 0 0 0 2px rgba(120,255,170,.12),0 4px 0 #0b0f18;position:relative;overflow:hidden}
-.dx8-box::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px)}
-.dx8-box h4{position:relative;margin:0 0 8px;font:700 10px var(--cl-pixel,monospace);letter-spacing:.1em;color:#7dffb0;text-shadow:0 0 6px rgba(125,255,176,.5)}
-.dx8-box p{position:relative;margin:0;font:600 14px/1.55 system-ui,sans-serif;color:#d9ffe8;white-space:pre-line}
-.dx8-box.small p{font-size:12.5px;color:#b9e8cc}
-.dx8-text.typing::after{content:"▌";animation:dx8Blink .5s steps(1) infinite;color:#7dffb0}
-.dx8-loading{color:#9fd8ff!important}
-.dx8-dots i{font-style:normal;animation:dx8Blink 1s steps(1) infinite}.dx8-dots i:nth-child(2){animation-delay:.33s}.dx8-dots i:nth-child(3){animation-delay:.66s}
-.dx8-gauges{display:grid;gap:8px;padding:12px 14px;border:3px solid #0b0f18;border-radius:14px;background:#111826;box-shadow:0 4px 0 #0b0f18}
-.dx8-gauges>div{display:grid;grid-template-columns:78px minmax(0,1fr) auto;align-items:center;gap:10px}
-.dx8-gauges small{font:700 9.5px var(--cl-pixel,monospace);color:#9fb3cc;letter-spacing:.08em}
-.dx8-gauges b{font:700 13px var(--cl-pixel,monospace);color:#fff;min-width:52px;text-align:right}
-.dx8-gb{height:14px;border:2px solid #000;border-radius:8px;background:#232c3e;overflow:hidden}
-.dx8-gb i{display:block;height:100%;background:linear-gradient(90deg,#ffb347,#ff5f3a);box-shadow:inset 0 3px 0 rgba(255,255,255,.3);transform-origin:left;animation:dx8Grow .7s cubic-bezier(.3,1.3,.5,1) both}
-.dx8-gb.acc i{background:linear-gradient(90deg,#7fd6ff,#3f8fe8)}
-@keyframes dx8Grow{from{transform:scaleX(0)}}
-.dx8-chips{display:flex;flex-wrap:wrap;gap:5px}
-.dx8-chips span{padding:3px 9px;border:2px solid #0b0f18;border-radius:99px;background:#1d2a40;color:#cfe6ff;font:700 9.5px var(--cl-pixel,monospace)}
-.dx8-actions{display:flex;flex-wrap:wrap;gap:8px}
-#page4 .dx8-btn{display:inline-flex!important;align-items:center;gap:6px;min-height:38px;padding:8px 14px!important;border:3px solid #0b0f18!important;border-radius:12px!important;font:700 10.5px var(--cl-pixel,monospace)!important;cursor:pointer;
-  background:linear-gradient(#2f3a52,#1d2538)!important;color:#e8f4ff!important;box-shadow:0 4px 0 #0b0f18!important;transition:transform .12s}
-#page4 .dx8-btn:hover{transform:translateY(-2px)}#page4 .dx8-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0b0f18!important}
-#page4 .dx8-btn.go{background:linear-gradient(#5fe08a,#2fae58)!important;color:#08210f!important}
-#page4 .dx8-btn.ghost{background:linear-gradient(#e8eef8,#c4cedd)!important;color:#1a2030!important}
-#page4 .dx8-btn:disabled{opacity:.5;cursor:wait}
-
-@media (max-width:980px){.dx8{grid-template-columns:1fr}#page4 .dx8 .dx8-emblem{width:96px;height:96px}.dx8-emblem span,.dx8-emblem .dx8-cat{font-size:44px}}
-@media (prefers-reduced-motion:reduce){.dx8 *{animation:none!important}}
+/* Enciclopédia — V8, tela nova (scripts/dex-v8.js). Peças --px-* de scripts/dex-arte-v8.js: 1 ponto = 3 px */
+#page4{--pf:"Silkscreen",ui-monospace,monospace;--ink:#0b0f18;color:#e4f8ff}
+html:not([data-sheet-mode="pokedex"]) #page4.active{border:18px solid!important;border-image:var(--px-casco) 8/24px stretch!important;border-radius:0!important;box-shadow:none!important;background:#081a26 var(--px-grade) 0 0/72px 72px padding-box!important;padding:0!important;image-rendering:pixelated}
+#page4.page::before,#page4.page::after{display:none!important}
+#page4 .en9{padding:14px clamp(8px,1.4vw,18px) 16px;font:400 14px/1.45 var(--pf);letter-spacing:0;image-rendering:pixelated}
+#page4 .en9 *{letter-spacing:0;box-sizing:border-box}
+#page4 .en9 :is(button,input,select):focus-visible,#page4 .encyclopedia-reader:focus-visible{outline:3px solid #ffd84c!important;outline-offset:2px}
+/* botões */
+#page4 .en9 :is(.en9-abas button,.en9-barra button,.en9-bt,.en9-play,.en9-cats button,.en9-busca button,.encyclopedia-letter,.en9-pe button,.encyclopedia-rule-navigation button,.en9-op button){display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:42px;margin:0;padding:0 3px 2px!important;border:9px solid!important;border-image:var(--px-tecla) 4 fill/12px stretch!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#d8f0f8!important;font:400 13px/1.15 var(--pf)!important;text-shadow:none!important;text-transform:none;transform:none!important;cursor:pointer;image-rendering:pixelated;transition:none!important}
+#page4 .en9 :is(.en9-abas button,.en9-barra button,.en9-bt,.en9-play,.en9-cats button,.en9-busca button,.encyclopedia-letter,.en9-pe button,.encyclopedia-rule-navigation button,.en9-op button):hover:not(:disabled){filter:brightness(1.28)}
+#page4 .en9 :is(.en9-abas button,.en9-barra button,.en9-bt,.en9-play,.en9-cats button,.encyclopedia-letter,.en9-op button):active:not(:disabled){border-image-source:var(--px-tecla-p)!important}
+#page4 .en9 button:disabled{opacity:.45;cursor:default}
+#page4 .en9 :is(.en9-abas button.active,.en9-cats button[aria-pressed=true],.encyclopedia-letter.active,.en9-bt[aria-pressed=true]){border-image-source:var(--px-tecla-on)!important;color:#fff!important}
+#page4 .en9 :is(.en9-bt.ouro,.en9-play){border-image-source:var(--px-tecla-ouro)!important;color:#3c220c!important}
+/* topo */
+.en9-topo{display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap;margin-bottom:12px}#page4 .en9-topo h3{margin:0;font:400 26px/1 var(--pf)!important;color:#fff!important;text-shadow:3px 3px #02060c}
+#page4 .en9-abas{display:flex!important;flex-wrap:wrap;flex:1 1 520px;gap:4px;margin:0;padding:0;border:0;background:none;box-shadow:none}#page4 .en9 .en9-abas button{flex:1 1 auto;min-height:51px;font-size:15px!important}.en9-abas b{font-weight:400}#page4 .en9-abas small{font:400 12px var(--pf);opacity:.8;color:inherit}
+.en9-ic{flex:none;width:27px;height:27px;background:center/contain no-repeat;image-rendering:pixelated}.en9-ic.ab{background-image:var(--px-lente)}.en9-ic.mv{background:url(../assets/types/emblems.png) 20% 0/600% 300%}.en9-ic.dom{background:url(../assets/types/emblems.png) 40% 100%/600% 300%}.en9-ic.rg{background-image:url(../assets/paineis/pergaminho.png)}.en9-ic.qz{background-image:url(../assets/paineis/taca1.png)}
+/* corpo */
+#page4 .encyclopedia-console{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:14px;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;clip-path:none!important}#page4 .encyclopedia-console::before,#page4 .encyclopedia-console::after{display:none!important}
+.en9-lado{display:grid;align-content:start;gap:8px;min-width:0}
+.en9-busca{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 5px}.en9-busca label{grid-column:1/-1;font-size:12px;color:#8ce4ff}
+#page4 .en9 :is(input[type=search],select){width:100%;min-width:0;height:42px;min-height:42px;margin:0;padding:0 4px!important;border:9px solid!important;border-width:6px 9px!important;border-image:var(--px-vidro) 4 fill/12px stretch!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#fff!important;font:400 14px var(--pf)!important}#page4 .en9 ::placeholder{color:#7cacbc;opacity:1}#page4 .en9 select option{background:#081a26;color:#fff}
+.en9-sel{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;font-size:12px;color:#8ce4ff}#page4[data-en9=dominios] .en9 :is(.en9-sel,.en9-abc,.en9-filtros),#page4[data-en9=rules] .en9 .en9-abc,#page4[data-en9=quiz] .en9-lado,#page4 .en9 [data-archive=open]{display:none!important}
+#page4 .en9-filtros{display:grid;gap:6px}.en9-filtros:empty{display:none!important}.en9-tipos{display:grid;grid-template-columns:repeat(9,1fr);gap:3px}#page4 .en9-tipos button{display:grid;place-items:center;padding:2px;border:0;background:none;cursor:pointer;opacity:.75}#page4 .en9-tipos button:hover{opacity:1}#page4 .en9-tipos button[aria-pressed=true]{opacity:1;background:#ffd84c}.en9-tipos:has([aria-pressed=true]) button[aria-pressed=false]{opacity:.38}
+.en9-cats{display:flex;flex-wrap:wrap;gap:3px}#page4 .en9 .en9-cats button{flex:1;min-height:36px;font-size:12px!important}
+.en9-gema{display:inline-block;flex:none;width:var(--s);height:var(--s);background:url(../assets/types/emblems.png) calc(var(--gx)*20%) calc(var(--gy)*50%)/600% 300% no-repeat;image-rendering:pixelated}.en9-sim{flex:none;image-rendering:pixelated;display:block}
+#page4 .en9-abc{display:grid!important;grid-template-columns:repeat(9,1fr);gap:2px!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}#page4 .en9 .encyclopedia-letter{width:auto!important;min-width:0!important;height:30px!important;min-height:30px;padding:0!important;border-width:4px!important;border-image-width:9px!important;font-size:12px!important}#page4 .en9 .encyclopedia-letter:first-child{grid-column:1/-1}
+.en9-indice{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:2px}.en9-indice b{font:400 16px var(--pf);color:#ffd84c}.en9-indice span{font-size:12px;color:#8ce4ff}
+#page4 .encyclopedia-list{height:clamp(320px,62vh,660px)!important;max-height:none!important;overflow:auto;display:grid!important;grid-auto-rows:max-content;align-content:start;gap:3px!important;margin:0!important;padding:0 4px 0 0!important;border:9px solid!important;border-image:var(--px-vidro) 4 fill/12px stretch!important;border-radius:0!important;background:none!important;box-shadow:none!important;scrollbar-color:#3c7c94 #081a26}
+#page4 .encyclopedia-list .encyclopedia-entry{display:grid!important;grid-template-columns:36px minmax(0,1fr) 12px!important;align-items:center;gap:9px!important;width:100%;min-height:50px!important;margin:0!important;padding:5px 7px!important;border:0!important;border-radius:0!important;clip-path:none!important;background:#102c3c!important;box-shadow:inset 3px 0 var(--tc,#4fb0e8)!important;color:#fff!important;text-align:left;cursor:pointer;transform:none!important;transition:none!important}
+#page4 .encyclopedia-entry::before,#page4 .encyclopedia-entry::after{display:none!important}#page4 .encyclopedia-list .encyclopedia-entry:hover{background:#1c4c60!important}#page4 .encyclopedia-list .encyclopedia-entry.active{background:#1c6c94!important;box-shadow:inset 0 0 0 3px #ffd84c!important}
+#page4 .encyclopedia-entry-code{display:grid!important;place-items:center;width:36px!important;height:36px!important;border:0!important;background:none!important;box-shadow:none!important;color:#ffd84c!important;font:400 13px var(--pf)!important}#page4 .encyclopedia-entry-title{display:block;font:400 14px/1.2 var(--pf)!important;color:#fff!important;white-space:normal}#page4 .encyclopedia-entry-meta{display:block;font:400 11.5px/1.3 var(--pf)!important;color:#a4d0e0!important;opacity:1!important;white-space:normal}#page4 .encyclopedia-entry-arrow{font-size:0!important}#page4 .encyclopedia-entry.fav .encyclopedia-entry-arrow::after{content:"★";font-size:15px;color:#ffd84c}
+#page4 .encyclopedia-rule-group-label{padding:9px 6px 3px!important;border:0!important;background:none!important;font:400 13px var(--pf)!important;color:#ffd84c!important}#page4 :is(.encyclopedia-empty,.encyclopedia-limit-note){font:400 13px/1.5 var(--pf)!important;color:#a4d0e0!important;border:0!important;background:none!important;padding:10px!important}
+/* registro */
+#page4 .en9-visor{position:relative;min-width:0;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;clip-path:none!important}#page4 .en9-visor::before,#page4 .en9-visor::after{display:none!important}
+.en9-barra{display:flex;flex-wrap:wrap;align-items:center;gap:3px;margin-bottom:6px}#page4 #dexArchiveName{flex:1 1 180px;margin:0 8px;font:400 18px/1.2 var(--pf)!important;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dex-archive-sweep{position:absolute;left:9px;right:9px;top:60px;height:60px;pointer-events:none;opacity:0;background:repeating-linear-gradient(0deg,#3cb4f044 0 3px,transparent 3px 6px)}
+#page4 .encyclopedia-reader{display:block!important;place-items:stretch!important;text-align:left!important;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;min-height:460px!important;margin:0!important;padding:10px!important;overflow:visible!important;border:9px solid!important;border-image:var(--px-vidro) 4 fill/12px stretch!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#e4f8ff}#page4 .encyclopedia-reader::before,#page4 .encyclopedia-reader::after{display:none!important}
+.en9-reg{width:100%;justify-self:stretch;display:grid;gap:12px}.en9-reg.entra{animation:en9In .3s steps(5)}@keyframes en9In{from{opacity:0;transform:translateY(12px)}}
+.en9-capa{display:flex;align-items:center;gap:16px;padding:12px 16px;background:repeating-linear-gradient(45deg,#0000 0 12px,#fff1 12px 24px),linear-gradient(90deg,color-mix(in srgb,var(--tc) 72%,#0c1020) 0 40%,color-mix(in srgb,var(--tc) 52%,#0c1020) 40% 72%,color-mix(in srgb,var(--tc) 34%,#0c1020) 72%);box-shadow:inset 0 3px #fff4,inset 0 -6px #0004,0 0 0 3px var(--ink)}
+.en9-selo{flex:none;display:grid;place-items:center;width:108px;height:108px;background:#0b0f18;box-shadow:inset 0 0 0 3px #fff3;animation:en9Bob 2.4s steps(4) infinite}@keyframes en9Bob{50%{transform:translateY(-6px)}}
+#page4 .en9-capa h2{margin:0;font:400 clamp(20px,2.4vw,32px)/1.1 var(--pf)!important;color:#fff!important;text-shadow:3px 3px var(--ink);overflow-wrap:anywhere}#page4 .en9-capa p{margin:6px 0 0;font:400 14px/1.3 var(--pf);color:#fff;text-shadow:2px 2px var(--ink)}
+#page4 .en9-cx{margin:0;padding:12px 14px;background:#0e2838;box-shadow:inset 0 3px #1c4c60,inset 0 -3px #061420}#page4 .en9-cx h4{margin:0 0 9px;font:400 16px var(--pf)!important;color:#ffd84c!important}.en9-cx h4 small{font:400 12px var(--pf);color:#8ce4ff}#page4 .en9-cx>p{margin:0 0 4px;font:500 15px/1.55 Inter,system-ui,sans-serif;color:#e4f8ff}
+/* leitura: uma ideia por ficha */
+.en9-ler{list-style:none;margin:0;padding:0;display:grid;gap:6px}.en9-ler li{display:grid;grid-template-columns:33px minmax(0,1fr);gap:12px;align-items:start;padding:9px 12px;background:#14384a;box-shadow:inset 3px 0 #2c7c98}.en9-reg.entra .en9-ler li{animation:en9In .3s steps(4) calc(var(--i)*45ms) backwards}#page4 .en9-ler p{margin:0;padding-top:4px;font:500 15.5px/1.6 Inter,system-ui,sans-serif;color:#f0fbff;max-width:72ch}#page4 .en9-ler b{font-weight:800;color:#ffe48c}
+#page4 .en9-termo{display:inline;padding:0 3px;border:0;border-bottom:3px dotted #8ce4ff;background:none;color:#a4ecff;font:inherit;font-weight:700;cursor:help}#page4 .en9-termo:hover{background:#8ce4ff;color:#082030}
+.en9-dica{list-style:none;position:relative;margin:0 0 6px 45px;padding:12px 44px 12px 14px;background:#fff0c4;color:#3c220c;box-shadow:0 0 0 3px var(--ink),inset 0 -4px #dcb468;animation:en9In .2s steps(3)}#page4 .en9-dica>b{color:#84202c!important;font:400 16px var(--pf)}#page4 .en9-dica p{margin:4px 0 9px;font:500 14.5px/1.5 Inter,system-ui,sans-serif;color:#3c220c}#page4 .en9-fx{position:absolute;right:6px;top:6px;width:34px;height:34px;border:0;background:none;color:#84202c;font:400 24px var(--pf);cursor:pointer}
+/* telinha */
+.en9-palco{position:relative;padding:9px;border:9px solid;border-width:9px 12px 12px;border-image:var(--px-bezel) 9 fill/27px stretch;image-rendering:pixelated}
+#page4 .en9-campo{position:relative;width:100%;margin:0!important;aspect-ratio:auto!important;height:clamp(220px,25vw,350px);max-height:none!important;border:6px solid var(--ink)!important;border-radius:0!important;box-shadow:none!important;overflow:hidden}
+#page4 .en9-campo .ar7-mon.me{left:12%;bottom:8%;width:26%;height:66%}#page4 .en9-campo .ar7-mon.foe{right:14%;top:auto;bottom:22%;width:19%;height:52%}#page4 .en9-campo .boneco img{image-rendering:pixelated;animation:none!important}
+#page4 .en9 .en9-play{position:absolute;right:24px;bottom:26px;z-index:20}
+/* medidores */
+.en9-med{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px 22px;padding:12px 14px;background:#0e2838;box-shadow:inset 0 3px #1c4c60}.en9-med>div{display:grid;grid-template-columns:1fr auto;gap:4px 8px}.en9-med small{font:400 13px var(--pf);color:#8ce4ff}.en9-med b{font:400 18px var(--pf);color:#fff;grid-row:1;grid-column:2}.en9-gb{grid-column:1/-1;display:grid;grid-template-columns:repeat(10,1fr);gap:3px;padding:3px;background:var(--ink)}.en9-gb i{height:15px;background:#1c3444}.en9-gb .on{background:#ff8a4c;box-shadow:inset 0 4px #ffc48c,inset 0 -4px #b8482c}.en9-gb.ac .on{background:#3cb4f0;box-shadow:inset 0 4px #a4e4ff,inset 0 -4px #1c74c4}.en9-gb.pp .on{background:#5cc85c;box-shadow:inset 0 4px #b4f0a4,inset 0 -4px #2c8444}#page4 .en9-pri{grid-column:1/-1;display:flex;align-items:center;gap:9px;margin:0;font:400 14px var(--pf);color:#fff}
+.en9-tags{display:flex;flex-wrap:wrap;gap:6px}.en9-tags span{padding:5px 10px;background:#1c4c60;box-shadow:inset 0 -3px #0e2838;font-size:13px;color:#fff}
+.en9-contra{display:flex;flex-wrap:wrap;gap:8px 24px}#page4 .en9-contra p{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:0}.en9-contra b{min-width:44px;padding:5px 6px;background:#2c7c44;font:400 16px var(--pf);text-align:center}.en9-contra .m b{background:#94602c}.en9-contra .z b{background:#5c4484}
+.en9-mons{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:5px}#page4 .en9-mons>*{position:relative;display:grid;justify-items:center;padding:5px 3px 7px;border:0;background:#14384a;color:#fff;font:400 12px var(--pf);cursor:default}#page4 .en9-mons button{cursor:pointer}#page4 .en9-mons button:hover{background:#1c6c94}.en9-mons img{width:72px;height:72px;object-fit:contain;image-rendering:pixelated}.en9-mons button:hover img{animation:en9Bob .5s steps(3) infinite}.en9-mons small{font:400 12px/1.2 var(--pf);text-align:center}.en9-mons em{position:absolute;left:3px;top:3px;padding:1px 4px;background:#5c4484;font:400 10px var(--pf)}#page4 .en9-mons+.en9-bt{margin-top:8px}
+.en9-par{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:5px}#page4 .en9-par button{display:flex;align-items:center;gap:8px;padding:7px 10px;border:0;background:#14384a;color:#fff;font:400 13px var(--pf);text-align:left;cursor:pointer}#page4 .en9-par button:hover{background:#1c6c94}.en9-par b{flex:1;font-weight:400}.en9-par small{font:400 14px var(--pf);color:#ffd84c}
+.en9-acoes{display:flex;flex-wrap:wrap;gap:4px}#page4 .en9 .en9-acoes .en9-bt{min-height:46px;font-size:14px!important}
+#page4 :is(.en9-vazio,.en9-esp){margin:0;padding:20px 6px;font:400 16px var(--pf)!important;color:#8ce4ff!important}.en9-esp i{font-style:normal;animation:en9Pisca 1s steps(1) infinite}@keyframes en9Pisca{50%{opacity:0}}
+/* desafio */
+#page4[data-en9=quiz] .encyclopedia-console{grid-template-columns:minmax(0,1fr)}#page4[data-en9=quiz] .en9-barra{display:none}.en9-op{display:grid;grid-template-columns:1fr 1fr;gap:6px}#page4 .en9 .en9-op button{min-height:63px;font-size:17px!important}#page4 .en9 .en9-op button:disabled{opacity:.6}#page4 .en9 .en9-op .certo{opacity:1!important;filter:hue-rotate(-75deg) saturate(1.5);border-image-source:var(--px-tecla-on)!important}#page4 .en9 .en9-op .errado{opacity:1!important;border-image-source:var(--px-tecla-p)!important;color:#ff9c8c!important;text-decoration:line-through}#page4 .en9-fim{margin:0;font:400 22px var(--pf);color:#ffd84c}
+/* regras */
+#page4 .encyclopedia-open-book{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;transform:none!important}#page4 .encyclopedia-open-book::before,#page4 .encyclopedia-open-book::after{display:none!important}
+#page4 .encyclopedia-paper{min-height:0!important;margin:0!important;padding:14px 16px!important;border:0!important;border-radius:0!important;clip-path:none!important;background:#0e2838!important;box-shadow:inset 0 3px #1c4c60!important;color:#e4f8ff!important}#page4 .encyclopedia-paper::before,#page4 .encyclopedia-paper::after{display:none!important}
+#page4 .encyclopedia-rule-cover{background:repeating-linear-gradient(45deg,#0000 0 12px,#fff1 12px 24px),#7c4c1c!important;box-shadow:inset 0 3px #fff4,inset 0 -6px #0004,0 0 0 3px var(--ink)!important;text-align:left!important;display:block!important}#page4 .encyclopedia-rule-cover h2{margin:4px 0 8px!important;font:400 clamp(20px,2.4vw,30px)/1.15 var(--pf)!important;color:#fff!important;text-shadow:3px 3px var(--ink)!important;text-align:left!important}#page4 :is(.encyclopedia-volume-label){display:none!important}#page4 :is(.encyclopedia-rule-order,.encyclopedia-chip){display:inline-block;padding:4px 9px!important;border:0!important;border-radius:0!important;background:var(--ink)!important;color:#ffd84c!important;font:400 12px var(--pf)!important}
+#page4 .encyclopedia-rule-summary{margin:10px 0!important;padding:10px 14px!important;border:0!important;border-radius:0!important;background:#fff0c4!important;color:#3c220c!important;font:600 15px/1.5 Inter,system-ui,sans-serif!important}#page4 .encyclopedia-rule-summary b{display:block;font:400 14px var(--pf)!important;color:#84202c!important}#page4 .encyclopedia-rule-navigation{display:flex!important;justify-content:space-between;gap:8px;margin:8px 0 0!important}
+#page4 .encyclopedia-rule-prose{max-width:none!important;font:500 15.5px/1.65 Inter,system-ui,sans-serif!important;color:#f0fbff!important}#page4 .encyclopedia-rule-prose *{color:inherit}#page4 .encyclopedia-rule-prose :is(h1,h2,h3,h4,h5){margin:18px 0 8px!important;font:400 18px/1.3 var(--pf)!important;color:#ffd84c!important}#page4 .encyclopedia-rule-prose :is(strong,b){color:#ffe48c!important}#page4 .encyclopedia-rule-prose table{width:100%;border-collapse:collapse;background:#14384a!important}#page4 .encyclopedia-rule-prose :is(td,th){padding:7px 10px!important;border:3px solid #0b1c28!important;background:none!important}#page4 .encyclopedia-rule-prose th{background:#1c4c60!important;color:#ffd84c!important}#page4 .encyclopedia-rule-prose :is(pre,code,blockquote){border-radius:0!important;background:#0b1c28!important;color:#a4ecff!important;border-color:#2c7c98!important}
+#page4 .encyclopedia-rule-prose :is(p,li,div,span){font-size:15.5px!important;line-height:1.65!important}
+#page4 .encyclopedia-list>*{height:auto!important;max-height:none!important}
+.en9-pe{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:12px;color:#a4d0e0}#page4 .en9-pe input{width:48px;height:36px;padding:0;border:3px solid var(--ink);border-radius:0;background:none;cursor:pointer}
+@media(max-width:900px){#page4 .en9-abas small,#page4 .en9 .en9-abc{display:none!important}#page4 .encyclopedia-console{grid-template-columns:minmax(0,1fr)}#page4 .encyclopedia-list{height:270px!important}#page4 .en9{padding:10px 6px}#page4 .en9 .en9-abas button{min-height:46px;font-size:13px!important;flex:1 1 30%}.en9-capa{padding:10px;gap:11px}.en9-selo{width:72px;height:72px}.en9-selo>*{zoom:.68}#page4 .en9-topo h3{font-size:21px!important}#page4 .en9-campo{height:215px}#page4 .en9-campo .ar7-mon.me{left:3%;width:38%;height:58%}#page4 .en9-campo .ar7-mon.foe{right:6%;width:25%;height:48%}#page4 .en9 .en9-play{position:static;margin:6px auto 0;display:flex}#page4 #dexArchiveName{flex-basis:100%;order:-1;margin:0 0 4px}.en9-op{grid-template-columns:1fr}html:not([data-sheet-mode="pokedex"]) #page4.active{border-width:9px!important;border-image-width:16px!important}}
+@media(prefers-reduced-motion:reduce){#page4 .en9 *{animation:none!important}}html.hh-lite #page4 .en9 *{animation:none!important}

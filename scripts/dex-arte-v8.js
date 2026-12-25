@@ -42,8 +42,8 @@
   }
   let feita="";
   function aplica(){
-    if(html.dataset.sheetMode!=="pokedex")return;let c=(html.style.getPropertyValue("--pokedex-color")||"").trim();if(!/^#[0-9a-f]{6}$/i.test(c))c="#e31b3d";if(c===feita)return;feita=c;const V=pinta(c);
-    let st=doc.getElementById("dexArte");if(!st){st=doc.createElement("style");st.id="dexArte";doc.head.append(st);}st.textContent=`html[data-sheet-mode="pokedex"]{${Object.entries(V).map(([k,v])=>`--px-${k}:${v}`).join(";")}}`;
+    let c=(html.style.getPropertyValue("--pokedex-color")||"").trim();if(!/^#[0-9a-f]{6}$/i.test(c))c="#e31b3d";if(c===feita)return;feita=c;const V=pinta(c);
+    let st=doc.getElementById("dexArte");if(!st){st=doc.createElement("style");st.id="dexArte";doc.head.append(st);}st.textContent=`html{${Object.entries(V).map(([k,v])=>`--px-${k}:${v}`).join(";")}}`;
   }
   /* gráfico hexagonal dos atributos, em pontos grandes */
   function hexagono(cv,vals,cor,sel=-1,base=null){

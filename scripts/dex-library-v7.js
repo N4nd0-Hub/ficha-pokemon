@@ -160,7 +160,7 @@
         const src=en||es;
         detail.flavor=await toPtBr(clean(src?.flavor_text),src===en?"en":"es")||clean(src?.flavor_text);
       }
-      detail.genus=gEn?await genusPt(gEn):"";
+      detail.genus=(await window.hhEncy?.dados?.())?.g?.[p.id-1]||(gEn?await genusPt(gEn):"");
       detail.translating=false;
       if(sel!==p)return;
       render();
