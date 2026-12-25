@@ -295,7 +295,7 @@
       if(!b||!core)return;
       const key=style+(b.type||"Normal")+(b.earned?"+":"-");
       if(core.dataset.hb===key)return;
-      core.dataset.hb=key;core.classList.add("hb-core");
+      core.dataset.hb=key;core.classList.add("hb-core");core.closest(".trainer-badge-emblem")?.classList.add("com-core");
       core.innerHTML=img(b,"hb-badge hb-mini");
       card.querySelector(".trainer-badge-emblem")?.setAttribute("title",b.earned?"Conquistada — clique para desmarcar":"Não conquistada — clique para marcar");
     });

@@ -89,8 +89,15 @@
 
   /* ---------------- hora de Brasília e céu ---------------- */
   let fakeH=null;try{const q=new URLSearchParams(location.search).get("chaleHora");if(q!==null&&q!=="")fakeH=Number(q);}catch(e){}
+  // o mapa pergunta a hora a cada quadro: montar o formatador toda vez custava caro
+  const relogio=new Intl.DateTimeFormat("en-GB",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});
+  let brtK=0,brtV=null;
   function BRT(){
-    const p=new Intl.DateTimeFormat("en-GB",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+    const k=Math.floor(Date.now()/500);if(brtV&&k===brtK)return {...brtV};
+    brtK=k;return {...(brtV=lerBRT())};
+  }
+  function lerBRT(){
+    const p=relogio.formatToParts(new Date());
     const g=t=>p.find(x=>x.type===t)?.value||"0";let h=Number(g("hour"))%24,m=Number(g("minute")),s=Number(g("second"));
     let hf=h+m/60+s/3600;if(fakeH!==null&&!isNaN(fakeH)){hf=((fakeH%24)+24)%24;h=Math.floor(hf);m=Math.floor((hf-h)*60);}
     return {h,m,hf,day:`${g("year")}-${g("month")}-${g("day")}`};
@@ -253,12 +260,12 @@
     let got=null,extra=0;await mutate(s=>{const c=cooks(s)[i];if(!c||Date.now()<c.end)return false;const q=recOf(c.rec);if(!q){setCook(s,i,null);return;}if(!q.meal&&c.by!==me())return false;got=q;extra=Number(c.q)===3?1:0;setCook(s,i,null);if(q.meal){s.meal={day:BRT().day,by:c.byName,ate:{},...(extra?{q:1}:{})};say(s,`${c.byName} serviu um banquete na cozinha!`);}});
     if(!got)return;sfx("level");if(got.meal){toast("Banquete na mesa! Cada um pode comer uma vez hoje.");return;}if(got.mill){window.hhFood?.store(got,1+extra);toast(`${got.n}${extra?" ×2":""} foi para a sua Mochila. Coma na exploração ou aqui na cozinha.`);return;}if(got.happy){const n=got.happy+extra*2;feed(n);toast(`${recName(got)}: Felicidade +${n} para o seu time.`);return;}const n=got.out[1]+extra;give(got.out[0],n);toast(`${recName(got)} ×${n} foi para a Bolsa.`);
   }
-  function feed(n){for(const p of (state.pokemon||[]).filter(p=>(p.storageGroup||"team")==="team"))try{window.hhLife?.addHappy(p,n);}catch(e){}try{saveState();renderAll();}catch(e){}}
+  function feed(n){for(const p of (state.pokemon||[]).filter(p=>(p.storageGroup||"team")==="team"))try{window.hhLife?.addHappy(p,n);}catch(e){}try{saveState();hhFichaDepois();}catch(e){}}
   async function eatMeal(){let ok=false;await mutate(s=>{const m=s.meal;if(!m||m.day!==BRT().day||m.ate?.[myKey()])return false;m.ate={...(m.ate||{}),[myKey()]:1};ok=5+(m.q?2:0);});if(ok){feed(ok);sfx("heal");}return ok;}
   /* tirar da Despensa para a Bolsa, e guardar frutas da Bolsa nela */
   const pantryItem=k=>k==="leite"?"moomoo-milk":k==="mel"?"honey":k[0]==="f"&&WK.FR.includes(k.slice(1))?k.slice(1)+"-berry":"";
   async function pantryTake(k,n){const it=pantryItem(k),q=Math.min(n,Number(ST()?.store?.[k]||0));if(!it||q<1)return;if(await ST().stock({[k]:-q})){give(it,q);sfx("coin");}else toast("Alguém pegou primeiro.");}
-  async function pantryPut(k,n){const it=pantryItem(k),q=Math.min(n,ownQ(it));if(!it||q<1)return;if(!spendItem(it,q))return;try{saveState();renderAll();}catch(e){}if(await ST().stock({[k]:q}))sfx("select");else{give(it,q);toast("Não deu para guardar agora.");}}
+  async function pantryPut(k,n){const it=pantryItem(k),q=Math.min(n,ownQ(it));if(!it||q<1)return;if(!spendItem(it,q))return;try{saveState();hhFichaDepois();}catch(e){}if(await ST().stock({[k]:q}))sfx("select");else{give(it,q);toast("Não deu para guardar agora.");}}
   /* frutas oficiais ou plantas criadas pela mesa ("c:<id>") */
   function cropOf(slug,s=C.state){
     if(String(slug).startsWith("c:")){const c=(s?.customCrops||[]).find(x=>`c:${x.id}`===slug);return c?{...c,slug,custom:true,y:[c.y0,c.y1]}:null;}
@@ -280,7 +287,7 @@
       got={slug:pl.slug,n,crop};s.plots[i]=null;say(s,`${myName()} colheu ${crop?.name||itemName(pl.slug)} ×${n}.`);});
     if(!got)return;
     const c=got.crop;
-    if(c?.custom){window.hhTrainerInventory?.add({name:c.name,icon:c.icon||"🌱",category:"other",desc:c.desc||`Colhido na horta do Chalé (receita de ${c.byName||"alguém da mesa"}).`,price:Math.round(Number(c.cost||0)/2)},got.n);try{saveState();renderAll();}catch(e){}}
+    if(c?.custom){window.hhTrainerInventory?.add({name:c.name,icon:c.icon||"🌱",category:"other",desc:c.desc||`Colhido na horta do Chalé (receita de ${c.byName||"alguém da mesa"}).`,price:Math.round(Number(c.cost||0)/2)},got.n);try{saveState();hhFichaDepois();}catch(e){}}
     else give(got.slug,got.n);
     toast(`🧺 ${c?.name||itemName(got.slug)} ×${got.n} foi para a sua Bolsa.`);sfx("coin");
     burst(ui.rect,c?.custom?[esc(c.icon||"🌱"),"✨","⭐"]:[`<img src="${itemSprite(got.slug)}" alt="">`,"✨","⭐"],14);
@@ -329,7 +336,7 @@
     await mutate(s=>{if(s.mail[k]===day){toast("Você já abriu o correio hoje. Volte amanhã (horário de Brasília)!");return false;}s.mail[k]=day;gift=pick(MAIL);if(pr(s,"correio"))gift2=pick(MAIL);money=pick([0,0,100,150,200,300]);
       say(s,`${myName()} abriu a caixa de correio do chalé.`);});
     if(!gift)return;
-    give(gift[0],gift[1]);if(gift2)give(gift2[0],gift2[1]);if(money){const t=T();t.money=Number(t.money||0)+money;try{saveState();renderAll();}catch(e){}}
+    give(gift[0],gift[1]);if(gift2)give(gift2[0],gift2[1]);if(money){const t=T();t.money=Number(t.money||0)+money;try{saveState();hhFichaDepois();}catch(e){}}
     ui.mailGift={slug:gift[0],n:gift[1],money,more:gift2?`${itemName(gift2[0])} ×${gift2[1]}`:"",at:Date.now()};sfx("level");
     burst(ui.rect,[`<img src="${itemSprite(gift[0])}" alt="">`,"🎉","✨","💌"],16);
   }
@@ -345,7 +352,7 @@
   function give(slug,n){
     try{if(window.hhItemsUI?.addOfficial){window.hhItemsUI.addOfficial(slug,n);}
       else if(typeof setBagQuantity==="function"&&typeof bagQuantity==="function")setBagQuantity(slug,bagQuantity(slug)+n,{render:false,save:false});}catch(e){console.error(e);}
-    try{saveState();renderAll();}catch(e){}
+    try{saveState();hhFichaDepois();}catch(e){}
   }
   async function startJob(k,kind,h){
     await mutate(s=>{const r=res(s,k);if(!r||!mine(r)||busy(r))return false;if(r.trab){toast(`${r.name} está trabalhando.`);return false;}if(inPen(s,k)){toast(`${r.name} está na creche.`);return false;}
@@ -360,7 +367,7 @@
     const p=localMon(who);
     if(job.kind==="train"){
       const o=TRAIN_OPTS.find(x=>x[0]===job.h)||TRAIN_OPTS[0];
-      if(p){p.currentPpg=Number(p.currentPpg||0)+o[1];window.hhLife?.addHappy(p,o[2]);window.hhLife?.addEntry(p,{kind:"moment",title:"Treinou no chalé",text:`${job.h}h de treino sozinho: +${o[1]} PPg.`});try{saveState();renderAll();}catch(e){}}
+      if(p){p.currentPpg=Number(p.currentPpg||0)+o[1];window.hhLife?.addHappy(p,o[2]);window.hhLife?.addEntry(p,{kind:"moment",title:"Treinou no chalé",text:`${job.h}h de treino sozinho: +${o[1]} PPg.`});try{saveState();hhFichaDepois();}catch(e){}}
       toast(`🏋 ${who.name} voltou do treino: +${o[1]} PPg${o[2]?` e +${o[2]} Felicidade`:""}.`);
     }else{
       const o=FORAGE_OPTS.find(x=>x[0]===job.h)||FORAGE_OPTS[0];
@@ -381,7 +388,7 @@
   }
   /* ---------- melhorias ---------- */
   const pay=n=>{const t=T();if(Number(t.money||0)<n){toast(`Precisa de ₽ ${n.toLocaleString("pt-BR")}.`);return false;}return true;};
-  const charge=n=>{if(!n)return;const t=T();t.money=Number(t.money||0)-n;try{saveState();renderAll();}catch(e){}};
+  const charge=n=>{if(!n)return;const t=T();t.money=Number(t.money||0)-n;try{saveState();hhFichaDepois();}catch(e){}};
   async function build(key){
     const B=BUILDS[key];if(!B)return;const cur=C.state?.build?.[key]||0;const L=B.levels[cur+1];if(!L)return;
     if(B.need&&(C.state?.build?.[B.need[0]]||0)<B.need[1]){toast(`Primeiro construa: ${BUILDS[B.need[0]].levels[B.need[1]].label}.`);return;}
@@ -416,7 +423,7 @@
     if(!n)return 0;if(!await ST().stock({...got})){for(const k in got)give(aprSlug(k.slice(2)),got[k]);}sfx("level");toast(`${n} Apricorns colhidos: foram para o Cesto.`);return n;}
   /* Cesto de Apricorns: o que está nele é de todos, e a Forja usa também */
   const aprStore=k=>Number(ST()?.store?.["ap"+k]||0),aprQ=k=>ownQ(aprSlug(k))+aprStore(k);
-  async function aprPut(){const i={};for(const a of APRS){const n=Math.min(500,ownQ(aprSlug(a.k)));if(n&&spendItem(aprSlug(a.k),n))i["ap"+a.k]=n;}if(!Object.keys(i).length){toast("Você não tem Apricorns na Mochila.");return;}const c={...i};if(await ST().stock(i))sfx("select");else{for(const k in c)give(aprSlug(k.slice(2)),c[k]);toast("Não deu para guardar agora.");}try{saveState();renderAll();}catch(e){}}
+  async function aprPut(){const i={};for(const a of APRS){const n=Math.min(500,ownQ(aprSlug(a.k)));if(n&&spendItem(aprSlug(a.k),n))i["ap"+a.k]=n;}if(!Object.keys(i).length){toast("Você não tem Apricorns na Mochila.");return;}const c={...i};if(await ST().stock(i))sfx("select");else{for(const k in c)give(aprSlug(k.slice(2)),c[k]);toast("Não deu para guardar agora.");}try{saveState();hhFichaDepois();}catch(e){}}
   async function aprTake(k){const n=aprStore(k);if(!n)return;if(await ST().stock({["ap"+k]:-n})){give(aprSlug(k),n);sfx("coin");}else toast("Alguém pegou primeiro.");}
   /* ---------- Prestígio: vaquinha da mesa ---------- */
   const prReady=(s,cr)=>Object.keys(WK.PREST).filter(k=>{if(!!WK.PREST[k].cr!==!!cr)return false;const L=prNext(s,k);return L&&fundOf(s,k)>=L.c&&Object.keys(L.m).every(q=>Number(ST()?.store?.[q]||0)>=L.m[q]);}).length;
@@ -480,7 +487,7 @@
     const own={},box={},back={};for(const k in need){own[k]=Math.min(need[k],ownQ(aprSlug(k)));if(need[k]>own[k]){box["ap"+k]=own[k]-need[k];back["ap"+k]=need[k]-own[k];}}if(Object.keys(box).length&&!await ST().stock(box)){toast("Alguém usou os Apricorns do Cesto primeiro.");return;}
     const ok=await mutate(s=>{const L=benches(s);if(i>=L.length||L[i]||s.build.forge<r.lvl)return false;setBench(s,i,{rec:id,out:r.out,by:me(),byName:myName(),start:Date.now(),end:Date.now()+r.h*H});say(s,`${myName()} começou a forjar ${itemName(r.out[0])} ×${r.out[1]}.`);});
     if(ok!==true&&Object.keys(back).length)await ST().stock(back);
-    if(ok===true){Object.entries(own).forEach(([k,n])=>n&&spendItem(aprSlug(k),n));try{saveState();renderAll();}catch(e){}sfx("select");burst(ui.rect,["🔥","🔨","✨"],10);}
+    if(ok===true){Object.entries(own).forEach(([k,n])=>n&&spendItem(aprSlug(k),n));try{saveState();hhFichaDepois();}catch(e){}sfx("select");burst(ui.rect,["🔥","🔨","✨"],10);}
   }
   async function forgeClaim(i){
     let got=null;

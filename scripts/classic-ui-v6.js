@@ -418,14 +418,15 @@
   const nameInput=document.getElementById("pokemonName");
   if(nameInput){
     const ctx=document.createElement("canvas").getContext("2d");
-    const fit=()=>{const cs=getComputedStyle(nameInput);ctx.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    let fT=0;const fit=()=>{if(!fT)fT=requestAnimationFrame(()=>{fT=0;mede();});};
+    const mede=()=>{const cs=getComputedStyle(nameInput);ctx.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
       const pad=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+parseFloat(cs.borderLeftWidth)+parseFloat(cs.borderRightWidth);
       const w=Math.ceil(ctx.measureText(nameInput.value||nameInput.placeholder||"Pokémon").width+pad+10+parseFloat(cs.letterSpacing||0)*(nameInput.value.length||1));
       const cap=Math.min(innerWidth<700?260:330,nameInput.closest(".sheet-title")?.clientWidth||330);nameInput.style.setProperty("width",`${Math.max(90,Math.min(cap,w))}px`,"important");nameInput.style.setProperty("min-width","0","important");nameInput.style.setProperty("max-width","100%","important");};
     nameInput.addEventListener("input",fit);addEventListener("resize",fit);
     new MutationObserver(fit).observe(document.documentElement,{attributes:true,attributeFilter:["data-font-theme","data-sheet-mode","class"]});
     const orig=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value");
-    Object.defineProperty(nameInput,"value",{get(){return orig.get.call(this);},set(v){orig.set.call(this,v);requestAnimationFrame(fit);},configurable:true});
+    Object.defineProperty(nameInput,"value",{get(){return orig.get.call(this);},set(v){const m=orig.get.call(this)!==String(v??"");orig.set.call(this,v);if(m)fit();},configurable:true});
     document.fonts?.ready?.then(fit);fit();setTimeout(fit,800);
   }
 })();

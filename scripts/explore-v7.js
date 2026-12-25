@@ -333,7 +333,7 @@
     setHp(before+gain);X().eatAt=Date.now();
     f.i.qty=Math.max(0,Number(f.i.qty||0)-1);
     const got=Math.round(hpNow()-before);
-    log(`Você comeu ${f.i.name}: +${got} Vida.`,"good");sfx("heal");save();try{renderAll();}catch(e){}
+    log(`Você comeu ${f.i.name}: +${got} Vida.`,"good");sfx("heal");save();hhFichaDepois();
     ui.camp=null;toast(`🍖 ${f.i.name}: +${got} Vida.`);render();
   }
   function sleep(id){
@@ -348,7 +348,7 @@
     if(e)team().forEach(p=>{const h=e.teamHp[p.id];if(h?.fainted){h.fainted=false;h.status="";h.pct=Math.max(.05,Math.min(1,o.pct/200));back.push(`${p.name} (${Math.round(h.pct*100)}%)`);}});
     if(back.length)extra+=` · Voltaram a ficar de pé: ${back.join(", ")}`;
     if(hasKit()){team().forEach(p=>{p.happiness=Math.min(255,Number(p.happiness||0)+5);});extra+=" · +5 Felicidade (Kit de Acampamento)";}
-    log(`Você descansou (${o.name}): +${got} Vida${extra}.`,"good");sfx("heal");save();try{renderAll();}catch(e2){}
+    log(`Você descansou (${o.name}): +${got} Vida${extra}.`,"good");sfx("heal");save();hhFichaDepois();
     ui.camp=null;toast(`⛺ Descanso: +${got} Vida${extra}.`);render();
   }
   function campModal(){
@@ -493,7 +493,7 @@
   function gain(source,n=1,{types=[],text="Você achou",quiet=false}={}){
     const L=[];for(let i=0;i<n;i++){const l=rollLoot(source,types);if(l.money){const tr=trainer();tr.money=Number(tr.money||0)+l.money;L.push({money:l.money,name:`₽ ${l.money.toLocaleString("pt-BR")}`});}else{giveItem(l.slug,l.n);L.push({...l,name:itemName(l.slug)});}}
     const e=exp(),nm=l=>l.money?l.name:`${l.name} ×${l.n}`;L.forEach(l=>e?.found.push(l.money?{name:l.name,n:1,money:true}:{slug:l.slug,name:l.name,n:l.n}));if(e)e.found=e.found.slice(-60);
-    log(`${text} ${L.map(nm).join(", ")}.`,"good");save();try{renderAll();}catch(err){}
+    log(`${text} ${L.map(nm).join(", ")}.`,"good");save();hhFichaDepois();
     if(!quiet)showGot(L,text);return L;
   }
   function showGot(L,text="Você achou"){
@@ -507,7 +507,7 @@
     const e=exp();
     if(l.money){const tr=trainer();tr.money=Number(tr.money||0)+l.money;log(`Você achou ₽ ${l.money.toLocaleString("pt-BR")} perdidos no chão.`,"good");e.found.push({name:`${l.money.toLocaleString("pt-BR")}`,n:1,money:true});ui.ev={kind:"money",n:l.money};}
     else{giveItem(l.slug,l.n);const name=itemName(l.slug);log(`Você achou ${name} ×${l.n}.`,"good");e.found.push({slug:l.slug,name,n:l.n});ui.ev={kind:"item",slug:l.slug,name,n:l.n,bag:isBag(l.slug)};}
-    sfx("coin");save();try{renderAll();}catch(err){}render();
+    sfx("coin");save();hhFichaDepois();render();
   }
   async function special(t){
     if(t.special==="chest"){log("Um baú antigo, meio enterrado!","good");if(exp()?.world){gain("chest",R(2,3),{text:"No baú tinha"});shareFind("abriu um baú");}else foundItem(t,true);return;}
@@ -576,7 +576,7 @@
     team().forEach(p=>window.hhLife?.addEntry(p,{kind:"moment",title:`Venceu o chefe ${foe.name}`,text:`Em ${area().name}, ${region().name}.`}));
     log(`👑 Chefe vencido! ₽ ${money.toLocaleString("pt-BR")}${loot.length?` e ${loot.map(l=>`${itemName(l.slug)} ×${l.n}`).join(", ")}`:""}. O time ganhou +5 de Felicidade.`,"good");
     queueEv({kind:"boss-win",name:foe.name,money,loot:loot.map(l=>({slug:l.slug,name:itemName(l.slug),n:l.n}))});
-    save();try{renderAll();}catch(err){}
+    save();hhFichaDepois();
   }
   const RAR={common:{label:"Comum",mod:30,stars:1},uncommon:{label:"Incomum",mod:15,stars:2},rare:{label:"Raro",mod:0,stars:3},veryrare:{label:"Muito Raro",mod:-20,stars:4},legendary:{label:"Lendário",mod:-50,stars:5}};
   function flee(){
@@ -1310,7 +1310,7 @@
     find(p,o){if(p.m!==W8().cur?.id||Date.now()-findAt<15000)return;findAt=Date.now();const l=gain("ground",1,{quiet:true,text:`${o.name} dividiu com você:`})[0];W8().call(`<b>${esc(o.name)}</b> ${p.w==="abriu uma ostra"?"abriu uma ostra":"abriu um baú"} e dividiu com você: ${esc(l.money?l.name:`${l.name} ×${l.n}`)}`);},
     boss(p,o){if(p.m!==W8().cur?.id||Date.now()-(PEER.at||0)<60000)return;PEER.at=Date.now();const n=clamp(Number(p.l)||1,1,80)*50,tr=trainer();tr.money=Number(tr.money||0)+n;const l=gain("chest",1,{quiet:true,text:"Ajudando contra o chefe, você ganhou"})[0];W8().call(`Vocês venceram o chefe <b>${esc(String(p.b||"").slice(0,24))}</b>! Sua parte: ₽ ${n.toLocaleString("pt-BR")} e ${esc(l.money?l.name:`${l.name} ×${l.n}`)}`);W8().emote("😄");},
     gift(p,o){const k=String(p.i||"");if(!(isBag(k)||CATALOG()?.has(k)))return;W8().tell("gack",{g:p.g},o.id);if(seenG.has(p.g))return;seenG.add(p.g);giveItem(k,1);log(`${o.name} deu ${itemName(k)} para você.`,"good");save();try{renderAll();}catch(e){}if(HOOKS.blocked()||!W8().cur)W8().call(`<b>${esc(o.name)}</b> deu <b>${esc(itemName(k))}</b> para você`);else showGot([{slug:k,n:1,name:itemName(k)}],`${o.name} deu para você:`);},
-    gack(p){const g=pend[p.g];if(!g)return;delete pend[p.g];takeOne(g.slug);save();try{renderAll();}catch(e){}toast(`${g.name} recebeu ${itemName(g.slug)}.`);W8().emote("😄");},
+    gack(p){const g=pend[p.g];if(!g)return;delete pend[p.g];takeOne(g.slug);save();hhFichaDepois();toast(`${g.name} recebeu ${itemName(g.slug)}.`);W8().emote("😄");},
     hp(p,o){if(Date.now()-(PEER.hpAt||0)<3000)return;PEER.hpAt=Date.now();setHp(hpNow()+10);paintHp();sfx("heal");W8().call(`<b>${esc(o.name)}</b> dividiu 10 de Vida com você`);},
     hi5(p,o){W8().emote("😄");if(Date.now()-Number(X().hi5||0)>36e5){X().hi5=Date.now();team().forEach(q=>window.hhLife?.addHappy(q,1));W8().call(`<b>${esc(o.name)}</b> tocou aqui! Seu time ficou mais feliz`);save();}else W8().call(`<b>${esc(o.name)}</b> tocou aqui!`,"",null,4000);},
     call(p,o){W8().call(`<b>${esc(o.name)}</b> está chamando você em ${esc(placeName(o)||"outro lugar")}`,"Ir até lá",()=>goTo(o.id));sfx("level");},

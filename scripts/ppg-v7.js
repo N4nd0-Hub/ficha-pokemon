@@ -36,9 +36,23 @@
   const CHOICES=[["auto","Automático"],["fast","Cedo (−1)"],["medium","Média (+0)"],["late","Tardia (+1)"],["final","Final / Pseudo (+2)"]];
 
   /* Ajuste automático pela linha evolutiva */
+  /* A linha evolutiva chega da internet depois da página. O último ajuste certo de cada
+     espécie fica guardado, para o custo não mudar no meio do caminho. */
+  const LINHAS="hh_ppg_linhas";let memo={};
+  try{const m=JSON.parse(localStorage.getItem(LINHAS)||"{}");if(m&&typeof m==="object")memo=m;}catch(e){}
+  const especie=p=>String(p?.apiData?.integratedSpeciesId||p?.apiData?.speciesName||p?.name||"").toLowerCase();
   function autoProfile(p){
-    const line=window.hhEvolution?.lineOf?.(p);
-    if(!line)return {key:"medium",why:"buscando a linha evolutiva…",loading:true};
+    const line=window.hhEvolution?.lineOf?.(p),k=especie(p);
+    if(!line||line.incerta){
+      const m=Object.hasOwn(memo,k)?memo[k]:null;
+      if(m&&PROFILES[m.key])return {key:m.key,why:m.why};
+      if(!line)return {key:"medium",why:"buscando a linha evolutiva…",loading:true};
+    }
+    const r=daLinha(line);
+    if(!line.incerta&&k&&(memo[k]?.key!==r.key||memo[k]?.why!==r.why)){memo[k]=r;try{localStorage.setItem(LINHAS,JSON.stringify(memo));}catch(e){}}
+    return r;
+  }
+  function daLinha(line){
     if(line.isFinal&&line.hasPrev)return {key:"final",why:"última forma da linha"};
     if(line.isFinal)return {key:"none",why:"não evolui"};
     const f=line.finalLevel;
@@ -77,14 +91,17 @@
     after.insertAdjacentElement("afterend",card);
     return card;
   }
-  let open=false;
+  let open=false,espera={id:"",at:0};
   function render(){
     const p=cur();const c=ensureCard();if(!c||!p)return;
     // fica sempre logo depois do card de Evolução
     const evo=document.getElementById("evo7Card");if(evo&&evo.nextElementSibling!==c)evo.insertAdjacentElement("afterend",c);
     const ppg=Math.max(0,Math.min(MAX,Number(p.currentPpg||0)));
     const k=costOf(p),lv=k.lv;
-    const can=ppg>=k.cost&&lv<100;
+    // primeira vez desta espécie: espera saber o custo certo (até 8 s, para não travar sem internet)
+    if(k.profile.loading&&espera.id!==p.id){espera={id:p.id,at:Date.now()};setTimeout(render,8100);}
+    const busca=!!k.profile.loading&&Date.now()-espera.at<8000;
+    const can=!busca&&ppg>=k.cost&&lv<100;
     const pct=Math.min(100,Math.round(100*ppg/k.cost));
     c.className="ppg7-card"+(can?" ready":"");
     c.innerHTML=`<header><b>⭐ PROGRESSO</b><small>${lv>=100?"nível máximo":can?"PODE SUBIR DE NÍVEL!":`Lv ${lv} → ${lv+1}`}</small></header>
@@ -94,7 +111,7 @@
       <div class="ppg7-acts">
         <button type="button" class="ppg7-btn sm" data-ppg="minus" aria-label="Tirar 1 PPg" ${ppg<=0?"disabled":""}>−1</button>
         <button type="button" class="ppg7-btn sm" data-ppg="plus" aria-label="Somar 1 PPg" ${ppg>=MAX?"disabled":""}>+1</button>
-        <button type="button" class="ppg7-btn up${can?" go":""}" data-ppg="levelup" ${can?"":"disabled"}>${can?`⬆ SUBIR PARA LV ${lv+1}`:lv>=100?"NÍVEL MÁXIMO":`FALTA${k.cost-ppg>1?"M":""} ${k.cost-ppg} PPg`}</button>
+        <button type="button" class="ppg7-btn up${can?" go":""}" data-ppg="levelup" ${can?"":"disabled"}>${can?`⬆ SUBIR PARA LV ${lv+1}`:lv>=100?"NÍVEL MÁXIMO":busca?"VENDO O CUSTO…":`FALTA${k.cost-ppg>1?"M":""} ${k.cost-ppg} PPg`}</button>
       </div>
       <details class="ppg7-more"${open?" open":""}><summary>Ganhar PPg e ajuste da espécie</summary>
         <div class="ppg7-gain">${[["1","Selvagem relevante"],["1","Exploração fora da Pokébola"],["2","Vitória contra Treinador"],["3","Líder / Chefe"]].map(([n,l])=>`<button type="button" class="ppg7-chip" data-ppg="gain" data-n="${n}" title="${esc(l)}">+${n} <small>${esc(l)}</small></button>`).join("")}</div>

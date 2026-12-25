@@ -14,7 +14,7 @@
   const toast=s=>{try{showToast(s);}catch(e){}},sfx=n=>{try{window.hhClassicSfx?.[n]?.();}catch(e){}};
   const lite=()=>document.documentElement.classList.contains("hh-lite")||!!matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   const mesa=()=>window.hhMesa,trainer=()=>{try{return ensureTrainerData();}catch(e){return {};}},money=()=>Number(trainer().money||0);
-  const save=()=>{try{saveState();renderAll();}catch(e){}};
+  const save=()=>{try{saveState();hhFichaDepois();}catch(e){}};
 
   /* ---------- sons: batida de madeira, pedra, terra e água ---------- */
   let ac=null;
@@ -652,7 +652,7 @@
     if(demoOn())h+=`<b class="mst">Mestre</b><span>${[[1,"1 × 1"],[3,"3 × 3"],[9,"Canteiro todo"]].map(([k,n])=>`<button type="button" data-st="dm" data-v="${k}" aria-pressed="${(ui.dm||1)===k}">${n}</button>`).join("")}</span><em>Demole plantas</em>`;
     q.classList.toggle("baixo",!sh);q.classList.toggle("so",!/<span|<em/.test(h));q.hidden=!h;if(q.dataset.h!==h){q.dataset.h=h;q.innerHTML=h;}root.classList.toggle("opt",/<span|<em/.test(h));
   }
-  function modal(title,html,re){ui.modal=title;ui.repaint=re||null;const q=root.querySelector(".st8-modal");q.hidden=false;q.innerHTML=`<div class="st8-card" role="dialog" aria-label="${esc(title)}"><header><b>${esc(title)}</b><button type="button" data-st="close" aria-label="Fechar">✕</button></header>${html}</div>`;W().stop();q.querySelector("button[data-st]:not([data-st=close]):not([disabled]),input")?.focus({preventScroll:true});}
+  function modal(title,html,re){ui.modal=title;ui.repaint=re||null;const q=root.querySelector(".st8-modal");q.hidden=false;q.innerHTML=`<div class="st8-card${html.includes('class="st8-demo"')?" demo":""}" role="dialog" aria-label="${esc(title)}"><header><b>${esc(title)}</b><button type="button" data-st="close" aria-label="Fechar">✕</button></header>${html}</div>`;W().stop();q.querySelector("button[data-st]:not([data-st=close]):not([disabled]),input")?.focus({preventScroll:true});}
   function closeModal(){ui.modal="";const q=root.querySelector(".st8-modal");q.hidden=true;q.innerHTML="";W().focus();}
   function askText(t,max,cb){ui.cb=cb;modal(t,`<form data-f="text"><input maxlength="${max}" autocomplete="off"><button type="submit">Pronto</button></form>`);root.querySelector(".st8-modal input").focus();}
   function seedModal(cb,bed){ui.cb=cb;const c=A(),hrs=(s,q)=>{const h=bed?q.h:durOf({c:s})/H;return `${String(Math.round(h*10)/10).replace(".",",")}h`;};modal("Sementes",`<div class="st8-grid">${[...c.CROPS.map(q=>q.slug),...(c.state.customCrops||[]).map(q=>`c:${q.id}`)].map(s=>{const q=crop(s);return `<button type="button" data-st="seed" data-v="${esc(s)}" ${money()<q.cost?"disabled":""}>${cropImg(s)}<span><b>${esc(q.name.replace(/ Berry$/,""))}</b><small>₽ ${q.cost} · ${hrs(s,q)}</small></span></button>`;}).join("")}</div>`,()=>seedModal(cb,bed));}

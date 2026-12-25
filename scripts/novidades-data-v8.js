@@ -9,6 +9,13 @@
    ========================================================================= */
 (root=>{
   const P=[
+    {id:"2026/2.7",quieto:true,data:"25/12/2026",nome:"Mais leve e PPg certo",itens:[
+      ["certo","Travadas com texto na tela","Conversas e avisos derrubavam os quadros por segundo no mapa, no Sítio e na ficha. Agora aparecem sem pesar."],
+      ["melhor","Mapa mais liso","A ficha descansa enquanto o mapa está aberto, e achar um item não dá mais tranco."],
+      ["melhor","Site abre mais rápido","Menos trabalho ao abrir, e as visitas seguintes baixam só o que mudou."],
+      ["certo","Custo de PPg por nível","O custo mudava depois que a página carregava. Agora fica no valor certo da espécie."],
+      ["certo","Exp. Share com reserva cheia","Quem segura Exp. Share recebe a parte dele mesmo se quem lutou já está com 15 PPg."],
+      ["melhor","Luta sem PPg explica o motivo","Na Aventura, a tela diz quando o rival está 10 ou mais níveis abaixo ou a reserva está cheia."]]},
     {id:"2026/2.6",quieto:true,data:"25/12/2026",nome:"PC em 8 bits",itens:[
       ["melhor","PC de Pokémon em pixel art","Molduras, letras, ícones e barras de HP agora seguem o estilo da ficha, na gaveta, em tela cheia e no celular."],
       ["certo","Pokémon travado no modo Pokédex","A animação do visor mostrava uns 4 quadros por segundo. Agora ela é contínua."],

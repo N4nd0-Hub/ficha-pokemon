@@ -174,7 +174,8 @@
   /* Linha evolutiva da espécie (para o custo de PPg por nível) */
   function lineOf(p){
     const k=keyOf(p);
-    if(!k)return {hasPrev:false,isFinal:true,finalLevel:null,known:true};
+    // Fakemon sem ficha no catálogo: pode ser só o catálogo que ainda não carregou
+    if(!k)return {hasPrev:false,isFinal:true,finalLevel:null,known:true,incerta:!!p?.apiData?.custom};
     if(k.startsWith("int:")){
       const sp=findInt(k.slice(4));const ev=sp?.evolution||{};
       const hasPrev=!!(ev.previousId||ev.previous||ev.evolvesFrom||parentOf(sp));
