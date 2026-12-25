@@ -107,18 +107,48 @@
     frente(g,W,H,t){for(let i=0;i<8;i++){const e=i<4,x=e?i*6:W-1-(i-4)*6,L=H*(.3-(i%4)*.05);for(let j=0;j<L;j++){const s=sin(j*.1+t*1.5+i)*j*.12+(e?1:-1)*j*.05;q(g,"#144c4c",x+s-1,H-j,3,1);q(g,"#2c947c",x+s-1,H-j);if(j%7===2)q(g,"#54c494",x+s+(j%14===2?2:-3),H-j,3,2);}}
       al(g,.35);for(let i=0;i<60;i++){const x=(i*29+t*9)%W,y=H*.6+((i*47)%40)/100*H;if(sin(t*2+i)>.2)q(g,"#e8fcff",x,y,4,1);}al(g,1);}},
 
-  bug:{plat:["#ffd45c","#b07c1c","#5c3c10"],ini:"#f4ffd0",
-    fixo(g,W,H,r){const h=H*.52;ceu(g,W,0,h+2,["#2c2408","#44380c","#6c5410","#94741c","#c0982c"]);const s=max(7,round(H*.085)),dy=s*.88;for(let j=0;j*dy<h+s;j++)for(let i=-1;i*s*1.02<W+s;i++){const x=i*s*1.02+(j&1?s*.51:0),y=j*dy,c=r();for(let k=-s*.5;k<=s*.5;k++){const w=s*.46*(abs(k)<s*.25?1:1-(abs(k)-s*.25)/(s*.27));if(w>.5)q(g,c<.32?"#6c4c0c":c<.7?"#c88c1c":"#e8b434",x-w,y+k,w*2,1);}if(c>=.32){q(g,"#fff0a4",x-s*.24,y-s*.22,2,1);q(g,"#94640c",x-s*.2,y+s*.3,s*.4,1);}}
-      for(let y=0;y<h;y+=1)if(y%2)q(g,"#00000024",0,y,W,1);chao(g,W,H,h,["#a8782c","#8c601c","#6c4814","#4c3410"],r);for(let i=0;i<26;i++){const k=r(),x=r()*W,y=h+5+k*(H-h-8),w=5+k*9;aro(g,"#e8b43488",x,y,w,w*.34,1.4);}},
-    vivo(g,W,H,t){const s=max(7,round(H*.085));
-      // favos que acendem
-      for(let i=0;i<14;i++){const a=sin(t*1.3+i*1.9);if(a<.2)continue;const j=i%5,x=((i*7)%floor(W/(s*1.02)))*s*1.02+(j&1?s*.51:0),y=j*s*.88;al(g,a*.8);oval(g,"#fff4b4",x,y,s*.38,s*.4);}al(g,1);
-      // a rainha: um vulto enorme atrás do favo, batendo as asas
-      {const x=W*.5,y=H*.25+sin(t*1.4)*2,f=abs(sin(t*9));al(g,.55);for(const d of [-1,1]){oval(g,"#fffbe0",x+d*W*.1,y-H*.05,W*.075*(.55+.45*f),H*.085);oval(g,"#fff",x+d*W*.075,y+H*.03,W*.05*(.55+.45*f),H*.05);}al(g,1);oval(g,"#2c1c08",x,y+H*.08,H*.075,H*.13);for(let j=0;j<4;j++)q(g,"#e8a41c",x-H*.06*(1-j*.13),y+H*(.05+j*.04),H*.12*(1-j*.13),2);oval(g,"#2c1c08",x,y-H*.06,H*.06,H*.05);q(g,"#ff5c3c",x-H*.035,y-H*.07,3,2);q(g,"#ff5c3c",x+H*.015,y-H*.07,3,2);fio(g,"#2c1c08",x-2,y-H*.1,x-H*.06,y-H*.17);fio(g,"#2c1c08",x+2,y-H*.1,x+H*.06,y-H*.17);}
-      // enxame em forma de fita
-      for(let i=0;i<90;i++){const u=t*.8-i*.035,x=W*(.5+.47*sin(u*.7+i*.004)),y=H*(.3+.2*sin(u*1.6))+((i*31)%11-5)*1.1;q(g,i%4?"#1c1408":"#f4ffd0",x+((i*13)%7-3),y,(floor(t*20+i)%2)+1,1);}},
-    frente(g,W,H,t){const web=(cx,cy,R,a0)=>{const N=5;for(let i=0;i<=N;i++){const a=a0+PI/2*i/N;fio(g,"#ffffff",cx,cy,cx+cos(a)*R,cy+sin(a)*R);}for(let k=1;k<=5;k++){const d=R*k/5.5+sin(t*1.5+k)*.8;for(let i=0;i<N;i++){const a=a0+PI/2*i/N,b=a0+PI/2*(i+1)/N,m=(a+b)/2;fio(g,"#f0f4dc",cx+cos(a)*d,cy+sin(a)*d,cx+cos(m)*d*.86,cy+sin(m)*d*.86);fio(g,"#f0f4dc",cx+cos(m)*d*.86,cy+sin(m)*d*.86,cx+cos(b)*d,cy+sin(b)*d);}}};al(g,.8);web(0,0,H*.4,0);web(W-1,0,H*.4,PI/2);web(0,H-1,H*.26,-PI/2);web(W-1,H-1,H*.26,PI);al(g,1);
-      const y=H*(.12+.06*sin(t*.8)),x=W*.12;fio(g,"#ffffff",x,0,x,y);oval(g,"#1c1408",x,y+3,3,3.4);q(g,"#ff5c3c",x-1,y+4);q(g,"#ff5c3c",x+1,y+4);for(const d of [-1,1])for(let j=0;j<3;j++)fio(g,"#1c1408",x,y+2+j,x+d*6,y+j*3-1+sin(t*6+j));}},
+  bug:{plat:["#c4e454","#5c8424","#2c4418"],ini:"#f4ffd0",
+    fixo(g,W,H,r){const h=H*.53;ceu(g,W,0,h+2,["#0c2014","#14341c","#205024","#38742c","#64a038"]);
+      // casulo da mata: camadas de folhas grandes, com nervura
+      const folha=(x,y,L,a,C)=>{for(let j=0;j<L;j++){const k=j/L,w=L*.23*sin(k*PI)**.8,X=x+cos(a)*j,Y=y+sin(a)*j+k*k*L*.18;q(g,C[0],X-1,Y-w,2,w*2+1);q(g,C[1],X-1,Y-w,2,w*.9);if(j%5===2)fio(g,C[0],X,Y,X-w*.6,Y-w*.8);}fio(g,C[2],x,y,x+cos(a)*L*.9,y+sin(a)*L*.9+L*.14);};
+      for(let i=0;i<9;i++){const e=i%2,x=e?W*(.72+r()*.3):W*(r()*.28),y=H*(.02+r()*.42);folha(x,y,H*(.22+r()*.14),e?PI-.3+r()*.5:-.3+r()*.5,["#14341c","#1c4824","#2c6430"]);}
+      // galhos arqueados que seguram os fios
+      for(const [x0,y0,x1,y1,w] of [[0,.1,.4,.0,7],[1,.08,.6,.0,7],[0,.46,.2,.12,5],[1,.48,.8,.1,5]])for(let i=0;i<=120;i++){const k=i/120,x=W*(x0+(x1-x0)*k),y=H*(y0+(y1-y0)*k)-sin(k*PI)*H*.05,l=w*(1-k*.6);oval(g,"#1c1c10",x,y+1,l*.6,l*.6);if(i%2)q(g,"#4c5024",x-1,y-l*.4,2,1.4);}
+      for(let i=0;i<7;i++){const e=i%2,x=e?W*(.86+r()*.16):W*(r()*.14),y=H*(.1+r()*.45);folha(x,y,H*(.2+r()*.1),e?PI+.1-r()*.6:-.1+r()*.6,["#28642c","#409034","#84c44c"]);}
+      chao(g,W,H,h,["#4c7c2c","#3c6424","#2c4c1c","#1c3414"],r);
+      // tapete de seda e ovinhos
+      for(let i=0;i<26;i++){const k=r(),x=W*.5+(r()-.5)*W*.8*(.4+k),y=h+3+k*k*(H-h-6);fio(g,"#dcecb466",W*.5,h+2,x,y);}
+      for(let i=0;i<22;i++){const k=r(),x=r()*W,y=h+4+k*(H-h-8),l=1.6+k*2.4;oval(g,"#2c4418",x,y+1,l+1,l+.6);oval(g,"#dcec94",x,y,l,l*.9);q(g,"#fff",x-l*.4,y-l*.4);}},
+    vivo(g,W,H,t){const x=W*.5,y=H*.27,P=1.9,c=t%P/P,
+      // batida dupla, como um coração
+      b=max(0,1-abs(c-.08)/.08)*.75+max(0,1-abs(c-.26)/.11),A=H*.25*(1+b*.055),B=H*.125*(1+b*.17);
+      // luz que sai a cada batida
+      for(let i=0;i<4;i++){al(g,.08+.13*b);oval(g,"#e4ff84",x,y,B*(1.35+i*.42),A*(1.05+i*.22));}al(g,1);
+      // fios de seda esticados até os galhos; tremem na batida
+      [[.12,.05],[.27,.0],[.38,.0],[.62,.0],[.73,.0],[.88,.05],[.1,.34],[.9,.34],[.24,.53],[.76,.53]].forEach(([X,Y],i)=>{const x0=W*X,y0=H*Y,x1=x+(X<.5?-1:1)*B*.6,y1=y+(Y<.1?-A*.7:Y<.4?0:A*.62),n=round(abs(x1-x0));for(let j=0;j<=n;j++){const k=j/n,o=sin(k*PI)*(H*.018+sin(t*26+i)*b*1.8);q(g,i%3?"#e8f4c8":"#b4d084",x0+(x1-x0)*k,y0+(y1-y0)*k+o);if(j%17===i&&sin(t*3+j)>.2)q(g,"#ffffff",x0+(x1-x0)*k,y0+(y1-y0)*k+o,2,2);}});
+      // crisálida: gomos sobrepostos, seda enrolada e o vulto lá dentro
+      const larg=k=>B*(k<.16?.34+k*2.7:k<.52?.77+sin((k-.16)/.36*PI/2)*.23:cos((k-.52)/.48*PI/2)**.72);
+      for(let j=-A-1;j<=A+1;j++){const k=(j+A)/(A*2),w=larg(max(0,min(1,k)))+1.6;q(g,"#142410",x-w,y+j,w*2+1,1);}
+      const LUZ=["#e4ff94","#bcec58","#8cc83c","#5c942c","#38641c"],N=7.5;
+      for(let j=-floor(A);j<=A;j++){const k=(j+A)/(A*2),w=larg(k),R0=round(w);for(let X=-R0;X<=R0;X++){const u=X/(w||1),v=k*N+(1-u*u)*.62,f=v%1,sg=floor(v);
+        // sombra em cinco tons pontilhados, mais clara do lado esquerdo
+        let c=(u+.62)*2.35+(((X+j)&1)?.34:0)+(f>.7?.7:0);c=max(0,min(4,floor(abs(u+.42)<.1&&f<.6?0:c)));let cor=LUZ[c];
+        if(f>.87)cor="#24441a";else if(f<.12)cor=u<.35?"#f4ffc4":"#a0d84c";
+        else{const m=((k-.52)/.3)**2+(u/.5)**2;if(m<1){const d=((k-.52)/.24)**2+((u-.06*sin(t*2+k*6))/.27)**2;cor=d<1?(b>.35?"#4c7420":"#2c4c18"):b>.55?"#fffff0":b>.2?"#f4ffac":m<.62?"#d8f078":"#a8dc50";}}
+        // fita de seda na diagonal
+        const z=(k*5.2+u*.42+.2)%1;if(z<.085&&(k<.4||k>.68))cor=u<.4?"#ffffff":"#c8d8a4";
+        g.fillStyle=cor;g.fillRect(round(x)+X,round(y)+j,1,1);}}
+      // espinhos dos ombros e ponta presa no alto
+      for(const d of [-1,1])for(const [k,l] of [[.2,5],[.36,7],[.6,4]]){const w=larg(k),Y=y-A+k*A*2,L=l*H/110;for(let j=0;j<L;j++)q(g,j>L*.5?"#d4f474":"#5c8c2c",x+d*(w+j)-(d<0?0:0),Y-j*.7-(L-j)*.25,1.4,(L-j)*.5+1);}
+      q(g,"#e8f4c8",x-2,0,5,y-A+3);q(g,"#b4d084",x+1,0,2,y-A+3);
+      // fendas que abrem na batida forte
+      const ab=max(0,1-abs(c-.28)/.16);if(ab>.1)for(const d of [-1,1])for(let j=-A*.34;j<A*.3;j++){const w=ab*2.6*(1-abs(j)/(A*.36));if(w>.4)q(g,"#fffff0",x+d*B*.52+sin(j*.6)*1.4-w/2,y+j,w,1);}
+      // onda de luz
+      if(c>.2){const u=(c-.2)/.8;al(g,(1-u)*.8);aro(g,"#e8ffa4",x,y,B+u*W*.36,A*.8+u*H*.3,1.6);al(g,1);}
+      // o enxame: cada batida solta uma leva, que se espalha em espiral e some na mata
+      for(let l=0;l<3;l++){const v=(floor(t/P)-l),T=t-v*P-P*.26;if(T<0)continue;const k=T/(P*2.6);if(k>1)continue;const r=rnd(v*71+3);for(let i=0;i<64;i++){const at=r()*.12,K=max(0,k-at)/(1-at),a=r()*T2,vel=.35+r()*.75,s=r()<.5?-1:1;if(!K)continue;const D1=1-(1-K)**2,an=a+s*K*(2.2+r()*2),X=x+cos(an)*(B*.5+D1*vel*W*.52)+sin(t*9+i)*1.6,Y=y+sin(an)*(A*.4+D1*vel*H*.36)-K*H*.05+cos(t*11+i*2)*1.4;al(g,min(1,(1-K)*3));const up=floor(t*18+i)%2,G=i%3?1:1.6,cl=i%5===0?"#f8ffb4":i%5===1?"#b4f05c":"#102010",as=i%5>1?"#e8f8c0":"#ffffff";q(g,cl,X,Y,2*G,2);q(g,cl,X+(s>0?2*G:-1),Y+.5,1,1);if(up){q(g,as,X-G,Y-2*G,G,2*G);q(g,as,X+2*G,Y-2*G,G,2*G);}else{q(g,as,X-2*G,Y,2*G,1);q(g,as,X+2*G,Y,2*G,1);}}}al(g,1);},
+    frente(g,W,H,t){const web=(cx,cy,R,a0)=>{const N=5;for(let i=0;i<=N;i++){const a=a0+PI/2*i/N;fio(g,"#ffffff",cx,cy,cx+cos(a)*R,cy+sin(a)*R);}for(let k=1;k<=5;k++){const d=R*k/5.5+sin(t*1.5+k)*.8;for(let i=0;i<N;i++){const a=a0+PI/2*i/N,b=a0+PI/2*(i+1)/N,m=(a+b)/2;fio(g,"#dcecb4",cx+cos(a)*d,cy+sin(a)*d,cx+cos(m)*d*.86,cy+sin(m)*d*.86);fio(g,"#dcecb4",cx+cos(m)*d*.86,cy+sin(m)*d*.86,cx+cos(b)*d,cy+sin(b)*d);}}};al(g,.8);web(0,0,H*.4,0);web(W-1,0,H*.4,PI/2);web(0,H-1,H*.26,-PI/2);web(W-1,H-1,H*.26,PI);al(g,1);
+      const y=H*(.12+.06*sin(t*.8)),x=W*.12;fio(g,"#ffffff",x,0,x,y);oval(g,"#142410",x,y+3,3,3.4);q(g,"#e4ff84",x-1,y+4);q(g,"#e4ff84",x+1,y+4);for(const d of [-1,1])for(let j=0;j<3;j++)fio(g,"#142410",x,y+2+j,x+d*6,y+j*3-1+sin(t*6+j));}},
 
   electric:{plat:["#ffe45c","#5c5c84","#2c2c4c"],ini:"#fff27a",
     fixo(g,W,H,r){const h=H*.52;ceu(g,W,0,h+2,["#100e2c","#1c1a44","#2c2a64","#44408c","#6c5cac"]);relevo(g,W,h+3,x=>h-H*.03-((floor(x/9)*37)%5)*H*.022,"#14122c","#3c3870");
@@ -283,7 +313,7 @@
       relevo(g,W,h+3,x=>h-H*.05-abs(sin(x*.017))*H*.09,"#8c74c0","#c0a4e4");
       const T=(x,w,y,c)=>{q(g,"#fff0fa",x-w,y,w*2,h-y);q(g,"#dcb8e8",x+w*.2,y,w*.8,h-y);for(let j=0;j<w*3.2;j++)q(g,c,x-w*1.25*(1-j/(w*3.2)),y-j,w*2.5*(1-j/(w*3.2)),1);q(g,"#ffe070",x,y-w*3.2-3,1,3);q(g,"#ffe070",x+1,y-w*3.2-3,4,2);q(g,"#8c5cb4",x-1,y+4,2,4);};T(W*.42,W*.016,H*.36,"#f078b4");T(W*.58,W*.016,H*.36,"#f078b4");T(W*.46,W*.014,H*.28,"#8c7ce8");T(W*.54,W*.014,H*.28,"#8c7ce8");T(W*.5,W*.022,H*.22,"#f078b4");q(g,"#ffe8f8",W*.42,H*.44,W*.16,h-H*.44);q(g,"#8c5cb4",W*.488,H*.47,W*.024,h-H*.47);
       relevo(g,W,h+4,x=>h-H*.01-abs(sin(x*.04+2))*H*.035,"#7cb88c","#b8ecb0");chao(g,W,H,h,["#a4dca0","#8ccca0","#78bc9c","#64a494"],r,.5);
-      for(let i=0;i<46;i++){const k=r(),x=r()*W,y=h+3+k*(H-h-5);q(g,["#fff","#ff9cc8","#fff09c","#c4a0ff"][floor(r()*4)],x,y,1+k*2,1+k*1.6);}},
+      for(let i=0;i<64;i++){const k=r(),x=r()*W,y=h+3+k*(H-h-5);q(g,["#fff","#ff9cc8","#fff09c","#c4a0ff"][floor(r()*4)],x,y,1+k*2,1+k*1.6);}},
     vivo(g,W,H,t){const h=H*.54;
       // cogumelos que brilham
       [[.05,1.2],[.14,.7],[.27,.5],[.74,.55],[.86,.8],[.96,1.25]].forEach(([x,s],i)=>{const X=W*x,Y=h+(H-h)*.14*s,L=H*.13*s,w=H*.085*s*(1+.05*sin(t*2.4+i));q(g,"#fff0dc",X-w*.24,Y-L,w*.48,L);q(g,"#d8b8c8",X+w*.06,Y-L,w*.18,L);for(let j=0;j<w*.8;j++){const l=w*sqrt(max(0,1-(1-j/(w*.8))**2));q(g,i%2?"#a47ce8":"#ff78a8",X-l,Y-L-w*.7+j,l*2,1);q(g,i%2?"#c8a8ff":"#ffa8c8",X-l,Y-L-w*.7+j,l*.7,1);}oval(g,"#fff",X-w*.3,Y-L-w*.3,w*.17,w*.12);oval(g,"#fff",X+w*.35,Y-L-w*.15,w*.14,w*.1);al(g,.22+.14*sin(t*2.4+i));oval(g,"#fff4c4",X,Y-L-w*.2,w*1.6,w*1.2);al(g,1);});
