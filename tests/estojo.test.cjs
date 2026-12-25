@@ -1,0 +1,5 @@
+const test=require("node:test"),assert=require("node:assert"),fs=require("node:fs"),vm=require("node:vm");
+/* canvas de mentira: só confere que nada é pintado com cor inválida e que os encaixes cabem na bandeja */
+function carrega(){let ruim=0;const g={set fillStyle(v){if(!/^(#[0-9a-f]{6}|rgba\(.*\))$/i.test(v))ruim++;},fillRect(x,y,w,h){if(![x,y,w,h].every(Number.isFinite))ruim++;},clearRect(){},globalAlpha:1};
+  const w={document:{createElement:()=>({getContext:()=>g,toDataURL:()=>"data:x"})}};w.window=w;vm.runInNewContext(fs.readFileSync(__dirname+"/../scripts/estojo-arte-v8.js","utf8"),w);return {E:w.hhEstojo,ruim:()=>ruim};}
+test("todo encaixe do estojo cabe na bandeja e não encosta no vizinho",()=>{const {E,ruim}=carrega();for(const mat of ["couro","madeira","metal","marmore"])for(const cols of [3,6])for(const n of [18,20]){const o=E.monta({mat,cor:"#7a2e2a",veludo:"#5a1830",cols,n});assert.equal(o.casas.length,n);for(const [i,[x,y]] of o.casas.entries()){assert.ok(x>=36&&x<=o.W-36&&y>=33&&y<=o.H-52,`${mat} ${cols} ${n} ${i}`);for(const [a,b] of o.casas.slice(i+1))assert.ok(Math.hypot(a-x,b-y)>=42);}}E.sala();E.palco("#ff8a2a");assert.equal(ruim(),0);});

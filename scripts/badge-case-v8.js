@@ -59,18 +59,22 @@
     const root=$("#hbxCase");
     root.addEventListener("click",onClick);root.addEventListener("input",onInput);root.addEventListener("change",onInput);
     root.addEventListener("pointermove",onTilt);root.addEventListener("pointerleave",e=>{const c=e.target.closest?.(".hbx-big");if(c){c.style.removeProperty("--rx");c.style.removeProperty("--ry");}},true);
+    try{new ResizeObserver(()=>{if(root.clientWidth&&root.dataset.cols&&Number(root.dataset.cols)!==colunas(root))render();}).observe(root);}catch(e){}
     return true;
   }
   let typing=false;
+  /* no celular o estojo fica em pé, com 3 por fileira */
+  const colunas=root=>{const w=root.clientWidth||innerWidth;return (innerWidth>860?w*.55:w)<480?3:6;};
   function render(force){
     const root=$("#hbxCase");if(!root||!T())return;
     if(!force&&root.contains(document.activeElement)&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
     const t=T(),c=caseCfg(),{b:selB,slots,badges}=selected();
     const earned=slots.filter(x=>x.i!=null&&badges[x.i].earned).length,total=Math.max(18,slots.length);
     const title=c.title||`Estojo de ${t.name||"Treinador"}`;
-    let tray="";for(const sl of slots){const b=sl.i!=null?badges[sl.i]:virt(sl.type);
+    const EA=window.hhEstojo,cols=colunas(root),art0=EA.monta({mat:c.mat,cor:c.color,veludo:c.velvet,cols,n:slots.length});root.dataset.cols=cols;
+    let tray="";for(const [ix,sl] of slots.entries()){const b=sl.i!=null?badges[sl.i]:virt(sl.type);
       const p=pal(b.type);
-      tray+=`<button type="button" class="hbx-slot ${b.earned?"won":"locked"} ${sl.key===ui.sel?"sel":""} ${sl.extra?"extra":""}" data-hbx="sel" data-k="${E(sl.key)}" style="--tc:${p.main};--td:${p.dark}" title="${E(b.name)} · ${E(typePt(b.type))}${b.earned?"":" (ainda não conquistada)"}">
+      tray+=`<button type="button" class="hbx-slot ${b.earned?"won":"locked"} ${sl.key===ui.sel?"sel":""} ${sl.extra?"extra":""}" data-hbx="sel" data-k="${E(sl.key)}" style="--tc:${p.main};--td:${p.dark};left:${art0.casas[ix][0]/art0.W*100}%;top:${art0.casas[ix][1]/art0.H*100}%" title="${E(b.name)} · ${E(typePt(b.type))}${b.earned?"":" (ainda não conquistada)"}">
         <i class="hbx-hole"></i>${art(b)}${b.earned&&c.shine==="sim"?`<i class="hbx-spark s1"></i><i class="hbx-spark s2"></i>`:""}
         <small>${E(b.name||"Insígnia")}</small>${b.team.length?`<em class="hbx-teamdot" title="Equipe registrada">${b.team.length}</em>`:""}</button>`;}
     root.dataset.mat=c.mat;root.dataset.open=c.open===false?"0":"1";root.dataset.shine=c.shine;
@@ -83,10 +87,11 @@
       </header>
       <div class="hbx-body">
         <div class="hbx-stage">
-          <div class="hbx-box">
-            <div class="hbx-tray"><div class="hbx-grid">${tray}</div><div class="hbx-plate"><span>${E(title)}</span></div></div>
-            <button type="button" class="hbx-lid" data-hbx="toggle" aria-label="${c.open===false?"Abrir":"Fechar"} o estojo"><span class="hbx-face front"><i class="hbx-emblem">${window.hhBadgeArt?`<img src="${window.hhBadgeArt.url((badges.find(b=>b.earned&&b.type)||{}).type||"Normal",true)}" alt="">`:"★"}</i><span class="hbx-engr">${E(title)}</span><small class="hbx-count">${earned} / ${total} insígnias</small><i class="hbx-clasp"></i></span><span class="hbx-face back"></span></button>
-          </div>
+          <div class="hbx-sala" style="background-image:url(${EA.sala()})"><div class="hbx-box" style="--w:${art0.W};--h:${art0.H};--hf:${art0.HF}">
+            <div class="hbx-forro" style="background-image:url(${art0.forro})" aria-hidden="true"></div>
+            <div class="hbx-tray" style="background-image:url(${art0.bandeja})">${tray}<div class="hbx-plate"><span>${E(title)}</span></div>
+            <button type="button" class="hbx-lid" data-hbx="toggle" style="background-image:url(${art0.tampa})" aria-label="${c.open===false?"Abrir":"Fechar"} o estojo"><i class="hbx-emblem" style="top:${art0.selo[1]/art0.H*100}%">${window.hhBadgeArt?`<img src="${window.hhBadgeArt.url((badges.find(b=>b.earned&&b.type)||{}).type||"Normal",true)}" alt="">`:"★"}</i><span class="hbx-engr" style="top:${art0.nome/art0.H*100}%">${E(title)}</span></button></div>
+          </div></div>
           ${timelineHtml(badges)}
         </div>
         <aside class="hbx-side">${ui.tab==="estilo"?styleHtml(c,title):detailHtml(selB)}</aside>
@@ -107,9 +112,8 @@
     const team=[0,1,2,3,4,5].map(k=>{const m=b.team[k];if(!m)return `<button type="button" class="hbx-mon add" data-hbx="pick" title="Escolher Pokémon">+</button>`;
       const im=monImg(m);return `<div class="hbx-mon ${m.mvp?"mvp":""}"><button type="button" class="hbx-mvp" data-hbx="mvp" data-k="${k}" title="${m.mvp?"MVP da batalha":"Marcar como MVP"}">★</button>${im?`<img src="${E(im)}" alt="" loading="lazy">`:"<span>◓</span>"}<b>${E(m.name)}</b><small>Lv.${Number(m.lv||1)}</small><button type="button" class="hbx-x" data-hbx="unmon" data-k="${k}" title="Tirar">×</button></div>`;}).join("");
     return `<div class="hbx-card" style="--tc:${p.main};--td:${p.dark}">
-      <div class="hbx-hero ${b.earned?"won":"locked"}"><i class="hbx-rays" aria-hidden="true"></i>
+      <div class="hbx-hero ${b.earned?"won":"locked"}" style="background-image:url(${window.hhEstojo.palco(b.earned?p.main:"#5a5468")})">
         <div class="hbx-big ${b.earned?"won":""}" data-hbx="spin" title="Clique para girar · arraste para virar">${art(b,1)}<i class="hbx-glare"></i></div>
-        <i class="hbx-pedestal" aria-hidden="true"></i>
         ${b.earned?(b.date?`<span class="hbx-ribbon">Conquistada em ${fmtDate(b.date)}</span>`:`<span class="hbx-ribbon">Conquistada</span>`):`<span class="hbx-lockmark">🔒 Ainda não conquistada</span>`}
       </div>
       <div class="hbx-nameblk"><input class="hbx-name" data-hbf="name" value="${E(b.name)}" maxlength="40" aria-label="Nome da insígnia"><span class="hbx-type">${E(typePt(b.type))}</span></div>

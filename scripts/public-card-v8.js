@@ -47,6 +47,8 @@
     while(t.badges.length<Math.min(o.bn[1],99))t.badges.push({name:"",type:"",earned:t.badges.filter(b=>b.earned).length<o.bn[0]});
     const el=document.createElement("div");el.className="tc-card";L.apply(el,ap);
     el.innerHTML=`<div class="tc-face tc-front">${L.front(t,{team,img:p=>p.img,id:o.id,stars:o.st,count:o.ct||0,best:o.dx?.[2]||0})}</div>`;
+    /* a arte nova das insígnias: na aba Treinador quem põe é badges-v6.js, aqui o cartão é de outra pessoa */
+    root.hhBadgeArt?.decora?.(el.querySelector(".tc-badgecase>div"),t.badges.slice().sort((x,y)=>(y.earned?1:0)-(x.earned?1:0)).slice(0,8),o.bn);
     return `<div class="pc8${o.px?" px":""}"><div class="tc-scene">${el.outerHTML}</div></div>`;
   }
   root.hhPubCard={mine,clean,html,okImg};
