@@ -76,12 +76,12 @@
 
     /* ================= painel ================= */
     const el=document.createElement("section");el.className="py";el.setAttribute("role","dialog");el.setAttribute("aria-label","Pory");
-    el.innerHTML=`<div class="py-win"><div class="py-stage"><canvas></canvas><button type="button" class="py-poke" data-py="poke" aria-label="Cutucar o Pory"></button><button type="button" class="py-b py-fundo" data-py="fundo" title="Trocar o fundo" aria-label="Trocar o fundo"><svg viewBox="0 0 16 14" width="24" height="21" shape-rendering="crispEdges" aria-hidden="true"><path fill="#181a24" d="M0 0h16v14H0z"/><path fill="#8fd0ee" d="M1 1h14v12H1z"/><path fill="#fdca69" d="M11 2h3v3h-3z"/><path fill="#5cae5c" d="M1 9h2V8h1V7h1V6h2v1h1v1h1v1h1V8h2v1h1v1h2v3H1z"/><path fill="#3c844c" d="M1 11h14v2H1z"/></svg></button><p aria-live="polite"></p></div><div class="py-main"><nav></nav><div class="py-body"></div></div><button type="button" class="py-x" data-py="close" aria-label="Fechar">✕</button></div>`;
-    const cv=el.querySelector("canvas"),g=cv.getContext("2d"),line=el.querySelector("p"),nav=el.querySelector("nav"),body=el.querySelector(".py-body");
+    el.innerHTML=`<div class="py-win"><div class="py-stage"><canvas></canvas><button type="button" class="py-poke" data-py="poke" aria-label="Cutucar o Pory"></button><b class="py-cash"></b><button type="button" class="py-b py-fundo" data-py="fundo" title="Trocar o fundo" aria-label="Trocar o fundo"><svg viewBox="0 0 16 14" width="24" height="21" shape-rendering="crispEdges" aria-hidden="true"><path fill="#181a24" d="M0 0h16v14H0z"/><path fill="#8fd0ee" d="M1 1h14v12H1z"/><path fill="#fdca69" d="M11 2h3v3h-3z"/><path fill="#5cae5c" d="M1 9h2V8h1V7h1V6h2v1h1v1h1v1h1V8h2v1h1v1h2v3H1z"/><path fill="#3c844c" d="M1 11h14v2H1z"/></svg></button><p aria-live="polite"></p></div><div class="py-main"><div class="py-scr"><nav></nav><div class="py-body"></div><div class="py-visor" hidden></div><button type="button" class="py-x" data-py="close" aria-label="Fechar">✕</button></div><div class="py-rod" aria-hidden="true"><i class="py-led"></i><i class="py-led b"></i><i class="py-led c"></i><b>PORY.DEX</b><i class="py-gr"></i><time></time></div></div></div>`;
+    const cv=el.querySelector("canvas"),g=cv.getContext("2d"),line=el.querySelector("p"),nav=el.querySelector("nav"),body=el.querySelector(".py-body"),visor=el.querySelector(".py-visor"),scr=el.querySelector(".py-scr"),win=el.firstElementChild,rel=el.querySelector("time"),grana=el.querySelector(".py-cash");
     let S=null,raf=0,A={m:"parado",at:0,until:0,next:0,in:0,fx:[]},typeT=0,fundo=null,pokes=[],sala=true;try{sala=localStorage.getItem("hh-pory-fundo")!=="lugar";}catch(e){}
-    const TR=()=>window.hhTrade,SH=()=>window.hhStash,tabs=()=>[["pc","Equipe e PC"],["heal","Curar"],["stash","Chalé"],...(TR()?.S.on?[["trade","Trocas"]]:[]),["items","Vender itens"],["mons","Vender Pokémon"]];
-    function open(){S={tab:"pc",box:0,sel:null,item:"",qty:{},cat:"",ask:null,sort:"price",g:"",tr:null};TR()?.sync();ui.pory={ph:"open"};W().el.append(el);A={m:sala?"parado":"giro",at:now(),until:0,next:now()+7,in:now(),fx:[]};pokes=[];size();paint();loop();setTimeout(()=>S&&speak(pick(SAY.hello)),lite()?0:750);el.querySelector("nav button")?.focus({preventScroll:true});}
-    function close(){if(!S)return;S=null;ui.pory=null;cancelAnimationFrame(raf);clearInterval(typeT);el.remove();sfx("select");if(M){M.ph="out";M.at=now();const k=setInterval(()=>{W().redraw();if(!M)clearInterval(k);},50);W().emote("👋");}c.render();W().focus();}
+    const TR=()=>window.hhTrade,SH=()=>window.hhStash,tabs=()=>[["pc","Equipe e PC","PC","pokeball"],["heal","Curar","Curar","heart"],["stash","Chalé","Chalé","house"],...(TR()?.S.on?[["trade","Trocas","Trocas","refresh"]]:[]),["items","Vender itens","Itens","bag"],["mons","Vender Pokémon","Pokémon","coin"]],hora=()=>{const d=new Date();return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;};
+    function open(){S={tab:"pc",box:0,sel:null,item:"",qty:{},cat:"",ask:null,sort:"price",g:"",tr:null};TR()?.sync();ui.pory={ph:"open"};W().el.append(el);win.classList.add("liga");setTimeout(()=>win.classList.remove("liga"),lite()?0:560);A={m:sala?"parado":"giro",at:now(),until:0,next:now()+7,in:now(),fx:[]};pokes=[];size();paint();loop();setTimeout(()=>S&&speak(pick(SAY.hello)),lite()?0:750);el.querySelector("nav button")?.focus({preventScroll:true});}
+    function close(){if(!S)return;if(G_){const q=G_;G_=null;clearTimeout(q.t);clearTimeout(q.cx);q.el?.remove();}S=null;ui.pory=null;cancelAnimationFrame(raf);clearInterval(typeT);visor._k="";el.remove();sfx("select");if(M){M.ph="out";M.at=now();const k=setInterval(()=>{W().redraw();if(!M)clearInterval(k);},50);W().emote("👋");}c.render();W().focus();}
     /* começa uma animação: d = segundos; sem d, ela toca uma vez */
     function act(n,d=0){A.m=n;A.at=now();A.until=A.at+(d||dur(n));A.next=A.until+3.5+Math.random()*4.5;}
     function poke(){const t=now();pokes=pokes.filter(q=>t-q<4);pokes.push(t);sfx("select");if(pokes.length>=5){pokes=[];speak("Ei! Assim eu fico tonto!","tonto",dur("tonto")*2);return;}const L=GRACA.filter(q=>q[0]!==A.m),[n,v,f]=pick(L);speak(f,n,dur(n)*v);}
@@ -92,7 +92,7 @@
       // o cenário é o próprio lugar do jogo, com o Pory no quadrado em que apareceu
       const q=M&&M.map===W().cur.id?M:W().pos;fundo=null;if(!sala)try{fundo=W().foto(w,h,q.x+Math.round((w/2-S.cx)/24),q.y,S.fl+2);}catch(e){}}
     new ResizeObserver(()=>{if(S){size();draw();}}).observe(el.querySelector(".py-stage"));
-    function loop(){if(!S)return;draw();raf=requestAnimationFrame(loop);}
+    function loop(){if(!S)return;draw();const h=hora();if(rel.textContent!==h)rel.textContent=h;raf=requestAnimationFrame(loop);}
     const box=(x,y,w,h,k)=>{g.fillStyle=k;g.fillRect(Math.round(x),Math.round(y),w,h);};
     function ballAt(x,y,k=0){box(x-4,y-5,8,10,"#161c2e");box(x-5,y-4,10,8,"#161c2e");box(x-4,y-4,8,4,k?"#50a4c9":"#dd5a6c");box(x-4,y,8,4,"#f6fafc");box(x-4,y-1,8,1,"#161c2e");box(x-1,y-2,2,3,"#f6fafc");}
     /* sala digital: grade em perspectiva e dados subindo */
@@ -119,15 +119,39 @@
 
     /* ---------- peças ---------- */
     const bar=h=>`<i class="py-hp${h.fainted?" ko":h.pct<=.25?" low":h.pct<=.5?" mid":""}"><u style="width:${h.fainted?0:Math.max(3,Math.round(h.pct*100))}%"></u></i>`,img=p=>{const u=c.pImg(p);return u?`<img src="${esc(u)}" alt="" loading="lazy" draggable="false">`:`<b>?</b>`;};
+    const COR={Normal:"#a8a77a",Fire:"#ee8130",Water:"#6390f0",Electric:"#e0b820",Grass:"#62b444",Ice:"#6cc0c4",Fighting:"#d0403a",Poison:"#a33ea1",Ground:"#c89a4c",Flying:"#8f7cf0",Psychic:"#f95587",Bug:"#90a01a",Rock:"#a08a34",Ghost:"#7d60a8",Dragon:"#6f35fc",Dark:"#7c604e",Steel:"#8a8ab0",Fairy:"#d6709c"},cor=t=>COR[String(t||"").replace(/^./,q=>q.toUpperCase())]||"#2f7396";
     const same=(a,b)=>a!=null&&String(a)===String(b);
-    const tile=(p,o="")=>`<button type="button" class="py-mon${same(S.sel,p.id)?" on":""}" data-py="mon" data-id="${esc(p.id)}" ${o}><span>${img(p)}</span><b>${esc(p.name||"Sem nome")}${p.shiny?" ✦":""}</b><small>Lv. ${Number(p.level||1)}</small>${bar(hpOf(p))}</button>`;
+    const tile=(p,o="")=>`<button type="button" class="py-mon${same(S.sel,p.id)?" on":""}" data-py="mon" data-id="${esc(p.id)}" style="--t:${cor(p.type1)}" ${o}><span>${img(p)}</span><b>${esc(p.name||"Sem nome")}${p.shiny?" ✦":""}</b><small>Lv. ${Number(p.level||1)}</small>${bar(hpOf(p))}</button>`;
     function pcHtml(){
       const G=C.layout(state),B=C.boxes(state);S.box=Math.min(S.box,G.length-1);const tm=C.team(state),s=byId(S.sel),mine=s&&C.inTeam(s);
       return `<h3>Equipe <small>${tm.length} de 6</small></h3><div class="py-team">${Array.from({length:6},(_,i)=>tm[i]?tile(tm[i],`data-t="${i}"`):`<button type="button" class="py-mon free" data-py="slot" data-t="${i}" aria-label="Espaço livre na equipe">+</button>`).join("")}</div>
         <div class="py-bh"><button type="button" class="py-b" data-py="box" data-v="-1" aria-label="Caixa anterior">◀</button><b>${esc(B[S.box].n)}</b><small>${G[S.box].filter(Boolean).length} de ${C.SIZE}</small><button type="button" class="py-b" data-py="box" data-v="1" aria-label="Próxima caixa">▶</button></div>
-        <div class="py-box" style="background-image:url(assets/pc/${esc(B[S.box].w)}.png)">${G[S.box].map((p,i)=>p?`<button type="button" class="py-slot${same(S.sel,p.id)?" on":""}${hpOf(p).fainted?" ko":""}" data-py="mon" data-id="${esc(p.id)}" data-s="${i}" title="${esc(p.name)}, Lv. ${Number(p.level||1)}">${img(p)}<small>${Number(p.level||1)}</small></button>`:`<button type="button" class="py-slot" data-py="slot" data-s="${i}" ${s?"":"disabled"} aria-label="Espaço livre"></button>`).join("")}</div>
-        <footer>${s?`<b>${esc(s.name)} <small>Lv. ${Number(s.level||1)}</small></b><button type="button" class="py-b go" data-py="${mine?"store":"join"}">${mine?"Guardar no PC":tm.length<6?"Pôr na equipe":"Escolha quem sai"}</button><button type="button" class="py-b" data-py="unsel">Cancelar</button>`:`<span>Toque em dois Pokémon para trocar um pelo outro.</span>`}${window.hhTradePc?`<button type="button" class="py-b" data-py="trade">PC de Troca</button>`:""}</footer>`;
+        <div class="py-box" style="--bg:url(../assets/pc/${esc(B[S.box].w)}.png)">${G[S.box].map((p,i)=>p?`<button type="button" class="py-slot${same(S.sel,p.id)?" on":""}${hpOf(p).fainted?" ko":""}" data-py="mon" data-id="${esc(p.id)}" data-s="${i}" title="${esc(p.name)}, Lv. ${Number(p.level||1)}">${img(p)}<small>${Number(p.level||1)}</small></button>`:`<button type="button" class="py-slot" data-py="slot" data-s="${i}" ${s?"":"disabled"} aria-label="Espaço livre"></button>`).join("")}</div>`;
     }
+    /* leitor embaixo do visor: quem está escolhido ou sob o cursor */
+    const toque=()=>!!window.matchMedia?.("(hover: none)")?.matches;
+    function paintVisor(){
+      visor.hidden=!S||S.tab!=="pc";if(visor.hidden)return;const s=byId(S.sel),p=byId(S.hov)||s,h=p&&hpOf(p),tm=C.team(state);
+      const acts=s?`<div class="py-acts"><button type="button" class="py-b go" data-py="${C.inTeam(s)?"store":"join"}">${C.inTeam(s)?"Guardar no PC":tm.length<6?"Pôr na equipe":"Escolha quem sai"}</button><button type="button" class="py-b" data-py="unsel">Cancelar</button></div>`:window.hhTradePc?`<div class="py-acts"><button type="button" class="py-b" data-py="trade">PC de Troca</button></div>`:"";
+      const k=(p?p.id+"|"+h.pct+"|"+C.inTeam(p):"")+"|"+acts;if(visor._k===k)return;visor._k=k;
+      visor.innerHTML=p?`<div class="py-holo">${img(p)}</div><div class="py-info"><b>${esc(p.name||"Sem nome")}${p.shiny?" ✦":""}<small>Lv. ${Number(p.level||1)}</small></b><div class="py-tags">${[p.type1,p.type2].filter(Boolean).map(t=>`<i style="--t:${cor(t)}">${esc(t)}</i>`).join("")}<small class="py-hab">${esc([p.abilityName,p.heldItem].filter(Boolean).join(" · "))}</small></div><div class="py-vida">${bar(h)}<small>${h.fainted?"Desmaiado":`${Math.max(1,Math.round(h.pct*h.max))}/${h.max} HP`}</small></div></div>${acts}`
+        :`<div class="py-holo"><b>?</b></div><p class="py-dica">${toque()?"Toque em um Pokémon para ver a ficha. Segure e arraste para trocar de lugar.":"Passe por cima de um Pokémon para ver a ficha. Arraste para trocar de lugar."}</p>${acts}`;
+    }
+    const hov=e=>{if(!S||S.tab!=="pc"||e.pointerType==="touch")return;const b=e.target.closest?.('[data-py="mon"]'),id=b?.dataset.id||"";if(id!==S.hov){S.hov=id;paintVisor();}};
+    body.addEventListener("pointerover",hov);body.addEventListener("pointerleave",()=>{if(S?.hov){S.hov="";paintVisor();}});body.addEventListener("focusin",e=>{if(e.target.matches?.(":focus-visible"))hov(e);});
+    scr.addEventListener("pointermove",e=>{const q=scr.getBoundingClientRect();scr.style.setProperty("--mx",e.clientX-q.left+"px");scr.style.setProperty("--my",e.clientY-q.top+"px");});
+    /* arrastar: com o mouse é direto; no toque, segura um instante (senão a tela rola) */
+    let G_=null,solto_=0;
+    const alvo=(x,y)=>document.elementFromPoint(x,y)?.closest?.('.py-body [data-py="mon"],.py-body [data-py="slot"],.py-body [data-py="box"]');
+    function pega(){const p=byId(G_.id);if(!p)return;G_.on=1;S.sel=null;const q=document.createElement("div");q.className="py-ghost";q.innerHTML=img(p);document.body.append(q);G_.el=q;G_.b.classList.add("leva");leva(G_.x,G_.y);sfx("select");}
+    function leva(x,y){G_.el.style.transform=`translate(${x}px,${y}px)`;const a=alvo(x,y);if(a===G_.a)return;G_.a?.classList.remove("drop");G_.a=a;clearTimeout(G_.cx);if(!a||same(a.dataset.id,G_.id))return;a.classList.add("drop");if(a.dataset.py==="box"){const vira=()=>{const n=C.boxes(state).length;S.box=(S.box+Number(a.dataset.v)+n)%n;sfx("select");paint();G_.a=null;leva(G_.x,G_.y);};G_.cx=setTimeout(vira,550);}}
+    function larga(ok){const q=G_;G_=null;if(!q)return;clearTimeout(q.t);clearTimeout(q.cx);if(!q.on)return;q.el.remove();solto_=performance.now();const p=byId(q.id),a=ok&&q.a;
+      if(!p||!a||a.dataset.py==="box"||same(a.dataset.id,q.id)){paint();return;}move(p,a.dataset.t!=null?{team:Number(a.dataset.t)}:{b:S.box,s:Number(a.dataset.s)});}
+    body.addEventListener("pointerdown",e=>{if(!S||S.tab!=="pc"||e.button||G_)return;const b=e.target.closest('[data-py="mon"]');if(!b)return;G_={id:b.dataset.id,b,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,pid:e.pointerId,touch:e.pointerType==="touch"};if(G_.touch)G_.t=setTimeout(()=>{if(G_&&!G_.on)pega();},280);});
+    window.addEventListener("pointermove",e=>{if(!G_||e.pointerId!==G_.pid)return;G_.x=e.clientX;G_.y=e.clientY;const d=Math.hypot(G_.x-G_.x0,G_.y-G_.y0);if(G_.on)leva(G_.x,G_.y);else if(d>8){if(G_.touch)larga(false);else pega();}});
+    window.addEventListener("pointerup",e=>{if(G_&&e.pointerId===G_.pid)larga(true);});window.addEventListener("pointercancel",()=>larga(false));
+    body.addEventListener("touchmove",e=>{if(G_?.on)e.preventDefault();},{passive:false});body.addEventListener("contextmenu",e=>{if(G_?.touch)e.preventDefault();});body.addEventListener("dragstart",e=>e.preventDefault());
+    el.addEventListener("click",e=>{if(performance.now()-solto_<80){e.stopPropagation();e.preventDefault();}},true);
     const meds=()=>{try{return window.hhArena?.bag({between:true})||[];}catch(e){return [];}};
     const icon=(slug,ic)=>slug?`<img src="${esc(c.itemSprite(slug))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:`<i>${esc(/^[a-z:]+$/i.test(ic||"")?"◆":ic||"◆")}</i>`;
     function healHtml(){
@@ -188,10 +212,10 @@
         <ul class="py-list">${L.map(({p,v,r})=>{const w=why(p);return `<li class="${w?"off":""}"><span class="py-im">${img(p)}</span><span><b>${esc(p.name||"Sem nome")}${p.shiny?" ✦":""}</b><small>Lv. ${Number(p.level||1)} · <em>${"★".repeat(r.s)}</em> ${r.n}${C.inTeam(p)?" · Equipe":""}</small></span>${w?`<small class="py-why">${w}</small>`:`<button type="button" class="py-b go" data-py="monask" data-id="${esc(p.id)}">${br(v)}</button>`}</li>`;}).join("")}</ul>`;
     }
     document.addEventListener("hh:sitio-icons",()=>{if(S?.tab==="stash")paint();});
-    function paintNav(){nav.innerHTML=tabs().map(([k,l])=>`<button type="button" data-py="tab" data-v="${k}" aria-pressed="${S.tab===k}">${l}${k==="trade"&&TR().count()?`<em class="py-dot">${TR().count()}</em>`:""}</button>`).join("")+`<b class="py-cash">${br(cash())}</b>`;}
+    function paintNav(){nav.innerHTML=tabs().map(([k,l,cu,ic])=>`<button type="button" data-py="tab" data-v="${k}" aria-pressed="${S.tab===k}" aria-label="${l}">${window.hhIcons?.svg(ic,26)||""}<span class="lg">${l}</span><span class="cu">${cu}</span>${k==="trade"&&TR().count()?`<em class="py-dot">${TR().count()}</em>`:""}</button>`).join("");grana.textContent=br(cash());}
     function paint(top){
       if(!S)return;const y=body.scrollTop;paintNav();
-      body.innerHTML={pc:pcHtml,heal:healHtml,stash:stashHtml,trade:tradeHtml,items:itemsHtml,mons:monsHtml}[S.tab]();body.scrollTop=top?0:y;
+      body.innerHTML={pc:pcHtml,heal:healHtml,stash:stashHtml,trade:tradeHtml,items:itemsHtml,mons:monsHtml}[S.tab]();body.scrollTop=top?0:y;S.hov="";paintVisor();if(top&&!lite()){scr.querySelector(".py-varre")?.remove();const v=document.createElement("i");v.className="py-varre";scr.append(v);setTimeout(()=>v.remove(),430);}
     }
 
     /* ---------- ações ---------- */
