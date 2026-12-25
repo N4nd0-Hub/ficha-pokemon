@@ -76,7 +76,7 @@
       const hs=window.hhArenaRules?.highStat||(()=>0);
       const oq=qualityOf(atk),dq=qualityOf(def),gap=oq-dq;
       const dk0=v.domain?.kind||"",dn=baseOf(v.domain?.side)===baseOf(mine),DT=(D.types||[]).map(normalizeTypeName).filter(Boolean),dt=window.hhArenaRules?.domainTypes?.(dk0,normalizeTypeName(move.type),DT,dn)||DT;
-      const mult=DT.length&&!dt.length?1:defensiveMultiplier(normalizeTypeName(move.type),dt);
+      const cru=DT.length&&!dt.length?1:defensiveMultiplier(normalizeTypeName(move.type),dt),lente=!!A.abil?.tinted&&cru>0&&cru<1,mult=lente?Math.min(1,cru*2):cru;
       if(mult===0)return {label:"imune",title:"O alvo é imune a esse tipo"};
       if(D.abil?.wonder&&!A.abil?.breakImmune&&mult<=1&&!/^struggle$/i.test(move.name||""))return {label:"imune",title:`${D.abil.name}: só golpe super efetivo causa dano`};
       // vários acertos: 2–5 vira 3 fixos (5 no crítico natural), Power somado
@@ -89,7 +89,7 @@
       const own=[...(A.types||[]),...(A.origTypes||[])].map(normalizeTypeName);
       const stab=dk0==="normal"&&mt!=="Normal"?0:tt===mt?2:own.includes(mt)?1:0;n+=stab;
       const label=qd.split("+").map(x=>`${n}${x}`).join("+")+(hits>1?` ×${hits}`:"");
-      return {label,qd,mult,title:`QD ${qd}: Q${oq} do seu ${phys?"ATK":"SP.ATK"} contra Q${dq} da ${phys?"DEF":"SP.DEF"} do alvo · ${n} dado${n>1?"s":""} de Poder${mult>=4?" (×4: +2 dados e +2 degraus)":mult>1?" (×2: +1 dado e +1 degrau)":mult<=.25?" (×¼: −2 dados e −2 degraus)":mult<1?" (×½: −1 dado e −1 degrau)":""}${stab?" · STAB +1 dado":""}${hs(atk)?` · atributo alto +${hs(atk)} fixo`:""}${hs(def)?` · defesa alta do alvo −${hs(def)} fixo`:""}${hits>1?` · ${hits} acertos, cada um rola o próprio dano (2–5 = 3 fixos, 5 no Crítico Natural)`:""}`};
+      return {label,qd,mult,title:`QD ${qd}: Q${oq} do seu ${phys?"ATK":"SP.ATK"} contra Q${dq} da ${phys?"DEF":"SP.DEF"} do alvo · ${n} dado${n>1?"s":""} de Poder${mult>=4?" (×4: +2 dados e +2 degraus)":mult>1?" (×2: +1 dado e +1 degrau)":mult<=.25?" (×¼: −2 dados e −2 degraus)":mult<1?" (×½: −1 dado e −1 degrau)":""}${lente?` · ${A.abil.name}: ignora uma resistência`:""}${stab?" · STAB +1 dado":""}${hs(atk)?` · atributo alto +${hs(atk)} fixo`:""}${hs(def)?` · defesa alta do alvo −${hs(def)} fixo`:""}${hits>1?` · ${hits} acertos, cada um rola o próprio dano (2–5 = 3 fixos, 5 no Crítico Natural)`:""}`};
     }catch(e){return null;}
   }
   let people={},chat=[],outgoing=null,incoming=null,myTeamCache=null;
