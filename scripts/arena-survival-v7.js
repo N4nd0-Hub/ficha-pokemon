@@ -334,13 +334,13 @@
         if(fx.weather&&b.weather?.kind===fx.weather.kind)sc=1;
         return {i,sc};
       }
-      const mtype=rules.normalizeType(m.type);
+      const cm=root.hhArenaRules?.convertMove?.(m,me.abil,rules.normalizeType(m.type))||m,mtype=rules.normalizeType(cm.type);
       const mult=(F.types||[]).length?(T=>T.length?rules.typeMultiplier(mtype,T):1)((R=>R?R(b.domain?.kind,mtype,F.types.map(rules.normalizeType),String(b.domain?.side||"").slice(0,2)===String(side).slice(0,2)):F.types.map(rules.normalizeType))(root.hhArenaRules?.domainTypes)):1;
       if(F.abil?.wonder&&mult<=1&&!me.abil?.breakImmune&&!/^struggle$/i.test(m.name||""))return {i,sc:.5};
       const stab=(me.types||[]).map(rules.normalizeType).includes(mtype)?1.5:1;
       const off=engine.effStat(b,side,cat==="physical"?"atk":"spa"),def=engine.effStat(b,foe,cat==="physical"?"def":"spd");
       const acc=m.accuracy==null?1:Math.min(.9,m.accuracy/100);
-      const sc=(m.power||60)*stab*mult*(off+40)/(def+40)*acc;
+      const sc=(m.power||60)*(1+(cm.convPct||0)/100)*stab*mult*(off+40)/(def+40)*acc;
       return {i,sc};
     });
     const total=scored.reduce((a,x)=>a+Math.max(.5,x.sc)**2,0);

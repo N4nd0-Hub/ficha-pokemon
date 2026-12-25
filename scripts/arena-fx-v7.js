@@ -14,6 +14,8 @@
   const norm=t=>{try{return normalizeTypeName(t)||"Normal";}catch(e){return t||"Normal";}};
 
   /* Aparência por tipo: forma das partículas, cor de brilho e estilo do golpe especial */
+  /* golpe Normal convertido por Pixilate: rosa vivo, diferente do Fairy comum */
+  const PIXI={shape:"star",glow:"#ff7cc8",colors:["#ff4cac","#ff9cd8","#ffffff"],special:"sparkles",tint:"rgba(255,90,180,.3)"};
   const LOOK={
     Fire:{shape:"flame",glow:"#ffb347",colors:["#ff4b1f","#ff9a1f","#ffd23f"],special:"ball",rise:true},
     Water:{shape:"bubble",glow:"#7fd3ff",colors:["#2f8cff","#6fc3ff","#d8f3ff"],special:"stream"},
@@ -270,8 +272,8 @@
     if(ev.k==="move"){
       const pos=P(ev.side),tpos=ev.target?P(ev.target):other(pos);
       const from=center(field,pos),to=center(field,tpos);
-      const lk=look(ev.type),cat=String(ev.category||"").toLowerCase();
-      lastMove={lk,cat,side:ev.side,type:norm(ev.type),move:ev.move||""};
+      const cv=ev.conv||"",lk=cv==="pixilate"?PIXI:look(ev.type),cat=String(ev.category||"").toLowerCase();
+      lastMove={lk,cat,side:ev.side,type:norm(ev.type),move:ev.move||"",conv:cv};
       const AFX=window.hhAttackFx;
       if(ev.semiStart){const t=semiOut(field,l,pos,ev.semiStart,lk);setTimeout(()=>{setSemi(field,pos,ev.semiStart,lk);monEl(field,pos)?.getAnimations().forEach(a=>a.cancel());},t);label(field,{...from,y:from.y+from.s*.55},{dig:"Cavou!",fly:"Subiu!",dive:"Mergulhou!",phantom:"Sumiu!"}[ev.semiStart]||"Sumiu!","weak");return t+150;}
       if(ev.chargeStart)return chargeUp(field,l,pos,lk);
@@ -286,7 +288,7 @@
       if(ev.protect){shield(l,from,lk);return 900;}
       if(HEAL.test(ev.move||"")){aura(l,from,look("Grass"));return 700;}
       if(cat==="status"){
-        if(AFX)AFX.status(field,{type:lastMove.type,at:from});else aura(l,from,lk);
+        if(AFX)AFX.status(field,{type:lastMove.type,at:from,conv:cv});else aura(l,from,lk);
         if(lk.tint)tint(field,lk.tint,800);
         return 950;
       }
@@ -294,7 +296,7 @@
       // ataque físico: investida até o alvo
       if(cat==="physical"){
         const dx=(to.x-from.x)*.55,dy=(to.y-from.y)*.55,flip=String(pos).startsWith("me")?" scaleX(-1)":"";
-        if(AFX)AFX.dash(field,{from,to,type:lastMove.type});
+        if(AFX)AFX.dash(field,{from,to,type:lastMove.type,conv:cv});
         monAnim(field,pos,[{transform:"translate(0,0)"},{transform:`translate(${-dx*.12}px,${-dy*.12}px)`,offset:.25},{transform:`translate(${dx}px,${dy}px)`,offset:.55},{transform:"translate(0,0)"}],{duration:560,easing:"cubic-bezier(.5,0,.4,1)"});
         if(ev.miss){setTimeout(()=>{monAnim(field,tpos,[{transform:"translateX(0)"},{transform:`translateX(${String(tpos).startsWith("foe")?28:-28}px)`},{transform:"translateX(0)"}],{duration:420,easing:"ease-out"});label(field,to,"Errou!","miss");},300);return 900;}
         return 420;
@@ -302,7 +304,7 @@
       // ataque especial: projétil, raio, raio elétrico…
       let t=480;
       const sp=lk.special;
-      if(AFX){t=AFX.cast(field,{type:lastMove.type,from,to,move:ev.move,cat});if(sp==="quake"||AFX.styleOf(lastMove.type,ev.move)==="wide"){shake(field,8);setTimeout(()=>shake(field,6),220);}}
+      if(AFX){t=AFX.cast(field,{type:lastMove.type,from,to,move:ev.move,cat,conv:cv});if(cv&&t>940)setTimeout(()=>shake(field,7),560);if(sp==="quake"||AFX.styleOf(lastMove.type,ev.move)==="wide"){shake(field,8);setTimeout(()=>shake(field,6),220);}}
       else if(sp==="bolt"){setTimeout(()=>bolt(l,to,lk),120);t=420;}
       else if(sp==="beam"||sp==="stream"){t=beam(l,from,to,lk,{width:Math.max(16,from.s*(sp==="stream"?.2:.15)),dur:700});if(sp==="stream")for(let i=0;i<6;i++)setTimeout(()=>travel(l,from,to,lk,{size:12,dur:380,shape:"bubble",trail:false}),i*60);}
       else if(sp==="rings"){for(let i=0;i<4;i++)setTimeout(()=>travel(l,from,to,lk,{size:from.s*.5,dur:520,shape:"ringwave",trail:false}),i*90);t=600;}
@@ -326,7 +328,7 @@
       const big=ev.crit||ev.mult>=2;
       if(ev.crit)flash(field,"#fff",300);
       else if(ev.mult>=2)flash(field,lk.glow,220);
-      if(window.hhAttackFx){window.hhAttackFx.impact(field,{type:lm.type||"Normal",at,big,physical:lm.cat==="physical",move:lm.move});if(lk.tint&&lm.cat!=="physical")tint(field,lk.tint,600);}
+      if(window.hhAttackFx){window.hhAttackFx.impact(field,{type:lm.type||"Normal",at,big,physical:lm.cat==="physical",move:lm.move,conv:lm.conv});if(lk.tint&&lm.cat!=="physical")tint(field,lk.tint,600);}
       else{
       if(lm.cat==="physical"&&lk.special==="slash")slashes(l,at,lk,3);
       else if(lm.cat==="physical")impact(l,at,lk,big);
