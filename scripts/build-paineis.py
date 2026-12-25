@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cenários e peças em pixel art dos painéis (torneio e o que vier): fundo, torcida, molduras de 9 pedaços, botões, taças, moedas.
+"""Cenários e peças em pixel art dos painéis (torneio e o que vier): sala das missões, molduras de 9 pedaços, botões, taças, moedas.
 Usa o pincel de build-cozinha.py. Saída: assets/paineis/*.png (cada peça num arquivo, usada direto no css)
 Conferir: build-paineis.py saida.png [prefixo]"""
 import importlib.util, math, os, random, sys
@@ -10,96 +10,6 @@ MAD, MADE, FERRO, LOUCA, AMAR, VERM, AZUL, VERD, ROXO = k.MAD, k.MADE, k.FERRO, 
 PAPEL = R_("#fffaf0", "#fbeed0", "#ecd8ac", "#d0b07c", "#5c3c24"); TERRA = R_("#eccb94", "#dcb078", "#c8965c", "#ac7a46", "#6c4428"); PRATA = R_("#ffffff", "#d4deec", "#9cacc4", "#6c7c98", "#2a3248"); BRONZE = R_("#ffd4a8", "#dc9454", "#b0683a", "#7c4428", "#341a10"); CAL = "#fbf6ea"; BR = "#ffffff"
 def ret(x0, y0, x1, y1): return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 def bola(F, x, y, r, top=VERM): L = Lay(top).ell(x, y, r, r); b = Lay(LOUCA).ell(x, y, r, r); [L.p.__setitem__(q, v) for q, v in b.p.items() if q[1] >= y]; [L.p.__setitem__(q, hx("#241822")) for q in list(L.p) if abs(q[1] + .5 - y) < max(1, r * .16)]; F.add(L); F.add(Lay(LOUCA).ell(x, y, r * .3, r * .3))
-# ------------------------------------------------------------ torcida: os próprios moradores do jogo (assets/world/npcs.png)
-NPCS = Image.open(os.path.join(k.ROOT, "assets/world/npcs.png")).convert("RGBA"); GENTE = [i for i in range(NPCS.height // 48) if i not in (9, 10, 12, 13, 34, 42)]
-def fa(i, vira, pose, f, rg):
-    """um torcedor de 44 x 66: pose 0 parado, 1 bandeirinha, 2 pompons, 3 cartaz, 4 braços para cima"""
-    c = NPCS.crop((0, i * 48, 32, i * 48 + 48)); c = c.transpose(Image.FLIP_LEFT_RIGHT) if vira else c; im = Image.new("RGBA", (44, 66)); q = c.load(); F = Fig(); cor = rg.choice((VERM, AMAR, AZUL, VERD, ROXO)); ink = q[16, 20] if 0 else tuple(INK)
-    man = max(((q[x, y][:3]) for x in range(6, 10) for y in range(29, 34) if q[x, y][3]), key=sum, default=cor[1]); pele = max(((q[x, y][:3]) for x in range(12, 21) for y in range(22, 26) if q[x, y][3]), key=lambda v: v[0] + v[1] * .3)
-    m = R_("#%02x%02x%02x" % man, *["#%02x%02x%02x" % tuple(int(v * u) for v in man) for u in (.92, .76, .6, .3)]); p = R_(*["#%02x%02x%02x" % tuple(min(255, int(v * u)) for v in pele) for u in (1.04, 1, .84, .7, .34)])
-    lados = {0: (), 1: (1,), 2: (-1, 1), 3: (-1, 1), 4: (-1, 1)}[pose]
-    for l in lados:   # tira o braço caído
-        for y in range(27, 41):
-            for x in range(0, 9): q[x if l < 0 else 31 - x, y] = (0, 0, 0, 0)
-            if q[(10 if l < 0 else 21), y][3]: q[9 if l < 0 else 22, y] = ink + (255,)
-    im.alpha_composite(c, (6, 18))
-    for l in lados:
-        g = lambda x: 22 + l * x; F.add(Lay(m).limb([(g(6.5), 48), (g(12.5), 41), (g(13.5), 33)], (5, 4.6, 4.2))); F.add(Lay(p).ell(g(14), 30, 2.6, 2.6))
-        if pose == 1: F.add(Lay(MAD).ln([(g(14), 34), (g(16), 8)], 1, False)); F.add(Lay(cor).poly([(g(16), 7), (g(3), 11), (g(15), 18)], 0, 2)); 
-        if pose == 2:
-            for a in range(9): F.add(Lay(cor).ell(g(14) + 4 * math.cos(a * .7), 26 + 4 * math.sin(a * .7), 2, 2), a < 1)
-            F.add(Lay(cor).ell(g(14), 26, 4, 4), False); [F.g.__setitem__((int(g(14) + math.cos(a) * r), int(26 + math.sin(a) * r)), cor[0 if a % 2 else 2]) for a in range(12) for r in (2, 4)]
-    if pose == 3:
-        F.add(Lay(LOUCA).poly(ret(5, 8, 39, 26), 0, 1)); F.add(Lay(cor).ln([(6, 9), (37, 9)], 1, False).ln([(6, 24), (37, 24)], 1, False), False); e = rg.randint(0, 1)
-        for x in ((14, 22, 30) if e else (22,)): F.add(Lay(cor if e else AMAR).poly([(x + (4 if e else 7) * (1 if j % 2 == 0 else .45) * math.sin(j * math.pi / 5), 17 - (4 if e else 7) * (1 if j % 2 == 0 else .45) * math.cos(j * math.pi / 5)) for j in range(10)], 0, 1))
-        for l in (-1, 1): F.add(Lay(p).ell(22 + l * 14, 27, 2.4, 2.2))
-    for (x, y), v in F.g.items():
-        if 0 <= x < 44 and 0 <= y < 66: im.putpixel((x, y), tuple(v)[:3] + (255,))
-    if f < 1: o = im.load(); [o.__setitem__((x, y), tuple(int(o[x, y][j] * (f if j < 2 else min(1, f + .06))) for j in range(3)) + (o[x, y][3],)) for x in range(44) for y in range(66)]
-    return im
-def torcida(im, quadro):
-    ordem = GENTE[:]; random.Random(8).shuffle(ordem); n = 0; ult = 0
-    for fila, (y, f, pas) in enumerate(((47, .74, 28), (78, .88, 29), (110, 1, 30))):
-        for i, x in enumerate(range(-6 + fila * 11 % 17, 480, pas)):
-            rg = random.Random(fila * 100 + i + 5); n += 1; q = rg.random(); pose = 0 if q < .5 else 1 if q < .68 else 2 if q < .8 else 4 if q < .93 else 3; pose = 0 if pose and pose == ult and pose != 1 else pose; ult = pose; alto = (rg.random() < .5) == bool(quadro)
-            if rg.random() < .06: continue
-            g = fa(ordem[n % len(ordem)], rg.random() < .5, pose if alto or pose in (1, 3) else 0, f, random.Random(i * 7 + fila)); g = g.crop((0, 0, 44, 52)); im.paste(g, (x - 6, y - 18 - (3 if alto and pose else 1 if alto else 0)), g)
-        d = im.load()   # corrimão na frente de cada fila
-        for yy in range(y + 31, y + 37):
-            for x in range(480): d[x, yy] = tuple(int(v * f) for v in hx("#2e1c18" if yy in (y + 31, y + 36) else "#c98d50" if yy == y + 32 else "#8f5a36" if (x + fila * 19) % 61 else "#4c2c1e"))
-def estadio():
-    im = Image.new("RGB", (480, 270)); px = im.load(); rg = random.Random(3)
-    def put(x, y, c):
-        if 0 <= x < 480 and 0 <= y < 270: px[x, y] = tuple(c)
-    CEU = ["#3c74c8", "#4c8cd8", "#64a4e4", "#84bcec", "#a8d4f4"]
-    for y in range(60):
-        for x in range(480):
-            t = y / 60 * 4.4; i = int(t); q = t - i; put(x, y, hx(CEU[min(4, i + (1 if q > .7 and (x + y) % 2 == 0 or q > .9 else 0))]))
-    for cx, cy, w in ((60, 22, 26), (188, 14, 20), (330, 24, 30), (440, 12, 18)):
-        for dx, dy, r in ((-.7, .2, .4), (0, 0, .55), (.6, .15, .42), (1.1, .3, .28)):
-            for y in range(-20, 21):
-                for x in range(-30, 31):
-                    if (x / (w * r)) ** 2 + (y / (w * r * .62)) ** 2 < 1: put(int(cx + dx * w * .8 + x), int(cy + dy * w * .5 + y), hx("#ffffff" if y < 1 else "#dcecfa"))
-    # degraus de madeira
-    for y in range(52, 152):
-        for x in range(480): u = 0 if y < 84 else 1 if y < 115 else 2; put(x, y, hx(("#3c2a34", "#4c3434", "#5c3e36")[u] if (x + u * 13) % 37 else ("#2c1e28", "#38262a", "#442c2a")[u]))
-    F = Fig()
-    # mastros com flâmulas
-    for x, r in ((22, VERM), (128, AMAR), (240, AZUL), (352, VERD), (458, ROXO)): F.add(Lay(FERRO).poly(ret(x - 1, 6, x + 2, 60), 0, 1)); F.add(Lay(AMAR).ell(x + .5, 5, 2.5, 2.5)); F.add(Lay(r).poly([(x + 2, 9), (x + 26, 13), (x + 18, 18), (x + 26, 24), (x + 2, 27)], 1, 2))
-    for (x, y), c in F.g.items(): put(x, y, c)
-    torcida(im, 0)
-    # muro com panos e placas
-    F = Fig(); F.add(Lay(MADE).poly(ret(-3, 150, 483, 178), 1, 3)); [F.add(Lay(MADE).ln([(x, 153), (x, 175)], 3, False), False) for x in range(8, 480, 22)]; F.add(Lay(MAD).poly(ret(-3, 147, 483, 153), 1, 2))
-    PAN = [VERM, AMAR, AZUL, VERD, ROXO]
-    for i in range(9):
-        x = 16 + i * 56; r = PAN[i % 5]; F.add(Lay(r).poly([(x - 13, 153), (x + 13, 153), (x + 13, 170), (x, 178), (x - 13, 170)], 1, 2))
-        if i % 2: F.add(Lay(LOUCA).poly([(x + (6 if j % 2 == 0 else 2.6) * math.sin(j * math.pi / 5), 162 - (6 if j % 2 == 0 else 2.6) * math.cos(j * math.pi / 5)) for j in range(10)], 0, 1))
-        else: bola(F, x, 162, 5.6, r if r is not VERM else FERRO)
-    # terra batida em perspectiva
-    for y in range(178, 270):
-        for x in range(480):
-            n = (x * 7 + y * 13) % 11 == 0; put(x, y, hx("#6c4428" if y < 180 else "#c08c54" if y < 184 else "#d8ac74" if not n else "#d0a068"))
-    for _ in range(420):
-        x, y = rg.randint(0, 479), rg.randint(186, 269); w = rg.randint(2, 4 + (y - 180) // 9); c = hx(rg.choice(("#e4bc86", "#cc9c62", "#c08e54", "#ecc896"))); [put(x + i, y, c) for i in range(w)]
-    cal = hx(CAL); P = lambda u, v: (240 + u * (150 + v * 170), 190 + v * v * 40 + v * 62)
-    def lin(a, b, g=2):
-        n = 700
-        for i in range(n + 1):
-            u, v = a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n; x, y = P(u, v)
-            for d in range(int(g + v)): (int(x) * 3 + int(y)) % 17 and put(int(x), int(y) + d, cal); a[0] == b[0] and [put(int(x) + d, int(y), cal) for d in range(int(g + v))]
-    lin((-1.2, 0), (1.2, 0)); lin((-1.2, 0), (-1.2, 1)); lin((1.2, 0), (1.2, 1)); lin((-1.2, .52), (1.2, .52))
-    for i in range(1600):
-        a = i / 1600 * math.tau
-        for r in (.34, .11): x, y = P(math.cos(a) * r, .52 + math.sin(a) * r * 1.05); [put(int(x), int(y) + d, cal) for d in range(3)]
-    for (x, y), c in F.g.items(): put(x, y, c)
-    return im
-def monta_estadio():
-    global torcida
-    t0 = torcida; A = estadio(); torcida = lambda im, q: t0(im, 1); B = estadio(); torcida = t0; ov = Image.new("RGBA", (480, 270)); a, b, o = A.load(), B.load(), ov.load()
-    for y in range(180):
-        for x in range(480):
-            if a[x, y] != b[x, y]: o[x, y] = b[x, y] + (255,)
-    return A, ov
 # ------------------------------------------------------------ molduras de 9 pedaços
 @S("quadro", 36, 36)
 def _(F):   # tábua grossa com pregos dourados e papel dentro
@@ -253,11 +163,11 @@ def _(F):
     G = ("#### #### ### #####  ###", "#    #     #    #   #   #", "###  ###   #    #   #   #", "#    #     #    #   #   #", "#    #### ###   #    ### "); G = ("####  #### ##### #####  ### ", "#     #      #     #   #   #", "###   ###    #     #   #   #", "#     #      #     #   #   #", "#     ####  ###    #    ### ")
     [F.g.__setitem__((15 + i, 13 + j - i // 14), hx("#b8323a")) for j, l in enumerate(G) for i, q in enumerate(l) if q == "#"]
 if __name__ == "__main__":
-    d = os.path.join(k.ROOT, "assets/paineis"); os.makedirs(d, exist_ok=True); A, B = monta_estadio(); A.save(d + "/estadio.png", optimize=True); B.save(d + "/estadio-2.png", optimize=True); C, D = sala(), sala(1); D = D.convert("RGBA"); c, e = C.load(), D.load()
+    d = os.path.join(k.ROOT, "assets/paineis"); os.makedirs(d, exist_ok=True); C, D = sala(), sala(1); D = D.convert("RGBA"); c, e = C.load(), D.load()
     for y in range(270):
         for x in range(480):
             if c[x, y] == e[x, y][:3]: e[x, y] = (0, 0, 0, 0)
-    C.save(d + "/sala.png", optimize=True); D.save(d + "/sala-2.png", optimize=True); A = C if len(sys.argv) > 2 else A
+    C.save(d + "/sala.png", optimize=True); D.save(d + "/sala-2.png", optimize=True); A = C
     for n, (im, _, _) in SP.items(): im.save(f"{d}/{n}.png", optimize=True)
     print(len(SP) + 2, sum(os.path.getsize(d + "/" + f) for f in os.listdir(d)) // 1024, "KB")
     if len(sys.argv) > 1:

@@ -8,7 +8,7 @@
   window.hhTorneio=function(c){
     const R=window.hhTorneioRegras,W=()=>window.hhWorld,TS=()=>window.hhTrainerSprites,{esc,toast,sfx}=c;if(!R)return null;
     const FM={1:"1 contra 1",3:"3 contra 3",6:"Time todo"},br=n=>"₽ "+Math.round(n).toLocaleString("pt-BR"),MES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"],mesN=m=>`${MES[+m.slice(5)-1]||""} de ${m.slice(0,4)}`;
-    const V="20261225e1",P=(n,k=2,alt="")=>`<img class="px" src="assets/paineis/${n}.png?v=${V}" alt="${alt}" style="--k:${k}">`;
+    const V="20261225g1",P=(n,k=2,alt="")=>`<img class="px" src="assets/paineis/${n}.png?v=${V}" alt="${alt}" style="--k:${k}">`;
     const st=()=>c.state()||{},T=()=>st().torneio,eu=()=>R.N(c.name()),mestre=()=>c.gm()||T()?.por===eu(),online=n=>c.peers().find(o=>R.N(c.nome(o))===n);
     let box=null,ocupado=false,ap=null;
     const rosto=n=>{const id=TS()?.byName?.(n)?.id;return id?`<i class="tn8-r" style="background-image:url(${TS().strip(id,"down")})"></i>`:`<i class="tn8-r vz">${esc(n.slice(0,1))}</i>`;};
@@ -42,7 +42,7 @@
       h=`<div class="tn8-e">${h}</div><aside><section class="tn8-ci"><h3 class="tn8-f"><span>Cinturão</span></h3><img src="${W().art("ic_cinturao")}" alt="">${s.cinto?`<p><b>${esc(s.cinto.n)}</b>${s.cinto.def?`<br>${s.cinto.def} ${s.cinto.def>1?"defesas":"defesa"}`:""}</p>`:"<p>Ainda sem dono. O primeiro campeão leva.</p>"}</section>
         <section><h3 class="tn8-f"><span>${MES[+R.mes().slice(5)-1]}</span></h3>${L.length?`<ol>${L.map(([n,p],i)=>`<li>${i<3?P("taca"+(i+1),1,(i+1)+"º"):`<i class="nn">${i+1}</i>`}${rosto(n)}<b>${esc(n)}</b><em>${p}</em></li>`).join("")}</ol>`:"<p>Ninguém pontuou na temporada deste mês.</p>"}<small>Campeão 10, vice 6, semifinal 3, participar 1.</small></section>
         ${s.hall?.length?`<section><h3 class="tn8-f"><span>Líderes de outros meses</span></h3><ul>${s.hall.slice(0,6).map(q=>`<li>${mesN(q.m)}: <b>${esc(q.n)}</b></li>`).join("")}</ul></section>`:""}</aside>`;
-      box.innerHTML=`<div class="tn8-bg" aria-hidden="true"><img src="assets/paineis/estadio.png?v=${V}" alt=""><img src="assets/paineis/estadio-2.png?v=${V}" alt=""></div><header><b>${t?esc(t.nome):"Torneio da Quadra"}</b>${t?`<span>${FM[t.f]}</span>`:""}<button type="button" data-tn="x" aria-label="Fechar">${P("x",2)}</button></header><main>${h}</main>${pe?`<footer>${pe}</footer>`:""}`;box.querySelector("main").scrollTop=y;
+      box.innerHTML=`<div class="tn8-bg" aria-hidden="true"><img src="assets/arenas/quadra.png?v=${V}" alt=""></div><header><b>${t?esc(t.nome):"Torneio da Quadra"}</b>${t?`<span>${FM[t.f]}</span>`:""}<button type="button" data-tn="x" aria-label="Fechar">${P("x",2)}</button></header><main>${h}</main>${pe?`<footer>${pe}</footer>`:""}`;box.querySelector("main").scrollTop=y;
     }
     const chaveH=t=>`<div class="tn8-ch" style="--n:${t.jogos.length}">${t.jogos.map((L,r)=>`<section><h3 class="tn8-f"><span>${R.FASE(t,r)}</span></h3><div>${L.map((g,j)=>jogo(t,g,r,j)).join("")}</div></section>`).join("")}</div>`;
     function cria(){const f=new FormData(box.querySelector("form")),t=R.cria(f.get("nome"),f.get("f"),c.name());muda(s=>{if(s.torneio&&s.torneio.st!=="fim")return false;s.torneio=t;},"abriu");}
@@ -65,8 +65,6 @@
       const A=window.hhWorldAtlas?.cinturinho,cn=st().cinto?.n;
       if(cn&&A)for(const o of [{n:eu(),px:q.P?.px,py:q.P?.py,ok:!q.P?.hide},...c.peers().filter(z=>z.map===m.id).map(z=>({n:R.N(c.nome(z)),px:z.px,py:z.py,ok:!z.hide,pe:1}))])if(o.ok&&o.n===cn&&o.px!=null)E.push({z:1e7,fn(){q.spr(A,Math.round(o.px+12-A[2]/2),Math.round(o.py-(o.pe?46:34)-(q.L?0:Math.abs(Math.sin(q.t*2))*1.5)));}});
       const t=T(),z=m.quadra;if(!z||!t||t.st==="fim")return;
-      /* arquibancada: a torcida ocupa os bancos e pula quando há luta */
-      const lutam=c.vivo();[[z.x+.55,16],[z.x+1.45,24],[z.x+5.55,19],[z.x+6.45,29]].forEach(([x,row],i)=>E.push({z:z.y*24+1,fn(){const p=lutam&&!q.L?Math.abs(Math.sin(q.t*5+i*1.3))*4:0;q.person("","down",0,x*24+4,(z.y-1)*24-6-p,row);if(lutam&&!q.L&&(q.t*1.2+i*.4)%2<1)q.star?.(x*24+22,(z.y-1)*24-30-p);}}));
       E.push({z:(z.y+.2)*24,fn(){const x0=z.x*24-14,x1=(z.x+z.w)*24+14,y=z.y*24-44,C=["#e0393e","#ffd23f","#4f8de8","#3fae5a"];for(const x of [x0,x1]){q.px(x-1,y-4,3,48,"#6c4028");q.px(x-1,y-4,1,48,"#a06a3a");}for(let i=0;i<14;i++){const u=(i+.5)/14,x=x0+(x1-x0)*u,d=Math.sin(u*Math.PI)*10+(q.L?0:Math.sin(q.t*2+i)*1);q.px(x-9,y+Math.sin(i/14*Math.PI)*10,19,1,"#3c2816");for(let k=0;k<8;k++)q.px(x-4+k*.5,y+d+k,9-k,1,C[i%4]);}}});
     }
     return {abre,fecha,resultado,vale,aviso,ents,acerta,pinta,get on(){return !!box;},_:{get T(){return T();}}};

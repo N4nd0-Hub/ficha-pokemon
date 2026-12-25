@@ -27,7 +27,7 @@
     const fecha=()=>new Promise(ok=>{veu?.remove();veu=document.createElement("div");veu.className="qd8-veu";veu.innerHTML="<i></i><i></i>";document.body.append(veu);setTimeout(ok,matchMedia("(prefers-reduced-motion:reduce)").matches?60:620);});
     const abre=()=>{const v=veu;veu=null;if(!v)return;v.classList.add("out");setTimeout(()=>v.remove(),650);};
     /* torneio (torneio-v8.js) */
-    const TN=window.hhTorneio?.({esc,toast,sfx,save:c.save,trainer:c.trainer,name:c.name,nome,peers,gm:c.gm,state:c.state,mutate:c.mutate,load:c.load,blocked:()=>c.blocked()||!!ui.col||ui.fighting,desafia:(o,f)=>COL?.desafia(o,f),vivo:()=>!!vivo(),rolando:(a,b)=>{const L=vivo();return !!L&&[L.a,L.b].sort().join("|")===[a,b].sort().join("|");}})||null;
+    const TN=window.hhTorneio?.({esc,toast,sfx,save:c.save,trainer:c.trainer,name:c.name,nome,peers,gm:c.gm,state:c.state,mutate:c.mutate,load:c.load,blocked:()=>c.blocked()||!!ui.col||ui.fighting,desafia:(o,f)=>COL?.desafia(o,f),rolando:(a,b)=>{const L=vivo();return !!L&&[L.a,L.b].sort().join("|")===[a,b].sort().join("|");}})||null;
     const duel={scene:"quadra",dex,vale:(n,f)=>!!TN?.vale(c.name(),n,f),
       sai(){ui.fighting=true;c.host().parentElement.classList.add("lutando");},
       volta(){ui.fighting=false;c.host().parentElement.classList.remove("lutando");render();W().focus();},
