@@ -23,9 +23,8 @@
   /* visor: o Pokémon no lugar dele, no raio X ou do lado do treinador */
   const MODOS=[["campo","CAMPO"],["raio","RAIO X"],["tamanho","TAMANHO"]];
   const CENA={Fire:"volcanic",Water:"water",Grass:"forest",Bug:"forest",Fairy:"forest",Electric:"city",Steel:"city",Ice:"mountain",Dragon:"mountain",Rock:"cave",Poison:"cave",Ground:"desert",Ghost:"night",Dark:"night",Psychic:"temple",Flying:"sky",Fighting:"quadra",Normal:"standard"};
-  const TIPO_PT={Normal:"Normal",Fire:"Fogo",Water:"Água",Electric:"Elétrico",Grass:"Planta",Ice:"Gelo",Fighting:"Lutador",Poison:"Veneno",Ground:"Terra",Flying:"Voador",Psychic:"Psíquico",Bug:"Inseto",Rock:"Pedra",Ghost:"Fantasma",Dragon:"Dragão",Dark:"Sombrio",Steel:"Aço",Fairy:"Fada"};
   const CASA_PT={cave:"Cavernas",forest:"Florestas",grassland:"Campos",mountain:"Montanhas",rare:"Lugares raros","rough-terrain":"Terreno difícil",sea:"Mar aberto",urban:"Cidades","waters-edge":"Beira da água"};
-  const OVO_PT={monster:"Monstro",water1:"Água 1",water2:"Água 2",water3:"Água 3",bug:"Inseto",flying:"Voador",ground:"Campo",fairy:"Fada",plant:"Planta",humanshape:"Humanoide",mineral:"Mineral",indeterminate:"Amorfo",ditto:"Ditto",dragon:"Dragão","no-eggs":"Não cria ovo"};
+  const OVO={"no-eggs":"No Eggs Discovered",plant:"Grass",ground:"Field",humanshape:"Human-Like",indeterminate:"Amorphous",water1:"Water 1",water2:"Water 2",water3:"Water 3"};
   const Tit=v=>String(v||"").split("-").map(w=>w?w[0].toUpperCase()+w.slice(1):w).join(" ");
   const tipoDe=n=>{const t=Tit(n);return TYPE_TINT[t]?t:"";};
   const STAT_SHORT={hp:"HP",atk:"ATK",def:"DEF",spa:"SP.ATK",spd:"SP.DEF",spe:"SPD"};
@@ -34,16 +33,6 @@
     Normal:"#a8a77a",Fire:"#ee8130",Water:"#6390f0",Electric:"#f7d02c",Grass:"#7ac74c",Ice:"#96d9d6",
     Fighting:"#c22e28",Poison:"#a33ea1",Ground:"#e2bf65",Flying:"#a98ff3",Psychic:"#f95587",Bug:"#a6b91a",
     Rock:"#b6a136",Ghost:"#735797",Dragon:"#6f35fc",Dark:"#705746",Steel:"#b7b7ce",Fairy:"#d685ad"
-  };
-  const LANG_LABEL={en:"EN",es:"ES"};
-  const VERSION_PT={
-    "red":"Red","blue":"Blue","yellow":"Yellow","gold":"Gold","silver":"Silver","crystal":"Crystal",
-    "ruby":"Ruby","sapphire":"Sapphire","emerald":"Emerald","firered":"FireRed","leafgreen":"LeafGreen",
-    "diamond":"Diamond","pearl":"Pearl","platinum":"Platinum","heartgold":"HeartGold","soulsilver":"SoulSilver",
-    "black":"Black","white":"White","black-2":"Black 2","white-2":"White 2","x":"X","y":"Y",
-    "omega-ruby":"Omega Ruby","alpha-sapphire":"Alpha Sapphire","sun":"Sun","moon":"Moon",
-    "ultra-sun":"Ultra Sun","ultra-moon":"Ultra Moon","lets-go-pikachu":"Let's Go Pikachu","lets-go-eevee":"Let's Go Eevee",
-    "sword":"Sword","shield":"Shield","legends-arceus":"Legends: Arceus","scarlet":"Scarlet","violet":"Violet"
   };
 
   const reduceMotion=()=>window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
@@ -97,7 +86,6 @@
     if(!state.dexDevice||typeof state.dexDevice!=="object")state.dexDevice={};
     const d=state.dexDevice;
     if(!SECTIONS.some(s=>s.id===d.section))d.section="entry";
-    if(!LANG_LABEL[d.lang])d.lang="en";
     d.shiny=!!d.shiny;
     if(!MODOS.some(m=>m[0]===d.modo))d.modo="campo";
     d.folded=!!d.folded;
@@ -145,12 +133,26 @@
   async function loadCadeia(url){
     if(!url)return [];if(cadeias.has(url))return cadeias.get(url);
     const q=await fetch(url);if(!q.ok)throw new Error("PokéAPI indisponível");const d=await q.json(),L=[];
-    const como=e=>{if(!e)return "";const o=[];if(e.min_level)o.push(`Nv. ${e.min_level}`);if(e.item)o.push(Tit(e.item.name));if(e.trigger?.name==="trade")o.push("Troca");if(e.held_item)o.push(`segurando ${Tit(e.held_item.name)}`);if(e.min_happiness||e.min_affection)o.push("Amizade");if(e.known_move)o.push(`sabendo ${Tit(e.known_move.name)}`);if(e.known_move_type)o.push(`com golpe ${TIPO_PT[tipoDe(e.known_move_type.name)]||""}`);if(e.location)o.push("Lugar especial");if(e.time_of_day)o.push(({day:"de dia",night:"de noite",dusk:"no fim da tarde"})[e.time_of_day]||"");if(e.gender)o.push(e.gender===1?"fêmea":"macho");if(e.needs_overworld_rain)o.push("na chuva");return o.filter(Boolean).join(", ")||"Condição especial";};
+    const como=e=>{if(!e)return "";const o=[];if(e.min_level)o.push(`Nv. ${e.min_level}`);if(e.item)o.push(Tit(e.item.name));if(e.trigger?.name==="trade")o.push("Troca");if(e.held_item)o.push(`segurando ${Tit(e.held_item.name)}`);if(e.min_happiness||e.min_affection)o.push("Amizade");if(e.known_move)o.push(`sabendo ${Tit(e.known_move.name)}`);if(e.known_move_type)o.push(`com golpe ${tipoDe(e.known_move_type.name)||""}`);if(e.location)o.push("Lugar especial");if(e.time_of_day)o.push(({day:"de dia",night:"de noite",dusk:"no fim da tarde"})[e.time_of_day]||"");if(e.gender)o.push(e.gender===1?"fêmea":"macho");if(e.needs_overworld_rain)o.push("na chuva");return o.filter(Boolean).join(", ")||"Condição especial";};
     const anda=(n,f)=>{(L[f]=L[f]||[]).push({id:Number(String(n.species?.url||"").match(/(\d+)\/?$/)?.[1]||0),nome:Tit(n.species?.name),como:f?como(n.evolution_details?.[0]):""});(n.evolves_to||[]).forEach(x=>anda(x,f+1));};
     anda(d.chain,0);cadeias.set(url,L);return L;
   }
   let nomes=null;
   async function loadNomes(){if(nomes)return nomes;const q=await fetch("https://pokeapi.co/api/v2/pokemon-species?limit=1025");if(!q.ok)throw new Error("PokéAPI indisponível");return nomes=(await q.json()).results.map((x,i)=>({id:i+1,nome:Tit(x.name)}));}
+
+  /* texto do visor: escrito a partir dos dados da espécie, em três páginas */
+  const nx=n=>String(n).replace(".",","),lista=L=>L.length<2?L.join(""):L.slice(0,-1).join(", ")+" e "+L[L.length-1];
+  function registro(d){
+    const h=d.height,w=d.weight,NM={hp:"HP",atk:"Attack",def:"Defense",spa:"Sp. Attack",spd:"Sp. Defense",spe:"Speed"},B=Object.entries(d.base).sort((a,b)=>b[1]-a[1]),X=t=>{try{return defensiveMultiplier(t,d.tipos);}catch(e){return 1;}},T=Object.keys(TYPE_TINT);
+    const alt=h<=.2?"cabe na palma da mão":h<=.4?"bate na canela de um treinador":h<=.8?"passa do joelho de um treinador":h<=1.1?"bate na cintura de um treinador":h<=1.5?"chega ao ombro de um treinador":h<=2.1?"tem o tamanho de uma pessoa":h<=4?"passa da altura de uma porta":h<=9?"é maior que uma casa":"é do tamanho de um prédio";
+    const pes=w<1?"quase não pesa nada":w<=10?"dá para levar no colo":w<=35?"já cansa quem tenta carregar":w<=95?"pesa como uma pessoa adulta":w<=250?"só sai do chão com ajuda":w<=600?"pesa mais que um piano":"pesa mais que um carro inteiro";
+    const p1=[`${d.nome} é do tipo ${d.tipos.join(" e ")}.`,d.mythical?"É um Pokémon mítico: quase ninguém pode dizer que já viu um.":d.legendary?"É um Pokémon lendário, e encontrar um é coisa de uma vez na vida.":"",h?`Com ${nx(h)} m, ${alt}.`:"",w?`São ${nx(w)} kg: ${pes}.`:""];
+    const x4=T.filter(t=>X(t)>=4),x2=T.filter(t=>X(t)===2),x0=T.filter(t=>X(t)===0),dif=B[0][1]-B[5][1];
+    const p2=[dif<=15?`Os atributos são bem equilibrados, com ${NM[B[0][0]]} em ${B[0][1]}.`:`O forte dele é ${NM[B[0][0]]}, com ${B[0][1]} de base, seguido de ${NM[B[1][0]]}.`,dif>15?`O ponto fraco é ${NM[B[5][0]]}, com ${B[5][1]}.`:"",x4.length?`Cuidado com ${lista(x4)}: o dano vem quadruplicado.`:x2.length?`Leva o dobro de dano de ${lista(x2)}.`:"",x0.length?`Golpes de ${lista(x0)} não fazem nada nele.`:""];
+    const HB={cave:"em cavernas",forest:"em florestas",grassland:"em campos abertos",mountain:"nas montanhas",rare:"em lugares raros",["rough-terrain"]:"em terrenos acidentados",sea:"no mar",urban:"perto das cidades",["waters-edge"]:"na beira da água"}[d.habitat],c=d.captura,f=d.femea;
+    const p3=[HB?`Costuma viver ${HB}.`:"",c<=3?"É dos mais difíceis de capturar que existem.":c<=45?"Resiste bastante à captura: enfraqueça antes de lançar a Poké Ball.":c<=120?"A captura dá algum trabalho.":"É fácil de capturar.",f<0?"A espécie não tem gênero.":f===0?"Só existem machos.":f===8?"Só existem fêmeas.":f===1?"Para cada fêmea há sete machos.":f===2?"Para cada fêmea há três machos.":f===6?"Para cada macho há três fêmeas.":f===7?"Para cada macho há sete fêmeas.":"Há tantos machos quanto fêmeas.",d.golpes?.length?`O último golpe que aprende por nível é ${d.golpes[d.golpes.length-1][1]}, no Nv. ${d.golpes[d.golpes.length-1][0]}.`:""];
+    return [["Perfil",p1],["Em batalha",p2],["Na natureza",p3]].map(([version,L])=>({version,text:L.filter(Boolean).join(" ")}));
+  }
 
   async function loadOfficial(id){
     if(speciesCache.has(id))return speciesCache.get(id);
@@ -163,23 +165,11 @@
     ]);
     if(!pokemonRes.ok||!speciesRes.ok)throw new Error("PokéAPI indisponível");
     const pokemon=await pokemonRes.json(),species=await speciesRes.json();
-    const clean=t=>String(t||"").replace(/[\f\n\r­]+/g," ").replace(/\s+/g," ").trim();
-    const entries={};
-    (species.flavor_text_entries||[]).forEach(e=>{
-      const lang=e.language?.name==="es-419"?"es":e.language?.name;
-      if(!LANG_LABEL[lang])return;
-      const text=clean(e.flavor_text);
-      const list=entries[lang]||(entries[lang]=[]);
-      if(!list.some(x=>x.text===text))list.push({text,version:VERSION_PT[e.version?.name]||e.version?.name||""});
-    });
-    Object.values(entries).forEach(list=>list.reverse()); // mais recente primeiro
-    const genus={};
-    (species.genera||[]).forEach(g=>{if(LANG_LABEL[g.language?.name])genus[g.language.name]=g.genus;});
+    const tab=await window.hhEncy?.dados?.();
     const data={
       official:true,
       id,
-      entries,
-      genus,
+      genus:tab?.g?.[id-1]?`Pokémon ${tab.g[id-1]}`:"",
       height:Number(pokemon.height||0)/10,
       weight:Number(pokemon.weight||0)/10,
       generation:String(species.generation?.name||"").replace("generation-","").toUpperCase(),
@@ -194,9 +184,10 @@
       abilities:(pokemon.abilities||[]).map(a=>({nome:Tit(a.ability?.name),oculta:!!a.is_hidden})),
       golpes:porNivel(pokemon.moves||[]),
       captura:Number(species.capture_rate||0),femea:Number(species.gender_rate??-1),
-      ovo:(species.egg_groups||[]).map(g=>OVO_PT[g.name]||Tit(g.name)),
+      ovo:(species.egg_groups||[]).map(g=>OVO[g.name]||Tit(g.name)),
       cadeia:species.evolution_chain?.url||""
     };
+    data.entries=registro(data);
     speciesCache.set(id,data);
     return data;
   }
@@ -217,8 +208,8 @@
     if(sp?.evolution?.method)parts.push(sp.evolution.method);
     return {
       official:false,
-      entries:{pt:[{text:parts.join(" ")||"Registro de campo ainda vazio. Este Pokémon não consta no banco oficial.",version:sp?"Banco H&H":"Registro manual"}]},
-      genus:{pt:sp?.classification?`Pokémon ${sp.classification}`:"Pokémon não catalogado"},
+      entries:[{text:parts.join(" ")||"Registro de campo ainda vazio. Este Pokémon não consta no banco oficial.",version:sp?"Banco H&H":"Registro manual"}],
+      genus:sp?.classification?`Pokémon ${sp.classification}`:"Pokémon não catalogado",
       height:0,weight:0,generation:"",habitat:"",cry:""
     };
   }
@@ -412,9 +403,6 @@
         setSound(!d.sound);break;
       case "fold":
         d.folded=!d.folded;savePrefs();beep(d.folded?420:760,70);syncFold();break;
-      case "lang":
-        d.lang=d.lang==="en"?"es":"en";entryIndex=0;savePrefs();beep(980,40);
-        renderIdentity();renderSection(true);break;
       case "entry-prev":case "entry-next":{
         const list=currentEntries();
         if(list.length>1){
@@ -479,14 +467,10 @@
   }
 
   function currentEntries(){
-    if(!info)return [];
-    const d=prefs();
-    return info.entries[d.lang]||info.entries.en||info.entries.pt||Object.values(info.entries)[0]||[];
+    return info?.entries||[];
   }
   function currentGenus(){
-    if(!info)return "";
-    const d=prefs();
-    return info.genus[d.lang]||info.genus.en||info.genus.pt||"";
+    return info?.genus||"";
   }
 
   function renderSprite(animate){
@@ -579,8 +563,6 @@
     if(id==="entry"){
       const list=currentEntries();
       const entry=list[entryIndex]||list[0];
-      const d=prefs();
-      const langBtn=info?.official?`<button type="button" class="dex-chip" data-dex="lang" title="Trocar idioma do registro">${LANG_LABEL[d.lang]} ⇄ ${d.lang==="en"?"ES":"EN"}</button>`:"";
       const nav=list.length>1?`<span class="dex-entry-nav">
           <button type="button" class="dex-chip" data-dex="entry-prev" aria-label="Registro anterior">‹</button>
           <span>${entryIndex+1}/${list.length}</span>
@@ -590,7 +572,7 @@
       return `
         <div class="dex-entry-head">
           <span class="dex-kicker">${entry?.version?escHtml(entry.version.toUpperCase()):"REGISTRO"}</span>
-          <span class="dex-entry-tools">${nav}${langBtn}</span>
+          <span class="dex-entry-tools">${nav}</span>
         </div>
         <p class="dex-typing" title="Clique para mostrar o texto todo">${info?"":'<span class="dex-loading">CONSULTANDO BANCO DE DADOS<i>.</i><i>.</i><i>.</i></span>'}</p>
         ${tecnicaHtml()}
@@ -615,13 +597,13 @@
     if(id==="types"){
       const types=typesOf(p);if(!types.length)return `<p class="dex-empty">${visita&&!info?"Consultando banco de dados.":"Nenhuma tipagem definida."}</p>`;
       const T=typeof POKEMON_TYPES!=="undefined"?POKEMON_TYPES:Object.keys(TYPE_TINT),X=m=>m===0?"0":m===.25?"¼":m===.5?"½":String(m),cl=m=>m===0?"zero":m>=4?"x4":m>=2?"x2":m<=.25?"q4":m<1?"q2":"um",at=(p.moves||[]).filter(m=>m.active&&Number(m.power)>0),atk=ui.lado==="atk"&&!visita;
-      const cab=`<div class="dex-type-main">${types.map(t=>`<span class="dex-type-big" style="--t:${TYPE_TINT[t]||"#888"}">${escHtml(TIPO_PT[t]||t)}</span>`).join("")}${visita?"":`<span class="dex-lados"><button type="button" data-lado="def" aria-pressed="${!atk}">DEFESA</button><button type="button" data-lado="atk" aria-pressed="${atk}">ATAQUE</button></span>`}</div>`;
+      const cab=`<div class="dex-type-main">${types.map(t=>`<span class="dex-type-big" style="--t:${TYPE_TINT[t]||"#888"}">${escHtml(t)}</span>`).join("")}${visita?"":`<span class="dex-lados"><button type="button" data-lado="def" aria-pressed="${!atk}">DEFESA</button><button type="button" data-lado="atk" aria-pressed="${atk}">ATAQUE</button></span>`}</div>`;
       const norm=typeof normalizeTypeName==="function"?normalizeTypeName:(t=>t);
-      const grade=(val,on)=>`<div class="dex-tipos">${T.map(t=>{const m=val(t);return `<button type="button" data-tipo="${t}" class="${m==null?"":cl(m)}" aria-pressed="${on(t)}" style="--t:${TYPE_TINT[t]}"><span>${TIPO_PT[t]}</span>${m==null?"":`<b>×${X(m)}</b>`}</button>`;}).join("")}</div>`;
+      const grade=(val,on)=>`<div class="dex-tipos">${T.map(t=>{const m=val(t);return `<button type="button" data-tipo="${t}" class="${m==null?"":cl(m)}" aria-pressed="${on(t)}" style="--t:${TYPE_TINT[t]}"><span>${t}</span>${m==null?"":`<b>×${X(m)}</b>`}</button>`;}).join("")}</div>`;
       if(!atk){const m=ui.tipo?defensiveMultiplier(ui.tipo,types):null,F=T.filter(t=>defensiveMultiplier(t,types)>1).length;
-        return cab+`<p class="dex-diz">${m==null?`Quanto dano ele leva de cada tipo. ${F} ${F===1?"fraqueza":"fraquezas"}.`:`Golpe de ${TIPO_PT[ui.tipo]} em ${escHtml(p.name)}: ${m===0?"não faz nada.":m>1?`dano ×${X(m)}. É super efetivo.`:m<1?`dano ×${X(m)}. É pouco efetivo.`:"dano normal."}`}</p>`+grade(t=>defensiveMultiplier(t,types),t=>ui.tipo===t);}
+        return cab+`<p class="dex-diz">${m==null?`Quanto dano ele leva de cada tipo. ${F} ${F===1?"fraqueza":"fraquezas"}.`:`Golpe de ${ui.tipo} em ${escHtml(p.name)}: ${m===0?"não faz nada.":m>1?`dano ×${X(m)}. É super efetivo.`:m<1?`dano ×${X(m)}. É pouco efetivo.`:"dano normal."}`}</p>`+grade(t=>defensiveMultiplier(t,types),t=>ui.tipo===t);}
       const L=ui.alvo.length?at.map(m=>({m,x:defensiveMultiplier(norm(m.type),ui.alvo)*(types.includes(norm(m.type))?1.01:1)})).sort((a,b)=>b.x-a.x):[];
-      return cab+`<p class="dex-diz">${!at.length?"Nenhum golpe de dano equipado.":!ui.alvo.length?"Escolha um ou dois tipos para o alvo e veja qual golpe usar.":`Alvo ${ui.alvo.map(t=>TIPO_PT[t]).join(" e ")}: use ${escHtml(L[0].m.name)}.`}</p>${L.length?`<ul class="dex-alvo">${L.map(q=>{const m=Math.round(q.x*4)/4;return `<li class="${cl(m)}"><span style="--t:${TYPE_TINT[norm(q.m.type)]||"#888"}">${escHtml(q.m.name)}</span><b>×${X(m)}</b></li>`;}).join("")}</ul>`:""}`+grade(()=>null,t=>ui.alvo.includes(t));
+      return cab+`<p class="dex-diz">${!at.length?"Nenhum golpe de dano equipado.":!ui.alvo.length?"Escolha um ou dois tipos para o alvo e veja qual golpe usar.":`Alvo ${ui.alvo.join(" e ")}: use ${escHtml(L[0].m.name)}.`}</p>${L.length?`<ul class="dex-alvo">${L.map(q=>{const m=Math.round(q.x*4)/4;return `<li class="${cl(m)}"><span style="--t:${TYPE_TINT[norm(q.m.type)]||"#888"}">${escHtml(q.m.name)}</span><b>×${X(m)}</b></li>`;}).join("")}</ul>`:""}`+grade(()=>null,t=>ui.alvo.includes(t));
     }
     if(id==="moves"){
       if(visita){const L=info?.golpes||[];return L.length?`<p class="dex-diz">Golpes que ${escHtml(p.name)} aprende subindo de nível.</p><ol class="dex-nivel">${L.map(([n,g])=>`<li><b>${n>1?n:n===1?"1":"Evo"}</b><span>${escHtml(g)}</span></li>`).join("")}</ol>`:'<p class="dex-empty">Consultando banco de dados.</p>';}
@@ -794,7 +776,7 @@
     const p=now();
     const d=prefs();
     const entry=currentEntries()[entryIndex]||currentEntries()[0];
-    const lang=info?.official?(d.lang==="es"?"es-ES":"en-US"):"pt-BR";
+    const lang="pt-BR";
     const text=[p.name,currentGenus(),entry?.text].filter(Boolean).join(". ");
     const utter=new SpeechSynthesisUtterance(text);
     utter.lang=lang;utter.rate=1.02;utter.pitch=.82;

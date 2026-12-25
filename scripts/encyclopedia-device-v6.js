@@ -24,14 +24,14 @@
     if(!narration)return;
     narration=null;
     voice.setAttribute("aria-pressed","false");
-    voice.textContent="B · LER";
+    voice.textContent="Ouvir";
     window.speechSynthesis.cancel();
   }
 
   function syncSound(){
     const enabled=dex.soundEnabled();
     sound.setAttribute("aria-pressed",String(enabled));
-    sound.textContent=enabled?"♪ SOM":"✕ MUDO";
+    sound.textContent=enabled?"Som":"Mudo";
   }
 
   function syncRecord(){
@@ -39,7 +39,7 @@
     const heading=reader.querySelector("h2")?.textContent.trim();
     const hasEntries=!!list.querySelector("[data-ency-key]");
     for(const action of ["prev","next","open"])control(action).disabled=!hasEntries;
-    voice.disabled=!heading||!!reader.querySelector(".encyclopedia-loading")||!window.speechSynthesis||!window.SpeechSynthesisUtterance;
+    voice.disabled=!heading||!!reader.querySelector(".en9-esp")||!window.speechSynthesis||!window.SpeechSynthesisUtterance;
     const label=heading||"Selecione um registro";
     if(title.textContent!==label)title.textContent=label;
     list.querySelector(".encyclopedia-entry.active")?.setAttribute("aria-current","true");
@@ -77,11 +77,13 @@
 
   function readRecord(){
     if(narration){stopNarration();return;}
-    const paper=reader.querySelector(".encyclopedia-paper:last-child");
+    const paper=reader.querySelector(".encyclopedia-paper:last-child")||reader.querySelector(".en9-cx.txt");
     if(!paper||voice.disabled)return;
     const content=paper.cloneNode(true);
+    content.querySelectorAll(".en9-termo").forEach(el=>el.replaceWith(el.textContent));
     content.querySelectorAll("button,.encyclopedia-reader-actions,.encyclopedia-page-number").forEach(el=>el.remove());
-    const text=[...content.children].map(el=>el.textContent.trim()).filter(Boolean).join(". ");
+    content.querySelectorAll(".en9-dica,h4").forEach(el=>el.remove());
+    const text=[...(content.querySelector(".en9-ler")||content).children].map(el=>el.textContent.trim().replace(/[.]+$/,"")).filter(Boolean).join(". ");
     if(!text)return;
 
     const utterance=new SpeechSynthesisUtterance(`${title.textContent}. ${text}`);
@@ -90,11 +92,11 @@
       if(narration!==utterance)return;
       narration=null;
       voice.setAttribute("aria-pressed","false");
-      voice.textContent="B · LER";
+      voice.textContent="Ouvir";
     };
     narration=utterance;
     voice.setAttribute("aria-pressed","true");
-    voice.textContent="■ PARAR";
+    voice.textContent="Parar";
     window.speechSynthesis.speak(utterance);
   }
 

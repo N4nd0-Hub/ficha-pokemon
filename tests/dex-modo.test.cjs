@@ -1,6 +1,6 @@
 const test=require("node:test"),assert=require("node:assert"),fs=require("node:fs"),vm=require("node:vm");const L=f=>fs.readFileSync(__dirname+"/../"+f,"utf8");
 test("toda peça usada no css do Modo Pokédex existe, em qualquer cor de carcaça",()=>{
   let ruim=0;const g={set fillStyle(v){if(!/^(#[0-9a-f]{3}|#[0-9a-f]{6})$/i.test(v))ruim++;},fillRect(...a){if(!a.every(Number.isFinite))ruim++;},clearRect(){}};
-  const w={document:{documentElement:{dataset:{},style:{getPropertyValue:()=>""}},createElement:()=>({getContext:()=>g,toDataURL:()=>"data:x"})}};w.window=w;vm.runInNewContext(L("scripts/dex-arte-v8.js"),w);
+  const w={document:{documentElement:{dataset:{},style:{getPropertyValue:()=>""}},getElementById:()=>({}),createElement:()=>({getContext:()=>g,toDataURL:()=>"data:x"})}};w.window=w;vm.runInNewContext(L("scripts/dex-arte-v8.js"),w);
   for(const c of ["#e31b3d","#ffffff","#000000","#1976d2"]){const V=w.hhDexArte.pinta(c);for(const m of L("styles/pokedex-modo-v8.css").matchAll(/--px-([a-z-]+)/g))assert.ok(V[m[1]]||m[1]==="",m[1]);}assert.equal(ruim,0);});
 test("cada seção do visor tem conteúdo e cada tipo tem cenário que existe",()=>{const s=L("scripts/pokedex-device-v6.js");for(const [,id] of s.matchAll(/\{id:"(\w+)",label/g))assert.ok(s.includes(`if(id==="${id}")`)||id==="ability",id);const c=s.match(/const CENA=\{(.*?)\};/)[1];assert.equal((c.match(/:/g)||[]).length,18);for(const [,a] of c.matchAll(/:"(\w+)"/g))assert.ok(fs.existsSync(__dirname+`/../assets/arenas/${a}.png`),a);});
