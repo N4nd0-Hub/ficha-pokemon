@@ -9,9 +9,9 @@
   const P=window.HH_PATCHES,AN=window.hhPoryAnim;if(!P?.length||!AN||typeof state==="undefined")return;
   const E=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[m]));
   const calmo=()=>document.documentElement.classList.contains("hh-lite")||matchMedia("(prefers-reduced-motion: reduce)").matches,sfx=k=>{try{window.hhClassicSfx?.[k]?.();}catch(e){}};
-  const TIPO={novo:"Novo",melhor:"Melhorou",regra:"Regra",certo:"Corrigido"},NOME={novo:["novidade","novidades"],melhor:["melhoria","melhorias"],regra:["regra","regras"],certo:["correção","correções"]},atual=P[0];
+  const TIPO={novo:"Novo",melhor:"Melhorou",regra:"Regra",certo:"Corrigido"},NOME={novo:["novidade","novidades"],melhor:["melhoria","melhorias"],regra:["regra","regras"],certo:["correção","correções"]},atual=P.find(p=>!p.quieto)||P[0]; // "quieto": só na Enciclopédia, o Pory não avisa
   /* ---------- lido: na ficha (vai no backup) e no aparelho ---------- */
-  const K="hh_patch_lido",guardado=()=>{try{return localStorage.getItem(K)||"";}catch(e){return "";}},lido=()=>state.patchLido===atual.id||guardado()===atual.id;
+  const K="hh_patch_lido",guardado=()=>{try{return localStorage.getItem(K)||"";}catch(e){return "";}},num=v=>{const q=String(v||"").split(/[/.]/).map(Number);return q.length===3?q[0]*1e6+q[1]*1e3+q[2]:0;},lido=()=>Math.max(num(state.patchLido),num(guardado()))>=num(atual.id);
   const marca=()=>{state.patchLido=atual.id;try{localStorage.setItem(K,atual.id);}catch(e){}try{debouncedSave();}catch(e){}};
   /* ---------- ícones 11 × 11 ---------- */
   const IC={
@@ -77,7 +77,7 @@
     },calmo()?1600:2100);
   }
   function abre(){
-    if(card||lido())return;const pg=document.getElementById("page1");if(!pg)return;
+    if(card||lido()||window.hhVerFicha)return;const pg=document.getElementById("page1");if(!pg)return;
     card=document.createElement("section");card.className="nv-card";card.setAttribute("aria-label","Novidades da ficha");i=-1;
     card.innerHTML=`<div class="nv-sala"><canvas width="104" height="104" data-nv="cutuca" role="img" aria-label="Pory"></canvas></div><div class="nv-txt"></div>`;pg.prepend(card);card._cv=card.querySelector("canvas");
     // o aparelho do Modo Pokédex se põe no começo da página: o cartão volta para cima dele
@@ -86,5 +86,5 @@
   }
   window.hhNovidades={P,html,monta,lido,abre,vai,conta:()=>P.length};
   // outro aparelho ou backup pode trazer a marca de lido depois
-  setTimeout(()=>{abre();document.addEventListener("hh:render",()=>{if(card&&i<0&&state.patchLido===atual.id){card.remove();card=null;}});},900);
+  setTimeout(()=>{abre();document.addEventListener("hh:render",()=>{if(card&&i<0&&lido()){card.remove();card=null;}});},900);
 })();

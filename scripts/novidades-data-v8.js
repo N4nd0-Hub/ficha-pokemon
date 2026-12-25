@@ -4,11 +4,12 @@
    A cada atualização: some itens ao patch do dia ou crie um novo no começo.
    Item: [tipo, título, texto, ir?]  tipo: novo | melhor | regra | certo
    ir: página ("page2"), "dominios", "novidades" ou registro da Enciclopédia ("r:rule-04")
+   quieto:true no patch: fica só na Enciclopédia, sem o aviso do Pory.
    Não citar regiões e personagens que os jogadores ainda não conhecem.
    ========================================================================= */
 (root=>{
   const P=[
-    {id:"2026/2.5",data:"25/12/2026",nome:"Chalé no celular",itens:[
+    {id:"2026/2.5",quieto:true,data:"25/12/2026",nome:"Chalé no celular",itens:[
       ["certo","Entrada no Chalé","O botão da Mesa abria a janela atrás da Aventura e parecia não funcionar. Agora ela abre na frente e, depois de entrar, você cai direto no Chalé."],
       ["certo","Internet lenta","O Chalé espera mais antes de desistir. Se a conexão cair, aparece o botão Tentar de novo."],
       ["melhor","Painéis do Chalé no celular","Usam a tela quase inteira, e os 14 lugares aparecem de uma vez, sem rolar para o lado. Também funcionam com a tela deitada."],

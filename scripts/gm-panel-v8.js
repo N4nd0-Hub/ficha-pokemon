@@ -39,7 +39,7 @@
   const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h;};
 
   let root=null,timer=null;
-  const ui={view:"mesa",pid:null,data:null,log:null,busy:false,err:"",to:"all",kind:"money",filter:"",sheets:{},over:{},stale:false,step:10,tab:"team",mtab:"stats",mon:{},swap:null,q:"",field:(()=>{try{return JSON.parse(localStorage.getItem("hh_gp_field")||"[]");}catch(e){return [];}})()};
+  const ui={view:"mesa",pid:null,data:null,log:null,busy:false,err:"",to:"all",kind:"money",filter:"",sheets:{},codes:{},over:{},stale:false,step:10,tab:"team",mtab:"stats",mon:{},swap:null,q:"",field:(()=>{try{return JSON.parse(localStorage.getItem("hh_gp_field")||"[]");}catch(e){return [];}})()};
 
   /* ---------- dados ---------- */
   const players=()=>ui.data?.players||[];
@@ -228,7 +228,7 @@
     const mons=ps.flatMap(p=>p.summary?.team||[]),avg=mons.length?Math.round(mons.reduce((a,m)=>a+m.level,0)/mons.length):0,A=alerts();
     return `<div class="gp-top">
         <p class="gp-line"><b>${ps.length}</b> ${ps.length===1?"jogador":"jogadores"}, <b>${ps.filter(online).length}</b> com a ficha aberta. Equipes no nível médio <b>${avg}</b>. A mesa tem <b>${money(ps.reduce((a,p)=>a+Number(p.summary?.money||0),0))}</b>.</p>
-        <label class="gp-search">${px("compass",16)}<input type="search" data-in="q" value="${esc(ui.q)}" placeholder="Achar um Pokémon da mesa" autocomplete="off" aria-label="Achar um Pokémon da mesa"></label></div>
+        <label class="gp-search">${px("compass",16)}<input type="search" data-in="q" value="${esc(ui.q)}" placeholder="Achar um Pokémon da mesa" autocomplete="off" aria-label="Achar um Pokémon da mesa"></label><button type="button" class="gp-btn" data-gm="fall" title="Um .zip com o .json de cada jogador">Baixar todas as fichas</button></div>
       <div id="gpFound">${foundHtml()}</div>
       ${A.length?`<section class="gp-alerts">${head("Precisam de atenção",String(A.length))}<div>${A.slice(0,12).map(({p,m,k,t})=>`<button type="button" class="k-${k}" data-gm="mon" data-id="${esc(p.id)}" data-mid="${esc(m.id)}">${face(m,"sm")}<span><b>${esc(m.name)}</b><small>${esc(p.name)}: ${esc(t)}</small></span></button>`).join("")}</div></section>`:""}
       <div class="gp-grid">${ps.map(playerCard).join("")}</div>`;
@@ -284,6 +284,11 @@
       </div>
       <nav class="gp-tabs" role="tablist">${tabs.map(([k,l,n])=>`<button type="button" role="tab" aria-selected="${ui.tab===k}" data-gm="tab" data-v="${k}">${l}${n!==""?`<small>${n}</small>`:""}</button>`).join("")}<i></i>
         <button type="button" class="gp-btn" data-gm="healall" data-pid="${pid}">Curar equipe</button><button type="button" class="gp-btn" data-gm="give-to" data-id="${pid}">Entregar</button></nav>
+      <div class="gp-guarda"><span><b>Ficha completa</b>Abre numa aba separada, sem mexer na sua nem na de ${esc(p.name)}.</span>
+        <a class="gp-btn go" href="${esc(window.hhFichas?.link(p.id)||"#")}" target="_blank" rel="noopener">Abrir como ficha normal</a>
+        <button type="button" class="gp-btn" data-gm="fjson" data-id="${pid}">Baixar .json</button>
+        <button type="button" class="gp-btn" data-gm="fcode" data-id="${pid}" aria-expanded="${!!ui.codes[p.id]}">${ui.codes[p.id]?"Esconder código":"Código de recuperação"}</button>
+        ${ui.codes[p.id]?`<div class="gp-rcode"><b>${esc(ui.codes[p.id])}</b><button type="button" class="gp-btn sm" data-gm="copy" data-v="${esc(ui.codes[p.id])}">Copiar</button><small>${esc(p.name)} digita em <b style="font:inherit;letter-spacing:0;color:#fff">Mesa › Outro aparelho</b> e a ficha volta. O código antigo continua valendo. Quem tem este código entra na ficha: mande só para ${esc(p.name)}.</small></div>`:""}</div>
       ${!sh?`<p class="gp-note">${p.summary?"Mostrando só o resumo. Status, tipos e golpes aparecem quando o jogador enviar a ficha completa.":"Esse jogador ainda não enviou a ficha."}</p>`:""}
       ${body}`;
   }
@@ -576,6 +581,9 @@
       if(a==="close")close();
       else if(a==="refresh")refresh();
       else if(a==="clr"){ui.err="";paint();}
+      else if(a==="fjson"||a==="fcode"||a==="fall"){const F=window.hhFichas,id=b.dataset.id;if(a==="fcode"&&ui.codes[id]){delete ui.codes[id];paint();return;}b.disabled=true;
+        try{if(a==="fjson"){const x=await F.baixa(id);toast(`Ficha de ${x.name} baixada.`);}else if(a==="fall"){const x=await F.baixaTodas(players());toast(`${x.n} ${x.n===1?"ficha baixada":"fichas baixadas"}.${x.falta.length?` Sem cópia na nuvem: ${x.falta.join(", ")}.`:""}`);}else{ui.codes[id]=await F.codigo(id);paint();}}
+        catch(err){ui.err=err.message||String(err);paint();}b.disabled=false;}
       else if(a==="chalet-open"){if(!window.hhChalet){toast("O Chalé ainda está carregando.");return;}close();window.hhChalet.open();return;}
       else if(a==="view"){ui.view=b.dataset.v;ui.err="";if(ui.view==="log")refresh();else{paint("top");if(ui.view==="combat"){await Promise.all(players().map(p=>loadSheet(p.id)));paint();}}}
       else if(a==="mon"){const same=ui.view==="player"&&ui.pid===b.dataset.id&&ui.tab==="team";ui.view="player";ui.pid=b.dataset.id;ui.tab="team";ui.mon[ui.pid]=mid;paint(same?undefined:"top");await loadSheet(ui.pid);paint();}
