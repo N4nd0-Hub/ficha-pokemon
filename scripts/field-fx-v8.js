@@ -164,7 +164,7 @@
       else if(dk==="fighting"){burst(st,x,y,16,"","#ffe070");burst(st,x,y,6,"up","#ff6c4c");}
       else if(dk==="ground"){burst(st,x,y,16,"up","#e0a05c");burst(st,x,y,6,"up","#6c3c24");}
       else if(dk==="ghost"){burst(st,x,y,12,"","#a4f0ff");burst(st,x,y,6,"up","#8c7ce0");}
-      else if(dk==="dragon"){burst(st,x,y,16,"up","#ffd860");}
+      else if(dk==="dragon"){burst(st,x,y,14,"up","#c070ff");burst(st,x,y,6,"","#ffd8ff");}
       else if(dk==="steel"){burst(st,x,y,18,"up","#ffc040");burst(st,x,y,6,"","#ffffff");}
       else if(dk==="fairy"){burst(st,x,y,12,"","#ffb8e0");burst(st,x,y,10,"up","#fff4a4");}
       else if(dk==="grass"){burst(st,x,y,14,"up","#9be07a");burst(st,x,y,5,"up","#ffb6d9");}}
