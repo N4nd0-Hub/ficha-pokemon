@@ -193,7 +193,7 @@
       ${pr&&!pr.immune?`<p class="bt-roll-matrix">
         <span>${STAT[pr.offKey]} ${pr.offStat} <i>Q${pr.offQ}</i></span><span>vs</span><span>${STAT[pr.defKey]} alvo ${pr.defStat} <i>Q${pr.defQ}</i></span><span>→</span><b>QD ${esc(pr.qd)}</b>
         ${DM().ladderHtml?DM().ladderHtml(pr):""}
-        <small>Poder efetivo ${pr.effectiveBP}${pr.hits>1?` (${pr.hits} acertos)`:""} · ${pr.count} dado${pr.count>1?"s":""}${pr.effectiveness!==1?` · efetividade ×${String(pr.effectiveness).replace(".",",")}`:""}${pr.levelBonus?` · nível +${pr.levelBonus}`:""}</small>
+        <small>Poder efetivo ${pr.effectiveBP}${pr.hits>1?` (${pr.hits} acertos)`:""} · ${pr.count} dado${pr.count>1?"s":""}${pr.effectiveness!==1?` · efetividade ×${String(pr.effectiveness).replace(".",",")}`:""}${pr.levelBonus?` · nível +${pr.levelBonus}`:""}${pr.statPlus?` · atributo alto +${pr.statPlus}`:""}${pr.statCut?` · defesa alta −${pr.statCut}`:""}</small>
       </p>`:""}
       ${desc?`<p class="bt-roll-desc">${esc(desc)}</p>`:""}
       <div class="bt-roll-actions">
@@ -252,7 +252,7 @@
     const r=DM().roll(pr,{critical:critical?"natural":"none"});
     const values=r.dice.map(x=>x.value);
     const maxes=r.dice.filter(x=>x.value===x.sides).length;
-    const label=`${z?"Z-Move":"Dano"}${critical?" crítico":""}${pr.levelBonus?` (inclui +${pr.levelBonus} fixos)`:""}`;
+    const label=`${z?"Z-Move":"Dano"}${critical?" crítico":""}${pr.levelBonus+pr.statPlus?` (inclui +${pr.levelBonus+pr.statPlus} fixos${r.cut?`, −${r.cut} da defesa`:""})`:r.cut?` (−${r.cut} da defesa)`:""}`;
     animateDice(values,{sides:r.dice.map(x=>x.sides),groups:r.dice.map(x=>x.group),label,total:r.total,
       verdict:critical?{cls:"hit",text:"CRÍTICO!"}:maxes?{cls:"hit",text:`${maxes}× máximo`}:null});
     setTimeout(()=>say(`${z?"Z-":""}${(m.name||"").toUpperCase()} causou ${r.total} de dano${critical?" com um acerto crítico":""}!`),reduceMotion()?0:700);

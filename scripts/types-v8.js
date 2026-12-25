@@ -69,7 +69,8 @@
     if(o.v===0)return {avg:0,base,dv};
     const st=o.v>=4?2:o.v>=2?1:o.v<=.25?-2:o.v<1?-1:0;let q=q0+st,over=0;if(q>7){over=q-7;q=7;}else if(q<0){over=q;q=0;}
     const n=Math.max(1,Math.max(1,n0+st+over)+o.dice+(o.cat[ui.cat]||0)),d=QD[q];
-    return {avg:Math.round(n*d.reduce((a,x)=>a+(x+1)/2,0)),lo:n*d.length,hi:n*d.reduce((a,x)=>a+x,0),base,now:expr(n,q),dv};
+    const cut=window.hhArenaRules?.highStat?.(dv)||0,c=v=>Math.round(v)-Math.min(cut,Math.floor(v/2)); // Defense/Sp.Def acima de 175 tira dano fixo
+    return {avg:c(n*d.reduce((a,x)=>a+(x+1)/2,0)),lo:c(n*d.length),hi:c(n*d.reduce((a,x)=>a+x,0)),base,now:expr(n,q)+(cut?` − ${cut}`:""),dv,cut};
   }
   const attacks=p=>(p.moves||[]).filter(m=>m.active&&norm(m.type)&&!/status/i.test(m.category||"")).map(m=>{const c=window.hhDamageMatrix?.convert?.(m,p)||m;return c===m?m:{...c,power:c.convPower};});
 

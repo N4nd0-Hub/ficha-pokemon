@@ -1,7 +1,9 @@
 /* Celular: barra de baixo e tela de batalha — V8 (scripts/batalha-celular-v8.js) */
 .bt-px{display:inline-block;width:16px;height:16px;margin-right:6px;vertical-align:-3px;background:var(--bc-dado) center/contain no-repeat;image-rendering:pixelated;text-decoration:none;flex:none}
 .bt-px.mira{background-image:var(--bc-mira)}.bt-px.crit{background-image:var(--bc-crit)}.bt-px.lapis{background-image:var(--bc-lapis)}
-.bn-marca,.bc-alvo,#bnImportar{display:none}
+.bn-marca,.bc-alvo,html body #mobileToolsPanel #bnImportar{display:none}
+@media (min-width:901px){html body #mobileToolsPanel #bnImportar{display:none!important}}
+.dm-alto{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.dm-alto span{padding:3px 6px;border:2px solid #181a24;border-radius:6px;font:400 9px/1 "Silkscreen",monospace;letter-spacing:-.2px;color:#181a24}.dm-alto .mais{background:#8fe0a0}.dm-alto .menos{background:#ffb09c}
 #bcPoderes:empty{display:none}
 
 /* ---------- barra de baixo ---------- */
@@ -149,6 +151,6 @@
   /* no golpe: primeiro rolar, depois a explicação */
   html body .sheet #page2.bc-cel .bt-roll:not([hidden]){display:grid!important;gap:8px}
   html body .sheet #page2.bc-cel .bt-roll>*{margin:0!important}
-  html body .sheet #page2.bc-cel .bt-roll>:is(.bt-roll-matrix,.bt-roll-desc){order:3}
+  html body .sheet #page2.bc-cel .bt-roll>:is(.bt-roll-matrix,.bt-roll-desc,.dm-ladder,.dm-ladder-note,small){order:3}
   html body .sheet #page2.bc-cel .bt-dice:empty{display:none!important}
 }
