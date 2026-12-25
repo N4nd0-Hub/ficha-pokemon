@@ -215,13 +215,14 @@
     const cnt=screen.querySelector("#mv8Count");if(cnt)cnt.textContent=`${list.length}/5`;
     if(list.length&&!list.some(m=>String(m.id)===String(selectedMove)))selectedMove=list[0].id;
     const types=pTypes(p);
-    const cards=list.map((m,i)=>{
+    const cards=list.map((m0,i)=>{
+      const m=window.hhDamageMatrix?.convert?.(m0,p)||m0;
       const t=norm(m.type)||"Normal";const cat=catOf(m);
       const on=String(m.id)===String(selectedMove);const stab=cat!=="status"&&types.includes(t);
       return `<li style="--i:${i}"><button type="button" class="sum-move mv8-card${on?" active":""}" data-move="${esc(m.id)}" style="--t:${TYPE_TINT[t]||"#888"}" aria-pressed="${on}">
         <span class="mv8-ty">${typeBadge(t)}</span>
         <b class="mv8-name">${esc(m.name||"—")}</b>
-        <span class="mv8-meta"><i class="mv8-cat ${cat}" title="${CAT[cat]}">${CAT_ICO[cat]}</i>${Number(m.power)>0?`<em>${Number(m.power)}</em><small>poder</small>`:`<small>sem dano</small>`}${Number(m.accuracy)>0?`<span class="mv8-acc">${Number(m.accuracy)}%</span>`:""}</span>
+        <span class="mv8-meta"><i class="mv8-cat ${cat}" title="${CAT[cat]}">${CAT_ICO[cat]}</i>${Number(m.power)>0?`<em>${Number(m.convPower||m.power)}</em><small>poder</small>`:`<small>sem dano</small>`}${Number(m.accuracy)>0?`<span class="mv8-acc">${Number(m.accuracy)}%</span>`:""}</span>
         ${stab?`<span class="mv8-stab" title="Mesmo tipo do Pokémon (STAB)">STAB</span>`:""}
       </button></li>`;
     });
@@ -229,15 +230,16 @@
     return cards.join("");
   }
   function moveDetailHtml(p){
-    const m=(p.moves||[]).find(x=>String(x.id)===String(selectedMove));
-    if(!m)return "";
-    const dice=typeof powerToDice==="function"?powerToDice(m.power):"";
+    const m0=(p.moves||[]).find(x=>String(x.id)===String(selectedMove));
+    if(!m0)return "";
+    const m=window.hhDamageMatrix?.convert?.(m0,p)||m0;
+    const dice=typeof powerToDice==="function"?powerToDice(m.convPower||m.power):"";
     const cat=catOf(m);
     const desc=typeof translateMoveEffectPt==="function"?translateMoveEffectPt(m.description||""):(m.description||"");
     let bonus="";
     try{bonus=typeof moveOffensiveBonus==="function"?moveOffensiveBonus(m):""}catch(e){}
     const t=norm(m.type)||"Normal";const stab=cat!=="status"&&pTypes(p).includes(t);
-    const pw=Number(m.power)||0,acc=Number(m.accuracy)||0;
+    const pw=Number(m.convPower||m.power)||0,acc=Number(m.accuracy)||0;
     return `
       <header class="mv8-dhead" style="--t:${TYPE_TINT[t]||"#888"}">
         <div><small>${CAT[cat]}${stab?" · STAB":""}</small><b>${esc(m.name||"—")}</b></div>
@@ -250,8 +252,8 @@
       </div>
       <div class="sum-move-stats">
         <span class="cl-move-cat ${cat}">${CAT[cat]}</span>
-        <span><small>PODER</small><b>${Number(m.power)>0?Number(m.power):"—"}</b></span>
-        ${(()=>{const dm=window.hhDamageMatrix,pr=dm?.enabled()?dm.profile(m,p):null;
+        <span><small>PODER</small><b>${pw>0?pw:"—"}</b></span>
+        ${(()=>{const dm=window.hhDamageMatrix,pr=dm?.enabled()?dm.profile(m0,p):null;
           return pr?`<span title="${esc(pr.expression)}"><small>DANO 🧪</small><b>${esc(pr.short)}</b></span><span><small>QD</small><b>${esc(pr.qd)}</b></span>`
                    :`<span><small>DADOS</small><b>${dice&&dice!=="—"?dice:"—"}</b></span>`;})()}
         <span><small>PRECISÃO</small><b>${Number(m.accuracy)>0?Number(m.accuracy)+"%":"—"}</b></span>
@@ -264,6 +266,7 @@
         ${bonus&&!window.hhDamageMatrix?.enabled()?`<span><small>BÔNUS</small><b>${esc(bonus)}</b></span>`:""}
       </div>
       <p class="sum-dialog mv8-desc">${esc(desc||"Sem descrição registrada.")}${Number(m.effectChance)>0?` <em>(Efeito ${Number(m.effectChance)}%)</em>`:""}</p>
+      ${m.conv?`<p class="mv8-note">✦ ${esc(m.convBy)}: ${esc(m.convFrom)} virou ${esc(m.type)}${m.convPower>0?`, Power ${Number(m.power)} → ${m.convPower}`:""}.</p>`:""}
       ${stab?`<p class="mv8-note">✦ Mesmo tipo do Pokémon: este golpe recebe o bônus de STAB.</p>`:""}`;
   }
 

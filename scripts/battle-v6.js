@@ -140,15 +140,16 @@
       el.innerHTML=`<p class="bt-empty">Nenhum golpe equipado. Equipe golpes na página do Pokémon.</p>`;
       return;
     }
-    el.innerHTML=list.map(m=>{
+    el.innerHTML=list.map(m0=>{
+      const m=DM()?.convert?.(m0)||m0;
       const t=norm(m.type)||"Normal";
       const cat=catOf(m);
       const acc=accuracyOf(m);
       return `<button type="button" class="bt-move${String(m.id)===String(chosen)?" chosen":""}" data-bt-move="${esc(m.id)}" style="--t:${TYPE_TINT[t]||"#888"}">
         <b>${esc(m.name||"—")}</b>
         <span class="bt-move-meta">${typeBadge(t)}<span class="cl-move-cat ${cat}">${CAT[cat]}</span></span>
-        <span class="bt-move-nums"><em>PODER ${Number(m.power)>0?Number(m.power):"—"}</em><em>PREC ${acc?acc+"%":"—"}</em></span>
-        ${matrixOn()?(()=>{const pr=DM().profile(m);return pr?`<span class="bt-move-dmg" title="${esc(pr.expression)}">🎲 ${esc(pr.short)} <i>${esc(pr.qd.toUpperCase())}</i></span>`:"";})():""}
+        <span class="bt-move-nums"><em>PODER ${Number(m.power)>0?Number(m.convPower||m.power):"—"}</em><em>PREC ${acc?acc+"%":"—"}</em></span>
+        ${matrixOn()?(()=>{const pr=DM().profile(m0);return pr?`<span class="bt-move-dmg" title="${esc(pr.expression)}">🎲 ${esc(pr.short)} <i>${esc(pr.qd.toUpperCase())}</i></span>`:"";})():""}
       </button>`;
     }).join("");
   }

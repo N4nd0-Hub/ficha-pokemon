@@ -63,8 +63,16 @@
     return Math.floor((raw[0]+raw[1])/2);
   }
 
+  /* Pixilate e parecidas: o golpe como ele sai com a Ability (mesma regra da Arena).
+     O golpe salvo na ficha não muda; convPower é o Power já com o bônus. */
+  function convert(m,p=(typeof current!=="undefined"?current:null)){
+    const R=window.hhArenaRules;if(!m||!p||!R?.convertMove)return m;
+    const c=R.convertMove(m,R.parseAbility(p.abilityName||"",""),normType(m.type)||"Normal");
+    if(!c?.conv)return m;
+    return {...c,convFrom:normType(m.type)||"Normal",convBy:p.abilityName,convPower:Math.round(Number(m.power||0)*(1+c.convPct/100))};
+  }
   function effectivePower(p,m){
-    let power=Number(m?.power||0);
+    let power=Number(m?.convPower??m?.power??0);
     if(hasAbility(p,"Technician")&&power<=60)power=Math.floor(power*1.5);
     if(hasAbility(p,"Tough Claws")&&isPhysical(m))power=Math.floor(power*1.30);
     if(hasAbility(p,"Mega Launcher")&&/(pulse|aura)/i.test(m?.name||""))power=Math.floor(power*1.5);
@@ -92,6 +100,7 @@
   function profile(m,p=(typeof current!=="undefined"?current:null),{z=false}={}){
     if(!m||!p)return null;
     if(!(isPhysical(m)||isSpecial(m))||!(Number(m.power)>0))return null;
+    if(!z)m=convert(m,p);
     const cfg=settings();
     const offKey=isPhysical(m)?"atk":"spa";
     const defKey=isPhysical(m)?"def":"spd";
@@ -290,7 +299,9 @@
   document.addEventListener("hh:matrixchange",()=>{if(typeof window.updateDerived==="function"&&typeof current!=="undefined"&&current)window.updateDerived();else paintDerived();});
 
   settings();
-  window.hhDamageMatrix={enabled,settings,set,profile,zReady,roll,quality,mountPanel,ladderHtml,QDS,QD_DICE};
+  window.hhDamageMatrix={convert,enabled,settings,set,profile,zReady,roll,quality,mountPanel,ladderHtml,QDS,QD_DICE};
+  // as regras da Arena carregam depois: quem converte golpes se redesenha com elas prontas
+  document.addEventListener("DOMContentLoaded",()=>{if((current?.moves||[]).some(m=>convert(m)!==m))document.dispatchEvent(new CustomEvent("hh:matrixchange"));});
   paintDerived();
   // Telas que já desenharam antes deste script carregar se atualizam.
   document.dispatchEvent(new CustomEvent("hh:matrixchange"));
