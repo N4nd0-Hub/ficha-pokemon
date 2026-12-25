@@ -3,7 +3,7 @@
    ele só fica pronto no tempo normal. As estrelas do final encurtam a espera (chalet-v7.js, cookHand). */
 (function(){
   "use strict";
-  const AT=window.hhCozinhaArte||{},V="1",TAU=Math.PI*2,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),pick=L=>L[Math.floor(Math.random()*L.length)];
+  const AT=window.hhCozinhaArte||{},V="20261225a1",TAU=Math.PI*2,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),pick=L=>L[Math.floor(Math.random()*L.length)];
   const lite=()=>document.documentElement.classList.contains("hh-lite")||document.body.classList.contains("hh-lite")||matchMedia("(prefers-reduced-motion:reduce)").matches;
   const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const sfx=n=>{try{window.hhClassicSfx?.[n]?.();}catch(e){}};

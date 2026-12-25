@@ -245,7 +245,7 @@
   function cookHand(i){
     const c=cooks(C.state)[i],q=c&&recOf(c.rec),K=window.hhCozinha;if(!q||!K||c.by!==me()||c.q||Date.now()>=c.end)return;const st=c.start,h=C.state.residents.find(r=>r.trab?.k==="cozinha"),t=(state.pokemon||[]).find(p=>(p.storageGroup||"team")==="team");
     K.open(q.id,{nome:recName(q),mon:Number(h?.pokemonId||h?.id||t?.pokemonId||0),frase:n=>n===3?`Pronto na hora${q.meal?", e o time come com mais gosto":q.happy&&!q.mill?" e no capricho":", com uma porção a mais"}!`:n===2?"Falta bem pouco no fogo.":"Vai ficar pronto mais cedo.",
-      done:n=>mutate(s=>{const o=cooks(s)[i];if(!o||o.start!==st||o.by!==me()||o.q)return false;const now=Date.now();o.q=n;o.end=Math.min(o.end,now+Math.round((o.end-now)*HAND[n]));}).catch(()=>toast("Não deu para salvar as estrelas. O prato segue no tempo normal.")),close:()=>{render();}});
+      done:n=>mutate(s=>{const o=cooks(s)[i];if(!o||o.start!==st||o.by!==me()||o.q)return false;const now=Date.now();o.q=n;o.end=Math.min(o.end,now+Math.round((o.end-now)*HAND[n]));}).catch(()=>toast("Não deu para salvar as estrelas. O prato segue no tempo normal.")),close:()=>{ui.top=true;render();}});
   }
   const recOf=id=>WK.RECIPES.find(x=>x.id===id)||WK.DISHES.find(x=>x.id===id),fire=s=>(helper(s)?.7:1)*(pr(s,"cozinha")?.75:1);
   const recName=q=>q.n||itemName(q.out[0]);

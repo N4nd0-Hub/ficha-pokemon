@@ -1,5 +1,5 @@
 /* cozinhar à mão (scripts/cozinha-v8.js) */
-.cz8{position:fixed;inset:0;z-index:100050;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;background:#2a1810;color:#fff6e4;font:600 15px/1.35 var(--s,Inter,sans-serif);user-select:none;-webkit-user-select:none;touch-action:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.cz8{position:fixed;inset:0;z-index:100050;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;background:#2a1810;color:#fff6e4;font:600 15px/1.35 var(--s,Inter,sans-serif);user-select:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;touch-action:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .cz8 header{display:flex;align-items:center;gap:14px;padding:8px 10px 8px 16px;background:#4c2c1e;border-bottom:4px solid #241822;box-shadow:inset 0 3px #784a2a}
 .cz8 header b{font:400 clamp(14px,2vw,20px)/1.1 Silkscreen,monospace;color:#ffe88c;overflow-wrap:anywhere}
 .cz8-pips{display:flex;gap:5px;margin-left:auto}
@@ -32,3 +32,5 @@
 .cm8-duo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:stretch}
 .cm8-duo>.cm8-btn,.cm8-duo>button:last-child{height:100%}
 .cm8-rec .est{color:#c98a12;letter-spacing:1px;font-style:normal;margin-left:6px}
+@media (max-width:560px){.cz8-tray{flex-wrap:wrap;justify-content:center;gap:9px 8px;overflow:visible}.cz8-tray button{min-width:46px;height:46px;padding:3px 6px}.cz8-tray img{max-height:34px}
+.cm8-duo .cm8-rec{grid-template-columns:auto minmax(0,1fr);gap:4px 9px}.cm8-duo .cm8-rec em.mats{grid-column:1/-1;justify-content:flex-start}.cm8-duo>button:last-child{max-width:84px}}
