@@ -87,3 +87,19 @@ body.ch7-open .st8 :is(.st8-hot,.st8-build,.st8-cats,.w8-pad,.w8-hint,.w8-mini,.
 @media (max-width:345px){.st8 .st8-mats :is(img,svg){width:16px!important;height:16px!important}.w8-top .st8-mats b{font-size:11px!important}.st8 .st8-hot{gap:7px}}
 @media (min-width:346px) and (max-width:389px){.st8 .st8-mats{gap:2px;padding:0 6px}.st8 .st8-mats :is(img,svg){width:18px!important;height:18px!important}.w8-top .st8-mats b{font-size:12px!important}}
 @media (max-width:345px){.st8 .w8-top .w8-info b{font-size:11px!important}.st8 .w8-top .w8-info small,.st8 .w8-top .w8-sky small{font-size:10px!important}.st8 .w8-top>:is(.w8-info,.w8-sky){padding:0 7px}}
+/* celular deitado: ferramentas entre os botões de toque; construindo, as abas sobem e a barra some */
+@media (max-height:480px) and (min-width:500px){
+  .st8,.st8.cats{--trb:72px}.st8 .st8-mats{order:4;width:auto;max-width:100%;gap:9px;flex:0 0 auto}.w8-top .st8-mats b{font-size:12px!important}.st8-mats span{gap:3px}
+  .st8 .st8-hot{left:50%;right:auto;bottom:11px;display:flex;width:auto;max-width:none;margin:0;gap:9px;padding:6px 8px;transform:translateX(-50%)}.st8 .st8-hot button{width:40px;height:40px;aspect-ratio:auto}.st8 .st8-hot button>:is(img,svg){width:27px;height:27px}.st8-hot small{display:none}
+  .st8 .st8-hot b,.st8 .st8-hot button:first-child b{left:50%;top:-29px;transform:translateX(-50%);padding:2px 7px 3px;font-size:10.5px!important}.st8-hot em{height:5px;bottom:2px}
+  .st8 .w8-hint{bottom:98px}.st8.inc .w8-hint{bottom:16px}
+  .st8 .st8-build{max-width:calc(100% - 316px);padding:5px}.st8-build button{flex-basis:76px;min-height:58px;padding:2px}.st8-build img{width:26px;height:26px}.st8-build b{font-size:10.5px!important}.st8-build small{font-size:10.5px}
+  .st8.bld .w8-hint{bottom:calc(var(--trb) + var(--tray,70px) + 8px)}
+  .st8.cats :is(.st8-hot,.w8-bar){display:none}.st8.cats .st8-build{bottom:10px}.st8.cats .st8-cats{left:auto;right:12px;top:8px;bottom:auto;transform:none;max-width:calc(100% - 222px);padding:3px;overflow-x:auto;scrollbar-width:none}.st8-cats button{min-height:30px;padding:3px 9px;font-size:12.5px;flex:none}
+  .st8.cats .st8-opt{left:50%;right:auto;bottom:calc(var(--tray,70px) + 18px);width:max-content;max-width:calc(100% - 316px);transform:translateX(-50%);padding:3px 6px;gap:8px}.st8.cats .st8-opt.so:not([hidden]){display:flex}.st8.bld .st8-hot b{display:none!important}.st8.cats .w8-sky{display:none}.st8.cats .w8-top .w8-info{margin-right:60%}.st8-opt .fim{display:grid;flex:none;order:-1;border-color:#181a24;background:#4fae5c;color:#0d2412}.st8-opt button{min-height:30px}.st8-opt em{display:none}
+  .st8 .st8-opt.baixo{bottom:98px;max-width:calc(100% - 316px)}.st8:has(.st8-opt.baixo:not([hidden])) .w8-hint{bottom:142px}
+  .st8.cats .w8-hint{bottom:calc(var(--tray,70px) + 62px)}
+  .st8-card{padding:11px 14px 13px;gap:9px}
+}
+/* faixas do Sítio no mesmo quadro em degrau do resto */
+.st8-build,.st8-build button,.st8-cats button,.st8-opt button{border-radius:0}.st8-build{border:0;box-shadow:0 -3px 0 #181a24,0 3px 0 #181a24,-3px 0 0 #181a24,3px 0 0 #181a24,0 7px 0 rgba(0,0,0,.35)}
