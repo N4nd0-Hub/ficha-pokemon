@@ -1,0 +1,15 @@
+/* Dado de acerto em pixel art (scripts/dado-acerto-v8.js): canto do alvo, ao lado do número do dano */
+.dado8{position:absolute;z-index:7;display:grid;justify-items:center;width:196px;pointer-events:none}
+.dado8 canvas{display:block;width:196px;height:164px;image-rendering:pixelated}
+.dado8.foe{right:0;top:0}.dado8.me{left:0;top:24%}
+.dado8 :is(b,small){font-family:"Silkscreen",ui-monospace,monospace!important;font-weight:400!important;letter-spacing:0!important;visibility:hidden}
+.dado8 b{margin-top:-1px;padding:3px 9px 5px;font-size:15px;line-height:1.1;color:#fff;background:#23804a;box-shadow:0 -3px 0 #181a24,0 3px 0 #181a24,-3px 0 0 #181a24,3px 0 0 #181a24,inset 2px 2px 0 #7be3a0}
+.dado8 b.errou{background:#4a5068;box-shadow:0 -3px 0 #181a24,0 3px 0 #181a24,-3px 0 0 #181a24,3px 0 0 #181a24,inset 2px 2px 0 #969eb0}
+.dado8 b.critico{background:#ffd23f;color:#3a2200;box-shadow:0 -3px 0 #181a24,0 3px 0 #181a24,-3px 0 0 #181a24,3px 0 0 #181a24,inset 2px 2px 0 #fff6b4,inset -2px -2px 0 #d9931c}
+.dado8 small{margin-top:5px;padding:1px 6px 2px;font-size:11.5px;line-height:1.2;color:#fff;background:#181a24}
+.dado8.fim :is(b,small){visibility:visible}.dado8.fim b{animation:dado8carimbo .22s steps(5) both}
+@keyframes dado8carimbo{0%{transform:scale(1.9) rotate(-7deg)}60%{transform:scale(.9)}100%{transform:none}}
+.dado8.preso{position:relative;right:auto;left:auto;top:auto;margin:0 auto}
+/* celular: 1 ponto = 1 px, encostado na quina, para não tapar o Pokémon (a precisão já sai na mensagem) */
+@media (max-width:700px){.dado8:not(.preso){width:98px}.dado8:not(.preso) canvas{width:98px;height:82px}.dado8:not(.preso).foe{right:-15px;top:-17px}.dado8:not(.preso).me{left:-15px;top:30%}.dado8:not(.preso) b{font-size:10px;padding:1px 5px 3px;box-shadow:0 -2px 0 #181a24,0 2px 0 #181a24,-2px 0 0 #181a24,2px 0 0 #181a24}.dado8:not(.preso) small{display:none}}
+@media (prefers-reduced-motion:reduce){.dado8.fim b{animation:none}}
