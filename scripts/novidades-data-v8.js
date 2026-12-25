@@ -9,6 +9,12 @@
    ========================================================================= */
 (root=>{
   const P=[
+    {id:"2026/2.8",quieto:true,data:"25/12/2026",nome:"Luta ao vivo",itens:[
+      ["novo","Último golpe em destaque","Embaixo do campo ficam o golpe, o dano, quanto da Vida ele tirou, se foi crítico e a conta dos dados."],
+      ["melhor","Registro da luta refeito","Separado por turno e com a cor de cada lado. As abas Danos e Placar mostram cada golpe e quem mais bateu."],
+      ["novo","Assistir lutas ficou completo","Quem assiste vê os dois times, troca de lado, torce por alguém e recebe o que já aconteceu ao chegar no meio."],
+      ["novo","Reações em pixel art","São 10, saem do lado de quem mandou e somam quando repetem. Dá para esconder todas."],
+      ["novo","Conversa durante a luta","Lutadores e plateia trocam mensagens curtas, que aparecem no campo e na aba Conversa."]]},
     {id:"2026/2.7",quieto:true,data:"25/12/2026",nome:"Mais leve e PPg certo",itens:[
       ["novo","Dado de acerto na luta","O d100 rola em pixel art no canto do alvo antes do golpe, com a precisão na régua. Vale também na ficha."],
       ["certo","Travadas com texto na tela","Conversas e avisos derrubavam os quadros por segundo no mapa, no Sítio e na ficha. Agora aparecem sem pesar."],
