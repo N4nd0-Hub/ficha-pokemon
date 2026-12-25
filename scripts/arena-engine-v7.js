@@ -914,6 +914,7 @@
       if(isZ){b.sides[s].gim.z=true;move={...move,name:"Z-"+move.name,power:zPower(move.power),accuracy:null,alwaysHits:true,zBase:move.name,
         // golpe único e limpo: sem carregar, recarregar, vários acertos ou efeitos do golpe original
         fx:RULES.parseMove({name:"Z-Move",type:move.type,category:move.category,power:zPower(move.power),desc:""})};}
+      move=RULES.convertMove(move,abil(b,s),normT(move.type));
       const fx=move.fx;
       const cat=String(move.category||"").toLowerCase();
       const k=key(move.name);
@@ -938,7 +939,7 @@
         if(aS.cnf===0)events.push({k:"statusEnd",side:s,mon:A.name,st:"cnf"});
       }
       if(b.domain?.charm&&!opt.follow&&!opt.asleepOK&&!domAlly(b,s)&&d(100)<=b.domain.charm){aS.nextDouble=null;events.push({k:"cant",side:s,mon:A.name,reason:"charm"});return;}
-      const ev={k:"move",side:s,mon:A.name,move:move.name,type:move.type,category:move.category};
+      const ev={k:"move",side:s,mon:A.name,move:move.name,type:move.type,category:move.category};if(move.conv)ev.conv=move.conv;
       if(CB?.dbl){ev.target=tSide;if(opt.spread)ev.spread=true;if(opt.follow)ev.follow=true;}
       if(isZ){ev.z=true;ev.power=move.power;if(A.gimmick?.zTitle)ev.zTitle=A.gimmick.zTitle;}
       // item: Choice prende no golpe; Metronome conta usos seguidos
@@ -1095,6 +1096,7 @@
       if(M.power==="weather"&&b.weather){power*=2;const wt={sun:"Fire",rain:"Water",sand:"Rock",hail:"Ice",snow:"Ice"}[b.weather.kind];if(wt)move={...move,type:wt};}
       if(M.knockOff&&itemOf(b,tSide))power=Math.floor(power*1.5);
       if(semiMult>1)power*=semiMult;
+      if(move.convPct)power=Math.round(power*(1+move.convPct/100));
       if((k==="solar beam"||k==="solar blade")&&b.weather&&b.weather.kind!=="sun"){power=Math.floor(power/2);}
       if(b.domain){const D=b.domain,mt=normT(move.type);
         if(mt===D.type&&D.powerPct){const pct=D.rainPowerPct&&b.weather?.kind==="rain"?D.rainPowerPct:D.powerPct;power=Math.round(power*(1+pct/100));}
@@ -1364,6 +1366,8 @@
         tS.hurt.any=true;if(physical)tS.hurt.phys+=amount;else tS.hurt.spec+=amount;
         if(tS.status==="slp"&&physical&&d(6)>=5){tS.status=null;tS.slp=0;events.push({k:"statusEnd",side:tSide,mon:T.name,st:"slp"});}
       }
+      // Pixilate: o 1º alvo atingido no turno perde estágio
+      {const C=move.conv&&abil(b,s).convert;if(C?.drop&&amount>0&&aS.convTurn!==b.turn){aS.convTurn=b.turn;if(!tS.fainted&&tS.hp>0)addStage(b,tSide,C.drop.stat,C.drop.n,events,{src:abil(b,s).name,rounds:C.drop.rounds,fromFoe:true});}}
       // dreno e recuo
       if(fx.drain&&amount>0){
         if(abil(b,tSide).immune.drain)events.push({k:"info",text:`${T.name} não pode ser drenado (${abil(b,tSide).name}).`});

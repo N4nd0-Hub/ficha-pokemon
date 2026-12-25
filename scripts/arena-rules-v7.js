@@ -630,12 +630,19 @@
     }
     return out;
   }
+  const CONVERT={pixilate:{kind:"pixilate",from:"Normal",to:"Fairy",pct:20,drop:{stat:"spa",n:-1,rounds:3}}};
+  /* golpes que escolhem o próprio tipo ficam de fora */
+  const SELF_TYPE=/^(struggle|weather ball|terrain pulse|tera blast|tera starstorm|hidden power|judgment|multi-attack|techno blast|natural gift|revelation dance)$/;
+  /* o golpe como ele sai com a Ability: usado pelo motor, pelo botão e pelo computador */
+  function convertMove(move,abil,type){const c=abil?.convert;return c&&move&&!move.zBase&&(type||move.type)===c.from&&!SELF_TYPE.test(key(move.name))?{...move,type:c.to,conv:c.kind,convPct:c.pct}:move;}
   function parseAbility(name,text){
     const a=emptyAbility(name);
     const nm=key(name);
     const T=String(text||"");
     if(nm==="protosynthesis"||nm==="quark drive")return parseParadox(a,nm,T);
     // Domínios (exclusivos dos Pokémon Apex): o motor cuida de tudo, o texto não é lido
+    // Pixilate: golpes de um tipo viram de outro, com Power extra e uma queda no 1º alvo do turno
+    if(CONVERT[nm]){a.convert={...CONVERT[nm]};a.notes.push(`Golpes ${a.convert.from} viram ${a.convert.to}`);return a;}
     if(DOMAINS[nm]){a.domain={...DOMAINS[nm]};a.notes.push(a.domain.name);return a;}
     for(const s of sentences(T)){
       const low=s.toLowerCase();
@@ -804,7 +811,7 @@
     "water veil":a=>{a.immune.status.add("brn");a.immune.status.add("dbrn");}
   };
 
-  const api={domainTypes,parseScale,parseEntryTurn,canon,moveCond,MECHANICS,parseMove,parseAbility,parseStages,statusKeys,weatherKey,STAT_LABEL,STATUS_LABEL,WEATHER_LABEL,TERRAIN_LABEL,TERRAIN_MOVES,key,SEMI_HIT,MECH};
+  const api={convertMove,domainTypes,parseScale,parseEntryTurn,canon,moveCond,MECHANICS,parseMove,parseAbility,parseStages,statusKeys,weatherKey,STAT_LABEL,STATUS_LABEL,WEATHER_LABEL,TERRAIN_LABEL,TERRAIN_MOVES,key,SEMI_HIT,MECH};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;
   else root.hhArenaRules=api;
 })(typeof window!=="undefined"?window:globalThis);

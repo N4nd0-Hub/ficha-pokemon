@@ -33,6 +33,11 @@
     star:{p:[".w.","wyw",".w."],c:{w:"#ffffff",y:"#fff27a"}},
     feather:{p:["..w","ww.","c.."],c:{w:"#ffffff",c:"#c8c0ff"}},
     bug:{p:["k.k",".g.","ggg"],c:{k:"#3a4a08",g:"#a8b820"}},
+    coracao:{p:[".kk.kk.","kpwkppk","kpppppk",".kpppk.","..kpk..","...k..."],c:{k:"#8c1460",p:"#ff5cb4",w:"#ffffff"}},
+    estrelona:{p:["....k....","...kwk...","kkkkwkkkk","kwwwpppk.",".kwpppk..",".kppppk..","kppkkppk.","kkk..kkk."],c:{k:"#8c1460",p:"#ff9cd8",w:"#ffffff"}},
+    laco:{p:["kk...kk","kpkkkpk","kppwppk","kpkkkpk","kk...kk"],c:{k:"#8c1460",p:"#ff9cd8",w:"#ffffff"}},
+    estrela:{p:["..w..",".wpw.","wpppw",".wpw.","..w.."],c:{w:"#ffffff",p:"#ff9cd8"}},
+    notar:{p:["..pp","..kp","..k.","ppk.","ppk."],c:{p:"#ff9cd8",k:"#ff4cac"}},
     note:{p:[".kk","..k","kkk","kk."],c:{k:"#ffffff"}}
   };
   const st=new WeakMap();let live=new Set(),raf=0,last=0;
@@ -90,9 +95,52 @@
       Bug:"swarm",Rock:"rocks",Ghost:"orb",Dragon:"dragon",Dark:"darkpulse",Steel:"beam",Fairy:"fairy",Normal:"orb"}[type]||"orb";
   }
 
+  /* ---------- Pixilate: golpes Normal que viraram Fairy ---------- */
+  const PX=["#8c1460","#ff4cac","#ff9cd8","#ffffff"],DOCE=["coracao","estrela","heart","star","laco"];
+  const doce=(s,x,y,n,sp=1.4,up=.5)=>{for(let i=0;i<n;i++){const a=R(0,6.3),v=R(.4,sp);part(s,{x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-up,g:.015,fric:.975,life:RI(24,44),kind:DOCE[i%5]});}};
+  /* a energia sai bege, como Normal, e se tinge de rosa em volta de quem ataca */
+  function converte(s,A,dur){const N=["#c6c6a7","#f0f0e0"];
+    add(s,dur,(c,p)=>{const r=A.s*.42*(1-p*.72);for(let i=0;i<26;i++){const a=i/26*Math.PI*2+p*7,q=r+Math.sin(p*20+i)*2,rosa=i/26<p*1.5;px(c,A.x+Math.cos(a)*q,A.y+Math.sin(a)*q*.8,rosa?PX[i%2?1:2]:N[i%2],.95,2,2);}
+      const b=2+p*A.s*.13;disc(c,A.x,A.y,b+1,p>.45?PX[0]:"#6d6d4e",.9);disc(c,A.x,A.y,b,p>.45?PX[1]:N[0],1);disc(c,A.x-1,A.y-1,b*.55,PX[3],1);
+      if(p>.45&&Math.random()<.6)part(s,{x:A.x+R(-r,r),y:A.y+R(-r,r),vy:-R(.3,.9),life:RI(14,24),kind:DOCE[RI(1,3)]});});}
+  function castPixi(field,o){
+    const s=get(field),A=P(s,o.from),B=P(s,o.to),n=String(o.move||"").toLowerCase(),dx=B.x-A.x,dy=B.y-A.y,dist=Math.hypot(dx,dy)||1,nx=-dy/dist,ny=dx/dist,K=Math.max(1,Math.min(2.6,A.s/34)),pre=340;
+    const at=t=>({x:A.x+dx*t,y:A.y+dy*t});converte(s,A,pre+60);
+    // Hyper Beam e outros raios: feixe largo com duas fitas em espiral
+    if(/beam|cannon|laser|\bray\b/.test(n)){
+      const w=4.6*K,D=980;
+      add(s,D+120,(c,p)=>{c.globalAlpha=.3*Math.sin(Math.min(1,p*1.1)*Math.PI);c.fillStyle="#5c0c44";c.fillRect(0,0,s.W,s.H);},pre-60);
+      add(s,D,(c,p,now)=>{const g=Math.min(1,p/.16),f=p>.8?1-(p-.8)/.2:1,N=Math.ceil(dist*g),T=now/1000,fita=(fase,frente)=>{for(let i=0;i<=N;i++){const h=i*.13-T*15+fase;if((Math.cos(h)>0)!==frente)continue;const q=Math.sin(h)*(w+4.5*K)*f,x=A.x+dx*i/dist+nx*q,y=A.y+dy*i/dist+ny*q;px(c,x-1,y-1,PX[0],.9,3,3);px(c,x-1,y,fase?"#ffd4f0":PX[1],1,2,2);}};
+        fita(0,false);fita(Math.PI,false);
+        for(let i=0;i<=N;i++){const x=A.x+dx*i/dist,y=A.y+dy*i/dist,ab=Math.min(1,.35+i/(9*K)),ww=Math.max(1,(w*ab+Math.sin(i*.34-T*34)*1.3)*f);for(let k=-Math.ceil(ww);k<=ww;k++){const e=Math.abs(k)/ww;px(c,x+nx*k,y+ny*k,e<.36?PX[3]:e<.62?"#ffd4f0":e<.84?PX[2]:PX[1],e>.93?.7:1);}
+          const b=(i-T*170)%46;if(b>-3&&b<0)for(let k=-Math.ceil(ww);k<=ww;k++)px(c,x+nx*k,y+ny*k,PX[3],.9);}
+        fita(0,true);fita(Math.PI,true);
+        for(let j=0;j<3;j++){const u=(T*2.6+j/3)%1;ring(c,A.x,A.y,4+u*A.s*.42,3+u*A.s*.42,PX[j%2?1:2],(1-u)*f);}
+        const e=at(g);disc(c,e.x,e.y,(w+4)*f,PX[1],.8);disc(c,e.x,e.y,(w+1)*f,PX[2],1);disc(c,e.x,e.y,w*.7*f,PX[3],1);
+        if(Math.random()<.85){const t=R(0,g),z=R(-1,1)>0?1:-1;part(s,{x:A.x+dx*t+nx*z*w,y:A.y+dy*t+ny*z*w,vx:nx*z*R(.3,1),vy:ny*z*R(.3,1)-R(.1,.5),life:RI(18,32),kind:DOCE[RI(0,4)]});}
+        if(g===1)part(s,{x:e.x,y:e.y,vx:R(-2.4,2.4),vy:R(-2,1.4),life:RI(10,20),c:PX[RI(1,3)],kind:"dot",size:2});},pre);
+      return pre+620;
+    }
+    // voz e som: ondas rosa com notas
+    if(/voice|boomburst|sing|round|echo|uproar|screech|roar|sound|song|snore|howl|chatter/.test(n)){
+      const an=Math.atan2(dy,dx);for(let i=0;i<7;i++)add(s,620,(c,p)=>{const r=4+p*(dist+A.s*.4),ab=.5+.22*Math.sin(i);const gr=Math.round(4+3*K);for(let k=0;k<gr;k++)for(let a=-ab;a<=ab;a+=1.1/Math.max(6,r)){const q=r-k*1.4+Math.sin(a*16+p*20)*2.2;if(q<2)continue;const e=k/gr;px(c,A.x+Math.cos(an+a)*q,A.y+Math.sin(an+a)*q,e<.2?PX[3]:e<.5?(i%2?"#ffd4f0":PX[2]):e<.8?PX[1]:PX[0],(1-p*.5)*(e>.8?.5:.92),2,2);}},pre+i*85);
+      add(s,900,(c,p)=>{if(Math.random()<.6){const t=R(.1,.9);part(s,{x:A.x+dx*t+nx*R(-14,14),y:A.y+dy*t+ny*R(-14,14),vx:dx/dist*R(.4,1.2),vy:-R(.2,.8),life:RI(18,30),kind:Math.random()<.6?"notar":DOCE[RI(0,3)]});}},pre);
+      return pre+760;
+    }
+    // estrelas e golpes espalhados
+    if(/swift|star|spike|spit|swarm|barrage|gem/.test(n)||styleOf("Normal",o.move)==="wide"){
+      for(let i=0;i<22;i++){const off=R(-1,1)*A.s*.7,gd=i%3!==2;add(s,500,(c,p)=>{const t=ease(p),q=at(t),arc=Math.sin(t*Math.PI)*off;for(let j=1;j<15;j++){const u=Math.max(0,t-j*.014),z=at(u),ar=Math.sin(u*Math.PI)*off;px(c,z.x+nx*ar,z.y+ny*ar,PX[j<4?3:j<9?2:1],1-j/15,2,j<8?3:2);}spr(c,gd?"estrelona":"coracao",q.x+nx*arc,q.y+ny*arc,1,Math.floor(p*12+i)%2===0);},pre+i*24);}
+      return pre+640;
+    }
+    // o resto: esfera rosa com cauda de fita
+    const r=Math.round(5*K);add(s,460,(c,p)=>{const e=easeIn(p),q=at(e);for(let j=26;j>0;j--){const t=Math.max(0,e-j*.012),z=at(t);for(const d of [-1,1]){const h=Math.sin(j*.45-p*24)*d*(r*.9)*(1-j/40);px(c,z.x+nx*h,z.y+ny*h,d>0?PX[1]:"#ffd4f0",1-j/28,2,2);}}
+      disc(c,q.x,q.y,r+2,PX[0],.9);disc(c,q.x,q.y,r+1,PX[1],1);disc(c,q.x-1,q.y-1,r*.7,PX[2],1);disc(c,q.x-r*.3,q.y-r*.35,r*.32,PX[3],1);if(Math.random()<.7)part(s,{x:q.x+R(-3,3),y:q.y+R(-3,3),vy:-R(.1,.5),life:RI(14,26),kind:DOCE[RI(0,4)]});},pre);
+    return pre+480;
+  }
   /* ---------- golpe especial ---------- */
   function cast(field,o){
     if(RM())return 300;
+    if(o.conv==="pixilate")return castPixi(field,o);
     const s=get(field),type=o.type||"Normal",C=col(type),A=P(s,o.from),B=P(s,o.to),sty=styleOf(type,o.move);
     const dx=B.x-A.x,dy=B.y-A.y,dist=Math.hypot(dx,dy),nx=-dy/dist,ny=dx/dist,K=Math.max(1,Math.min(2.4,A.s/38));
     const at=(t)=>({x:A.x+dx*t,y:A.y+dy*t});
@@ -182,7 +230,9 @@
   /* ---------- investida física: rastro ---------- */
   function dash(field,o){
     if(RM())return;
-    const s=get(field),C=col(o.type),A=P(s,o.from),B=P(s,o.to);
+    const pixi=o.conv==="pixilate",s=get(field),C=pixi?PX:col(o.type),A=P(s,o.from),B=P(s,o.to);
+    // investida convertida: duas fitas rosa acompanham o corpo
+    if(pixi){converte(s,A,200);const X=(B.x-A.x)*.6,Y=(B.y-A.y)*.6;add(s,620,(c,p)=>{const f=p>.6?1-(p-.6)/.4:1,g=Math.min(1,p/.45);for(let i=0;i<46;i++){const t=i/46*g;for(const d of [-1,1]){const h=Math.sin(t*13-p*12)*d*A.s*.2;px(c,A.x+X*t,A.y+Y*t+h,d>0?PX[1]:"#ffd4f0",f*(.35+.65*t),3,2);}}if(Math.random()<.8)part(s,{x:A.x+X*g+R(-5,5),y:A.y+Y*g+R(-A.s*.25,A.s*.25),vx:-Math.sign(X)*R(.2,.9),vy:-R(0,.4),life:RI(16,28),kind:DOCE[RI(0,4)]});},120);}
     add(s,420,(c,p)=>{const k=p<.55?p/.55:1-(p-.55)/.45,x=A.x+(B.x-A.x)*.55*k,y=A.y+(B.y-A.y)*.55*k;
       for(let i=0;i<6;i++){const t=i/6;px(c,x-(B.x-A.x)*.08*t+R(-1,1),y+R(-A.s*.25,A.s*.25),C[i%2?2:3],(1-t)*.7*Math.sin(p*Math.PI),3,1);}},80);
   }
@@ -190,8 +240,11 @@
   /* ---------- impacto ---------- */
   function impact(field,o){
     if(RM())return;
-    const s=get(field),type=o.type||"Normal",C=col(type),T=P(s,o.at),big=!!o.big,n=String(o.move||"").toLowerCase();
+    const pixi=o.conv==="pixilate",s=get(field),type=o.type||"Normal",C=pixi?PX:col(type),T=P(s,o.at),big=!!o.big,n=String(o.move||"").toLowerCase();
     const x=T.x,y=T.y,sz=T.s;
+    if(pixi){doce(s,T.x,T.y,big?30:20,big?2.6:2);add(s,560,(c,p)=>{for(let i=0;i<3;i++){const r=(3+p*T.s*(.45+i*.16));ring(c,T.x,T.y,r,r*.75,PX[1+i],1-p,i===1?6:0,p*4*(i%2?1:-1));}});
+      // coração que cresce no alvo
+      add(s,460,(c,p)=>{const z=T.s*.017*(p<.4?p/.4*1.25:1.25-(p-.4)*.3),f=p>.6?1-(p-.6)/.4:1;for(let y=-14;y<=14;y++)for(let q=-15;q<=15;q++){const u=q/12,v=-y/12+.15,e=(u*u+v*v-1)**3-u*u*v*v*v;if(e<0){const b=(u*u+v*v-.72)**3-u*u*v*v*v>0;px(c,T.x+q*z,T.y+y*z,b?PX[1]:u<-.3&&v>.4?PX[3]:PX[2],f*(b?1:.55),Math.ceil(z),Math.ceil(z));}}});}
     // estrela de impacto
     const KK=Math.max(1,Math.min(2.4,sz/38));
     add(s,big?420:340,(c,p)=>{const r=(5+Math.sqrt(p)*sz*(big?.5:.38));for(let i=0;i<12;i++){const a=i/12*Math.PI*2+.2,l=i%2?r*.55:r;line(c,x+Math.cos(a)*l*.35,y+Math.sin(a)*l*.35,x+Math.cos(a)*l,y+Math.sin(a)*l,i%2?C[2]:C[3],1-p,i%2?1:Math.round(KK));}
@@ -232,7 +285,7 @@
   /* ---------- golpe de status: coluna de energia ---------- */
   function status(field,o){
     if(RM())return;
-    const s=get(field),C=col(o.type),A=P(s,o.at);
+    const pixi=o.conv==="pixilate",s=get(field),C=pixi?PX:col(o.type),A=P(s,o.at);if(pixi){converte(s,A,380);doce(s,A.x,A.y,12,1.1,.8);}
     add(s,800,(c,p)=>{for(let i=0;i<2;i++){const k=(p+i*.5)%1;ring(c,A.x,A.y+A.s*.4-k*A.s*.9,A.s*.4*(1-k*.4),A.s*.15*(1-k*.4),C[i?2:1],(1-k)*.8,3,p*6);}
       if(Math.random()<.8)part(s,{x:A.x+R(-A.s*.35,A.s*.35),y:A.y+A.s*.4,vy:-R(.6,1.4),life:RI(16,26),c:C[RI(1,3)],kind:o.type==="Fairy"?"star":"dot",size:RI(1,2)});});
   }
