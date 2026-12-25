@@ -59,14 +59,15 @@
     const root=$("#hbxCase");
     root.addEventListener("click",onClick);root.addEventListener("input",onInput);root.addEventListener("change",onInput);
     root.addEventListener("pointermove",onTilt);root.addEventListener("pointerleave",e=>{const c=e.target.closest?.(".hbx-big");if(c){c.style.removeProperty("--rx");c.style.removeProperty("--ry");}},true);
-    try{new ResizeObserver(()=>{if(root.clientWidth&&root.dataset.cols&&Number(root.dataset.cols)!==colunas(root))render();}).observe(root);}catch(e){}
+    try{new ResizeObserver(()=>{vis=root.clientWidth>0;if(vis&&(pend||root.dataset.cols&&Number(root.dataset.cols)!==colunas(root)))render(pend);}).observe(root);}catch(e){vis=true;}
     return true;
   }
-  let typing=false;
+  let typing=false,vis=false,pend=false;// o estojo só é desenhado quando a aba dele aparece
   /* no celular o estojo fica em pé, com 3 por fileira */
   const colunas=root=>{const w=root.clientWidth||innerWidth;return (innerWidth>860?w*.55:w)<480?3:6;};
   function render(force){
     const root=$("#hbxCase");if(!root||!T())return;
+    if(!vis){pend=true;return;}pend=false;
     if(!force&&root.contains(document.activeElement)&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
     const t=T(),c=caseCfg(),{b:selB,slots,badges}=selected();
     const earned=slots.filter(x=>x.i!=null&&badges[x.i].earned).length,total=Math.max(18,slots.length);

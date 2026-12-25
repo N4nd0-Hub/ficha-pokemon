@@ -14,16 +14,18 @@
   const paint=()=>root.classList.toggle("hh-lite",on);
   paint();
 
-  const native=window.matchMedia?.bind(window);
+  const CALMA=new Map(),native=window.matchMedia?.bind(window);
   if(native)window.matchMedia=function(q){
+    // o mapa pergunta isto dezenas de vezes por quadro: a resposta fica pronta
+    if(CALMA.has(q))return CALMA.get(q);
     const m=native(q);
     if(!/prefers-reduced-motion:\s*reduce/.test(String(q)))return m;
-    const wrap=new Map();
-    return {media:m.media,onchange:null,get matches(){return on||m.matches;},
+    const r={media:m.media,onchange:null,get matches(){return on||m.matches;},
       addEventListener(t,f,o){if(t!=="change"||!f)return;subs.add(f);m.addEventListener?.(t,f,o);},
       removeEventListener(t,f,o){subs.delete(f);m.removeEventListener?.(t,f,o);},
       addListener(f){this.addEventListener("change",f);},removeListener(f){this.removeEventListener("change",f);},
       dispatchEvent:e=>m.dispatchEvent(e)};
+    CALMA.set(q,r);return r;
   };
 
   function set(v){
@@ -34,6 +36,16 @@
     window.dispatchEvent(new CustomEvent("hh-lite",{detail:{on}}));
     try{showToast(on?"Modo Leve ligado: menos animação, ficha mais rápida.":"Modo Leve desligado: animações de volta.");}catch(e){}
   }
+  /* Redesenhar a ficha inteira escondida atrás do mapa dava um tranco a cada item achado.
+     hhFichaDepois() espera o mapa ou o Sítio fechar e redesenha uma vez só. */
+  let falta=false,olho=null;
+  const mapa=()=>!!document.body&&/(^| )(st8-open|ex7-open)( |$)/.test(document.body.className),ficha=()=>{falta=false;try{window.renderAll?.();}catch(e){console.error(e);}};
+  window.hhFichaDepois=()=>{
+    if(!mapa())return ficha();
+    falta=true;if(olho)return;
+    olho=new MutationObserver(()=>{if(falta&&!mapa())ficha();});olho.observe(document.body,{attributes:true,attributeFilter:["class"]});
+  };
+
   const api=window.hhLite={get on(){return on;},set,toggle:()=>set(!on)};
 
   /* cartão no topo de Personalizar */

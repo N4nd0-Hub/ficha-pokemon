@@ -59,20 +59,20 @@ html body .tc-badge.hb-slot{
 .hb-slot:hover small{opacity:1}
 
 /* Editor de insígnias (Editar cartão) */
-html body .trainer-license-badge .trainer-badge-emblem:has(.hb-core){
+html body .trainer-license-badge .trainer-badge-emblem.com-core{
   width:62px!important;height:62px!important;padding:0!important;
   border:2px solid #2a1a06!important;border-radius:14px!important;
   background:radial-gradient(circle at 50% 40%,rgba(255,236,170,.25),transparent 60%),linear-gradient(180deg,#2c2458,#140f2a)!important;
   box-shadow:inset 0 0 0 2px #d9a93a,0 3px 0 #2a1a06!important;
   display:grid!important;place-items:center;position:relative;overflow:visible!important;
 }
-html body .trainer-license-badge:not(.earned) .trainer-badge-emblem:has(.hb-core){background:linear-gradient(180deg,#3a3a44,#202028)!important;box-shadow:inset 0 0 0 2px #6a6a74,0 3px 0 #111!important}
+html body .trainer-license-badge:not(.earned) .trainer-badge-emblem.com-core{background:linear-gradient(180deg,#3a3a44,#202028)!important;box-shadow:inset 0 0 0 2px #6a6a74,0 3px 0 #111!important}
 .trainer-badge-core.hb-core{display:grid;place-items:center;text-shadow:none!important}
 .hb-mini{width:58px;height:auto;image-rendering:pixelated;margin-top:-6px;transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
 .trainer-badge-emblem:hover .hb-mini{transform:scale(1.12) rotate(-4deg)}
 .trainer-badge-emblem:active .hb-mini{transform:scale(.92)}
 .hb-mini.earned{filter:drop-shadow(0 0 6px rgba(255,220,120,.55))}
-html body .trainer-license-badge .trainer-badge-emblem:has(.hb-core) small{position:absolute;bottom:-2px;right:-2px;padding:1px 4px;border-radius:5px;background:#140f2a;color:#ffe6a0!important;font-size:8px}
+html body .trainer-license-badge .trainer-badge-emblem.com-core small{position:absolute;bottom:-2px;right:-2px;padding:1px 4px;border-radius:5px;background:#140f2a;color:#ffe6a0!important;font-size:8px}
 
 @media (max-width:640px){
   html body .tc-badgecase>div{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px 10px!important}
@@ -114,7 +114,7 @@ html body .tc-badgecase[data-hb-style="greek"] .tc-badge.hb-slot{
 html body .tc-badgecase[data-hb-style="greek"] .hb-slot:has(img.earned) .hb-glow{background:radial-gradient(circle,rgba(255,230,140,.7),transparent 65%)}
 html body .tc-badgecase[data-hb-style="greek"] .hb-slot small{color:#5a4410}
 /* editor: emblema em mármore no estilo grego */
-html[data-hb-style="greek"] body .trainer-license-badge .trainer-badge-emblem:has(.hb-core){background:linear-gradient(180deg,#fbf8f0,#e4dbc6)!important;box-shadow:inset 0 0 0 2px #c9a23a,0 3px 0 #5a4410!important}
+html[data-hb-style="greek"] body .trainer-license-badge .trainer-badge-emblem.com-core{background:linear-gradient(180deg,#fbf8f0,#e4dbc6)!important;box-shadow:inset 0 0 0 2px #c9a23a,0 3px 0 #5a4410!important}
 @media (max-width:640px){
   html body .tc-badgecase .hb-tools,html body .tc-badgecase[data-hb-style="greek"] .hb-tools{position:relative;top:auto;right:auto;margin-top:6px;justify-content:space-between}
 }

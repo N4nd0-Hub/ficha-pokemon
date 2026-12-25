@@ -38,7 +38,8 @@
     [b("page5"),document.getElementById("mobileDrawerNav")].forEach(x=>{if(x){x.classList.add("bn-fora");x.tabIndex=-1;x.setAttribute("aria-hidden","true");nav.append(x);}});
     nav.classList.add("bn-cel");
     const m=document.createElement("i");m.className="bn-marca";m.setAttribute("aria-hidden","true");nav.prepend(m);
-    const marca=()=>{const on=nav.querySelector(".mobile-nav-btn.active:not(.bn-fora)");m.hidden=!on;if(!on||!on.offsetWidth)return;m.style.width=on.offsetWidth+"px";m.style.transform=`translateX(${on.offsetLeft}px)`;m.style.setProperty("--mn",getComputedStyle(on).getPropertyValue("--mn"));};
+    let mT=0;const marca=()=>{if(!mT)mT=requestAnimationFrame(()=>{mT=0;if(innerWidth<=1100)ajusta();});};
+    const ajusta=()=>{const on=nav.querySelector(".mobile-nav-btn.active:not(.bn-fora)");m.hidden=!on;if(!on||!on.offsetWidth)return;m.style.width=on.offsetWidth+"px";m.style.transform=`translateX(${on.offsetLeft}px)`;m.style.setProperty("--mn",getComputedStyle(on).getPropertyValue("--mn"));};
     new MutationObserver(marca).observe(nav,{subtree:true,attributes:true,attributeFilter:["class"]});
     addEventListener("resize",marca);marca();setTimeout(marca,600);
     const tools=document.getElementById("mobileToolsPanel");

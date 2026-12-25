@@ -1,0 +1,8 @@
+/* Desempenho — V8. Com o mapa, o Sítio ou a Arena por cima, a ficha escondida não precisa
+   calcular, medir nem animar nada. A altura lembrada mantém a rolagem no lugar. */
+#app{contain-intrinsic-size:auto 100vw auto 3200px}
+body:is(.st8-open,.ex7-open,.ar7-open)>:is(#app,.topbar){content-visibility:hidden}
+body:is(.st8-open,.ex7-open,.ar7-open)::before,body:is(.st8-open,.ex7-open,.ar7-open)::after{animation-play-state:paused!important}
+/* o fundo do tema anda de ponto em ponto: o mesmo passeio, com muito menos repintura */
+html[data-fx]:not([data-sheet-mode="pokedex"]) body::after{animation-timing-function:steps(128)!important}
+html:is([data-fx="spark"],[data-fx="sparkle"]):not([data-sheet-mode="pokedex"]) body::after{animation-timing-function:steps(128),steps(4)!important}

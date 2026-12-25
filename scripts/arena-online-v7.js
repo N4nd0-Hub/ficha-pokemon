@@ -1438,8 +1438,8 @@
       const before=Math.max(0,Number(p.currentPpg||0)),after=Math.min(15,before+info.ppg);
       p.currentPpg=after;RUN.ppg[m.fid]=(RUN.ppg[m.fid]||0)+(after-before);
       gains.push({ri,m:{name:m.name,img:m.img},n:after-before,total:after,max:after>=15});
-      // Exp. Share: quem segura (na Equipe) recebe metade do que este Pokémon ganhou
-      try{for(const x of (window.hhPpg?.expShareList?.(p,after-before)||[])){
+      // Exp. Share: quem segura (na Equipe) recebe metade do que a luta vale, mesmo se a reserva de quem lutou já está cheia
+      try{for(const x of (window.hhPpg?.expShareList?.(p,info.ppg)||[])){
         const g=shareGains.get(x.p.id)||{m:{name:x.p.name,img:(typeof displayPokemonImage==="function"?displayPokemonImage(x.p):"")||""},n:0,share:true};
         g.n+=x.add;g.total=x.total;g.max=x.total>=15;g.half=x.half;shareGains.set(x.p.id,g);
         RUN.ppg[x.p.id]=(RUN.ppg[x.p.id]||0)+x.add;
@@ -1628,11 +1628,11 @@
   }
   function wildPanel(v){
     const foe=RUN.wild.foe,won=RUN.result==="won",W=RUN.wild;
-    const gains=(RUN.lastGains||[]).filter(g=>g.n>0),pp=gains.length?`PPg: ${gains.map(g=>`${esc(g.m.name)} +${g.n}`).join(" · ")}.`:"";
+    const gains=(RUN.lastGains||[]).filter(g=>g.n>0),L_=RUN.lastGains||[],pp=gains.length?`PPg: ${gains.map(g=>`${esc(g.m.name)} +${g.n}`).join(" · ")}.`:L_.some(g=>/^nível bem acima/.test(g.why||""))?`Sem PPg: rival Lv. ${RUN.waveInfo?.level||"?"}, 10 ou mais níveis abaixo de quem lutou.`:L_.length?"Sem PPg: a reserva já está cheia (15).":"";
     if(W.trainer)return `<div class="ar7-result ${won?"win":"lose"} ar9-wild-end"><b>${won?`Você venceu ${esc(W.trainer)}!`:"Seu time foi derrotado…"}</b><small>${won?pp:""}</small><div class="ar7-modal-actions"><button type="button" class="ar7-btn primary" data-ar="wild-back" data-v="${won?"won":"lost"}">Continuar</button></div></div>`;
     if(W.raid&&!won)return `<div class="ar7-result lose ar9-wild-end"><b>Seu time caiu.</b><small>${W.raid.dead?`${esc(foe.name)} venceu desta vez.`:W.raid.solo?"Dá para voltar uma vez, com metade da Vida.":"Você volta com metade da Vida enquanto alguém do grupo estiver de pé."}</small>${raidBar()}<div class="ar7-modal-actions"><button type="button" class="ar7-btn" data-ar="wild-back" data-v="lost">Sair da raid</button>${W.raid.dead?"":backBtn()}</div></div>`;
     return `<div class="ar7-result ${won?"win":"lose"} ar9-wild-end"><b>${won?W.raid?`🏆 Vocês venceram ${esc(foe.name)}!`:`🏆 ${esc(foe.name)} selvagem desmaiou!`:"Seu time foi derrotado…"}</b>
-      <small>${won?`Um Pokémon desmaiado pode ser capturado. ${gains.length?`PPg: ${gains.map(g=>`${esc(g.m.name)} +${g.n}`).join(" · ")}.`:""}`:`Você volta para a exploração e perde Vida carregando o time.`}</small>
+      <small>${won?`Um Pokémon desmaiado pode ser capturado. ${pp}`:`Você volta para a exploração e perde Vida carregando o time.`}</small>
       <div class="ar7-modal-actions">${won?`<button type="button" class="ar7-btn" data-ar="wild-back" data-v="leave">Deixar ir</button><button type="button" class="ar7-btn primary" data-ar="wild-back" data-v="catch">◓ Capturar ${esc(foe.name)}</button>`:`<button type="button" class="ar7-btn primary" data-ar="wild-back" data-v="lost">Voltar à exploração</button>`}</div></div>`;
   }
   function wildFinish(kind){
@@ -2036,7 +2036,7 @@
       <div class="ar7-field${isDbl()?" dbl":""}${RUN?.wild?.raid?" raid":""}" data-scene="${esc(B.arena||"standard")}" data-weather="${esc(B.view.weather?.kind||"")}" data-fx="${esc(fxData())}" style="--ar7-t:-${(performance.now()/1000).toFixed(2)}s">
         <div class="ar7-fx" aria-hidden="true"></div><i class="ar7-plat foe" aria-hidden="true"></i><i class="ar7-plat me" aria-hidden="true"></i>
         ${posList(foe).map(p=>monCard(p)).join("")}${matesHtml()}${posList(mine).map(p=>monCard(p)).join("")}
-        ${B.intro?`<div class="ar7-vsintro" aria-hidden="true">${RUN?.wild?.art?`<span class="ar12-tr">${RUN.wild.art.map(u=>`<img src="${u}" alt="">`).join("")}</span>`:""}<b class="l">${esc(sideName(foe))}</b><span>VS</span><b class="r">${esc(sideName(mine))}</b></div>`:""}
+        ${B.intro?`<div class="ar7-vsintro${RUN?.wild?.art?" com-tr":""}" aria-hidden="true">${RUN?.wild?.art?`<span class="ar12-tr">${RUN.wild.art.map(u=>`<img src="${u}" alt="">`).join("")}</span>`:""}<b class="l">${esc(sideName(foe))}</b><span>VS</span><b class="r">${esc(sideName(mine))}</b></div>`:""}
         <div class="ar7-wx" aria-hidden="true"></div>
         <div class="ar7-chips">${fieldChips()}</div>
         <span class="ar7-scene-tag">${esc(sceneLabel(B.arena))}</span>
