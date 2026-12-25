@@ -778,8 +778,8 @@
     p.currentHp=Number(p.maxHp||p.stats?.hp||1);
     return nat.name;
   }
-  async function register(foe,ballSlug,info,ballName){
-    if(typeof createBlankPokemon!=="function")return;
+  async function register(foe,ballSlug,info,ballName,nota){
+    if(typeof createBlankPokemon!=="function")return null;
     const back=typeof current!=="undefined"?current?.id:null;
     const app=document.getElementById("app");const wasOpen=app?.classList.contains("drawer-open");
     try{
@@ -794,7 +794,7 @@
       p.storageGroup="box";
       const nat=randomizeGrowth(p,foe.level);
       if(foe.shiny)p.shiny=true;
-      p.notes=[p.notes,`Capturado com ${ballName||itemName(ballSlug)} em ${area()?.name||"exploração"}, ${region().name} (nível ${foe.level}).`].filter(Boolean).join("\n");
+      p.notes=[p.notes,nota||`Capturado com ${ballName||itemName(ballSlug)} em ${area()?.name||"exploração"}, ${region().name} (nível ${foe.level}).`].filter(Boolean).join("\n");
       if(ballSlug==="luxury-ball")p.happiness=Math.max(Number(p.happiness||0),120);
       if(typeof syncLevelDependentData==="function")try{syncLevelDependentData(p);}catch(e){}
       const prev=(state.pokemon||[]).find(x=>x.id===back);
@@ -803,6 +803,7 @@
       renderAll();saveState();
       toast(`📦 ${foe.name} (${nat||"—"}) foi para o PC`);
       if(nat)log(`${foe.name} tem a natureza ${nat}; os pontos de atributo dos níveis foram sorteados.`,"good");
+      return p;
     }catch(e){console.error(e);toast("Não consegui registrar sozinho: crie o Pokémon pelo PC.");}
   }
 
@@ -1565,5 +1566,5 @@
   function refreshHub(){try{if(!document.getElementById("hhArena")?.hidden)document.dispatchEvent(new CustomEvent("hh:render"));}catch(e){}}
   /* Modo Mestre compartilhado com a Mochila (Baú do Mestre) */
   window.hhGm={isOn:()=>!!gm.on,async unlock(pwd){let h="";try{h=await sha("hh-gm:"+pwd);}catch(e){}if(h!==GM_HASH)return false;gm.on=true;gmSave();try{render();}catch(e){}return true;},lock(){gm.on=false;gmSave();}};
-  window.hhExplore={tireFish,fishVida,restore({vida=0,team:tm=false}={}){if(vida)setHp(hpNow()+Math.ceil(maxHp()*vida));if(tm&&X().exp)X().exp.teamHp={};paintHp();save();},open,close,accept,REGIONS,hpNow,maxHp,get state(){return X();}};
+  window.hhExplore={async presente(foe,nota){const L=new Set(state.pokemon.map(p=>p.id)),was=state.currentId,p=await register(foe,"premier-ball",null,"",nota);if(p)return p;state.pokemon=state.pokemon.filter(q=>L.has(q.id));state.currentId=was;const c=state.pokemon.find(q=>q.id===was);if(c)current=c;try{saveState();renderAll();}catch(e){}return null;},tireFish,fishVida,restore({vida=0,team:tm=false}={}){if(vida)setHp(hpNow()+Math.ceil(maxHp()*vida));if(tm&&X().exp)X().exp.teamHp={};paintHp();save();},open,close,accept,REGIONS,hpNow,maxHp,get state(){return X();}};
 })();
