@@ -52,6 +52,8 @@
   const PR=k=>A()?.pr?.(k)||0;
   const px_=m=>OUT[m.id]||(lotOf(m.id)!=null?LK[lotOf(m.id)]:"")||(m.id==="sitio-mina"?"g":"e"),key=(x,y,m=CM||W().cur)=>`${px_(m)}:${x},${y}`,cell=(x,y)=>S.cells[key(x,y)];
   const gm=()=>!mesa()?.joined?.()&&!!mesa()?.isGm?.();
+  /* o Mestre manda na horta mesmo quando está na mesa com uma ficha */
+  const mestre=()=>!!mesa()?.isGm?.();
   const rpc=ops=>gm()?mesa().rpc("hh_gm_farm_do",{p_code:mesa().state.gmCode,p_gm:mesa().state.gm,p_rev:S.rev,p_ops:ops}):mesa().prpc("hh_farm_do",{p_rev:S.rev,p_ops:ops});
   const put=(c,i,sg=1)=>{if(c)for(const k in c){if(c[k]==null)delete S.cells[k];else S.cells[k]=c[k];}if(i)for(const k in i)S.store[k]=Math.max(0,Number(S.store[k]||0)+i[k]*sg);};
   /* muda na hora aqui e manda para a mesa; se outro chegou antes, desfaz. Devolve se valeu */
@@ -212,7 +214,7 @@
   const H_draw={
     flat(q,m){if(m.casa){clock=q.t;CA()?.draw.flat(q,m);return;}for(const [a,x,y,f,n,col] of (q.D?.FLAT||FLAT)){if(x<q.x0-6||x>q.x1||y<q.y0-1||y>q.y1+4)continue;if(a?.fr){q.g.drawImage(a.fr[a.fr.length>1&&!q.L?Math.floor(q.t*2.4)%a.fr.length:0],Math.round(x*T-8-q.cam.x),Math.round(y*T-8-q.cam.y));continue;}if(a?.esc){for(const i of [8,18]){q.px(x*T+30+i,y*T+1,2,16,"#e8ecf4");q.px(x*T+31+i,y*T+1,1,16,"#8d95a8");}for(const i of [7,12])q.px(x*T+38,y*T+i,12,2,"#c4cad8");continue;}if(!a){if(f){q.g.globalAlpha=.15;q.px(x*T-4,(y-n+1)*T-2,f*T+8,n*T+4,"#141428");q.g.globalAlpha=1;}}else if(!f)q.spr(a,x*T,y*T);else if(col)paint(q,n,col,x*T-a[4],(y+1)*T-a[5]);else q.spr(a,x*T-a[4],(y+1)*T-a[5]);}
       marcas(q,m);
-      if(q.D)return;const g=q.g;if(ui.tool==="pa"&&!W().moving){const [x,y]=front(),r=removable(x,y);if(r){const [bw,bd]=r[2].t==="o"?dimOf(r[2]):[1,1];g.globalAlpha=.35+.12*Math.sin(q.t*6);q.px(r[0]*T,(r[1]-bd+1)*T,bw*T,bd*T,"#ff8a5c");g.globalAlpha=1;}}
+      if(q.D)return;const g=q.g;if(ui.tool==="pa"&&!W().moving){const [x,y]=front(),r=removable(x,y),D_=r&&ui.dm&&ui.dm!==1&&demoOn()?demoAlvo(x,y):[];if(D_.length){g.globalAlpha=.35+.12*Math.sin(q.t*6);for(const [a,c] of D_)q.px(a*T,c*T,T,T,"#ff5c4c");g.globalAlpha=1;}else if(r){const [bw,bd]=r[2].t==="o"?dimOf(r[2]):[1,1];g.globalAlpha=.35+.12*Math.sin(q.t*6);q.px(r[0]*T,(r[1]-bd+1)*T,bw*T,bd*T,"#ff8a5c");g.globalAlpha=1;}}
       else if(ui.tool==="martelo"&&ui.build){const b=BUILD[ui.build],pul=.35+.12*Math.sin(q.t*6);
         if(stroke){for(const [x,y] of strokeCells()){g.globalAlpha=.55;const er=ui.br.m==="apagar",ok=er?!!pathOf(cell(x,y))||BUILD[cell(x,y)?.o]?.f:strokeOk(x,y);q.px(x*T+1,y*T+1,T-2,T-2,er?(ok?"#ff8a5c":"#ffffff33"):ok?"#fff6b8":"#ff6a5c");if(ok&&!er){g.globalAlpha=.8;if(b.path){const c=CA()?.tint?.(texOf(ui.build),"")?.c;if(c)g.drawImage(c,(x&1)*24,(y&1)*24,24,24,Math.round(x*T-q.cam.x),Math.round(y*T-q.cam.y),24,24);}else{const a=AT[b.f?ui.build:"cpost"];q.spr(a,x*T-a[4],(y+1)*T-a[5]);}}}g.globalAlpha=1;}
         else if(!W().moving||ui.at){const [x,y]=goal(),[bw,bd]=dimOf(neu()),ok=canBuild(x,y);g.globalAlpha=pul;q.px(x*T,(y-bd+1)*T,bw*T,bd*T,ok?"#a8ff8c":"#ff6a5c");if(b.cov)for(const [a,c] of J.posts(x,y,bw,bd)){g.globalAlpha=.7;q.px(a*T+2,c*T+2,T-4,T-4,ok?"#3fae5c":"#c8433f");}g.globalAlpha=1;}}
@@ -271,7 +273,7 @@
       if(pe){if(b.nagua?!POOL.has(k)||m.solid[k]||(o&&!BUILD[o.obj?.o]?.nada):POOL.has(k))return false;if(m.solid[k]||(o&&!b.nagua)||(v&&!/^[xp]$/.test(v.t))||(!b.flat&&gente.some(q=>q.x===a&&q.y===c)))return false;}
       else if(o&&(!o.obj||o.cov))return false;else if(v&&!/^[xpo]$/.test(v.t))return false;
       if(P&&coberto(a,c))return false;}return true;}
-  function removable(x,y){const o=OCC.get(y*W().cur.w+x);if(o?.obj)return [o.x,o.y,o.obj];const v=cell(x,y);if(v&&["q","p"].includes(v.t))return [x,y,v];if(o?.kind==="muda")return [o.x,o.y,cell(o.x,o.y)];return null;}
+  function removable(x,y){const o=OCC.get(y*W().cur.w+x);if(o?.obj)return [o.x,o.y,o.obj];const v=cell(x,y);if(v&&(["q","p"].includes(v.t)||v.t==="c"&&mestre()))return [x,y,v];if(o?.kind==="muda")return [o.x,o.y,cell(o.x,o.y)];return null;}
   /* ---------- pincel: arrastar no mapa pinta caminho e cerca ---------- */
   let stroke=null;
   const pintavel=()=>{const b=BUILD[ui.build];return ui.tool==="martelo"&&(b?.path||b?.f||ui.build==="cerca")&&isOut(W().cur);},LONGE=11;
@@ -416,6 +418,24 @@
   /* quadrado limpo: sem isto, a pedra ou o tronco que existia ali antes voltaria. O dia evita mato novo hoje */
   const bare=()=>isOut(W().cur)?{t:"x",d:dayN()}:null;
   function remove(x,y){const r=removable(x,y);if(!r)return;const [a,b,v]=r,c=v.t==="m"?BUILD[v.k]?.c||{pinha:1}:v.t==="o"||v.t==="p"?costOf(v):{};W().swing(ui.tool==="martelo"?"martelo":"pa",()=>{if(cell(a,b)!==v)return;noise(v.t==="o"?"wood":"dirt");dust(x,y,DUST.dirt);change({[key(a,b)]:v.t!=="p"&&v.u?{t:"p",o:v.u}:bare()},Object.keys(c).length?{...c}:null).then(ok=>{if(ok){let n=0;for(const q in c)pop(a,b,q,c[q],n++-.5);}hud();});});}
+  /* ---------- Mestre: a Pá também demole plantação viva, num quadrado, em 3 × 3 ou no canteiro inteiro ---------- */
+  const ehHorta=v=>v?.t==="c"||v?.t==="q",demoOn=()=>ui.tool==="pa"&&mestre()&&(isOut(W().cur)||inGlass());
+  function demoAlvo(x,y){
+    if(ui.dm===3)return nine(x,y,1).filter(q=>ehHorta(cell(...q)));if(ui.dm!==9)return ehHorta(cell(x,y))?[[x,y]]:[];
+    if(!ehHorta(cell(x,y)))return [];const L=[[x,y]],vi=new Set([x+","+y]);
+    for(let i=0;i<L.length&&L.length<500;i++)for(const q of nine(...L[i],1)){const k=q.join(),v=cell(...q);if(vi.has(k)||!(ehHorta(v)||v?.o==="aspersor"))continue;vi.add(k);L.push(q);}
+    return L;
+  }
+  function demolir(L){
+    W().swing("pa",()=>{let C={},I={},n=0;const J_=[],vai=()=>{if(n)J_.push(change(C,Object.keys(I).length?I:null));C={};I={};n=0;};noise("leaf");noise("dirt");
+      L.forEach(([x,y],i)=>{const v=cell(x,y);if(!ehHorta(v)&&v?.o!=="aspersor")return;if(v.t==="o"){const c=costOf(v);for(const q in c)I[q]=(I[q]||0)+c[q];}C[key(x,y)]=v.t==="o"&&v.u?{t:"p",o:v.u}:bare();n++;if(i<60)dust(x,y,v.t==="c"?DUST.leaf:DUST.dirt,5);if(n>=14)vai();});
+      vai();Promise.all(J_).then(hud);});
+  }
+  function demoPede(x,y){
+    const L=demoAlvo(x,y);if(!L.length)return remove(x,y);if(ui.dm!==9)return demolir(L);
+    const V=L.map(q=>cell(...q)),pl=V.filter(v=>v.t==="c"),as=V.filter(v=>v.t==="o").length,de=[...new Set(pl.map(v=>v.b).filter(Boolean))];
+    ui.demo=L;modal("Demolir o canteiro",`<section class="st8-demo"><p>${[pl.length?`${pl.length} ${pl.length>1?"plantas":"planta"}`:`${V.length-as} quadrados de terra`,as?`${as} ${as>1?"aspersores":"aspersor"}`:""].filter(Boolean).join(" e ")}${de.length?`, de ${esc(de.slice(0,4).join(", "))}`:""}. Ninguém recebe a colheita${as?", e o material dos aspersores volta para o celeiro":""}.</p><div><button type="button" data-st="close">Deixar</button><button type="button" class="no" data-st="demo">Demolir tudo</button></div></section>`);root.querySelector(".st8-demo button")?.focus({preventScroll:true});
+  }
   function info(o,x,y){
     if(o?.kind==="muda"){W().say("",["Uma muda crescendo. Vira árvore em uns dois dias."]);return true;}
     if(o?.obj)return mexer(o,x,y);
@@ -446,7 +466,7 @@
   function use(m,x,y,a){
     if(a)return actOn(a,x,y);const r=RS.find(q=>q.map===m.id&&Math.round(q.px/T)===x&&Math.round(q.py/T)===y);if(r){pet(r);return true;}
     const k=probe(x,y),o=OCC.get(y*m.w+x);if(!k)return info(o,x,y);ui.did=k;
-    ({hit:()=>hit(o),harvest:()=>harvest(x,y),water:()=>water(x,y),plant:()=>plant(x,y),till:()=>till(x,y),fill,build:()=>build(...goal()),pinta:()=>pintar(x,y),remove:()=>remove(x,y),dig:()=>dig(x,y)})[k]();return true;
+    ({hit:()=>hit(o),harvest:()=>harvest(x,y),water:()=>water(x,y),plant:()=>plant(x,y),till:()=>till(x,y),fill,build:()=>build(...goal()),pinta:()=>pintar(x,y),remove:()=>demoOn()&&ehHorta(cell(x,y))?demoPede(x,y):remove(x,y),dig:()=>dig(x,y)})[k]();return true;
   }
 
   /* ---------- lugares do sítio ---------- */
@@ -455,7 +475,7 @@
   function actOn(a,x,y){
     const c=A(),s=c.state,i=a.i;c.ui.rect=null;
     if(a.t==="poco"){if(ui.water>=wmax()){W().say("",["O regador já está cheio."]);return true;}ui.tool="regador";fill();return true;}
-    if(a.t==="quadra")return cell(x,y)&&removable(x,y)&&ui.tool==="pa"?(remove(x,y),true):QD()?.usar()??false;
+    if(a.t==="quadra")return cell(x,y)&&removable(x,y)&&ui.tool==="pa"?(demoOn()&&ehHorta(cell(x,y))?demoPede(x,y):remove(x,y),true):QD()?.usar()??false;
     if(a.t==="spring"){W().say("",["Uma nascente de água doce. Dá até para ver o fundo."],()=>W().emote("😄"));return true;}
     if(a.t==="espantalho"){W().say("",["O espantalho guarda a horta. Dizem que ele pisca quando ninguém está olhando…"]);return true;}
     if(a.t==="correio"){if(s.mail[c.myKey()]===c.BRT().day){W().say("",["A caixa está vazia. O carteiro passa de novo amanhã."]);return true;}
@@ -627,7 +647,8 @@
       if(b.r)h+=`<span>${bt("br","","Girar")}</span>`;
       if(b.tree||ui.build==="muda")h+="<em>Vira árvore em dois dias</em>";
       if(b.col){const c=hexOf(ui.cols[ui.build])||b.col;h+=`<span class="cor">${[...new Set([b.col,...J.COLORS])].map(k=>`<button type="button" data-st="bc" data-v="${k}" style="--c:${k}" aria-label="Cor ${k}" aria-pressed="${c===k}"></button>`).join("")}</span>`;}}
-    q.classList.toggle("so",!/<span|<em/.test(h));q.hidden=!h;if(q.dataset.h!==h){q.dataset.h=h;q.innerHTML=h;}root.classList.toggle("opt",/<span|<em/.test(h));
+    if(demoOn())h+=`<b class="mst">Mestre</b><span>${[[1,"1 × 1"],[3,"3 × 3"],[9,"Canteiro todo"]].map(([k,n])=>`<button type="button" data-st="dm" data-v="${k}" aria-pressed="${(ui.dm||1)===k}">${n}</button>`).join("")}</span><em>Demole plantas</em>`;
+    q.classList.toggle("baixo",!sh);q.classList.toggle("so",!/<span|<em/.test(h));q.hidden=!h;if(q.dataset.h!==h){q.dataset.h=h;q.innerHTML=h;}root.classList.toggle("opt",/<span|<em/.test(h));
   }
   function modal(title,html,re){ui.modal=title;ui.repaint=re||null;const q=root.querySelector(".st8-modal");q.hidden=false;q.innerHTML=`<div class="st8-card" role="dialog" aria-label="${esc(title)}"><header><b>${esc(title)}</b><button type="button" data-st="close" aria-label="Fechar">✕</button></header>${html}</div>`;W().stop();q.querySelector("button[data-st]:not([data-st=close]):not([disabled]),input")?.focus({preventScroll:true});}
   function closeModal(){ui.modal="";const q=root.querySelector(".st8-modal");q.hidden=true;q.innerHTML="";W().focus();}
@@ -651,7 +672,7 @@
   function click(e){
     if(panelOn()){const q=e.target.closest("[data-st]");window.hhChalet.close();if(!q||q.dataset.st==="panel")return;}
     if(e.target.classList.contains("st8-modal")){closeModal();return;}const b=e.target.closest("[data-st]");if(!b||b.disabled)return;const k=b.dataset.st,v=b.dataset.v;
-    if(k==="close")closeModal();else if(k==="tool")tool(v);else if(k==="bm"||k==="bn"||k==="bz"||k==="br"||k==="bc"){if(k==="bm")ui.br.m=v;else if(k==="bn")ui.br.n=Number(v)||1;else if(k==="bz"){if(BUILD[ui.build]?.sz)ui.sz[ui.build]=Number(v)||1;else ui.size=Number(v)||0;}else if(k==="br")ui.rot[ui.build]=((ui.rot[ui.build]|0)+1)%BUILD[ui.build].r.length;else ui.cols[ui.build]=v;sfx("select");hud();W().focus();}
+    if(k==="dm"){ui.dm=Number(v)||1;sfx("select");hud();W().focus();}else if(k==="demo"){const L=ui.demo||[];ui.demo=null;closeModal();if(mestre())demolir(L);}else if(k==="close")closeModal();else if(k==="tool")tool(v);else if(k==="bm"||k==="bn"||k==="bz"||k==="br"||k==="bc"){if(k==="bm")ui.br.m=v;else if(k==="bn")ui.br.n=Number(v)||1;else if(k==="bz"){if(BUILD[ui.build]?.sz)ui.sz[ui.build]=Number(v)||1;else ui.size=Number(v)||0;}else if(k==="br")ui.rot[ui.build]=((ui.rot[ui.build]|0)+1)%BUILD[ui.build].r.length;else ui.cols[ui.build]=v;sfx("select");hud();W().focus();}
     else if(k==="fim"){setTool("mao");W().focus();}else if(k==="build"){ui.build=v;ui.at=null;sfx("select");hud();W().focus();}
     else if(k==="pickseed"){ui.seed=v;mem("semente",v);sfx("select");hud();W().focus();}else if(k==="bcat"){ui.bcat=v;const L=BCAT.find(q=>q[0]===v)[2];if(!L.includes(ui.build))ui.build=L[0];ui.see=1;sfx("select");hud();W().focus();}
     else if(k==="seed"){const cb=ui.cb;closeModal();sfx("select");cb?.(v);}
@@ -685,9 +706,9 @@
     // no toque, a câmera desce um pouco além da parede: o treinador na porta não fica embaixo dos botões
     fundo:()=>W().cur?.casa&&innerWidth<=860&&matchMedia("(pointer:coarse)").matches?.2:0,
     cam:(...a)=>CA()?.cam(...a)||panCam(...a),point:(...a)=>W().cur?.casa?CA()?.point(...a):pointOut(...a),tap(){if(W().cur?.casa)return CA()?.tap();const k=ui.tap;ui.tap=0;return !!k;},nada:o=>!!POOL.size&&!W().cur?.casa&&!/^(sit|lie|cama|reto|salto|floor)$/.test(o.act||"")&&!o.sc&&!o.mv?.ag&&!(o.hA&&clock-o.hA<.28)&&POOL.has(Math.round(o.py/T)*(W().cur?.w||0)+Math.round(o.px/T)),molha:(x,y)=>!!POOL.size&&!W().cur?.casa&&POOL.has(y*(W().cur?.w||0)+x),splash:(x,y,k)=>respinga(x,y,k===1?2:1),seco:()=>toast("Só dá para mergulhar dentro da piscina."),embalo,veste:o=>!W().cur?.casa&&(o.act==="salto"||(o.sc&&o.sc.L.some(q=>q.act==="salto"))||(!!POOL.size&&POOL.has(Math.round(o.py/T)*(W().cur?.w||0)+Math.round(o.px/T)))),onStep(m,x,y){if(!m.casa&&!lite()){const k=y*m.w+x,c=/^o_c(neve|areia)|^cterra/.exec(pathOf(cell(x,y))||"")?.[0]||(m.mat[k]===4?"o_careia":"");if(c&&!POOL.has(k)){PG.push({m:m.id,x:x*T,y:y*T,d:W().pos.face,t:clock,c:c==="o_cneve"?"#8fa8cc":"#8a6636"});if(PG.length>50)PG.shift();}}if(ui.at&&matchMedia("(hover:none)").matches)ui.at=null;if(m.casa){const k=CA().here();if(k!==HOOKS.zk){HOOKS.zk=k;hud();}}},
-    hint(m,x,y,a){if(a?.t==="no"){const q=m.nodes[a.i];return nodeUsed(q.id)?"":NODE[q.k].v;}if(m.casa)return RS.some(q=>q.map===m.id&&Math.round(q.px/T)===x&&Math.round(q.py/T)===y)?"Fazer carinho":CA().hint(m,x,y,a);if(a?.t==="quadra")return QD()?.hint()||"";if(a)return a.t==="canteiro"?(()=>{const s=A().state,p=s.plots[a.i];return a.i>=s.plots.length?"Olhar":!p?"Plantar":now()>=p.end?"Colher":now()-Number(p.wt||0)>4*H?"Regar":"Olhar";})():ACTN[a.t]||"";if(RS.some(q=>q.map===m.id&&Math.round(q.px/T)===x&&Math.round(q.py/T)===y))return "Fazer carinho";const k=probe(x,y),o=OCC.get(y*m.w+x);if(k)return k==="hit"?HINT.hit(o):HINT[k];if(o?.obj)return verbo(o.obj);return cell(x,y)?.t==="c"?"Olhar":"";},
+    hint(m,x,y,a){if(a?.t==="no"){const q=m.nodes[a.i];return nodeUsed(q.id)?"":NODE[q.k].v;}if(m.casa)return RS.some(q=>q.map===m.id&&Math.round(q.px/T)===x&&Math.round(q.py/T)===y)?"Fazer carinho":CA().hint(m,x,y,a);if(a?.t==="quadra")return QD()?.hint()||"";if(a)return a.t==="canteiro"?(()=>{const s=A().state,p=s.plots[a.i];return a.i>=s.plots.length?"Olhar":!p?"Plantar":now()>=p.end?"Colher":now()-Number(p.wt||0)>4*H?"Regar":"Olhar";})():ACTN[a.t]||"";if(RS.some(q=>q.map===m.id&&Math.round(q.px/T)===x&&Math.round(q.py/T)===y))return "Fazer carinho";const k=probe(x,y),o=OCC.get(y*m.w+x);if(k)return k==="hit"?HINT.hit(o):k==="remove"&&demoOn()&&ehHorta(cell(x,y))?"Demolir":HINT[k];if(o?.obj)return verbo(o.obj);return cell(x,y)?.t==="c"?"Olhar":"";},
     /* segurar o A repete o golpe */
-    again(){if(W().cur?.casa)return false;const [x,y]=front(),k=probe(x,y);return k==="hit"||(k==="remove"&&removable(x,y)?.[2].t!=="o")||(k==="build"&&BUILD[ui.build].path)||(k==="plant"&&ui.tool==="sementes"&&ui.did==="plant")||(k==="water"&&ui.water>0)||(k==="till"&&ui.tool==="enxada");},
+    again(){if(W().cur?.casa)return false;const [x,y]=front(),k=probe(x,y);return k==="hit"||(k==="remove"&&removable(x,y)?.[2].t!=="o"&&!(ui.dm===9&&demoOn()))||(k==="build"&&BUILD[ui.build].path)||(k==="plant"&&ui.tool==="sementes"&&ui.did==="plant")||(k==="water"&&ui.water>0)||(k==="till"&&ui.tool==="enxada");},
     /* toque: árvore alta conta pela base */
     pick(m,x,y){if(m.casa){const r=RS.find(q=>q.map===m.id&&Math.round(q.px/T)===x&&Math.abs(q.py/T-y-.5)<1.1);return r?[x,Math.round(r.py/T)]:CA().pick(m,x,y);}for(const j of [0,1,2]){const o=OCC.get((y+j)*m.w+x);if(o&&(j===0||o.a[3]>40+j*12))return [x,y+j];}const v=cell(x,y);if(v?.t==="c"||v?.t==="q"||(v&&/martelo|pa/.test(ui.tool)))return [x,y];if(RS.some(q=>q.map===m.id&&Math.round(q.px/T)===x&&Math.abs(q.py/T-y-.5)<1.1))return [x,Math.round(RS.find(q=>Math.round(q.px/T)===x).py/T)];return null;},
     water(m,{surf,fish}){const su=!surf&&surfer(),O=[];if(fish)O.push(["fish",`Pescar (${EX()?.fishVida?.()||4} de Vida)`]);if(su)O.push(["surf",`Surfar com ${su.name}`]);const go=v=>{if(v==="fish"){if(EX()&&!EX().tireFish())return;hud();setTimeout(()=>W().fish(1),40);}else if(v==="surf")setTimeout(()=>W().surf(su),40);};if(O.length===1){go(O[0][0]);return;}if(O.length)W().say("",["O que fazer?"],go,[...O,["no","Nada"]]);},
