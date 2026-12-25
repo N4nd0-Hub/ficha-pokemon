@@ -1,0 +1,51 @@
+/* Celular: barra de cima, fileira do time e nomes da barra de baixo — V8 (scripts/topo-celular-v8.js) */
+@media (max-width:900px){
+  html body .topbar.topo-cel.topo-cel.topo-cel{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;justify-items:center;align-items:start!important;gap:0!important;height:64px!important;min-height:64px!important;padding:6px 4px 0!important}
+  html body .topbar.topo-cel.topo-cel.topo-cel .brand{display:none!important}
+  /* os seis botões: mesma peça, mesma altura, mesmo desenho */
+  html body .topbar.topo-cel.topo-cel.topo-cel>[data-tc]{position:relative!important;inset:auto!important;grid-row:1!important;display:grid!important;place-items:center!important;box-sizing:border-box!important;width:38px!important;min-width:0!important;max-width:none!important;height:36px!important;min-height:0!important;flex:none!important;margin:0!important;padding:0!important;overflow:visible!important;border:2px solid var(--cl-ink,#181a24)!important;border-radius:9px!important;background:linear-gradient(#ffffff55 0 0) 0 0/100% 3px no-repeat,var(--tb,#f4f4ec)!important;box-shadow:inset 0 -3px 0 #0003,0 2px 0 var(--cl-ink,#181a24)!important;filter:none!important;transform:none!important;z-index:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  html body .topbar.topo-cel.topo-cel.topo-cel>[data-tc]:active{transform:translateY(2px)!important;box-shadow:inset 0 -3px 0 #0003!important}
+  html body .topbar.topo-cel.topo-cel.topo-cel>[data-tc]:focus-visible{outline:3px solid #fff!important;outline-offset:2px}
+  html body .topbar.topo-cel.topo-cel.topo-cel>[data-tc]::after{content:attr(data-tc)!important;position:absolute!important;inset:auto!important;left:50%!important;top:calc(100% + 6px)!important;width:max-content!important;height:auto!important;transform:translateX(-50%)!important;display:block!important;opacity:1!important;background:none!important;border:0!important;box-shadow:none!important;font:400 8px/1 "Silkscreen",monospace!important;letter-spacing:-.2px!important;word-spacing:0!important;text-transform:uppercase;color:#fff!important;text-shadow:1px 0 #0009,0 1px #0009,-1px 0 #0006!important;animation:none!important;pointer-events:none}
+  html body .topbar.topo-cel #drawerToggle{order:1;--tb:#e4e8f0}html body .topbar.topo-cel #hhArenaBtn{order:2;--tb:#2c94a4}html body .topbar.topo-cel #hhBagBtn{order:3;--tb:#f4b43c}html body .topbar.topo-cel #hhProfilesBtn{order:4;--tb:#dce4f4}html body .topbar.topo-cel #mobileToolsToggle{order:5;--tb:#4c5468}html body .topbar.topo-cel #hhLocalSaveButton{order:6;--tb:#f4f4ec}
+  /* desenhos: todos com 24 px no meio da peça */
+  html body .topbar.topo-cel.topo-cel>[data-tc]>.ar7-open-txt{display:none!important}
+  html body .topbar.topo-cel.topo-cel #hhArenaBtn .ar7-open-ico{display:grid!important;place-items:center;width:26px!important;height:26px!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+  html body .topbar.topo-cel.topo-cel>:is(#hhArenaBtn,#hhBagBtn,#hhProfilesBtn) svg{width:24px!important;height:24px!important;margin:0!important;image-rendering:pixelated}
+  html body .topbar.topo-cel.topo-cel #drawerToggle .pocket-ball-shell{position:relative!important;inset:auto!important;width:26px!important;height:26px!important;margin:0!important;transform:none!important}
+  html body .topbar.topo-cel.topo-cel #drawerToggle::before{display:none!important}
+  html body .topbar.topo-cel.topo-cel #drawerToggle .pocket-ball-shell{border:2px solid #181a24!important;border-radius:50%!important;background:linear-gradient(#ff6c5c 0 5px,#e4302c 5px 9px,#181a24 9px 13px,#fff 13px 19px,#c8ccd8 19px)!important;box-shadow:none!important;overflow:hidden!important}
+  html body .topbar.topo-cel.topo-cel #drawerToggle .pocket-ball-shell::before{content:""!important;position:absolute!important;inset:auto!important;left:7px!important;top:7px!important;width:4px!important;height:4px!important;border:2px solid #181a24!important;border-radius:3px!important;background:#fff!important;box-shadow:none!important;transform:none!important}
+  html body .topbar.topo-cel.topo-cel #drawerToggle .pocket-ball-shell::after{display:none!important}
+  html body .topbar.topo-cel.topo-cel #drawerToggle .pocket-drawer-count{left:auto!important;right:-7px!important;top:-4px!important;bottom:auto!important;min-width:16px!important;width:auto!important;height:14px!important;padding:0 3px!important;border:2px solid var(--cl-ink,#181a24)!important;border-radius:5px!important;background:#ffd84c!important;color:#181a24!important;font:400 8px/10px "Silkscreen",monospace!important;letter-spacing:0!important;box-shadow:none!important;text-shadow:none!important}
+  html body .topbar.topo-cel.topo-cel #mobileToolsToggle{font-size:0!important;color:transparent!important}
+  html body .topbar.topo-cel.topo-cel :is(#mobileToolsToggle,#hhLocalSaveButton)::before{content:""!important;position:static!important;display:block!important;width:24px!important;height:24px!important;background:var(--tc-mais) center/contain no-repeat!important;border:0!important;box-shadow:none!important;image-rendering:pixelated}
+  html body .topbar.topo-cel.topo-cel #hhLocalSaveButton::before{background-image:var(--tc-disquete)!important}
+  html body .topbar.topo-cel.topo-cel.topo-cel>#hhLocalSaveButton[data-tc]{position:relative!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;width:38px!important;height:36px!important;transform:none!important;border:2px solid var(--cl-ink,#181a24)!important;border-radius:9px!important;box-shadow:inset 0 -3px 0 #0003,0 2px 0 var(--cl-ink,#181a24)!important;background:linear-gradient(#ffffff55 0 0) 0 0/100% 3px no-repeat,#f4f4ec!important}
+  html body .topbar.topo-cel.topo-cel #hhLocalSaveButton i{right:-4px!important;top:-4px!important;width:11px!important;height:11px!important;border:2px solid var(--cl-ink,#181a24)!important;border-radius:4px!important}
+
+  /* fileira do time: os seis cabem inteiros, sem cortar nome */
+  html body .sheet .sheet-head{padding-left:8px!important;padding-right:8px!important}
+  html body .mp-team.mp-team{gap:4px;padding:2px 0 5px}
+  html body .mp-team .mp-mon{flex:0 0 calc((100% - 20px)/6)!important;width:auto!important;min-width:0;box-sizing:border-box;padding:4px 1px 5px!important;gap:3px;border-radius:8px;overflow:hidden}
+  html body .mp-team .mp-mon.on{overflow:visible}
+  html body .mp-team :is(.mp-pic,.mp-pic img){width:min(100%,44px)!important;height:40px!important}
+  html body .mp-team .mp-hp{width:84%;height:6px}
+  html body .mp-team .mp-mon b{display:block;width:100%;max-width:100%!important;overflow:hidden;text-overflow:clip!important;text-align:center;font:400 var(--mp-f,8px)/1.25 "Silkscreen",monospace!important;letter-spacing:-.3px!important;text-transform:uppercase}
+  html body .mp-team .mp-mon small{font:400 8px/1 "Silkscreen",monospace!important;letter-spacing:0!important}
+
+  /* barra de baixo: nomes inteiros */
+  html body .mobile-bottom-nav.mn-v6.mn-v6 .mobile-nav-btn b{overflow:visible!important;font:400 7.5px/1 "Silkscreen",monospace!important;letter-spacing:-.3px!important}
+  html body .mobile-bottom-nav.mn-v6.mn-v6 .mobile-nav-btn.active b{margin-bottom:3px}
+}
+/* Modo Pokédex: a barra mora na tampa, ao lado da lente, só com os desenhos */
+@media (max-width:640px){
+  html[data-sheet-mode="pokedex"] body .sheet>.full-pokedex-hardware.full-pokedex-hardware{padding-right:7px!important}
+}
+@media (max-width:900px){
+  html[data-sheet-mode="pokedex"] body .topbar.dx7-in-lid.topo-cel.topo-cel.topo-cel{height:48px!important;min-height:48px!important;padding:4px 2px 0!important;width:100%!important}
+  html[data-sheet-mode="pokedex"] body .topbar.dx7-in-lid.topo-cel.topo-cel.topo-cel>[data-tc]{width:36px!important;height:34px!important}
+  html[data-sheet-mode="pokedex"] body .topbar.dx7-in-lid.topo-cel.topo-cel.topo-cel>[data-tc]::after{display:none!important}
+}
+@media (max-width:345px){html body .mp-team.mp-team .mp-mon b{font-size:calc(var(--mp-f,8px) - 1px)!important}}
+@media (max-width:400px){html[data-sheet-mode="pokedex"] body .mp-team.mp-team .mp-mon b{font-size:calc(var(--mp-f,8px) - .8px)!important}}
