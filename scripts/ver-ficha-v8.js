@@ -2,7 +2,8 @@
    Fichas dos jogadores nas mãos do Mestre — V8
    hhFichas: baixar o .json de um jogador ou de todos (num .zip), abrir a
    ficha numa aba separada e pegar o código de recuperação.
-   Na aba separada (?verficha), busca a ficha da nuvem e mostra a faixa.
+   Na aba separada (?verficha), busca a ficha da nuvem, e cada mudança do Mestre
+   sobe sozinha e chega à ficha do jogador (só os campos mexidos: ficha-ops-v8.js).
    ========================================================================= */
 (()=>{
   "use strict";
@@ -33,22 +34,76 @@
     link:id=>`${location.pathname}?verficha=${encodeURIComponent(id)}`,zip
   };
 
-  /* ---------- a aba separada ---------- */
+  /* ---------- a aba separada: o que o Mestre muda aqui vai para a nuvem e para a ficha do jogador ---------- */
   if(!V)return;
-  const bar=document.createElement("section");bar.className="vf-bar";bar.setAttribute("aria-label","Ficha aberta pelo Mestre");document.body.prepend(bar);let R=null,busy=false;
+  const O=window.hhFichaOps,cp=v=>JSON.parse(JSON.stringify(v));
+  const bar=document.createElement("section");bar.className="vf-bar";bar.setAttribute("aria-label","Ficha aberta pelo Mestre");document.body.prepend(bar);const chip=document.createElement("span");chip.setAttribute("aria-hidden","true");document.body.append(chip);
+  /* R: jogador · nuvem: última ficha lida · base: a mesma ficha como esta aba a mostra · ini: como estava ao abrir */
+  let R=null,busy=false,nuvem=null,rev=-1,base=null,ini=null,resumo=null,tocou=false,falta=false,indo=null,erro="",pend=0,salvo=0,pintar=false,tm=0,env=false;
+  const quem=()=>({...cred(),p_player:V.id}),foto=async()=>O.pick(await window.hhMesa.cloudSheet());
   const hora=t=>{const d=new Date(t);return Number.isNaN(+d)?"":d.toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});};
-  const pinta=(err="")=>{bar.innerHTML=`<div><b>${err?"Não deu para abrir":R?`Ficha de ${esc(R.name)}`:"Abrindo a ficha…"}</b><small>${err?esc(err):R?`Cópia da nuvem de ${hora(R.updatedAt)}. O que você mudar aqui não chega ao jogador.`:"Buscando na nuvem."}</small></div><nav>${R?`<button type="button" data-vf="json">Baixar .json</button>`:""}<button type="button" data-vf="nova" ${busy?"disabled":""}>Buscar de novo</button><button type="button" data-vf="fecha">Fechar</button></nav>`;};
-  async function abre(forca){
+  const estado=()=>erro?`Não salvou: ${erro} Tentando de novo.`:falta||env?"Salvando na nuvem…":salvo?(pend?`Salvo na nuvem. ${R.name} recebe em segundos, ou quando abrir a ficha.`:`Salvo na nuvem e já na ficha de ${R.name}.`):`O que você mudar aqui vai para a ficha de ${R.name}. Vista por último em ${hora(R.updatedAt)}.`;
+  const pinta=(err="")=>{const h=`<div><b>${err?"Não deu para abrir":R?`Ficha de ${esc(R.name)}`:"Abrindo a ficha…"}</b><small role="status" class="${err||erro?"ruim":falta||env?"indo":salvo?"ok":""}">${esc(err||(R?estado():"Buscando na nuvem."))}</small></div><nav>${R?`<button type="button" data-vf="json">Baixar .json</button>${ini&&salvo?`<button type="button" data-vf="desfaz">Desfazer tudo</button>`:""}`:""}<button type="button" data-vf="nova" ${busy?"disabled":""}>Buscar de novo</button><button type="button" data-vf="fecha">Fechar</button></nav>`;if(pinta.h!==h){pinta.h=h;bar.innerHTML=h;}
+    chip.hidden=!R||!!err;chip.className="vf-chip "+(erro?"ruim":falta||env?"indo":salvo?"ok":"");chip.textContent=erro?"Não salvou na nuvem":falta||env?"Salvando na nuvem…":salvo?(pend?"Salvo na nuvem":`Já está com ${R.name}`):R?`Ficha de ${R.name}`:"";};
+  /* a ficha da nuvem, já com o que o jogador ainda não recebeu */
+  async function le(r0){
+    const r=await rpc("hh_gm_edit_get",{...quem(),p_rev:r0??null});pend=r.pend||0;if(R)R.updatedAt=r.updatedAt;if(r.same)return null;
+    if(!validSavedState(r.sheet))throw new Error(`${r.name} ainda não enviou a ficha completa para a nuvem.`);
+    for(const o of r.edits||[])O.apply(r.sheet,o);return r;
+  }
+  async function abre(){
     busy=true;pinta();
     try{if(!V.gm.gm)throw new Error("Este navegador não está conectado como Mestre. Entre em Mesa, na aba Sou o Mestre, e abra de novo.");
-      const r=await pega(V.id);if(forca||!V.carregada()){applyRestoredLocalState(r.sheet);await flushLocalSave({reason:"Ficha aberta pelo Mestre"});V.marca();}
+      const r=await le();tocou=false;falta=false;erro="";salvo=0;clearTimeout(tm);
+      nuvem=r.sheet;rev=r.rev;applyRestoredLocalState(cp(r.sheet));await flushLocalSave({reason:"Ficha aberta pelo Mestre"});V.marca();
+      base=await foto();ini=cp(base);resumo=window.hhMesa.summary();
       R=r;document.title=`${r.name} · ficha aberta pelo Mestre`;busy=false;pinta();
     }catch(e){busy=false;pinta(e.message||String(e));}
   }
-  bar.addEventListener("click",e=>{const k=e.target.closest("[data-vf]")?.dataset.vf;if(!k)return;
+  /* traz o que o jogador fez enquanto isso, sem perder o que foi mudado aqui */
+  async function junta(){
+    const r=await le(rev);if(!r)return;
+    const dele=O.diff(nuvem,r.sheet),meu=O.diff(base,await foto());nuvem=r.sheet;rev=r.rev;if(!dele.length)return;
+    O.apply(base,dele);O.apply(ini,dele);O.apply(state,dele);O.apply(state,meu);
+    if(!state.pokemon.includes(current)){current=getCurrent();if(current)state.currentId=current.id;}
+    resumo=null;pintar=true;repinta();
+  }
+  function repinta(){if(!pintar||window.hhMesa.digitando())return;pintar=false;const y=scrollY;try{renderAll();}catch(e){console.error(e);}scrollTo(0,y);}
+  const CAMPOS=["trainer","player","photo","money","team","box","boxList","bag","inv","badges","h"];
+  async function envia(){
+    if(indo||!base||!tocou)return indo;clearTimeout(tm);
+    return indo=(async()=>{let ok=false;env=true;try{
+      falta=false;pinta();
+      for(let k=0;k<5;k++){
+        const agora=await foto(),ops=O.diff(base,agora);if(!ops.length){ok=true;break;}
+        const nova=cp(nuvem);O.apply(nova,ops);const sm=window.hhMesa.summary(),ev=resumo?window.hhMesa.diff(resumo,sm).map(e=>e.text):[];
+        const r=await rpc("hh_gm_edit_push",{...quem(),p_rev:rev,p_ops:ops,p_sheet:nova,p_summary:Object.fromEntries(CAMPOS.map(c=>[c,sm[c]])),p_text:`Mestre mudou a ficha de ${R.name}: ${ev.length?ev.slice(0,5).join("; "):O.onde(ops,state).slice(0,5).join(", ")}`});
+        if(r.conflict){await junta();continue;}
+        nuvem=nova;base=agora;rev=r.rev;pend=r.pend;resumo=sm;salvo=Date.now();ok=true;break;
+      }
+      if(!ok)throw new Error("a ficha está mudando muito rápido.");erro="";
+    }catch(e){erro=(e.message||String(e)).replace(/[.\s]*$/,".");falta=true;}
+    indo=null;env=false;pinta();if(falta)marca(erro?8000:1500);})();
+  }
+  const marca=(ms=1800)=>{falta=true;pinta();clearTimeout(tm);tm=setTimeout(envia,ms);};
+  /* antes do primeiro toque do Mestre, o que muda é só a ficha se arrumando ao abrir */
+  for(const ev of ["pointerdown","keydown","change","drop"])document.addEventListener(ev,e=>{if(e.isTrusted&&base&&!bar.contains(e.target))tocou=true;},true);
+  let arruma=0;
+  const salvaOrig=window.saveState,embrulho=function(...a){const r=salvaOrig.apply(this,a);
+    if(base&&!busy){if(tocou)marca();else{clearTimeout(arruma);arruma=setTimeout(async()=>{if(tocou||!base)return;const f=await foto();if(!tocou){base=f;ini=cp(f);resumo=window.hhMesa.summary();}},300);}}return r;};
+  window.saveState=embrulho;try{saveState=embrulho;}catch(e){}
+  setInterval(async()=>{if(document.hidden||busy||!base)return;repinta();if(indo||falta)return;indo=(async()=>{try{await junta();}catch(e){}})();await indo;indo=null;pinta();if(falta)marca();},10000);
+  addEventListener("online",()=>{if(falta)envia();});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden&&falta)envia();});
+  addEventListener("beforeunload",e=>{if(falta||env){envia();e.preventDefault();e.returnValue="";}});
+  bar.addEventListener("click",async e=>{const k=e.target.closest("[data-vf]")?.dataset.vf;if(!k)return;
+    if(k!=="json"&&falta){await envia();if(falta&&!confirm("As últimas mudanças ainda não foram salvas na nuvem. Continuar mesmo assim?"))return;falta=false;}
     if(k==="fecha"){window.close();setTimeout(()=>{location.href=location.pathname;},150);}
-    else if(k==="nova"){if(!R||confirm("Buscar a ficha mais nova? O que você mudou nesta aba se perde."))abre(true);}
+    else if(k==="nova"){abre();}
+    else if(k==="desfaz"){if(!confirm(`Voltar a ficha de ${R.name} para como estava quando você abriu? O que o próprio jogador mudou depois continua.`))return;
+      const ops=O.diff(await foto(),ini);if(!ops.length)return;O.apply(state,ops);if(!state.pokemon.includes(current)){current=getCurrent();if(current)state.currentId=current.id;}renderAll();tocou=true;saveState();toast("Mudanças desfeitas.");}
     // baixa o que está na tela, com as mudanças feitas aqui
-    else if(k==="json"){const s=JSON.parse(JSON.stringify(state));salva(new Blob([texto(s)],{type:"application/json;charset=utf-8"}),arq({name:R.name,sheet:s}));toast("JSON baixado.");}});
-  pinta();let n=0;const espera=setInterval(()=>{if(localSaveLoading&&++n<100)return;clearInterval(espera);abre(false);},100);
+    else if(k==="json"){const s=cp(state);salva(new Blob([texto(s)],{type:"application/json;charset=utf-8"}),arq({name:R.name,sheet:s}));toast("JSON baixado.");}});
+  window.hhFichas.aba={envia,junta,get rev(){return rev;},get falta(){return falta;}};
+  pinta();let n=0;const espera=setInterval(()=>{if(localSaveLoading&&++n<100)return;clearInterval(espera);abre();},100);
 })();

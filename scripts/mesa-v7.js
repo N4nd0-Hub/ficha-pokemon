@@ -170,6 +170,38 @@
     if(n){store(M);try{renderAll();}catch(e){}try{saveState();}catch(e){}dirty=true;setTimeout(()=>push(true),400);}
     pullGrants.busy=false;
   }
+  /* ---------- mudanças que o Mestre fez com a ficha aberta na aba dele ----------
+     Chegam como mudanças pontuais. A fila na nuvem só esvazia depois que a ficha daqui
+     aplicou, salvou e subiu: se a página fechar no meio, elas chegam de novo e dão no mesmo. */
+  const digitando=()=>{const e=document.activeElement;return !!e&&(/^(TEXTAREA|SELECT)$/.test(e.tagName)||e.isContentEditable||e.tagName==="INPUT"&&!/^(button|checkbox|radio|range|color|file)$/i.test(e.type));};
+  async function pullEdits(){
+    const O=window.hhFichaOps;if(!joined()||!O||pullEdits.busy)return;pullEdits.busy=true;
+    try{
+      const L=await prpc("hh_player_edits",{})||[];if(!L.length){pullEdits.n=0;return;}
+      // espera um pouco quem está escrevendo, sem segurar para sempre
+      if(digitando()&&(pullEdits.n=(pullEdits.n||0)+1)<4)return;pullEdits.n=0;
+      const feitas=new Set(M.edits||[]),novas=L.filter(e=>!feitas.has(e.id));
+      if(novas.length){
+        const s0=summary(),ev=diff(M.lastSum,s0),nomes=new Set();
+        for(const e of novas){O.onde(e.ops,state).forEach(n=>nomes.add(n));O.apply(state,e.ops);}
+        if(!(state.pokemon||[]).includes(current)){current=getCurrent();if(current)state.currentId=current.id;}
+        try{ensureTrainerData();}catch(e){}
+        try{renderAll();}catch(e){console.error(e);}
+        await flushLocalSave({reason:"Mudanças do Mestre"});
+        M.edits=[...(M.edits||[]),...novas.map(e=>e.id)].slice(-60);store(M);
+        // o histórico já tem a linha do Mestre: aqui sobe só o que era do jogador
+        while(pushing)await new Promise(q=>setTimeout(q,150));
+        if(ev.length)prpc("hh_player_push",{p_sheet:null,p_summary:s0,p_events:ev}).catch(()=>{});
+        M.lastSum=summary();store(M);
+        const N=[...nomes];toast(`♛ O Mestre atualizou a sua ficha: ${N.slice(0,3).join(", ")}${N.length>3?` e mais ${N.length-3}`:""}.`);
+        document.dispatchEvent(new CustomEvent("hh:mestre-editou"));
+      }
+      while(pushing)await new Promise(q=>setTimeout(q,150));
+      dirty=true;await push(true);
+      if(!syncErr)await prpc("hh_player_edit_done",{p_ids:L.map(e=>e.id)});
+    }catch(e){console.warn("Mudanças do Mestre:",e?.message||e);}
+    finally{pullEdits.busy=false;}
+  }
   function applyGrant(g){
     const p=g.payload||{},t=ensureTrainerData();
     const team=(state.pokemon||[]).filter(x=>(x.storageGroup||"team")==="team");
@@ -473,15 +505,15 @@
     try{navigator.storage?.persist?.();}catch(e){}
     if(!M.player&&!M.gm){const v=await idb("readonly",st=>st.get("login"));if(v&&(v.player||v.gm)){M={...M,...v};store(M);paintBtn();}}
     else store(M);
-    if(joined()){if(!M.lastSum)M.lastSum=null;await restoreIfEmpty();setTimeout(()=>{dirty=true;push(true);},4000);setTimeout(pullGrants,2500);}
-    setInterval(()=>{if(joined()&&!document.hidden)pullGrants();},12000);
+    if(joined()){if(!M.lastSum)M.lastSum=null;await restoreIfEmpty();setTimeout(()=>{dirty=true;push(true);},4000);setTimeout(pullGrants,2500);setTimeout(pullEdits,1500);}
+    setInterval(()=>{if(joined()&&!document.hidden){pullGrants();pullEdits();}},12000);
     /* sinal de vida para o Mestre saber quem está com a ficha aberta */
     setInterval(()=>{if(joined()&&!document.hidden&&!pushing&&!dirty)prpc("hh_player_push",{p_sheet:null,p_summary:summary(),p_events:[]}).then(()=>{lastSync=Date.now();},()=>{});},60000);
     /* o Mestre pode renomear a mesa: o jogador pega o nome novo de vez em quando */
     const syncName=()=>{if(!joined()||document.hidden)return;prpc("hh_player_mesa_name",{}).then(n=>{if(n&&n!==M.mesaName){M.mesaName=n;store(M);try{render();}catch(e){}}},()=>{});};
     setTimeout(syncName,4000);setInterval(syncName,60000);
-    document.addEventListener("visibilitychange",()=>{if(document.hidden&&dirty)push(true);});
+    document.addEventListener("visibilitychange",()=>{if(document.hidden&&dirty)push(true);else if(!document.hidden)pullEdits();});
   }
-  window.hhMesa={get state(){return M;},save:()=>store(M),rpc,prpc,cloudSheet,push,pullGrants,open,isGm,joined,summary,applyGrant,channel};
+  window.hhMesa={get state(){return M;},save:()=>store(M),rpc,prpc,cloudSheet,push,pullGrants,pullEdits,diff,digitando,open,isGm,joined,summary,applyGrant,channel};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(boot,300));else setTimeout(boot,300);
 })();
