@@ -74,3 +74,36 @@
 .ar7-p.s-domain.k-psychic i{border-color:#ffd0f4;background:repeating-radial-gradient(circle,#fff0ff 0 3px,#ff5ac0 3px 6px,#5a1a8a 6px 9px);box-shadow:0 0 14px #ff9ee0}
 .ar7-p.s-domain.k-psychic b{color:#ffffff;text-shadow:0 2px 0 #2a0a44}.ar7-p.s-domain.k-psychic small{color:#ffe0fa}
 .ar7-chip.dom-psychic{background:linear-gradient(90deg,#4a1470,#d048a8);border-color:#ffd0f4;color:#fff;box-shadow:0 0 10px rgba(255,130,220,.65)}
+
+/* cenário do Domínio: fica atrás dos Pokémon, no lugar da arena */
+.ar7-field .ff8-dom{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges}
+.ar7-field.ff8-dom-on .ar7-plat{opacity:0}
+#page4 .en9-campo .ar7-mon{z-index:3}
+.ar7-p.s-domain.k-normal{border-color:#ffffff;background:linear-gradient(90deg,#4c4840,#8c887f 45%,#dcd8d0);box-shadow:0 0 0 3px #4c4840}
+.ar7-p.s-domain.k-normal i{border-color:#ffffff;background:conic-gradient(#fff 0 25%,#8c887f 0 50%,#fff 0 75%,#8c887f 0);box-shadow:none}
+.ar7-p.s-domain.k-normal b{color:#fff;text-shadow:0 2px 0 #4c4840}.ar7-p.s-domain.k-normal small{color:#f4f0e8}
+.ar7-chip.dom-normal{background:linear-gradient(90deg,#4c4840,#8c887f);border-color:#ffffff;color:#fff;box-shadow:none}
+.ar7-p.s-domain.k-fighting{border-color:#ffe070;background:linear-gradient(90deg,#3c0c10,#a42c24 45%,#f0703c);box-shadow:0 0 0 3px #3c0c10}
+.ar7-p.s-domain.k-fighting i{border-color:#ffe070;background:radial-gradient(circle,#ffe070 0 25%,#c4342c 25% 60%,#f4e4cc 60%);box-shadow:none}
+.ar7-p.s-domain.k-fighting b{color:#fff4c4;text-shadow:0 2px 0 #3c0c10}.ar7-p.s-domain.k-fighting small{color:#ffd8a4}
+.ar7-chip.dom-fighting{background:linear-gradient(90deg,#3c0c10,#a42c24);border-color:#ffe070;color:#fff;box-shadow:none}
+.ar7-p.s-domain.k-ground{border-color:#ffd08a;background:linear-gradient(90deg,#34180c,#8c5028 45%,#d8944c);box-shadow:0 0 0 3px #34180c}
+.ar7-p.s-domain.k-ground i{border-color:#ffd08a;background:linear-gradient(120deg,#e4a45c 45%,#34180c 45% 55%,#a4643c 55%);box-shadow:none}
+.ar7-p.s-domain.k-ground b{color:#fff0d0;text-shadow:0 2px 0 #34180c}.ar7-p.s-domain.k-ground small{color:#ffd8a4}
+.ar7-chip.dom-ground{background:linear-gradient(90deg,#34180c,#8c5028);border-color:#ffd08a;color:#fff;box-shadow:none}
+.ar7-p.s-domain.k-ghost{border-color:#a4f0ff;background:linear-gradient(90deg,#120c2c,#443080 45%,#7c6cd0);box-shadow:0 0 0 3px #120c2c}
+.ar7-p.s-domain.k-ghost i{border-color:#a4f0ff;background:radial-gradient(circle at 50% 40%,#e4fcff 0 20%,#5cb4ff 20% 45%,#2c1c5c 45%);box-shadow:none}
+.ar7-p.s-domain.k-ghost b{color:#e4fcff;text-shadow:0 2px 0 #120c2c}.ar7-p.s-domain.k-ghost small{color:#c4bcf0}
+.ar7-chip.dom-ghost{background:linear-gradient(90deg,#120c2c,#443080);border-color:#a4f0ff;color:#fff;box-shadow:none}
+.ar7-p.s-domain.k-dragon{border-color:#fff0b0;background:linear-gradient(90deg,#4c1420,#a43c40 45%,#f0a04c);box-shadow:0 0 0 3px #4c1420}
+.ar7-p.s-domain.k-dragon i{border-color:#fff0b0;background:conic-gradient(#ffd860 0 60deg,#a43c40 0 120deg,#ffd860 0 180deg,#a43c40 0 240deg,#ffd860 0 300deg,#a43c40 0);box-shadow:none}
+.ar7-p.s-domain.k-dragon b{color:#fff4c4;text-shadow:0 2px 0 #4c1420}.ar7-p.s-domain.k-dragon small{color:#ffe08c}
+.ar7-chip.dom-dragon{background:linear-gradient(90deg,#4c1420,#a43c40);border-color:#fff0b0;color:#fff;box-shadow:none}
+.ar7-p.s-domain.k-steel{border-color:#e8f4ff;background:linear-gradient(90deg,#1e2836,#566478 45%,#a4b4c8);box-shadow:0 0 0 3px #1e2836}
+.ar7-p.s-domain.k-steel i{border-color:#e8f4ff;background:repeating-conic-gradient(#d4e0ec 0 22deg,#566478 22deg 45deg);box-shadow:none}
+.ar7-p.s-domain.k-steel b{color:#ffffff;text-shadow:0 2px 0 #1e2836}.ar7-p.s-domain.k-steel small{color:#d4e0ec}
+.ar7-chip.dom-steel{background:linear-gradient(90deg,#1e2836,#566478);border-color:#e8f4ff;color:#fff;box-shadow:none}
+.ar7-p.s-domain.k-fairy{border-color:#ffffff;background:linear-gradient(90deg,#5c3484,#c45cac 45%,#ffa8d0);box-shadow:0 0 0 3px #5c3484}
+.ar7-p.s-domain.k-fairy i{border-color:#ffffff;background:repeating-conic-gradient(#fff 0 36deg,#ff78a8 36deg 72deg);box-shadow:none}
+.ar7-p.s-domain.k-fairy b{color:#ffffff;text-shadow:0 2px 0 #5c3484}.ar7-p.s-domain.k-fairy small{color:#ffe8f8}
+.ar7-chip.dom-fairy{background:linear-gradient(90deg,#5c3484,#c45cac);border-color:#ffffff;color:#fff;box-shadow:none}

@@ -335,7 +335,7 @@
         return {i,sc};
       }
       const mtype=rules.normalizeType(m.type);
-      const mult=(F.types||[]).length?rules.typeMultiplier(mtype,(F.types||[]).map(rules.normalizeType)):1;
+      const mult=(F.types||[]).length?(T=>T.length?rules.typeMultiplier(mtype,T):1)((R=>R?R(b.domain?.kind,mtype,F.types.map(rules.normalizeType),String(b.domain?.side||"").slice(0,2)===String(side).slice(0,2)):F.types.map(rules.normalizeType))(root.hhArenaRules?.domainTypes)):1;
       if(F.abil?.wonder&&mult<=1&&!me.abil?.breakImmune&&!/^struggle$/i.test(m.name||""))return {i,sc:.5};
       const stab=(me.types||[]).map(rules.normalizeType).includes(mtype)?1.5:1;
       const off=engine.effStat(b,side,cat==="physical"?"atk":"spa"),def=engine.effStat(b,foe,cat==="physical"?"def":"spd");

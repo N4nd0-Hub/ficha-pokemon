@@ -162,7 +162,7 @@
     const trapped=(b,s)=>!!(b.domain?.trap&&!domAlly(b,s));
     const SOUND=/^(boomburst|bug buzz|chatter|clanging scales|clangorous soul|clangorous soulblaze|confide|disarming voice|echoed voice|eerie spell|grass whistle|growl|heal bell|hyper voice|metal sound|noble roar|overdrive|parting shot|perish song|psychic noise|relic song|roar|round|screech|sing|snarl|snore|sparkling aria|supersonic|torch song|alluring voice|uproar)$/;
     const PUNCH=/punch|^(hammer arm|ice hammer|meteor mash|sky uppercut|rage fist|headlong rush|double iron bash|plasma fists|surging strikes|wicked blow)$/;
-    const grounded=(b,s)=>!typesOf(b,s).includes("Flying")&&key(abil(b,s).name)!=="levitate"&&!itemOf(b,s)?.groundImmune;
+    const grounded=(b,s)=>!!(b.domain?.groundAll&&!domAlly(b,s))||!typesOf(b,s).includes("Flying")&&key(abil(b,s).name)!=="levitate"&&!itemOf(b,s)?.groundImmune;
     const isSound=move=>!!move?.fx?.sound||SOUND.test(key(move?.name));
     const isPunch=move=>PUNCH.test(key(move?.name));
     const BITE=/bite|fang|crunch|jaw lock|fishious rend/;
@@ -208,7 +208,7 @@
       // Areia: Rock ganha SP.DEF ×1,5 · Neve: Ice ganha DEF ×1,5
       if(sandOn(b)&&stat==="spd"&&typesOf(b,s).includes("Rock"))v=Math.floor(v*1.5);
       if(b.weather?.kind==="snow"&&stat==="def"&&typesOf(b,s).includes("Ice"))v=Math.floor(v*1.5);
-      {const B=b.domain?.statBuff;if(B&&B.stats.includes(stat)&&typesOf(b,s).includes(b.domain.type))v=Math.floor(v*B.mult);}
+      {const B=b.domain?.statBuff;if(B&&B.stats.includes(stat)&&typesOf(b,s).includes(b.domain.type)&&(!B.allyOnly||domAlly(b,s)))v=Math.floor(v*B.mult);}
       if(stat==="spe"){
         if(ms.status==="par")v=Math.floor(v/2);
         if(b.weather&&(m.abil.weatherSpeed===b.weather.kind||(m.abil.weatherSpeed==="hail"&&b.weather.kind==="snow")))v*=2;
@@ -232,7 +232,7 @@
           events.push({k:"stage",side:s,mon:mon.name,stat,n,applied:0,blocked:true,total:stageTotal(ms,stat),src:mon.abil.name});return 0;
         }
         if(stat==="def"&&mon.abil.sandCore&&ms.used.sandCore){events.push({k:"stage",side:s,mon:mon.name,stat,n,applied:0,blocked:true,total:stageTotal(ms,stat),src:mon.abil.name});return 0;}
-        if(b.domain?.guard?.includes(stat)&&domAlly(b,s)){events.push({k:"stage",side:s,mon:mon.name,stat,n,applied:0,blocked:true,total:stageTotal(ms,stat),src:b.domain.name});return 0;}
+        if((b.domain?.guard?.includes(stat)&&domAlly(b,s))||(b.domain?.kinGuard?.includes(stat)&&domKin(b,s))){events.push({k:"stage",side:s,mon:mon.name,stat,n,applied:0,blocked:true,total:stageTotal(ms,stat),src:b.domain.name});return 0;}
         // imune só à queda de um atributo (Sire Pheromone) ou protegido por um aliado em campo (Queen Fragrancy)
         const guard=idx===side.active&&mon.abil.immune.stats?.includes(stat)?mon:matesUp(b,s).map(x=>activeMon(b,x)).find(m=>m.abil.immune.teamStats?.includes(stat));
         if(guard){events.push({k:"stage",side:s,mon:mon.name,stat,n,applied:0,blocked:true,total:stageTotal(ms,stat),src:guard.abil.name});return 0;}
@@ -263,6 +263,7 @@
         if(done)continue;
         const T=b.sides[x].team,act=new Map(matesUp(b,x).map(p=>[b.sides[p].active,p]));if(!T.some(m=>!m.fainted&&m.hp<m.maxHp))continue;
         events.push({k:"ability",side:x,mon:activeMon(b,x).name,name:A.name,stageHeal:x});
+        if(healLocked(b,x,events))continue;
         const list=[];T.forEach((m,i)=>{
           if(m.fainted||m.hp>=m.maxHp)return;const n=Math.max(1,Math.floor(m.maxHp*H.frac));if(act.has(i)){heal(b,act.get(i),n,events,A.name);return;}
           const was=m.hp;m.hp=Math.min(m.maxHp,m.hp+Math.max(1,Math.floor(n*(b.sides[x].healMult??1))));list.push({idx:i,amount:m.hp-was,hp:m.hp});});
@@ -275,6 +276,7 @@
       const ms=activeState(b,s),mon=activeMon(b,s),types=typesOf(b,s);
       if(ms.fainted)return "fainted";
       if(mon.abil.immune.status.has(st))return "ability";
+      if(b.domain?.ward&&domAlly(b,s))return "domain";
       if(b.terrain?.kind==="misty"&&grounded(b,s)&&(MAJOR.has(st)||st==="cnf"))return "terrain";
       if(b.terrain?.kind==="electric"&&st==="slp"&&grounded(b,s))return "terrain";
       if((st==="brn"||st==="dbrn")&&types.includes("Fire"))return "type";
@@ -289,6 +291,7 @@
       const why=canStatus(b,s,st);const ms=activeState(b,s),mon=activeMon(b,s);
       if(mon?.raid&&/^(slp|frz|cnf)$/.test(st)&&!why){events.push({k:"info",text:`${mon.name} resistiu: chefe de raid não dorme, não congela e não fica confuso.`});return false;}
       if(why){if(why==="ability"||why==="type")events.push({k:"status",side:s,mon:mon.name,st,fail:why,src:why==="ability"?mon.abil.name:""});
+        else if(why==="domain")events.push({k:"info",text:`O ${b.domain.name} protegeu ${mon.name}!`});
         else if(why==="terrain")events.push({k:"info",text:`O ${T_LABEL()[b.terrain.kind]} protegeu ${mon.name}!`});return false;}
       if(st==="cnf")ms.cnf=d(3);
       else{ms.status=st;if(st==="slp")ms.slp=d(3);ms.frzHold=st==="frz"?b.domain?.frzHold||0:0;if(st==="tox")ms.tox=1;}
@@ -307,6 +310,12 @@
     /* ---------- Domínios ---------- */
     const WX_PT={rain:"a Chuva",sun:"o Sol forte",sand:"a Tempestade de areia",hail:"o Granizo",snow:"a Neve"};
     const baseSide=x=>String(x||"").replace(/b$/,"");
+    /* o dono do Domínio e os aliados do tipo dele */
+    const domKin=(b,x)=>domAlly(b,x)&&((b.domain.side===x&&b.domain.idx===b.sides[x].active)||typesOf(b,x).includes(b.domain.type));
+    /* Domínio das Almas: o outro lado não recupera HP (avisa uma vez por rodada) */
+    function healLocked(b,x,events,name){if(!b.domain?.noHeal||domAlly(b,x))return false;const S=b.sides[x];if(events&&S.noHealTurn!==b.turn){S.noHealTurn=b.turn;events.push({k:"info",text:`O ${b.domain.name} não deixa ${name||activeMon(b,x).name} recuperar HP!`});}return true;}
+    /* Domínio do Conto de Fadas: tira as condições de quem está do lado do dono */
+    function wardCure(b,x,events){const ms=activeState(b,x);if(ms.fainted||!(ms.status||ms.cnf>0))return;const st=ms.status||"cnf";ms.status=null;ms.slp=0;ms.tox=0;ms.cnf=0;events.push({k:"statusEnd",side:x,mon:activeMon(b,x).name,st});}
     const domAlly=(b,x)=>!!b.domain&&baseSide(x)===baseSide(b.domain.side);
     const sandOn=b=>b.weather?.kind==="sand"||!!b.domain?.sand;
     const WIND=new Set(["gust","air cutter","air slash","bleakwind storm","blizzard","fairy wind","heat wave","hurricane","icy wind","petal blizzard","sandsear storm","springtide storm","twister","whirlwind","wildbolt storm","razor wind","aeroblast","ominous wind","silver wind"]);
@@ -321,6 +330,9 @@
       if(D.sweep)clearHazards(b,D.sweep==="all"?posOf(b):posOf(b).filter(x=>baseSide(x)===baseSide(s)),events,D.sweep==="all"?`As marés do ${D.name} lavaram todos os perigos do campo!`:`O ${D.name} varreu os perigos do lado de ${mon.name}!`);
       if(b.weather&&D.blockWeather?.includes(b.weather.kind)){const w=b.weather.kind;b.weather=null;events.push({k:"weather",kind:w,turns:0,end:true});events.push({k:"info",text:`O ${D.name} dissipou ${WX_PT[w]||w}!`});for(const x of posOf(b))if(b.sides[x].active!=null)paradoxCheck(b,x,events);}
       if(D.hail)setWeather(b,"hail",99,events,D.name);
+      if(D.flatten){for(const x of posOf(b))if(!b.sides[x].empty){const m=activeState(b,x);m.stages=[];m.abilStages=[];m.persist={};}events.push({k:"info",text:`O ${D.name} zerou os estágios de todos!`});}
+      if(D.blockTerrain&&b.terrain){events.push({k:"terrain",kind:b.terrain.kind,turns:0,end:true});b.terrain=null;for(const x of posOf(b))if(b.sides[x].active!=null)paradoxCheck(b,x,events);}
+      if(D.ward)for(const x of posOf(b))if(domAlly(b,x)&&upAt(b,x))wardCure(b,x,events);
       for(const x of posOf(b)){if(x===s||!upAt(b,x))continue;
         if(D.burnOnInvoke&&d(100)<=D.burnOnInvoke)giveStatus(b,x,D.status,events,D.name);}
     }
@@ -353,6 +365,7 @@
     const T_LABEL=()=>RULES.TERRAIN_LABEL||{electric:"Electric Terrain",grassy:"Grassy Terrain",psychic:"Psychic Terrain",misty:"Misty Terrain"};
     const onTerrain=(b,s,kind)=>b.terrain?.kind===kind&&grounded(b,s);
     function setTerrain(b,kind,turns,events,src,s){
+      if(b.domain?.blockTerrain){events.push({k:"info",text:`O ${b.domain.name} não deixa nenhum Terrain se formar!`});return false;}
       if(s&&/terrain extender/i.test(itemOf(b,s)?.name||""))turns=Math.max(turns,8);
       if(b.terrain&&b.terrain.kind===kind){b.terrain.turns=Math.max(b.terrain.turns,turns);}
       else b.terrain={kind,turns};
@@ -404,7 +417,9 @@
       // Domínio do Enxame: o inimigo que entra cai na teia e perde a próxima ação
       if(!start&&b.domain&&!domAlly(b,s)&&!ms.fainted){const Dw=b.domain;
         if(Dw.webEntry&&!itemOf(b,s)?.boots&&!(side.hazards.web&&grounded(b,s))){events.push({k:"info",text:`${mon.name} caiu nas teias do ${Dw.name}!`});addStage(b,s,"spe",-1,events,{src:Dw.name,fromFoe:true});}
-        if(Dw.entryStun)ms.webbed=true;}
+        if(Dw.entryStun)ms.webbed=true;
+        for(const [q,n] of Dw.foeEntry||[])addStage(b,s,q,n,events,{src:Dw.name,fromFoe:true});}
+      if(b.domain?.ward&&domAlly(b,s))wardCure(b,s,events);
       const shown=[];
       const say=()=>{if(!shown.length){shown.push(1);events.push({k:"ability",side:s,mon:mon.name,name:A.name});}};
       if(A.domain&&!ms.fainted){say();invokeDomain(b,s,A.domain,events);}
@@ -584,6 +599,7 @@
     }
     /* STAB: tipo atual ou original (+1d6); Tera Type +2d6 */
     function stabDice(b,s,mtype){
+      if(b.domain?.stabOnly&&mtype!==b.domain.stabOnly)return 0;
       const mon=activeMon(b,s);
       if(mon.tera&&mon.tera===mtype)return 2;
       return typesOf(b,s).includes(mtype)||(mon.origTypes||[]).includes(mtype)?1:0;
@@ -596,7 +612,7 @@
       if(!ms)return;
       const ev={k:"item",side:s,idx:a.target,mon:mon.name,item:a.name,slug:a.slug};
       const isActive=a.target===side.active;
-      const healTo=n=>{const before=ms.hp;ms.hp=Math.min(ms.maxHp,ms.hp+Math.max(0,Math.floor(n)));ev.healed=ms.hp-before;};
+      const healTo=n=>{if(healLocked(b,s,events,mon.name)){ev.healed=0;return;}const before=ms.hp;ms.hp=Math.min(ms.maxHp,ms.hp+Math.max(0,Math.floor(n)));ev.healed=ms.hp-before;};
       const cure=(codes)=>{let did=false;if(ms.status&&(!codes||codes.includes(ms.status))&&!statusLocked(b,ms)){ms.status=null;ms.slp=0;ms.tox=0;did=true;}if((!codes||codes.includes("cnf"))&&ms.cnf>0){ms.cnf=0;did=true;}if(did)ev.cured=true;};
       if(e.kind==="reviveFraction"||e.kind==="reviveFull"){
         if(!ms.fainted){ev.fail=true;events.push(ev);return;}
@@ -639,9 +655,12 @@
       const defTypes=typesOf(b,other(atkSide));
       let mult=defTypes.length?rules.typeMultiplier(mtype,defTypes):1;
       if(mult===0&&itemOf(b,other(atkSide))?.ringTarget)mult=defTypes.reduce((x,t)=>{const v=rules.typeMultiplier(mtype,[t]);return x*(v===0?1:v);},1);
+      const P=b.domain?.pierce,foeDown=mtype==="Ground"&&b.domain?.groundAll&&!domAlly(b,other(atkSide));
+      if(P&&P.type===mtype&&defTypes.includes(P.def))mult=defTypes.reduce((x,t)=>x*(t===P.def?1:rules.typeMultiplier(mtype,[t])),1);
+      if(foeDown&&mult===0)mult=defTypes.reduce((x,t)=>x*(t==="Flying"?1:rules.typeMultiplier(mtype,[t])),1);
       if(b.domain?.immuneSelf&&mtype===b.domain.type&&defTypes.includes(mtype))mult=0;
-      if(abil(b,other(atkSide)).immune.types.has(mtype)&&!abil(b,atkSide).breakImmune)mult=0;
-      if(mtype==="Ground"&&itemOf(b,other(atkSide))?.groundImmune)mult=0;
+      if(abil(b,other(atkSide)).immune.types.has(mtype)&&!abil(b,atkSide).breakImmune&&!(foeDown&&key(abil(b,other(atkSide)).name)==="levitate"))mult=0;
+      if(mtype==="Ground"&&!foeDown&&itemOf(b,other(atkSide))?.groundImmune)mult=0;
       if(mult===0&&abil(b,atkSide).pierceImmune)mult=abil(b,atkSide).pierceImmune;
       if(abil(b,atkSide).tinted&&mult>0&&mult<1)mult=Math.min(1,mult*2);
       return mult;
@@ -714,7 +733,8 @@
       {const P=D.abil?.proto;if(P?.firstGuard&&dS.protoGuardTurn===b.turn&&(!P.firstGuard.cat||(P.firstGuard.cat==="physical")===physical))q(-P.firstGuard.dice,`${D.abil.name} −${P.firstGuard.dice} QD`);}
       if(b.domain){const Dm=b.domain;
         if(Dm.rainGuard&&b.weather?.kind==="rain"&&domAlly(b,defSide)&&typesOf(b,defSide).includes("Water"))q(-Dm.rainGuard,`${Dm.name} (Chuva) −${Dm.rainGuard} QD`);
-        if(Dm.bastion&&physical&&domAlly(b,defSide)&&typesOf(b,defSide).includes("Rock"))q(-1,`${Dm.name} (Bastião) −1 QD`);}
+        if(Dm.bastion&&physical&&domAlly(b,defSide)&&typesOf(b,defSide).includes("Rock"))q(-1,`${Dm.name} (Bastião) −1 QD`);
+        if(Dm.kinDice&&domKin(b,defSide))q(-Dm.kinDice,`${Dm.name} −${Dm.kinDice} QD`);}
       if(D.abil.sandCore&&dS.used.sandCore)q(-1,`${D.abil.name} −1 QD`);
       {const w=A.abil.deepBoost;if(w&&w.type===mtype&&(b.weather?.kind==="rain"&&!umb||b.deep||b.domain?.kind==="water"))q(w.dice,`${A.abil.name} +${w.dice} QD`);}
       for(const t of D.abil.dmgTaken)if((!t.type||t.type===mtype)&&(!t.fullHp||dS.hp>=dS.maxHp))q(t.dice,`${D.abil.name} ${t.dice} QD`);
@@ -840,7 +860,7 @@
     const boss=(b,s)=>activeMon(b,s)?.raid||null,part=(b,s)=>{const r=boss(b,s);return r?Math.min(1,Math.max(1,Number(r.base)||1)/activeState(b,s).maxHp):1;};
     function plate(b,s,a,h){const r=boss(b,s),dr=Math.min(.8,Math.max(0,Number(r?.dr)||0));if(!dr||!(a>0))return a;h.notes=[...(h.notes||[]),`Couraça −${Math.round(dr*100)}%`];return Math.max(1,Math.round(a*(1-dr)));}
     function heal(b,s,amount,events,src){
-      const ms=activeState(b,s);if(ms.fainted||amount<=0)return 0;amount=Math.max(1,Math.round(amount*part(b,s)));
+      const ms=activeState(b,s);if(ms.fainted||amount<=0)return 0;if(ms.hp<ms.maxHp&&healLocked(b,s,events))return 0;amount=Math.max(1,Math.round(amount*part(b,s)));
       const hm=b.sides[s].healMult??1;if(hm!==1)amount=Math.max(1,Math.floor(amount*hm));
       const before=ms.hp;ms.hp=Math.min(ms.maxHp,ms.hp+amount);
       if(ms.hp>before)hpEvent(events,"heal",s,b,ms.hp-before,src);
@@ -917,6 +937,7 @@
         if(d(6)<=3||(b.domain?.cnfHurt&&!domAlly(b,s))){const dmg=sum(roll(1,8))+Math.floor(Number(A.level||1)/5);events.push({k:"cant",side:s,mon:A.name,reason:"cnf"});hurt(b,s,dmg,events,"cnf");return;}
         if(aS.cnf===0)events.push({k:"statusEnd",side:s,mon:A.name,st:"cnf"});
       }
+      if(b.domain?.charm&&!opt.follow&&!opt.asleepOK&&!domAlly(b,s)&&d(100)<=b.domain.charm){aS.nextDouble=null;events.push({k:"cant",side:s,mon:A.name,reason:"charm"});return;}
       const ev={k:"move",side:s,mon:A.name,move:move.name,type:move.type,category:move.category};
       if(CB?.dbl){ev.target=tSide;if(opt.spread)ev.spread=true;if(opt.follow)ev.follow=true;}
       if(isZ){ev.z=true;ev.power=move.power;if(A.gimmick?.zTitle)ev.zTitle=A.gimmick.zTitle;}
@@ -970,7 +991,9 @@
       const tS=activeState(b,tSide),T=activeMon(b,tSide);
       const affectsFoe=fx.stages.some(x=>x.who==="foe")||fx.status.some(x=>x.who==="foe")||cat!=="status";
       if(affectsFoe&&ctx.protected.has(tSide)&&M.breakProtect){ctx.protected.delete(tSide);events.push({k:"info",text:`${A.name} quebrou a proteção de ${T.name}!`});}
-      if(affectsFoe&&ctx.protected.has(tSide)&&cat!=="status"){events.push({k:"blocked",side:tSide});shieldContact(b,s,tSide,move,events,ctx);return;}
+      const thru=cat==="physical"&&b.domain?.kinPierceProtect&&domKin(b,s)&&!itemOf(b,s)?.pads;
+      if(thru&&affectsFoe&&ctx.protected.has(tSide))events.push({k:"info",text:`${A.name} atravessou a proteção de ${T.name}!`});
+      if(affectsFoe&&!thru&&ctx.protected.has(tSide)&&cat!=="status"){events.push({k:"blocked",side:tSide});shieldContact(b,s,tSide,move,events,ctx);return;}
       // alvo no ar, debaixo da terra, na água ou sumido
       let semiMult=1;
       if(tS.semi&&!tS.fainted&&(affectsFoe||M.phaze||M.taunt||M.encore||M.disable||M.leechSeed||M.yawn||M.swapItems)){
@@ -1038,6 +1061,7 @@
       }
       // Domínio do Eclipse: o inimigo que errou leva crítico do próximo golpe Dark
       if(b.domain?.missCrit&&tS.eclipse&&normT(move.type)===b.domain.type&&(crit||acc==null||r<=acc)){tS.eclipse=false;if(!crit){crit=true;ev.crit=true;ev.critKind="boosted";events.push({k:"info",text:`${T.name} errou no escuro e ficou exposto!`});}}
+      if(crit&&b.domain?.kinNoCrit&&domKin(b,tSide)&&tSide!==s){crit=false;ev.crit=false;ev.critKind="";if(!(acc!=null&&r>acc))events.push({k:"info",text:`O ${b.domain.name} impediu o golpe crítico!`});}
       if(crit&&abil(b,tSide).noCrit&&tSide!==s){crit=false;ev.crit=false;ev.critKind="";if(!(acc!=null&&r>acc))events.push({k:"ability",side:tSide,mon:T.name,name:abil(b,tSide).name,text:"impediu o golpe crítico!"});}
       if(!crit&&acc!=null&&r>acc){
         ev.miss=true;aS.fury=0;if(ctx.evade?.[tSide]&&r<=acc+ctx.evade[tSide])ev.dodged=true;blunder(b,s,events);
@@ -1252,7 +1276,7 @@
       if(M.perish){let any=false;for(const x of [s,tSide]){const ms=activeState(b,x);if(!ms.fainted&&!ms.perish&&!boss(b,x)&&!(x===tSide&&key(abil(b,x).name)==="soundproof")){ms.perish=4;any=true;}}
         if(!any)return fail("todos já ouviram a canção");say("Todos que ouviram a canção vão desmaiar em 3 turnos!");return true;}
       if(M.endure){const ok=aS.protectStreak>0?d(3)===1:true;if(!ok){aS.protectStreak=0;return fail("falhou (uso seguido)");}ctx.endure.add(s);aS.protectStreak++;say(`${A.name} se preparou para aguentar!`);return true;}
-      if(M.painSplit){if(boss(b,tSide)||boss(b,s))return fail(`${T.name} é forte demais para isso`);const avg=Math.floor((aS.hp+tS.hp)/2);aS.hp=Math.min(aS.maxHp,avg);tS.hp=Math.min(tS.maxHp,avg);
+      if(M.painSplit){if(boss(b,tSide)||boss(b,s))return fail(`${T.name} é forte demais para isso`);const avg=Math.floor((aS.hp+tS.hp)/2);aS.hp=healLocked(b,s)?Math.min(aS.hp,avg):Math.min(aS.maxHp,avg);tS.hp=healLocked(b,tSide)?Math.min(tS.hp,avg):Math.min(tS.maxHp,avg);
         events.push({k:"heal",side:s,mon:A.name,amount:0,hp:aS.hp,src:"Pain Split"},{k:"sdmg",side:tSide,mon:T.name,amount:0,hp:tS.hp,src:"Pain Split"});say(`${A.name} e ${T.name} dividiram o HP (${avg}).`);return true;}
       if(M.taunt){if(tS.taunt>0)return fail("o alvo já está provocado");tS.taunt=3;say(`${T.name} caiu na provocação: só pode atacar por 3 turnos!`);return true;}
       if(M.encore){const li=tS.lastIdx;if(li<0||tS.encore)return fail("o alvo não tem golpe para repetir");tS.encore={idx:li,n:3};say(`${T.name} ficou preso no bis: só usa ${T.moves[li]?.name} por 3 turnos!`);return true;}
@@ -1345,7 +1369,11 @@
         if(abil(b,tSide).immune.drain)events.push({k:"info",text:`${T.name} não pode ser drenado (${abil(b,tSide).name}).`});
         else heal(b,s,Math.max(1,Math.floor(amount*fx.drain/100*(itemOf(b,s)?.bigRoot||1)*(b.domain?.drainX||1))),events,move.name);
       }
+      const curse=b.domain?.lastCurse&&tSide!==s&&b.domain.side===tSide&&b.domain.idx===b.sides[tSide].active?{f:b.domain.lastCurse,n:b.domain.name}:null;
+      const kinKo=b.domain?.kinKo&&domKin(b,s)?b.domain.kinKo:null,spikes=b.domain?.kinSpikes&&domKin(b,tSide)&&tSide!==s?{f:b.domain.kinSpikes,n:b.domain.name}:null;
       const fainted=checkFaint(b,tSide,events);
+      if(fainted&&curse&&!aS.fainted&&!boss(b,s)){events.push({k:"info",text:`As almas do ${curse.n} cobraram o preço de ${A.name}!`});hurt(b,s,aS.hp-Math.max(1,Math.floor(aS.hp*curse.f)),events,curse.n,true);}
+      if(fainted&&kinKo&&!aS.fainted&&baseSide(tSide)!==baseSide(s))addStage(b,s,kinKo.stat,kinKo.n,events,{src:b.domain?.name||""});
       if(!fainted&&amount>0&&b.domain?.upgrade&&mtype===b.domain.type&&d(100)<=b.domain.upgrade.chance){
         const up=b.domain.upgrade.st;
         if(tS.status===b.domain.status&&canStatus(b,tSide,up)==="already"&&!abil(b,tSide).immune.status.has(up)){tS.status=up;if(up==="tox")tS.tox=1;if(b.domain.lockStatus)tS.stLock=true;events.push({k:"status",side:tSide,mon:T.name,st:up,src:b.domain.name});}
@@ -1356,7 +1384,7 @@
       let flinched=false;
       if(!aS.fainted||!fainted){applySecondary(b,s,move,events,{hit:true,fainted,follow:ctx.selfDone===s});ctx.selfDone=s;}
       if(!fainted){
-        if(fx.flinch&&!itemOf(b,tSide)?.cloak&&!ctx.acted.has(tSide)&&!abil(b,tSide).immune.flinch&&chance(fx.flinch)){tS.flinch=true;flinched=true;}
+        if(fx.flinch&&!itemOf(b,tSide)?.cloak&&!ctx.acted.has(tSide)&&!abil(b,tSide).immune.flinch&&!(b.domain?.kinFlinch&&domKin(b,tSide))&&chance(fx.flinch)){tS.flinch=true;flinched=true;}
         lowHpCheck(b,tSide,events);
         const D=abil(b,tSide);
         if(D.plate&&physical&&amount>0&&!tS.used.plate){tS.used.plate=true;events.push({k:"ability",side:tSide,mon:T.name,name:D.name,text:"segurou o golpe, mas a couraça rachou!"});}
@@ -1387,7 +1415,7 @@
       // ---- itens segurados depois do golpe
       const aIt=itemOf(b,s),dIt=itemOf(b,tSide);
       if(amount>0&&aIt?.drain&&!aS.fainted)heal(b,s,Math.max(1,Math.floor(amount*aIt.drain)),events,aIt.name);
-      if(amount>0&&aIt?.flinch&&!fx.flinch&&!fainted&&!dIt?.cloak&&!ctx.acted.has(tSide)&&!abil(b,tSide).immune.flinch&&chance(aIt.flinch))tS.flinch=true;
+      if(amount>0&&aIt?.flinch&&!fx.flinch&&!fainted&&!dIt?.cloak&&!ctx.acted.has(tSide)&&!abil(b,tSide).immune.flinch&&!(b.domain?.kinFlinch&&domKin(b,tSide))&&chance(aIt.flinch))tS.flinch=true;
       if(amount>0&&dIt&&!tS.fainted){
         if(dIt.groundImmune)useUpItem(b,tSide,events,"estourou");
         else if(dIt.weakPolicy&&hit.mult>=2){useUpItem(b,tSide,events,"ativou");addStage(b,tSide,"atk",dIt.weakPolicy,events,{src:dIt.name});addStage(b,tSide,"spa",dIt.weakPolicy,events,{src:dIt.name});}
@@ -1398,6 +1426,7 @@
       }
       const contact=physical&&!aIt?.pads&&!(aIt?.punch&&isPunch(move));
       if(amount>0&&contact&&dIt?.contactHurt&&!aS.fainted){heldSay(b,tSide,events,"machucou quem encostou");hurt(b,s,Math.max(1,Math.floor(aS.maxHp*dIt.contactHurt)),events,dIt.name);}
+      if(amount>0&&contact&&spikes&&!aS.fainted){events.push({k:"info",text:`${A.name} se feriu nas defesas do ${spikes.n}!`});hurt(b,s,Math.max(1,Math.floor(aS.maxHp*spikes.f)),events,spikes.n);}
       if(amount>0&&aIt?.recoil&&!aS.fainted){heldSay(b,s,events,"cobrou o preço");hurt(b,s,Math.max(1,Math.floor(aS.maxHp*aIt.recoil)),events,aIt.name);}
       if(!aS.fainted)itemPinch(b,s,events);
       // revide da ability do alvo: fração do HP Máximo do atacante ou do dano que entrou
@@ -1460,7 +1489,7 @@
     function applySwitch(b,s,idx,events){
       const side=b.sides[s];
       const fromMs=activeState(b,s);
-      const from=activeMon(b,s).name;
+      const from=activeMon(b,s).name,tired=!fromMs.fainted&&fromMs.hp>0;
       const pass=fromMs.baton?{stages:fromMs.stages.map(x=>({...x})),persist:{...fromMs.persist},sub:fromMs.sub,crit:fromMs.crit}:null;
       if(fromMs.formOn&&fromMs.formBase){b.teams[s][side.active]=fromMs.formBase;fromMs.formOn=false;fromMs.formBase=null;}
       resetVolatile(fromMs);
@@ -1471,6 +1500,8 @@
         if(pass){ns.stages=pass.stages;ns.persist=pass.persist;ns.sub=pass.sub;ns.crit=pass.crit;}
         if(side.passSub){ns.sub=side.passSub;side.passSub=0;events.push({k:"info",text:`${activeMon(b,s).name} recebeu o substituto!`});}}
       onEnter(b,s,events,false);
+      // Terra Partida: quem trocou (sem ser por desmaio) paga 1/8 do HP Máximo
+      {const D=b.domain;if(D?.switchHurt&&tired&&!domAlly(b,s)&&!activeState(b,s).fainted){events.push({k:"info",text:`O chão se abriu embaixo de ${activeMon(b,s).name}!`});hurt(b,s,Math.max(1,Math.floor(activeState(b,s).maxHp*D.switchHurt)),events,D.name);}}
     }
 
     function finish(b,events){

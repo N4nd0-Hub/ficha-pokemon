@@ -1,6 +1,6 @@
 /* ============================================================
    V8 — Domínios (Abilities exclusivas dos Pokémon Apex)
-   Um Domínio por tipo. O primeiro é o Firestorm (Fogo).
+   Um Domínio por tipo, os 18.
    As regras de batalha ficam no motor da Arena
    (arena-rules-v7.js → DOMAINS; arena-engine-v7.js → invokeDomain).
    ============================================================ */
@@ -28,7 +28,21 @@
     {name:"Total Eclipse",type:"Dark",domain:"Domínio do Eclipse",
      description:"Domínio (exclusivo de Pokémon Apex). Ao entrar em campo, invoca o Domínio do Eclipse, que dura até o usuário sair de campo. Golpes do tipo Dark têm +30% de Power. A escuridão tira 15 de Precisão dos inimigos, e nada remove essa perda enquanto o Domínio durar. Sempre que um inimigo errar um golpe, ele fica exposto: o próximo golpe Dark que o acertar é um crítico."},
     {name:"Sovereign Mind",type:"Psychic",domain:"Domínio da Mente",
-     description:"Domínio (exclusivo de Pokémon Apex). Ao entrar em campo, invoca o Domínio da Mente, que dura até o usuário sair de campo. Golpes do tipo Psychic têm +30% de Power. Todos os Pokémon do tipo Psychic em campo têm +50% de Sp. Atk e Sp. Def. Reflect, Light Screen e Aurora Veil duram o dobro enquanto o Domínio estiver ativo, dos dois lados. Inimigos confusos sempre se ferem quando tentam agir, em vez de 50% das vezes."}
+     description:"Domínio (exclusivo de Pokémon Apex). Ao entrar em campo, invoca o Domínio da Mente, que dura até o usuário sair de campo. Golpes do tipo Psychic têm +30% de Power. Todos os Pokémon do tipo Psychic em campo têm +50% de Sp. Atk e Sp. Def. Reflect, Light Screen e Aurora Veil duram o dobro enquanto o Domínio estiver ativo, dos dois lados. Inimigos confusos sempre se ferem quando tentam agir, em vez de 50% das vezes."},
+    {name:"Common Ground",type:"Normal",domain:"Domínio da Igualdade",
+     description:"Domínio (exclusivo de Pokémon Apex). Ao entrar em campo, invoca o Domínio da Igualdade, que dura até o usuário sair de campo. Golpes do tipo Normal têm +30% de Power e acertam Pokémon do tipo Ghost (dano ×1). Nenhum outro golpe recebe STAB, de nenhum dos lados: só os do tipo Normal. Quando o Domínio surge, os estágios de todos os Pokémon em campo voltam a 0."},
+    {name:"Champion's Ring",type:"Fighting",domain:"Domínio da Arena",
+     description:"Domínio (exclusivo de Pokémon Apex). Ao entrar em campo, invoca o Domínio da Arena, que dura até o usuário sair de campo. Golpes do tipo Fighting têm +30% de Power. O usuário e os aliados do tipo Fighting não podem sofrer Flinch, e o Attack deles não pode ser reduzido pelos inimigos. Os golpes de contato deles atravessam Protect e proteções parecidas. Sempre que um deles derruba um inimigo, ganha +1 estágio de Attack."},
+    {name:"Worldbreaker",type:"Ground",domain:"Domínio da Terra Partida",
+     description:"Domínio (exclusivo de Pokémon Apex). Ao entrar em campo, invoca o Domínio da Terra Partida, que dura até o usuário sair de campo. Golpes do tipo Ground têm +30% de Power. Os inimigos perdem a imunidade a Ground, mesmo do tipo Flying, com Levitate ou com Air Balloon, e contam como se estivessem no chão. Quando um inimigo troca de Pokémon, quem entra perde 1/8 do HP Máximo; substituir quem desmaiou não custa nada. Dissipa o Terrain que estiver em campo e impede que outro se forme."},
+    {name:"Phantom Requiem",type:"Ghost",domain:"Domínio das Almas",
+     description:"Domínio (exclusivo de Pokémon Apex). Ao entrar em campo, invoca o Domínio das Almas, que dura até o usuário sair de campo. Golpes do tipo Ghost têm +30% de Power e acertam Pokémon do tipo Normal (dano ×1). Os inimigos não podem recuperar HP de nenhuma forma, nem com itens. Quem derrubar o usuário com um golpe fica com apenas 1/4 do HP que tinha."},
+    {name:"Draconic Sovereignty",type:"Dragon",domain:"Domínio do Dragão Ancestral",
+     description:"Domínio (exclusivo de Pokémon Apex). Ao entrar em campo, invoca o Domínio do Dragão Ancestral, que dura até o usuário sair de campo. Golpes do tipo Dragon têm +30% de Power, e Pokémon do tipo Fairy perdem a imunidade a eles (dano ×1). O usuário e os aliados do tipo Dragon têm +30% de Attack e Sp. Atk. Todo inimigo que entrar em campo perde 1 estágio de Attack e 1 de Sp. Atk."},
+    {name:"Iron Citadel",type:"Steel",domain:"Domínio da Fortaleza de Aço",
+     description:"Domínio (exclusivo de Pokémon Apex). Ao entrar em campo, invoca o Domínio da Fortaleza de Aço, que dura até o usuário sair de campo. Golpes do tipo Steel têm +30% de Power. O usuário e os aliados do tipo Steel não sofrem golpes críticos e recebem −1 QD de dano. Quem acertar um golpe de contato em um deles perde 1/8 do HP Máximo."},
+    {name:"Fairytale Court",type:"Fairy",domain:"Domínio do Conto de Fadas",
+     description:"Domínio (exclusivo de Pokémon Apex). Ao entrar em campo, invoca o Domínio do Conto de Fadas, que dura até o usuário sair de campo. Golpes do tipo Fairy têm +30% de Power, e golpes do tipo Dragon têm −50% de Power. O usuário e os aliados não podem receber condições de status nem Confused, e as que tinham somem. Cada inimigo tem 30% de chance de ficar encantado e perder a ação sempre que for agir."}
   ];
   window.HH_DOMAINS=DOMAINS;
   const add=(list,extra)=>{if(!Array.isArray(list))return;for(const d of DOMAINS){if(list.some(a=>String(a?.name).toLowerCase()===d.name.toLowerCase()))continue;
