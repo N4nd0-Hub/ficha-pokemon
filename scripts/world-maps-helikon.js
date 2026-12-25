@@ -23,7 +23,8 @@
     b.house("palacioH",32,15,["hel-salao",9,14,"up",1]);b.lamps("lampiao",[[31,18],[43,18],[32,27],[42,27],[32,38],[42,38],[24,43],[50,43],[32,52],[42,52],[8,39],[66,39]]);
     b.obj("bandeira",30,16).obj("bandeira",43,16).obj("fonte",35,44).obj("dragaoP",22,18).act(22,18,{t:"sign",say:["AQUI COMEÇA A ROTA DO DRAGÃO","\u201cTodo caminho longo começa com alguém que não sabia voltar.\u201d"]}).act(23,18,{t:"sign",say:["AQUI COMEÇA A ROTA DO DRAGÃO"]}).act(24,18,{t:"sign",say:["AQUI COMEÇA A ROTA DO DRAGÃO"]});
     b.house("centro",22,38,["hel-centro",6,8,"up"],2,"pave").house("loja",46,38,["hel-loja",5,8,"up"],2,"pave").house("estalagem",54,38,"Lotada! Parece que todo mundo resolveu viajar hoje.",2,"pave");
-    b.house("casa0",7,37,["hel-casa-a",5,8,"up"],3,"pave").house("casa1",14,37,"Fechada.",3,"pave").house("casa3",66,37,["hel-casa-b",5,8,"up"],3,"pave").house("casa2",7,54,"Fechada.",2).house("casa0",20,54,"Tem um gato dormindo na soleira.",2).house("casa1",28,54,"Fechada.",2).house("casa4",46,54,"Fechada.",2).house("casa2",54,54,"Fechada.",2).house("casa3",64,54,"Fechada.",0);
+    b.house("casa0",7,37,["hel-casa-a",5,8,"up"],3,"pave").house("casa1",14,37,"Fechada.",3,"pave").house("casa3",66,37,["hel-casa-b",5,8,"up"],3,"pave").house("casa2",7,54,"Fechada.",2).house("casa0",20,54,"Tem um gato dormindo na soleira.",2).house("casa1",28,54,"Fechada.",2).house("casa3",64,54,"Fechada.",0);
+    b.house("teatro",47,54,["hel-teatro",12,20,"up",1],3,"pave");b.obj("cartazC",45,55).obj("cartazC",56,55);for(const x of [45,56])b.act(x,55,{t:"sign",say:["TEATRO DE HELIKON","Concursos Pokémon todos os dias. Entrada livre."]});
     b.obj("banca0",27,46).obj("banca2",45,46).obj("banco",30,48).obj("banco",43,49).obj("vaso",33,47).obj("vaso",42,47);
     b.scatter(["tree0","tree1","tree4"],0,0,76,68,{dx:3,dy:2,p:.8,test:(x,y)=>y<7||y>61||x<4&&(y<37||y>45)||x>71}).scatter(["tree0","tree4","bush0"],5,9,66,52,{dx:4,dy:3,p:.34}).decor(["fl0","fl1","fl2","fl3"],80);
     b.row("cerca",16,60,17).row("cerca",42,60,17);
@@ -33,6 +34,14 @@
     return b.done();};
   DEF["hel-salao"]=()=>{const b=inn("hel-salao","Salão de Helikon",20,16,{sx:9,dw:2,ret:["helikon",36,16],floor:"slab",region:"sylphora",biome:"salao"});b.fill(8,4,4,11,"carpet",1);b.obj("ovo",8,8);for(let x=8;x<12;x++)b.act(x,8,say(["Uma réplica do Ovo do Dragão, talhada em pedra."]));
     for(const x of [1,3,15,17])b.obj("estante",x,3);b.obj("pilar",5,8).obj("pilar",14,8).obj("pilar",5,12).obj("pilar",14,12).obj("planta",1,14).obj("planta",18,14).spot("chest",17,12).npc("anciao",7,10,["Todo treinador que sai pela rota passa aqui primeiro.","Boa sorte. E escreva para a sua mãe."],{face:"right"});return b.done();};
+  /* Teatro: concursos Pokémon (concurso-v8.js) */
+  DEF["hel-teatro"]=()=>{const b=inn("hel-teatro","Teatro de Helikon",26,22,{sx:12,dw:2,ret:["helikon",50,55],floor:"slab",region:"sylphora",biome:"salao"});
+    b.fill(12,9,2,12,"carpet",1).obj("palcoC",8,8);b.obj("planta",6,8).obj("planta",19,8);
+    for(const y of [13,15,17])for(const x of [4,8,15,19])b.obj("fileira",x,y);
+    b.npc("cc_apre",12,9,["…"],{act:"concurso",face:"down"}).npc("cc_juri",16,10,["Elegância é o que sobra quando o golpe termina.","Repetir o mesmo golpe duas vezes? A plateia percebe."],{face:"left"});
+    b.obj("bilheteria",20,20).npc("cc_rec",18,19,["…"],{act:"petiscos",face:"down"});for(const x of [20,21,22])b.act(x,20,{t:"petiscos"});
+    b.obj("cartazC",4,20);b.act(4,20,{t:"concurso"});b.obj("cartazC",9,19);b.act(9,19,{t:"concurso"});
+    b.npc("menino",7,14,["Shhh! Vai começar!"],{face:"up"}).npc("senhora",21,12,["Fruta azedinha deixa o Pokémon mais forte no palco. Minha avó que ensinou."],{face:"left"}).npc("dancarina",5,10,["Um golpe que anima, e logo depois um do mesmo tipo. É aí que a plateia levanta."],{face:"right"});return b.done();};
   centro("hel-centro","sylphora",["helikon",25,39]);loja("hel-loja","sylphora","Loja de Helikon",["helikon",49,39]);
   casa("hel-casa-a","sylphora",["helikon",9,38],0,"senhora",["Meu filho saiu em viagem ontem. Se encontrar ele, diga para usar casaco."]);casa("hel-casa-b","sylphora",["helikon",66,38],1,"cavaleira",["Já fui até o pico mais alto de Dragons Peak. A volta é que é difícil."]);
 

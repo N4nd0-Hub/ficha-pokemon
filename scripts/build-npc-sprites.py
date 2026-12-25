@@ -227,6 +227,10 @@ NPC = {
     "gr_oraculo": D(skin="light", eye="#c45cf0", hair=PINKH, st="long", robe=WHITE, sleeve=WHITE, cloak=PURPL, belt=GOLDR, laurel=GOLDR),
     "gr_sombra": D(skin="pale", eye="#e83048", hair=BLACK, st="long", robe=BLACK, sleeve=SKIN["pale"], cloak=PURP, belt=GREYH, shoe=BLACK, laurel=GREYH),
     "gr_campeao": D(skin="tan", eye="#ffb43c", hair=BROWN, shirt=WHITE, sleeve=SKIN["tan"], tab=GOLDR, cloak=RED_, pants=WHITE, lower=SKIN["tan"], split=36, shoe=GOLDR, belt=GOLDR, laurel=GOLDR),
+    # ---- Teatro de Helikon (concursos)
+    "cc_apre": D(skin="tan", eye="#c45cf0", blush=hx("#e88070"), hair=GOLDR, st="long", robe=PURPL, sleeve=PURPL, belt=GOLDR, flor=PINKH, cloak=PINKH),
+    "cc_rec": D(skin="light", eye="#4a86d8", blush=hx("#ffb0a8"), hair=NAVY, st="bun", shirt=RED_, sleeve=WHITE, tab=RED_, pants=BLACK, lower=BLACK, shoe=BLACK, belt=GOLDR),
+    "cc_juri": D(skin="fair", eye="#6c84a8", hair=GREYH, beard=GREYH, shirt=PURP, sleeve=PURP, pants=GREY, lower=GREY, glass="#2a2834", scarf=GOLDR),
 }
 def render(cid, d, f):
     F = Fig(); c = NPC[cid]; c["fn"](F, d, f, c, 1 if f in (1, 2) else 0, f == 3); im = Image.new("RGBA", (W, H))
