@@ -90,7 +90,7 @@
     return true;
   }
   function size(){const r=el.getBoundingClientRect();if(!r.width||!r.height)return;const dpr=Math.min(3,window.devicePixelRatio||1),W=r.width*dpr,Hh=r.height*dpr;Z=Math.max(1,Math.round(Math.min(W/(r.width<560?300:620),Hh/(r.width<560?320:350))));if(m?.kind==="in"&&m.w*T<W/Z*.62&&m.h*T<Hh/Z*.72)Z++;vw=Math.ceil(W/Z);vh=Math.ceil(Hh/Z);if(cv.width!==vw||cv.height!==vh){cv.width=lc.width=vw;cv.height=lc.height=vh;g.imageSmoothingEnabled=false;}cv.style.width=vw*Z/dpr+"px";cv.style.height=vh*Z/dpr+"px";}
-  function snap(){const hc=H.cam?.(m,vw,vh,Z);if(hc){cam.x=Math.round(hc.x);cam.y=Math.round(hc.y);return;}const W=m.w*T,Hh=m.h*T,cx=Math.round(P.px)+T/2-Math.floor(vw/2),cy=Math.round(P.py)-Math.floor(vh/2)-4+Math.round(vh*(H.lift?.()||0));cam.x=Math.round(W<=vw?(W-vw)/2:Math.max(0,Math.min(W-vw,cx)));cam.y=Math.round(Hh<=vh?(Hh-vh)/2:Math.max(0,Math.min(Hh-vh,cy)));}
+  function snap(){const hc=H.cam?.(m,vw,vh,Z);if(hc){cam.x=Math.round(hc.x);cam.y=Math.round(hc.y);return;}const W=m.w*T,Hh=m.h*T,cx=Math.round(P.px)+T/2-Math.floor(vw/2),cy=Math.round(P.py)-Math.floor(vh/2)-4+Math.round(vh*(H.lift?.()||0));cam.x=Math.round(W<=vw?(W-vw)/2:Math.max(0,Math.min(W-vw,cx)));cam.y=Math.round(Hh<=vh?(Hh-vh)/2:Math.max(0,Math.min(Hh-vh+Math.round(vh*(H.fundo?.()||0)),cy)));}
 
   /* ---------- Pokémon que segue ---------- */
   function follower(){

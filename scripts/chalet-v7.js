@@ -153,7 +153,7 @@
   async function load(){
     if(!inMesa())return;
     try{const r=gmMode()?await mesa().rpc("hh_gm_chalet",gmCred()):await mesa().prpc("hh_chalet_get",{});C.unlocked=true;C.state=norm(r.state);C.rev=Number(r.rev||0);C.loaded=true;C.err="";}
-    catch(e){C.err=e.message||"Sem conexão.";C.loaded=true;}
+    catch(e){C.err=/fetch|network|load failed/i.test(e.message||"")?"Sem conexão com a nuvem. Confira a internet.":e.message||"Sem conexão.";C.loaded=true;}
   }
   /* muda o estado da mesa: pega a versão mais nova, aplica e salva (tenta de novo se alguém mexeu junto) */
   async function mutate(fn){
@@ -533,7 +533,7 @@
   const inGame=()=>!!ST()?.on,canEnter=()=>C.unlocked&&!!C.state&&!!ST()&&inMesa()&&!(TSP()&&(ui.pick||(!C.state.avatars[me()]&&!gmMode())));
   async function enter(){
     if(ui.entering)return;ui.entering=true;const t=ui.after;ui.after="";
-    try{root.hidden=true;document.body.classList.remove("ch7-open");await ST().open();}catch(e){console.error(e);}
+    try{root.hidden=true;document.body.classList.remove("ch7-open");await ST().open();}catch(e){console.error(e);try{ST().close();}catch(q){}}
     ui.entering=false;if(!inGame()){ui.stuck=true;open();return;}
     chores().catch(e=>console.error(e));if(t)api.openOver(t);
   }
@@ -561,9 +561,10 @@
   function close(){if(!root||root.hidden)return;root.hidden=true;ui.picker=null;ui.pick=false;ui.stuck=false;ui.motto=undefined;document.body.classList.remove("ch7-open");clearInterval(timer);clearInterval(open.tick);if(ST()?.on){ST().$.hud();window.hhWorld?.focus?.();}try{document.dispatchEvent(new CustomEvent("hh:render"));}catch(e){}}
   async function act(a,v,w){
     if(a==="close")return close();
+    if(a==="denovo"){ui.stuck=false;C.loaded=false;C.err="";root._html="";open();return;}
     if(a==="tab"){ui.tab=v;ui.picker=null;ui.top=true;render();return;}
     if(a==="picker"){ui.picker=ui.picker===v?null:v;render();return;}
-    if(a==="mesa"){close();mesa()?.open();return;}
+    if(a==="mesa"){close();mesa()?.open({aba:v||"join",volta:()=>{C.loaded=false;open();}});return;}
     if(a==="play"){if(window.hhSitio?.on)close();else play();return;}
     if(a==="pick"){ui.pick=true;render();return;}
     if(a==="pickclose"){ui.pick=false;render();return;}
@@ -863,7 +864,7 @@
   function head(s,k){const S=TSP(),av=S?(avatarOf()||(gmMode()?"lyra":"")):"";return `<header class="cm8-hd">${av?`<button type="button" class="cm8-av" data-ch="pick" title="Trocar visual" aria-label="Trocar visual" style="background-image:url(${stripOf(window.hhRoupa?.dress(av)||av,"w",["down"]).u})"></button>`:""}<h2>${TITLE[k]||`Chalé <small>${esc(LEVELS[s.level].label)}</small>`}</h2><button type="button" class="cm8-close" data-ch="close" aria-label="Fechar">✕</button></header>`;}
   function render(){
     if(!root||root.hidden)return;const over=inGame();root.classList.toggle("over",over);root.classList.toggle("boot",!over&&!C.loaded&&inMesa());const s=C.unlocked?C.state:null;let inner,k="";ui.tab=ALIAS[ui.tab]||ui.tab;if(!VIEW[ui.tab])ui.tab="inicio";
-    if(!inMesa())inner=locked("O Chalé é do grupo inteiro. Entre na <b>Mesa</b> do Mestre para ver.",true);
+    if(!inMesa())inner=locked("Este aparelho ainda não está na <b>Mesa</b> do Mestre. Entre uma vez e ele fica salvo.",true);
     else if(!C.loaded)inner=`<div class="cm8-center"><p class="cm8-card">Abrindo o chalé…</p></div>`;
     else if(C.err&&!C.state)inner=locked(esc(C.err));
     else if(TSP()&&(ui.pick||(!s.avatars[me()]&&!gmMode())))inner=picker(s);
@@ -904,7 +905,7 @@
     if(ok===true){ui.pick=false;ui.top=true;sfx("level");if(!inGame()&&!ui.stuck){setTimeout(enter,700);}burst(ui.rect,["✨","⭐","🎉"],16);try{window.hhChaletGame?.notify?.();}catch(e){}}
   }
   function locked(text,mesaBtn){
-    return `<div class="cm8-center"><div class="cm8-card lock">${ic("chale0",96)}<h2>${mesaBtn?"Chalé":"O Chalé não abriu"}</h2><p>${text}</p>${mesaBtn?btn("Abrir a Mesa","mesa","",{cls:"gold big"}):""}</div></div>`;
+    return `<div class="cm8-center"><div class="cm8-card lock">${ic("chale0",96)}<h2>${mesaBtn?"Chalé":"O Chalé não abriu"}</h2><p>${text}</p>${mesaBtn?`<div class="cm8-mesa">${btn("Já jogo em outro aparelho","mesa","recover",{cls:"gold big"})}${btn("Tenho o código da mesa","mesa","join",{cls:"big"})}</div>`:btn("Tentar de novo","denovo","",{cls:"gold big"})}</div></div>`;
   }
   function paintTimers(){
     if(!root)return;let done=false;

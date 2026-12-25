@@ -358,7 +358,7 @@
         M={...M,gmCode:r.mesa,gm:f("gm").toUpperCase(),gmName:r.name};store(M);toast("Mestre conectado à mesa "+r.name+".");
       }
     }catch(e){ui.err=e.message||String(e);}
-    ui.busy=false;render();paintBtn();
+    ui.busy=false;if(!ui.err&&(kind==="join"||kind==="recover")&&joined()&&ui.volta){const v=ui.volta;ui.volta=null;paintBtn();close();v();return;}render();paintBtn();
   }
   async function leave(){
     if(!confirm("Sair da mesa? A cópia da sua ficha na nuvem é apagada; as fichas deste aparelho continuam aqui."))return;
@@ -400,7 +400,8 @@
     btn.title=!joined()?(isGm()?"Mesa (Mestre)":"Mesa na nuvem: entrar ou criar"):st==="ok"?`Mesa ${M.mesaName}: ficha sincronizada`:st==="err"?"Não consegui enviar a ficha: "+syncErr:"Enviando a ficha para a mesa…";
   }
   const ago=t=>{if(!t)return "ainda não";const s=Math.round((Date.now()-t)/1000);return s<60?"agora há pouco":s<3600?`há ${Math.round(s/60)} min`:`há ${Math.round(s/3600)} h`;};
-  function open(){ui.open=true;root.hidden=false;root.innerHTML="";render();pullGrants();try{document.getElementById("mobileToolsPanel")?.classList.remove("open");}catch(e){}}
+  /* volta: o que fazer depois de entrar na mesa (o Chalé manda abrir ele mesmo) */
+  function open(o){mount();if(!root)return;ui.volta=typeof o?.volta==="function"?o.volta:null;if(o?.aba&&!joined())ui.tab=o.aba;ui.err="";ui.open=true;root.hidden=false;root.innerHTML="";render();pullGrants();try{document.getElementById("mobileToolsPanel")?.classList.remove("open");}catch(e){}}
   function close(){ui.open=false;root.hidden=true;ui.err="";}
   function render(){
     if(!root||root.hidden)return;
@@ -430,7 +431,7 @@
           <label>Nome do jogador<input name="name" maxlength="40" value="${esc(M.name||"")}" placeholder="Quem joga com esta ficha" required></label>
           <small class="ms7-sub">Só para a mesa e o Mestre: não muda o nome do treinador nem nada na ficha.</small>
           <button class="ms7-go" ${ui.busy?"disabled":""}>${ui.busy?"Entrando…":"Entrar na mesa"}</button></form>`
-        :t==="recover"?`<form data-ms="recover" class="ms7-form"><p>Já está numa mesa em outro aparelho? Digite o seu <b>código pessoal</b> para trazer a ficha para cá.</p>
+        :t==="recover"?`<form data-ms="recover" class="ms7-form"><p>Já está numa mesa em outro aparelho? Digite o seu <b>código pessoal</b> para trazer a ficha para cá.</p><p class="ms7-onde">Onde achar: no outro aparelho, abra <b>Central › Mesa</b> e toque em <b>Mostrar código</b>.</p>
           <label>Código pessoal<input name="recover" maxlength="12" autocomplete="off" placeholder="XXXX-XXXX" required></label>
           <button class="ms7-go" ${ui.busy?"disabled":""}>${ui.busy?"Abrindo…":"Abrir minha ficha"}</button></form>`
         :`<form data-ms="create" class="ms7-form"><p>Crie a mesa e passe o código para os jogadores. No <b>Painel do Mestre</b> você vê o time de todos e manda presentes.</p>

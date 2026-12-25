@@ -1,0 +1,29 @@
+/* Chalé no celular — V8 */
+/* janelas da nuvem abrem por cima da Aventura e do Chalé, não atrás */
+.ms7,.hub7,.sb7{z-index:100060!important}.toast{z-index:100070!important}
+.ms7-onde{padding:9px 11px;border-radius:10px;background:#fff1c2;opacity:1!important}
+html body .ms7 :is(.ms7-form p,.ms7-onde,.ms7-onde b,.ms7-form p b,.ms7-sub,.ms7-rec p,.ms7-hint,.ms7-err){font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important;font-size:14px!important;line-height:1.45!important;letter-spacing:0!important;text-transform:none!important}
+.cm8-mesa{display:grid;gap:10px;width:100%;margin-top:4px}.cm8-mesa .cm8-btn{width:100%;min-height:50px}
+@media (max-width:860px){
+  /* o painel usa a tela toda; a barra do topo volta quando ele fecha */
+  .cm8.over{background:rgba(14,18,30,.62)!important}
+  .cm8.over .cm8-panel{top:calc(12px + env(safe-area-inset-top))!important;bottom:calc(134px + env(safe-area-inset-bottom))!important}
+  .cm8-hd{gap:8px;padding:6px 8px 5px 10px}.cm8-hd h2{font-size:16px!important;letter-spacing:-.5px!important;line-height:1.15!important}.cm8-hd h2 small{display:none}
+  body.ch7-open .w8-invite,body.ch7-open .py-canto{display:none!important}
+  /* todos os lugares à vista, sem rolar para o lado */
+  .cm8 .cm8-dock{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px 8px;overflow:visible;padding:9px 9px calc(9px + env(safe-area-inset-bottom))}
+  .cm8 .cm8-dock button{display:grid;grid-template-rows:minmax(0,1fr) 11px;place-items:center;flex:none;width:auto;min-width:0;height:49px;padding:2px 0 3px}
+  .cm8 .cm8-dock button img,.cm8 .cm8-dock button canvas{width:28px!important;height:28px!important}
+  .cm8 .cm8-dock button span{max-width:100%;font:700 8.6px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important;letter-spacing:-.5px!important;white-space:nowrap}
+  .cm8 .cm8-dock em{right:-5px;top:-6px;min-width:16px;height:16px;font-size:11px;line-height:16px}
+  .cm8:not(.over) .cm8-panel{bottom:calc(134px + env(safe-area-inset-bottom))}
+  /* nomes inteiros na barra do topo */
+  .st8 .w8-bar button>span{font-size:7px!important;letter-spacing:-.45px!important;overflow:visible!important}
+}
+@media (max-width:350px){.cm8 .cm8-dock button span{font-size:8px!important}.st8 .w8-bar button>span{font-size:6.4px!important}}
+@media (max-height:480px) and (max-width:950px) and (orientation:landscape){.st8 .w8-invite{top:100px!important;bottom:auto!important}}
+/* deitado: painel de um lado e lugares do outro */
+@media (max-height:480px) and (max-width:950px) and (orientation:landscape){
+  .cm8.over .cm8-panel,.cm8 .cm8-panel{top:10px!important;bottom:10px!important;left:206px!important;right:10px!important;width:auto!important}
+  .cm8 .cm8-dock{left:0!important;right:auto!important;top:0!important;bottom:0!important;width:192px!important;max-width:none;transform:none;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-content:start;overflow:auto!important;display:grid!important}
+}
