@@ -74,7 +74,8 @@
       const atk=Math.floor(Number(A.stats?.[ak]||0)*stageMul(v.sides[mine].stg?.[ak]||0));
       const def=Math.floor(Number(D.stats?.[dk]||0)*stageMul(v.sides[foe].stg?.[dk]||0));
       const oq=qualityOf(atk),dq=qualityOf(def),gap=oq-dq;
-      const mult=defensiveMultiplier(normalizeTypeName(move.type),(D.types||[]).map(normalizeTypeName).filter(Boolean));
+      const dk0=v.domain?.kind||"",dn=baseOf(v.domain?.side)===baseOf(mine),DT=(D.types||[]).map(normalizeTypeName).filter(Boolean),dt=window.hhArenaRules?.domainTypes?.(dk0,normalizeTypeName(move.type),DT,dn)||DT;
+      const mult=DT.length&&!dt.length?1:defensiveMultiplier(normalizeTypeName(move.type),dt);
       if(mult===0)return {label:"imune",title:"O alvo é imune a esse tipo"};
       if(D.abil?.wonder&&!A.abil?.breakImmune&&mult<=1&&!/^struggle$/i.test(move.name||""))return {label:"imune",title:`${D.abil.name}: só golpe super efetivo causa dano`};
       // vários acertos: 2–5 vira 3 fixos (5 no crítico natural), Power somado
@@ -85,7 +86,7 @@
       // STAB = +1 dado da QD; Tera Type (já ativa ou marcada para este turno) = +2
       const mt=normalizeTypeName(move.type),tt=A.tera||gim.tera||"";
       const own=[...(A.types||[]),...(A.origTypes||[])].map(normalizeTypeName);
-      const stab=tt===mt?2:own.includes(mt)?1:0;n+=stab;
+      const stab=dk0==="normal"&&mt!=="Normal"?0:tt===mt?2:own.includes(mt)?1:0;n+=stab;
       const label=qd.split("+").map(x=>`${n}${x}`).join("+")+(hits>1?` ×${hits}`:"");
       return {label,qd,mult,title:`QD ${qd}: Q${oq} do seu ${phys?"ATK":"SP.ATK"} contra Q${dq} da ${phys?"DEF":"SP.DEF"} do alvo · ${n} dado${n>1?"s":""} de Poder${mult>=4?" (×4: +2 dados e +2 degraus)":mult>1?" (×2: +1 dado e +1 degrau)":mult<=.25?" (×¼: −2 dados e −2 degraus)":mult<1?" (×½: −1 dado e −1 degrau)":""}${stab?" · STAB +1 dado":""}${hits>1?` · ${hits} acertos, cada um rola o próprio dano (2–5 = 3 fixos, 5 no Crítico Natural)`:""}`};
     }catch(e){return null;}
@@ -831,10 +832,17 @@
     grass:{ico:"🌿",sum:"Golpes Grass +30%, o time cura 1/8 por rodada, os inimigos não trocam e o roubo de vida cura o dobro."},
     ice:{ico:"❄",sum:"Granizo sem fim, golpes Ice +30%, Pokémon Ice com +50% de Defense e Sp. Def, e congelar fica mais fácil e dura mais."},
     dark:{ico:"🌑",sum:"Golpes Dark +30%, inimigos com −15 de Precisão, e quem errar leva crítico do próximo golpe Dark."},
-    psychic:{ico:"🔮",sum:"Golpes Psychic +30%, Pokémon Psychic com +50% de Sp. Atk e Sp. Def, barreiras duram o dobro e inimigo confuso sempre se fere."}};
+    psychic:{ico:"🔮",sum:"Golpes Psychic +30%, Pokémon Psychic com +50% de Sp. Atk e Sp. Def, barreiras duram o dobro e inimigo confuso sempre se fere."},
+    normal:{ico:"⚪",sum:"Golpes Normal +30% e acertam Ghost, só eles recebem STAB, e os estágios de todos voltam a zero."},
+    fighting:{ico:"🥊",sum:"Golpes Fighting +30%. O dono e os aliados Fighting não hesitam, atravessam Protect e ganham Attack quando derrubam alguém."},
+    ground:{ico:"⛰",sum:"Golpes Ground +30% e acertam até quem voa. O inimigo que trocar perde 1/8 do HP, e nenhum Terrain se forma."},
+    ghost:{ico:"👻",sum:"Golpes Ghost +30% e acertam Normal, os inimigos não recuperam HP, e quem derrubar o dono paga caro."},
+    dragon:{ico:"🐉",sum:"Golpes Dragon +30% e acertam Fairy, aliados Dragon com +30% de Attack e Sp. Atk, e o inimigo que entra perde 1 estágio dos dois."},
+    steel:{ico:"⚙",sum:"Golpes Steel +30%. O dono e os aliados Steel não levam crítico, sofrem −1 QD e ferem quem encosta."},
+    fairy:{ico:"🧚",sum:"Golpes Fairy +30%, Dragon −50%, o time do dono não pega condições, e o inimigo tem 30% de chance de perder a ação."}};
   const W_ICON={rain:"🌧",sun:"☀",sand:"🌪",hail:"🧊",snow:"❄"};
   const SRC_LABEL={evade:"o cansaço de tanto esquivar",psn:"o veneno",tox:"o veneno (Toxic)",brn:"a queimadura",dbrn:"a queimadura profunda",sand:"a tempestade de areia",hail:"o granizo",cnf:"a confusão",recoil:"o recuo"};
-  const CANT={slp:"está dormindo.",frz:"está congelado!",par:"está paralisado e não conseguiu se mover!",flinch:"hesitou e não atacou!",cnf:"está confuso e se feriu!",powder:"é imune a golpes de pó.",recharge:"precisa recarregar!",web:"está preso nas teias e perdeu a rodada!"};
+  const CANT={slp:"está dormindo.",frz:"está congelado!",par:"está paralisado e não conseguiu se mover!",flinch:"hesitou e não atacou!",cnf:"está confuso e se feriu!",powder:"é imune a golpes de pó.",recharge:"precisa recarregar!",web:"está preso nas teias e perdeu a rodada!",charm:"ficou encantado e perdeu a ação!"};
   function pushLog(events){
     for(const ev of events){
       let line="",cls="";
@@ -1897,7 +1905,7 @@
   /* estado do campo para os efeitos em pixel art (field-fx-v8.js) */
   function fxData(){try{const v=B.view,mine=mySide(),foe=mine==="p1"?"p2":"p1";
     const S=k=>{const f=v.sides[k]?.field||{},h=v.sides[k]?.hazards||{};return {reflect:f.reflect>0,light:f.light>0,veil:f.veil>0,tailwind:f.tailwind>0,royal:f.royal>0,rocks:!!h.rocks,spikes:h.spikes||0,web:!!h.web,tspikes:h.tspikes||0};};
-    const dm=v.domain;return JSON.stringify({me:S(mine),foe:S(foe),trick:(v.sides.p1?.trick||0)>0,terrain:v.terrain?.kind||"",domain:dm?{kind:dm.kind,side:String(dm.side||"").startsWith(mine)?"me":"foe"}:null});}catch(e){return "{}";}}
+    const dm=B.intro?null:v.domain;/* o cenário só se abre depois do "VS" */return JSON.stringify({me:S(mine),foe:S(foe),trick:(v.sides.p1?.trick||0)>0,terrain:v.terrain?.kind||"",domain:dm?{kind:dm.kind,side:String(dm.side||"").startsWith(mine)?"me":"foe"}:null});}catch(e){return "{}";}}
   function fieldChips(){
     const v=B.view;let h="";
     if(v.terrain){const U=TER_UI[v.terrain.kind];if(U)h+=`<b class="ar7-chip ter-${esc(v.terrain.kind)}">${U.ico} ${U.name} <small>${v.terrain.turns}</small></b>`;}

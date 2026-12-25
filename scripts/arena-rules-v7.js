@@ -569,8 +569,27 @@
     // missCrit: o inimigo que erra leva crítico do próximo golpe do tipo
     "total eclipse":{kind:"dark",type:"Dark",name:"Domínio do Eclipse",powerPct:30,foeAcc:15,missCrit:true},
     // screens2: barreiras gastam um turno a cada duas rodadas; cnfHurt: inimigo confuso sempre se fere
-    "sovereign mind":{kind:"psychic",type:"Psychic",name:"Domínio da Mente",powerPct:30,statBuff:{stats:["spa","spd"],mult:1.5},screens2:true,cnfHurt:true}
+    "sovereign mind":{kind:"psychic",type:"Psychic",name:"Domínio da Mente",powerPct:30,statBuff:{stats:["spa","spd"],mult:1.5},screens2:true,cnfHurt:true},
+    // stabOnly: só golpes do tipo recebem STAB; pierce: o tipo acerta quem seria imune (×1); flatten: zera os estágios ao surgir
+    "common ground":{kind:"normal",type:"Normal",name:"Domínio da Igualdade",powerPct:30,stabOnly:"Normal",pierce:{type:"Normal",def:"Ghost"},flatten:true},
+    // kin*: valem para o dono e para os aliados do tipo; koStage: estágio de quem derruba alguém
+    "champion's ring":{kind:"fighting",type:"Fighting",name:"Domínio da Arena",powerPct:30,kinFlinch:true,kinGuard:["atk"],kinPierceProtect:true,kinKo:{stat:"atk",n:1}},
+    // groundAll: o inimigo conta como no chão; switchHurt: preço de trocar de Pokémon
+    "worldbreaker":{kind:"ground",type:"Ground",name:"Domínio da Terra Partida",powerPct:30,groundAll:true,switchHurt:1/8,blockTerrain:true},
+    // noHeal: o inimigo não recupera HP; lastCurse: quem derruba o dono fica com essa fração do HP que tinha
+    "phantom requiem":{kind:"ghost",type:"Ghost",name:"Domínio das Almas",powerPct:30,noHeal:true,pierce:{type:"Ghost",def:"Normal"},lastCurse:1/4},
+    // allyOnly: o bônus de atributo é só do lado do dono; foeEntry: estágios de quem entra do outro lado
+    "draconic sovereignty":{kind:"dragon",type:"Dragon",name:"Domínio do Dragão Ancestral",powerPct:30,statBuff:{stats:["atk","spa"],mult:1.3,allyOnly:true},pierce:{type:"Dragon",def:"Fairy"},foeEntry:[["atk",-1],["spa",-1]]},
+    "iron citadel":{kind:"steel",type:"Steel",name:"Domínio da Fortaleza de Aço",powerPct:30,kinNoCrit:true,kinDice:1,kinSpikes:1/8},
+    // ward: o lado do dono não pega status e se cura; charm: % de o inimigo perder a ação
+    "fairytale court":{kind:"fairy",type:"Fairy",name:"Domínio do Conto de Fadas",powerPct:30,ward:true,charm:30,weaken:{types:["Dragon"],pct:50}}
   };
+  /* tipos do alvo que contam contra um golpe, com o Domínio em campo (sem o tipo que daria imunidade) */
+  function domainTypes(kind,mtype,types,foe){
+    const P={normal:["Normal","Ghost"],ghost:["Ghost","Normal"],dragon:["Dragon","Fairy"]}[kind];
+    if(P&&P[0]===mtype)return types.filter(t=>t!==P[1]);
+    return kind==="ground"&&mtype==="Ground"&&foe?types.filter(t=>t!=="Flying"):types;
+  }
   /* Revide: o que o atacante sofre ao atingir o dono da ability.
      "Quando atingido por golpe físico, o atacante perde 1/8 da Vida" → fração do HP Máximo de quem atacou;
      "devolve 50% do dano recebido" → fração do dano que entrou; "o atacante perde 1 estágio de Speed". */
@@ -785,7 +804,7 @@
     "water veil":a=>{a.immune.status.add("brn");a.immune.status.add("dbrn");}
   };
 
-  const api={parseScale,parseEntryTurn,canon,moveCond,MECHANICS,parseMove,parseAbility,parseStages,statusKeys,weatherKey,STAT_LABEL,STATUS_LABEL,WEATHER_LABEL,TERRAIN_LABEL,TERRAIN_MOVES,key,SEMI_HIT,MECH};
+  const api={domainTypes,parseScale,parseEntryTurn,canon,moveCond,MECHANICS,parseMove,parseAbility,parseStages,statusKeys,weatherKey,STAT_LABEL,STATUS_LABEL,WEATHER_LABEL,TERRAIN_LABEL,TERRAIN_MOVES,key,SEMI_HIT,MECH};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;
   else root.hhArenaRules=api;
 })(typeof window!=="undefined"?window:globalThis);
