@@ -73,3 +73,11 @@ body.ch7-open .st8 :is(.st8-hot,.st8-build,.st8-cats,.w8-pad,.w8-hint,.w8-mini,.
 .st8-opt .fim{display:none}
 @media (max-width:699px){.st8.cats{--trb:186px}.st8.cats :is(.st8-hot,.w8-bar){display:none}.st8.cats .st8-opt{left:12px;right:12px;width:max-content;max-width:calc(100% - 24px);transform:none}.st8-opt .fim{display:grid;flex:none;order:-1;border-color:#181a24;background:#4fae5c;color:#0d2412}.st8.cats .w8-hint{display:none}.st8-cats{left:12px;transform:none}.st8-cats button{min-height:38px}}
 @media (min-width:700px){.st8-opt.so{display:none}}
+/* Mestre: barra da Pá para demolir plantação e o aviso antes do canteiro inteiro */
+.st8-opt.baixo{width:max-content;bottom:calc(var(--trb) + 8px)}.st8:has(.st8-opt.baixo:not([hidden])) .w8-hint{bottom:calc(var(--trb) + 66px)}
+.st8-opt .mst{flex:none;padding:7px 8px;background:#c4313f;color:#fff;font:400 11px/1 "Silkscreen",monospace!important}
+.st8-demo p{margin:0 0 14px!important}.st8-demo>div{display:flex;justify-content:flex-end;gap:14px;padding:3px}
+.st8-demo button{min-height:44px;padding:6px 16px;border:0;border-radius:0;background:#fffdf3;color:#1d1f29;font:400 13px/1.2 "Silkscreen",monospace;box-shadow:0 -3px 0 #181a24,0 3px 0 #181a24,-3px 0 0 #181a24,3px 0 0 #181a24,inset -3px -3px 0 #d9c49e;cursor:pointer}
+.st8-demo button.no{background:#c4313f;color:#fff;box-shadow:0 -3px 0 #181a24,0 3px 0 #181a24,-3px 0 0 #181a24,3px 0 0 #181a24,inset 3px 3px 0 #f0808a,inset -3px -3px 0 #7c1a26}
+.st8-card:has(.st8-demo){border-radius:0;border:0;box-shadow:0 -4px 0 #181a24,0 4px 0 #181a24,-4px 0 0 #181a24,4px 0 0 #181a24,inset 4px 4px 0 #fff,inset -4px -4px 0 #d9c49e}.st8-card:has(.st8-demo) header button{border-radius:0}.st8-card:has(.st8-demo) header b{font:400 16px/1.2 "Silkscreen",monospace!important}
+@media (max-width:699px){.st8-opt.baixo{gap:6px}.st8-opt.baixo button{padding:2px 8px}.st8-opt.baixo .mst{font-size:0!important;padding:0;width:8px;height:30px}}

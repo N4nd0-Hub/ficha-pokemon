@@ -12,7 +12,7 @@ html[data-sheet-mode="pokedex"] .sheet>.full-pokedex-hardware{border:24px solid!
 html[data-sheet-mode="pokedex"] .sheet>.full-pokedex-hardware::before,html[data-sheet-mode="pokedex"] .sheet>.full-pokedex-hardware::after{display:none!important}
 html[data-sheet-mode="pokedex"] .full-pokedex-hardware .full-pokedex-camera{width:90px!important;height:90px!important;margin:-9px 0 -6px!important;border:0!important;border-radius:0!important;background:var(--px-lente) center/100% 100% no-repeat!important;box-shadow:none!important;filter:none!important}
 html[data-sheet-mode="pokedex"] .full-pokedex-hardware .full-pokedex-camera::before,html[data-sheet-mode="pokedex"] .full-pokedex-hardware .full-pokedex-camera::after{display:none!important}
-html[data-sheet-mode="pokedex"] .full-pokedex-hardware .full-pokedex-camera.is-speaking{animation:pxFala .3s steps(2) infinite}@keyframes pxFala{50%{filter:brightness(1.45)}}
+html[data-sheet-mode="pokedex"] .full-pokedex-hardware .full-pokedex-camera.is-speaking{animation:pxFala .3s ease-in-out infinite}@keyframes pxFala{50%{filter:brightness(1.45)}}
 html[data-sheet-mode="pokedex"] .full-pokedex-hardware .full-pokedex-led{width:27px!important;height:27px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:var(--px-led-r) center/27px 27px no-repeat!important}
 html[data-sheet-mode="pokedex"] .full-pokedex-hardware .full-pokedex-led.led-yellow{background-image:var(--px-led-y)!important}html[data-sheet-mode="pokedex"] .full-pokedex-hardware .full-pokedex-led.led-green{background-image:var(--px-led-g)!important}
 html[data-sheet-mode="pokedex"] .full-pokedex-hardware .full-pokedex-speaker{width:78px!important;height:51px!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:var(--px-som) center/78px 51px no-repeat!important}html[data-sheet-mode="pokedex"] .full-pokedex-speaker i{display:none!important}
@@ -69,18 +69,18 @@ html[data-sheet-mode="pokedex"] #dexDevice{margin:0;grid-template-columns:minmax
 #dexDevice .dex-screen-grid{display:none;background:var(--px-grade) 0 0/72px 72px}
 #dexDevice .dex-screen[data-modo=raio] .dex-cena,#dexDevice .dex-screen[data-modo=tamanho] .dex-cena{display:none}#dexDevice .dex-screen[data-modo=raio] .dex-screen-grid,#dexDevice .dex-screen[data-modo=tamanho] .dex-screen-grid{display:block}
 #dexDevice .dex-sprite-wrap{inset:36px 12px 34px;border:0;background:none;padding:0;cursor:pointer;display:block}
-#dexDevice .dex-sprite{object-position:50% 100%;filter:drop-shadow(0 6px 0 rgba(10,8,20,.35));animation-timing-function:steps(6)}
+#dexDevice .dex-sprite{object-position:50% 100%;filter:drop-shadow(0 6px 0 rgba(10,8,20,.35));will-change:transform}
 #dexDevice .dex-screen[data-modo=raio] .dex-sprite{filter:grayscale(1) brightness(.75) contrast(1.7) sepia(1) hue-rotate(150deg) saturate(5)}
 #dexDevice .dex-screen[data-modo=raio] .dex-screen-grid i{position:absolute;left:50%;top:50%;width:270px;height:270px;margin:-135px;background:repeating-radial-gradient(circle,transparent 0 42px,#1c5068 42px 45px);opacity:.8}
-#dexDevice .dex-screen[data-modo=raio] .dex-screen-grid i::after{content:"";position:absolute;inset:0;background:conic-gradient(#3cb4f066,transparent 60deg);border-radius:50%;animation:pxGira 4s steps(24) infinite}@keyframes pxGira{to{transform:rotate(1turn)}}
+#dexDevice .dex-screen[data-modo=raio] .dex-screen-grid i::after{content:"";position:absolute;inset:0;background:conic-gradient(#3cb4f066,transparent 60deg);border-radius:50%;animation:pxGira 4s linear infinite}@keyframes pxGira{to{transform:rotate(1turn)}}
 #dexDevice .dex-screen[data-modo=tamanho] .dex-sprite-wrap{inset:36px 8px 34px 42%}#dexDevice .dex-screen[data-modo=tamanho] .dex-sprite{height:var(--alto,100%);top:auto;bottom:0;min-height:18px}
 .dex-regua{position:absolute;inset:36px 0 34px;pointer-events:none}.dex-regua i{position:absolute;left:0;right:0;height:3px;background:repeating-linear-gradient(90deg,#2c6c84 0 9px,transparent 9px 15px)}.dex-regua b{position:absolute;left:10px;bottom:4px;font:400 12px var(--pf);color:#8ce4ff;font-style:normal}.dex-regua img{position:absolute;left:19%;bottom:0;image-rendering:pixelated;min-height:12px}.dex-regua p{position:absolute;left:12px;bottom:8px;margin:0;color:#8ce4ff;font:400 13px var(--pf)}
 #dexDevice .dex-screen-hud{z-index:4;font:400 15px var(--pf);color:#fff;text-shadow:2px 2px #0b0f18;left:10px;right:10px}
 #dexDevice .dex-hud-flags .flag{border:0;background:#0b0f18;padding:3px 7px;font:400 12px var(--pf);text-shadow:none}
 #dexDevice .dex-screen-status{z-index:4;background:#0b0f18;font:400 13px var(--pf);padding:6px}
 #dexDevice .dex-scanline{height:9px;background:#b4f0ff;box-shadow:0 -9px 0 #3cb4f066,0 9px 0 #3cb4f066;z-index:4}
-.dex-sprite-wrap.pulo{animation:pxPulo .5s steps(8)}@keyframes pxPulo{30%{transform:translateY(-27px)}60%{transform:none}78%{transform:translateY(-9px)}}
-.dex-coracao{position:absolute;left:calc(50% + var(--x));top:24%;width:27px;height:24px;background:var(--px-coracao) 0 0/100% 100%;animation:pxCor 1s steps(9) both;pointer-events:none}@keyframes pxCor{0%{opacity:0;transform:translateY(12px)}20%{opacity:1}100%{opacity:0;transform:translateY(-54px)}}
+.dex-sprite-wrap.pulo{animation:pxPulo .5s ease-out}@keyframes pxPulo{30%{transform:translateY(-27px)}60%{transform:none}78%{transform:translateY(-9px)}}
+.dex-coracao{position:absolute;left:calc(50% + var(--x));top:24%;width:27px;height:24px;background:var(--px-coracao) 0 0/100% 100%;animation:pxCor 1s ease-out both;pointer-events:none}@keyframes pxCor{0%{opacity:0;transform:translateY(12px)}20%{opacity:1}100%{opacity:0;transform:translateY(-54px)}}
 #dexDevice .dex-bezel-foot{margin-top:9px;gap:12px}#dexDevice .dex-red-button{width:33px;height:33px;border:0;border-radius:0;padding:0;background:var(--px-led-r) center/36px no-repeat;cursor:pointer}#dexDevice .dex-red-button:active{filter:brightness(.7)}
 .dex-modos{display:flex;gap:3px;flex:1;justify-content:center}#dexDevice .dex-grill{display:block;width:54px;height:42px;background:var(--px-grelha) center/54px 42px no-repeat}
 /* comandos */

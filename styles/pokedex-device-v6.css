@@ -727,7 +727,7 @@ html[data-sheet-mode="pokedex"] .dex-device.is-folded:not([hidden]){grid-templat
   @keyframes dexOpenLidStacked{from{transform:rotateX(70deg);opacity:.3}to{transform:none;opacity:1}}
 
   /* Escaneamento: silhueta, linha de varredura e revelação. */
-  .dex-screen.is-scanning .dex-sprite{animation:dexReveal 1.15s steps(18) both}
+  .dex-screen.is-scanning .dex-sprite{animation:dexReveal 1.15s linear both}
   .dex-screen.is-scanning .dex-scanline{animation:dexScan 1.15s linear both}
   .dex-screen.is-scanning .dex-screen-grid{animation:dexGridPulse .38s ease-in-out 3}
   @keyframes dexReveal{
