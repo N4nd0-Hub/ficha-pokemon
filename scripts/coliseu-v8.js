@@ -75,7 +75,7 @@
     const wait=v=>setTimeout(()=>{if(ui.col===v&&!v.card){v.late=1;c.render();}},7000);
     async function ask(f){
       const v=ui.col;if(v?.kind!=="friend"||v.st!=="view")return;Object.assign(v,{st:"wait",f,did:"c"+Math.random().toString(36).slice(2,10)});c.render();
-      const card=await mine().catch(()=>null);if(ui.col!==v)return;if(tell("inv",{did:v.did,f,card,dx:c.duel?.dex()},v.id)===false){v.off=1;v.st="view";c.render();return;}
+      const card=await mine().catch(()=>null);if(ui.col!==v)return;if(tell("inv",{did:v.did,f,card,dx:c.duel?.dex(),tn:c.duel?.vale?.(v.name,f)?1:0},v.id)===false){v.off=1;v.st="view";c.render();return;}
       clearTimeout(timer);timer=setTimeout(()=>{if(ui.col===v&&v.st==="wait"){tell("cancel",{did:v.did},v.id);mod(null);c.toast(`${v.name} não respondeu.`);}},45000);
     }
     function close(){const v=ui.col;if(!v)return;clearTimeout(timer);if(v.st==="wait")tell("cancel",{did:v.did},v.id);if(v.st==="inv")tell("no",{did:v.did},v.id);mod(null);}
@@ -93,7 +93,7 @@
       const did=/^c[a-z0-9]{3,10}$/.test(p.did||"")?p.did:"";if(!did)return;
       if(p.op==="inv"){
         const same=v?.kind==="friend"&&v.id===id&&v.st==="view";if(ui.fighting||ui.raid||(v&&!same)||root.hhArena?.busy){tell("no",{did,busy:1},id);return;}
-        const q={kind:"friend",id,name:String(o.name).replace(/^♛ /,"").slice(0,18),st:"inv",did,f:FMT[p.f]?+p.f:6,dx:p.dx,card:root.hhPubCard.clean(p.card)};sfx("encounter");
+        const q={kind:"friend",id,name:String(o.name).replace(/^♛ /,"").slice(0,18),st:"inv",did,f:FMT[p.f]?+p.f:6,dx:p.dx,tn:p.tn?1:0,card:root.hhPubCard.clean(p.card)};sfx("encounter");
         const show=()=>{if(ui.fighting||(ui.col&&ui.col!==v))return;W().stop();mod(q);clearTimeout(timer);timer=setTimeout(()=>{if(ui.col===q)mod(null);},46000);};
         if(same||(!c.blocked()&&!W().talking))show();else W().call(`<b>${esc(q.name)}</b> quer batalhar com você`,"Ver cartão",show,40000);return;
       }
@@ -113,7 +113,7 @@
       const box=(t,body,acts)=>`<div class="ex7-modal" role="dialog" aria-label="${esc(t)}"><div class="ex7-card pc8-box"><b class="pc8-t">${esc(t)}</b>${body}<div class="ex7-acts">${acts}</div></div></div>`;
       if(v.kind==="npc")return box(`${M[v.k].n} aceita o desafio`,root.hhPubCard.html(v.card)+(v.err?`<p class="pc8-wait">A PokéAPI não respondeu. Tente de novo.</p>`:""),B("no","Agora não","ghost")+(v.err?B("retry","Tentar de novo","primary"):B("npc",v.foes?"Batalhar":"Carregando…","primary",v.foes?"":"disabled")));
       const card=v.card?root.hhPubCard.html(v.card):`<p class="pc8-wait">${v.off?"Você está invisível para a mesa. Apareça para desafiar alguém.":v.late?"O cartão não chegou. Seu amigo pode precisar recarregar a página.":"Buscando o cartão…"}</p>`;
-      if(v.st==="inv")return box(`${v.name} quer batalhar: ${FMT[v.f]}`,card,B("no","Recusar","ghost")+B("yes","Aceitar","primary"));
+      if(v.st==="inv")return box(`${v.tn?"Torneio: ":""}${v.name} quer batalhar: ${FMT[v.f]}`,card,B("no","Recusar","ghost")+B("yes","Aceitar","primary"));
       if(v.st==="wait")return box(`Esperando ${v.name} responder`,card,B("no","Cancelar","ghost"));
       return box(v.name,card,B("no","Fechar","ghost")+(v.off?"":[1,3,6].map(f=>B("ask",FMT[f][0].toUpperCase()+FMT[f].slice(1),"primary",`data-v="${f}"`)).join("")));
     }
@@ -121,7 +121,7 @@
       const v=ui.col;if(!v)return;if(a==="col-no")close();else if(a==="col-npc")fightNpc(v);else if(a==="col-retry")open(v.k);else if(a==="col-ask"&&FMT[val])ask(+val);
       else if(a==="col-yes"&&v.st==="inv"){tell("yes",{did:v.did,dx:c.duel?.dex()},v.id);versus(v,"p2");}
     }
-    return {talk,peer,mural,friend,modal,click,name:n=>M[n.ar]?.n||"",hint:a=>a?.t==="mural"?"Desafiar amigo":""};
+    return {talk,peer,mural,friend,desafia(o,f){friend(o);if(ui.col?.id===o.id)ask(f);},modal,click,name:n=>M[n.ar]?.n||"",hint:a=>a?.t==="mural"?"Desafiar amigo":""};
   };
 })(typeof window!=="undefined"?window:globalThis);
 if(typeof module!=="undefined")module.exports=globalThis.hhColiseuData;
