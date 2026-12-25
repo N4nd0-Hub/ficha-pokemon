@@ -1,0 +1,34 @@
+/* cozinhar à mão (scripts/cozinha-v8.js) */
+.cz8{position:fixed;inset:0;z-index:100050;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;background:#2a1810;color:#fff6e4;font:600 15px/1.35 var(--s,Inter,sans-serif);user-select:none;-webkit-user-select:none;touch-action:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.cz8 header{display:flex;align-items:center;gap:14px;padding:8px 10px 8px 16px;background:#4c2c1e;border-bottom:4px solid #241822;box-shadow:inset 0 3px #784a2a}
+.cz8 header b{font:400 clamp(14px,2vw,20px)/1.1 Silkscreen,monospace;color:#ffe88c;overflow-wrap:anywhere}
+.cz8-pips{display:flex;gap:5px;margin-left:auto}
+.cz8-pips i{width:16px;height:12px;background:#784a2a;box-shadow:0 0 0 2px #241822}
+.cz8-pips i.on{background:#fff6e4}.cz8-pips i.ok{background:#7cc848;box-shadow:0 0 0 2px #241822,inset 0 3px #c8f08c}.cz8-pips i.top{background:#ffd84c;box-shadow:0 0 0 2px #241822,inset 0 3px #fff6b4}
+.cz8 button{font:inherit;color:#3c2216;background:#f6dcaa;border:0;box-shadow:0 0 0 3px #241822,inset 0 3px #fff2d4,inset 0 -3px #e0ba7c;min-height:44px;min-width:44px;padding:4px 10px;cursor:pointer}
+.cz8 button:hover{background:#fff2d4}.cz8 button:focus-visible{outline:3px solid #64b4e8;outline-offset:3px}.cz8 button:disabled{opacity:.45;cursor:default}
+.cz8 button.gold{background:#ffd84c;box-shadow:0 0 0 3px #241822,inset 0 3px #fff6b4,inset 0 -3px #eaa82c}
+.cz8 header button{margin:3px}
+.cz8-cv{position:relative;min-height:0;overflow:hidden;background:#b87c4c}
+.cz8-cv canvas{display:block;width:100%;height:100%;image-rendering:pixelated;outline:0;cursor:pointer;touch-action:none}
+.cz8-hint{display:flex;align-items:center;justify-content:center;gap:6px 16px;flex-wrap:wrap;min-height:64px;padding:10px 14px;background:#4c2c1e;border-top:4px solid #241822;box-shadow:inset 0 3px #784a2a;text-align:center}
+.cz8-hint b{font:400 17px/1.1 Silkscreen,monospace;color:#ffe88c}
+.cz8-hint.in{animation:cz8in .3s steps(5)}
+@keyframes cz8in{from{transform:translateY(16px);opacity:0}}
+.cz8-tray{display:flex;gap:9px;padding:10px 14px;background:#6c4028;border-top:4px solid #241822;overflow-x:auto;touch-action:pan-x;justify-content:safe center}
+.cz8-tray[hidden]{display:none}.cz8-tray button{flex:none;display:grid;place-items:center;height:52px;min-width:52px}
+.cz8-tray img{image-rendering:pixelated;max-height:42px;width:auto}
+.cz8-tray button.on{background:#c8f08c;box-shadow:0 0 0 3px #241822,inset 0 3px #fff,inset 0 -3px #7cc848}
+.cz8-pop{position:absolute;transform:translate(-50%,-50%);font:400 clamp(20px,3.4vw,38px)/1 Silkscreen,monospace;color:#fff;white-space:nowrap;pointer-events:none;text-shadow:3px 0 #241822,-3px 0 #241822,0 3px #241822,0 -3px #241822,3px 3px #241822,-3px 3px #241822;animation:cz8pop .9s steps(12) forwards}
+.cz8-pop.top{color:#ffd84c}.cz8-pop.low{color:#ff9c84}
+@keyframes cz8pop{0%{transform:translate(-50%,-20%) scale(.6)}18%{transform:translate(-50%,-60%) scale(1.12)}30%{transform:translate(-50%,-60%) scale(1)}75%{opacity:1}100%{transform:translate(-50%,-130%);opacity:0}}
+.cz8-st{display:flex;gap:6px;font-size:38px;line-height:1}
+.cz8-st i{font-style:normal;color:#784a2a;text-shadow:0 3px #241822}.cz8-st i.on{color:#ffd84c;animation:cz8st .45s var(--d) steps(8) backwards}
+@keyframes cz8st{0%{transform:scale(0) rotate(-90deg)}60%{transform:scale(1.35)}}
+@media (prefers-reduced-motion:reduce){.cz8 *{animation-duration:.01s!important;animation-delay:0s!important}.cz8-pop{animation:cz8fade .9s forwards!important;animation-duration:.9s!important;transform:translate(-50%,-60%)}}
+@keyframes cz8fade{70%{opacity:1}100%{opacity:0}}
+@media (max-width:560px){.cz8-hint{font-size:14px}.cz8 header{padding-left:12px;gap:8px}.cz8-pips i{width:11px}}
+/* receitas da cozinha: o prato e o botão de deixar no fogo */
+.cm8-duo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:stretch}
+.cm8-duo>.cm8-btn,.cm8-duo>button:last-child{height:100%}
+.cm8-rec .est{color:#c98a12;letter-spacing:1px;font-style:normal;margin-left:6px}

@@ -238,16 +238,23 @@
     const q=recOf(id),S=ST();if(!q||!S||cooks(C.state)[i]||(q.mill||0)>pr(C.state,"moinho"))return;const c=WK.cost(q.c,S.store);if(!c){toast("Falta ingrediente na Despensa.");return;}
     if(!await S.stock(c)){toast("Alguém usou esses ingredientes primeiro.");return;}const back={};for(const k in c)back[k]=-c[k];let ok=false;
     try{ok=await mutate(s=>{if(cooks(s)[i])return false;setCook(s,i,{rec:id,by:me(),byName:myName(),start:Date.now(),end:Date.now()+q.h*H*fire(s)});say(s,`${myName()} foi para o fogão: ${recName(q)}.`);});}catch(e){await S.stock(back);throw e;}
-    if(ok!==true)await S.stock(back);else{sfx("select");burst(ui.rect,["🍳","✨"],8);}
+    if(ok!==true){await S.stock(back);return false;}sfx("select");return true;
+  }
+  /* cozinhar à mão: as estrelas encurtam a espera; com três, sai na hora e rende uma porção a mais */
+  const HAND={1:.6,2:.3,3:0};
+  function cookHand(i){
+    const c=cooks(C.state)[i],q=c&&recOf(c.rec),K=window.hhCozinha;if(!q||!K||c.by!==me()||c.q||Date.now()>=c.end)return;const st=c.start,h=C.state.residents.find(r=>r.trab?.k==="cozinha"),t=(state.pokemon||[]).find(p=>(p.storageGroup||"team")==="team");
+    K.open(q.id,{nome:recName(q),mon:Number(h?.pokemonId||h?.id||t?.pokemonId||0),frase:n=>n===3?`Pronto na hora${q.meal?", e o time come com mais gosto":q.happy&&!q.mill?" e no capricho":", com uma porção a mais"}!`:n===2?"Falta bem pouco no fogo.":"Vai ficar pronto mais cedo.",
+      done:n=>mutate(s=>{const o=cooks(s)[i];if(!o||o.start!==st||o.by!==me()||o.q)return false;const now=Date.now();o.q=n;o.end=Math.min(o.end,now+Math.round((o.end-now)*HAND[n]));}).catch(()=>toast("Não deu para salvar as estrelas. O prato segue no tempo normal.")),close:()=>{render();}});
   }
   const recOf=id=>WK.RECIPES.find(x=>x.id===id)||WK.DISHES.find(x=>x.id===id),fire=s=>(helper(s)?.7:1)*(pr(s,"cozinha")?.75:1);
   const recName=q=>q.n||itemName(q.out[0]);
   async function cookClaim(i){
-    let got=null;await mutate(s=>{const c=cooks(s)[i];if(!c||Date.now()<c.end)return false;const q=recOf(c.rec);if(!q){setCook(s,i,null);return;}if(!q.meal&&c.by!==me())return false;got=q;setCook(s,i,null);if(q.meal){s.meal={day:BRT().day,by:c.byName,ate:{}};say(s,`${c.byName} serviu um banquete na cozinha!`);}});
-    if(!got)return;sfx("level");if(got.meal){toast("Banquete na mesa! Cada um pode comer uma vez hoje.");return;}if(got.mill){window.hhFood?.store(got);toast(`${got.n} foi para a sua Mochila. Coma na exploração ou aqui na cozinha.`);return;}if(got.happy){feed(got.happy);toast(`${recName(got)}: Felicidade +${got.happy} para o seu time.`);return;}give(got.out[0],got.out[1]);toast(`${recName(got)} ×${got.out[1]} foi para a Bolsa.`);
+    let got=null,extra=0;await mutate(s=>{const c=cooks(s)[i];if(!c||Date.now()<c.end)return false;const q=recOf(c.rec);if(!q){setCook(s,i,null);return;}if(!q.meal&&c.by!==me())return false;got=q;extra=Number(c.q)===3?1:0;setCook(s,i,null);if(q.meal){s.meal={day:BRT().day,by:c.byName,ate:{},...(extra?{q:1}:{})};say(s,`${c.byName} serviu um banquete na cozinha!`);}});
+    if(!got)return;sfx("level");if(got.meal){toast("Banquete na mesa! Cada um pode comer uma vez hoje.");return;}if(got.mill){window.hhFood?.store(got,1+extra);toast(`${got.n}${extra?" ×2":""} foi para a sua Mochila. Coma na exploração ou aqui na cozinha.`);return;}if(got.happy){const n=got.happy+extra*2;feed(n);toast(`${recName(got)}: Felicidade +${n} para o seu time.`);return;}const n=got.out[1]+extra;give(got.out[0],n);toast(`${recName(got)} ×${n} foi para a Bolsa.`);
   }
   function feed(n){for(const p of (state.pokemon||[]).filter(p=>(p.storageGroup||"team")==="team"))try{window.hhLife?.addHappy(p,n);}catch(e){}try{saveState();renderAll();}catch(e){}}
-  async function eatMeal(){let ok=false;await mutate(s=>{const m=s.meal;if(!m||m.day!==BRT().day||m.ate?.[myKey()])return false;m.ate={...(m.ate||{}),[myKey()]:1};ok=true;});if(ok){feed(5);sfx("heal");}return ok;}
+  async function eatMeal(){let ok=false;await mutate(s=>{const m=s.meal;if(!m||m.day!==BRT().day||m.ate?.[myKey()])return false;m.ate={...(m.ate||{}),[myKey()]:1};ok=5+(m.q?2:0);});if(ok){feed(ok);sfx("heal");}return ok;}
   /* tirar da Despensa para a Bolsa, e guardar frutas da Bolsa nela */
   const pantryItem=k=>k==="leite"?"moomoo-milk":k==="mel"?"honey":k[0]==="f"&&WK.FR.includes(k.slice(1))?k.slice(1)+"-berry":"";
   async function pantryTake(k,n){const it=pantryItem(k),q=Math.min(n,Number(ST()?.store?.[k]||0));if(!it||q<1)return;if(await ST().stock({[k]:-q})){give(it,q);sfx("coin");}else toast("Alguém pegou primeiro.");}
@@ -580,8 +587,10 @@
       else if(a==="workoff"){await settle();await setWork(v,"");}
       else if(a==="wseed"){await setSeed(v);ST()?.autoWork();}
       else if(a==="cook"){await cookStart(Number(w),v);ui.picker=null;}
+      else if(a==="cookh"){if(await cookStart(Number(w),v)){ui.picker=null;cookHand(Number(w));}}
+      else if(a==="cookgo")cookHand(Number(v));
       else if(a==="cookget")await cookClaim(Number(v));
-      else if(a==="eat"){if(await eatMeal())toast("Que banquete! Felicidade +5 para todo o seu time.");}
+      else if(a==="eat"){const n=await eatMeal();if(n)toast(`Que banquete! Felicidade +${n} para todo o seu time.`);}
       else if(a==="ptake")await pantryTake(v,Number(w));
       else if(a==="pput")await pantryPut(v,Number(w));
       else if(a==="upgrade"){if(confirm(`Reformar o chalé por ₽ ${LEVELS[(C.state?.level||0)+1].cost.toLocaleString("pt-BR")} (sai do seu dinheiro)?`))await upgrade();}
@@ -771,14 +780,15 @@
   /* ---- cozinha ---- */
   /* pratos que você carrega, e as receitas do Moinho */
   function dishBag(){const F=window.hhFood;if(!F)return "";const L=F.list(),A=F.active();if(!L.length&&!A.length)return "";return sec("Seus pratos",`${A.length?`<p class="good">Agora: ${A.map(a=>`${esc(F.FX[a.k].n)} (${fmt(a.end-Date.now())})`).join(", ")}</p>`:""}<div class="cm8-list">${L.map(({q,n})=>row(ic("ic_"+q.id,44),`${esc(q.n)} ×${n}`,esc(F.text(q)),btn("Comer","dish",q.id,{cls:"gold"}))).join("")}</div>`);}
-  function dishRecs(s,i,st,need){const lv=pr(s,"moinho"),F=window.hhFood;if(!F)return "";return WK.DISHES.map(q=>`<button type="button" class="cm8-rec" data-ch="cook" data-v="${q.id}" data-w="${i}" ${lv>=q.mill&&WK.cost(q.c,st)?"":"disabled"}>${ic("ic_"+q.id,44)}<span><b>${esc(q.n)}</b><small>${lv<q.mill?`Precisa do Moinho no nível ${q.mill}`:`${esc(F.text(q))} · ${fmt(q.h*H*fire(s))}`}</small></span><em class="mats">${need(q.c)}</em></button>`).join("");}
+  function dishRecs(s,i,st,need){const lv=pr(s,"moinho"),F=window.hhFood;if(!F)return "";return WK.DISHES.map(q=>`<div class="cm8-duo"><button type="button" class="cm8-rec" data-ch="cookh" data-v="${q.id}" data-w="${i}" ${lv>=q.mill&&WK.cost(q.c,st)?"":"disabled"}>${ic("ic_"+q.id,44)}<span><b>${esc(q.n)}${est_(q)}</b><small>${lv<q.mill?`Precisa do Moinho no nível ${q.mill}`:`${esc(F.text(q))} · ${fmt(q.h*H*fire(s))}`}</small></span><em class="mats">${need(q.c)}</em></button>${fogo_(q,i,lv>=q.mill&&WK.cost(q.c,st))}</div>`).join("");}
+  const est_=q=>{const n=window.hhCozinha?.best(q.id,0)||0;return n?`<i class="est" title="Seu melhor: ${n} de 3 estrelas">${"★".repeat(n)}${"☆".repeat(3-n)}</i>`:"";},fogo_=(q,i,ok)=>btn("Deixar no fogo","cook",q.id,{w:i,off:!ok});
   function kitchenTab(s){
     const now=Date.now(),st=ST()?.store||{},day=BRT().day,m=s.meal?.day===day?s.meal:null,nice=q=>q.ic?ic(q.ic,44):q.mill?ic("ic_"+q.id,44):item(q.out[0],44);
     const need=c=>Object.entries(c).map(([k,n])=>{const h=k==="f"?WK.fruits(st).reduce((a,q)=>a+q[1],0):Number(st[k]||0);return `<i class="${h>=n?"ok":""}" title="${esc(WK.PN[k])}">${ic("ic_"+(k==="f"?"fruta":k),24)}${Math.min(h,n)}/${n}</i>`;}).join("");
     const keys=[...WK.PANTRY,...WK.PANTRY2.filter(k=>st[k]||pr(s,"moinho")),...WK.FR.map(WK.fk)];
-    return `${m?row(ic("h_dining",48),`Banquete de ${esc(m.by)}`,m.ate?.[myKey()]?"Você já comeu hoje.":"Felicidade +5 para todo o seu time",m.ate?.[myKey()]?"":btn("Comer","eat","",{cls:"gold"}),"good"):""}
-      ${dishBag()}${sec("Fogão",cooks(s).map((c,i)=>{const q=c&&recOf(c.rec);if(c&&q){const ok=now>=c.end,my=q.meal||c.by===me();return row(nice(q),`${esc(recName(q))}${q.out&&q.out[1]>1?` ×${q.out[1]}`:""}`,ok?(my?"Pronto!":`Pronto. Esperando ${esc(c.byName)}.`):`${esc(c.byName)} está cozinhando · ${timer_(c.end)}`,ok&&my?btn(q.meal?"Servir":q.happy&&!q.mill?"Comer":"Pegar","cookget",i,{cls:"gold"}):"",ok?"good":"");}
-        return ui.picker===`c${i}`?`<div class="cm8-recs">${WK.RECIPES.map(q=>`<button type="button" class="cm8-rec" data-ch="cook" data-v="${q.id}" data-w="${i}" ${WK.cost(q.c,st)?"":"disabled"}>${nice(q)}<span><b>${esc(recName(q))}${q.out&&q.out[1]>1?` ×${q.out[1]}`:""}</b><small>${q.meal?"Felicidade +5 para o time de cada um":q.happy?`Felicidade +${q.happy} para o seu time`:""}${q.meal||q.happy?" · ":""}${fmt(q.h*H*fire(s))}</small></span><em class="mats">${need(q.c)}</em></button>`).join("")}${dishRecs(s,i,st,need)}</div>`:row(ic("h_stove",44),`Boca ${i+1}`,"Livre",btn("Cozinhar","picker",`c${i}`,{cls:"gold"}));}).join("")+(helper(s)?`<p class="good">${esc(s.residents.find(r=>r.trab?.k==="cozinha").name)} cuida do fogo: 30% mais rápido.</p>`:""))}
+    return `${m?row(ic("h_dining",48),`Banquete de ${esc(m.by)}`,m.ate?.[myKey()]?"Você já comeu hoje.":`Felicidade +${m.q?7:5} para todo o seu time`,m.ate?.[myKey()]?"":btn("Comer","eat","",{cls:"gold"}),"good"):""}
+      ${dishBag()}${sec("Fogão",`<p>Toque na receita para cozinhar à mão. Quanto mais estrelas, mais cedo fica pronto. Com três, sai na hora e rende mais.</p>`+cooks(s).map((c,i)=>{const q=c&&recOf(c.rec);if(c&&q){const ok=now>=c.end,my=q.meal||c.by===me();return row(nice(q),`${esc(recName(q))}${q.out&&q.out[1]>1?` ×${q.out[1]}`:""}`,ok?(my?"Pronto!":`Pronto. Esperando ${esc(c.byName)}.`):`${esc(c.byName)} está cozinhando · ${timer_(c.end)}`,ok&&my?btn(q.meal?"Servir":q.happy&&!q.mill?"Comer":"Pegar","cookget",i,{cls:"gold"}):!ok&&c.by===me()&&!c.q&&window.hhCozinha?btn("Fazer à mão","cookgo",i,{cls:"gold"}):"",ok?"good":"");}
+        return ui.picker===`c${i}`?`<div class="cm8-recs">${WK.RECIPES.map(q=>`<div class="cm8-duo"><button type="button" class="cm8-rec" data-ch="cookh" data-v="${q.id}" data-w="${i}" ${WK.cost(q.c,st)?"":"disabled"}>${nice(q)}<span><b>${esc(recName(q))}${q.out&&q.out[1]>1?` ×${q.out[1]}`:""}${est_(q)}</b><small>${q.meal?"Felicidade +5 para o time de cada um":q.happy?`Felicidade +${q.happy} para o seu time`:""}${q.meal||q.happy?" · ":""}${fmt(q.h*H*fire(s))}</small></span><em class="mats">${need(q.c)}</em></button>${fogo_(q,i,WK.cost(q.c,st))}</div>`).join("")}${dishRecs(s,i,st,need)}</div>`:row(ic("h_stove",44),`Boca ${i+1}`,"Livre",btn("Cozinhar","picker",`c${i}`,{cls:"gold"}));}).join("")+(helper(s)?`<p class="good">${esc(s.residents.find(r=>r.trab?.k==="cozinha").name)} cuida do fogo: 30% mais rápido.</p>`:""))}
       ${sec("Despensa",`<div class="cm8-pantry">${keys.map(k=>{const n=Number(st[k]||0),it=pantryItem(k),o=it?ownQ(it):0;return `<div class="${n?"":"zero"}">${stArt(k,34)}<b>${n}</b><small>${esc(stName(k).replace(/ Berry$/,""))}</small>${it?`<span>${btn("Pegar","ptake",k,{w:1,cls:"mini",off:!n})}${btn(`Guardar${o?` (${o})`:""}`,"pput",k,{w:o||1,cls:"mini",off:!o})}</span>`:""}</div>`;}).join("")}</div>`)}`;
   }
   function jobsTab(s){

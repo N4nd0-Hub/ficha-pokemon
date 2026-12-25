@@ -297,7 +297,7 @@
   function look(){A().ui.pick=true;A().openOver("inicio");}
   function badges(){let n=0;try{n=(ensureTrainerData().badges||[]).filter(b=>b?.earned).length;}catch(e){}W().say("",[n?`Suas ${n} insígnias merecem uma vitrine dessas.`:"Ainda tem espaço para a primeira insígnia."]);}
   function meal(p){if(p.k!=="z-cozinha"){W().say("",["Mesa posta."]);return;}const s=A().state,q=s.meal,day=A().BRT().day;if(!q||q.day!==day){W().say("Mesa da cozinha",["Vazia. Um Banquete feito no fogão junta todo mundo aqui."],v=>{if(v==="y")A().openOver("cozinha");},[["y","Ver receitas"],["n","Agora não"]]);return;}
-    if(q.ate?.[A().myKey()]){W().say("Mesa da cozinha",[`Que banquete! ${q.by} caprichou.`]);return;}A().eatMeal().then(ok=>{if(ok)W().say("",[`Você e seu time comeram o banquete de ${q.by}. Felicidade +5 para todo o time!`],()=>W().emote("😄"));});}
+    if(q.ate?.[A().myKey()]){W().say("Mesa da cozinha",[`Que banquete! ${q.by} caprichou.`]);return;}A().eatMeal().then(ok=>{if(ok)W().say("",[`Você e seu time comeram o banquete de ${q.by}. Felicidade +${ok} para todo o time!`],()=>W().emote("😄"));});}
   function target(m,x,y){if(!C||C.m!==m)return null;const k=y*m.w+x,p=C.OCC.get(k);if(p)return p;return C.WL.get(k)||null;}
   const actOf=p=>{while(p&&p.below&&!USE[p.o.t]&&!p.o.act&&!SIT.has(p.o.t))p=p.below;return p;};
   function use(m,x,y,a){
