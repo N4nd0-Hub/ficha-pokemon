@@ -26,6 +26,8 @@
   root.hhFood={...rules,FX,text,eat,
     /* prato pronto vai para o Inventário (por nome, como os itens da mesa) */
     store(q,n=1){root.hhTrainerInventory?.add({name:q.n,icon:"🍲",category:"other",desc:`Prato do Chalé. ${text(q)}.`,price:600},n);save();},
+    /* tira um prato do Inventário sem comer (concursos) */
+    gasta(id){const q=D().find(x=>x.id===id),it=q&&find(q)[0];if(!it)return false;it.qty=Number(it.qty)-1;if(it.qty<1){const L=inv();L.splice(L.indexOf(it),1);}save();return true;},
     list:()=>D().map(q=>({q,n:find(q).reduce((a,i)=>a+Number(i.qty),0)})).filter(o=>o.n>0),
     active:()=>live(T().comida,Date.now()),has:k=>has(T().comida,k,Date.now()),boost:()=>boost(T().comida,Date.now()),give(k,ms){const t=T();t.comida=add(t.comida,k,ms,Date.now());save();}};
 })(typeof window!=="undefined"?window:globalThis);
