@@ -5594,7 +5594,8 @@ const COMBAT_ARENAS={
   city:{label:"Cidade"},
   mountain:{label:"Montanha"},
   ocean:{label:"Oceano"},
-  coliseum:{label:"Coliseu"}
+  coliseum:{label:"Coliseu"},
+  quadra:{label:"Quadra de terra"}
 };
 
 function normalizeCombatArena(value){

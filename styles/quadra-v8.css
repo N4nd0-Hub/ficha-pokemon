@@ -1,0 +1,8 @@
+/* quadra do Chalé: cartão do desafio por cima do jogo, e a entrada da batalha */
+.qd8{position:absolute;inset:0;z-index:60;color:#181a24;font:500 15px/1.4 var(--s,Inter,sans-serif)}.qd8 .pc8-t{color:#181a24}
+.st8.lutando{visibility:hidden}
+.qd8-veu{position:fixed;inset:0;z-index:100040;display:grid;grid-template-rows:1fr 1fr;pointer-events:none;overflow:hidden}
+.qd8-veu i{background:#181a24;transform:translateX(-101%);animation:qd8in .55s steps(14) forwards}.qd8-veu i:first-child{border-bottom:5px solid #fffdf4;background:#c8403c}.qd8-veu i:last-child{border-top:5px solid #fffdf4;--d:1;animation-name:qd8in2}
+.qd8-veu.out i{transform:none;animation:qd8up .5s steps(12) forwards}.qd8-veu.out i:last-child{animation-name:qd8dn}
+@keyframes qd8in{to{transform:none}}@keyframes qd8in2{from{transform:translateX(101%)}to{transform:none}}@keyframes qd8up{to{transform:translateY(-102%)}}@keyframes qd8dn{to{transform:translateY(102%)}}
+@media (prefers-reduced-motion:reduce){.qd8-veu i{animation-duration:.01s!important}}
