@@ -34,3 +34,11 @@ def bilheteria(): c = CC(80, 78); b = 74; bk(c, 4, 75, b, 22, 9, WOOD); c.box(4,
 reg("bilheteria", bilheteria(), 3, 1, 4, 74)
 def cartazC(): c = CC(34, 56); b = 52; c.box(4, b - 46, 29, b - 8, GOLD[2]); c.box(6, b - 44, 27, b - 10, ROXO[3]); star_(c, 16.5, b - 32, 8, GOLD[1]); c.box(9, b - 20, 24, b - 19, "#fff6e4"); c.box(11, b - 16, 22, b - 15, "#fff6e4"); [c.line(x, b - 8, x + d, b, WOOD[2], 2) for x, d in ((9, -3), (23, 3))]; c.ring(OUTW); c.eshadow(17, b, 12, 3, 70); return c
 reg("cartazC", cartazC(), 1, 1)
+# ---- cinturão de campeão da quadra: grande (painel) e pequeno (em cima do nome)
+def cinturao(): 
+    c = CC(76, 36); y = 18; c.poly([(2, y - 6), (74, y - 6), (74, y + 7), (2, y + 7)], VELU[2]); c.box(2, y - 6, 73, y - 5, VELU[0]); c.box(2, y + 6, 73, y + 7, VELU[4]); [c.box(x, y - 1, x + 1, y + 1, GOLD[1]) for x in (5, 9, 13, 62, 66, 70)]
+    for x in (21, 55): c.ell(x, y, 7, 9, GOLD); c.ell(x, y, 4.4, 6, flat5("#d8483c")); c.dot(x - 1, y - 3, "#ffffff")
+    c.ell(38, y, 15, 16, GOLD); c.ell(38, y, 12, 13, P("#fff6b4", "#ffe070", "#f0b838", "#c88424", "#94581c", "#4c280c")); c.ell(38, y, 8.6, 8.6, flat5("#2a2430")); c.ell(38, y, 7.2, 7.2, flat5("#fffdf6")); m = (((c.xx - 38) / 7.2) ** 2 + ((c.yy - y) / 7.2) ** 2 < 1) & (c.yy < y); c.put(m, "#e0393e"); c.box(31, y - 1, 45, y, "#2a2430"); c.ell(38, y, 2.6, 2.6, flat5("#2a2430")); c.ell(38, y, 1.5, 1.5, flat5("#ffffff")); c.ring(OUTW); return c
+reg("ic_cinturao", cinturao(), 3, 1)
+def cinturinho(): c = CC(24, 14); c.box(1, 4, 22, 9, VELU[2]); c.box(1, 4, 22, 4, VELU[0]); c.ell(12, 7, 5.4, 5.4, GOLD); c.box(10, 6, 13, 8, "#e0393e"); c.dot(11, 6, "#ffffff"); c.ring(OUTW); return c
+reg("cinturinho", cinturinho(), 1, 1)

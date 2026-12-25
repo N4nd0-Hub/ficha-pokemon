@@ -672,7 +672,7 @@
     return {x:ax+(bx-ax)*PAN.k,y:ay+(by-ay)*PAN.k};
   }
   /* quadra de batalha (quadra-v8.js) */
-  let QUAD=null;const QD=()=>QUAD=QUAD||(root&&window.hhQuadra?.({esc,toast,sfx,save,host:()=>root.querySelector(".w8-wrap"),name:()=>HOOKS.name(),state:()=>A().state,mutate:f=>A().mutate(f),blocked:()=>!on||hidden()||!!ui.modal||!!ui.pory||!S.loaded||!!CA()?.editing}))||null;
+  let QUAD=null;const QD=()=>QUAD=QUAD||(root&&window.hhQuadra?.({esc,toast,sfx,save,host:()=>root.querySelector(".w8-wrap"),name:()=>HOOKS.name(),state:()=>A().state,mutate:f=>A().mutate(f),load:()=>A().load(),trainer,gm:()=>!!gm(),blocked:()=>!on||hidden()||!!ui.modal||!!ui.pory||!S.loaded||!!CA()?.editing}))||null;
   const HOOKS={
     open:()=>on,blocked:()=>!on||hidden()||!!ui.modal||!!ui.pory||!S.loaded||!!CA()?.editing||!!QUAD?.ocupado||!!window.hhNatal?.on,ghost:()=>!!window.hhParty?.hidden&&gm(),gm,fighting:()=>!!QUAD?._.ui.fighting,
     channel:()=>on?`hh-sitio-${mesa()?.state?.mesa||mesa()?.state?.gmCode||""}`:"",
@@ -689,12 +689,12 @@
     /* toque: árvore alta conta pela base */
     pick(m,x,y){if(m.casa){const r=RS.find(q=>q.map===m.id&&Math.round(q.px/T)===x&&Math.abs(q.py/T-y-.5)<1.1);return r?[x,Math.round(r.py/T)]:CA().pick(m,x,y);}for(const j of [0,1,2]){const o=OCC.get((y+j)*m.w+x);if(o&&(j===0||o.a[3]>40+j*12))return [x,y+j];}const v=cell(x,y);if(v?.t==="c"||v?.t==="q"||(v&&/martelo|pa/.test(ui.tool)))return [x,y];if(RS.some(q=>q.map===m.id&&Math.round(q.px/T)===x&&Math.abs(q.py/T-y-.5)<1.1))return [x,Math.round(RS.find(q=>Math.round(q.px/T)===x).py/T)];return null;},
     water(m,{surf,fish}){const su=!surf&&surfer(),O=[];if(fish)O.push(["fish",`Pescar (${EX()?.fishVida?.()||4} de Vida)`]);if(su)O.push(["surf",`Surfar com ${su.name}`]);const go=v=>{if(v==="fish"){if(EX()&&!EX().tireFish())return;hud();setTimeout(()=>W().fish(1),40);}else if(v==="surf")setTimeout(()=>W().surf(su),40);};if(O.length===1){go(O[0][0]);return;}if(O.length)W().say("",["O que fazer?"],go,[...O,["no","Nada"]]);},
-    onMap(m){if(m.id==="sitio")setTimeout(oi,900);PORY?.onMap();baseMap=null;refresh();hud();window.hhNatal?.aviso();},tick(dt,m){stepRes(dt,m);if(m.quadra&&clock-(HOOKS.qd||0)>.6){HOOKS.qd=clock;QD()?.passo();}if(!m.casa&&POOL.size)nadadores(dt,m);},onMini:hud,onRun:hud,semRoda:()=>toast("Aqui dentro é a pé. As rodas voltam lá fora."),onPeers(){hud();vilaSync();QUAD?.peers();},
+    onMap(m){if(m.id==="sitio")setTimeout(oi,900);PORY?.onMap();baseMap=null;refresh();hud();window.hhNatal?.aviso();setTimeout(()=>QD()?.acerta(),3000);},tick(dt,m){stepRes(dt,m);if(m.quadra&&clock-(HOOKS.qd||0)>.6){HOOKS.qd=clock;QD()?.passo();}if(!m.casa&&POOL.size)nadadores(dt,m);},onMini:hud,onRun:hud,semRoda:()=>toast("Aqui dentro é a pé. As rodas voltam lá fora."),onPeers(){hud();vilaSync();QUAD?.peers();},
     people:vilaPeople,npcName:n=>n.nm||(n.id==="vendedor"?"Feirante":""),npcAct(a){if(a==="feira")fairModal();else if(a==="academia"||a==="lab")A().openOver(a);},
     leave(k){if(k==="sair"){close();return;}if(k==="casa"){sfx("page");CA().go();}else if(k==="fora"){sfx("page");W().enter("sitio",52,31,"down",{door:1});}},
     friend(o){W().say(o.name,["Oi! Bora trabalhar?"],v=>{if(v==="d")QD()?.friend(o);else W().emote("👋");},[["n","Acenar"],["d","Desafiar"]]);},
-    peer(k,p,o){if(k==="trade")window.hhTrade?.sync();else if(k==="duel")QD()?.peer(p,o);else if(k==="farm")fromPeer(p);else if(k==="home"){A().load().then(()=>{syncRes();refresh();hud();}).catch(()=>{});}else if(k==="movel")CA()?.peerUse?.(p);else if(k==="say")W().call(`<b>${esc(o.name)}</b>: ${esc(String(p.s||"").slice(0,140))}`,"",null,7000);},
-    ...H_draw,ents(E,q,m){H_draw.ents(E,q,m);PORY?.ents(E,q,m);if(m.quadra)QUAD?.ents(E,q,m);}
+    peer(k,p,o){if(k==="trade")window.hhTrade?.sync();else if(k==="duel")QD()?.peer(p,o);else if(k==="tn")QD()?.avisoTn(p,o);else if(k==="farm")fromPeer(p);else if(k==="home"){A().load().then(()=>{syncRes();refresh();hud();}).catch(()=>{});}else if(k==="movel")CA()?.peerUse?.(p);else if(k==="say")W().call(`<b>${esc(o.name)}</b>: ${esc(String(p.s||"").slice(0,140))}`,"",null,7000);},
+    ...H_draw,ents(E,q,m){H_draw.ents(E,q,m);PORY?.ents(E,q,m);QUAD?.ents(E,q,m);}
   };
   /* onde o treinador parou, por mesa: o Chalé reabre ali */
   const mesaId=()=>String(mesa()?.state?.mesa||mesa()?.state?.gmCode||"");
@@ -723,5 +723,5 @@
   function menuMap(){const f=A()?.state?flags():{},k=JSON.stringify(f);if(!mm||k!==mk){const old=window.hhSitioFlags;window.hhSitioFlags=f;mm=window.hhWorldDefs.sitio();window.hhSitioFlags=old;mk=k;mb=mm.solid.slice();mm.key=k;}return mm;}
   const menuScene=()=>{const m=menuMap();return {m,D:compose(m,mb)};};
   document.addEventListener("hh:sitio-icons",()=>{thumb.c?.clear();if(on){refresh();hud();}});
-  window.hhSitio={missions:()=>S.loaded?missions():null,missGet,lotCrops,reflag(){refresh();},open,close,rebase,stock,autoWork,role,arrive:()=>deliverPosts(),$:{hud,modal,closeModal},get store(){return S.store;},icon,info:info_,buildObra,deliver,pull,menuScene,draw:H_draw,step:stepRes,sync:syncRes,wxAt,natal,skyNow,dayTk,get on(){return on;},_:{look:()=>HOOKS.look(),S,ui,refresh,grown,durOf,probe,use,change,pull,flush,BUILD,OBRAS,neu,goal,canBuild,hud,get COV(){return COV;},get RS(){return RS;},get OCC(){return OCC;},hits,order,wxAt,set wx(v){fakeWx=v;}}};
+  window.hhSitio={missions:()=>S.loaded?missions():null,missGet,lotCrops,reflag(){refresh();},open,close,rebase,stock,autoWork,role,arrive:()=>deliverPosts(),$:{hud,modal,closeModal},get store(){return S.store;},icon,info:info_,buildObra,deliver,pull,menuScene,draw:H_draw,step:stepRes,sync:syncRes,wxAt,natal,skyNow,dayTk,get on(){return on;},_:{look:()=>HOOKS.look(),QD:()=>QD(),S,ui,refresh,grown,durOf,probe,use,change,pull,flush,BUILD,OBRAS,neu,goal,canBuild,hud,get COV(){return COV;},get RS(){return RS;},get OCC(){return OCC;},hits,order,wxAt,set wx(v){fakeWx=v;}}};
 })();
