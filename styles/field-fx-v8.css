@@ -95,10 +95,10 @@
 .ar7-p.s-domain.k-ghost i{border-color:#a4f0ff;background:radial-gradient(circle at 50% 40%,#e4fcff 0 20%,#5cb4ff 20% 45%,#2c1c5c 45%);box-shadow:none}
 .ar7-p.s-domain.k-ghost b{color:#e4fcff;text-shadow:0 2px 0 #120c2c}.ar7-p.s-domain.k-ghost small{color:#c4bcf0}
 .ar7-chip.dom-ghost{background:linear-gradient(90deg,#120c2c,#443080);border-color:#a4f0ff;color:#fff;box-shadow:none}
-.ar7-p.s-domain.k-dragon{border-color:#fff0b0;background:linear-gradient(90deg,#4c1420,#a43c40 45%,#f0a04c);box-shadow:0 0 0 3px #4c1420}
-.ar7-p.s-domain.k-dragon i{border-color:#fff0b0;background:conic-gradient(#ffd860 0 60deg,#a43c40 0 120deg,#ffd860 0 180deg,#a43c40 0 240deg,#ffd860 0 300deg,#a43c40 0);box-shadow:none}
-.ar7-p.s-domain.k-dragon b{color:#fff4c4;text-shadow:0 2px 0 #4c1420}.ar7-p.s-domain.k-dragon small{color:#ffe08c}
-.ar7-chip.dom-dragon{background:linear-gradient(90deg,#4c1420,#a43c40);border-color:#fff0b0;color:#fff;box-shadow:none}
+.ar7-p.s-domain.k-dragon{border-color:#e4b4ff;background:linear-gradient(90deg,#14062c,#5424a4 45%,#a45cf0);box-shadow:0 0 0 3px #14062c}
+.ar7-p.s-domain.k-dragon i{border-color:#e4b4ff;background:radial-gradient(circle at 34% 66%,#54309c 0 16%,#ffe4ff 18% 25%,transparent 27%),linear-gradient(45deg,transparent 0 42%,#d078ff 43% 57%,transparent 58%),#14062c;animation:none;box-shadow:none}
+.ar7-p.s-domain.k-dragon b{color:#ffffff;text-shadow:0 2px 0 #14062c}.ar7-p.s-domain.k-dragon small{color:#e4c4ff}
+.ar7-chip.dom-dragon{background:linear-gradient(90deg,#14062c,#5424a4);border-color:#e4b4ff;color:#fff;box-shadow:none}
 .ar7-p.s-domain.k-steel{border-color:#e8f4ff;background:linear-gradient(90deg,#1e2836,#566478 45%,#a4b4c8);box-shadow:0 0 0 3px #1e2836}
 .ar7-p.s-domain.k-steel i{border-color:#e8f4ff;background:repeating-conic-gradient(#d4e0ec 0 22deg,#566478 22deg 45deg);box-shadow:none}
 .ar7-p.s-domain.k-steel b{color:#ffffff;text-shadow:0 2px 0 #1e2836}.ar7-p.s-domain.k-steel small{color:#d4e0ec}
