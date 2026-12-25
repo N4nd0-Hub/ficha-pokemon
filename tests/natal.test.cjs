@@ -1,0 +1,3 @@
+const test=require("node:test"),assert=require("node:assert");const {P,ITENS}=require("../scripts/natal-v8.js");
+test("cada jogador tem um presente com pelo menos um shiny, e os itens combinados",()=>{assert.deepEqual(Object.keys(P).sort(),["Adson","Faye","Juniper","Kiichi","Owen","Virgil"]);for(const k in P)assert.ok((P[k].um||P[k].m).length>=1,k);assert.equal(P.Faye.m[0][0],"sylveon");assert.equal(P.Owen.m[0][0],"bastiodon");assert.equal(P.Kiichi.m[0][0],"feraligatr");assert.deepEqual(P.Virgil.m.map(q=>q[0]),["hitmonlee","hitmonchan"]);
+  assert.deepEqual(ITENS,[["ultra-ball",20],["rare-candy",5],["ability-patch",1],["adamant-mint",1],["modest-mint",1]]);});

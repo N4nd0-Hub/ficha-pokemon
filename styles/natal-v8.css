@@ -1,0 +1,20 @@
+/* presente e cartinha da árvore de Natal (scripts/natal-v8.js) */
+.nt8{position:fixed;inset:0;z-index:100045;display:grid;place-items:center;overflow:auto;padding:18px;background:rgba(18,16,30,.78);font:500 16px/1.45 var(--s,Inter,sans-serif);color:#3a2028}
+.nt8 *{box-sizing:border-box}.nt8 img{image-rendering:pixelated}
+.nt8 button{font:700 15px var(--s,Inter,sans-serif);cursor:pointer;color:inherit}.nt8 button:focus-visible{outline:3px solid #ffd84c;outline-offset:3px}
+.nt8-cx{display:grid;justify-items:center;gap:14px;text-align:center;color:#fff6e4}.nt8-cx p{margin:0;padding:10px 22px;background:#fff6e4;color:#3a2028;box-shadow:0 0 0 3px #241822;transform:rotate(-2deg)}
+.nt8-pac{position:relative;width:176px;height:176px;border:0;background:none;animation:nt8bal 1.6s steps(8) infinite}
+.nt8-pac span{position:absolute;display:block}.nt8-pac .c{left:16px;right:16px;top:64px;bottom:4px;background:repeating-linear-gradient(45deg,#c8303c 0 16px,#d84850 16px 32px);box-shadow:0 0 0 4px #241822,inset 0 -10px #98242f}.nt8-pac .t{z-index:1;left:4px;right:4px;top:44px;height:28px;background:#e4505a;box-shadow:0 0 0 4px #241822,inset 0 5px #ff8c88}
+.nt8-pac .f{z-index:2;left:76px;width:24px;top:44px;bottom:4px;background:#ffd84c;box-shadow:inset 5px 0 #fff6b4,inset -5px 0 #eaa82c}.nt8-pac .l{z-index:3;left:44px;top:10px;width:36px;height:30px;background:#ffd84c;box-shadow:0 0 0 4px #241822,inset 5px 5px #fff6b4,52px 0 #eaa82c,52px 0 0 4px #241822}
+@keyframes nt8bal{0%,60%,100%{transform:none}70%{transform:rotate(-4deg)}80%{transform:rotate(4deg)}90%{transform:rotate(-2deg)}}
+.nt8-carta{position:relative;width:min(560px,100%);padding:28px 26px 20px;background:#fffaf0;border:10px solid;border-image:repeating-linear-gradient(45deg,#c8303c 0 12px,#fffaf0 12px 24px,#2f8c50 24px 36px,#fffaf0 36px 48px) 10;box-shadow:0 0 0 4px #241822,0 10px 0 4px rgba(0,0,0,.35);animation:nt8in .4s steps(8)}
+@keyframes nt8in{from{transform:translateY(40px) scale(.8);opacity:0}}
+.nt8-carta h2{margin:0 92px 6px 0;font:400 clamp(20px,4.6vw,28px)/1.2 Silkscreen,monospace;color:#b02834}.nt8-carta p{margin:0 92px 14px 0}
+.nt8-adesivo{position:absolute;right:-10px;top:-22px;width:128px;height:128px;transform:rotate(9deg);filter:drop-shadow(3px 0 #fff) drop-shadow(-3px 0 #fff) drop-shadow(0 3px #fff) drop-shadow(0 -3px #fff) drop-shadow(0 4px 0 rgba(36,24,34,.35))}
+.nt8-mons{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.nt8-mons>*{position:relative;display:grid;justify-items:center;padding:4px 12px 8px;background:#e8f4ec;border:0;box-shadow:0 0 0 3px #2a4c3c,inset 0 4px #fff}.nt8-mons img{width:144px;height:144px}.nt8-mons b{font-weight:700}
+.nt8-mons.um{display:grid;grid-template-columns:repeat(3,1fr)}.nt8-mons.um img{width:96px;height:96px}.nt8-mons.um>.on{background:#ffeeb0;box-shadow:0 0 0 3px #241822,inset 0 4px #fff,inset 0 -5px #eaa82c}.nt8-mons i{position:absolute;right:7px;top:3px;font-style:normal;color:#d88424;font-size:20px}
+.nt8-carta ul{list-style:none;margin:16px 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}.nt8-carta li{display:flex;align-items:center;gap:7px}.nt8-carta li :is(img,svg){width:32px;height:32px;object-fit:contain}
+.nt8-carta footer{display:flex;justify-content:flex-end;align-items:center;gap:14px;flex-wrap:wrap}.nt8-carta footer small{margin-right:auto}.nt8-carta footer button{min-height:46px;padding:8px 20px;background:#f3e8d4;border:0;box-shadow:0 0 0 3px #241822,inset 0 3px #fff}.nt8-carta footer .ok{background:#ffd84c;box-shadow:0 0 0 3px #241822,inset 0 3px #fff6b4,inset 0 -4px #eaa82c}.nt8-carta footer button:disabled{opacity:.55;cursor:default}
+@media(max-width:520px){.nt8-carta{padding:22px 14px 14px}.nt8-adesivo{width:104px;height:104px;right:-8px}.nt8-carta ul{grid-template-columns:1fr}.nt8-mons.um img{width:80px;height:80px}.nt8-mons.um>*{padding:2px 2px 6px}.nt8-mons{gap:9px}.nt8-mons:not(.um) img{width:112px;height:112px}}
+@media(prefers-reduced-motion:reduce){.nt8 *{animation:none!important}}
+.nt8-mons small{font:700 12px var(--s,Inter,sans-serif);color:#8a5a10}
