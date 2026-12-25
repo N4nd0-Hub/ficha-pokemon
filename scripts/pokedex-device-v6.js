@@ -16,8 +16,18 @@
     {id:"stats",label:"STATUS",short:"STS"},
     {id:"types",label:"TIPOS",short:"TPS"},
     {id:"moves",label:"GOLPES",short:"GLP"},
-    {id:"ability",label:"ABILITY",short:"ABL"}
+    {id:"evo",label:"EVOLUÇÃO",short:"EVO"},
+    {id:"ability",label:"ABILITY",short:"ABL"},
+    {id:"find",label:"BUSCAR",short:"BUSCA"}
   ];
+  /* visor: o Pokémon no lugar dele, no raio X ou do lado do treinador */
+  const MODOS=[["campo","CAMPO"],["raio","RAIO X"],["tamanho","TAMANHO"]];
+  const CENA={Fire:"volcanic",Water:"water",Grass:"forest",Bug:"forest",Fairy:"forest",Electric:"city",Steel:"city",Ice:"mountain",Dragon:"mountain",Rock:"cave",Poison:"cave",Ground:"desert",Ghost:"night",Dark:"night",Psychic:"temple",Flying:"sky",Fighting:"quadra",Normal:"standard"};
+  const TIPO_PT={Normal:"Normal",Fire:"Fogo",Water:"Água",Electric:"Elétrico",Grass:"Planta",Ice:"Gelo",Fighting:"Lutador",Poison:"Veneno",Ground:"Terra",Flying:"Voador",Psychic:"Psíquico",Bug:"Inseto",Rock:"Pedra",Ghost:"Fantasma",Dragon:"Dragão",Dark:"Sombrio",Steel:"Aço",Fairy:"Fada"};
+  const CASA_PT={cave:"Cavernas",forest:"Florestas",grassland:"Campos",mountain:"Montanhas",rare:"Lugares raros","rough-terrain":"Terreno difícil",sea:"Mar aberto",urban:"Cidades","waters-edge":"Beira da água"};
+  const OVO_PT={monster:"Monstro",water1:"Água 1",water2:"Água 2",water3:"Água 3",bug:"Inseto",flying:"Voador",ground:"Campo",fairy:"Fada",plant:"Planta",humanshape:"Humanoide",mineral:"Mineral",indeterminate:"Amorfo",ditto:"Ditto",dragon:"Dragão","no-eggs":"Não cria ovo"};
+  const Tit=v=>String(v||"").split("-").map(w=>w?w[0].toUpperCase()+w.slice(1):w).join(" ");
+  const tipoDe=n=>{const t=Tit(n);return TYPE_TINT[t]?t:"";};
   const STAT_SHORT={hp:"HP",atk:"ATK",def:"DEF",spa:"SP.ATK",spd:"SP.DEF",spe:"SPD"};
   const STAT_COLORS={hp:"#4fe36f",atk:"#ff9538",def:"#4f8dff",spa:"#b067ff",spd:"#76e7ff",spe:"#ffd84a"};
   const TYPE_TINT={
@@ -40,7 +50,10 @@
   const $=(sel,root=document)=>root.querySelector(sel);
   const escHtml=s=>typeof esc==="function"?esc(s):String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[m]));
   const pad=n=>String(n||0).padStart(4,"0");
-  const now=()=>typeof current!=="undefined"&&current?current:getCurrent();
+  /* visita: outra espécie aberta pela busca ou pela evolução, sem mexer na ficha */
+  let visita=null;
+  const daFicha=()=>typeof current!=="undefined"&&current?current:getCurrent();
+  const now=()=>visita||daFicha();
   const page=$("#page1");
   if(!page)return;
   const editSheet=$("#dexEditSheetBtn");
@@ -86,6 +99,7 @@
     if(!SECTIONS.some(s=>s.id===d.section))d.section="entry";
     if(!LANG_LABEL[d.lang])d.lang="en";
     d.shiny=!!d.shiny;
+    if(!MODOS.some(m=>m[0]===d.modo))d.modo="campo";
     d.folded=!!d.folded;
     if(d.sound==null)d.sound=true;
     d.sound=!!d.sound;
@@ -122,6 +136,22 @@
   const speciesCache=new Map();
   let fetchController=null;
 
+  /* golpes por nível, do jogo mais recente em que a espécie aparece */
+  function porNivel(moves){
+    const G=new Map();for(const m of moves)for(const v of m.version_group_details||[])if(v.move_learn_method?.name==="level-up"){const n=Number(String(v.version_group?.url||"").match(/(\d+)\/?$/)?.[1]||0);if(!G.has(n))G.set(n,[]);G.get(n).push([v.level_learned_at,Tit(m.move?.name)]);}
+    const k=Math.max(...G.keys());return (G.get(k)||[]).sort((a,b)=>a[0]-b[0]);
+  }
+  const cadeias=new Map();
+  async function loadCadeia(url){
+    if(!url)return [];if(cadeias.has(url))return cadeias.get(url);
+    const q=await fetch(url);if(!q.ok)throw new Error("PokéAPI indisponível");const d=await q.json(),L=[];
+    const como=e=>{if(!e)return "";const o=[];if(e.min_level)o.push(`Nv. ${e.min_level}`);if(e.item)o.push(Tit(e.item.name));if(e.trigger?.name==="trade")o.push("Troca");if(e.held_item)o.push(`segurando ${Tit(e.held_item.name)}`);if(e.min_happiness||e.min_affection)o.push("Amizade");if(e.known_move)o.push(`sabendo ${Tit(e.known_move.name)}`);if(e.known_move_type)o.push(`com golpe ${TIPO_PT[tipoDe(e.known_move_type.name)]||""}`);if(e.location)o.push("Lugar especial");if(e.time_of_day)o.push(({day:"de dia",night:"de noite",dusk:"no fim da tarde"})[e.time_of_day]||"");if(e.gender)o.push(e.gender===1?"fêmea":"macho");if(e.needs_overworld_rain)o.push("na chuva");return o.filter(Boolean).join(", ")||"Condição especial";};
+    const anda=(n,f)=>{(L[f]=L[f]||[]).push({id:Number(String(n.species?.url||"").match(/(\d+)\/?$/)?.[1]||0),nome:Tit(n.species?.name),como:f?como(n.evolution_details?.[0]):""});(n.evolves_to||[]).forEach(x=>anda(x,f+1));};
+    anda(d.chain,0);cadeias.set(url,L);return L;
+  }
+  let nomes=null;
+  async function loadNomes(){if(nomes)return nomes;const q=await fetch("https://pokeapi.co/api/v2/pokemon-species?limit=1025");if(!q.ok)throw new Error("PokéAPI indisponível");return nomes=(await q.json()).results.map((x,i)=>({id:i+1,nome:Tit(x.name)}));}
+
   async function loadOfficial(id){
     if(speciesCache.has(id))return speciesCache.get(id);
     fetchController?.abort();
@@ -157,7 +187,15 @@
       legendary:!!species.is_legendary,
       mythical:!!species.is_mythical,
       cry:pokemon.cries?.latest||pokemon.cries?.legacy||"",
-      cryLegacy:pokemon.cries?.legacy||""
+      cryLegacy:pokemon.cries?.legacy||"",
+      nome:Tit(pokemon.name),
+      tipos:(pokemon.types||[]).map(t=>tipoDe(t.type?.name)).filter(Boolean),
+      base:Object.fromEntries((pokemon.stats||[]).map(x=>[{hp:"hp",attack:"atk",defense:"def","special-attack":"spa","special-defense":"spd",speed:"spe"}[x.stat?.name],x.base_stat])),
+      abilities:(pokemon.abilities||[]).map(a=>({nome:Tit(a.ability?.name),oculta:!!a.is_hidden})),
+      golpes:porNivel(pokemon.moves||[]),
+      captura:Number(species.capture_rate||0),femea:Number(species.gender_rate??-1),
+      ovo:(species.egg_groups||[]).map(g=>OVO_PT[g.name]||Tit(g.name)),
+      cadeia:species.evolution_chain?.url||""
     };
     speciesCache.set(id,data);
     return data;
@@ -203,19 +241,20 @@
       <div class="dex-half dex-left">
         <div class="dex-left-top">
           <span class="dex-top-leds" aria-hidden="true"><i class="r"></i><i class="y"></i><i class="g"></i></span>
-          <span class="dex-device-title">VISOR DE REGISTRO<small>← → SEÇÕES • ↑ ↓ POKÉMON</small></span>
+          <span class="dex-device-title">VISOR DE REGISTRO</span>
           <button class="dex-fold-btn" type="button" data-dex="fold" aria-expanded="true" aria-controls="dexScreen dexBody">
             <span class="dex-fold-icon">▾</span><span class="dex-fold-text">FECHAR</span>
           </button>
         </div>
         <div class="dex-screen-bezel">
-          <span class="dex-bezel-leds" aria-hidden="true"><i></i><i></i></span>
           <div class="dex-screen" id="dexScreen">
-            <div class="dex-screen-grid" aria-hidden="true"></div>
-            <div class="dex-sprite-wrap">
+            <div class="dex-cena" aria-hidden="true"></div>
+            <div class="dex-screen-grid" aria-hidden="true"><i></i></div>
+            <div class="dex-regua" id="dexRegua" aria-hidden="true"></div>
+            <button type="button" class="dex-sprite-wrap" data-dex="carinho" aria-label="Fazer carinho no Pokémon">
               <img class="dex-sprite" id="dexSprite" alt="" draggable="false" />
               <span class="dex-sprite-empty" id="dexSpriteEmpty">SEM IMAGEM</span>
-            </div>
+            </button>
             <span class="dex-scanline" aria-hidden="true"></span>
             <div class="dex-screen-hud">
               <span id="dexNumber">Nº 0000</span>
@@ -224,52 +263,87 @@
             <div class="dex-screen-status" id="dexStatus">AGUARDANDO</div>
           </div>
           <div class="dex-bezel-foot">
-            <span class="dex-red-button" aria-hidden="true"></span>
-            <span class="dex-grill" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <button type="button" class="dex-red-button" data-dex="scan" aria-label="Escanear de novo" title="Escanear de novo"></button>
+            <span class="dex-modos" role="group" aria-label="Modo do visor">${MODOS.map(([k,n])=>`<button type="button" data-modo="${k}">${n}</button>`).join("")}</span>
+            <span class="dex-grill" aria-hidden="true"></span>
           </div>
         </div>
         <div class="dex-controls">
           <div class="dex-dpad" role="group" aria-label="Direcional">
-            <button type="button" class="up" data-dex="up" aria-label="Pokémon anterior">▲</button>
-            <button type="button" class="left" data-dex="left" aria-label="Seção anterior">◀</button>
-            <button type="button" class="center" data-dex="scan" aria-label="Escanear de novo"></button>
-            <button type="button" class="right" data-dex="right" aria-label="Próxima seção">▶</button>
-            <button type="button" class="down" data-dex="down" aria-label="Próximo Pokémon">▼</button>
+            <button type="button" class="up" data-dex="up" aria-label="Pokémon anterior" title="Pokémon anterior (↑)"></button>
+            <button type="button" class="left" data-dex="left" aria-label="Seção anterior" title="Seção anterior (←)"></button>
+            <button type="button" class="right" data-dex="right" aria-label="Próxima seção" title="Próxima seção (→)"></button>
+            <button type="button" class="down" data-dex="down" aria-label="Próximo Pokémon" title="Próximo Pokémon (↓)"></button>
           </div>
           <div class="dex-ident">
             <div class="dex-ident-screen">
-              <b id="dexName">—</b>
-              <small id="dexGenus">—</small>
+              <b id="dexName">-</b>
+              <small id="dexGenus">-</small>
             </div>
             <div class="dex-pills">
-              <button type="button" data-dex="shiny" class="dex-pill" id="dexShinyBtn" aria-pressed="false">★ SHINY</button>
-              <button type="button" data-dex="sound" class="dex-pill" id="dexSoundBtn" aria-pressed="true">♪ SOM</button>
+              <button type="button" data-dex="shiny" class="dex-pill" id="dexShinyBtn" aria-pressed="false">SHINY</button>
+              <button type="button" data-dex="sound" class="dex-pill" id="dexSoundBtn" aria-pressed="true">SOM</button>
             </div>
           </div>
           <div class="dex-ab">
-            <button type="button" class="dex-btn-b" data-dex="voice" title="B • Narrar o registro"><b>B</b><small>VOZ</small></button>
-            <button type="button" class="dex-btn-a" data-dex="cry" title="A • Tocar o grito"><b>A</b><small>GRITO</small></button>
+            <span><button type="button" class="dex-btn-b" data-dex="voice" title="Narrar o registro (B)">B</button><small>VOZ</small></span>
+            <span><button type="button" class="dex-btn-a" data-dex="cry" title="Tocar o grito (A)">A</button><small>GRITO</small></span>
           </div>
         </div>
       </div>
-      <div class="dex-hinge" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="dex-hinge" aria-hidden="true"></div>
       <div class="dex-half dex-right">
+        <div class="dex-visita" id="dexVisita" hidden><span></span><button type="button" data-dex="volta">Voltar para a ficha</button></div>
+        <nav class="dex-tabs" role="tablist" aria-label="Seções da Pokédex">
+          ${SECTIONS.map(s=>`<button type="button" role="tab" data-section="${s.id}"><span>${s.label}</span><small>${s.short}</small></button>`).join("")}
+        </nav>
         <div class="dex-data-screen">
-          <nav class="dex-tabs" role="tablist" aria-label="Seções da Pokédex">
-            ${SECTIONS.map(s=>`<button type="button" role="tab" data-section="${s.id}"><span>${s.label}</span><small>${s.short}</small></button>`).join("")}
-          </nav>
-          <div class="dex-body" id="dexBody" role="tabpanel" aria-live="polite"></div>
+          <div class="dex-body" id="dexBody" role="tabpanel"></div>
         </div>
         <div class="dex-info-row">
-          <div class="dex-lcd"><small>ALTURA</small><b id="dexHeight">—</b></div>
-          <div class="dex-lcd"><small>PESO</small><b id="dexWeight">—</b></div>
-          <div class="dex-lcd"><small>GERAÇÃO</small><b id="dexGen">—</b></div>
+          <div class="dex-lcd"><small>ALTURA</small><b id="dexHeight">-</b></div>
+          <div class="dex-lcd"><small>PESO</small><b id="dexWeight">-</b></div>
+          <div class="dex-lcd"><small>GERAÇÃO</small><b id="dexGen">-</b></div>
         </div>
         <div class="dex-keypad" id="dexKeypad" aria-label="Equipe"></div>
       </div>`;
     page.prepend(root);
     bindEvents();
     return root;
+  }
+
+  /* ---------- Extras do visor novo ---------- */
+  const ui={stat:"",lado:"def",tipo:"",alvo:[],golpe:"",busca:"",filtro:"todos",max:60};
+  function setModo(k){const d=prefs();if(d.modo===k)return;d.modo=k;savePrefs();chirp();syncModo();scan(false);}
+  function syncModo(){
+    const d=prefs(),sc=$("#dexScreen"),t=typesOf(now())[0];sc.dataset.modo=d.modo;root.querySelectorAll("[data-modo]").forEach(b=>b.tagName==="BUTTON"&&b.setAttribute("aria-pressed",String(b.dataset.modo===d.modo)));
+    sc.style.setProperty("--cena",`url("${new URL(`assets/arenas/${CENA[t]||"standard"}.png?v=20261225j1`,location.href).href}")`);
+    /* tamanho: o treinador tem 1,65 m e os dois dividem a mesma régua */
+    const h=info?.height||0,rg=$("#dexRegua"),TS=window.hhTrainerSprites;let look="";try{look=window.hhExplore?.state?.look||"";}catch(e){}
+    if(d.modo!=="tamanho"){rg.innerHTML="";return;}
+    if(!h){rg.innerHTML='<p>Altura não registrada.</p>';sc.style.setProperty("--alto","70%");return;}
+    const tot=Math.max(h,1.65)*1.12,passo=tot>12?5:tot>5?2:tot>2.4?1:.5;let li="";for(let m=passo;m<tot;m+=passo)li+=`<i style="bottom:${m/tot*100}%"><b>${String(+m.toFixed(1)).replace(".",",")} m</b></i>`;
+    let tr="";try{tr=(TS?.canvas(look||"ranger","down",0)||TS?.canvas(TS.list[0].id,"down",0))?.toDataURL()||"";}catch(e){}
+    rg.innerHTML=`${li}${tr?`<img src="${tr}" alt="" style="height:${1.65/tot*100*48/42}%">`:""}`;sc.style.setProperty("--alto",`${h/tot*100}%`);
+  }
+  function carinho(){
+    const w=$(".dex-sprite-wrap",root);if(!w)return;beep(1320,50);setTimeout(()=>beep(1760,70),70);
+    if(!reduceMotion()){w.classList.remove("pulo");void w.offsetWidth;w.classList.add("pulo");for(let i=0;i<3;i++){const c=document.createElement("i");c.className="dex-coracao";c.style.setProperty("--x",`${(i-1)*34+(Math.random()*16-8)}px`);c.style.animationDelay=i*.09+"s";w.append(c);setTimeout(()=>c.remove(),1100);}}
+    toast(`${now().name||"Ele"} gostou!`);
+  }
+  /* abre outra espécie no aparelho; a ficha continua a mesma */
+  function consulta(id,nome){
+    if(!id)return;const f=daFicha();if(!visita&&typeof officialPokedexId==="function"&&officialPokedexId(f)===id){setSection("entry");return;}
+    visita={id:"v:"+id,visita:true,name:nome||`Nº ${id}`,dex:String(id),type1:"",type2:"",level:0,moves:[],stats:{},apiData:{pokemonId:id}};prefs().section="entry";chirp();refresh({newPokemon:true});
+  }
+  function volta(){if(!visita)return;visita=null;chirp();refresh({newPokemon:true});}
+  function completaVisita(){if(!visita||!info?.official)return;Object.assign(visita,{name:info.nome,type1:info.tipos[0]||"",type2:info.tipos[1]||"",stats:{...info.base},baseStats:{...info.base}});}
+  /* os que estão na ficha (equipe e PC) */
+  const meus=()=>new Set((Array.isArray(state.pokemon)?state.pokemon:[]).map(p=>typeof officialPokedexId==="function"?officialPokedexId(p):0).filter(Boolean));
+  function pintaBusca(){
+    const box=$("#dexLista");if(!box)return;if(!nomes){box.innerHTML='<p class="dex-loading">CARREGANDO REGISTROS<i>.</i><i>.</i><i>.</i></p>';loadNomes().then(pintaBusca).catch(()=>{box.innerHTML='<p class="dex-empty">Sem conexão com a PokéAPI. Tente de novo daqui a pouco.</p>';});return;}
+    const N=v=>String(v).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(),q=N(ui.busca).trim(),num=Number(q.replace(/\D/g,"")),M=meus(),L=nomes.filter(x=>(!q||N(x.nome).includes(q)||num&&/^\d+$/.test(q)&&String(x.id).includes(String(num)))&&(ui.filtro==="todos"||M.has(x.id)));
+    box.innerHTML=L.length?L.slice(0,ui.max).map(x=>{return `<button type="button" data-ver="${x.id}" data-nome="${escHtml(x.nome)}"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${x.id}.png" alt="" width="64" height="64" loading="lazy"><small>${pad(x.id)}</small><b>${escHtml(x.nome)}</b>${M.has(x.id)?'<i title="Está na sua ficha"></i>':""}</button>`;}).join("")+(L.length>ui.max?`<button type="button" class="mais" data-mais>Mostrar mais ${Math.min(60,L.length-ui.max)}</button>`:""):`<p class="dex-empty">${ui.filtro==="todos"?"Nenhum Pokémon com esse nome.":"Nenhum dos seus Pokémon nesta busca."}</p>`;
   }
 
   /* ---------- Eventos ---------- */
@@ -279,11 +353,27 @@
       if(tab){setSection(tab.dataset.section);return;}
       const key=event.target.closest("[data-pokemon-id]");
       if(key){switchPokemon(key.dataset.pokemonId);return;}
+      const md=event.target.closest("[data-modo]");
+      if(md){setModo(md.dataset.modo);return;}
+      const vi=event.target.closest("[data-ver]");
+      if(vi){consulta(Number(vi.dataset.ver),vi.dataset.nome);return;}
+      const st=event.target.closest("[data-stat]");
+      if(st){ui.stat=ui.stat===st.dataset.stat?"":st.dataset.stat;beep(900,30);renderSection(false);return;}
+      const tp=event.target.closest("[data-tipo]");
+      if(tp){const t=tp.dataset.tipo;if(ui.lado==="def")ui.tipo=ui.tipo===t?"":t;else ui.alvo=ui.alvo.includes(t)?ui.alvo.filter(q=>q!==t):[...ui.alvo,t].slice(-2);beep(900,30);renderSection(false);return;}
+      const la=event.target.closest("[data-lado]");
+      if(la){ui.lado=la.dataset.lado;beep(980,35);renderSection(false);return;}
+      const gp=event.target.closest("[data-golpe]");
+      if(gp){ui.golpe=ui.golpe===gp.dataset.golpe?"":gp.dataset.golpe;beep(900,30);renderSection(false);return;}
+      const fl=event.target.closest("[data-filtro]");
+      if(fl){ui.filtro=fl.dataset.filtro;ui.max=60;beep(980,35);renderSection(false);return;}
+      if(event.target.closest("[data-mais]")){ui.max+=60;pintaBusca();return;}
       const btn=event.target.closest("[data-dex]");
       if(btn){press(btn.dataset.dex,btn);return;}
       if(event.target.closest(".dex-typing"))finishTyping();
     });
 
+    root.addEventListener("input",event=>{if(event.target.id==="dexBusca"){ui.busca=event.target.value;ui.max=60;pintaBusca();}});
     root.addEventListener("keydown",event=>{
       if(event.target.matches("input,textarea,select,[contenteditable]"))return;
       const map={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down",a:"cry",A:"cry",b:"voice",B:"voice",s:"shiny",S:"shiny"};
@@ -311,6 +401,8 @@
       case "up":stepPokemon(-1);break;
       case "down":stepPokemon(1);break;
       case "scan":beep(660,60);scan(true);break;
+      case "carinho":carinho();break;
+      case "volta":volta();break;
       case "cry":playCry();break;
       case "voice":narrate();break;
       case "shiny":
@@ -355,6 +447,7 @@
     return [...team,...box];
   }
   function stepPokemon(dir){
+    if(visita){const id=officialPokedexId(visita)+dir;if(id<1||id>1025){beep(220,90,"sawtooth",.025);return;}const s=prefs().section;consulta(id,nomes?.[id-1]?.nome);prefs().section=s;renderSection(true);return;}
     const list=orderedPokemon();
     if(list.length<2){beep(220,90,"sawtooth",.025);nudge(dir);return;}
     const i=Math.max(0,list.findIndex(p=>p.id===state.currentId));
@@ -367,6 +460,7 @@
     screen.classList.remove("is-nudged");void screen.offsetWidth;screen.classList.add("is-nudged");
   }
   function switchPokemon(id){
+    if(visita){visita=null;if(id===state.currentId){chirp();refresh({newPokemon:true});return;}}
     if(!id||id===state.currentId){beep(700,30);return;}
     chirp();
     state.currentId=id;
@@ -427,16 +521,17 @@
     root.style.setProperty("--dex-tint-2",tint2);
     $("#dexNumber").textContent=Number(String(p.dex||"").replace(/\D/g,""))?`Nº ${pad(String(p.dex).replace(/\D/g,""))}`:"Nº ----";
     $("#dexName").textContent=(p.name||"Sem nome").toUpperCase();
-    $("#dexGenus").textContent=currentGenus()||(info?"—":"CONSULTANDO…");
+    $("#dexGenus").textContent=currentGenus()||(info?"-":"CONSULTANDO…");
     const flags=[];
     if(info?.legendary)flags.push('<span class="flag legend">LENDÁRIO</span>');
     if(info?.mythical)flags.push('<span class="flag myth">MÍTICO</span>');
     if(p.apiData?.custom)flags.push('<span class="flag fake">FAKEMON</span>');
-    flags.push(`<span class="flag lv">LV ${Number(p.level||1)}</span>`);
+    flags.push(p.visita?'<span class="flag lv">CONSULTA</span>':`<span class="flag lv">LV ${Number(p.level||1)}</span>`);
+    const cx=$("#dexVisita");cx.hidden=!visita;cx.firstElementChild.textContent=visita?`Consultando ${p.name}`:"";syncModo();
     $("#dexFlags").innerHTML=flags.join("");
-    $("#dexHeight").innerHTML=info?.height?`${info.height.toFixed(1).replace(".",",")}<small> m</small>`:"—";
-    $("#dexWeight").innerHTML=info?.weight?`${info.weight.toFixed(1).replace(".",",")}<small> kg</small>`:"—";
-    $("#dexGen").textContent=info?.generation||(p.apiData?.custom?"H&H":"—");
+    $("#dexHeight").innerHTML=info?.height?`${info.height.toFixed(1).replace(".",",")}<small> m</small>`:"-";
+    $("#dexWeight").innerHTML=info?.weight?`${info.weight.toFixed(1).replace(".",",")}<small> kg</small>`:"-";
+    $("#dexGen").textContent=info?.generation||(p.apiData?.custom?"H&H":"-");
   }
 
   function renderKeypad(){
@@ -444,7 +539,7 @@
     const list=orderedPokemon().slice(0,10);
     pad.innerHTML=list.map((p,i)=>{
       const src=typeof displayPokemonImage==="function"?displayPokemonImage(p):(p.imageUrl||"");
-      const active=p.id===state.currentId;
+      const active=!visita&&p.id===state.currentId;
       return `<button type="button" class="dex-key${active?" active":""}" data-pokemon-id="${escHtml(p.id)}"
         title="${escHtml(p.name||"Pokémon")} • Lv. ${Number(p.level||1)}" aria-pressed="${active}">
         <span class="dex-key-num">${String(i+1).padStart(2,"0")}</span>
@@ -465,7 +560,7 @@
     const d=prefs();
     $("#dexShinyBtn")?.setAttribute("aria-pressed",String(d.shiny));
     $("#dexSoundBtn")?.setAttribute("aria-pressed",String(d.sound));
-    $("#dexSoundBtn")&&($("#dexSoundBtn").textContent=d.sound?"♪ SOM":"✕ MUDO");
+    $("#dexSoundBtn")&&($("#dexSoundBtn").textContent=d.sound?"SOM":"MUDO");
   }
   function syncFold(){
     const d=prefs();
@@ -498,74 +593,55 @@
           <span class="dex-entry-tools">${nav}${langBtn}</span>
         </div>
         <p class="dex-typing" title="Clique para mostrar o texto todo">${info?"":'<span class="dex-loading">CONSULTANDO BANCO DE DADOS<i>.</i><i>.</i><i>.</i></span>'}</p>
+        ${tecnicaHtml()}
         ${notes?`<div class="dex-notes"><span class="dex-kicker">NOTAS DO TREINADOR</span><p>${escHtml(notes)}</p></div>`:""}`;
     }
     if(id==="stats"){
-      const stats=p.stats||{};
-      const values=(typeof STAT_KEYS!=="undefined"?STAT_KEYS.map(([k])=>k):Object.keys(STAT_SHORT)).map(k=>[k,Number(stats[k]||0)]);
-      const top=Math.max(100,Math.ceil(Math.max(...values.map(v=>v[1]),1)*1.12/25)*25);
-      const total=values.reduce((a,[,v])=>a+v,0);
-      const hp=Math.max(0,Number(p.currentHp||0)),hpMax=Math.max(1,Number(p.maxHp||1));
-      const QF=window.hhDamageMatrix?.quality;
+      const K=["hp","atk","def","spe","spd","spa"],stats=p.stats||{},v=k=>Number(stats[k]||0),keys=typeof STAT_KEYS!=="undefined"?STAT_KEYS.map(([k])=>k):Object.keys(STAT_SHORT);
+      const vals=keys.map(k=>[k,v(k)]),maior=Math.max(...vals.map(x=>x[1]),1),top=Math.max(100,Math.ceil(maior*1.12/25)*25),total=vals.reduce((a,[,x])=>a+x,0),QF=window.hhDamageMatrix?.quality,sel=keys.includes(ui.stat)?ui.stat:"";
+      const NOME={hp:"HP",atk:"Attack",def:"Defense",spa:"Sp. Attack",spd:"Sp. Defense",spe:"Speed"};let diz=visita?"Atributos base da espécie. Toque em um para destacar.":"Toque em um atributo para comparar com a equipe.";
+      if(sel){const q=vals.slice().sort((a,b)=>b[1]-a[1]).findIndex(x=>x[0]===sel)+1;diz=`${NOME[sel]} ${v(sel)}: ${q===1?"o ponto mais forte":q===6?"o ponto mais fraco":`${q}º melhor atributo`} ${visita?"da espécie":"dele"}.`;
+        if(!visita){const eq=orderedPokemon().filter(x=>(x.storageGroup||"team")==="team");if(eq.length>1&&eq.some(x=>x.id===p.id)){const pos=eq.filter(x=>Number(x.stats?.[sel]||0)>v(sel)).length+1;diz+=` ${pos===1?"É o maior":`É o ${pos}º maior`} da equipe.`;}if(p.naturePlus===sel)diz+=" A Nature aumenta.";if(p.natureMinus===sel)diz+=" A Nature diminui.";}}
       return `
+        <div class="dex-stats2"><div class="dex-hex"><canvas id="dexHex" data-v="${K.map(k=>(v(k)/top).toFixed(3)).join()}" data-s="${K.indexOf(sel)}" role="img" aria-label="Gráfico dos atributos"></canvas>${K.map((k,i)=>`<button type="button" class="hx${i}${sel===k?" on":""}" data-stat="${k}" style="--stat-color:${STAT_COLORS[k]}">${STAT_SHORT[k]}</button>`).join("")}</div>
         <div class="dex-stat-list">
-          ${values.map(([k,v],i)=>`
-            <div class="dex-stat" style="--stat-color:${STAT_COLORS[k]};--stat-pct:${Math.min(100,v/top*100)}%;--i:${i}">
-              <span class="dex-stat-name">${STAT_SHORT[k]}${p.naturePlus===k?' <em class="up">▲</em>':""}${p.natureMinus===k?' <em class="down">▼</em>':""}</span>
-              <span class="dex-stat-bar"><i></i></span>
-              <b class="dex-stat-value" data-count="${v}">${v}</b>
-              ${k!=="hp"&&QF?`<small class="dex-stat-q" title="Qualidade do atributo no dano por QD">Q${QF(v)}</small>`:'<small class="dex-stat-q blank"></small>'}
-            </div>`).join("")}
-        </div>
-        <div class="dex-stat-foot">
-          <span>TOTAL <b data-count="${total}">${total}</b></span>
-          <span>NATURE <b>${escHtml((p.natureName||"—").toUpperCase())}</b></span>
-          <span>HP <b>${hp}/${hpMax}</b></span>
-          ${p.happiness!=null?`<span>FELICIDADE <b>${escHtml(p.happiness)}</b></span>`:""}
-        </div>`;
+          ${vals.map(([k,x],i)=>`<button type="button" data-stat="${k}" class="dex-stat${sel===k?" on":""}" style="--stat-color:${STAT_COLORS[k]};--stat-pct:${Math.min(100,x/top*100)}%;--i:${i}">
+              <span class="dex-stat-name">${STAT_SHORT[k]}${p.naturePlus===k?' <em class="up">+</em>':""}${p.natureMinus===k?' <em class="down">-</em>':""}</span>
+              <span class="dex-stat-bar"><i></i></span><b class="dex-stat-value" data-count="${x}">${x}</b>${k!=="hp"&&QF&&!visita?`<small class="dex-stat-q" title="Qualidade do atributo no dano por QD">Q${QF(x)}</small>`:'<small class="dex-stat-q blank"></small>'}</button>`).join("")}
+        </div></div>
+        <p class="dex-diz">${escHtml(diz)}</p>
+        <div class="dex-stat-foot"><span>TOTAL <b data-count="${total}">${total}</b></span>${visita?"":`<span>NATURE <b>${escHtml(p.natureName||"-")}</b></span><span>HP <b>${Math.max(0,Number(p.currentHp||0))}/${Math.max(1,Number(p.maxHp||1))}</b></span>${p.happiness!=null?`<span>FELICIDADE <b>${escHtml(p.happiness)}</b></span>`:""}`}</div>`;
     }
     if(id==="types"){
-      const types=typesOf(p);
-      if(!types.length)return '<p class="dex-empty">Nenhuma tipagem definida.</p>';
-      const groups={x4:[],x2:[],half:[],quarter:[],zero:[]};
-      if(typeof POKEMON_TYPES!=="undefined"&&typeof defensiveMultiplier==="function"){
-        POKEMON_TYPES.forEach(t=>{
-          const m=defensiveMultiplier(t,types);
-          if(m===0)groups.zero.push(t);
-          else if(m>=4)groups.x4.push(t);
-          else if(m===2)groups.x2.push(t);
-          else if(m===.5)groups.half.push(t);
-          else if(m<=.25)groups.quarter.push(t);
-        });
-      }
-      const row=(label,cls,list)=>list.length?`<div class="dex-type-row ${cls}"><span>${label}</span><div>${list.map(typeBadge).join("")}</div></div>`:"";
-      return `
-        <div class="dex-type-main">${types.map(t=>`<span class="dex-type-big" style="--t:${TYPE_TINT[t]||"#888"}">${escHtml(t.toUpperCase())}</span>`).join("")}</div>
-        ${row("FRACO<small>dano ×4</small>","bad",groups.x4)}
-        ${row("FRACO<small>dano ×2</small>","bad",groups.x2)}
-        ${row("RESISTE<small>dano ×0,5</small>","good",groups.half)}
-        ${row("RESISTE<small>dano ×0,25</small>","good",groups.quarter)}
-        ${row("IMUNE<small>dano ×0</small>","immune",groups.zero)}`;
+      const types=typesOf(p);if(!types.length)return `<p class="dex-empty">${visita&&!info?"Consultando banco de dados.":"Nenhuma tipagem definida."}</p>`;
+      const T=typeof POKEMON_TYPES!=="undefined"?POKEMON_TYPES:Object.keys(TYPE_TINT),X=m=>m===0?"0":m===.25?"¼":m===.5?"½":String(m),cl=m=>m===0?"zero":m>=4?"x4":m>=2?"x2":m<=.25?"q4":m<1?"q2":"um",at=(p.moves||[]).filter(m=>m.active&&Number(m.power)>0),atk=ui.lado==="atk"&&!visita;
+      const cab=`<div class="dex-type-main">${types.map(t=>`<span class="dex-type-big" style="--t:${TYPE_TINT[t]||"#888"}">${escHtml(TIPO_PT[t]||t)}</span>`).join("")}${visita?"":`<span class="dex-lados"><button type="button" data-lado="def" aria-pressed="${!atk}">DEFESA</button><button type="button" data-lado="atk" aria-pressed="${atk}">ATAQUE</button></span>`}</div>`;
+      const norm=typeof normalizeTypeName==="function"?normalizeTypeName:(t=>t);
+      const grade=(val,on)=>`<div class="dex-tipos">${T.map(t=>{const m=val(t);return `<button type="button" data-tipo="${t}" class="${m==null?"":cl(m)}" aria-pressed="${on(t)}" style="--t:${TYPE_TINT[t]}"><span>${TIPO_PT[t]}</span>${m==null?"":`<b>×${X(m)}</b>`}</button>`;}).join("")}</div>`;
+      if(!atk){const m=ui.tipo?defensiveMultiplier(ui.tipo,types):null,F=T.filter(t=>defensiveMultiplier(t,types)>1).length;
+        return cab+`<p class="dex-diz">${m==null?`Quanto dano ele leva de cada tipo. ${F} ${F===1?"fraqueza":"fraquezas"}.`:`Golpe de ${TIPO_PT[ui.tipo]} em ${escHtml(p.name)}: ${m===0?"não faz nada.":m>1?`dano ×${X(m)}. É super efetivo.`:m<1?`dano ×${X(m)}. É pouco efetivo.`:"dano normal."}`}</p>`+grade(t=>defensiveMultiplier(t,types),t=>ui.tipo===t);}
+      const L=ui.alvo.length?at.map(m=>({m,x:defensiveMultiplier(norm(m.type),ui.alvo)*(types.includes(norm(m.type))?1.01:1)})).sort((a,b)=>b.x-a.x):[];
+      return cab+`<p class="dex-diz">${!at.length?"Nenhum golpe de dano equipado.":!ui.alvo.length?"Escolha um ou dois tipos para o alvo e veja qual golpe usar.":`Alvo ${ui.alvo.map(t=>TIPO_PT[t]).join(" e ")}: use ${escHtml(L[0].m.name)}.`}</p>${L.length?`<ul class="dex-alvo">${L.map(q=>{const m=Math.round(q.x*4)/4;return `<li class="${cl(m)}"><span style="--t:${TYPE_TINT[norm(q.m.type)]||"#888"}">${escHtml(q.m.name)}</span><b>×${X(m)}</b></li>`;}).join("")}</ul>`:""}`+grade(()=>null,t=>ui.alvo.includes(t));
     }
     if(id==="moves"){
-      const moves=Array.isArray(p.moves)?p.moves:[];
-      const active=moves.filter(m=>m.active);
+      if(visita){const L=info?.golpes||[];return L.length?`<p class="dex-diz">Golpes que ${escHtml(p.name)} aprende subindo de nível.</p><ol class="dex-nivel">${L.map(([n,g])=>`<li><b>${n>1?n:n===1?"1":"Evo"}</b><span>${escHtml(g)}</span></li>`).join("")}</ol>`:'<p class="dex-empty">Consultando banco de dados.</p>';}
+      const moves=Array.isArray(p.moves)?p.moves:[],active=moves.filter(m=>m.active);
       if(!active.length)return `<p class="dex-empty">Nenhum golpe equipado. ${moves.length} na memória.</p>`;
-      return `
-        <ol class="dex-move-list">
-          ${active.map((m,i)=>{
-            // V7: mostra os dados do dano por Qualidade (QD) contra o alvo configurado.
-            let dice="";
-            try{const pr=window.hhDamageMatrix?.profile?.(m,p);if(pr)dice=pr.immune?"IMUNE":`${pr.short} · ${pr.qd.toUpperCase()}`;}catch(e){}
-            const acc=Number(m.accuracy)>0?`${Number(m.accuracy)}%`:(m.accuracy===null||m.accuracy==="—"?"—":"");
-            return `<li style="--i:${i};--t:${TYPE_TINT[normalizeTypeName?.(m.type)]||"#888"}">
-              <b>${escHtml(m.name||"—")}</b>
-              <span class="dex-move-meta">${typeBadge(m.type)}<em>${escHtml((m.category||"—").toUpperCase())}</em>${Number(m.power)>0?`<em>PWR ${Number(m.power)}</em>`:""}${acc?`<em>PREC ${acc}</em>`:""}${dice?`<em class="dex-qd">${escHtml(dice)}</em>`:""}</span>
-            </li>`;
-          }).join("")}
-        </ol>
-        <p class="dex-foot-note">${active.length}/5 equipados • ${moves.length} na memória</p>`;
+      return `<ol class="dex-move-list">${active.map((m,i)=>{
+            let dice="";try{const pr=window.hhDamageMatrix?.profile?.(m,p);if(pr)dice=pr.immune?"IMUNE":`${pr.short}, ${pr.qd.toUpperCase()}`;}catch(e){}
+            const acc=Number(m.accuracy)>0?`${Number(m.accuracy)}%`:"",on=ui.golpe===String(i),tx=String(m.description||m.effect||m.desc||"").trim();
+            return `<li style="--i:${i};--t:${TYPE_TINT[normalizeTypeName?.(m.type)]||"#888"}"><button type="button" data-golpe="${i}" aria-expanded="${on}"><b>${escHtml(m.name||"-")}</b><span class="dex-move-meta">${typeBadge(m.type)}<em>${escHtml(m.category||"-")}</em>${Number(m.power)>0?`<em>Power ${Number(m.power)}</em>`:""}${acc?`<em>${acc}</em>`:""}${dice?`<em class="dex-qd">${escHtml(dice)}</em>`:""}</span></button>${on?`<p>${escHtml(tx||"Sem descrição na ficha.")}${m.pp!=null?` <i>PP ${escHtml(m.pp)}${m.maxPp?`/${escHtml(m.maxPp)}`:""}</i>`:""}</p>`:""}</li>`;}).join("")}</ol>
+        <p class="dex-foot-note">${active.length} equipados, ${moves.length} na memória. Toque em um golpe para ler.</p>`;
     }
+    if(id==="evo"){
+      if(!info)return '<p class="dex-loading">CONSULTANDO BANCO DE DADOS<i>.</i><i>.</i><i>.</i></p>';
+      if(!info.cadeia)return '<p class="dex-empty">A linha evolutiva deste Pokémon não está no banco oficial.</p>';
+      const L=cadeias.get(info.cadeia);if(!L){loadCadeia(info.cadeia).then(()=>{if(prefs().section==="evo")renderSection(true);}).catch(()=>toast("Sem conexão com a PokéAPI"));return '<p class="dex-loading">MONTANDO LINHA EVOLUTIVA<i>.</i><i>.</i><i>.</i></p>';}
+      const mostra=x=>`<button type="button" data-ver="${x.id}" data-nome="${escHtml(x.nome)}" class="${x.id===info.id?"aqui":""}"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${x.id}.png" alt="" loading="lazy"><b>${escHtml(x.nome)}</b>${x.como?`<small>${escHtml(x.como)}</small>`:"<small>Primeira forma</small>"}</button>`;
+      return L.length<2?`<div class="dex-evo">${mostra(L[0][0])}</div><p class="dex-diz">${escHtml(L[0][0].nome)} não evolui.</p>`:`<div class="dex-evo">${L.map(f=>`<div class="${f.length>3?"muitos":""}">${f.map(mostra).join("")}</div>`).join('<i class="seta" aria-hidden="true"></i>')}</div><p class="dex-diz">Toque em um deles para abrir o registro.</p>`;
+    }
+    if(id==="find")return `<div class="dex-busca"><label><span>Nome ou número</span><input id="dexBusca" type="search" autocomplete="off" value="${escHtml(ui.busca)}" placeholder="Ex.: Lucario ou 448"></label><div role="group" aria-label="Mostrar">${[["todos","Todos"],["meus","Na minha ficha"]].map(([k,n])=>`<button type="button" data-filtro="${k}" aria-pressed="${ui.filtro===k}">${n}</button>`).join("")}</div></div><div class="dex-lista" id="dexLista"></div>`;
+    if(id==="ability"&&visita)return info?`<div class="dex-ability">${info.abilities.map(a=>`<h4>${escHtml(a.nome)}</h4><p>${a.oculta?"Ability oculta.":"Ability comum da espécie."}</p>`).join("")}</div><p class="dex-diz">O texto de cada Ability está na aba Dex.</p>`:'<p class="dex-empty">Consultando banco de dados.</p>';
     if(id==="ability"){
       return `
         <div class="dex-ability">
@@ -579,6 +655,11 @@
     return "";
   }
 
+  /* ficha técnica da espécie, embaixo do registro */
+  function tecnicaHtml(){
+    if(!info?.official)return "";const f=info.femea,O=[["Habitat",CASA_PT[info.habitat]||"Desconhecido"],["Gênero",f<0?"Sem gênero":f===0?"Só macho":f===8?"Só fêmea":`♂ ${String(100-f*12.5).replace(".",",")}%  ♀ ${String(f*12.5).replace(".",",")}%`],["Grupo de ovo",info.ovo.join(" e ")||"-"],["Taxa de captura",info.captura?`${info.captura}, ${info.captura>=150?"fácil":info.captura>=75?"média":info.captura>=30?"difícil":"muito difícil"}`:"-"]];
+    return `<dl class="dex-tecnica">${O.map(([a,b])=>`<div><dt>${a}</dt><dd>${escHtml(b)}</dd></div>`).join("")}</dl>`;
+  }
   /* Item segurado com sprite e efeito; condição e estágios atuais. */
   function heldHtml(p){
     const name=String(p.heldItem||"").trim();
@@ -624,7 +705,8 @@
       const entry=currentEntries()[entryIndex]||currentEntries()[0];
       typeText($(".dex-typing",body),entry?.text||"",animate);
     }
-    if(d.section==="stats"&&animate)countUp(body);
+    if(d.section==="stats"){const c=$("#dexHex");if(c)window.hhDexArte?.hexagono(c,c.dataset.v.split(",").map(Number),TYPE_TINT[typesOf(now())[0]]||"#59cfff",Number(c.dataset.s));if(animate)countUp(body);}
+    if(d.section==="find")pintaBusca();
   }
 
   function typeText(el,text,animate){
@@ -761,14 +843,14 @@
       cryAudio?.pause();
       setSpeaking(false);
       const officialId=typeof officialPokedexId==="function"?officialPokedexId(p):0;
-      info=officialId?(speciesCache.get(officialId)||null):localEntry(p);
+      info=officialId?(speciesCache.get(officialId)||null):localEntry(p);completaVisita();
       renderAll_();
       scan(false);
       if(officialId&&!info){
         try{
           const data=await loadOfficial(officialId);
           if(!isDexHome()||now()?.id!==id)return;
-          info=data;
+          info=data;completaVisita();
         }catch(error){
           if(error.name==="AbortError"||!isDexHome()||now()?.id!==id)return;
           info=localEntry(p);
@@ -784,7 +866,7 @@
       renderIdentity();
       renderKeypad();
       const d=prefs();
-      if(d.section!=="entry"||$("#dexBody").dataset.section!==d.section)renderSection(false);
+      if(!["entry","find","evo"].includes(d.section)||$("#dexBody").dataset.section!==d.section)renderSection(false);
       renderSprite(false);
     }
   }
@@ -866,7 +948,7 @@
     if(document.documentElement.dataset.sheetMode==="pokedex")beep(980,60);
     refresh();
   });
-  document.addEventListener("hh:pokemonchange",()=>refresh({newPokemon:true}));
+  document.addEventListener("hh:pokemonchange",()=>{visita=null;refresh({newPokemon:true});});
   document.addEventListener("hh:render",()=>refresh());
 
   // Estado inicial (a ficha pode abrir já no Modo Pokédex).
@@ -875,5 +957,5 @@
   refresh();
 
   // API pequena para testes e para quem quiser chamar de fora.
-  window.hhDexDevice={refresh,press,setSection,playBoot,beep,setSound,soundEnabled:()=>prefs().sound};
+  window.hhDexDevice={consulta,volta,setModo,ui,refresh,press,setSection,playBoot,beep,setSound,soundEnabled:()=>prefs().sound};
 })();
