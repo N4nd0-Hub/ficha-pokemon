@@ -8,6 +8,11 @@
    ========================================================================= */
 (root=>{
   const P=[
+    {id:"2026/2.5",data:"25/12/2026",nome:"Chalé no celular",itens:[
+      ["certo","Entrada no Chalé","O botão da Mesa abria a janela atrás da Aventura e parecia não funcionar. Agora ela abre na frente e, depois de entrar, você cai direto no Chalé."],
+      ["certo","Internet lenta","O Chalé espera mais antes de desistir. Se a conexão cair, aparece o botão Tentar de novo."],
+      ["melhor","Painéis do Chalé no celular","Usam a tela quase inteira, e os 14 lugares aparecem de uma vez, sem rolar para o lado. Também funcionam com a tela deitada."],
+      ["certo","Treinador escondido","Na porta da sala, os botões de toque não cobrem mais o seu personagem."]]},
     {id:"2026/2.4",data:"25/12/2026",nome:"Arena no celular",itens:[
       ["melhor","Batalhas da Aventura no celular","As placas ficaram finas e não cobrem mais nenhum Pokémon. O campo e os golpes cabem juntos na tela."],
       ["melhor","Golpes mais fáceis de ler","Cada botão mostra o tipo, a categoria, os dados e a precisão. Os dados ficam verdes contra fraqueza e vermelhos contra resistência."],
