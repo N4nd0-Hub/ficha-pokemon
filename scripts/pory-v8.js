@@ -108,7 +108,7 @@
         // para onde olha: o mouse, o treinador ou um relance qualquer
         const X=d?R.width-30*k:30*k,Y=R.height-Math.max(0,b)-44*k,me=W().tela;let a=mouse&&t-mouse.t<2.5?{x:mouse.x-R.left,y:mouse.y-R.top}:me;if(!relance||t>relance.f+sorte(4,8))relance={f:t+sorte(.7,1.3),x:sorte(0,R.width),y:sorte(0,R.height)};if(t<relance.f&&!(mouse&&t-mouse.t<2.5))a=relance;
         const dx=(a.x-X)*(d?-1:1),dy=a.y-Y,m=Math.hypot(dx,dy)||1,lx=dx/m>.38?1:dx/m<-.38?-1:0,ly=dy/m>.34?1:dy/m<-.34?-1:0,[r0,n,fps,lp]=KN[an],i=an==="olha"?((ly+1)*3+lx+1)*8+(L?0:Math.floor(t*fps)%8):lp?Math.floor((t-at)*fps)%n:Math.min(n-1,Math.floor((t-at)*fps));
-        cx.style.cssText=`--k:${k};bottom:${b}px;${d?"right:0;transform:scaleX(-1)":"left:0"}`;cv2.style.transform=`translateX(${Math.round((-(perto?16:27)-66*f)*k)}px)`;q.clearRect(0,0,112,108);if(cant.naturalWidth)q.drawImage(cant,i%24*112,(r0+Math.floor(i/24))*108,112,108,0,0,112,108);
+        cx.style.cssText=`--k:${k};bottom:${b}px;${d?"right:0;transform:scaleX(-1)":"left:0"}`;cv2.style.transform=`translateX(${Math.round((-(perto||k<2?14:27)-66*f)*k)}px)`;q.clearRect(0,0,112,108);if(cant.naturalWidth)q.drawImage(cant,i%24*112,(r0+Math.floor(i/24))*108,112,108,0,0,112,108);
       }
       o.vive=()=>{if(!iv)iv=setInterval(passo,50);};o.liga=v=>{o.on=v;try{localStorage.setItem("hh-pory-canto",v?"1":"0");}catch(e){}};Object.defineProperty(o,"faz",{get:()=>an});o.toca=toca;return o;
     })();
