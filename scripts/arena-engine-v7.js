@@ -806,7 +806,7 @@
     }
     const QD_SIDES={d4:[4],d6:[6],d8:[8],d10:[10],d12:[12],"d12+d4":[12,4],"d12+d6":[12,6],d20:[20]};
     const quality=v=>v<=49?0:v<=75?1:v<=100?2:v<=125?3:v<=150?4:v<=175?5:v<=200?6:v<=225?7:8;
-    const pdice=p=>p<=0?0:p<=20?1:p<=40?2:p<=60?3:p<=80?4:p<=100?5:6;
+    const pdice=p=>p<=0?0:Math.max(1,Math.ceil(p/20)); // 1 dado a cada 20 de Power, sem teto
     function matrixDamage(b,atkSide,move,ev,{crit,critKind,power,hits,follow=false}){
       const defSide=other(atkSide);
       const A=activeMon(b,atkSide);
@@ -822,7 +822,8 @@
       if(ab==="tough claws"&&physical)bp=Math.floor(bp*1.3);
       if(ab==="mega launcher"&&/(pulse|aura)/i.test(move.name||""))bp=Math.floor(bp*1.5);
       const bpDice=move.zBase?zDice(bp):pdice(bp*hits);
-      const offQ=quality(effStat(b,atkSide,physical?"atk":"spa")),defQ=quality(effStat(b,defSide,physical?"def":"spd"));
+      const offV=effStat(b,atkSide,physical?"atk":"spa"),defV=effStat(b,defSide,physical?"def":"spd");
+      const offQ=quality(offV),defQ=quality(defV);
       const gap=offQ-defQ;
       let qi=gap<0?0:Math.min(7,gap+1),count=bpDice;
       const ex=extraMods(b,atkSide,move,mtype,physical);
@@ -845,6 +846,11 @@
         rolls.push(v);total+=v;
       }
       const d6=roll(extra);rolls.push(...d6);total+=sum(d6)+level+(ex.flat||0);
+      // atributo acima de 175: dano fixo a mais de quem ataca, a menos em quem defende (uma vez por golpe)
+      const hiA=follow?0:RULES.highStat(offV),hiD=follow?0:Math.min(RULES.highStat(defV),Math.floor((total+hiA)/2));
+      total+=hiA-hiD;
+      if(hiA>0){ex.notes.push(`${physical?"Attack":"Sp.Atk"} ${offV}: +${hiA} fixo`);ev.statPlus=hiA;}
+      if(hiD>0){ex.notes.push(`${physical?"Defense":"Sp.Def"} ${defV}: −${hiD} fixo`);ev.statCut=hiD;}
       total=Math.max(1,finalMods(b,atkSide,cat,physical,total,ex.notes,mult));
       if(stab)ex.notes.unshift(`STAB +${stab} QD`);
       ev.stab=stab>0;ev.qd=qd;ev.count=count;ev.extra=extra;ev.level=level;ev.gap=gap;ev.offQ=offQ;ev.defQ=defQ;

@@ -811,7 +811,10 @@
     "water veil":a=>{a.immune.status.add("brn");a.immune.status.add("dbrn");}
   };
 
-  const api={convertMove,domainTypes,parseScale,parseEntryTurn,canon,moveCond,MECHANICS,parseMove,parseAbility,parseStages,statusKeys,weatherKey,STAT_LABEL,STATUS_LABEL,WEATHER_LABEL,TERRAIN_LABEL,TERRAIN_MOVES,key,SEMI_HIT,MECH};
+  /* Atributo alto: acima de 175, +5 fixo a cada 25 pontos (176, 201, 226, 251), no máximo 20.
+     No Attack/Sp.Atk soma no dano; no Defense/Sp.Def tira do dano, sem passar da metade do golpe. */
+  const highStat=v=>{v=Number(v)||0;return v<=175?0:Math.min(20,Math.ceil((v-175)/25)*5);};
+  const api={highStat,convertMove,domainTypes,parseScale,parseEntryTurn,canon,moveCond,MECHANICS,parseMove,parseAbility,parseStages,statusKeys,weatherKey,STAT_LABEL,STATUS_LABEL,WEATHER_LABEL,TERRAIN_LABEL,TERRAIN_MOVES,key,SEMI_HIT,MECH};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;
   else root.hhArenaRules=api;
 })(typeof window!=="undefined"?window:globalThis);

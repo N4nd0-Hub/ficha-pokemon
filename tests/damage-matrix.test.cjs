@@ -80,7 +80,7 @@ test('Technician e multi-hit alteram o Poder efetivo',()=>{
   const dk=load(blaziken()).profile(move('Double Kick','Fighting','Physical',30));
   assert.equal(dk.hits,2);assert.equal(dk.effectiveBP,60);
   const seed=load(blaziken({abilityName:'Skill Link'})).profile(move('Bullet Seed','Grass','Physical',25));
-  assert.equal(seed.hits,5);assert.equal(seed.effectiveBP,125);assert.equal(seed.count,6);
+  assert.equal(seed.hits,5);assert.equal(seed.effectiveBP,125);assert.equal(seed.count,7);
 });
 
 test('Golpes de Status não têm perfil de dano',()=>{
@@ -130,4 +130,21 @@ test('Pixilate na ficha: Normal vira Fairy com STAB e +30% de Power; Z-Move e go
   assert.equal(r.stab,1);assert.equal(r.effectiveBP,78);assert.equal(r.count,5);
   assert.equal(d.convert(q).type,'Fairy');assert.equal(q.type,'Normal');
   assert.equal(d.profile(q,p,{z:true}).stab,0);
+});
+
+test('Power acima de 120 ganha 1 dado a cada 20; atributo acima de 175 dá dano ou proteção fixos',()=>{
+  const R=require('../scripts/arena-rules-v7.js');
+  assert.deepEqual([175,176,200,201,226,251,400].map(R.highStat),[0,5,5,10,15,20,20]);
+  const dm=load(blaziken());
+  assert.deepEqual([100,101,120,121,140,141,160,200].map(p=>dm.profile(move('X','Normal','Physical',p)).count),[5,6,6,7,7,8,8,10]);
+  const {create}=require('../scripts/arena-engine-v7.js');
+  const e=create({statDice:()=>({dice:1,fixed:0}),powerToDice:()=>'2d6',typeMultiplier:()=>1,normalizeType:x=>x,rand:()=>.5});
+  const hit=(atk,def,power)=>{const m=(a,d,mv)=>({name:'A',types:['Fire'],level:50,stats:{hp:900,atk:a,def:d,spa:80,spd:80,spe:80},maxHp:900,moves:[mv]});
+    const b=e.newBattle({id:'t',format:6,damage:'matrix',p1:{id:'A',name:'A',team:[m(atk,80,{name:'Slam',type:'Normal',category:'Physical',power,accuracy:null,alwaysHits:true,desc:''})]},p2:{id:'B',name:'B',team:[m(80,def,{name:'Splash',type:'Normal',category:'Status',power:0,accuracy:null,desc:''})]}});
+    e.submit(b,'p1',{kind:'move',idx:0});e.submit(b,'p2',{kind:'move',idx:0});return e.resolve(b).find(x=>x.k==='hit'&&x.side==='p2');};
+  const soma=h=>h.rolls.reduce((a,x)=>a+x,0)+h.fixed;
+  let h=hit(170,170,150);assert.equal(h.count,8);assert.equal(h.amount,soma(h));
+  h=hit(210,170,150);assert.equal(h.statPlus,10);assert.equal(h.amount,soma(h)+10);
+  h=hit(170,230,150);assert.equal(h.statCut,15);assert.equal(h.amount,soma(h)-15);
+  h=hit(60,400,20);assert.equal(h.amount,soma(h)-Math.floor(soma(h)/2));
 });

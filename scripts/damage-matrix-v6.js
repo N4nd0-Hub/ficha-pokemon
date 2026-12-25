@@ -30,7 +30,8 @@
 
   const norm=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
   const normType=t=>typeof normalizeTypeName==="function"?normalizeTypeName(t):t;
-  const powerDice=p=>p<=0?0:p<=20?1:p<=40?2:p<=60?3:p<=80?4:p<=100?5:6;
+  const powerDice=p=>p<=0?0:Math.max(1,Math.ceil(p/20));
+  const highStat=v=>window.hhArenaRules?.highStat?.(v)||0; // atributo acima de 175
   const quality=s=>s<=49?0:s<=75?1:s<=100?2:s<=125?3:s<=150?4:s<=175?5:s<=200?6:s<=225?7:8;
   const qdFromGap=g=>g<0?"d4":QDS[Math.min(7,g+1)];
   const hasAbility=(p,name)=>norm(p?.abilityName)===norm(name);
@@ -119,10 +120,10 @@
     const stab=stabDice(p,m,bpDice);
     count+=stab;
     const baseExpression=QD_DICE[qd].map(s=>`${count}d${s}`).join(" + ");
-    const immune=eff===0;
-    const expression=immune?"Imune • 0 HP":`${baseExpression}${stab?` (inclui +${stab} STAB)`:""}${levelBonus?` + ${levelBonus} fixos`:""}`;
-    const short=immune?"Imune":`${QD_DICE[qd].map(x=>`${count}d${x}`).join("+")}${levelBonus?` +${levelBonus}`:""}`;
-    return {baseQd:qdFromGap(gap),baseCount:bpDice,count,qd,sides:QD_DICE[qd],hits,effectiveBP,offKey,defKey,offStat,defStat,offQ,defQ,gap,effectiveness:eff,stab,levelBonus,immune,baseExpression,expression,short};
+    const immune=eff===0,statPlus=highStat(offStat),statCut=highStat(defStat),fix=levelBonus+statPlus;
+    const expression=immune?"Imune • 0 HP":`${baseExpression}${stab?` (inclui +${stab} STAB)`:""}${levelBonus?` + ${levelBonus} fixos`:""}${statPlus?` + ${statPlus} do atributo alto`:""}${statCut?` − ${statCut} da defesa alta do alvo`:""}`;
+    const short=immune?"Imune":`${QD_DICE[qd].map(x=>`${count}d${x}`).join("+")}${fix?` +${fix}`:""}${statCut?` −${statCut}`:""}`;
+    return {baseQd:qdFromGap(gap),baseCount:bpDice,count,qd,sides:QD_DICE[qd],hits,effectiveBP,offKey,defKey,offStat,defStat,offQ,defQ,gap,effectiveness:eff,stab,levelBonus,statPlus,statCut,immune,baseExpression,expression,short};
   }
 
   /* Rola um perfil. critical: "none" | "natural". */
@@ -131,8 +132,8 @@
     if(!pr||pr.immune)return {dice:[],total:0};
     const dice=[];
     pr.sides.forEach(s=>{for(let i=0;i<pr.count;i++)dice.push({sides:s,value:critical==="natural"?s:d(s),group:"qd"});});
-    const total=dice.reduce((a,x)=>a+x.value,0)+pr.levelBonus;
-    return {dice,total};
+    const cheio=dice.reduce((a,x)=>a+x.value,0)+pr.levelBonus+(pr.statPlus||0),cut=Math.min(pr.statCut||0,Math.floor(cheio/2));
+    return {dice,total:cheio-cut,cut};
   }
 
   function enabled(){return settings().enabled;}
@@ -169,7 +170,7 @@
       <div class="dm-help-body">
         <section>
           <h5>1 · Quantos dados</h5>
-          <p>Vem do <b>Poder</b> do golpe: até 20 → 1 dado · 21–40 → 2 · 41–60 → 3 · 61–80 → 4 · 81–100 → 5 · 101+ → 6.
+          <p>Vem do <b>Poder</b> do golpe: até 20 → 1 dado · 21–40 → 2 · 41–60 → 3 · 61–80 → 4 · 81–100 → 5 · 101–120 → 6, e <b>mais 1 dado a cada 20</b> (121 → 7, 141 → 8, 161 → 9…).
           Technician, Tough Claws e Mega Launcher aumentam o Poder; golpes de vários acertos somam o Poder de cada acerto.</p>
         </section>
         <section>
@@ -191,7 +192,8 @@
         <section>
           <h5>5 · O que soma por fora</h5>
           <p><b>STAB</b> (golpe do seu tipo): +1 dado da QD · com Tera do mesmo tipo ou Adaptability: +2 dados da QD.
-          <b>Nível</b>: + nível ÷ 5 de dano fixo. <b>Crítico</b>: todos os dados da QD saem no valor máximo.</p>
+          <b>Nível</b>: + nível ÷ 5 de dano fixo.
+          <b>Atributo acima de 175</b>: 176–200 vale 5 · 201–225 vale 10 · 226–250 vale 15 · 251 ou mais vale 20. No ATK/SP.ATK esse valor <b>soma</b> no dano; na DEF/SP.DEF ele <b>tira</b> do dano recebido, sem passar da metade do golpe. <b>Crítico</b>: todos os dados da QD saem no valor máximo.</p>
         </section>
       </div>
     </details>`;
@@ -204,6 +206,7 @@
     const v=cfg[key],q=quality(v);
     const p=typeof current!=="undefined"?current:null;
     const off=p?offensiveStat(p,offKey):0,oq=quality(off),die=qdFromGap(oq-q);
+    const hi=highStat(v),ho=highStat(off);
     return `<div class="dm-tcard" data-kind="${offKey}">
       <div class="dm-tcard-top"><span>${label} do alvo</span><em class="dm-q">Q${q}</em></div>
       <div class="dm-step">
@@ -212,7 +215,7 @@
         <button type="button" data-dm-step="${key}:10" aria-label="Aumentar ${label} em 10">+</button>
       </div>
       <div class="dm-qbar" aria-hidden="true">${Array.from({length:9},(_,i)=>`<i class="${i<=q?"on":""}${i===q?" cur":""}"></i>`).join("")}</div>
-      ${p?`<div class="dm-vs"><span>Seu ${offLabel} <b>${off}</b> · Q${oq}</span><b class="dm-die" title="Dado de qualidade contra este alvo">${die}</b></div>`:""}
+      ${p?`<div class="dm-vs"><span>Seu ${offLabel} <b>${off}</b> · Q${oq}</span><b class="dm-die" title="Dado de qualidade contra este alvo">${die}</b></div>${hi||ho?`<div class="dm-alto">${ho?`<span class="mais">+${ho} dano</span>`:""}${hi?`<span class="menos">alvo −${hi}</span>`:""}</div>`:""}`:""}
     </div>`;
   }
   function panelHtml(){
