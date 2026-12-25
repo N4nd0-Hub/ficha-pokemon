@@ -12,6 +12,7 @@
     {id:"2026/2.6",quieto:true,data:"25/12/2026",nome:"PC em 8 bits",itens:[
       ["melhor","PC de Pokémon em pixel art","Molduras, letras, ícones e barras de HP agora seguem o estilo da ficha, na gaveta, em tela cheia e no celular."],
       ["certo","Pokémon travado no modo Pokédex","A animação do visor mostrava uns 4 quadros por segundo. Agora ela é contínua."],
+      ["novo","O Mestre pode ajustar a sua ficha","O que ele mudar chega sozinho na sua ficha, com um aviso. O que você fez ao mesmo tempo continua."],
       ["novo","Mestre: demolir plantações","Com a Pá no Sítio, o Mestre tira plantas de 1 em 1, em 3 × 3 ou o canteiro todo, que pede confirmação."]]},
     {id:"2026/2.5",quieto:true,data:"25/12/2026",nome:"Chalé no celular",itens:[
       ["certo","Entrada no Chalé","O botão da Mesa abria a janela atrás da Aventura e parecia não funcionar. Agora ela abre na frente e, depois de entrar, você cai direto no Chalé."],

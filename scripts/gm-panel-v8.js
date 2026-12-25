@@ -284,7 +284,7 @@
       </div>
       <nav class="gp-tabs" role="tablist">${tabs.map(([k,l,n])=>`<button type="button" role="tab" aria-selected="${ui.tab===k}" data-gm="tab" data-v="${k}">${l}${n!==""?`<small>${n}</small>`:""}</button>`).join("")}<i></i>
         <button type="button" class="gp-btn" data-gm="healall" data-pid="${pid}">Curar equipe</button><button type="button" class="gp-btn" data-gm="give-to" data-id="${pid}">Entregar</button></nav>
-      <div class="gp-guarda"><span><b>Ficha completa</b>Abre numa aba separada, sem mexer na sua nem na de ${esc(p.name)}.</span>
+      <div class="gp-guarda"><span><b>Ficha completa</b>Abre numa aba separada. O que você mudar lá chega à ficha de ${esc(p.name)}.</span>
         <a class="gp-btn go" href="${esc(window.hhFichas?.link(p.id)||"#")}" target="_blank" rel="noopener">Abrir como ficha normal</a>
         <button type="button" class="gp-btn" data-gm="fjson" data-id="${pid}">Baixar .json</button>
         <button type="button" class="gp-btn" data-gm="fcode" data-id="${pid}" aria-expanded="${!!ui.codes[p.id]}">${ui.codes[p.id]?"Esconder código":"Código de recuperação"}</button>
