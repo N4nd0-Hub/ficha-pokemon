@@ -1,0 +1,40 @@
+/* Novidades com o Pory — V8 (scripts/novidades-v8.js). 1 ponto = 3 px */
+.nv-card{--pf:"Silkscreen",ui-monospace,monospace;position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:stretch;margin:0 0 16px;padding:8px;border:9px solid;border-width:9px 12px 12px;border-image:var(--px-bezel) 9 fill/27px stretch;color:#e4f8ff;font:400 14px/1.45 var(--pf);letter-spacing:0;image-rendering:pixelated;animation:nvIn .45s steps(8)}
+@keyframes nvIn{from{opacity:0;transform:translateY(-18px)}}
+.nv-card *{box-sizing:border-box;letter-spacing:0}
+.nv-sala{display:grid;place-items:end center;min-width:226px;padding:0 9px;border:6px solid #0b0f18;background:linear-gradient(#0000 0 72%,#1c74c4 72% calc(72% + 3px),#14447c 0),conic-gradient(#143a54 25%,#0000 0 50%,#143a54 0 75%,#0000 0) 0 0/24px 24px,radial-gradient(circle at 50% 55%,#2c84b4 0 32%,#1c5c88 32% 52%,#0e2c48 52%)}
+.nv-sala canvas{display:block;width:208px;height:208px;cursor:pointer;image-rendering:pixelated}
+.nv-txt{display:grid;align-content:center;gap:9px;min-width:0;padding:12px 14px;border:6px solid #0b0f18;background:#0e2838;box-shadow:inset 0 3px #1c4c60}
+.nv-txt header{display:flex;align-items:center;justify-content:space-between;gap:10px}.nv-txt header small{font:400 12px var(--pf);color:#8ce4ff}
+.nv-tag{display:inline-flex;align-items:center;gap:7px;padding:4px 10px;background:#ffd84c;color:#3c220c;box-shadow:inset 0 -3px #0003;font:400 13px/1.2 var(--pf)}.nv-tag .nv-ic{width:22px;height:22px}
+.nv-tag.melhor{background:#2c8c4c;color:#fff}.nv-tag.regra{background:#a4643c;color:#fff}.nv-tag.certo{background:#2c74b4;color:#fff}
+.nv-card .nv-txt h3{margin:0!important;font:400 clamp(17px,2vw,25px)/1.15 var(--pf)!important;color:#fff!important;text-shadow:3px 3px #02060c!important;text-transform:none!important}
+.nv-card .nv-txt p{margin:0!important;max-width:70ch;font:500 16px/1.5 Inter,system-ui,sans-serif!important;color:#e4f8ff!important}.nv-txt p i{visibility:hidden;font-style:normal}
+.nv-pips{display:flex;gap:4px}.nv-pips i{flex:0 1 27px;height:9px;background:#1c4c60;box-shadow:inset 0 -3px #0004}.nv-pips .foi{background:#3cb4f0}.nv-pips .on{background:#ffd84c}
+.nv-txt footer{display:flex;gap:6px;margin-top:3px}
+.nv-card .nv-bt{min-width:126px;min-height:48px;margin:0;padding:0 8px;border:9px solid;border-image:var(--px-tecla) 4 fill/12px stretch;border-radius:0;background:none;box-shadow:none;color:#e4f8ff;font:400 14px/1.1 var(--pf);cursor:pointer}
+.nv-card .nv-bt.ouro{border-image-source:var(--px-tecla-ouro);color:#3c220c}.nv-card .nv-bt:hover:not(:disabled){filter:brightness(1.15)}.nv-card .nv-bt:active:not(:disabled){transform:translateY(3px)}.nv-card .nv-bt:disabled{opacity:.4}
+.nv-card :is(button,canvas):focus-visible{outline:3px solid #ffd84c;outline-offset:2px}
+/* a aba que recebeu o patch pisca */
+.nv-chegou{animation:nvCheg .4s steps(4) 6!important}@keyframes nvCheg{50%{filter:brightness(1.5);transform:translateY(-4px)}}
+@media (max-width:640px){
+  .nv-card{grid-template-columns:minmax(0,1fr);gap:0;margin-bottom:12px;padding:4px}
+  .nv-sala{min-width:0;padding:0;border-width:3px}.nv-sala canvas{width:104px;height:104px}
+  .nv-txt{gap:8px;padding:10px;border-width:3px;min-height:222px}.nv-card .nv-txt p{font-size:15px!important}.nv-card .nv-txt h3{font-size:16px!important}
+  .nv-tag{font-size:11px}.nv-txt header small{font-size:10px}.nv-txt footer .nv-bt{flex:1;min-width:0;font-size:12px}
+}
+/* aba da Enciclopédia */
+.en9-ic.nv{background-image:url(../assets/pory/pory-icone.png)}
+#page4[data-en9=novidades] .encyclopedia-console{grid-template-columns:minmax(0,1fr)}#page4[data-en9=novidades] :is(.en9-lado,.en9-barra){display:none!important}
+.nv-lista{display:flex;gap:4px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}#page4 .en9 .nv-lista .en9-bt{flex:0 0 auto;display:grid!important;gap:2px;justify-items:start;padding:3px 8px 5px!important;min-height:54px}.nv-lista b{font:400 15px/1 "Silkscreen",monospace}.nv-lista small{font:400 11px/1.1 "Silkscreen",monospace;opacity:.85}
+.nv-capa .nv-pory{flex:none;width:104px;height:104px;cursor:pointer;image-rendering:pixelated}
+#page4 .nv-conta{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px!important}.nv-conta span{padding:3px 8px;background:#b07c10;font-size:12px;box-shadow:inset 0 -3px #0003;text-shadow:none}.nv-conta .melhor{background:#1c6c3c}.nv-conta .regra{background:#84502c}.nv-conta .certo{background:#1c5c94}
+#page4 .nv-gr h4{display:flex;align-items:center;gap:10px}.nv-gr ul{list-style:none;display:grid;gap:6px;margin:0;padding:0}
+.nv-gr li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;background:#14384a;box-shadow:inset 3px 0 #ffd84c}.nv-gr.melhor li{box-shadow:inset 3px 0 #5cd06c}.nv-gr.regra li{box-shadow:inset 3px 0 #e4a06c}.nv-gr.certo li{box-shadow:inset 3px 0 #5cb4f4}
+.nv-gr li b{font:400 16px/1.2 "Silkscreen",monospace;color:#fff}#page4 .nv-gr li p{margin:4px 0 0;font:500 15px/1.5 Inter,system-ui,sans-serif!important;color:#d4f0fa!important}#page4 .en9 .nv-gr .en9-bt{flex:none;min-width:66px}
+@media (max-width:560px){#page4 .nv-capa{gap:8px;padding:10px}.nv-gr li{gap:6px;padding:9px}.nv-gr li b{font-size:14px}#page4 .en9 .nv-gr .en9-bt{min-width:52px;font-size:12px!important}}
+@media (prefers-reduced-motion:reduce){.nv-card,.nv-chegou{animation:none!important}}html.hh-lite .nv-card{animation:none}
+.nv-card{order:-9;grid-column:1/-1}
+#page4 .encyclopedia-reader>.en9-reg.nv{display:grid!important;grid-template-columns:minmax(0,1fr)!important}#page4 .en9-reg.nv>*{grid-column:1!important;grid-row:auto!important;min-width:0}
+@media (min-width:901px){#page4 .en9 .en9-abas button{gap:6px;padding-left:0;padding-right:0;font-size:14px!important}html[data-sheet-mode="pokedex"] #page4 .en9 .en9-abas button{font-size:13px!important}html[data-sheet-mode="pokedex"] #page4 .en9-topo h3{font-size:20px!important}html[data-sheet-mode="pokedex"] #page4 .en9-abas .en9-ic{width:21px;height:21px}}
+@media (max-width:560px){#page4 .en9 .en9-abas button[data-en9=novidades]{font-size:9.5px!important;letter-spacing:-.3px!important}.en9-abas .en9-ic.nv{width:18px;height:18px}}
