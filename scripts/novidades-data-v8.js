@@ -14,6 +14,7 @@
       ["melhor","Mapa mais liso","A ficha descansa enquanto o mapa está aberto, e achar um item não dá mais tranco."],
       ["melhor","Site abre mais rápido","Menos trabalho ao abrir, e as visitas seguintes baixam só o que mudou."],
       ["certo","Custo de PPg por nível","O custo mudava depois que a página carregava. Agora fica no valor certo da espécie."],
+      ["certo","Tinted Lens","A calculadora da ficha e o botão do golpe na Arena agora ignoram a resistência, e a luta avisa quando ela age."],
       ["certo","Exp. Share com reserva cheia","Quem segura Exp. Share recebe a parte dele mesmo se quem lutou já está com 15 PPg."],
       ["melhor","Luta sem PPg explica o motivo","Na Aventura, a tela diz quando o rival está 10 ou mais níveis abaixo ou a reserva está cheia."]]},
     {id:"2026/2.6",quieto:true,data:"25/12/2026",nome:"PC em 8 bits",itens:[

@@ -651,7 +651,7 @@
     const wonderBlocks=(b,atkSide,move,mult)=>{const D=abil(b,other(atkSide));return !!D.wonder&&mult<=1&&!abil(b,atkSide).breakImmune&&key(move.name)!=="struggle";};
     /* Unsealed Soul: quem teve o golpe bloqueado perde parte do HP */
     function wonderBack(b,s,tSide,events){const D=abil(b,tSide);if(!D.wonderHurt||activeState(b,s).fainted)return;events.push({k:"ability",side:tSide,mon:activeMon(b,tSide).name,name:D.name});hurt(b,s,Math.max(1,Math.floor(activeState(b,s).maxHp*D.wonderHurt)),events,D.name);}
-    function typeMult(b,atkSide,mtype){
+    function typeMult(b,atkSide,mtype,semLente=false){
       const defTypes=typesOf(b,other(atkSide));
       let mult=defTypes.length?rules.typeMultiplier(mtype,defTypes):1;
       if(mult===0&&itemOf(b,other(atkSide))?.ringTarget)mult=defTypes.reduce((x,t)=>{const v=rules.typeMultiplier(mtype,[t]);return x*(v===0?1:v);},1);
@@ -662,7 +662,7 @@
       if(abil(b,other(atkSide)).immune.types.has(mtype)&&!abil(b,atkSide).breakImmune&&!(foeDown&&key(abil(b,other(atkSide)).name)==="levitate"))mult=0;
       if(mtype==="Ground"&&!foeDown&&itemOf(b,other(atkSide))?.groundImmune)mult=0;
       if(mult===0&&abil(b,atkSide).pierceImmune)mult=abil(b,atkSide).pierceImmune;
-      if(abil(b,atkSide).tinted&&mult>0&&mult<1)mult=Math.min(1,mult*2);
+      if(!semLente&&abil(b,atkSide).tinted&&mult>0&&mult<1)mult=Math.min(1,mult*2);
       return mult;
     }
     function damage(b,atkSide,move,ev,{crit,critKind,power}){
@@ -707,6 +707,8 @@
       let add=0,pen=0;const notes=[];
       // bônus de abilities/itens: no sistema de QD viram dados da QD do golpe
       let qa=0,qp=0;const q=(n,label)=>{if(n>0)qa+=n;else qp-=n;notes.push(label);};
+      // Tinted Lens: avisa quando ignorou uma resistência
+      if(A.abil.tinted){const r=typeMult(b,atkSide,mtype,true);if(r>0&&r<1)notes.push(`${A.abil.name}: resistência ignorada`);}
       // clima
       const umb=itemOf(b,atkSide)?.umbrella||itemOf(b,defSide)?.umbrella;
       if(b.weather&&umb&&(b.weather.kind==="rain"||b.weather.kind==="sun"))notes.push("Utility Umbrella: sem clima");
