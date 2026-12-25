@@ -88,3 +88,19 @@ rreg("lavarug", erug(3, 2, f_), 3, 2)
 c = rugc(4, 1); c.box(1, 1, 94, 22, "#22222e"); [c.box(3 + i * 11, 3, 12 + i * 11, 20, WT[0]) or c.box(3 + i * 11, 18, 12 + i * 11, 20, WT[2]) for i in range(8)]; [c.box(10 + i * 11, 3, 15 + i * 11, 12, "#22222e") for i in (0, 1, 3, 4, 5)]; rreg("pianorug", c, 4, 1)
 def f_(c, u, v, d): c.put((np.abs(u) < 1) & (np.abs(v) < 1), "#22222e"); [c.put((np.abs(u - (i - 1) * .64) < .27) & (np.abs(v - (j - 1) * .64) < .27), k) for (i, j), k in zip([(i, j) for j in range(3) for i in range(3)], ["#ff7a8c", "#ffd45c", "#8ef08c", "#54d0ff", "#ffffff", "#b48cff", "#8ef08c", "#ff9ad0", "#ffd45c"])]
 rreg("discorug", erug(3, 3, f_), 3, 3)
+# ================================================================== Quadra de batalha do Chalé: terra batida, 9 × 11 casas, tinta branca gasta
+TER = P("#f0d4a0", "#e0bc84", "#cca46c", "#b48a56", "#8f6a42", "#5c4028")
+def quadra():
+    w, h = 216, 264; c = CC(w, h); n = noise(h, w, 9, 21); n2 = noise(h, w, 2, 5); n3 = noise(h, w, 22, 8); e = np.minimum(np.minimum(c.xx, w - 1 - c.xx), np.minimum(c.yy, h - 1 - c.yy)).astype(float)
+    m = e > 1 + n * 5 + n2 * 2; l = 1.1 + (n - .5) * 1.5 + (n3 - .5) * 1.3 + (n2 - .5) * .9; c.idx(m, np.clip(np.round(l), 0, 3).astype(int), TER); c.put(m & (e < 4 + n * 5), TER[3]); rr = random.Random(6)
+    for _ in range(120): x, y = rr.randint(10, w - 14), rr.randint(10, h - 10); c.line(x, y, x + rr.randint(2, 7), y, TER[rr.choice((0, 2, 2, 3))])
+    for _ in range(34): x, y = rr.randint(10, w - 12), rr.randint(10, h - 12); c.box(x, y, x + 1, y, TER[4]); c.dot(x, y - 1, TER[0])
+    # tinta: linhas de 3 px, com falhas onde o pé passou
+    L = np.zeros((h, w), bool); cx, cy = w / 2 - .5, h / 2 - .5; X, Y = c.xx, c.yy; x0, y0, x1, y1 = 13, 13, w - 14, h - 14
+    ins = (X >= x0) & (X <= x1) & (Y >= y0) & (Y <= y1); L |= ins & ((X < x0 + 3) | (X > x1 - 3) | (Y < y0 + 3) | (Y > y1 - 3)); d = np.hypot(X - cx, Y - cy)
+    L |= (np.abs(Y - cy) < 1.6) & ins & (d > 40); L |= np.abs(d - 40) < 1.7; L |= (np.abs(Y - cy) < 1.6) & (d < 40) & (d > 13); L |= np.abs(d - 13) < 1.7; L |= d < 6
+    for s in (0, 1): a, b = (y0, y0 + 36) if not s else (y1 - 36, y1); L |= (X >= cx - 36) & (X <= cx + 36) & (Y >= a) & (Y <= b) & ((X < cx - 33) | (X > cx + 33) | ((Y > b - 3) if not s else (Y < a + 3)))
+    ga = noise(h, w, 3, 33) + (n2 - .5) * .5; c.put(np.roll(L, 1, 0) & ~L & m, TER[3]); c.put(L, "#fbf6ea"); c.put(L & (ga > .70), "#e6d8bc"); c.put(L & (ga > .86), TER[1]); return c
+reg("quadra", quadra(), 9, 11, 0, 264, flat=1)
+def placaq(): c = CC(34, 46); b = 42; [c.box(x, b - 18, x + 2, b, WOOD[2]) or c.box(x, b - 18, x, b, WOOD[1]) for x in (8, 23)]; c.box(3, b - 34, 30, b - 13, WOOD[1]); c.box(3, b - 34, 30, b - 33, WOOD[0]); c.box(3, b - 14, 30, b - 13, WOOD[3]); c.box(5, b - 31, 28, b - 16, "#f8ecd0"); c.ell(16.5, b - 23.5, 6.4, 6.4, flat5("#2a2430")); c.ell(16.5, b - 23.5, 5, 5, flat5("#fffdf6")); c.idx((((c.xx - 16.5) / 5) ** 2 + ((c.yy - b + 23.5) / 5) ** 2 < 1) & (c.yy < b - 24), 1, RED); c.box(12, b - 24, 21, b - 24, "#2a2430"); c.ell(16.5, b - 23.5, 1.8, 1.8, flat5("#fffdf6")); [c.line(x, b - 28, x + d, b - 19, "#c04438", 1) for x, d in ((7, 2), (26, -2))]; c.ring(WOOD[5]); c.eshadow(18, b, 12, 3, 70); return c
+reg("placaquadra", placaq(), 1, 1)

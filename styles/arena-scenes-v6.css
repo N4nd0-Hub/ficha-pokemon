@@ -183,6 +183,7 @@ html body .combat-screen[data-arena] .combat-arena-picker{z-index:12!important}
 
 /* ---------- Novos ambientes ---------- */
 html body .combat-screen[data-arena="coliseum"]{--arena-scene:url("../assets/arenas/coliseum.png?v=20261224ag1");--arena-platform:url("../assets/arenas/coliseum-platform.png?v=20261224ag1")}
+html body .combat-screen[data-arena="quadra"]{--arena-scene:url("../assets/arenas/quadra.png?v=20261225b1");--arena-platform:url("../assets/arenas/quadra-platform.png?v=20261225b1")}
 html body .combat-screen[data-arena="temple"]{--arena-scene:url("../assets/arenas/temple.png?v=20261214g2");--arena-platform:url("../assets/arenas/temple-platform.png?v=20261214g2")}
 html body .combat-screen[data-arena="city"]{--arena-scene:url("../assets/arenas/city.png?v=20261214g2");--arena-platform:url("../assets/arenas/city-platform.png?v=20261214g2")}
 html body .combat-screen[data-arena="mountain"]{--arena-scene:url("../assets/arenas/mountain.png?v=20261214g2");--arena-platform:url("../assets/arenas/mountain-platform.png?v=20261214g2")}

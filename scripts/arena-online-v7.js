@@ -525,7 +525,7 @@
   async function startDuel({id,role,names,format,scene:sc,onEnd}){
     if(B){toast("Termine a batalha atual primeiro.");return false;}
     if(!engine){toast("A Arena ainda está carregando.");return false;}
-    if(!teamSource().length){toast("Coloque Pokémon na Equipe primeiro.");return false;}
+    if(role!=="spec"&&!teamSource().length){toast("Coloque Pokémon na Equipe primeiro.");return false;}
     try{await loadSb();}catch(e){toast("Sem conexão com a Arena.");return false;}
     sb=sb||window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
     root.hidden=false;document.body.classList.add("ar7-open");

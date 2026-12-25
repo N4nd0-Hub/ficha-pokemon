@@ -75,29 +75,30 @@
     const wait=v=>setTimeout(()=>{if(ui.col===v&&!v.card){v.late=1;c.render();}},7000);
     async function ask(f){
       const v=ui.col;if(v?.kind!=="friend"||v.st!=="view")return;Object.assign(v,{st:"wait",f,did:"c"+Math.random().toString(36).slice(2,10)});c.render();
-      const card=await mine().catch(()=>null);if(ui.col!==v)return;if(tell("inv",{did:v.did,f,card},v.id)===false){v.off=1;v.st="view";c.render();return;}
+      const card=await mine().catch(()=>null);if(ui.col!==v)return;if(tell("inv",{did:v.did,f,card,dx:c.duel?.dex()},v.id)===false){v.off=1;v.st="view";c.render();return;}
       clearTimeout(timer);timer=setTimeout(()=>{if(ui.col===v&&v.st==="wait"){tell("cancel",{did:v.did},v.id);mod(null);c.toast(`${v.name} não respondeu.`);}},45000);
     }
     function close(){const v=ui.col;if(!v)return;clearTimeout(timer);if(v.st==="wait")tell("cancel",{did:v.did},v.id);if(v.st==="inv")tell("no",{did:v.did},v.id);mod(null);}
     async function versus(v,role){
-      clearTimeout(timer);mod(null);W().stop();ui.busy=true;await c.cover("versus");ui.busy=false;ui.fighting=true;document.body.classList.add("ex7-battle");c.root.hidden=true;document.body.classList.remove("ex7-open");
-      const back=()=>{ui.fighting=false;document.body.classList.remove("ex7-battle");c.root.hidden=false;document.body.classList.add("ex7-open");c.render();};
-      const me=c.myName(),ok=await root.hhArena.duel({id:v.did,role,format:v.f,scene:"coliseum",names:role==="p1"?{p1:me,p2:v.name}:{p1:v.name,p2:me},onEnd:r=>{back();W().say("",[r.noGo?"A batalha não chegou a começar.":!r.ended?"Você saiu da batalha.":r.won?`Você venceu ${v.name}!`:`${v.name} venceu desta vez.`]);}});
-      if(!ok)back();await c.reveal();
+      clearTimeout(timer);mod(null);W().stop();ui.busy=true;await c.cover("versus");const D=c.duel;await D?.antes(v,role);ui.busy=false;ui.fighting=true;document.body.classList.add("ex7-battle");if(D)D.sai();else{c.root.hidden=true;document.body.classList.remove("ex7-open");}
+      const back=()=>{if(D){document.body.classList.remove("ex7-battle");D.volta();return;}ui.fighting=false;document.body.classList.remove("ex7-battle");c.root.hidden=false;document.body.classList.add("ex7-open");c.render();};
+      const me=c.myName(),ok=await root.hhArena.duel({id:v.did,role,format:v.f,scene:D?.scene||"coliseum",names:role==="p1"?{p1:me,p2:v.name}:{p1:v.name,p2:me},onEnd:r=>{D?.acaba(v,role,r);back();W().say("",[r.noGo?"A batalha não chegou a começar.":!r.ended?"Você saiu da batalha.":r.won?`Você venceu ${v.name}!`:`${v.name} venceu desta vez.`]);}});
+      if(!ok)back();else D?.comeca(v,role);await c.reveal();
     }
     function peer(p,o){
       const v=ui.col,id=o.id;
+      if(p.op==="live"||p.op==="fim"){c.duel?.aviso(p,o);return;}
       if(p.op==="req"){mine().then(card=>tell("card",{card},id)).catch(()=>{});return;}
       if(p.op==="card"){if(v?.kind==="friend"&&v.id===id){v.card=root.hhPubCard.clean(p.card);c.render();}return;}
       const did=/^c[a-z0-9]{3,10}$/.test(p.did||"")?p.did:"";if(!did)return;
       if(p.op==="inv"){
         const same=v?.kind==="friend"&&v.id===id&&v.st==="view";if(ui.fighting||ui.raid||(v&&!same)||root.hhArena?.busy){tell("no",{did,busy:1},id);return;}
-        const q={kind:"friend",id,name:String(o.name).replace(/^♛ /,"").slice(0,18),st:"inv",did,f:FMT[p.f]?+p.f:6,card:root.hhPubCard.clean(p.card)};sfx("encounter");
+        const q={kind:"friend",id,name:String(o.name).replace(/^♛ /,"").slice(0,18),st:"inv",did,f:FMT[p.f]?+p.f:6,dx:p.dx,card:root.hhPubCard.clean(p.card)};sfx("encounter");
         const show=()=>{if(ui.fighting||(ui.col&&ui.col!==v))return;W().stop();mod(q);clearTimeout(timer);timer=setTimeout(()=>{if(ui.col===q)mod(null);},46000);};
         if(same||(!c.blocked()&&!W().talking))show();else W().call(`<b>${esc(q.name)}</b> quer batalhar com você`,"Ver cartão",show,40000);return;
       }
       if(!v||v.id!==id||v.did!==did)return;
-      if(p.op==="yes"&&v.st==="wait")versus(v,"p1");
+      if(p.op==="yes"&&v.st==="wait"){v.dx=p.dx;versus(v,"p1");}
       if(p.op==="no"&&v.st==="wait"){clearTimeout(timer);mod(null);c.toast(p.busy?`${v.name} está ocupado agora.`:`${v.name} não quis batalhar.`);}
       if(p.op==="cancel"&&v.st==="inv"){clearTimeout(timer);mod(null);c.toast(`${v.name} desistiu do desafio.`);}
     }
@@ -118,7 +119,7 @@
     }
     function click(a,val){
       const v=ui.col;if(!v)return;if(a==="col-no")close();else if(a==="col-npc")fightNpc(v);else if(a==="col-retry")open(v.k);else if(a==="col-ask"&&FMT[val])ask(+val);
-      else if(a==="col-yes"&&v.st==="inv"){tell("yes",{did:v.did},v.id);versus(v,"p2");}
+      else if(a==="col-yes"&&v.st==="inv"){tell("yes",{did:v.did,dx:c.duel?.dex()},v.id);versus(v,"p2");}
     }
     return {talk,peer,mural,friend,modal,click,name:n=>M[n.ar]?.n||"",hint:a=>a?.t==="mural"?"Desafiar amigo":""};
   };
