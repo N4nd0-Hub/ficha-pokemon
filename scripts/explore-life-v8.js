@@ -157,7 +157,7 @@
       const K=RD;if(!K||K.phase==="fight")return;K.phase="fight";K.foe=foe;for(const k in K.mem)if(!ids.includes(k))delete K.mem[k];for(const k in K.mem)if(k!==myId())K.mem[k].seen=Date.now()+15000;
       const me=myId(),oth=()=>Object.entries(K.mem).filter(([k])=>k!==me).map(([,q])=>q);let last=0,ld=-1;ui.raid=null;c.render();
       const ok=await fight({foe,raid:{stars:K.stars,end:Date.now()+LIM,others:()=>oth().reduce((a,q)=>a+q.d,0),party:()=>mem().filter(q=>q.id!==me).map(q=>({id:q.id,name:q.name,look:c.TS().url(q.look),d:q.d,st:q.st,on:Date.now()-q.seen<15000,a:q.a||null})),solo:Object.keys(K.mem).length<2,isWon:()=>K.won,alive:()=>oth().some(q=>q.st==="f"&&Date.now()-q.seen<15000),mates:()=>mem().map(q=>({name:q.id===me?"Você":q.name,d:q.d,st:q.st})),
-        report(d,s,a){const q=K.mem[me],k=d+s+JSON.stringify(a||0);q.d=d;q.st=s;if(k!==ld||Date.now()-last>3000){ld=k;last=Date.now();say("d",{d,s,a});}},onWon(){if(!K.won){K.won=true;}say("win");}}},"boss",res=>raidEnd(K,res));
+        report(d,s,a){const q=K.mem[me],k=d+s+JSON.stringify(a||0);q.d=d;q.st=s;if(k!==ld||Date.now()-last>3000){ld=k;last=Date.now();say("d",{d,s,a});}},arte(k,d){say("art",{ak:k,d});},onWon(){if(!K.won){K.won=true;}say("win");}}},"boss",res=>raidEnd(K,res));
       if(!ok){RD=null;c.render();}
     }
     function raidEnd(K,res){
@@ -168,7 +168,7 @@
       if(res.outcome==="catch")c.openCapture({foe,info:{...(res.foe||{}),pct:0,fainted:true},inBattle:false});else c.render();
     }
     /* arte do Pokémon do amigo: só dos endereços que o site já usa */
-    const okImg=u=>/^https:\/\/(raw\.githubusercontent\.com\/PokeAPI|eoteckuikfmhfmkbbndc\.supabase\.co|play\.pokemonshowdown\.com|n4nd0-hub\.github\.io)\/[^\s"'<>()]{1,260}$/.test(String(u||""))?String(u):"";
+    const ARTES={},okImg=u=>/^#[a-z0-9]{1,9}$/.test(String(u||""))?ARTES[u]||"":/^https:\/\/(raw\.githubusercontent\.com\/PokeAPI|eoteckuikfmhfmkbbndc\.supabase\.co|play\.pokemonshowdown\.com|n4nd0-hub\.github\.io)\/[^\s"'<>()]{1,260}$/.test(String(u||""))?String(u):"";
     /* mensagens do grupo */
     function peer(p,o){
       const op=p.op;if(op==="inv"){const m=W().maps().includes(p.m)&&W().map(p.m);if(!m?.den||!c.known(m.region)||RD||!/^[a-z-]{3,20}$/.test(p.sp||""))return;const r={key:String(p.key).slice(0,60),map:m.id,sp:p.sp,stars:clamp(p.stars|0,3,5),end:Date.now()+clamp(p.left|0,6e4,L.SLOT)};if(st().raids[r.key])return;sfx("level");W().call(`<b>${esc(o.name)}</b> chamou você para uma raid ${"★".repeat(r.stars)} em ${esc(m.name)}`,"Ir",()=>join(m,r),40000);return;}
@@ -176,7 +176,8 @@
       if(op==="hi"&&RD.phase==="lobby"){const nw=!q;if(nw&&Object.keys(RD.mem).length>=8)return;RD.mem[o.id]={name:String(o.name).slice(0,18),look:c.okLook(p.lk)||"ranger",lv:clamp(p.lv|0,1,100),at:Number(p.at)||Date.now(),seen:Date.now(),d:0,st:"f"};if(nw){hi();sfx("select");c.render();}}
       else if(op==="bye"&&q){if(RD.phase==="lobby")delete RD.mem[o.id];else q.st="o";c.render();}
       else if(op==="go"&&RD.phase==="lobby"&&Array.isArray(p.ids)&&p.ids.includes(myId())&&p.ids[0]===o.id&&p.foe?.moves)begin(p.foe,p.ids.slice(0,4));
-      else if(op==="d"&&q){q.d=Math.max(q.d,Math.max(0,p.d|0));q.st=p.s==="o"?"o":"f";q.seen=Date.now();const a=p.a;if(a&&typeof a==="object")q.a={n:String(a.n||"").slice(0,24),i:okImg(a.i),h:clamp(a.h|0,0,100),lv:clamp(a.lv|0,1,100),up:clamp(a.up|0,0,6),mv:String(a.mv||"").slice(0,28),t:/^[A-Z][a-z]{2,8}$/.test(a.t||"")?a.t:"Normal",k:a.k|0};}
+      else if(op==="d"&&q){q.d=Math.max(q.d,Math.max(0,p.d|0));q.st=p.s==="o"?"o":"f";q.seen=Date.now();const a=p.a;if(a&&typeof a==="object")q.a={ai:String(a.i||"").slice(0,12),n:String(a.n||"").slice(0,24),i:okImg(a.i),h:clamp(a.h|0,0,100),lv:clamp(a.lv|0,1,100),up:clamp(a.up|0,0,6),mv:String(a.mv||"").slice(0,28),t:/^[A-Z][a-z]{2,8}$/.test(a.t||"")?a.t:"Normal",k:a.k|0};}
+      else if(op==="art"&&q&&/^#[a-z0-9]{1,9}$/.test(p.ak||"")&&String(p.d||"").length<60000&&/^data:image\/(webp|png);base64,[\w+/=]+$/.test(p.d)&&Object.keys(ARTES).length<60){ARTES[p.ak]=p.d;for(const z of Object.values(RD.mem))if(z.a?.ai===p.ak)z.a.i=p.d;}
       else if(op==="win"&&RD.phase==="fight")RD.won=true;
     }
     async function join(m,r){

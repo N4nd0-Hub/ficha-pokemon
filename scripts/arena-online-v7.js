@@ -130,7 +130,7 @@
      e a do rival chega depois, uma foto por mensagem ("art"). */
   const HI=new Map(),ART=new Map(),lowOf=new Map(); // miniatura → arte grande / origem / cópia pronta
   const artKey=low=>low.length+":"+low.slice(-60);
-  const hiImg=low=>{const u=String(low||"");return u.startsWith("data:")?HI.get(artKey(u))||u:u;};
+  const hiImg=low=>{const u=String(low||"");if(ehVaga(u)){const k=chaveDe(u);return HI.get(k)||LOW.get(k)||u;}return u.startsWith("data:")?HI.get(artKey(u))||u:u;};
   async function loadImg(src){const img=new Image();img.decoding="async";await new Promise((ok,ko)=>{img.onload=ok;img.onerror=ko;img.src=src;});return img;}
   function scaled(img,max){
     const s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
@@ -153,25 +153,40 @@
       lowOf.set(id,low);return low;
     }catch(e){return "";}
   }
+  /* Nenhuma arte própria viaja junto com o time: a mensagem passava do limite do servidor (uns 250 KB)
+     e sumia inteira. No lugar vai uma Pokébola com a chave da arte no fim do endereço; a foto chega
+     sozinha ("art": miniatura primeiro, depois a grande) e quem não recebeu pede de novo ("art-req"). */
+  const LOW=new Map(),VAZIA="assets/ui/espera-arte.png#art=",ehVaga=u=>typeof u==="string"&&u.startsWith(VAZIA),chaveDe=u=>decodeURIComponent(u.slice(VAZIA.length));
+  const empacota=o=>JSON.parse(JSON.stringify(o,(q,v)=>{if(typeof v!=="string"||!v.startsWith("data:image/"))return v;const k=artKey(v);LOW.set(k,v);return VAZIA+encodeURIComponent(k);}));
+  /* troca no lugar as vagas que já têm arte; devolve as que ainda faltam */
+  function desempacota(o,falta=new Set()){
+    if(o&&typeof o==="object")for(const q of Object.keys(o)){const v=o[q];if(ehVaga(v)){const k=chaveDe(v),d=LOW.get(k);if(d)o[q]=d;else falta.add(k);}else if(v&&typeof v==="object")desempacota(v,falta);}
+    return falta;
+  }
+  let pedeT=0;
+  function pedeArte(n=0){clearTimeout(pedeT);const ch=battleCh,bt=B;pedeT=setTimeout(()=>{
+    if(!bt||B!==bt||battleCh!==ch)return;const f=[...desempacota(bt.teams||{})];if(!f.length)return;send(ch,"art-req",{ks:f.slice(0,40)});if(n<14)pedeArte(n+1);
+  },n?3500:4500);}
+  const minhasArtes=()=>[...new Set((JSON.stringify(B?.teams?.[mySide()]||[]).match(/data:image\/[^"]+/g)||[]).map(u=>{const k=artKey(u);LOW.set(k,u);return k;}))];
   /* manda as minhas artes para o rival e para quem assiste (cabe no limite da mensagem) */
   let artTimer=0;
-  function shareArt(){clearTimeout(artTimer);artTimer=setTimeout(async()=>{
+  function shareArt(so){clearTimeout(artTimer);artTimer=setTimeout(async()=>{
     const ch=battleCh,bt=B;if(!ch||!bt?.teams||bt.role==="spec")return;
-    const mine=JSON.stringify(bt.teams[mySide()]||[]);
-    const keys=[...new Set((mine.match(/data:image\/[^"]+/g)||[]).map(artKey))].filter(k=>ART.has(k));
+    const keys=minhasArtes().filter(k=>!Array.isArray(so)||so.includes(k)),vivo=()=>battleCh===ch&&B===bt,espera=n=>new Promise(ok=>setTimeout(ok,n));
+    for(const k of keys){if(!vivo())return;const d=LOW.get(k);if(d&&d.length<200000)send(ch,"art",{k,d,lo:1});await espera(120);}
     for(const k of keys){
-      if(battleCh!==ch||B!==bt)return;
+      if(!vivo())return;if(!ART.has(k))continue;
       try{const img=await loadImg(ART.get(k));let d="";
         for(const m of [640,480,360,240]){d=scaled(img,m).toDataURL("image/webp",.86);if(d.length<150000)break;d="";}
         if(d)send(ch,"art",{k,d});}catch(e){}
-      await new Promise(ok=>setTimeout(ok,250));
+      await espera(250);
     }
-  },500);}
+  },Array.isArray(so)?120:500);}
   function gotArt(p){
-    const k=String(p?.k||""),d=String(p?.d||"");
-    if(!B||!k||HI.has(k)||HI.size>150||d.length>160000||!/^data:image\/(webp|png|jpeg);base64,[\w+/=]+$/.test(d))return;
-    HI.set(k,d);
-    root?.querySelectorAll(".ar7-mon img").forEach(el=>{const u=el.getAttribute("src")||"";if(u.startsWith("data:")&&artKey(u)===k)el.src=d;});
+    const k=String(p?.k||""),d=String(p?.d||""),lo=!!p?.lo;
+    if(!B||!k||k.length>90||(lo?LOW:HI).has(k)||HI.size+LOW.size>400||d.length>200000||!/^data:image\/(webp|png|jpeg|gif);base64,[\w+/=]+$/.test(d))return;
+    if(lo&&artKey(d)!==k)return;(lo?LOW:HI).set(k,d);if(lo&&B.teams)desempacota(B.teams);
+    const v=VAZIA+encodeURIComponent(k);root?.querySelectorAll("img").forEach(el=>{const u=el.getAttribute("src")||"";if(u===v||!lo&&u.startsWith("data:")&&artKey(u)===k)el.src=HI.get(k)||d;});
   }
   /* Time da arena: o jogador escolhe quais Pokémon levam (até 6) e a ordem;
      sem escolha, vai a Equipe da ficha. */
@@ -443,7 +458,7 @@
     lastTrackedName=me.name;
     try{await lobby.track({id:me.id,name:me.name,team:teamPreview(),at:Date.now(),...myStatus(),names:B?.names||null,ver:window.hhBuild||""});}catch(e){}
   }
-  const send=(ch,event,payload)=>ch?.send({type:"broadcast",event,payload});
+  const send=(ch,event,payload)=>ch?.send({type:"broadcast",event,payload:/^(team|start|state)$/.test(event)?empacota(payload):payload});
 
   /* ---------- Cartão dos outros treinadores ---------- */
   const CARDS=new Map();let seeCard="";
@@ -496,16 +511,17 @@
     sfx("page");render();
     battleCh=sb.channel("hh-arena-b:"+id,{config:{presence:{key:me.id},broadcast:{self:false}}});
     battleCh.on("presence",{event:"sync"},onBattlePresence);
-    battleCh.on("broadcast",{event:"team"},({payload})=>{if(B?.host)hostTeam(payload);});
+    battleCh.on("broadcast",{event:"team"},({payload})=>{if(!B?.host)return;if(B.state){if(B.teams&&B.role==="p1"&&payload.id===B.pendingTeams.p2?.id)mandaInicio();return;}desempacota(payload);hostTeam(payload);});
+    battleCh.on("broadcast",{event:"art-req"},({payload})=>{if(B&&B.role!=="spec"&&Array.isArray(payload?.ks))shareArt(payload.ks.map(String));});
     battleCh.on("broadcast",{event:"action"},({payload})=>{if(B?.host)hostAction(payload.side,payload.action,payload.turn);});
-    battleCh.on("broadcast",{event:"sync"},()=>{if(B?.host&&B.state)send(battleCh,"start",{teams:B.teams,state:pub(B.state),names:B.names,format:B.format,arena:B.arena,dmg:B.dmg});shareArt();});
-    battleCh.on("broadcast",{event:"start"},({payload})=>{if(!B||B.host)return;
+    battleCh.on("broadcast",{event:"sync"},()=>{if(B?.host&&B.state)mandaInicio();shareArt();});
+    battleCh.on("broadcast",{event:"start"},({payload})=>{if(!B||B.host)return;desempacota(payload);
       // descida do Abismo / Sem Fim: cada andar chega como um "start" novo
       if(payload.fresh&&B.teams&&payload.state?.id!==B.view?.id){B.view=null;B.log=[];B.queue=[];B.playing=false;B.teams=null;for(const k in lastHp)delete lastHp[k];}
       if(!B.teams){B.teams=payload.teams;B.names=payload.names;B.format=payload.format;}
-      B.sub=payload.sub||"";if(sceneOk(payload.arena))B.arena=payload.arena;if(payload.dmg)B.dmg=payload.dmg==="classic"?"classic":"matrix";const first=!B.view;applyState(payload.state,true);if(first)shareArt();});
+      B.sub=payload.sub||"";if(sceneOk(payload.arena))B.arena=payload.arena;if(payload.dmg)B.dmg=payload.dmg==="classic"?"classic":"matrix";const first=!B.view;applyState(payload.state,true);if(first)shareArt();pedeArte();});
     battleCh.on("broadcast",{event:"runend"},({payload})=>{if(!B||B.host)return;pushLog([{k:"info",text:payload.text||"A corrida acabou."}]);if(B.view)B.view.phase="end";render(true);});
-    battleCh.on("broadcast",{event:"state"},({payload})=>{if(!B||B.host)return;applyState(payload,false);});
+    battleCh.on("broadcast",{event:"state"},({payload})=>{if(!B||B.host)return;desempacota(payload);applyState(payload,false);});
     battleCh.on("broadcast",{event:"art"},({payload})=>gotArt(payload));
     battleCh.on("broadcast",{event:"emote"},({payload})=>showEmote(payload));
     await new Promise(ok=>battleCh.subscribe(st=>{if(st==="SUBSCRIBED")ok();}));
@@ -522,14 +538,14 @@
     await track();render();
   }
   /* duelo entre dois amigos na Aventura: mesma batalha da Arena, sem passar pelo lobby */
-  async function startDuel({id,role,names,format,scene:sc,onEnd}){
+  async function startDuel({id,role,names,format,scene:sc,dbl=false,onEnd}){
     if(B){toast("Termine a batalha atual primeiro.");return false;}
     if(!engine){toast("A Arena ainda está carregando.");return false;}
     if(role!=="spec"&&!teamSource().length){toast("Coloque Pokémon na Equipe primeiro.");return false;}
     try{await loadSb();}catch(e){toast("Sem conexão com a Arena.");return false;}
     sb=sb||window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
     root.hidden=false;document.body.classList.add("ar7-open");
-    const go=joinBattle({id,role,format,names,arena:sc||"coliseum",dmg:dmgMode,dbl:false});B.duel=onEnd||(()=>{});render(true);
+    const go=joinBattle({id,role,format,names,arena:sc||"coliseum",dmg:dmgMode,dbl:!!dbl});B.duel=onEnd||(()=>{});render(true);
     go.catch(()=>{toast("A conexão com seu amigo falhou.");leaveBattle();});return true;
   }
   function onBattlePresence(){
@@ -577,6 +593,8 @@
   }
 
   /* ---------- Batalha: anfitrião ---------- */
+  /* quem ainda não recebeu o começo continua mandando o time: responde com o começo de novo */
+  const mandaInicio=()=>send(battleCh,"start",{teams:B.teams,state:pub(B.state),names:B.names,format:B.format,arena:B.arena,dmg:B.dmg});
   function hostTeam(p){
     if(!B?.host||B.state)return;
     B.pendingTeams[p.side]={id:p.id,name:p.name,team:p.team};
@@ -585,8 +603,8 @@
       B.state=engine.newBattle({id:B.id,format:B.format,p1:B.pendingTeams.p1,p2:B.pendingTeams.p2,damage:B.dmg,slots:two?2:1});
       B.teams=B.state.teams;B.names={p1:B.pendingTeams.p1.name,p2:B.pendingTeams.p2.name};
       B.started=true;
-      send(battleCh,"start",{teams:B.teams,state:pub(B.state),names:B.names,format:B.format,arena:B.arena,dmg:B.dmg});
-      applyState(pub(B.state),true);track();shareArt();
+      mandaInicio();
+      applyState(pub(B.state),true);track();shareArt();pedeArte();
     }
   }
   function hostAction(side,action,turn){
@@ -1517,7 +1535,12 @@
   /* Raid: a Vida do chefe é do grupo. O que os outros tiraram entra aqui entre os turnos */
   let raidT=0;
   /* o que os amigos veem de mim: quem está em campo, a Vida dele e o último golpe */
-  function raidMe(){const R=RUN.wild.raid,v=B?.view?.sides?.p1,m=B?.teams?.p1?.[v?.active],st=v?.team?.[v.active];if(!m||!st)return null;const i=String(m.img||"");return {n:m.name,i:/^https:/.test(i)&&i.length<280?i:"",h:st.fainted?0:Math.max(1,Math.round(100*st.hp/st.maxHp)),lv:Number(m.level||1),up:v.team.filter(q=>!q.fainted).length,mv:R.mv||"",t:R.mt||"Normal",k:R.mk||0};}
+  /* arte própria na raid: vai uma miniatura sozinha (três vezes, para quem perder a primeira) e depois só a chave */
+  function raidArte(R,u){
+    const k="#"+[...artKey(u)].reduce((h,c)=>(Math.imul(h,31)+c.charCodeAt(0))>>>0,7).toString(36),q=(R.artes=R.artes||{})[k]=R.artes[k]||{n:0,at:0};
+    if(q.n<3&&Date.now()-q.at>7000){q.n++;q.at=Date.now();compactImage(u,120).then(d=>{if(d&&d.length<60000)R.arte?.(k,d);}).catch(()=>{});}return k;
+  }
+  function raidMe(){const R=RUN.wild.raid,v=B?.view?.sides?.p1,m=B?.teams?.p1?.[v?.active],st=v?.team?.[v.active];if(!m||!st)return null;const i=String(m.img||"");return {n:m.name,i:/^https:/.test(i)&&i.length<280?i:i.startsWith("data:")?raidArte(R,i):"",h:st.fainted?0:Math.max(1,Math.round(100*st.hp/st.maxHp)),lv:Number(m.level||1),up:v.team.filter(q=>!q.fainted).length,mv:R.mv||"",t:R.mt||"Normal",k:R.mk||0};}
   const BACK=25e3;
   function raidTick(){
     const R=RUN?.wild?.raid;if(!R){clearInterval(raidT);return;}
