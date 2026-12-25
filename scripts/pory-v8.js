@@ -4,7 +4,8 @@
    na sala digital ou no lugar onde foi chamado (hhWorld.foto), à escolha, e faz graça
    sozinho ou quando cutucam.
    explore-v7.js chama hhPory(ctx). As regras de preço também rodam no Node
-   (tests/pory.test.cjs). Arte: scripts/build-pory-sprites.py e build-pory-classico.py.
+   (tests/pory.test.cjs). Sem ser chamado, ele espia de um
+   canto da tela. Arte: scripts/build-pory-sprites.py e build-pory-classico.py.
    ============================================================ */
 (function(root){
   "use strict";
@@ -27,8 +28,10 @@
   if(typeof module!=="undefined"&&module.exports){module.exports=rules;return;}
   if(typeof document==="undefined")return;
 
-  const VER="20261224bd1",AN=root.hhPoryAnim,CW=128,CH=128,FX=64,FY=114,MW=88,MH=84,CL={parado:[0,16],fala:[1,18],feliz:[2,26],leitura:[3,16]},old=new Image(),big=new Image(),mini=new Image();let loaded=false;
-  const load=()=>{if(loaded)return;loaded=true;big.src="assets/pory/pory.png?v="+VER;old.src="assets/pory/pory-classico.png?v="+VER;mini.src="assets/pory/pory-mini.png?v="+VER;};
+  const VER="20261224bf1",AN=root.hhPoryAnim,CW=128,CH=128,FX=64,FY=114,MW=88,MH=84,KN=root.hhPoryCanto,cant=new Image(),old=new Image(),big=new Image(),mini=new Image();let loaded=false;
+  const load=()=>{if(loaded)return;loaded=true;cant.src="assets/pory/pory-canto.png?v="+VER;mini.src="assets/pory/pory-mini.png?v="+VER;};
+  /* a folha grande só baixa quando o fundo dela é usado */
+  const folha=sala=>{const im=sala?old:big;if(!im.src)im.src=`assets/pory/${sala?"pory-classico":"pory"}.png?v=${VER}`;return im;};let DONO=null;
   const lite=()=>document.documentElement.classList.contains("hh-lite")||!!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   const noise=(x,y)=>{const n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n);};
   const ease=q=>1-(1-q)**3;
@@ -58,7 +61,7 @@
         for(let x=0;x<w;x+=cell)if(noise(x,y)<d){const f=(1-d)*(noise(y,x)-.5)*26;g.drawImage(im,sx+x,sy+y,cell,cell,Math.round(X+x+f),Math.round(Y+y-(1-d)*14*noise(x,y+9)),cell,cell);}}
     }
     function ents(E,q,m){
-      if(W().solo)return;const {px,g,T:S,cam,shadow}=q,t=now();
+      if(W().solo)return;DONO=CANTO;CANTO.vive();const {px,g,T:S,cam,shadow}=q,t=now();
       const body=(x,y,k,at,ph)=>{const cx=x*S+12,by=(y+1)*S,[an,ak]=q.L?["parado",0]:ph==="in"?["giro",Math.min(k,dur("giro"))]:ph==="out"?["giro",dur("giro")-k*1.5]:at&&k<IN+1.4?["tchau",k-IN]:solto(t,x*7+y);
         const e=ph==="in"?Math.min(1,k/IN):ph==="out"?1-Math.min(1,k/OUT):1,pop=ph==="in"&&k>IN*.8?Math.max(0,Math.sin((k-IN*.8)*11))*Math.max(0,1-(k-IN*.8)*1.6)*7:0;
         if(e<1&&!q.L){for(let i=0;i<3;i++){const r=((t*1.6+i/3)%1)*22;g.globalAlpha=(1-r/22)*.9;for(let a=0;a<20;a++){const A=a/20*6.283;px(cx+Math.cos(A)*r,by-4+Math.sin(A)*r*.36,2,1,"#7ce4f8");}}g.globalAlpha=.5*(1-e)+.15;px(cx-13,by-64,26,62,"#8fe6ff");g.globalAlpha=1;
@@ -74,13 +77,48 @@
       const kick=setInterval(()=>W().redraw(),40);setTimeout(()=>sfx("level"),lite()?0:850);await new Promise(r=>setTimeout(r,lite()?80:1500));clearInterval(kick);if(!M||!W().el.isConnected){M=ui.pory=null;return;}M.ph="on";open();
     }
 
+    /* ================= no canto da tela, esperando ser chamado ================= */
+    const CANTO=(()=>{
+      const cx=document.createElement("div");cx.className="py-canto";cx.hidden=true;cx.innerHTML=`<canvas width="112" height="108"></canvas><button type="button" tabindex="-1" aria-label="Chamar o Pory" title="Chamar o Pory"></button>`;
+      const cv2=cx.firstElementChild,q=cv2.getContext("2d"),bt=cx.lastElementChild,o={on:true};try{o.on=localStorage.getItem("hh-pory-canto")!=="0";}catch(e){}
+      let iv=0,an="olha",at=0,voltas=1,fora=1,lugar=null,visto=0,ativo=now(),prox=now()+6,pisca=now()+3,mouse=null,relance=null,perto=false,ult="";
+      const toca=(n,v=1)=>{an=n;at=now();voltas=v;},dura=n=>KN[n][1]/KN[n][2],sorte=(a,b)=>a+Math.random()*(b-a);
+      const FAZ=[["bate",1],["aceno",1],["espera",1],["bocejo",1],["assobia",2],["careta",1]];
+      for(const k of ["keydown","pointerdown","pointermove"])window.addEventListener(k,e=>{ativo=now();if(k==="pointermove"&&e.pointerType!=="touch")mouse={x:e.clientX,y:e.clientY,t:ativo};},{passive:true});
+      bt.addEventListener("pointerenter",e=>{if(e.pointerType!=="touch"&&an!=="cochilo"){perto=true;toca("oba",99);}});bt.addEventListener("pointerleave",()=>{perto=false;if(an==="oba")toca("olha");});
+      bt.addEventListener("click",e=>{e.stopPropagation();perto=false;if(an!=="oba")toca("oba",9);call();});for(const k of ["pointerdown","pointerup"])bt.addEventListener(k,e=>e.stopPropagation());
+      /* cantos possíveis, do melhor para o pior: nunca em cima de botão, aviso ou do treinador */
+      function escolhe(R){
+        const pq=R.width<=860,k=pq?1.5:2,pad=W().el.querySelector(".w8-pad"),pr=pad&&getComputedStyle(pad).display!=="none"&&pad.getBoundingClientRect(),alto=pr&&pr.height>20?R.bottom-pr.top+14:0,w=60*k,h=74*k;
+        const L=alto?[[0,alto],[1,alto],[0,alto+110],[1,alto+110]]:[[0,-16*k],[1,-16*k],[0,150],[1,150]],me=W().tela;
+        const livre=([d,b])=>{const x0=d?R.right-w:R.left,y1=R.bottom-Math.max(0,b),y0=y1-h;if(y0<R.top+70)return false;if(me&&me.x>x0-R.left-26&&me.x<x0-R.left+w+26&&me.y>y0-R.top-10&&me.y<y1-R.top+50)return false;
+          for(const fx of [.12,.5,.88])for(const fy of [.08,.36,.64,.94]){const a=document.elementsFromPoint(x0+w*fx,y0+h*fy).find(z=>!cx.contains(z));if(a&&!/w8-(cv|frost|fade|pad)|\bw8\b/.test(String(a.className)))return false;}return true;};
+        const c0=lugar&&L.find(z=>z[0]===lugar.d&&z[1]===lugar.b),z=c0&&livre(c0)?c0:L.find(livre);return z?{d:z[0],b:z[1],k}:null;
+      }
+      function passo(){
+        if(DONO!==o){cx.hidden=true;return;}const w=W().el;if(!w?.isConnected||document.hidden)return;const t=now(),R=w.getBoundingClientRect(),L=lite();if(!R.width)return;if(cx.parentNode!==w)w.append(cx);
+        const quer=o.on&&!ui.pory&&!M&&!ui.fighting&&!c.blocked()&&!W().talking;
+        if(quer&&t-visto>.6){visto=t;const z=escolhe(R);if(!z||(lugar&&(z.d!==lugar.d||z.b!==lugar.b))){if(fora<1)o.sai=1;else lugar=z;}else{lugar=z;o.sai=0;}}
+        const alvo=quer&&lugar&&!o.sai?0:1;fora=L?alvo:Math.max(0,Math.min(1,fora+(alvo?.16:-.1)));if(fora>=1){o.sai=0;if(quer&&alvo)lugar=null;if(!cx.hidden){cx.hidden=true;toca("olha");}prox=t+sorte(5,9);return;}
+        const {d,b,k}=lugar,f=fora*fora*(3-2*fora),dorme=an==="cochilo";cx.hidden=false;
+        // o que fazer agora
+        if(L)an="olha";else if(dorme){if(t-ativo<1)toca("susto");}
+        else if(an!=="olha"){if(t-at>=dura(an)*voltas)toca("olha");}
+        else if(t-ativo>40)toca("cochilo",1e9);else if(t>prox){const e=FAZ.filter(z=>z[0]!==ult),z=e[Math.floor(Math.random()*e.length)];ult=z[0];toca(z[0],z[1]);prox=t+dura(z[0])*z[1]+sorte(8,15);}else if(t>pisca){toca("pisca");pisca=t+sorte(2.2,5);}
+        // para onde olha: o mouse, o treinador ou um relance qualquer
+        const X=d?R.width-30*k:30*k,Y=R.height-Math.max(0,b)-44*k,me=W().tela;let a=mouse&&t-mouse.t<2.5?{x:mouse.x-R.left,y:mouse.y-R.top}:me;if(!relance||t>relance.f+sorte(4,8))relance={f:t+sorte(.7,1.3),x:sorte(0,R.width),y:sorte(0,R.height)};if(t<relance.f&&!(mouse&&t-mouse.t<2.5))a=relance;
+        const dx=(a.x-X)*(d?-1:1),dy=a.y-Y,m=Math.hypot(dx,dy)||1,lx=dx/m>.38?1:dx/m<-.38?-1:0,ly=dy/m>.34?1:dy/m<-.34?-1:0,[r0,n,fps,lp]=KN[an],i=an==="olha"?((ly+1)*3+lx+1)*8+(L?0:Math.floor(t*fps)%8):lp?Math.floor((t-at)*fps)%n:Math.min(n-1,Math.floor((t-at)*fps));
+        cx.style.cssText=`--k:${k};bottom:${b}px;${d?"right:0;transform:scaleX(-1)":"left:0"}`;cv2.style.transform=`translateX(${Math.round((-(perto?16:27)-66*f)*k)}px)`;q.clearRect(0,0,112,108);if(cant.naturalWidth)q.drawImage(cant,i%24*112,(r0+Math.floor(i/24))*108,112,108,0,0,112,108);
+      }
+      o.vive=()=>{if(!iv)iv=setInterval(passo,50);};o.liga=v=>{o.on=v;try{localStorage.setItem("hh-pory-canto",v?"1":"0");}catch(e){}};Object.defineProperty(o,"faz",{get:()=>an});o.toca=toca;return o;
+    })();
     /* ================= painel ================= */
     const el=document.createElement("section");el.className="py";el.setAttribute("role","dialog");el.setAttribute("aria-label","Pory");
-    el.innerHTML=`<div class="py-win"><div class="py-stage"><canvas></canvas><button type="button" class="py-poke" data-py="poke" aria-label="Cutucar o Pory"></button><b class="py-cash"></b><button type="button" class="py-b py-fundo" data-py="fundo" title="Trocar o fundo" aria-label="Trocar o fundo"><svg viewBox="0 0 16 14" width="24" height="21" shape-rendering="crispEdges" aria-hidden="true"><path fill="#181a24" d="M0 0h16v14H0z"/><path fill="#8fd0ee" d="M1 1h14v12H1z"/><path fill="#fdca69" d="M11 2h3v3h-3z"/><path fill="#5cae5c" d="M1 9h2V8h1V7h1V6h2v1h1v1h1v1h1V8h2v1h1v1h2v3H1z"/><path fill="#3c844c" d="M1 11h14v2H1z"/></svg></button><p aria-live="polite"></p></div><div class="py-main"><div class="py-scr"><nav></nav><div class="py-body"></div><div class="py-visor" hidden></div><button type="button" class="py-x" data-py="close" aria-label="Fechar">✕</button></div><div class="py-rod" aria-hidden="true"><i class="py-led"></i><i class="py-led b"></i><i class="py-led c"></i><b>PORY.DEX</b><i class="py-gr"></i><time></time></div></div></div>`;
+    el.innerHTML=`<div class="py-win"><div class="py-stage"><canvas></canvas><button type="button" class="py-poke" data-py="poke" aria-label="Cutucar o Pory"></button><b class="py-cash"></b><button type="button" class="py-b py-fundo" data-py="fundo" title="Trocar o fundo" aria-label="Trocar o fundo"><svg viewBox="0 0 16 14" width="24" height="21" shape-rendering="crispEdges" aria-hidden="true"><path fill="#181a24" d="M0 0h16v14H0z"/><path fill="#8fd0ee" d="M1 1h14v12H1z"/><path fill="#fdca69" d="M11 2h3v3h-3z"/><path fill="#5cae5c" d="M1 9h2V8h1V7h1V6h2v1h1v1h1v1h1V8h2v1h1v1h2v3H1z"/><path fill="#3c844c" d="M1 11h14v2H1z"/></svg></button><p aria-live="polite"></p></div><div class="py-main"><div class="py-scr"><nav></nav><div class="py-body"></div><div class="py-visor" hidden></div><button type="button" class="py-x" data-py="close" aria-label="Fechar">✕</button></div><div class="py-rod"><i class="py-led"></i><i class="py-led b"></i><i class="py-led c"></i><b>PORY.DEX</b><i class="py-gr"></i><button type="button" class="py-olho" data-py="canto" title="O Pory espiando no canto do mapa">${window.hhIcons?.svg("eye",18)||""}<span></span></button><time aria-hidden="true"></time></div></div></div>`;
     const cv=el.querySelector("canvas"),g=cv.getContext("2d"),line=el.querySelector("p"),nav=el.querySelector("nav"),body=el.querySelector(".py-body"),visor=el.querySelector(".py-visor"),scr=el.querySelector(".py-scr"),win=el.firstElementChild,rel=el.querySelector("time"),grana=el.querySelector(".py-cash");
     let S=null,raf=0,A={m:"parado",at:0,until:0,next:0,in:0,fx:[]},typeT=0,fundo=null,pokes=[],sala=true;try{sala=localStorage.getItem("hh-pory-fundo")!=="lugar";}catch(e){}
     const TR=()=>window.hhTrade,SH=()=>window.hhStash,tabs=()=>[["pc","Equipe e PC","PC","pokeball"],["heal","Curar","Curar","heart"],["stash","Chalé","Chalé","house"],...(TR()?.S.on?[["trade","Trocas","Trocas","refresh"]]:[]),["items","Vender itens","Itens","bag"],["mons","Vender Pokémon","Pokémon","coin"]],hora=()=>{const d=new Date();return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;};
-    function open(){S={tab:"pc",box:0,sel:null,item:"",qty:{},cat:"",ask:null,sort:"price",g:"",tr:null};TR()?.sync();ui.pory={ph:"open"};W().el.append(el);win.classList.add("liga");setTimeout(()=>win.classList.remove("liga"),lite()?0:560);A={m:sala?"parado":"giro",at:now(),until:0,next:now()+7,in:now(),fx:[]};pokes=[];size();paint();loop();setTimeout(()=>S&&speak(pick(SAY.hello)),lite()?0:750);el.querySelector("nav button")?.focus({preventScroll:true});}
+    function open(){S={tab:"pc",box:0,sel:null,item:"",qty:{},cat:"",ask:null,sort:"price",g:"",tr:null};TR()?.sync();ui.pory={ph:"open"};W().el.append(el);win.classList.add("liga");setTimeout(()=>win.classList.remove("liga"),lite()?0:560);A={m:"giro",at:now(),until:0,next:now()+7,in:now(),fx:[]};pokes=[];size();paint();loop();setTimeout(()=>S&&speak(pick(SAY.hello)),lite()?0:750);el.querySelector("nav button")?.focus({preventScroll:true});}
     function close(){if(!S)return;if(G_){const q=G_;G_=null;clearTimeout(q.t);clearTimeout(q.cx);q.el?.remove();}S=null;ui.pory=null;cancelAnimationFrame(raf);clearInterval(typeT);visor._k="";el.remove();sfx("select");if(M){M.ph="out";M.at=now();const k=setInterval(()=>{W().redraw();if(!M)clearInterval(k);},50);W().emote("👋");}c.render();W().focus();}
     /* começa uma animação: d = segundos; sem d, ela toca uma vez */
     function act(n,d=0){A.m=n;A.at=now();A.until=A.at+(d||dur(n));A.next=A.until+3.5+Math.random()*4.5;}
@@ -106,9 +144,9 @@
       const k=t-A.in,e=L?1:Math.min(1,k/.75);if(t>=A.until&&A.m!=="parado"){A.m="parado";A.at=t;}
       if(A.m==="parado"&&t>A.next&&!L&&!document.hidden){const [n,v]=pick(GRACA);act(n,dur(n)*v);}
       g.globalAlpha=.3;for(let i=0;i<4;i++)box(cx-24+i*3,fl-2+i,48-i*6,1,sala?"#04080f":"#141428"),box(cx-24+i*3,fl-3-i,48-i*6,1,sala?"#04080f":"#141428");g.globalAlpha=1;
-      const c3=sala&&old.naturalWidth?CL[A.m]:null,fr=L?0:c3?Math.floor(t*c3[1])%16:frameOf(A.m,t-A.at),hap=A.m==="feliz",X=cx-(c3?68:FX),Y=c3?Math.round(fl-111+(L?0:Math.sin(t*(hap?7:2.6))*(hap?5:3))):fl-FY;
-      if(e<1){g.globalAlpha=.35;box(cx-30,0,60,fl,"#7ce4f8");g.globalAlpha=1;const yy=Y+CH*(1-Math.min(1,e*1.25));box(cx-52,yy,104,1,"#fff");box(cx-44,yy+2,88,1,"#7ce4f8");}
-      if(c3)assemble(g,old,fr*128,c3[0]*112,128,112,X,Y,e,4);else if(big.naturalWidth)assemble(g,big,fr*CW,AN[A.m][0]*CH,CW,CH,X,Y,e,4);
+      const im=folha(sala),[iw,ih,ix,iy]=sala?[152,132,80,115]:[CW,CH,FX,FY],fr=L?0:frameOf(A.m,t-A.at),X=cx-ix,Y=fl-iy;
+      if(e<1){g.globalAlpha=.35;box(cx-30,0,60,fl,"#7ce4f8");g.globalAlpha=1;const yy=Y+ih*(1-Math.min(1,e*1.25));box(cx-52,yy,104,1,"#fff");box(cx-44,yy+2,88,1,"#7ce4f8");}
+      if(im.naturalWidth)assemble(g,im,fr*iw,AN[A.m][0]*ih,iw,ih,X,Y,e,4);
       // efeitos: bolas trocando de lado, cura e moedas
       A.fx=A.fx.filter(f=>t-f.at<f.d);for(const f of A.fx){const q=(t-f.at)/f.d;if(q<0)continue;
         if(f.k==="ball"){const z=ease(q),x=f.r?cx+56-112*z:cx-56+112*z,y=fl-46-Math.sin(z*3.14)*62;if(q>.05&&q<.95)for(let i=1;i<4;i++)box(x-(f.r?-1:1)*i*7,y+i*2,2,2,"#7ce4f8");ballAt(x,y,f.r);}
@@ -212,7 +250,7 @@
         <ul class="py-list">${L.map(({p,v,r})=>{const w=why(p);return `<li class="${w?"off":""}"><span class="py-im">${img(p)}</span><span><b>${esc(p.name||"Sem nome")}${p.shiny?" ✦":""}</b><small>Lv. ${Number(p.level||1)} · <em>${"★".repeat(r.s)}</em> ${r.n}${C.inTeam(p)?" · Equipe":""}</small></span>${w?`<small class="py-why">${w}</small>`:`<button type="button" class="py-b go" data-py="monask" data-id="${esc(p.id)}">${br(v)}</button>`}</li>`;}).join("")}</ul>`;
     }
     document.addEventListener("hh:sitio-icons",()=>{if(S?.tab==="stash")paint();});
-    function paintNav(){nav.innerHTML=tabs().map(([k,l,cu,ic])=>`<button type="button" data-py="tab" data-v="${k}" aria-pressed="${S.tab===k}" aria-label="${l}">${window.hhIcons?.svg(ic,26)||""}<span class="lg">${l}</span><span class="cu">${cu}</span>${k==="trade"&&TR().count()?`<em class="py-dot">${TR().count()}</em>`:""}</button>`).join("");grana.textContent=br(cash());}
+    function paintNav(){nav.innerHTML=tabs().map(([k,l,cu,ic])=>`<button type="button" data-py="tab" data-v="${k}" aria-pressed="${S.tab===k}" aria-label="${l}">${window.hhIcons?.svg(ic,26)||""}<span class="lg">${l}</span><span class="cu">${cu}</span>${k==="trade"&&TR().count()?`<em class="py-dot">${TR().count()}</em>`:""}</button>`).join("");grana.textContent=br(cash());const o=el.querySelector(".py-olho");o.setAttribute("aria-pressed",CANTO.on);o.lastElementChild.textContent=CANTO.on?"No canto":"Escondido";}
     function paint(top){
       if(!S)return;const y=body.scrollTop;paintNav();
       body.innerHTML={pc:pcHtml,heal:healHtml,stash:stashHtml,trade:tradeHtml,items:itemsHtml,mons:monsHtml}[S.tab]();body.scrollTop=top?0:y;S.hov="";paintVisor();if(top&&!lite()){scr.querySelector(".py-varre")?.remove();const v=document.createElement("i");v.className="py-varre";scr.append(v);setTimeout(()=>v.remove(),430);}
@@ -247,7 +285,7 @@
     }
     el.addEventListener("click",e=>{
       e.stopPropagation();if(!S)return;const b=e.target.closest("[data-py]");if(!b)return;const a=b.dataset.py,v=b.dataset.v,id=b.dataset.id,s=byId(S.sel);
-      if(a==="close")return close();if(a==="poke")return poke();if(a==="fundo"){sala=!sala;try{localStorage.setItem("hh-pory-fundo",sala?"sala":"lugar");}catch(e){}sfx("select");size();A.in=now();return;}
+      if(a==="close")return close();if(a==="poke")return poke();if(a==="canto"){CANTO.liga(!CANTO.on);sfx("select");paintNav();speak(CANTO.on?"Vou ficar de olho lá do canto!":"Tudo bem, espero você chamar.","talk");return;}if(a==="fundo"){sala=!sala;try{localStorage.setItem("hh-pory-fundo",sala?"sala":"lugar");}catch(e){}sfx("select");size();A.in=now();return;}
       if(a==="tab"){S.tab=v;S.sel=S.ask=S.tr=null;if(v==="stash")S.st=null;if(v==="trade")TR()?.sync();sfx("select");paint(true);const hurt=C.team(state).some(p=>hpOf(p).pct<1);speak({pc:"Quem vai com você agora?",heal:hurt?"Escolha o item e depois quem vai receber.":"O time está inteiro!",stash:"O depósito do Chalé, direto daqui!",trade:"Trocas entre amigos. Eu seguro os itens até os dois toparem.",items:"Pago metade do preço de tabela.",mons:"O preço depende do nível e da raridade."}[v]);nav.querySelector(`[data-v="${v}"]`)?.focus({preventScroll:true});return;}
       if(a==="box"){const n=C.boxes(state).length;S.box=(S.box+Number(v)+n)%n;sfx("select");paint();return;}
       if(a==="mon"){if(!s){S.sel=id;sfx("select");paint();return;}if(same(s.id,id)){S.sel=null;paint();return;}const q=byId(id);if(b.dataset.t!=null)return move(s,{team:Number(b.dataset.t)});if(C.inTeam(s))return move(s,{b:S.box,s:Number(b.dataset.s)});if(!C.inTeam(q)){S.sel=id;sfx("select");paint();return;}}
@@ -278,6 +316,6 @@
       if(a==="back")return buyBack(Number(v));
     });
     window.addEventListener("keydown",e=>{if(S&&e.key==="Escape"&&!document.body.classList.contains("tp-open")){e.preventDefault();e.stopPropagation();if(S.sel||S.ask||S.tr){S.sel=S.ask=S.tr=null;paint();}else close();}},true);
-    return {call,ents,station(){if(ui.pory)return;W().stop();open();},onMap(){M=null;},hint:a=>a?.t==="pory"?"Falar com o Pory":""};
+    return {call,ents,canto:CANTO,station(){if(ui.pory)return;W().stop();open();},onMap(){M=null;},hint:a=>a?.t==="pory"?"Falar com o Pory":""};
   },{rules});
 })(typeof window!=="undefined"?window:globalThis);

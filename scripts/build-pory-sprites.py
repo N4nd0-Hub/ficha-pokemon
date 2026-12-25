@@ -5,6 +5,7 @@ as asas dobram; olhos, bico e tela mudam. Nada é ampliado: cada quadro é pinta
    assets/pory/pory.png       128×128 por quadro, uma linha por animação de ANIM (painel)
    assets/pory/pory-mini.png  88×84 por quadro, as mesmas linhas (mapa)
    assets/pory/pory-icone.png 32×32, o botão da barra
+   assets/pory/pory-canto.png 112×108, o Pory que espia no canto da tela (CANTO)
    scripts/pory-anim-v8.js    quantos quadros tem cada linha e a velocidade (gerado aqui)
 Conferir: build-pory-sprites.py saida.png [animações] [zoom]"""
 import json, math, os, sys
@@ -36,8 +37,20 @@ GLY = {  # letrinhas da tela e enfeites
     ":(": ["00001", "01010", "00010", "01010", "00001"], ":P": ["010100", "010100", "000000", "111111", "000110", "000110"], "brilho": ["010", "111", "010"], "gota": ["010", "111", "111"]}
 
 class P:   # uma pose. tudo que não for dito fica parado
-    D = dict(x=0, y=0, sx=1, sy=1, roll=0, yaw=0, al=.35, ar=.35, bl=0, br=0, eye="ok", lx=0, ly=0, beak=0, scr="ok", sh=.3, tongue=0, spin=0, fx=(), slide=0, big=1, blush=0)
+    D = dict(x=0, y=0, sx=1, sy=1, roll=0, yaw=0, al=.35, ar=.35, bl=0, br=0, eye="ok", lx=0, ly=0, beak=0, scr="ok", sh=.3, tongue=0, spin=0, fx=(), slide=0, big=1, blush=0, solto=0)
     def __init__(s, **k): s.__dict__.update(P.D); s.__dict__.update(k)
+
+def enfeites(im, fx, ox, oy, e, z):
+    """estrelas, notas, corações e Zs: posição a partir do meio do corpo"""
+    HH, W = im.shape[:2]
+    for n, x, y, c in fx:
+        g = GLY[n]; x0, y0 = round(ox + x * e) - len(g[0]) // 2, round(oy + y * e) - len(g) // 2; pts = [(x0 + i * z + a_, y0 + j * z + b_) for j, r in enumerate(g) for i, c_ in enumerate(r) if c_ == "1" for a_ in range(z) for b_ in range(z)]; S_ = set(pts)
+        for (a_, b_) in pts:
+            for d_ in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                r_ = (a_ + d_[0], b_ + d_[1])
+                if r_ not in S_ and 0 <= r_[0] < W and 0 <= r_[1] < HH: im[r_[1], r_[0]] = (*INK, 255)
+        for (a_, b_) in pts:
+            if 0 <= a_ < W and 0 <= b_ < HH: im[b_, a_] = (*c, 255)
 
 def render(p, W=128, HH=128, k=.088, ox=64, oy=76):
     im = np.zeros((HH, W, 4), np.uint8); yy, xx = np.mgrid[0:HH, 0:W]; small = k < .07
@@ -64,7 +77,7 @@ def render(p, W=128, HH=128, k=.088, ox=64, oy=76):
     def dwing(sg): z, q = wing(sg); o = np.zeros_like(q); o[1:] |= q[:-1]; o[:-1] |= q[1:]; o[:, 1:] |= q[:, :-1]; o[:, :-1] |= q[:, 1:]; put(o & ~q, INK)
     order = sorted((-1, 1), key=lambda sg: -sg * -sy_); zs = {sg: -sg * 232 * sy_ for sg in (-1, 1)}
     for sg in (-1, 1):
-        if zs[sg] < 60: dwing(sg)
+        if zs[sg] < 60 and not p.solto: dwing(sg)
     # ---- corpo: a frente, as costas e a lateral que aparece no giro
     sil = np.zeros(xx.shape, bool); D = DEP / 2; near = D if cy_ > 0 else -D
     for z in np.linspace(-D, D, 45): sil |= poly(FACE, (X0 - z * sy_) / cy_ + CX, Yl)
@@ -86,12 +99,12 @@ def render(p, W=128, HH=128, k=.088, ox=64, oy=76):
         ink(fr | sil)
     else:
         s = poly(SCR, X, Yl) & fr; Q = {"scan": G, "bug": B}.get(p.scr, S); put(s, Q[2]); d = (Yl + (X - CX) * .6 - 250 - (p.sh % 1) * 900)
-        if p.scr in ("ok", "scan", "z", "nota", ":P", "cor", "!"):
+        if p.scr in ("ok", "scan", "z", "nota", ":P", "cor", "!", "?"):
             put(s & (d > 0) & (d < 92), Q[0]); put(s & (d > 128) & (d < 168), Q[1])
         if p.scr == "scan": put(s & (((yy + int(p.sh * 16)) % 4) == 0), Q[3])
         if p.scr == "ruido": rg = np.random.RandomState(int(p.sh * 997)); n = rg.randint(0, 4, xx.shape); put(s, S[3]); put(s & (n == 0), S[0]); put(s & (n == 1), PUP); put(s & (n == 2), S[1])
         if p.scr in GLY or p.scr == "bug":
-            g = GLY[":(" if p.scr == "bug" else p.scr]; cw = 26 if small else 24; w0, h0 = len(g[0]), len(g); u_, v_ = np.floor((X - CX + w0 * cw / 2) / cw).astype(int), np.floor((Yl - 485 + h0 * cw / 2) / cw).astype(int); ok = s & (u_ >= 0) & (u_ < w0) & (v_ >= 0) & (v_ < h0); a = np.array([[c == "1" for c in r] for r in g]); m = ok.copy(); m[ok] = a[v_[ok], u_[ok]]; put(m, {"cor": R[2], "bug": WH, ":P": PUP, "z": B[4], "nota": B[4], "!": R[3]}[p.scr])
+            g = GLY[":(" if p.scr == "bug" else p.scr]; cw = 26 if small else 24; w0, h0 = len(g[0]), len(g); u_, v_ = np.floor((X - CX + w0 * cw / 2) / cw).astype(int), np.floor((Yl - 485 + h0 * cw / 2) / cw).astype(int); ok = s & (u_ >= 0) & (u_ < w0) & (v_ >= 0) & (v_ < h0); a = np.array([[c == "1" for c in r] for r in g]); m = ok.copy(); m[ok] = a[v_[ok], u_[ok]]; put(m, {"cor": R[2], "bug": WH, ":P": PUP, "z": B[4], "nota": B[4], "!": R[3], "?": B[4]}[p.scr])
         e = s & ~inner(s); put(e, Q[4])
         # botão: o miolo gira com p.spin
         r2 = np.hypot(X - 1053, Yl - 752); put(fr & (r2 < 142), R[3]); put(fr & (r2 < 122), B[2]); put(fr & (r2 < 122) & (X + Yl < 1690), B[1]); put(fr & (r2 < 122) & (X + Yl > 1900), B[3]); put(fr & (r2 < 74), R[3]); put(fr & (r2 < 58), Y[2]); put(fr & (r2 < 58) & (X + Yl < 1775), Y[1])
@@ -119,19 +132,12 @@ def render(p, W=128, HH=128, k=.088, ox=64, oy=76):
             for sg in (-1, 1): put(s & (((X - CX - sg * 128) / 34) ** 2 + ((Yl - 412) / 17) ** 2 < 1), R[1])
         ink(sil)
     for sg in (-1, 1):
-        if zs[sg] >= 60: dwing(sg)
+        if zs[sg] >= 60 and not p.solto: dwing(sg)
     a = im[..., 3] > 0; o = np.zeros_like(a); o[1:] |= a[:-1]; o[:-1] |= a[1:]; o[:, 1:] |= a[:, :-1]; o[:, :-1] |= a[:, 1:]; put(o & ~a, INK)
     if p.slide:   # defeito na imagem: fatias que escorregam
         rg = np.random.RandomState(int(p.slide * 100)); y = 0
         while y < HH: h = rg.randint(3, 11); im[y:y + h] = np.roll(im[y:y + h], rg.randint(-7, 8) if rg.rand() < .6 else 0, 1); y += h
-    for n, x, y, c in p.fx:   # enfeites soltos: posição a partir do meio do corpo
-        g = GLY[n]; x0, y0 = round(ox + x * k / .088) - len(g[0]) // 2, round(oy + y * k / .088) - len(g) // 2; z = 1 if small else 2; pts = [(x0 + i * z + a_, y0 + j * z + b_) for j, r in enumerate(g) for i, c_ in enumerate(r) if c_ == "1" for a_ in range(z) for b_ in range(z)]; S_ = set(pts)
-        for (a_, b_) in pts:
-            for d_ in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                r_ = (a_ + d_[0], b_ + d_[1])
-                if r_ not in S_ and 0 <= r_[0] < W and 0 <= r_[1] < HH: im[r_[1], r_[0]] = (*INK, 255)
-        for (a_, b_) in pts:
-            if 0 <= a_ < W and 0 <= b_ < HH: im[b_, a_] = (*c, 255)
+    enfeites(im, p.fx, ox, oy, k / .088, 1 if small else 2)
     return Image.fromarray(im)
 
 # ------------------------------------------------------------ animações: f(q) com q de 0 a 1
@@ -168,6 +174,22 @@ def tombo(q):
     w = seg(q, .02, .22); f = seg(q, .22, .36) ** 2; up = ease(seg(q, .7, .86)); d = f * (1 - up); s = spring(q, .36, 4, 14) if q > .36 else 0; st = spring(q, .86, 4, 16) if q > .86 else 0
     return P(roll=(.16 * sin(w * TAU * 1.5) if q < .22 else 0) + 1.5 * d, x=-4 * d, y=-3 * (1 - d) + 13 * d - 4 * abs(s) - 9 * bump(q, .7, .86), sx=1 + .1 * st, sy=1 - .12 * st, eye="olhao" if q < .34 else "tonto" if q < .7 else "aperta" if q < .84 else "feliz", sh=q * 1.5, beak=.9 if q < .36 else .3 if q < .7 else .6, tongue=.6 if .38 < q < .68 else 0, al=.35 + 2 * bump(q, .04, .4) - .1 * d, ar=.35 + 2 * bump(q, .04, .4) - .2 * d, bl=.5 * sin(q * 50) * (q < .3), br=-.5 * sin(q * 50) * (q < .3), fx=[("est", 22 * cos(q * 26 + i * TAU / 3) - 34, -8 + 6 * sin(q * 26 + i * TAU / 3), Y[1]) for i in range(3)] if .4 < q < .68 else [])
 def amor(q): a = q * TAU; b = abs(sin(a * 2)); return P(y=-3 - 4 * b, sx=1 + .05 * b, sy=1 - .03 * b, eye="cor", blush=1, beak=.4, scr="cor", sh=.95, roll=.08 * sin(a), al=.9 + .3 * sin(a * 2), ar=.9 - .3 * sin(a * 2), bl=.9, br=.9, fx=[("cor", x + 4 * sin(a + i), 4 - 62 * ((q + i / 3) % 1), R[1]) for i, x in enumerate((-42, 40, -30))])
+# ------------------------------------------------------------ no canto da tela: inclinado para dentro, espiando
+def _c(**k): k.setdefault("roll", .2); k.setdefault("al", .3); k.setdefault("ar", .3); k.setdefault("sh", .3); return P(**k)
+def espia(q): d = min(8, int(q * 9)); b = (q * 9) % 1; lx, ly = d % 3 - 1, d // 3 - 1; w = sin(b * TAU); return _c(y=1.2 * w, sy=1 + .015 * w, roll=.2 + .03 * lx + .012 * w, lx=1.5 * lx, ly=1.1 * ly, al=.3 + .06 * w, ar=.3 + .06 * w)
+def espia_pisca(q): w = sin(q * TAU); return _c(y=1.2 * w, eye="pisca" if .3 < q < .62 else "ok", roll=.2 + .012 * w)
+def bate(q):   # bate no vidro da tela: toc, toc, toc
+    v = ease(seg(q, .04, .18)) * (1 - ease(seg(q, .84, .98))); k = abs(sin(seg(q, .2, .78) * pi * 4)) * (.2 < q < .78); return _c(roll=.2 + .1 * v - .05 * k, x=5 * v + 2 * k, ar=.3 + 1.75 * v + .5 * k, br=.7 * v - .5 * k, lx=.8 * v, eye="ok" if q < .8 else "pisca", beak=.35 * v, sx=1 + .03 * k, scr="!" if v > .6 else "ok", sh=.95 if v > .6 else .3)
+def aceno(q): a = q * TAU * 3; v = ease(seg(q, 0, .14)) * (1 - ease(seg(q, .86, 1))); return _c(roll=.2 + .05 * sin(a) * v, y=-2 * v, ar=.3 + (2.05 + .42 * sin(a)) * v, br=.45 * cos(a) * v, eye="feliz" if .2 < q < .86 else "ok", beak=.6 * v)
+def bocejo(q): i = bump(q, .08, .72); return _c(sy=1 + .1 * i, sx=1 - .05 * i, roll=.2 - .13 * i, beak=1.05 * i, eye="aperta" if i > .55 else "dorme" if i > .15 else "pisca" if q > .8 and q < .92 else "ok", al=.3 + 1.2 * i, ar=.3 + 2 * i, br=.6 * i, tongue=.4 * (i > .6))
+def cochilo(q): a = q * TAU * 2; return _c(roll=.36 + .035 * sin(a), y=3, sy=.97 + .03 * sin(a), sx=1.02 - .02 * sin(a), eye="dorme", beak=.22 + .2 * sin(a), scr="z", sh=.95, al=.08, ar=.1, fx=[("z", 26 + 13 * t + 3 * sin(t * 9), -32 - 20 * t, WH) for t in ((q * 2) % 1, (q * 2 + .5) % 1)])
+def susto(q): s = spring(q, .12, 3, 5) if q > .12 else 0; j = bump(q, .05, .5); return _c(roll=.36 - .2 * seg(q, 0, .3), y=-9 * j, sy=1 + .14 * s, sx=1 - .1 * s, eye="olhao" if q < .7 else "pisca" if q < .82 else "ok", beak=.8 * (1 - seg(q, .3, .7)), al=.3 + 1.7 * j, ar=.3 + 1.7 * j, scr="!" if q < .6 else "ok", sh=.95 if q < .6 else .3)
+def espera(q):   # olha o "relógio" na ponta da asa e suspira
+    v = ease(seg(q, .05, .2)) * (1 - ease(seg(q, .62, .76))); u = bump(q, .7, 1); return _c(roll=.2 + .05 * v + .07 * u, ar=.3 + 1.1 * v, br=-1.5 * v, lx=1.4 * v, ly=.9 * v, eye="pisca" if .36 < q < .41 or .78 < q < .95 else "ok", sy=1 - .06 * u + .03 * bump(q, .62, .78), y=2 * u, beak=.3 * u, scr="?" if v > .7 else "ok", sh=.95 if v > .7 else .3)
+def assobia(q): a = q * TAU * 3; return _c(roll=.2 + .08 * sin(a), y=-1.5 * abs(sin(a)), ly=-1.2, lx=-.8, beak=.28 + .1 * sin(a), al=.3 + .15 * sin(a), ar=.3 - .15 * sin(a), scr="nota", sh=.95, fx=[("nota", 30 + 9 * t + 3 * sin(a + i), -14 - 40 * t, (Y[1], B[0])[i]) for i, t in enumerate(((q * 2) % 1, (q * 2 + .5) % 1))])
+def caretinha(q): p = careta(q); p.roll += .2; return p
+def oba(q): p = feliz(q); p.roll = .14 + p.roll; p.y *= .6; return p
+CANTO = {"olha": (espia, 72, 7, 1), "pisca": (espia_pisca, 8, 14, 0), "bate": (bate, 24, 16, 0), "aceno": (aceno, 24, 17, 0), "bocejo": (bocejo, 24, 13, 0), "cochilo": (cochilo, 24, 8, 1), "susto": (susto, 16, 16, 0), "espera": (espera, 24, 11, 0), "assobia": (assobia, 24, 14, 1), "careta": (caretinha, 24, 15, 0), "oba": (oba, 20, 20, 1)}
 #        nome: (função, quadros, quadros por segundo, repete)
 ANIM = {"parado": (parado, 20, 11, 1), "fala": (fala, 12, 13, 1), "giro": (giro, 24, 22, 0), "feliz": (feliz, 20, 22, 1), "leitura": (leitura, 16, 14, 1), "tonto": (tonto, 20, 15, 1), "danca": (danca, 24, 17, 1), "cambalhota": (cambalhota, 24, 24, 0), "espirro": (espirro, 24, 15, 0), "soneca": (soneca, 24, 7, 0), "bugou": (bugou, 24, 16, 0), "careta": (careta, 24, 15, 0), "borracha": (borracha, 24, 19, 0), "tchau": (tchau, 16, 16, 1), "tombo": (tombo, 24, 13, 0), "amor": (amor, 20, 15, 1)}
 def frame(n, i, **k): f, c, _, lp = ANIM[n]; return render(f(i / c if lp else i / (c - 1)), **k)
@@ -184,5 +206,11 @@ if __name__ == "__main__":
             for i in range(ANIM[n][1]): o.paste(frame(n, i, **kw), (i * w, r * h))
         o.save(os.path.join(ROOT, "assets/pory", name + ".png"), optimize=False)
     ic = render(P(al=.55, ar=.55, bl=-.3, br=-.3, sh=.3), W=32, HH=32, k=.0335, ox=16, oy=16.6); ic.save(os.path.join(ROOT, "assets/pory/pory-icone.png"))   # barra do mapa e do Chalé
+    cw, ch = 112, 108; L = {}; row = 0; n = sum(math.ceil(v[1] / 24) for v in CANTO.values()); o = Image.new("RGBA", (cw * 24, ch * n))
+    for k_, (fn, c, f, lp) in CANTO.items():
+        L[k_] = [row, c, f, lp]
+        for i in range(c): o.paste(render(fn((i + .001) / c if lp else i / (c - 1)), W=cw, HH=ch, k=.0625, ox=54, oy=66), (i % 24 * cw, (row + i // 24) * ch))
+        row += math.ceil(c / 24)
+    o.save(os.path.join(ROOT, "assets/pory/pory-canto.png"))
     js = json.dumps({n: [r, c, f, l] for r, (n, (_, c, f, l)) in enumerate(ANIM.items())}, separators=(",", ":"))
-    open(os.path.join(ROOT, "scripts/pory-anim-v8.js"), "w").write("/* Gerado por scripts/build-pory-sprites.py: [linha, quadros, quadros por segundo, repete] */\n(function(r){const A=" + js + ';if(typeof module!=="undefined"&&module.exports)module.exports=A;else r.hhPoryAnim=A;})(typeof window!=="undefined"?window:globalThis);\n')
+    open(os.path.join(ROOT, "scripts/pory-anim-v8.js"), "w").write("/* Gerado por scripts/build-pory-sprites.py: [linha, quadros, quadros por segundo, repete] */\n(function(r){const A=" + js + ",K=" + json.dumps(L, separators=(",", ":")) + ';if(typeof module!=="undefined"&&module.exports)module.exports=Object.assign(A,{canto:K});else{r.hhPoryAnim=A;r.hhPoryCanto=K;}})(typeof window!=="undefined"?window:globalThis);\n')
