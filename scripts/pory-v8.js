@@ -1,6 +1,7 @@
 /* ============================================================
    V8 — Pory: o aparelho que atende o jogador na exploração. Aparece em pixel no
-   mapa e abre o PC (trocar a equipe), a cura com itens e a venda.
+   mapa e abre o PC (trocar a equipe), a cura com itens e a venda. No painel, ele fica
+   no lugar onde foi chamado (hhWorld.foto) e faz graça sozinho ou quando cutucam.
    explore-v7.js chama hhPory(ctx). As regras de preço também rodam no Node
    (tests/pory.test.cjs). Arte: scripts/build-pory-sprites.py.
    ============================================================ */
@@ -25,11 +26,17 @@
   if(typeof module!=="undefined"&&module.exports){module.exports=rules;return;}
   if(typeof document==="undefined")return;
 
-  const VER="20261223ai1",CW=176,CH=144,ROW={idle:0,talk:1,happy:2,scan:3},big=new Image(),mini=new Image();let loaded=false;
+  const VER="20261224bb1",AN=root.hhPoryAnim,CW=128,CH=128,FX=64,FY=114,MW=88,MH=84,big=new Image(),mini=new Image();let loaded=false;
   const load=()=>{if(loaded)return;loaded=true;big.src="assets/pory/pory.png?v="+VER;mini.src="assets/pory/pory-mini.png?v="+VER;};
   const lite=()=>document.documentElement.classList.contains("hh-lite")||!!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   const noise=(x,y)=>{const n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n);};
   const ease=q=>1-(1-q)**3;
+  /* quadro de uma animação depois de k segundos; dur = quanto ela leva */
+  const frameOf=(n,k)=>{const [,c,f,l]=AN[n],i=Math.floor(Math.max(0,k)*f);return l?i%c:Math.min(c-1,i);},dur=n=>AN[n][1]/AN[n][2];
+  /* as graças: animação, quantas voltas e o que ele fala se foi cutucado */
+  const GRACA=[["giro",1,"Uhuu!"],["danca",2,"Essa é a minha música!"],["cambalhota",1,"Olha essa!"],["espirro",1,"Atchim! Poeira de pixel."],["soneca",1,"Zzz…"],["bugou",1,"B-b-bip… já voltei."],["careta",1,"Blééé!"],["borracha",1,"Boing!"],["tombo",1,"Quem deixou esse cabo aqui?"],["tonto",2,"Tudo rodando…"],["amor",2,"Bip, bip! ♥"],["tchau",2,"Oi, oi!"]];
+  /* no mapa: a cada 6 segundos pode sair uma graça, igual para todos que olham */
+  function solto(t,seed){const c=Math.floor(t/6),k=t-c*6,a=noise(c+seed,3);if(a<.5)return ["parado",t];const [n,v]=GRACA[Math.floor(noise(c*3+seed,7)*GRACA.length)];return k<dur(n)*v?[n,k]:["parado",t];}
 
   root.hhPory=Object.assign(function(c){
     const W=()=>window.hhWorld,C=window.hhPcCore,{ui,esc,sfx}=c;if(!C)return null;load();
@@ -47,16 +54,16 @@
     function assemble(g,im,sx,sy,w,h,X,Y,q,cell=2){
       if(q>=1){g.drawImage(im,sx,sy,w,h,X,Y,w,h);return;}if(q<=0)return;const edge=h*(1-q*1.25);
       for(let y=0;y<h;y+=cell){const d=(y-edge)/(h*.25);if(d<=0)continue;if(d>=1){g.drawImage(im,sx,sy+y,w,cell,X,Y+y,w,cell);continue;}
-        for(let x=0;x<w;x+=cell)if(noise(x+sx,y)<d){const f=(1-d)*(noise(y,x)-.5)*26;g.drawImage(im,sx+x,sy+y,cell,cell,Math.round(X+x+f),Math.round(Y+y-(1-d)*14*noise(x,y+9)),cell,cell);}}
+        for(let x=0;x<w;x+=cell)if(noise(x,y)<d){const f=(1-d)*(noise(y,x)-.5)*26;g.drawImage(im,sx+x,sy+y,cell,cell,Math.round(X+x+f),Math.round(Y+y-(1-d)*14*noise(x,y+9)),cell,cell);}}
     }
     function ents(E,q,m){
-      const {px,g,T:S,cam,shadow}=q,t=now();
-      const body=(x,y,k,at,ph)=>{const cx=x*S+12,by=(y+1)*S,fr=Math.floor(t*9)%8,bob=q.L?0:Math.round(Math.sin(t*3.2)*2);
+      if(W().solo)return;const {px,g,T:S,cam,shadow}=q,t=now();
+      const body=(x,y,k,at,ph)=>{const cx=x*S+12,by=(y+1)*S,[an,ak]=q.L?["parado",0]:ph==="in"?["giro",Math.min(k,dur("giro"))]:ph==="out"?["giro",dur("giro")-k*1.5]:at&&k<IN+1.4?["tchau",k-IN]:solto(t,x*7+y);
         const e=ph==="in"?Math.min(1,k/IN):ph==="out"?1-Math.min(1,k/OUT):1,pop=ph==="in"&&k>IN*.8?Math.max(0,Math.sin((k-IN*.8)*11))*Math.max(0,1-(k-IN*.8)*1.6)*7:0;
         if(e<1&&!q.L){for(let i=0;i<3;i++){const r=((t*1.6+i/3)%1)*22;g.globalAlpha=(1-r/22)*.9;for(let a=0;a<20;a++){const A=a/20*6.283;px(cx+Math.cos(A)*r,by-4+Math.sin(A)*r*.36,2,1,"#7ce4f8");}}g.globalAlpha=.5*(1-e)+.15;px(cx-13,by-64,26,62,"#8fe6ff");g.globalAlpha=1;
           const yy=by-6-56*Math.min(1,e*1.25);px(cx-19,yy,38,1,"#ffffff");px(cx-15,yy+1,30,1,"#7ce4f8");for(let i=0;i<10;i++){const z=(t*1.3+i*.137)%1;px(cx-20+(i*17)%40,by-z*66,2,2,i%3?"#7ce4f8":"#fdca69");}}
         else shadow(cx,by-3,8);
-        if(mini.naturalWidth)assemble(g,mini,fr*60,0,60,56,Math.round(cx-30-cam.x),Math.round(by-62+bob-pop-cam.y),q.L?1:e);};
+        if(mini.naturalWidth)assemble(g,mini,frameOf(an,ak)*MW,AN[an][0]*MH,MW,MH,Math.round(cx-MW/2-cam.x),Math.round(by-79-pop-cam.y),q.L?1:e);};
       if(M&&M.map===m.id){const k=t-M.at;if(M.ph==="out"&&k>OUT)M=null;else E.push({z:(M.y+1)*S-.5,fn(){body(M.x,M.y,k,M.at,M.ph);}});}
       const s=m._pory===undefined?(m._pory=[...m.acts].find(([,a])=>a.t==="pory")?.[0]??null):m._pory;if(s!=null){const x=s%m.w,y=s/m.w|0;E.push({z:(y+1)*S+.3,fn(){body(x,y-.35,9,0,"on");}});}
     }
@@ -68,33 +75,36 @@
 
     /* ================= painel ================= */
     const el=document.createElement("section");el.className="py";el.setAttribute("role","dialog");el.setAttribute("aria-label","Pory");
-    el.innerHTML=`<div class="py-win"><div class="py-stage"><canvas></canvas><p aria-live="polite"></p></div><div class="py-main"><nav></nav><div class="py-body"></div></div><button type="button" class="py-x" data-py="close" aria-label="Fechar">✕</button></div>`;
+    el.innerHTML=`<div class="py-win"><div class="py-stage"><canvas></canvas><button type="button" class="py-poke" data-py="poke" aria-label="Cutucar o Pory"></button><p aria-live="polite"></p></div><div class="py-main"><nav></nav><div class="py-body"></div></div><button type="button" class="py-x" data-py="close" aria-label="Fechar">✕</button></div>`;
     const cv=el.querySelector("canvas"),g=cv.getContext("2d"),line=el.querySelector("p"),nav=el.querySelector("nav"),body=el.querySelector(".py-body");
-    let S=null,raf=0,A={m:"idle",until:0,in:0,fx:[]},typeT=0;
+    let S=null,raf=0,A={m:"parado",at:0,until:0,next:0,in:0,fx:[]},typeT=0,fundo=null,pokes=[];
     const TR=()=>window.hhTrade,SH=()=>window.hhStash,tabs=()=>[["pc","Equipe e PC"],["heal","Curar"],["stash","Chalé"],...(TR()?.S.on?[["trade","Trocas"]]:[]),["items","Vender itens"],["mons","Vender Pokémon"]];
-    function open(){S={tab:"pc",box:0,sel:null,item:"",qty:{},cat:"",ask:null,sort:"price",g:"",tr:null};TR()?.sync();ui.pory={ph:"open"};W().el.append(el);A={m:"idle",until:0,in:now(),fx:[]};size();paint();loop();setTimeout(()=>S&&speak(pick(SAY.hello)),lite()?0:750);el.querySelector("nav button")?.focus({preventScroll:true});}
+    function open(){S={tab:"pc",box:0,sel:null,item:"",qty:{},cat:"",ask:null,sort:"price",g:"",tr:null};TR()?.sync();ui.pory={ph:"open"};W().el.append(el);A={m:"giro",at:now(),until:0,next:now()+7,in:now(),fx:[]};pokes=[];size();paint();loop();setTimeout(()=>S&&speak(pick(SAY.hello)),lite()?0:750);el.querySelector("nav button")?.focus({preventScroll:true});}
     function close(){if(!S)return;S=null;ui.pory=null;cancelAnimationFrame(raf);clearInterval(typeT);el.remove();sfx("select");if(M){M.ph="out";M.at=now();const k=setInterval(()=>{W().redraw();if(!M)clearInterval(k);},50);W().emote("👋");}c.render();W().focus();}
-    function speak(s,mood="talk",ms){clearInterval(typeT);let i=0;const n=s.length;A.m=mood;A.until=now()+(ms||Math.max(1.1,n*.045));if(lite()){line.textContent=s;return;}line.textContent="";typeT=setInterval(()=>{i+=2;line.textContent=s.slice(0,i);if(i>=n)clearInterval(typeT);},26);}
-    function size(){const r=cv.parentElement.getBoundingClientRect();if(!r.width)return;const d=Math.min(3,devicePixelRatio||1),k=Math.max(1,Math.floor(Math.min(r.width/170,r.height/136)*d));cv.width=Math.ceil(r.width*d/k);cv.height=Math.ceil(r.height*d/k);cv.style.width=cv.width*k/d+"px";cv.style.height=cv.height*k/d+"px";g.imageSmoothingEnabled=false;}
+    /* começa uma animação: d = segundos; sem d, ela toca uma vez */
+    function act(n,d=0){A.m=n;A.at=now();A.until=A.at+(d||dur(n));A.next=A.until+3.5+Math.random()*4.5;}
+    function poke(){const t=now();pokes=pokes.filter(q=>t-q<4);pokes.push(t);sfx("select");if(pokes.length>=5){pokes=[];speak("Ei! Assim eu fico tonto!","tonto",dur("tonto")*2);return;}const L=GRACA.filter(q=>q[0]!==A.m),[n,v,f]=pick(L);speak(f,n,dur(n)*v);}
+    function speak(s,mood="talk",ms){clearInterval(typeT);let i=0;const n=s.length;const mv=mood==="happy"?pick(["feliz","feliz","giro","danca","cambalhota"]):mood==="talk"?"fala":mood==="scan"?"leitura":mood;act(mv,ms||(AN[mv][3]?Math.max(1.1,n*.045):0));if(lite()){line.textContent=s;return;}line.textContent="";typeT=setInterval(()=>{i+=2;line.textContent=s.slice(0,i);if(i>=n)clearInterval(typeT);},26);}
+    function size(){const r=cv.parentElement.getBoundingClientRect();if(!r.width||!r.height)return;const d=Math.min(3,devicePixelRatio||1),lado=line.offsetLeft>r.width*.4,k=Math.max(1,Math.floor(Math.min(r.width/(lado?160:126),r.height/(lado?104:168))*d));
+      const w=cv.width=Math.ceil(r.width*d/k),h=cv.height=Math.ceil(r.height*d/k);cv.style.width=w*k/d+"px";cv.style.height=h*k/d+"px";g.imageSmoothingEnabled=false;
+      S.cx=lado?Math.round(w*.27):w>>1;S.fl=h-(lado?7:Math.round(Math.max(22,Math.min(70,(h-120)*.42))));
+      // o cenário é o próprio lugar do jogo, com o Pory no quadrado em que apareceu
+      const q=M&&M.map===W().cur.id?M:W().pos;fundo=null;try{fundo=W().foto(w,h,q.x+Math.round((w/2-S.cx)/24),q.y,S.fl+2);}catch(e){}}
     new ResizeObserver(()=>{if(S){size();draw();}}).observe(el.querySelector(".py-stage"));
     function loop(){if(!S)return;draw();raf=requestAnimationFrame(loop);}
     const box=(x,y,w,h,k)=>{g.fillStyle=k;g.fillRect(Math.round(x),Math.round(y),w,h);};
     function ballAt(x,y,k=0){box(x-4,y-5,8,10,"#161c2e");box(x-5,y-4,10,8,"#161c2e");box(x-4,y-4,8,4,k?"#50a4c9":"#dd5a6c");box(x-4,y,8,4,"#f6fafc");box(x-4,y-1,8,1,"#161c2e");box(x-1,y-2,2,3,"#f6fafc");}
     function draw(){
-      const w=cv.width,h=cv.height,t=now(),L=lite(),cx=w>>1,fl=h-14-Math.round(Math.max(0,Math.min(80,(h-170)*.35)));
-      // sala digital: grade em perspectiva e dados subindo
-      box(0,0,w,h,"#16283c");for(let y=0;y<fl-22;y+=12)for(let x=(y/12%2)*6;x<w;x+=12)box(x,y+4,1,1,"#28506c");box(0,fl-22,w,h,"#1d3a52");box(0,fl-22,w,1,"#50a4c9");
-      for(let i=-9;i<=9;i++){const a=cx+i*14,b=cx+i*34;for(let y=0;y<h-fl+22;y+=2)box(a+(b-a)*(y/(h-fl+22)),fl-22+y,1,2,"#2a5a78");}for(const y of [5,13,25,42,64,90])if(fl-22+y<h)box(0,fl-22+y,w,1,"#2a5a78");
-      if(!L)for(let i=0;i<14;i++){const z=(t*.12+i*.173)%1;box((i*53)%w,fl-24-z*(h-40),i%3?1:2,i%3?3:2,i%4?"#3c84a8":"#fdca69");}
-      const k=t-A.in,e=L?1:Math.min(1,k/.75),hap=A.m==="happy",bob=L?0:Math.sin(t*(hap?7:2.6))*(hap?5:3),pop=e>=1&&k<1.4&&!L?Math.sin((k-.75)*9)*Math.exp(-(k-.75)*5)*9:0;
-      for(let i=0;i<4;i++){box(cx-26+i*3+(bob>1?2:0),fl-1-i,52-i*6-(bob>1?4:0),1+i%2,"#10202f");}
-      if(t>A.until&&A.m!=="idle")A.m="idle";const fr=L?0:Math.floor(t*(A.m==="talk"?9:hap?13:8))%8;
-      const X=Math.round(cx-CW/2+2),Y=Math.round(fl-CH-2+bob-pop);
-      if(e<1){g.globalAlpha=.35;box(cx-34,0,68,fl,"#7ce4f8");g.globalAlpha=1;const yy=Y+CH*(1-Math.min(1,e*1.25));box(cx-60,yy,120,1,"#fff");box(cx-50,yy+2,100,1,"#7ce4f8");}
-      if(big.naturalWidth)assemble(g,big,fr*CW,ROW[A.m]*CH,CW,CH,X,Y,e,4);
+      const w=cv.width,h=cv.height,t=now(),L=lite(),cx=S.cx,fl=S.fl;if(fundo)g.drawImage(fundo,0,0);else box(0,0,w,h,"#8cc474");
+      const k=t-A.in,e=L?1:Math.min(1,k/.75);if(t>=A.until&&A.m!=="parado"){A.m="parado";A.at=t;}
+      if(A.m==="parado"&&t>A.next&&!L&&!document.hidden){const [n,v]=pick(GRACA);act(n,dur(n)*v);}
+      g.globalAlpha=.3;for(let i=0;i<4;i++)box(cx-24+i*3,fl-2+i,48-i*6,1,"#141428"),box(cx-24+i*3,fl-3-i,48-i*6,1,"#141428");g.globalAlpha=1;
+      const fr=L?0:frameOf(A.m,t-A.at),X=cx-FX,Y=fl-FY;
+      if(e<1){g.globalAlpha=.35;box(cx-30,0,60,fl,"#7ce4f8");g.globalAlpha=1;const yy=Y+CH*(1-Math.min(1,e*1.25));box(cx-52,yy,104,1,"#fff");box(cx-44,yy+2,88,1,"#7ce4f8");}
+      if(big.naturalWidth)assemble(g,big,fr*CW,AN[A.m][0]*CH,CW,CH,X,Y,e,4);
       // efeitos: bolas trocando de lado, cura e moedas
       A.fx=A.fx.filter(f=>t-f.at<f.d);for(const f of A.fx){const q=(t-f.at)/f.d;if(q<0)continue;
-        if(f.k==="ball"){const z=ease(q),x=f.r?cx+62-124*z:cx-62+124*z,y=fl-46-Math.sin(z*3.14)*62;if(q>.05&&q<.95)for(let i=1;i<4;i++)box(x-(f.r?-1:1)*i*7,y+i*2,2,2,"#7ce4f8");ballAt(x,y,f.r);}
+        if(f.k==="ball"){const z=ease(q),x=f.r?cx+56-112*z:cx-56+112*z,y=fl-46-Math.sin(z*3.14)*62;if(q>.05&&q<.95)for(let i=1;i<4;i++)box(x-(f.r?-1:1)*i*7,y+i*2,2,2,"#7ce4f8");ballAt(x,y,f.r);}
         else if(f.k==="heal"){for(let i=0;i<9;i++){const z=(q*1.5+i*.11)%1,x=cx-46+(i*37)%92,y=fl-10-z*96;g.globalAlpha=1-z;box(x-1,y-3,2,7,"#a4f4cc");box(x-3,y-1,7,2,"#a4f4cc");g.globalAlpha=1;}}
         else if(f.k==="coin"){for(let i=0;i<11;i++){const a=(i-5)*9,z=q*1.1,x=cx+a*z*1.7,y=fl-70-Math.sin(Math.min(1,z)*3.14)*(38+i%3*12)+z*46,s=Math.abs(Math.cos(t*9+i))*4+1;box(x-s,y-5,s*2,10,"#94682c");box(x-s+1,y-4,Math.max(1,s*2-2),8,"#fdca69");}}}
     }
@@ -206,7 +216,7 @@
     }
     el.addEventListener("click",e=>{
       e.stopPropagation();if(!S)return;const b=e.target.closest("[data-py]");if(!b)return;const a=b.dataset.py,v=b.dataset.v,id=b.dataset.id,s=byId(S.sel);
-      if(a==="close")return close();
+      if(a==="close")return close();if(a==="poke")return poke();
       if(a==="tab"){S.tab=v;S.sel=S.ask=S.tr=null;if(v==="stash")S.st=null;if(v==="trade")TR()?.sync();sfx("select");paint(true);const hurt=C.team(state).some(p=>hpOf(p).pct<1);speak({pc:"Quem vai com você agora?",heal:hurt?"Escolha o item e depois quem vai receber.":"O time está inteiro!",stash:"O depósito do Chalé, direto daqui!",trade:"Trocas entre amigos. Eu seguro os itens até os dois toparem.",items:"Pago metade do preço de tabela.",mons:"O preço depende do nível e da raridade."}[v]);nav.querySelector(`[data-v="${v}"]`)?.focus({preventScroll:true});return;}
       if(a==="box"){const n=C.boxes(state).length;S.box=(S.box+Number(v)+n)%n;sfx("select");paint();return;}
       if(a==="mon"){if(!s){S.sel=id;sfx("select");paint();return;}if(same(s.id,id)){S.sel=null;paint();return;}const q=byId(id);if(b.dataset.t!=null)return move(s,{team:Number(b.dataset.t)});if(C.inTeam(s))return move(s,{b:S.box,s:Number(b.dataset.s)});if(!C.inTeam(q)){S.sel=id;sfx("select");paint();return;}}
