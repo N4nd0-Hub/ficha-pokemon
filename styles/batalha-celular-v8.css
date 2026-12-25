@@ -154,3 +154,79 @@
   html body .sheet #page2.bc-cel .bt-roll>:is(.bt-roll-matrix,.bt-roll-desc,.dm-ladder,.dm-ladder-note,small){order:3}
   html body .sheet #page2.bc-cel .bt-dice:empty{display:none!important}
 }
+.bt-px.esquiva{background-image:var(--bc-esquiva)}.bt-px.escudo{background-image:var(--bc-escudo)}.bt-px.bolsa{background-image:var(--bc-bolsa)}.bt-px.ball{background-image:var(--bc-ball)}
+.ar7-move small s{text-decoration:none}:is(.ar9-react,.ar9-active,.ar9-bagbtn) .bt-px{width:20px;height:20px;margin:0;vertical-align:-5px}
+
+/* ---------- Arena no celular: a luta inteira cabe numa tela ---------- */
+@media (max-width:620px){
+  .ar7 .ar7-battle{--sk:"Silkscreen",monospace;display:grid;gap:8px!important}
+  .ar7:has(.ar7-battle) .ar7-top{margin-bottom:8px!important;padding-top:calc(6px + env(safe-area-inset-top))!important;padding-bottom:6px!important}
+  /* quem luta e o turno, numa linha */
+  .ar7-battle .ar7-vs{display:flex;flex-wrap:wrap;gap:3px 7px!important;margin:0 auto!important;padding:5px 10px!important;border-radius:8px;font:400 11px/1.2 var(--sk)!important;letter-spacing:-.3px}
+  .ar7-battle .ar7-vs :is(b,span){font:inherit!important}
+  .ar7-battle .ar7-vs small{flex-basis:auto;font:400 9px/1.3 var(--sk)!important;letter-spacing:-.2px}.ar7-battle .ar7-vs small::before{content:"";display:inline-block;width:4px;height:4px;margin-right:7px;vertical-align:2px;background:#ff8a80}
+
+  /* campo: placas finas que não cobrem ninguém */
+  .ar7-battle .ar7-field:not(.dbl){aspect-ratio:1.24!important}
+  .ar7-field:not(.dbl) .ar7-hud{box-sizing:border-box;width:51%!important;padding:5px 7px 6px!important;border-width:2px!important;border-radius:8px!important;box-shadow:inset 0 2px 0 #fff,2px 2px 0 #0005!important;display:flex;flex-wrap:wrap;align-items:center;gap:4px 5px}
+  .ar7-field:not(.dbl) .ar7-hud>*{margin:0!important}
+  .ar7-field:not(.dbl) .ar7-spot.foe .ar7-hud{left:2%!important;top:2.5%!important}.ar7-field:not(.dbl) .ar7-spot.me .ar7-hud{right:2%!important;bottom:3%!important}
+  .ar7-field:not(.dbl) .ar7-hud-name{order:0;flex:1 0 100%;align-items:center}
+  .ar7-field:not(.dbl) .ar7-hud-name b{font:400 11px/1.1 var(--sk)!important;letter-spacing:-.4px!important}.ar7-field:not(.dbl) .ar7-hud-name small{font:400 9px/1 var(--sk)!important;letter-spacing:-.3px;white-space:nowrap}
+  .ar7-field:not(.dbl) .ar7-hp{order:1;flex:1 0 100%;gap:5px}.ar7-field:not(.dbl) .ar7-hp>span{display:none}
+  .ar7-field:not(.dbl) .ar7-hp-num{font:400 9px/1 var(--sk)!important;letter-spacing:-.5px}
+  .ar7-field:not(.dbl) .ar7-hud-types{order:2;gap:3px}.ar7-field:not(.dbl) .ar7-hud-types i{padding:2px 4px!important;border-width:1px!important;border-radius:4px;font:400 7px/1 var(--sk)!important;letter-spacing:-.2px}
+  .ar7-field:not(.dbl) .ar7-balls{order:3;gap:2px;margin-left:auto!important}.ar7-field:not(.dbl) .ar7-balls i{width:7px;height:7px;border-width:1px}
+  .ar7-field:not(.dbl) .ar7-hud :is(.ar7-build,.ar9-hud-item,.ar13-plate){order:4;flex:0 1 auto;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 7px/1.2 var(--sk)!important;letter-spacing:-.2px}
+  .ar7-field:not(.dbl) .ar7-badges{order:5;display:flex;flex-wrap:wrap;gap:2px}.ar7-field:not(.dbl) .ar7-badges:empty{display:none}
+  .ar7-field:not(.dbl) .ar7-badges>*{padding:2px 4px!important;border-width:1px!important;border-radius:4px;font:400 7px/1 var(--sk)!important;letter-spacing:-.2px}
+  .ar7-field:not(.dbl) .ar7-mon.foe{right:5%;top:13%;width:38%;height:41%}
+  .ar7-field:not(.dbl) .ar7-mon.me{left:2%;bottom:5%;width:46%;height:52%}
+  .ar7-field:not(.dbl) .ar7-plat.foe{top:45%}
+  .ar7-battle .ar7-scene-tag{display:none}
+  .ar7-battle .ar7-chips{top:2.5%;right:2%;max-width:44%;gap:3px}.ar7-battle .ar7-chips .ar7-chip{padding:3px 5px!important;border-width:1px!important;border-radius:5px;font:400 7.5px/1.1 var(--sk)!important;letter-spacing:-.2px}
+
+  /* fala */
+  .ar7-battle .ar7-msg{margin:0!important}
+  .ar7-battle .ar7-msg p{min-height:40px!important;padding:7px 9px!important;gap:2px 6px;font:400 10px/1.35 var(--sk)!important;letter-spacing:-.3px!important}
+  .ar7-battle .ar7-msg :is(b,span,small,em){font-family:var(--sk)!important;font-weight:400!important;letter-spacing:-.3px!important}
+  .ar7-battle .ar7-msg :is(.ar7-dice,small){font-size:8.5px!important;line-height:1.35}.ar7-battle .ar7-msg .bt-px{width:12px;height:12px;margin-right:4px;vertical-align:-2px}
+
+  /* escolha */
+  .ar7-battle .ar7-panel{gap:8px!important;padding:8px!important;border-radius:10px}
+  .ar7-battle .ar7-ask{font:400 11px/1.25 var(--sk)!important;letter-spacing:-.3px}.ar7-battle .ar7-ask b{font-weight:400}
+  .ar7-battle .ar7-moves{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px 6px!important}
+  .ar7-battle .ar7-move{display:grid!important;align-content:center;gap:5px!important;min-width:0;min-height:60px!important;padding:6px 7px!important;border-radius:9px;text-align:left}
+  .ar7-battle .ar7-move:last-child:nth-child(odd){grid-column:1/-1;min-height:48px!important}
+  .ar7-battle .ar7-move>b{font:400 11px/1.1 var(--sk)!important;letter-spacing:-.5px!important;overflow-wrap:anywhere}
+  .ar7-battle .ar7-move small{display:flex;flex-wrap:wrap;align-items:center;gap:4px 5px;font:400 8px/1 var(--sk)!important;letter-spacing:-.3px!important}
+  .ar7-battle .ar7-move small s{display:none}
+  .ar7-battle .ar7-move small .mt{padding:2px 4px;border-radius:4px;background:#0003}
+  .ar7-battle .ar7-move small .ar9-qd{order:3;padding:3px 5px;border:1px solid #181a24;border-radius:4px;background:#fff;color:#181a24;text-shadow:none;font:400 9.5px/1 var(--sk)!important}
+  .ar7-battle .ar7-move small .ar9-qd.se{background:#b4f4b0}.ar7-battle .ar7-move small .ar9-qd.nve{background:#ffc4b4}
+  .ar7-battle .ar7-move small .ma{order:4}
+  .ar7-battle .ar7-move:not(:last-child:nth-child(odd)) small .mc{flex:1 1 40%}
+
+  .ar7-battle .ar9-tactics{gap:7px}
+  .ar7-battle .ar9-gims{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+  .ar7-battle .ar9-gims:has(>:nth-child(4)){grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ar7-battle .ar9-gim{justify-content:center;min-width:0;min-height:40px;margin:0!important;padding:3px 5px!important;border-width:2px!important;border-radius:9px!important;font:400 9px/1.1 var(--sk)!important;letter-spacing:-.3px}.ar7-battle .ar9-gim .ar9-zico{width:22px;height:22px;margin:0 3px 0 0}
+  .ar7-battle .ar9-evade{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}
+  .ar7-battle .ar9-evade>button{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px!important;min-width:0;min-height:62px;margin:0!important;padding:5px 2px!important;border-width:2px!important;border-radius:9px!important;text-align:center;font:400 8px/1.1 var(--sk)!important;letter-spacing:-.4px}
+  .ar7-battle .ar9-evade>button small{font:400 7px/1.1 var(--sk)!important;letter-spacing:-.3px}.ar7-battle .ar9-evade .bt-px{width:22px;height:22px;display:block}
+
+  .ar7-battle .ar7-party-title{font:400 10px/1.2 var(--sk)!important;letter-spacing:-.3px}.ar7-battle .ar7-party-title small{font:inherit!important}
+  .ar7-battle .ar7-party{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important}
+  .ar7-battle .ar7-switch{gap:4px!important;min-width:0;min-height:44px;padding:3px 4px!important;border-width:2px!important;border-radius:8px!important}
+  .ar7-battle .ar7-switch img{flex:none;width:30px;height:30px}
+  .ar7-battle .ar7-switch span{gap:3px;text-align:left}.ar7-battle .ar7-switch b{font:400 8px/1.1 var(--sk)!important;letter-spacing:-.4px}.ar7-battle .ar7-switch small{font:400 8px/1 var(--sk)!important;letter-spacing:-.4px}
+  .ar7-battle .ar7-emotes{flex-wrap:nowrap;gap:3px}.ar7-battle .ar7-emotes button{flex:1 1 0;min-width:0;padding:0}
+  .ar7-battle .ar7-move:not(:last-child:nth-child(odd)) small{display:grid!important;grid-template-columns:auto minmax(0,1fr);justify-items:start}
+  .ar7-battle .ar7-move:not(:last-child:nth-child(odd)) small :is(.ar9-qd,.ma){order:0}
+  .ar7-battle .ar7-vs>div{flex:1 0 100%}
+  .ar7-battle .ar7-log{padding:8px 10px!important}.ar7-battle .ar7-log p{overflow-wrap:anywhere;font:400 9.5px/1.45 var(--sk)!important;letter-spacing:-.3px!important}
+  .ar7-battle .ar7-log :is(b,span,small,em){font-family:var(--sk)!important;font-weight:400!important;letter-spacing:-.3px!important;white-space:normal!important}.ar7-battle .ar7-log :is(.ar7-dice,small){font-size:8.5px!important}.ar7-battle .ar7-log .bt-px{width:12px;height:12px;margin-right:4px;vertical-align:-2px}
+  .ar7-battle .ar7-move{justify-items:start!important}.ar7-battle .ar7-move>small{width:100%}
+  .ar7-battle .ar9-targets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0!important}.ar7-battle .ar9-targets>span{display:none}
+  .ar7-battle .ar9-targets button{min-width:0;min-height:38px;overflow:hidden;padding:3px 5px!important;font:400 8px/1.1 var(--sk)!important;letter-spacing:-.4px;text-align:left}.ar7-battle .ar9-targets img{flex:none}
+}
