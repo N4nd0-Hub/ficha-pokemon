@@ -149,7 +149,7 @@
         <b>${esc(m.name||"—")}</b>
         <span class="bt-move-meta">${typeBadge(t)}<span class="cl-move-cat ${cat}">${CAT[cat]}</span></span>
         <span class="bt-move-nums"><em>PODER ${Number(m.power)>0?Number(m.convPower||m.power):"—"}</em><em>PREC ${acc?acc+"%":"—"}</em></span>
-        ${matrixOn()?(()=>{const pr=DM().profile(m0);return pr?`<span class="bt-move-dmg" title="${esc(pr.expression)}">🎲 ${esc(pr.short)} <i>${esc(pr.qd.toUpperCase())}</i></span>`:"";})():""}
+        ${matrixOn()?(()=>{const pr=DM().profile(m0);return pr?`<span class="bt-move-dmg" title="${esc(pr.expression)}"><u class="bt-px dado"></u>${esc(pr.short)} <i>${esc(pr.qd.toUpperCase())}</i></span>`:"";})():""}
       </button>`;
     }).join("");
   }
@@ -197,10 +197,10 @@
       </p>`:""}
       ${desc?`<p class="bt-roll-desc">${esc(desc)}</p>`:""}
       <div class="bt-roll-actions">
-        <button type="button" data-bt-roll="acc">🎯 ACERTO (d100 ≤ ${plan.acc||"—"})</button>
-        ${pr&&!pr.immune?`<button type="button" data-bt-roll="dmg">🎲 DANO (${esc(pr.short)})</button><button type="button" data-bt-roll="crit">💥 CRÍTICO</button>`:""}
+        <button type="button" data-bt-roll="acc"><u class="bt-px mira"></u>ACERTO (d100 ≤ ${plan.acc||"—"})</button>
+        ${pr&&!pr.immune?`<button type="button" data-bt-roll="dmg"><u class="bt-px dado"></u>DANO (${esc(pr.short)})</button><button type="button" data-bt-roll="crit"><u class="bt-px crit"></u>CRÍTICO</button>`:""}
         ${pr&&!pr.immune&&DM().zReady?.(m)?`<button type="button" class="bt-z" data-bt-roll="z" title="Não erra e gasta o Z-Move da batalha">⚡ Z-MOVE (${esc(DM().profile(m,current,{z:true}).short)})</button>`:""}
-        <button type="button" data-bt-roll="edit">✎ EDITAR GOLPE</button>
+        <button type="button" data-bt-roll="edit"><u class="bt-px lapis"></u>EDITAR GOLPE</button>
       </div>
       <div class="bt-dice" id="btDice"></div>`;
       return;
@@ -212,9 +212,9 @@
       </div>
       ${desc?`<p class="bt-roll-desc">${esc(desc)}</p>`:""}
       <div class="bt-roll-actions">
-        <button type="button" data-bt-roll="acc">🎯 ACERTO (d100 ≤ ${plan.acc||"—"})</button>
-        ${plan.base?`<button type="button" data-bt-roll="dmg">🎲 DANO (${plan.base+plan.bonus.dice}d6${plan.bonus.fixed?` +${plan.bonus.fixed}`:""})</button>`:""}
-        <button type="button" data-bt-roll="edit">✎ EDITAR GOLPE</button>
+        <button type="button" data-bt-roll="acc"><u class="bt-px mira"></u>ACERTO (d100 ≤ ${plan.acc||"—"})</button>
+        ${plan.base?`<button type="button" data-bt-roll="dmg"><u class="bt-px dado"></u>DANO (${plan.base+plan.bonus.dice}d6${plan.bonus.fixed?` +${plan.bonus.fixed}`:""})</button>`:""}
+        <button type="button" data-bt-roll="edit"><u class="bt-px lapis"></u>EDITAR GOLPE</button>
       </div>
       <div class="bt-dice" id="btDice"></div>`;
   }

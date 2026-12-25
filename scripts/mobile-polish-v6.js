@@ -40,11 +40,11 @@
       bar.innerHTML=list.map(p=>{
         const on=cur&&p.id===cur.id;
         const pct=Math.max(0,Math.min(100,Math.round(100*Number(p.currentHp||0)/Math.max(1,Number(p.maxHp||1)))));
-        const src=img(p);
+        const src=img(p),nm=String(p.name||"").replace(/\s*\([^)]*\)\s*$/,"")||String(p.name||"");
         return `<button type="button" class="mp-mon${on?" on":""}" data-mp-id="${esc(p.id)}" aria-pressed="${!!on}" aria-label="${esc(p.name)}, nível ${Number(p.level||1)}">
           <span class="mp-pic">${src?`<img src="${esc(src)}" alt="" loading="lazy" decoding="async">`:`<i>◓</i>`}</span>
           <span class="mp-hp" data-hp="${pct>50?"high":pct>20?"mid":"low"}" style="--hp:${pct}%"><i></i></span>
-          <b style="--mp-f:${String(p.name||"").length>8?6.5:String(p.name||"").length>6?7:8}px">${esc(p.name)}</b><small>Lv${Number(p.level||1)}</small>
+          <b style="--mp-f:${nm.length>8?6.5:nm.length>6?7:8}px">${esc(nm)}</b><small>Lv${Number(p.level||1)}</small>
         </button>`;
       }).join("")+`<button type="button" class="mp-mon mp-more" data-mp-drawer aria-label="Abrir time e PC"><span class="mp-pic"><i>☰</i></span><b>PC</b><small>${state.pokemon.length}</small></button>`;
       // Mostra o Pokémon atual sem rolar a página (só a fileira, e só se estiver fora da vista).
