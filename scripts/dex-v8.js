@@ -59,7 +59,7 @@
   const FLAG={c:["Faz contato","Encosta no alvo. Abilities e itens de contato podem reagir."],p:["Soco",""],b:["Mordida",""],s:["Som",""],u:["Pó",""],l:["Pulso",""],k:["Projétil",""],d:["Dança",""],g:["Carrega antes",""],r:["Descansa depois",""]};
   const eq=()=>(Array.isArray(state.pokemon)?state.pokemon:[]).filter(p=>(p.storageGroup||"team")==="team").slice(0,6),foto=p=>{try{return displayPokemonImage(p)||"";}catch(e){return "";}},tiposP=p=>[norm(p.type1),norm(p.type2)].filter(Boolean);
   /* ---------- estado da tela ---------- */
-  const ui={dom:false,quiz:null,tipos:new Set(),cat:"",fav:false,hist:[],indo:false,recorde:()=>Number(state.encyQuiz?.recorde||0)};
+  const ui={dom:false,quiz:null,nov:"",tipos:new Set(),cat:"",fav:false,hist:[],indo:false,recorde:()=>Number(state.encyQuiz?.recorde||0)};
   const favs=()=>state.encyFav=Array.isArray(state.encyFav)?state.encyFav:[],chave=()=>S.mode==="moves"?"m:"+S.selectedMove:S.mode==="rules"?"r:"+S.selectedRule:"a:"+S.selectedAbility;
   const origF=window.encyclopediaFilteredEntries;
   window.encyclopediaFilteredEntries=function(){
@@ -72,8 +72,8 @@
   function filtros(){
     const b=$("#encyFiltros");if(!b)return;const mv=S.mode==="moves",rg=S.mode==="rules";
     b.innerHTML=rg?"":`${mv?`<div class="en9-tipos" role="group" aria-label="Tipo do golpe">${ORD.map(t=>`<button type="button" data-en9="tipo" data-v="${t}" aria-pressed="${ui.tipos.has(t)}" title="${t}" aria-label="${t}">${gema(t,30)}</button>`).join("")}</div><div class="en9-cats" role="group" aria-label="Categoria">${Object.entries(CAT).map(([k,n])=>`<button type="button" data-en9="cat" data-v="${k}" aria-pressed="${ui.cat===k}">${n}</button>`).join("")}</div>`:""}<div class="en9-cats"><button type="button" data-en9="fav" aria-pressed="${ui.fav}">★ Favoritos</button></div>`;
-    page.dataset.en9=ui.quiz?"quiz":ui.dom&&S.mode==="abilities"?"dominios":S.mode;$("#encyRecorde").textContent=ui.recorde();$("#encyDominios").textContent=DOM().length;
-    const M=ui.quiz?"quiz":ui.dom&&S.mode==="abilities"?"dominios":S.mode;page.querySelectorAll(".en9-abas button").forEach(q=>{const k=q.dataset.encyMode||q.dataset.en9||"rules",on=k===M;q.classList.toggle("active",on);q.setAttribute("aria-selected",String(on));});
+    page.dataset.en9=ui.nov?"novidades":ui.quiz?"quiz":ui.dom&&S.mode==="abilities"?"dominios":S.mode;$("#encyRecorde").textContent=ui.recorde();$("#encyDominios").textContent=DOM().length;
+    const pt=$("#encyPatch");if(pt)pt.textContent=(window.HH_PATCHES?.[0].id||"").split("/")[1]||"";const M=ui.nov?"novidades":ui.quiz?"quiz":ui.dom&&S.mode==="abilities"?"dominios":S.mode;page.querySelectorAll(".en9-abas button").forEach(q=>{const k=q.dataset.encyMode||q.dataset.en9||"rules",on=k===M;q.classList.toggle("active",on);q.setAttribute("aria-selected",String(on));});
   }
   /* ---------- índice ---------- */
   const origList=window.renderEncyclopediaList;
@@ -173,6 +173,7 @@
   const origDetail=window.renderEncyclopediaDetail;
   window.renderEncyclopediaDetail=function(){
     const R=$("#encyclopediaReader");if(!R)return;let k=chave();
+    if(ui.nov){para();R.innerHTML=window.hhNovidades?.html(ui.nov)||"";window.hhNovidades?.monta(R);ult="";return;}
     if(ui.quiz){para();R.innerHTML=quizHtml();ult="";return;}
     if(S.mode==="rules"){para();origDetail.apply(this,arguments);R.querySelectorAll(".encyclopedia-page-number,.encyclopedia-emblem").forEach(q=>q.remove());}
     else if(S.mode==="abilities"){if(ui.dom&&!ehDom(S.selectedAbility)){S.selectedAbility=DOM()[0]?.name||S.selectedAbility;k=chave();}
@@ -182,7 +183,7 @@
     const v=page.querySelector("[data-en9=volta]");if(v)v.disabled=!ui.hist.length;
   };
   function abre(k){
-    const [m,...r]=[k.slice(0,1),k.slice(2)],id=r[0];ui.quiz=null;if(m==="m"){S.mode="moves";S.selectedMove=id;ui.dom=false;}else if(m==="r"){S.mode="rules";S.selectedRule=id;ui.dom=false;}else{S.mode="abilities";S.selectedAbility=id;if(!ehDom(id))ui.dom=false;}
+    const [m,...r]=[k.slice(0,1),k.slice(2)],id=r[0];ui.quiz=null;ui.nov="";if(m==="m"){S.mode="moves";S.selectedMove=id;ui.dom=false;}else if(m==="r"){S.mode="rules";S.selectedRule=id;ui.dom=false;}else{S.mode="abilities";S.selectedAbility=id;if(!ehDom(id))ui.dom=false;}
     S.query="";S.filter="all";S.letter="all";ui.fav=false;ui.tipos.clear();ui.cat="";renderEncyclopedia();if(m==="m")loadEncyclopediaMoveDetails(id);$("#encyclopediaList .encyclopedia-entry.active")?.scrollIntoView({block:"nearest"});
   }
   function termo(b){
@@ -190,14 +191,15 @@
     if(!x)return;const c=document.createElement("div");c.className="en9-dica";c.setAttribute("role","note");c.innerHTML=`<b>${E(t)}</b><p>${E(x)}</p><button type="button" class="en9-bt" data-en9="regra" data-v="${id}">Abrir a regra</button><button type="button" class="en9-fx" data-en9="fecha" aria-label="Fechar">×</button>`;b.closest("li").after(c);sfx("select");c.scrollIntoView({block:"nearest"});
   }
   document.addEventListener("click",e=>{
-    const md=e.target.closest("#page4 [data-ency-mode],#page4 #encyclopediaRulesBtn");if(md&&e.isTrusted!==undefined){ui.quiz=null;ui.dom=false;ui.fav=false;}
+    const md=e.target.closest("#page4 [data-ency-mode],#page4 #encyclopediaRulesBtn");if(md&&e.isTrusted!==undefined){ui.quiz=null;ui.nov="";ui.dom=false;ui.fav=false;}
   },true);
   page.addEventListener("click",async e=>{
     const b=e.target.closest("[data-en9]");if(!b||b.disabled)return;const a=b.dataset.en9,v=b.dataset.v,R=$("#encyclopediaReader");
     if(a==="play")return toca();if(a==="termo")return b.parentNode.closest("li").nextElementSibling?.classList.contains("en9-dica")?page.querySelector(".en9-dica").remove():termo(b);if(a==="fecha")return b.closest(".en9-dica").remove();
     if(a==="regra")return abre("r:"+v);if(a==="abre"){sfx("select");return abre("m:"+v);}
-    if(a==="dominios"){ui.quiz=null;ui.dom=true;ui.fav=false;S.mode="abilities";S.query="";S.filter="all";S.letter="all";renderEncyclopedia();return;}
-    if(a==="quiz"){ui.dom=false;if(S.mode!=="abilities"){S.mode="abilities";}sorteia();renderEncyclopedia();return;}
+    if(a==="novidades"||a==="patch"){ui.quiz=null;ui.dom=false;ui.nov=v||window.HH_PATCHES?.[0].id||"";sfx("page");if(a==="patch"){const L=R.querySelector(".nv-lista")?.scrollLeft||0;renderEncyclopediaDetail();const n=R.querySelector(".nv-lista");if(n)n.scrollLeft=L;return;}renderEncyclopedia();return;}
+    if(a==="dominios"){ui.quiz=null;ui.nov="";ui.dom=true;ui.fav=false;S.mode="abilities";S.query="";S.filter="all";S.letter="all";renderEncyclopedia();return;}
+    if(a==="quiz"){ui.dom=false;ui.nov="";if(S.mode!=="abilities"){S.mode="abilities";}sorteia();renderEncyclopedia();return;}
     if(a==="outra"){if(ui.quiz.r!==ui.quiz.c)ui.quiz.p=0;sorteia();return renderEncyclopediaDetail();}
     if(a==="resp"){const q=ui.quiz;q.r=v;if(v===q.c){q.p++;sfx("level");if(q.p>ui.recorde()){state.encyQuiz={recorde:q.p};salva();}}else sfx("error");filtros();return renderEncyclopediaDetail();}
     if(a==="ver")return abre("a:"+v);

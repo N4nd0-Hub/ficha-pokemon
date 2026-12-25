@@ -1,0 +1,79 @@
+/* =========================================================================
+   Patch notes da ficha. O primeiro da lista é o atual: quem ainda não leu vê
+   o Pory na aba Pokémon; depois de lido, fica só na aba Novidades da Enciclopédia.
+   A cada atualização: some itens ao patch do dia ou crie um novo no começo.
+   Item: [tipo, título, texto, ir?]  tipo: novo | melhor | regra | certo
+   ir: página ("page2"), "dominios", "novidades" ou registro da Enciclopédia ("r:rule-04")
+   Não citar regiões e personagens que os jogadores ainda não conhecem.
+   ========================================================================= */
+(root=>{
+  const P=[
+    {id:"2026/2.3",data:"25/12/2026",nome:"Batalha na palma da mão",itens:[
+      ["melhor","Batalha no celular","O Pokémon aparece inteiro, com nome, tipos e HP numa placa só. Tera, Z-Move e Mega ficam numa fileira, e os golpes em duas colunas.","page2"],
+      ["melhor","Barras do celular","Em cima, seis botões do mesmo tamanho com nome. Embaixo, as cinco páginas da ficha. A importação por texto agora fica em Mais."],
+      ["regra","Power acima de 120","Cada 20 de Power vale 1 dado de dano, sem limite. De 121 a 140 são 7 dados, de 141 a 160 são 8, e assim por diante.","r:rule-04"],
+      ["regra","Atributo acima de 175","Attack e Sp.Atk somam dano fixo: 5, 10, 15 ou 20. Defense e Sp.Def tiram o mesmo valor do dano recebido, até metade do golpe.","r:rule-05"],
+      ["regra","Pixilate","Golpes Normal viram Fairy, com STAB e +30% de Power, também na lista de golpes e na calculadora da ficha. As animações ficam rosa.","a:Pixilate"],
+      ["novo","Patch notes com o Pory","O Pory avisa quando a ficha muda. Depois de lidas, as novidades ficam guardadas na Enciclopédia.","novidades"]]},
+    {id:"2026/2.2",data:"25/12/2026",nome:"Domínios e Concursos",itens:[
+      ["novo","Os 18 Domínios","Cada tipo tem o seu Domínio, com cenário animado que cobre o campo na Arena. Dá para ver todos na Enciclopédia.","dominios"],
+      ["novo","Enciclopédia nova","Abas para Abilities, Domínios, Moves e Regras, com demonstração dos golpes, favoritos e o desafio Que Ability é essa?","page4"],
+      ["melhor","Modo Pokédex","Aparelho refeito em pixel art, com busca de Pokémon, evolução e calculadora de tipos."],
+      ["novo","Concursos Pokémon","Apresentações no Teatro de Helikon."],
+      ["novo","Quadra do sítio","Campo de terra batida para lutar no Chalé, com torneio, chaves, apostas e cinturão da temporada."],
+      ["novo","Presentes de Natal","A árvore do Chalé guarda presentes para o grupo."],
+      ["melhor","Cozinha e quartos","Cozinha refeita e 46 móveis novos para decorar."],
+      ["novo","Missões do Mestre","O Mestre pode criar missões para o grupo na Aventura."],
+      ["certo","Arte própria nas batalhas","As imagens dos Fakemon voltam a aparecer nas batalhas em dupla, nas Megas e nas raids."],
+      ["melhor","Estojo de insígnias","Estojo em pixel art, e o cartão do desafiante mostra as insígnias certas.","pageTrainer"]]},
+    {id:"2026/2.1",data:"24/12/2026",nome:"Coliseu e viagens",itens:[
+      ["novo","Coliseu de Helikon","Desafiantes com cartão de treinador antes de cada batalha."],
+      ["novo","Bicicleta, patins e viagem rápida","Dá para andar mais rápido e viajar pelo mapa com Fly, Extreme Speed e Teleport."],
+      ["melhor","Decoração do sítio","73 peças ao ar livre, árvores e caminhos novos, piscinas para nadar e roupas de banho."],
+      ["novo","Laboratório","Construção nova no sítio, com quatro níveis."],
+      ["melhor","Pory","Dezesseis animações, painel no visor do aparelho e botão na barra do mapa."],
+      ["regra","Pesca","Cada pescaria gasta 4 de Vida, na Aventura e no Chalé, e rende menos."],
+      ["certo","Abilities na Arena","Wonder Guard, Toxic Aura, Sand Core, Pressure Reef e Battle Armor funcionam nas batalhas."],
+      ["certo","Batalhas travadas","A luta e o andar não ficam mais esperando para sempre."]]},
+    {id:"2026/2.0",data:"23/12/2026",nome:"Um mundo para andar",itens:[
+      ["novo","Exploração a pé","A Exploração virou um mundo para andar, com cidades, casas e moradores."],
+      ["novo","Surf, Dive e pesca","Dá para atravessar a água, mergulhar em lugares submersos e pescar."],
+      ["novo","Grande Concha","O Ginásio de Água fica no mar de Nerona."],
+      ["novo","Sítio do Chalé","Um terreno grande para o grupo limpar, plantar, regar e construir junto."],
+      ["novo","Raids em grupo","O grupo luta junto contra chefes com mais Vida e couraça."],
+      ["novo","Pory","O assistente abre o PC, cura a equipe e compra seus itens no meio da exploração."],
+      ["novo","Academia","Treino de golpes e Abilities com o tempo, e telão para TMs."],
+      ["melhor","PC de Pokémon","Arrastar entre caixas, papel de parede, busca e tela cheia."],
+      ["melhor","Captura","Minigame de mira, com cena nova."],
+      ["melhor","Desafio Sem Fim","Batalha contínua, com prêmio a cada 3 andares."]]},
+    {id:"2026/1.3",data:"22/12/2026",nome:"Mochila e poderes",itens:[
+      ["melhor","Mochila de lona","Bolsos com zíper, espaços e itens que você arrasta para a equipe."],
+      ["melhor","Tera, Z-Move e Mega","Cenas novas em pixel art, na ficha e na Arena. A Tera pode ficar fixa para as partidas."],
+      ["melhor","Aba Tipos","Ataque e defesa num campo só, com a Ability na conta e quem da equipe segura cada tipo."],
+      ["novo","Modelos de Trainer Card","Oito modelos para personalizar.","pageTrainer"],
+      ["melhor","Arquivo","Uma pasta por Pokémon, com Treinos, TMs, Abilities e Anotações.","page3"],
+      ["novo","Modo Leve","Corta animações pesadas. Liga na Central ou em Personalizar."]]},
+    {id:"2026/1.2",data:"17/12/2026",nome:"Ficha de cara nova",itens:[
+      ["melhor","Aba Pokémon","Info, Status, Golpes e Habilidade e Tipos refeitos e mais interativos.","page1"],
+      ["novo","Primeiros Domínios","Os primeiros Domínios chegaram à Arena, com efeitos próprios."],
+      ["novo","Mega Stone universal","Libera a Mega de qualquer Pokémon."],
+      ["novo","Golpes em pixel art","Animação por tipo na Arena, junto com clima e terrenos animados."],
+      ["novo","Estojo das 18 insígnias","Cada insígnia guarda a equipe que venceu.","pageTrainer"],
+      ["regra","Contrary e Simple","Contrary inverte as mudanças de estágio, e Simple dobra."]]},
+    {id:"2026/1.1",data:"07 a 14/12/2026",nome:"O Chalé do grupo",itens:[
+      ["novo","Chalé","A casa do grupo, com fazenda, quartos e todos os jogadores ao vivo."],
+      ["novo","Mesa na nuvem","As fichas do grupo ficam ligadas à mesa do Mestre, com backup."],
+      ["novo","Nível do Treinador","De 1 a 20, com perícias, talentos e atributos.","pageTrainer"],
+      ["novo","Comandos do Treinador","O treinador gasta Vida e Esforço para ajudar na batalha.","page2"],
+      ["melhor","Cenários de batalha","Treze ambientes refeitos em pixel art."],
+      ["regra","Condições","Burn, Poison, Toxic, Deep Burn, Confusão e Exausto causam mais dano."]]},
+    {id:"2026/1.0",data:"27/11 a 06/12/2026",nome:"Primeiros registros",itens:[
+      ["novo","Batalhas em dupla","Dois Pokémon em campo de cada lado."],
+      ["novo","Escolha de evolução","Você escolhe o caminho e pode evoluir antes do nível quando a história pede."],
+      ["melhor","Mochila","Cada item numa entrada só, e uma aba com o que saiu."],
+      ["regra","Efetividade ×4 e ×¼","Pesam o dobro de ×2 e ×½."],
+      ["regra","Bônus que escalam","Efeitos que crescem com atributo ou estágio param em +3."],
+      ["certo","Golpes na Arena","King's Shield volta a proteger, e Swords Dance não faz mais o próprio Pokémon dormir."]]}
+  ];
+  if(typeof module!=="undefined"&&module.exports)module.exports=P;else root.HH_PATCHES=P;
+})(typeof window!=="undefined"?window:globalThis);
