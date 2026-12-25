@@ -1,0 +1,10 @@
+const test=require("node:test"),assert=require("node:assert"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
+const R=f=>fs.readFileSync(path.join(__dirname,"..",f),"utf8"),WK=require("../scripts/chalet-work-v8.js");
+const w={};w.window=w;w.document={documentElement:{classList:{contains:()=>false}},body:{classList:{contains:()=>false}}};w.matchMedia=()=>({matches:false});w.localStorage={getItem:()=>null,setItem(){}};w.setInterval=()=>0;vm.createContext(w);
+for(const f of ["scripts/cozinha-arte-v8.js","scripts/cozinha-v8.js","scripts/quarto-v8.js"])vm.runInContext(R(f),w);
+const K=w.hhCozinha,AT=w.hhCozinhaArte;
+test("toda receita do Chalé pode ser feita à mão e tem prato pronto desenhado",()=>{for(const q of [...WK.RECIPES,...WK.DISHES]){assert.ok(K.REC[q.id]?.length>=2,q.id);assert.ok(AT["p_"+q.id],"arte "+q.id);}});
+test("as etapas existem e só usam arte que está na folha",()=>{for(const [id,L] of Object.entries(K.REC))for(const [k,o] of L){assert.equal(typeof K._.ET[k],"function",id+" "+k);for(const n of o.L||[])assert.ok(AT[n],id+" "+n);if(o.m)for(const i of [0,1,2])assert.ok(AT["m_"+o.m+i],o.m+i);}});
+test("estrelas: de uma a três",()=>{assert.deepEqual([0,.49,.5,.79,.8,1].map(K.estrelas),[1,1,2,2,3,3]);});
+test("o quarto só guarda clima, luz, música e companheiro válidos",()=>{const l=w.hhQuarto.limpa;assert.equal(JSON.stringify(l({amb:"neve",luz:"vela",som:"mar",pet:{id:133,n:"Faísca",x:1},wall:"x"})),JSON.stringify({amb:"neve",luz:"vela",som:"mar",pet:{id:133,n:"Faísca"}}));assert.equal(JSON.stringify(l({amb:"<b>",luz:"zz",som:1,pet:{id:"a"}})),"{}");});
+test("os móveis novos do catálogo têm arte na folha do mundo",()=>{const AW=require("../scripts/world-atlas-data.js"),src=R("scripts/casa-v8.js"),cat=src.slice(src.indexOf("const CATS="),src.indexOf("const CICO"));for(const m of cat.matchAll(/[" ]([a-z0-9]+):[A-ZÀ-Ú]/g))assert.ok(AW["h_"+m[1]],m[1]);});

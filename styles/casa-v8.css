@@ -6,7 +6,7 @@
 .cas8 button:hover,.cas8-fl button:hover{background:#ffeeb0}.cas8 button.on{background:#ffd23f;box-shadow:0 -2px 0 #181a24,0 2px 0 #181a24,-2px 0 0 #181a24,2px 0 0 #181a24,inset 0 2px 0 #fff0a8,inset -2px -2px 0 #d99a1c}.cas8 button:disabled{opacity:.4;cursor:default}.cas8 :is(button,input):focus-visible,.cas8-fl button:focus-visible{outline:3px solid #2f6cba;outline-offset:3px}
 .cas8 svg,.cas8-fl svg{display:block;flex:none}
 .cas8 header{display:flex;align-items:center;gap:9px}.cas8 header>b{flex:1;min-width:0;display:grid;font:700 16px/1.2 "Silkscreen",monospace!important}.cas8 header small{font:600 12.5px/1.2 var(--s);color:#4a4f60}.cas8 header span{display:flex;gap:9px;margin-left:4px}.cas8 .ic{width:40px;padding:0;font-size:17px!important}
-.cas8 nav{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:0 2px}.cas8 nav button{display:grid;justify-items:center;gap:3px;min-height:54px;padding:5px 1px}.cas8 nav span{font:700 12px/1 var(--s)}
+.cas8 nav{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:0 2px}.cas8 nav button{display:grid;justify-items:center;gap:3px;min-height:54px;padding:5px 1px}.cas8 nav span{font:700 12px/1 var(--s)}
 .cas8-body{display:grid;align-content:start;gap:13px;min-height:0;overflow:auto;padding:4px 5px 10px;overscroll-behavior:contain;scrollbar-color:#c98a52 transparent}
 .cas8-body h5{margin:4px 0 -4px;font:800 15px var(--s)!important}.cas8-body p{margin:0;color:#4a4f60;font-size:14px}
 .cas8-body label:not(.cas8-pal label){display:grid;gap:4px;font-weight:700}.cas8-body input:not([type=color]){width:100%;height:44px;padding:0 12px;border:2px solid #181a24;border-radius:0;background:#fff;color:#1d1f29;font:500 16px var(--s)}
@@ -40,3 +40,4 @@
 .cas8 footer button{font-weight:800!important}
 .cas8-body{grid-auto-rows:max-content}
 @media(max-width:860px){.cas8-cats{min-height:58px;scrollbar-width:none}.w8-bar:not(nav):has(>:nth-child(8)){gap:6px!important}.w8-bar:not(nav):has(>:nth-child(8)) button>span{font-size:7px!important;letter-spacing:-.03em!important}}
+.cas8-op{display:flex;flex-wrap:wrap;gap:9px;padding:3px}.cas8-op button{min-height:42px;padding:5px 12px}
