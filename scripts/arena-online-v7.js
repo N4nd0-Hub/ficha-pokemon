@@ -91,10 +91,11 @@
       const own=[...(A.types||[]),...(A.origTypes||[])].map(normalizeTypeName);
       const stab=dk0==="normal"&&mt!=="Normal"?0:tt===mt?2:own.includes(mt)?1:0;n+=stab;
       const st2=t2&&dk0!=="normal"?tt===t2?2:own.includes(t2)?1:0:0;n+=st2;
+      const ag=v.sides[mine].aegis||0;n+=ag;
       // Forge Belly / Kiln Shell: o dado a mais também aparece no botão
       if(A.abil?.shell&&!phys){const x=A.abil.dmgBoost.find(q=>q.cond.types.includes(mt)),h=v.sides[mine].team[v.sides[mine].active];if(x&&!(x.cond.overHalf&&h.hp*2<=h.maxHp))n+=x.dice;}
       const label=qd.split("+").map(x=>`${n}${x}`).join("+")+(hits>1?` ×${hits}`:"");
-      return {label,qd,mult,title:`QD ${qd}: Q${oq} do seu ${phys?"ATK":"SP.ATK"} contra Q${dq} da ${phys?"DEF":"SP.DEF"} do alvo · ${n} dado${n>1?"s":""} de Poder${solta?" (alvo com item: Power ×2)":""}${pf?` (${A.abil.name}: +${pf}% de Power)`:""}${mult>=4?" (×4: +2 dados e +2 degraus)":mult>1?" (×2: +1 dado e +1 degrau)":mult<=.25?" (×¼: −2 dados e −2 degraus)":mult<1?" (×½: −1 dado e −1 degrau)":""}${lente?` · ${A.abil.name}: ignora uma resistência`:""}${stab+st2?` · STAB +${stab+st2} dado${stab+st2>1?"s":""}`:""}${hs(atk)?` · atributo alto +${hs(atk)} fixo`:""}${hs(def)?` · defesa alta do alvo −${hs(def)} fixo`:""}${hits>1?` · ${hits} acertos, cada um rola o próprio dano (2–5 = 3 fixos, 5 no Crítico Natural)`:""}`};
+      return {label,qd,mult,title:`QD ${qd}: Q${oq} do seu ${phys?"ATK":"SP.ATK"} contra Q${dq} da ${phys?"DEF":"SP.DEF"} do alvo · ${n} dado${n>1?"s":""} de Poder${solta?" (alvo com item: Power ×2)":""}${pf?` (${A.abil.name}: +${pf}% de Power)`:""}${ag?` · ${A.abil.name} +${ag} dados`:""}${mult>=4?" (×4: +2 dados e +2 degraus)":mult>1?" (×2: +1 dado e +1 degrau)":mult<=.25?" (×¼: −2 dados e −2 degraus)":mult<1?" (×½: −1 dado e −1 degrau)":""}${lente?` · ${A.abil.name}: ignora uma resistência`:""}${stab+st2?` · STAB +${stab+st2} dado${stab+st2>1?"s":""}`:""}${hs(atk)?` · atributo alto +${hs(atk)} fixo`:""}${hs(def)?` · defesa alta do alvo −${hs(def)} fixo`:""}${hits>1?` · ${hits} acertos, cada um rola o próprio dano (2–5 = 3 fixos, 5 no Crítico Natural)`:""}`};
     }catch(e){return null;}
   }
   let people={},chat=[],outgoing=null,incoming=null,myTeamCache=null;
@@ -1997,6 +1998,7 @@
     if(s.cnf)h+=`<b class="ar7-st cnf" title="Confuso">CNF</b>`;
     for(const [k,v] of Object.entries(s.stg||{}))if(v)h+=`<i class="ar7-stg ${v>0?"up":"down"}" title="${STAT_PT[k]} ${v>0?"+":""}${v}">${STAT_SHORT[k]} ${v>0?"+":""}${v}</i>`;
     if(s.crit)h+=`<i class="ar7-stg up" title="Crítico aumentado">CRIT +${s.crit}</i>`;
+    if(s.aegis)h+=`<i class="ar7-stg up" title="Aegis Sovereign: dados a mais no próximo ataque">AEGIS +${s.aegis}</i>`;
     if(s.swagger)h+=`<i class="ar7-stg swag" title="Swagger Mode">SWAGGER</i>`;
     if(s.semi)h+=`<i class="ar7-stg semi" title="Invulnerável neste turno">${{fly:"🪽 NO AR",dig:"⛏ SUBTERRÂNEO",dive:"🌊 SUBMERSO",phantom:"👻 SUMIDO"}[s.semi]||"OCULTO"}</i>`;
     if(s.sub)h+=`<i class="ar7-stg sub" title="Substituto com ${s.sub} HP">🧸 SUB ${s.sub}</i>`;

@@ -820,6 +820,8 @@
     // abaixo de 50% do HP, uma vez por batalha e até o fim dela: −1 QD recebido e Defense não cai
     "sand core":a=>{a.sandCore=true;a.lowHp=null;a.dmgTaken=[];a.notes=[];},
     // +1 Defense a cada golpe físico; +1 QD em Water na chuva ou em água profunda
+    // resistiu por tipagem: +2 QD no próximo ataque; imunidade: +3 QD e cura 1/16. Até 3 cargas, perdidas se errar
+    "aegis sovereign":a=>{a.aegis={resist:2,immune:3,max:3,heal:1/16,stage:"spa"};a.notes=[];},
     // contato sofrido: +1 Defense (até +3); Water +5 fixo na chuva ou em água profunda;
     // golpe Dark de contato com +2 Defense ou mais: +12 fixo e gasta os estágios de Defense
     "abyssal reef":a=>{a.hurtStage={cat:"physical",stat:"def",n:1,cap:3,contato:true};a.deepBoost={type:"Water",dice:0,flat:5};a.reef={type:"Dark",min:2,flat:12};a.hitBack=[];a.weatherBoost=[];a.dmgBoost=[];a.scale=[];a.notes=[];},
