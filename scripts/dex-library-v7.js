@@ -314,9 +314,28 @@
   root.addEventListener("keydown",e=>{if(e.key==="Escape"){if(sel){sel=null;detail=null;render();}else close();}if(e.key==="Enter"&&e.target.id==="dx7Level")addToSheet();});
 
   /* Fichas com Fakemon antigos sem arte: preenche com a arte da Pokédex GM */
+  /* Artes que o Mestre redesenhou: troca só a imagem antiga exata, nunca uma foto que o jogador pôs */
+  const ARTES="https://n4nd0-hub.github.io/Pok-dex-GM/pokemons/artes/";
+  const ARTE_NOVA=[
+    {img:"kabutops.png",len:34631,ini:"data:image/webp;base64,UklGRlplAABXRUJQVlA4WAoAAAAwAAAAYwEAZwEA",url:"856b0749-c685-43b0-9647-7bc08a6bb4a9"},
+    {img:"kabuto.png",len:20115,ini:"data:image/webp;base64,UklGRtQ6AABXRUJQVlA4WAoAAAAwAAAAZwEA9",url:"14ef938d-8b5d-4d22-864a-fe66da9fcb51"}
+  ];
+  function arteNova(u){
+    if(typeof u!=="string"||!u)return "";
+    const r=ARTE_NOVA.find(x=>u.startsWith("data:")?u.length===x.len&&u.startsWith(x.ini):u.includes(x.url));
+    return r?ARTES+r.img:"";
+  }
+  function trocaArte(o,n=0){
+    if(!o||typeof o!=="object"||n>8)return false;
+    let mudou=false;
+    const nova=arteNova(o.imageUrl);if(nova){o.imageUrl=nova;mudou=true;}
+    for(const v of Object.values(o))if(v&&typeof v==="object"&&trocaArte(v,n+1))mudou=true;
+    return mudou;
+  }
+  window.hhArteNova={troca:trocaArte};
   function fillGmArt(){
     const br=window.HH_GM_CATALOG_BRIDGE;if(!br?.find)return;
-    let changed=false;
+    let changed=trocaArte(state.pokemon||[]);
     (state.pokemon||[]).forEach(p=>{
       if(p.imageUrl)return;
       const ref=p.apiData?.gmCatalogId?("gm-"+p.apiData.gmCatalogId):(p.apiData?.integratedSpeciesId||"");
