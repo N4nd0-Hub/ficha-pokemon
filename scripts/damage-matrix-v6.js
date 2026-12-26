@@ -46,7 +46,8 @@
       enabled:true,// V7: dano por Qualidade é o dano do sistema
       targetDef:clampStat(raw.targetDef??100),
       targetSpd:clampStat(raw.targetSpd??100),
-      effectiveness:eff
+      effectiveness:eff,
+      alvoItem:raw.alvoItem===true
     };
     return state.damageMatrix;
   }
@@ -72,8 +73,10 @@
     if(!c?.conv)return m;
     return {...c,convFrom:normType(m.type)||"Normal",convBy:p.abilityName,convPower:Math.round(Number(m.power||0)*(1+c.convPct/100))};
   }
+  const knock=m=>norm(m?.name)===norm("Knock Off");
   function effectivePower(p,m){
     let power=Number(m?.convPower??m?.power??0);
+    if(knock(m)&&settings().alvoItem)power*=2;
     if(hasAbility(p,"Technician")&&power<=60)power=Math.floor(power*1.5);
     if(hasAbility(p,"Tough Claws")&&isPhysical(m))power=Math.floor(power*1.30);
     if(hasAbility(p,"Mega Launcher")&&/(pulse|aura)/i.test(m?.name||""))power=Math.floor(power*1.5);
@@ -243,6 +246,7 @@
         <span class="dm-eff-label">Efetividade</span>
         <div class="dm-eff-row">${EFFECTIVENESS.map(e=>`<button type="button" role="radio" aria-checked="${e.v===cfg.effectiveness}" class="dm-effbtn e${String(e.v).replace(".","")}${e.v===cfg.effectiveness?" on":""}" data-dm-eff="${e.v}" title="${EFF_TIP[e.v]}">${e.v===0?"Imune":e.v===1?"×1":e.label}</button>`).join("")}</div>
       </div>
+      ${typeof current!=="undefined"&&current?.moves?.some(m=>m.active&&knock(m))?`<div class="dm-eff"><span class="dm-eff-label">Knock Off</span><div class="dm-eff-row"><button type="button" class="dm-effbtn dm-item${cfg.alvoItem?" on":""}" data-dm-item aria-pressed="${cfg.alvoItem}" title="O Power dobra quando o alvo segura um item">${cfg.alvoItem?"Alvo com item: Power ×2":"Alvo sem item"}</button></div></div>`:""}
       ${helpHtml(helpOpen)}`:""}`;
   }
   let helpOpen=false;
@@ -257,6 +261,7 @@
         if(e.target.closest('[data-dm="toggle"]')){set({enabled:!settings().enabled});window.hhClassicSfx?.select?.();}
         const st=e.target.closest("[data-dm-step]");
         if(st){const [k,d]=st.dataset.dmStep.split(":");set({[k]:Math.max(1,Math.min(999,Number(settings()[k])+Number(d)))});window.hhClassicSfx?.select?.();return;}
+        if(e.target.closest("[data-dm-item]")){set({alvoItem:!settings().alvoItem});window.hhClassicSfx?.select?.();return;}
         const ef=e.target.closest("[data-dm-eff]");
         if(ef){set({effectiveness:Number(ef.dataset.dmEff)});window.hhClassicSfx?.select?.();}
       });

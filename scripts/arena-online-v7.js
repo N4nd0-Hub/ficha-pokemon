@@ -69,6 +69,7 @@
       const foe=target&&v.sides[target]?target:(baseOf(mine)==="p1"?"p2":"p1");
       const A=B.teams[baseOf(mine)][v.sides[mine].active],D=B.teams[baseOf(foe)][v.sides[foe].active];
       if(!A||!D||!power)return null;
+      const solta=/^knock[ -]off$/i.test(move.name||"")&&!gim.z&&!v.sides[foe].itemGone&&!!window.hhArenaRules?.tiravel(D.item);if(solta)power*=2;
       const phys=String(move.category||"").toLowerCase()==="physical";
       const ak=phys?"atk":"spa",dk=phys?"def":"spd";
       const atk=Math.floor(Number(A.stats?.[ak]||0)*stageMul(v.sides[mine].stg?.[ak]||0));
@@ -91,7 +92,7 @@
       // Forge Belly / Kiln Shell: o dado a mais também aparece no botão
       if(A.abil?.shell&&!phys){const x=A.abil.dmgBoost.find(q=>q.cond.types.includes(mt)),h=v.sides[mine].team[v.sides[mine].active];if(x&&!(x.cond.overHalf&&h.hp*2<=h.maxHp))n+=x.dice;}
       const label=qd.split("+").map(x=>`${n}${x}`).join("+")+(hits>1?` ×${hits}`:"");
-      return {label,qd,mult,title:`QD ${qd}: Q${oq} do seu ${phys?"ATK":"SP.ATK"} contra Q${dq} da ${phys?"DEF":"SP.DEF"} do alvo · ${n} dado${n>1?"s":""} de Poder${mult>=4?" (×4: +2 dados e +2 degraus)":mult>1?" (×2: +1 dado e +1 degrau)":mult<=.25?" (×¼: −2 dados e −2 degraus)":mult<1?" (×½: −1 dado e −1 degrau)":""}${lente?` · ${A.abil.name}: ignora uma resistência`:""}${stab?" · STAB +1 dado":""}${hs(atk)?` · atributo alto +${hs(atk)} fixo`:""}${hs(def)?` · defesa alta do alvo −${hs(def)} fixo`:""}${hits>1?` · ${hits} acertos, cada um rola o próprio dano (2–5 = 3 fixos, 5 no Crítico Natural)`:""}`};
+      return {label,qd,mult,title:`QD ${qd}: Q${oq} do seu ${phys?"ATK":"SP.ATK"} contra Q${dq} da ${phys?"DEF":"SP.DEF"} do alvo · ${n} dado${n>1?"s":""} de Poder${solta?" (alvo com item: Power ×2)":""}${mult>=4?" (×4: +2 dados e +2 degraus)":mult>1?" (×2: +1 dado e +1 degrau)":mult<=.25?" (×¼: −2 dados e −2 degraus)":mult<1?" (×½: −1 dado e −1 degrau)":""}${lente?` · ${A.abil.name}: ignora uma resistência`:""}${stab?" · STAB +1 dado":""}${hs(atk)?` · atributo alto +${hs(atk)} fixo`:""}${hs(def)?` · defesa alta do alvo −${hs(def)} fixo`:""}${hits>1?` · ${hits} acertos, cada um rola o próprio dano (2–5 = 3 fixos, 5 no Crítico Natural)`:""}`};
     }catch(e){return null;}
   }
   let people={},chat=[],outgoing=null,incoming=null,myTeamCache=null;
@@ -821,7 +822,7 @@
   function newFoe(ev){
     if(!B.host){B.teams.p2=ev.mons;if(B.teams.p2b)B.teams.p2b=ev.mons;}
     B.names={...B.names,p2:ev.name};
-    const v=B.view.sides,clean={stg:{},cnf:false,crit:0,swagger:false,sub:0,semi:null,perish:0,cursed:false,seeded:false,taunt:0,encore:null,disable:null,yawn:0,itemGone:false,needSwitch:false,gim:{mega:null,tera:null,z:false}};
+    const v=B.view.sides,clean={stg:{},cnf:false,crit:0,swagger:false,sub:0,semi:null,perish:0,cursed:false,seeded:false,taunt:0,encore:null,disable:null,yawn:0,tar:null,itemGone:false,needSwitch:false,gim:{mega:null,tera:null,z:false}};
     const team=()=>ev.team.map(t=>({...t}));
     Object.assign(v.p2,clean,{name:ev.name,active:0,team:team(),empty:false});if(v.p2b)Object.assign(v.p2b,clean,{name:ev.name,active:1,team:team(),empty:ev.team.length<2});
     for(const k in lastHp)delete lastHp[k];
@@ -1999,6 +2000,7 @@
     if(s.perish)h+=`<i class="ar7-stg down" title="Perish Song">💀 ${s.perish}</i>`;
     if(s.cursed)h+=`<i class="ar7-stg down" title="Amaldiçoado: perde 1/4 do HP por turno">MALDIÇÃO</i>`;
     if(s.seeded)h+=`<i class="ar7-stg down" title="Leech Seed: perde 1/8 do HP por turno">🌱 SEMENTE</i>`;
+    if(s.tar)h+=`<i class="ar7-stg down" title="Preso em Piche: ${s.tar.dmg?"−1 dado nos golpes físicos e ":""}não pode trocar">PICHE ${Math.max(s.tar.dmg,s.tar.trap)}</i>`;
     if(s.taunt)h+=`<i class="ar7-stg down" title="Taunt: só pode atacar">TAUNT ${s.taunt}</i>`;
     if(s.encore!=null)h+=`<i class="ar7-stg down" title="Encore: repete o mesmo golpe">ENCORE</i>`;
     if(s.disable!=null)h+=`<i class="ar7-stg down" title="Um golpe está bloqueado">DISABLE</i>`;
@@ -2128,8 +2130,8 @@
             </div>
             ${streak>=2?`<p class="ar9-tired">${streak>=3?"⚠ Cansado: a próxima evasão custa 1/16 do HP.":"Mais uma evasão seguida e o cansaço começa."}</p>`:""}
           </div>`}
-          <p class="ar7-party-title">${mustSwitch?"Escolha quem entra:":s.trapped?`Trocar Pokémon <small>(as raízes do Domínio não deixam)</small>`:`Trocar Pokémon <small>(gasta o turno)</small>`}</p>
-          <div class="ar7-party">${team.map((m,i)=>{const st=s.team[i];const held=!mustSwitch&&!!s.trapped,dis=held||st.fainted||i===s.active||partnerIdx.includes(i);return `<button type="button" class="ar7-switch" data-ar="switch" data-idx="${i}" ${dis?"disabled":""} title="${held?"As raízes do Domínio não deixam trocar":`Trocar para ${esc(m.name)}`}">
+          <p class="ar7-party-title">${mustSwitch?"Escolha quem entra:":s.trapped?`Trocar Pokémon <small>(${s.tar?.trap?"Preso em Piche":"as raízes do Domínio não deixam"})</small>`:`Trocar Pokémon <small>(gasta o turno)</small>`}</p>
+          <div class="ar7-party">${team.map((m,i)=>{const st=s.team[i];const held=!mustSwitch&&!!s.trapped,dis=held||st.fainted||i===s.active||partnerIdx.includes(i);return `<button type="button" class="ar7-switch" data-ar="switch" data-idx="${i}" ${dis?"disabled":""} title="${held?(s.tar?.trap?"Preso em Piche: não pode trocar":"As raízes do Domínio não deixam trocar"):`Trocar para ${esc(m.name)}`}">
             ${m.img?`<img src="${esc(m.img)}" alt="" width="34" height="34">`:`<i>${esc(m.name.slice(0,1))}</i>`}<span><b>${esc(m.name.replace(/\s*\([^)]*\)$/,"")||m.name)}</b><small class="${hpClass(hpPct(st))}">${st.fainted?"desmaiado":`${st.hp}/${st.maxHp}`}</small></span></button>`;}).join("")}</div>
           ${mustSwitch?"":RUN?.wild?`<button type="button" class="ar7-btn ar7-forfeit" data-ar="wild-flee">${RUN.wild.trainer?"🏳 Desistir":RUN.wild.raid?"🏃 Sair da raid":"🏃 Fugir"}</button>`:`<button type="button" class="ar7-btn ar7-forfeit" data-ar="forfeit">🏳 Desistir</button>`}`;
       }

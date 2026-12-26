@@ -309,3 +309,5 @@ html[data-sheet-mode] body .sheet #page2 .bt-status-grid:not([hidden]){align-ite
 html[data-sheet-mode] body .sheet #page2 .bt-status-grid .bt-adopted.combat-info-card:not(.collapsed){min-height:0;align-self:stretch!important}
 html[data-sheet-mode] body .sheet #page2 .bt-status-grid .bt-adopted.combat-info-card.collapsed{min-height:0!important;height:auto!important;align-self:start!important}
 html[data-sheet-mode] body .sheet #page2 .bt-status-grid .bt-adopted.combat-info-card.collapsed .combat-card-head{border-bottom:0!important}
+
+.dm-effbtn.dm-item{grid-column:1/-1;min-width:0}.dm-effbtn.dm-item.on{background:#5b4a86;color:#fff}
