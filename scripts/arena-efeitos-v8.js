@@ -404,6 +404,8 @@
         com(s,"","atk",h);com(t,"","def",H(b,t,[],null,s));
         const al=allyOf(b,s);if(al&&upAt(b,al))com(al,"","atkAli",H(b,al,[],null,t));const ta=allyOf(b,t);if(ta&&upAt(b,ta)&&ta!==s)com(ta,"","defAli",H(b,ta,[],null,s));
         if(k==="hydro steam"&&b.weather?.kind==="sun")q(1,"Hydro Steam: sem a penalidade do Sol");
+        // Grease Kick: acertou antes do alvo agir, +1 dado; em Swagger Mode, +2
+        if(k==="grease kick"&&!move.zBase&&!h.agiu(t))c.q(h.a.swagger>0?2:1,"Grease Kick");
         doGolpe(move,"atk",H(b,s,[],null,t),{...c,q:n=>n&&q(n,`${move.name} ${n>0?"+":"−"}${Math.abs(n)} QD`),step:n=>step(n,move.name),flat:n=>flat(n,move.name)});
         {const v=roda(b,t,"cortes",[],null,{...c,cont:undefined},s)||0;S(b,s).corteX=v?Math.max(.1,1+v/100):0;}
         const G=S(b,t).firmeza;if(G&&G.t<b.turn){const n=5*G.n;flat(-n,"Steadfast Guard");}
