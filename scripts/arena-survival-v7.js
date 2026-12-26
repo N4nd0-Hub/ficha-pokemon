@@ -391,11 +391,13 @@
       }
       const cm=root.hhArenaRules?.convertMove?.(m,me.abil,rules.normalizeType(m.type))||m,mtype=rules.normalizeType(cm.type);
       const mult=(F.types||[]).length?(T=>T.length?rules.typeMultiplier(mtype,T):1)((R=>R?R(b.domain?.kind,mtype,F.types.map(rules.normalizeType),String(b.domain?.side||"").slice(0,2)===String(side).slice(0,2)):F.types.map(rules.normalizeType))(root.hhArenaRules?.domainTypes)):1;
-      if(F.abil?.wonder&&mult<=1&&!me.abil?.breakImmune&&!/^struggle$/i.test(m.name||""))return {i,sc:.5};
+      const t2=root.hhArenaRules?.tipo2?.(m)||"",m2=t2&&(F.types||[]).length?rules.typeMultiplier(t2,F.types.map(rules.normalizeType)):1;
+      if(F.abil?.wonder&&mult*m2<=1&&!me.abil?.breakImmune&&!/^struggle$/i.test(m.name||""))return {i,sc:.5};
       const stab=(me.types||[]).map(rules.normalizeType).includes(mtype)?1.5:1;
+      const s2=t2&&(me.types||[]).map(rules.normalizeType).includes(t2)?1.2:1;
       const off=engine.effStat(b,side,cat==="physical"?"atk":"spa"),def=engine.effStat(b,foe,cat==="physical"?"def":"spd");
       const acc=m.accuracy==null?1:Math.min(.9,m.accuracy/100);
-      const sc=(N>=3&&fvida<.25&&(m.priority>0||m.fx?.priority>0)?2:1)*(m.power||60)*(m.fx?.mech?.knockOff&&!fs.itemGone&&root.hhArenaRules?.tiravel(F.item)?2:1)*(1+(cm.convPct||0)/100)*stab*mult*(off+40)/(def+40)*acc;
+      const sc=(N>=3&&fvida<.25&&(m.priority>0||m.fx?.priority>0)?2:1)*(m.power||60)*(m.fx?.mech?.knockOff&&!fs.itemGone&&root.hhArenaRules?.tiravel(F.item)?2:1)*(1+(cm.convPct||0)/100)*stab*s2*mult*m2*(off+40)/(def+40)*acc;
       return {i,sc};
     });
     if(rules.alvo)return {notas:scored,extra};

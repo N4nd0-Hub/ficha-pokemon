@@ -16,6 +16,8 @@
   /* Aparência por tipo: forma das partículas, cor de brilho e estilo do golpe especial */
   /* golpe Normal convertido por Pixilate: rosa vivo, diferente do Fairy comum */
   const PIXI={shape:"star",glow:"#ff7cc8",colors:["#ff4cac","#ff9cd8","#ffffff"],special:"sparkles",tint:"rgba(255,90,180,.3)"};
+  /* Aerilate: azul de céu, diferente do Flying comum */
+  const AERO={shape:"star",glow:"#a4dcff",colors:["#3f9cf0","#a4dcff","#ffffff"],special:"sparkles",tint:"rgba(80,170,255,.28)"};
   const LOOK={
     Fire:{shape:"flame",glow:"#ffb347",colors:["#ff4b1f","#ff9a1f","#ffd23f"],special:"ball",rise:true},
     Water:{shape:"bubble",glow:"#7fd3ff",colors:["#2f8cff","#6fc3ff","#d8f3ff"],special:"stream"},
@@ -272,7 +274,7 @@
     if(ev.k==="move"){
       const pos=P(ev.side),tpos=ev.target?P(ev.target):other(pos);
       const from=center(field,pos),to=center(field,tpos);
-      const cv=ev.conv||"",lk=cv==="pixilate"?PIXI:look(ev.type),cat=String(ev.category||"").toLowerCase();
+      const cv=ev.conv||(/^sky gallop$/i.test(ev.move||"")?"skygallop":""),lk=cv==="pixilate"?PIXI:cv==="aerilate"?AERO:look(ev.type),cat=String(ev.category||"").toLowerCase();
       lastMove={lk,cat,side:ev.side,type:norm(ev.type),move:ev.move||"",conv:cv};
       const AFX=window.hhAttackFx;
       if(ev.semiStart){const t=semiOut(field,l,pos,ev.semiStart,lk);setTimeout(()=>{setSemi(field,pos,ev.semiStart,lk);monEl(field,pos)?.getAnimations().forEach(a=>a.cancel());},t);label(field,{...from,y:from.y+from.s*.55},{dig:"Cavou!",fly:"Subiu!",dive:"Mergulhou!",phantom:"Sumiu!"}[ev.semiStart]||"Sumiu!","weak");return t+150;}
@@ -297,7 +299,8 @@
       if(cat==="physical"){
         const dx=(to.x-from.x)*.55,dy=(to.y-from.y)*.55,flip=String(pos).startsWith("me")?" scaleX(-1)":"";
         if(AFX)AFX.dash(field,{from,to,type:lastMove.type,conv:cv});
-        monAnim(field,pos,[{transform:"translate(0,0)"},{transform:`translate(${-dx*.12}px,${-dy*.12}px)`,offset:.25},{transform:`translate(${dx}px,${dy}px)`,offset:.55},{transform:"translate(0,0)"}],{duration:560,easing:"cubic-bezier(.5,0,.4,1)"});
+        if(cv==="skygallop"){const h=from.s*.3;monAnim(field,pos,[{transform:"translate(0,0)"},{transform:`translate(${-dx*.1}px,6px)`,offset:.12},{transform:`translate(${dx*.4}px,${dy*.4-h}px)`,offset:.38},{transform:`translate(${dx*.8}px,${dy*.8-h*.6}px)`,offset:.52},{transform:`translate(${dx*1.15}px,${dy*1.15}px)`,offset:.62},{transform:"translate(0,0)"}],{duration:980,easing:"ease-in-out"});if(!ev.miss)return 620;}
+        else monAnim(field,pos,[{transform:"translate(0,0)"},{transform:`translate(${-dx*.12}px,${-dy*.12}px)`,offset:.25},{transform:`translate(${dx}px,${dy}px)`,offset:.55},{transform:"translate(0,0)"}],{duration:560,easing:"cubic-bezier(.5,0,.4,1)"});
         if(ev.miss){setTimeout(()=>{monAnim(field,tpos,[{transform:"translateX(0)"},{transform:`translateX(${String(tpos).startsWith("foe")?28:-28}px)`},{transform:"translateX(0)"}],{duration:420,easing:"ease-out"});label(field,to,"Errou!","miss");},300);return 900;}
         return 420;
       }
@@ -425,7 +428,7 @@
         anim(p,[{transform:`translate(${x}px,-20px) rotate(0)`,opacity:0},{opacity:1,offset:.2},{transform:`translate(${x+R(-30,30)}px,${field.clientHeight*.8}px) rotate(${R(-200,200)}deg)`,opacity:0}],{duration:1300,delay:i*50});}
       label(field,{...at,y:field.clientHeight*.45},"👑 Campo Real","royal");return 1100;
     }
-    if(ev.k==="switch"){const at=center(field,P(ev.side));rings(l,at,{colors:["#ffffff","#ffd23f","#ff5a4d"]},2,1.2);burst(l,at,{shape:"star",colors:["#ffffff","#ffe27a"],glow:"#fff"},{n:10,size:10});return 800;}
+    if(ev.k==="switch"){const at=center(field,P(ev.side));if(/^raikirin/i.test(ev.to||"")&&window.hhAttackFx?.raikirin){window.hhAttackFx.raikirin(field,{at});monAnim(field,P(ev.side),[{opacity:0,filter:"brightness(6)",transform:"translateY(-70px)"},{opacity:1,filter:"brightness(4)",transform:"translateY(0)",offset:.35},{transform:"translateY(-9px)",filter:"brightness(1.4)",offset:.6},{transform:"none",filter:"none"}],{duration:900,easing:"cubic-bezier(.3,.8,.4,1)"});setTimeout(()=>shake(field,6),300);return 1200;}rings(l,at,{colors:["#ffffff","#ffd23f","#ff5a4d"]},2,1.2);burst(l,at,{shape:"star",colors:["#ffffff","#ffe27a"],glow:"#fff"},{n:10,size:10});return 800;}
     return 0;
   }
   window.hhArenaFx={play,look};
