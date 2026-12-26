@@ -281,6 +281,7 @@
       try{
         const r=await fetch(`https://pokeapi.co/api/v2/pokemon-species/${encodeURIComponent(k)}/`);if(!r.ok)return [];
         const sd=await r.json();
+        megaCache.get(k).ok=true;
         const vars=(sd.varieties||[]).filter(v=>!v.is_default&&/-mega(-[xyz])?$/.test(v.pokemon?.name||""));
         const out=[];
         for(const v of vars){
@@ -298,6 +299,7 @@
       }catch(e){return [];}
     })();
     megaCache.set(k,job);
+    job.then(()=>{if(!job.ok)megaCache.delete(k);}); // sem internet na hora: tenta de novo na próxima luta
     return job;
   }
   /* cristal Z do encaixe (ou segurado): tipo, golpe exclusivo e nome do Z-Move */
@@ -309,16 +311,19 @@
     const withPoints=b=>Object.fromEntries(["hp","atk","def","spa","spd","spe"].map(k=>[k,Number(b?.[k]||0)+invested(k)]));
     const forms=[];
     const stoneOk=!window.hhMegaStone||window.hhMegaStone.holds(p);
+    // todas as Megas do Pokémon ficam à escolha: a que já está ligada na ficha, as da mesa e as oficiais
     if(cur.megaNow)forms.push(cur.megaNow);
-    else if(stoneOk){
+    if(stoneOk){
       for(const f of (mg.customForms||[]).slice(0,3)){
-        if(!f?.name||!f.baseStats)continue;
+        if(!f?.name||!f.baseStats||forms.some(x=>x.name===f.name))continue;
         const st=withPoints(f.baseStats);
         forms.push({name:f.name,types:[normalizeTypeName(f.type1),normalizeTypeName(f.type2)].filter(Boolean),stats:st,maxHp:Math.max(1,st.hp),ability:f.abilityName||"",abilityText:String(f.abilityText||"").slice(0,900),img:await compactImage(f.imageUrl||"")});
       }
-      if(!forms.length)for(const f of (await officialMegas(p)).slice(0,2)){
-        const st=withPoints(f.base);
-        forms.push({name:f.name,types:f.types,stats:st,maxHp:Math.max(1,st.hp),ability:f.ability,abilityText:f.abilityText,img:f.img});
+      for(const f of (await officialMegas(p)).slice(0,3)){
+        const st=withPoints(f.base),gemea=forms.find(x=>x.name===f.name);
+        // mesmo nome: se for a mesma forma não repete; se for uma versão da mesa, a oficial entra com o próprio rótulo
+        if(gemea&&gemea.ability===f.ability&&["hp","atk","def","spa","spd","spe"].every(k=>Number(gemea.stats[k]||0)===st[k]))continue;
+        forms.push({name:f.name,...(gemea?{rotulo:f.name+" (oficial)"}:{}),types:f.types,stats:st,maxHp:Math.max(1,st.hp),ability:f.ability,abilityText:f.abilityText,img:f.img});
       }
     }
     return {megaForms:forms,teraType:normalizeTypeName(tera.type)||normalizeTypeName(tera.fixed)||normalizeTypeName(tera.choice)||normalizeTypeName(cur.type1)||"",crest:tera.crest||null,...zOf(p,z)};
@@ -2127,7 +2132,7 @@
             <b>${zOk?"Z-":""}${esc(m.name)}</b>${cu!=null?`<em class="ar9-spread cura" title="Usos de cura que restam nesta batalha">${cu}/${window.hhArenaRules.curaUsos(m)}</em>`:""}${D&&engine.spreadKind?.(m.name,m,v.domain)?`<em class="ar9-spread" title="Acerta ${engine.spreadKind(m.name,m,v.domain)==="all"?"todos em volta, até o parceiro":"os dois oponentes"} com ×0,75">${engine.spreadKind(m.name,m,v.domain)==="all"?"TODOS":"2 ALVOS"}</em>`:""}<small><span class="mt">${esc(m.type)}${m.conv==="pixilate"?" ♥":""}</span><s> · </s><span class="mc">${m.category==="Physical"?"Físico":m.category==="Special"?"Especial":"Status"}</span>${(()=>{const q=m.power?qdPreview(v,B.cur,m,zOk?zp:Math.round(Number(m.power)*(1+(m.convPct||0)/100)),tgt||undefined,{z:zOk,tera:sel.gimmick==="tera"?g.tera:""}):null;const dmg=q?`<s> · </s><em class="ar9-qd${q.mult>1?" se":q.mult<1?" nve":""}" title="${esc(q.title)}">${esc(q.label)}</em>`:"";return zOk?`${dmg}<s> · </s><span class="ma">não erra</span>`:`${dmg}${m.accuracy!=null?`<s> · </s><span class="ma">${m.accuracy}%</span>`:""}`;})()}</small></button>`;}).join("")}</div>
           <div class="ar9-tactics">
             ${g.mega.length||g.tera||g.z?`<div class="ar9-gims" role="group" aria-label="Gimmicks (uma de cada por batalha)">
-              ${g.mega.map((f,i)=>`<button type="button" class="ar9-gim mega${sel.gimmick==="mega"&&(sel.form||0)===i?" on":""}" data-ar="gim" data-v="mega" data-form="${i}" aria-pressed="${sel.gimmick==="mega"&&(sel.form||0)===i}" title="Mega Evolui antes de atacar: ${esc(f.name)} (${esc((f.types||[]).join("/"))})"><img class="ar9-zico" src="${window.hhMegaStone?.icon||"assets/items/mega-stone.png?v=2"}" alt="">${g.mega.length>1?esc(f.name):"Mega Evoluir"}</button>`).join("")}
+              ${g.mega.map((f,i)=>`<button type="button" class="ar9-gim mega${sel.gimmick==="mega"&&(sel.form||0)===i?" on":""}" data-ar="gim" data-v="mega" data-form="${i}" aria-pressed="${sel.gimmick==="mega"&&(sel.form||0)===i}" title="Mega Evolui antes de atacar: ${esc(f.name)} (${esc((f.types||[]).join("/"))})"><img class="ar9-zico" src="${window.hhMegaStone?.icon||"assets/items/mega-stone.png?v=2"}" alt="">${g.mega.length>1?esc(f.rotulo||f.name):"Mega Evoluir"}</button>`).join("")}
               ${g.tera?`<button type="button" class="ar9-gim tera${sel.gimmick==="tera"?" on":""}" data-ar="gim" data-v="tera" aria-pressed="${sel.gimmick==="tera"}" style="--t:${typeColor(g.tera)}" title="Terastaliza antes de atacar: vira ${esc(g.tera)} e o STAB de ${esc(g.tera)} vira +2 dados"><i>✦</i>Tera ${esc(g.tera)}</button>`:""}
               ${g.z?`<button type="button" class="ar9-gim z${zOn?" on":""}" data-ar="gim" data-v="z" aria-pressed="${zOn}" style="--t:${typeColor(g.z)}" title="Z-Move: um golpe ${esc(g.z)} com Power turbinado que não erra (1 por batalha). Pode ser usado junto com Tera ou Mega"><img class="ar9-zico" src="${window.hhZ?.icon(g.z)||""}" alt="">${esc(mon.gimmick?.zTitle||"Z-Move "+g.z)}</button>`:""}
             </div>`:""}
