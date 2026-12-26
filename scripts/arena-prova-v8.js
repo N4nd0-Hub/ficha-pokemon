@@ -88,6 +88,10 @@
     const eu=(o.tipos||[]).filter(Boolean).length?o.tipos.filter(Boolean):["Normal"],r=o.regra||null;let ult=null;
     // texto lido pela forma antiga ou Ability com regra pronta: tenta as cenas comuns
     const lista=r?cenas(r,tipo,d,eu):[...cenas({q:"entra",ef:[]},tipo,d,eu),...cenas({q:"lev",ef:[],f:{contato:1}},tipo,d,eu),...cenas({q:"ko",ef:[]},tipo,d,eu),...cenas({q:"fim",ef:[]},tipo,d,eu),...cenas({q:"",ef:[],se:{hpMax:1/3}},tipo,d,eu)];
+    // sem regra lida: golpes que costumam acordar essas Abilities, e uma leva de tipos dos dois lados
+    if(!r&&tipo==="ability"){const T=LE.TIPOS,um=(n,o)=>lista.push({n,a:[ESPLA],z:[ESPLA],rand:.5,lento:0,...o});
+      um("Usando Dig",{a:[mv("Dig","Ground","Physical",80)],t:2});um("Trocando de lugar",{troca:"p1"});um("Golpe de vários acertos",{a:[mv("Fury Attack","Normal","Physical",25)]});um("Contra uma imunidade",{a:[mv("Golpe de teste","Normal","Physical",60)],tz:["Ghost"]});um("Sob status",{a:[golpe()],z:[golpe()],pre:S=>{S.S("p1").status="brn";},t:2});um("Em dupla",{a:[golpe()],z:[golpe()],dupla:1,t:2});
+      for(const t of T){um(`Atacando com ${t}`,{a:[mv("Golpe de teste",t,"Physical",60)]});um(`Levando ${t}`,{z:[mv("Golpe de teste",t,"Special",60)],pre:S=>{S.S("p1").hp=150;}});}for(const w of ["rain","sun","sand","hail"])um(`Sob ${WX[w]}`,{a:[golpe()],z:[golpe()],t:2,pre:S=>{S.b.weather={kind:w,turns:5};}});for(const s of ["Growl","Leer","Swords Dance","Protect","Recover"])um(`Usando ${s}`,{a:[mv(s,"Normal","Status",0,{accuracy:null,alwaysHits:true})],z:[golpe()],pre:S=>{S.S("p1").hp=150;}});}
     if(!r)for(const c of [...lista])if(c.rand===.5)lista.push({...c,rand:.06});
     for(const c of lista){try{const com=roda(c,null,eu,true,d,tipo),sem=roda(c,null,eu,false,d,tipo);if(JSON.stringify(com)!==JSON.stringify(sem))return {ok:true,cena:c.n,com,sem,novas:com.filter(x=>!sem.includes(x))};ult=ult||{ok:false,cena:c.n,com,sem,novas:[]};}catch(e){ult={ok:false,erro:String(e.message||e),pilha:String(e.stack||""),cena:c.n,com:[],sem:[],novas:[]};if(o.estrito)return ult;}}
     return ult;

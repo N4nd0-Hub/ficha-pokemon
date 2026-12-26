@@ -150,3 +150,6 @@ test("lutas ao acaso com textos misturados não quebram e o estado viaja em JSON
     }
   }
 });
+test("Ability que só age com golpe invulnerável aparece na prova", () => {
+  assert.ok(P.testa("ability", { name: "Teste", text: "Quando utiliza moves que causam períodos de Invulnerabilidade, o dano causado por esse move é considerado crítico automático." }, { regra: null }).ok);
+});
