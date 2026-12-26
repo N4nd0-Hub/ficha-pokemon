@@ -53,6 +53,13 @@ def taca(n, r, h):
 for i, r in enumerate((AMAR, PRATA, BRONZE)): taca(f"taca{i+1}", r, i)
 def moeda(F, x, y, r=AMAR): F.add(Lay(r).ell(x, y + 1.6, 6, 3).ell(x, y, 6, 3)); F.add(Lay(r).ell(x, y, 4, 1.7, r=(r[2], r[2], r[1], r[1])), False)
 for v, L in {100: [(12, 20)], 250: [(8, 20), (17, 21)], 500: [(8, 20), (8, 17), (17, 21)], 1000: [(7, 20), (7, 17), (7, 14), (17, 21), (17, 18)], 2000: [(7, 18), (7, 15), (7, 12), (7, 9), (17, 17), (17, 14), (12, 22), (12, 19)]}.items(): S(f"moeda{v}", 25, 27)(lambda F, L=L: [moeda(F, *q) for q in sorted(L, key=lambda q: (q[1] > 18, 0))])
+for v, L in {5000: [(7, 21), (7, 18), (7, 15), (7, 12), (18, 21), (18, 18), (18, 15), (18, 12)], 10000: [(6, 22), (6, 19), (6, 16), (19, 22), (19, 19), (19, 16), (12, 23), (12, 20), (12, 17), (12, 14), (12, 11), (12, 8)], 25000: [(6, 23), (6, 20), (6, 17), (6, 14), (6, 11), (19, 23), (19, 20), (19, 17), (19, 14), (19, 11), (12, 24), (12, 21), (12, 18), (12, 15), (12, 12), (12, 9), (12, 6)]}.items(): S(f"moeda{v}", 25, 27)(lambda F, L=L: [moeda(F, *q) for q in L])
+def dif(n, r):   # escudo de dificuldade: uma divisa por grau
+    @S(f"dif{n}", 26, 28)
+    def _(F):
+        F.add(Lay(r).poly([(2, 2), (24, 2), (24, 14), (13, 27), (2, 14)], 1, 2)); F.add(Lay(r).poly([(5, 5), (21, 5), (21, 13), (13, 22), (5, 13)], 0, 1), False)
+        for i in range(n): y = 13.5 - (i - (n - 1) / 2) * 3.6 - .6 * n; F.add(Lay(LOUCA).ln([(8, y), (13, y + 3)], 0, False).ln([(13, y + 3), (18, y)], 0, False).ln([(8, y + 1), (13, y + 4)], 1, False).ln([(13, y + 4), (18, y + 1)], 1, False), False)
+for n, r in ((1, VERD), (2, AZUL), (3, ROXO), (4, VERM)): dif(n, r)
 S("f1", 34, 20)(lambda F: bola(F, 17, 10, 8.4)); S("f3", 34, 20)(lambda F: [bola(F, 6 + i * 11, 10, 5.4) for i in range(3)]); S("f6", 34, 20)(lambda F: [bola(F, 6 + i % 3 * 11, 5 + i // 3 * 10, 4.4) for i in range(6)])
 @S("vs", 30, 26)
 def _(F):

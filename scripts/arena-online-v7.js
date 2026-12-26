@@ -319,6 +319,8 @@
     }
     return {megaForms:forms,teraType:normalizeTypeName(tera.type)||normalizeTypeName(tera.fixed)||normalizeTypeName(tera.choice)||normalizeTypeName(cur.type1)||"",crest:tera.crest||null,...zOf(p,z)};
   }
+  /* texto da Ability pelo nome, para oponentes que chegam só com ele */
+  function abilText(n){try{const k=String(n||"").toLowerCase();return String(CUSTOM_ABILITY_BANK.find(a=>a.name.toLowerCase()===k)?.description||"").slice(0,900);}catch(e){return "";}}
   /* Item segurado da ficha → nome, texto (sistema de QD) e automação */
   function heldItemOf(p){
     const name=String(p.heldItem||"").trim();if(!name)return null;
@@ -411,7 +413,7 @@
   };
   document.addEventListener("hh:render",onFichaChange);
   document.addEventListener("hh:pokemonchange",onFichaChange);
-  window.hhArena={open,close,duel:o=>startDuel(o),wild:o=>startWild(o),aid:(t,p)=>wildAid(t,p),bag:o=>bagList(o),get busy(){return !!B;},get battle(){return B;},get rank(){return RANK;}};
+  window.hhArena={open,close,duel:o=>startDuel(o),wild:o=>startWild(o),item:n=>heldItemOf({heldItem:n}),abil:abilText,media:n=>{const L=teamSource().slice(0,n||6);return L.length?L.reduce((a,p)=>a+Number(p.level||1),0)/L.length:0;},aid:(t,p)=>wildAid(t,p),bag:o=>bagList(o),get busy(){return !!B;},get battle(){return B;},get rank(){return RANK;}};
 
   /* Botão ⚔ Arena no topo: já foi criado no começo do arquivo (mountArenaBtn) */
 
@@ -669,7 +671,7 @@
     let ready=false;
     for(const pos of (B.state.dbl?["p2","p2b"]:["p2"])){
       if(!B.state.sides[pos]||!engine.canAct(B.state,pos))continue;
-      let a=null;try{a=SURV()?.choose(B.state,engine,pos,aiRules);}catch(e){console.error("arena: oponente",e);}
+      let a=null;try{a=SURV()?.choose(B.state,engine,pos,RUN?.wild?.ia?{...aiRules,nivel:RUN.wild.ia}:aiRules);}catch(e){console.error("arena: oponente",e);}
       if(B.state.dbl&&a?.kind==="switch"){const bench=engine.benchOf(B.state,pos);a=bench.length?{kind:"switch",idx:bench[0]}:null;}
       if(B.state.dbl&&a?.kind==="move"){const foes=engine.foesOf(B.state,pos).filter(x=>{const sd=B.state.sides[x];return !sd.team[sd.active]?.fainted;});if(foes.length)a.target=foes[Math.floor(Math.random()*foes.length)];}
       if(a)ready=engine.submit(B.state,pos,a)||ready;
@@ -1398,7 +1400,7 @@
       :`🗼 Desafio Sem Fim · Andar ${RUN.wave} · ${RUN.attempt||1}ª tentativa`;
   }
   function runStartPayload(){
-    return {teams:B.teams,state:pub(B.state),names:B.names,format:6,arena:B.arena,dmg:B.dmg,fresh:true,sub:runSubtitle()};
+    return {teams:B.teams,state:pub(B.state),names:B.names,format:6,arena:B.arena,dmg:B.dmg,fresh:!RUN.wild,sub:RUN.wild?"":runSubtitle()};
   }
   function openRunCh(){
     if(!sb||!RUN)return;
@@ -1588,9 +1590,10 @@
      1 PPg (regra 17, com Exp. Share); a Poké Ball gasta a ação e abre a
      captura da exploração com o HP e o status atuais do selvagem. */
   async function startWild(opt){
+    if(opt.vivo)try{await loadSb();sb=sb||window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}});}catch(e){}
     if(B){toast("Termine a batalha da Arena antes de explorar.");return false;}
     if(!engine){toast("A Arena ainda está carregando.");return false;}
-    const team=await buildTeam(6);
+    const team=await buildTeam([1,3].includes(opt.max)?opt.max:6);
     if(!team.length){toast("Coloque Pokémon na Equipe primeiro.");return false;}
     opt.fromHub=!root.hidden;
     const th=opt.teamHp||{};
@@ -1609,6 +1612,8 @@
     if(opt.weather&&["rain","sun","snow","sand"].includes(opt.weather)&&!B.state.domain?.blockWeather?.includes(opt.weather))B.state.weather={kind:opt.weather,turns:8};
     B.teams=B.state.teams;B.names={p1:me.name,p2:B.state.sides.p2.name};B.started=true;
     applyState(pub(B.state),true);B.state.events=[];
+    // luta de torneio contra bot: a mesa pode assistir
+    if(opt.vivo){RUN.id=opt.vivo;openRunCh();}
     sfx("page");track();render(true);if(opt.raid){clearInterval(raidT);raidT=setInterval(raidTick,900);}
     return true;
   }
@@ -1699,7 +1704,7 @@
   }
   function wildEnd(){
     RUN.done=true;
-    if(B.view.winner==="p1"){try{awardPpg();}catch(e){console.error(e);}}
+    if(B.view.winner==="p1"&&!RUN.wild.semPpg){try{awardPpg();}catch(e){console.error(e);}}
     RUN.result=B.view.winner==="p1"?"won":"lost";
     RUN.snap=wildSnapshot();RUN.foeEnd=wildFoe();
     RUN.over=true;
@@ -1718,6 +1723,7 @@
     const W=RUN.wild;clearInterval(raidT);
     if(kind==="caught"&&!RUN.done){try{awardPpg();}catch(e){console.error(e);}}
     const res={outcome:kind==="back"?(RUN.result||"lost"):kind,teamHp:RUN.snap||wildSnapshot(),foe:RUN.foeEnd||wildFoe(),gains:(RUN.lastGains||[]).filter(g=>g.n>0),won:RUN.result==="won"};
+    if(RUN.ch){if(!RUN.over&&B?.state&&B.state.phase!=="end"){engine.walkover(B.state,"p1");broadcastState();}closeRunCh();}
     B=null;RUN=null;track();
     if(W.fromHub)render(true);
     else{root.hidden=true;document.body.classList.remove("ar7-open");}

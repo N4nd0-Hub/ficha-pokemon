@@ -9,6 +9,10 @@
    ========================================================================= */
 (root=>{
   const P=[
+    {id:"2026/2.9",quieto:true,data:"25/12/2026",nome:"Bots no torneio",itens:[
+      ["novo","Bots na chave do torneio","Quem abre o torneio completa a chave com bots de quatro dificuldades. Dá para jogar até sozinho, e a mesa assiste às lutas."],
+      ["novo","Times do competitivo","Os bots Elite e Competitivo usam os Pokémon, itens e golpes mais usados do SV OU no Smogon, e pensam melhor na troca."],
+      ["melhor","Apostas maiores","O limite sobe com a dificuldade: ₽ 2.000, 5.000, 10.000 e 25.000. Contra bot, dá para apostar em você mesmo."]]},
     {id:"2026/2.8",quieto:true,data:"25/12/2026",nome:"Luta ao vivo",itens:[
       ["novo","Último golpe em destaque","Embaixo do campo ficam o golpe, o dano, quanto da Vida ele tirou, se foi crítico e a conta dos dados."],
       ["melhor","Registro da luta refeito","Separado por turno e com a cor de cada lado. As abas Danos e Placar mostram cada golpe e quem mais bateu."],

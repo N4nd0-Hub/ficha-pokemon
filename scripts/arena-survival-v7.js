@@ -275,16 +275,17 @@
     return foeFrom(chosen.p,level,bonus,chosen);
   }
   /* um Pokémon específico (chefes de área da Exploração) */
-  async function makeSpecies(name,level,bonus=0,moves=null){
+  async function makeSpecies(name,level,bonus=0,moves=null,opt=null){
     const p=await get("pokemon/"+String(name).toLowerCase());
     const bst=p.stats.reduce((a,s)=>a+s.base_stat,0);
-    const f=await foeFrom(p,level,bonus,{bst,rar:"veryrare"});
+    const f=await foeFrom(p,level,bonus,{bst,rar:"veryrare",build:opt?.build});
     if(moves?.length){const d=(await Promise.all(moves.map(m=>get("move/"+m).catch(()=>null)))).filter(Boolean).map(moveOf);if(d.some(m=>m.power>0))f.moves=d.slice(0,4);}
+    if(opt?.ability){f.ability=opt.ability;f.abilityText=opt.abilityText||"";}if(opt?.item)f.item=opt.item;if(opt?.tera)f.gimmick={teraType:opt.tera};
     return f;
   }
   async function foeFrom(p,level,bonus,chosen){
     const base={};p.stats.forEach(s=>{base[STAT_KEY[s.stat.name]]=s.base_stat;});
-    const build=pick(Object.keys(BUILDS));
+    const build=BUILDS[chosen.build]?chosen.build:pick(Object.keys(BUILDS));
     const {stats}=distribute(base,level,bonus,build);
     const abilities=p.abilities.filter(a=>!a.is_hidden).map(a=>a.ability.name);
     const ability=cap(pick(abilities.length?abilities:p.abilities.map(a=>a.ability.name)));
@@ -302,8 +303,14 @@
      efetivos contra a defesa) e escolhe com um pouco de sorte. Usa golpes
      de status de vez em quando, mais cedo na luta e se ainda não usou. */
   function choose(b,engine,side,rules){
-    const s=b.sides[side];
+    const s=b.sides[side],N=Number(rules.nivel)||2;
+    /* quem do banco combina melhor com o rival: bate forte e aguenta os tipos dele */
+    const combina=(i,F)=>{const m=b.teams[String(side).slice(0,2)][i],T=l=>(l||[]).map(rules.normalizeType),ft=T(F.types),mt=T(m.types);if(!ft.length||!mt.length)return 1;
+      const of=Math.max(.25,...(m.moves||[]).filter(q=>q.power>0).map(q=>rules.typeMultiplier(rules.normalizeType(q.type),ft)*(mt.includes(rules.normalizeType(q.type))?1.5:1))),df=Math.max(.25,...ft.map(t=>rules.typeMultiplier(t,mt)));
+      return of/df*(.4+.6*s.team[i].hp/Math.max(1,s.team[i].maxHp));};
+    const banco=F=>s.team.map((t,i)=>i).filter(i=>!s.team[i].fainted&&i!==s.active).map(i=>({i,v:combina(i,F)})).sort((x,y)=>y.v-x.v)[0]||null;
     if(b.phase==="switch"){
+      if(N>=3&&!b.dbl){const q=banco(engine.activeMon(b,side==="p1"?"p2":"p1"));if(q)return {kind:"switch",idx:q.i};}
       const idx=s.team.findIndex((t,i)=>!t.fainted&&i!==s.active);
       return idx>=0?{kind:"switch",idx}:null;
     }
@@ -312,7 +319,7 @@
     const g=engine.gimmickOptions?engine.gimmickOptions(b,side):null;
     const extra=a=>{
       if(a.kind!=="move")return a;
-      if(g?.tera)a.gimmick="tera";
+      if(g?.tera&&(N<3||rules.normalizeType(me.moves[a.idx]?.type)===rules.normalizeType(g.tera)))a.gimmick="tera";
       else if(g?.mega?.length)a.gimmick="mega";
       // de vez em quando esquiva junto do golpe (sem passar do cansaço)
       if(!a.gimmick&&(ms.evadeStreak||0)<2&&Math.random()<.12)a.react=true;
@@ -321,8 +328,26 @@
     // Choice Band, Specs e Scarf prendem no primeiro golpe: outro golpe seria recusado
     const own=engine.view?engine.view(b,side).lock:null;
     if(own!=null&&me.moves[own])return extra({kind:"move",idx:own});
+    const fs=engine.activeState(b,foe),vida=ms.hp/Math.max(1,ms.maxHp),fvida=fs.hp/Math.max(1,fs.maxHp);
+    if(N>=4&&!b.dbl&&ms.enteredTurn<b.turn-1&&vida>.35){
+      // matchup ruim: guarda o Pokémon e põe quem responde melhor
+      const eu=combina(s.active,F),q=banco(F);if(q&&eu<.8&&q.v>eu*2.4&&Math.random()<.6)return {kind:"switch",idx:q.i};}
     const scored=me.moves.map((m,i)=>{
       const cat=String(m.category||"").toLowerCase();
+      if(cat==="status"&&N>=3){
+        const fx=m.fx||{},H=b.sides[foe]?.hazards||{},hz=fx.hazard||fx.mech?.hazard;
+        if(hz){const tem=hz==="rocks"?H.rocks:hz==="web"?H.web:hz==="spikes"?H.spikes>0:H.tspikes>0;return {i,sc:tem||b.sides[foe].team.filter(t=>!t.fainted).length<3?1:150};}
+        if((fx.mech?.trickRoom||fx.trickRoom))return {i,sc:b.trickRoom?1:170};
+        const k_=String(m.name||"").toLowerCase().replace(/-/g," ");
+        if(fx.mech?.leechSeed)return {i,sc:fs.seeded||(F.types||[]).includes("Grass")?1:115};
+        if(fx.mech?.growth||fx.mech?.curse&&!(me.types||[]).includes("Ghost"))return {i,sc:vida>.6&&engine.stageTotal(ms,"atk")<2?150:1};
+        if(fx.heal||/^(rest|strength sap|pain split)$/.test(k_))return {i,sc:vida<.45?260:vida<.6?60:1};
+        if(fx.stages?.some(x=>x.who==="self"&&x.n>0))return {i,sc:vida>.6&&fvida>.3&&engine.stageTotal(ms,fx.stages.find(x=>x.who==="self"&&x.n>0).stat)<2?165:1};
+        if(fx.status?.length)return {i,sc:fs.status||fvida<.35?1:120};
+        if(fx.weather)return {i,sc:b.weather?.kind===fx.weather.kind?1:90};
+        if(fx.protect)return {i,sc:6};
+        return {i,sc:12};
+      }
       if(cat==="status"){
         const fx=m.fx||{};
         let sc=18;
@@ -340,12 +365,13 @@
       const stab=(me.types||[]).map(rules.normalizeType).includes(mtype)?1.5:1;
       const off=engine.effStat(b,side,cat==="physical"?"atk":"spa"),def=engine.effStat(b,foe,cat==="physical"?"def":"spd");
       const acc=m.accuracy==null?1:Math.min(.9,m.accuracy/100);
-      const sc=(m.power||60)*(1+(cm.convPct||0)/100)*stab*mult*(off+40)/(def+40)*acc;
+      const sc=(N>=3&&fvida<.25&&(m.priority>0||m.fx?.priority>0)?2:1)*(m.power||60)*(1+(cm.convPct||0)/100)*stab*mult*(off+40)/(def+40)*acc;
       return {i,sc};
     });
-    const total=scored.reduce((a,x)=>a+Math.max(.5,x.sc)**2,0);
+    const K=[2,1,2,5,12][N]||2,mx=Math.max(1,...scored.map(x=>x.sc));scored.forEach(x=>{x.sc=N===2?x.sc:x.sc/mx*10;});
+    const total=scored.reduce((a,x)=>a+Math.max(N===2?.5:.05,x.sc)**K,0);
     let r=Math.random()*total;
-    for(const x of scored){r-=Math.max(.5,x.sc)**2;if(r<=0)return extra({kind:"move",idx:x.i});}
+    for(const x of scored){r-=Math.max(N===2?.5:.05,x.sc)**K;if(r<=0)return extra({kind:"move",idx:x.i});}
     return extra({kind:"move",idx:0});
   }
 
