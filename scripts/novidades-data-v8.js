@@ -9,6 +9,11 @@
    ========================================================================= */
 (root=>{
   const P=[
+    {id:"2026/3.5",quieto:true,data:"26/12/2026",nome:"Abilities escritas à mão",itens:[
+      ["novo","O texto manda na luta","Abilities e golpes criados pelo Mestre são lidos frase por frase. O que a frase diz (gatilho, chance, clima, HP, tipo do golpe) é o que acontece na batalha."],
+      ["novo","Simulador no Pokédex GM","O Mestre testa um Fakemon na batalha de verdade antes de publicar, sem mexer na ficha de ninguém."],
+      ["regra","Condição que o site não entende","Se a frase tem um “se” ou “quando” que o site não reconhece, o efeito não vale. Antes ele podia valer sempre."]
+    ]},
     {id:"2026/3.4",quieto:true,data:"26/12/2026",nome:"Tudo funcionando",itens:[
       ["certo","Safeguard e golpes de status","Safeguard, Mist, Gravity, Transform, Skill Swap, Attract, Magic Coat, Stockpile e mais de 100 golpes que não faziam nada agora fazem o que o texto diz."],
       ["certo","Golpes com regra própria","Low Kick por peso, Hex, Facade, Body Press, Future Sight, Wrap, Outrage, Pursuit, High Jump Kick e muitos outros seguem a própria regra."],

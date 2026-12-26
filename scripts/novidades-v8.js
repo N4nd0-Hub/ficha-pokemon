@@ -77,7 +77,7 @@
     },calmo()?1600:2100);
   }
   function abre(){
-    if(card||lido()||window.hhVerFicha)return;const pg=document.getElementById("page1");if(!pg)return;
+    if(card||lido()||window.hhVerFicha||window.hhSim)return;const pg=document.getElementById("page1");if(!pg)return;
     card=document.createElement("section");card.className="nv-card";card.setAttribute("aria-label","Novidades da ficha");i=-1;
     card.innerHTML=`<div class="nv-sala"><canvas width="104" height="104" data-nv="cutuca" role="img" aria-label="Pory"></canvas></div><div class="nv-txt"></div>`;pg.prepend(card);card._cv=card.querySelector("canvas");
     // o aparelho do Modo Pokédex se põe no começo da página: o cartão volta para cima dele

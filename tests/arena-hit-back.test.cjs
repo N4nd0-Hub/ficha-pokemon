@@ -16,7 +16,7 @@ test("lê o revide escrito de várias formas",()=>{
 test("não confunde com outros textos",()=>{
   for(const t of ["Quando um inimigo é atingido por um golpe físico do usuário, o inimigo perde 1/8 da Vida.","Ao ser atingido por golpe físico, o usuário recupera 1/8 do HP Máximo.","Golpes especiais recebidos causam −1 dado da QD de dano.","Reduções de estágios causadas por inimigos são refletidas para a fonte.","Quando o usuário é nocauteado por um Move de contato, o atacante sofre dano fixo igual a 25% do próprio HP máximo.","Quando atingido por golpe de contato, 30% de chance de causar Burn.","Se o inimigo tentar usá-lo novamente, perde a ação e sofre dano igual a 1/16 (6,25%) do HP Máximo.","Se o atacante já estiver queimado, perde 1 estágio de Attack por 3 rodadas."])
     assert.deepEqual(hb(t),[],t);
-  assert.equal(R.parseAbility("X","Quando atingido por golpe de contato, 30% de chance de causar Burn.").onHurtContact.length,1);
+  const b=R.parseAbility("X","Quando atingido por golpe de contato, 30% de chance de causar Burn.");assert.equal(b.onHurtContact.length+(b.leitor||[]).length,1);
 });
 const statDice=v=>({dice:v<50?0:v<=75?1:2,fixed:0}),powerToDice=p=>p<=40?"2d6":"4d6";
 function hit(cat,hp=400,desc=""){

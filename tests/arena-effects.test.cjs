@@ -171,7 +171,8 @@ test("Ability escrita: bônus e redução em dados da QD por condição", () => 
   assert.deepEqual(a.guard, [{ dice: 1, cond: { cat: "physical" } }]);
   assert.equal(a.prio[0].n, 1);
   const j = R.parseAbility("Jaw", "Bite, Crunch, Ice Fang, Thunder Fang, Fire Fang e Jaw Lock recebem +1 dado da QD de dano.");
-  assert.deepEqual(j.dmgBoost, [{ dice: 1, cond: { bite: true } }]);
+  const jl=(j.leitor||[])[0];
+  assert.ok(j.dmgBoost.length ? j.dmgBoost[0].cond.bite : jl.f.mordida && jl.ef[0].k==="dado" && jl.ef[0].n===1);
 });
 
 test("Golpe exclusivo com invulnerabilidade pelo texto (Ambush) some no 1º turno e acerta no 2º", () => {
@@ -219,7 +220,7 @@ test("Escala por atributo/estágio e bônus no turno de entrada (Overdrive Crash
   assert.deepEqual(fx.scale, [{ per: 100, stat: "spe", n: 1, kind: "step" }]);
   const txt = "Ao entrar em campo, Accelhoppr recebe +2 estágios de Speed. Para cada estágio positivo de Speed, seus golpes recebe +1 QD. Se atacar no mesmo turno em que entra, o golpe ganha +2 dados extras.";
   const a = R.parseAbility("Overdrive Instinct", txt);
-  assert.equal(a.onEnter.stages[0].n, 2);
+  assert.equal(a.onEnter.stages[0]?.n ?? a.leitor[0].ef[0].n, 2);
   assert.deepEqual(a.scale, [{ perStage: true, neg: false, stat: "spe", n: 1, kind: "dice" }]);
   assert.deepEqual(a.entryTurn, { n: 2, kind: "dice" });
   const { e, bt } = duel([mon("Accelhoppr", ["Bug"], { spe: 210, atk: 120 }, [oc], "Overdrive Instinct", txt)], [mon("Alvo", ["Normal"], { spe: 10, hp: 900 }, [tackle])], () => 0.5);
@@ -282,7 +283,9 @@ test("golpe de dano que aumenta atributos vale para quem usa (Ancient Power, Sil
     "Tem 10% chance de raise all of o usuário’s stats em 1 estágio.",
     "Possui 10% de chance de aumentar Attack, Defense, Sp.Atk, Sp.Def e Speed do usuário em +1 Estágio.",
     "Atinge o alvo e tem 10% de chance de aumentar todos os atributos em 1 estágio."]) {
-    const st = p(name, desc);
+    const fx = R.parseMove({ name, category: "Special", desc });
+    if (!fx.stages.length) { const r = fx.leitor[0]; assert.equal(r.ch, 10); assert.equal(r.ef[0].k, "est"); assert.equal(r.ef[0].n, 1); assert.deepEqual(r.ef.flatMap(x => x.st === "all" ? all : [].concat(x.st)).sort(), [...all].sort()); continue; }
+    const st = fx.stages;
     assert.ok(st.length && st.every(x => x.who === "self" && x.n === 1 && x.chance === 10), name + ": " + desc + JSON.stringify(st));
     assert.deepEqual(st.flatMap(x => x.stat === "all" ? all : [x.stat]), all);
   }

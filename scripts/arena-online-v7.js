@@ -41,7 +41,7 @@
 
   const me={id:(()=>{let v="";try{v=sessionStorage.getItem("hh_arena_id")||"";}catch(e){}if(!v){v="t"+uidShort();try{sessionStorage.setItem("hh_arena_id",v);}catch(e){}}return v;})(),
     /* O nome na arena é sempre o do personagem do Trainer Card */
-    get name(){let n="";try{n=String(ensureTrainerData().name||"").trim();}catch(e){}return (n||"Treinador").slice(0,24);}};
+    get name(){if(window.hhSim)return "Seu lado";let n="";try{n=String(ensureTrainerData().name||"").trim();}catch(e){}return (n||"Treinador").slice(0,24);}};
   const engine=window.hhArenaEngine.create({
     statDice:v=>statDice(v),powerToDice:p=>powerToDice(p),
     typeMultiplier:(t,defs)=>defensiveMultiplier(t,defs),normalizeType:t=>normalizeTypeName(t)
@@ -367,7 +367,7 @@
       let gimmick=null;try{gimmick=await gimmicksOf(p0,{...p,megaNow});}catch(e){}
       const moves=(p.moves||[]).filter(m=>m.active&&!(typeof isMoveLevelLocked==="function"&&isMoveLevelLocked(m,p0))).slice(0,5)
         .map(m=>({name:m.name,type:normalizeTypeName(m.type)||"Normal",category:m.category||"Status",power:Number(m.power||0),
-          accuracy:m.alwaysHits||m.accuracy==null||m.accuracy===""?null:Number(m.accuracy),alwaysHits:!!m.alwaysHits,desc:String(m.description||"").slice(0,420),...(Number(m.effectChance)>0?{effectChance:Number(m.effectChance)}:{}),...(m.mechanic?{mechanic:m.mechanic}:{}),...(Number(m.priority)?{priority:Number(m.priority)}:{})}));
+          accuracy:m.alwaysHits||m.accuracy==null||m.accuracy===""?null:Number(m.accuracy),alwaysHits:!!m.alwaysHits,desc:String(m.description||"").slice(0,900),...(Number(m.effectChance)>0?{effectChance:Number(m.effectChance)}:{}),...(m.mechanic?{mechanic:m.mechanic}:{}),...(Number(m.priority)?{priority:Number(m.priority)}:{})}));
       out.push({name:p.name||"Pokémon",level:Number(p.level||1),types:[normalizeTypeName(p.type1),normalizeTypeName(p.type2)].filter(Boolean),
         stats:{hp:Number(p.stats?.hp||0),atk:Number(p.stats?.atk||0),def:Number(p.stats?.def||0),spa:Number(p.stats?.spa||0),spd:Number(p.stats?.spd||0),spe:Number(p.stats?.spe||0)},
         maxHp:Math.max(1,Number(p.maxHp||p.stats?.hp||1)),ability:p.abilityName||"",abilityText:String(p.abilityText||"").slice(0,900),img:await compactImage(p===p0?displayPokemonImage(p,{form:false}):(p.imageUrl||displayPokemonImage(p0,{form:false}))),
@@ -425,13 +425,15 @@
   document.addEventListener("hh:render",onFichaChange);
   document.addEventListener("hh:pokemonchange",onFichaChange);
   window.hhArena={open,close,duel:o=>startDuel(o),wild:o=>startWild(o),item:n=>heldItemOf({heldItem:n}),abil:abilText,conta:()=>teamSource().length,media:n=>{const L=teamSource().slice(0,n||6);return L.length?L.reduce((a,p)=>a+Number(p.level||1),0)/L.length:0;},aid:(t,p)=>wildAid(t,p),bag:o=>bagList(o),get busy(){return !!B;},get battle(){return B;},get rank(){return RANK;}};
+  // só dentro do simulador do Pokédex GM
+  if(window.hhSim)window.hhArena.sim={get B(){return B;},engine,ai:aiRules,act,pos:posList,falta:needsChoice,fim(){if(RUN?.wild)wildFinish("back");}};
 
   /* Botão ⚔ Arena no topo: já foi criado no começo do arquivo (mountArenaBtn) */
 
   /* ---------- Rede: lobby ---------- */
   let connecting=false,status="off",lastTrackedName="";
   async function connect(){
-    if(lobby||connecting)return;
+    if(lobby||connecting||window.hhSim)return;
     connecting=true;status="connecting";render();
     try{
       await loadSb();
@@ -1629,7 +1631,7 @@
     if(opt.vivo)try{await loadSb();sb=sb||window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}});}catch(e){}
     if(B){toast("Termine a batalha da Arena antes de explorar.");return false;}
     if(!engine){toast("A Arena ainda está carregando.");return false;}
-    const team=await buildTeam(opt.max>=1&&opt.max<6?opt.max:6);
+    const team=opt.time||await buildTeam(opt.max>=1&&opt.max<6?opt.max:6);
     if(!team.length){toast("Coloque Pokémon na Equipe primeiro.");return false;}
     opt.fromHub=!root.hidden;
     const th=opt.teamHp||{};
@@ -1748,6 +1750,7 @@
   function wildPanel(v){
     const foe=RUN.wild.foe,won=RUN.result==="won",W=RUN.wild;
     const gains=(RUN.lastGains||[]).filter(g=>g.n>0),L_=RUN.lastGains||[],pp=gains.length?`PPg: ${gains.map(g=>`${esc(g.m.name)} +${g.n}`).join(" · ")}.`:L_.some(g=>/^nível bem acima/.test(g.why||""))?`Sem PPg: rival Lv. ${RUN.waveInfo?.level||"?"}, 10 ou mais níveis abaixo de quem lutou.`:L_.length?"Sem PPg: a reserva já está cheia (15).":"";
+    if(W.sim)return `<div class="ar7-result ${won?"win":"lose"} ar9-wild-end"><b>${won?"Seu lado venceu!":"O rival venceu."}</b><small>${B.view.turn} turnos.</small><div class="ar7-modal-actions"><button type="button" class="ar7-btn" data-ar="wild-back" data-v="back">Fechar</button><button type="button" class="ar7-btn primary" data-ar="sim-novo">↻ Lutar de novo</button></div></div>`;
     if(W.trainer)return `<div class="ar7-result ${won?"win":"lose"} ar9-wild-end"><b>${won?`Você venceu ${esc(W.trainer)}!`:"Seu time foi derrotado…"}</b><small>${won?pp:""}</small><div class="ar7-modal-actions"><button type="button" class="ar7-btn primary" data-ar="wild-back" data-v="${won?"won":"lost"}">Continuar</button></div></div>`;
     if(W.raid&&!won)return `<div class="ar7-result lose ar9-wild-end"><b>Seu time caiu.</b><small>${W.raid.dead?`${esc(foe.name)} venceu desta vez.`:W.raid.solo?"Dá para voltar uma vez, com metade da Vida.":"Você volta com metade da Vida enquanto alguém do grupo estiver de pé."}</small>${raidBar()}<div class="ar7-modal-actions"><button type="button" class="ar7-btn" data-ar="wild-back" data-v="lost">Sair da raid</button>${W.raid.dead?"":backBtn()}</div></div>`;
     return `<div class="ar7-result ${won?"win":"lose"} ar9-wild-end"><b>${won?W.raid?`🏆 Vocês venceram ${esc(foe.name)}!`:`🏆 ${esc(foe.name)} selvagem desmaiou!`:"Seu time foi derrotado…"}</b>
@@ -2248,6 +2251,7 @@
     else if(a==="wild-ball"){wildBall();}
     else if(a==="raid-back")raidBack();
     else if(a==="wild-flee"){if(confirm(RUN.wild.trainer?"Desistir conta como derrota. Desistir?":RUN.wild.raid?"Sair da raid? O dano que você causou continua valendo para o grupo.":"Fugir da batalha? O Pokémon selvagem vai embora."))wildFinish("fled");}
+    else if(a==="sim-novo"){window.hhSim?.denovo();}
     else if(a==="wild-back"){wildFinish(b.dataset.v||"back");}
     else if(a==="forfeit"){if(confirm("Desistir da batalha?"))act({kind:"forfeit"});}
     else if(a==="emote")emote(b.dataset.e);
