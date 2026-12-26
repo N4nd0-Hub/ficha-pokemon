@@ -13,6 +13,7 @@
       ["novo","Sky Gallop","Golpe físico de Raikirin, Electric e Flying ao mesmo tempo: a fraqueza conta os dois tipos e cada um dá o próprio STAB. 20% de chance de Paralysis."],
       ["certo","Aerilate","Golpes Normal viram Flying, com STAB e +20% de Power, também na ficha. O 1º alvo do turno perde 1 de Precisão por 3 rodadas."],
       ["certo","Defiant, Abyssal Reef e Aegis Sovereign","As três Abilities agora fazem na luta o que o texto diz."],
+      ["certo","Mais de uma Mega na luta","Pokémon com Megas da mesa e oficiais agora escolhem qualquer uma delas no turno, mesmo se uma já estiver ligada na ficha."],
       ["melhor","Animações novas","Raikirin entra com raios e penas, o Sky Gallop deixa marcas de casco no ar e a Aerilate ficou azul de céu."]]},
     {id:"2026/3.1",quieto:true,data:"25/12/2026",nome:"Kleavor afiado",itens:[
       ["certo","Stone Axe e Ceaseless Edge","Stone Axe deixa Stealth Rock e Ceaseless Edge deixa Spikes depois do acerto. O texto dos golpes na ficha também foi arrumado."],
