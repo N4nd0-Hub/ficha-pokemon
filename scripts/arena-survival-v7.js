@@ -302,6 +302,32 @@
      Estima o dano de cada golpe (Power, STAB, efetividade, Attack/Sp.Atk
      efetivos contra a defesa) e escolhe com um pouco de sorte. Usa golpes
      de status de vez em quando, mais cedo na luta e se ainda não usou. */
+  /* Em dupla: dá nota a cada golpe em cada alvo, soma os golpes em área e pesa o que ajuda o parceiro */
+  function emDupla(b,engine,side,rules,N){
+    const vivo=x=>b.sides[x]&&!b.sides[x].empty&&!b.sides[x].team[b.sides[x].active]?.fainted;
+    const F=engine.foesOf(b,side).filter(vivo),al=engine.allyOf(b,side),par=al&&vivo(al)?al:null;if(!F.length)return null;
+    const me=engine.activeMon(b,side),ms=engine.activeState(b,side),V=engine.view(b,side),K=m=>String(m?.name||"").toLowerCase().replace(/-/g," ");if(V.lock!=null)return null;
+    const R=F.map(alvo=>({alvo,...choose(b,engine,side,{...rules,alvo})}));if(R.some(r=>!r.notas))return null;
+    const L=[],ult=K({name:ms.lastMove}),novo=ms.enteredTurn===b.turn,vida=ms.hp/Math.max(1,ms.maxHp),campo=V.field||{};
+    // quanto o próprio golpe em área machuca o parceiro
+    const noPar=m=>{if(!par)return 0;const P=engine.activeMon(b,par),t=rules.normalizeType(m.type),T=(P.types||[]).map(rules.normalizeType),D=P.abil||{};if(T.length&&rules.typeMultiplier(t,T)===0||D.immune?.types?.[t]||D.absorb?.[t]!=null||/^levitate$/i.test(D.name||"")&&t==="Ground")return 0;return (T.length?rules.typeMultiplier(t,T):1)*(m.power||60)*1.1;};
+    me.moves.forEach((m,i)=>{
+      const st=String(m.category||"").toLowerCase()==="status",k=K(m),M=m.fx?.mech||{},sp=engine.spreadKind?.(m.name,m,b.domain);let base=null;
+      if(m.fx?.protect)base=ult===k?0:vida<.4?120:novo?25:45;
+      else if(M.follow||M.help){const pv=par?engine.activeState(b,par).hp/Math.max(1,engine.activeState(b,par).maxHp):0;base=!par?0:M.follow?(vida>.35?120+(pv<.6?40:0):20):95;}
+      else if(M.guard)base=par?35:10;
+      else if(M.tailwind)base=campo.tailwind>0||b.trickRoom?1:190;
+      else if(M.screen)base=campo[M.screen]>0?1:130;
+      if(base!=null){L.push({i,sc:base,target:""});return;}
+      if(k==="fake out"&&!novo)return;
+      if(!st&&sp){let q=R.reduce((a,r)=>a+r.notas[i].sc,0)*(F.length>1?.75:1);if(sp==="all")q-=noPar(m);L.push({i,sc:Math.max(.5,q),target:F[0]});return;}
+      for(const r of R){const fs=engine.activeState(b,r.alvo),fv=fs.hp/Math.max(1,fs.maxHp);let q=r.notas[i].sc;if(!st)q*=1+(1-fv)*.45;if(k==="fake out")q+=170;L.push({i,sc:q,target:r.alvo});}
+    });
+    if(!L.length)return null;
+    const mx=Math.max(1,...L.map(x=>x.sc)),E=N>=4?9:4.5;L.forEach(x=>{x.w=Math.max(.0001,x.sc/mx)**E;});
+    let t=Math.random()*L.reduce((a,x)=>a+x.w,0);const c=L.find(x=>(t-=x.w)<=0)||L[0];
+    return R[0].extra({kind:"move",idx:c.i,target:c.target});
+  }
   function choose(b,engine,side,rules){
     const s=b.sides[side],N=Number(rules.nivel)||2;
     /* quem do banco combina melhor com o rival: bate forte e aguenta os tipos dele */
@@ -314,7 +340,9 @@
       const idx=s.team.findIndex((t,i)=>!t.fainted&&i!==s.active);
       return idx>=0?{kind:"switch",idx}:null;
     }
-    const me=engine.activeMon(b,side),foe=side==="p1"?"p2":"p1",F=engine.activeMon(b,foe);
+    // em dupla, quem pensa melhor compara os dois alvos e olha o parceiro
+    if(b.dbl&&N>=3&&!rules.alvo){const d=emDupla(b,engine,side,rules,N);if(d)return d;}
+    const me=engine.activeMon(b,side),foe=rules.alvo||(String(side).slice(0,2)==="p1"?"p2":"p1"),F=engine.activeMon(b,foe);
     const ms=engine.activeState(b,side);
     const g=engine.gimmickOptions?engine.gimmickOptions(b,side):null;
     const extra=a=>{
@@ -341,6 +369,7 @@
         const k_=String(m.name||"").toLowerCase().replace(/-/g," ");
         if(fx.mech?.leechSeed)return {i,sc:fs.seeded||(F.types||[]).includes("Grass")?1:115};
         if(fx.mech?.growth||fx.mech?.curse&&!(me.types||[]).includes("Ghost"))return {i,sc:vida>.6&&engine.stageTotal(ms,"atk")<2?150:1};
+        if(engine.view?.(b,side).curas?.[i]===0)return {i,sc:.01};
         if(fx.heal||/^(rest|strength sap|pain split)$/.test(k_))return {i,sc:vida<.45?260:vida<.6?60:1};
         if(fx.stages?.some(x=>x.who==="self"&&x.n>0))return {i,sc:vida>.6&&fvida>.3&&engine.stageTotal(ms,fx.stages.find(x=>x.who==="self"&&x.n>0).stat)<2?165:1};
         if(fx.status?.length)return {i,sc:fs.status||fvida<.35?1:120};
@@ -356,6 +385,7 @@
         if(fx.heal&&ms.hp>ms.maxHp*.6)sc=1;
         if(fx.heal&&ms.hp<ms.maxHp*.4)sc=40;
         if(fx.protect)sc=4;
+        if(engine.view?.(b,side).curas?.[i]===0)sc=0;
         if(fx.weather&&b.weather?.kind===fx.weather.kind)sc=1;
         return {i,sc};
       }
@@ -368,6 +398,7 @@
       const sc=(N>=3&&fvida<.25&&(m.priority>0||m.fx?.priority>0)?2:1)*(m.power||60)*(m.fx?.mech?.knockOff&&!fs.itemGone&&root.hhArenaRules?.tiravel(F.item)?2:1)*(1+(cm.convPct||0)/100)*stab*mult*(off+40)/(def+40)*acc;
       return {i,sc};
     });
+    if(rules.alvo)return {notas:scored,extra};
     const K=[2,1,2,5,12][N]||2,mx=Math.max(1,...scored.map(x=>x.sc));scored.forEach(x=>{x.sc=N===2?x.sc:x.sc/mx*10;});
     const total=scored.reduce((a,x)=>a+Math.max(N===2?.5:.05,x.sc)**K,0);
     let r=Math.random()*total;

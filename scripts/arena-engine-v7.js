@@ -139,6 +139,9 @@
     const abil=(b,s)=>activeMon(b,s).abil;
     const t_=(b,s)=>typesOf(b,s);
     /* item segurado ativo (não consumido e da espécie certa) */
+    /* golpes de cura têm usos contados por batalha (RULES.curaUsos) */
+    const curaResta=(b,s,m)=>{const n=RULES.curaUsos(m);return n?Math.max(0,n-(activeState(b,s).curas?.[key(m.name)]||0)):null;};
+    const curaGasta=(b,s,m)=>{const ms=activeState(b,s);ms.curas=ms.curas||{};ms.curas[key(m.name)]=(ms.curas[key(m.name)]||0)+1;};
     const itemOf=(b,s)=>{const it=activeMon(b,s).item;return it&&!it.inactive&&!activeState(b,s).itemGone?it:null;};
     /* Laço: um Pokémon com Felicidade 200+ aguenta 1 golpe fatal com 1 HP (uma vez por batalha) */
   /* Unsealed Soul: uma vez por batalha, o dano que derrubaria deixa com 1 de HP */
@@ -328,8 +331,10 @@
     const domAlly=(b,x)=>!!b.domain&&baseSide(x)===baseSide(b.domain.side);
     const sandOn=b=>b.weather?.kind==="sand"||!!b.domain?.sand;
     const WIND=new Set(["gust","air cutter","air slash","bleakwind storm","blizzard","fairy wind","heat wave","hurricane","icy wind","petal blizzard","sandsear storm","springtide storm","twister","whirlwind","wildbolt storm","razor wind","aeroblast","ominous wind","silver wind"]);
+    /* foto dos perigos no último evento: a tela tira ou põe o desenho na hora, sem esperar a rodada acabar */
+    function marcaHz(b,events){const e=events[events.length-1];if(e)e.hz={p1:{...b.sides.p1.hazards},p2:{...b.sides.p2.hazards}};}
     function clearHazards(b,sides,events,why){let any=false;for(const x of sides){const H=b.sides[x]?.hazards;if(!H)continue;if(H.tspikes||H.rocks||H.spikes||H.web){any=true;H.tspikes=0;H.rocks=false;H.spikes=0;H.web=false;events.push({k:"hazard",side:x,kind:"all",layers:0,cleared:true});}}
-      if(any)events.push({k:"info",text:why});}
+      if(any){events.push({k:"info",text:why});marcaHz(b,events);}}
     const hazardBlocked=(b,x)=>!!b.domain?.blockHazards&&(b.domain.blockHazards==="all"||domAlly(b,x));
     function invokeDomain(b,s,D,events){
       const side=b.sides[s],mon=activeMon(b,s);
@@ -347,13 +352,13 @@
     }
     /* cura de fim de rodada do Domínio: o lado do dono, só um tipo ou também o banco */
     function domainHeal(b,events){
-      const D=b.domain,H=D?.turnHeal;if(!H)return;const x=baseSide(D.side),T=b.sides[x].team,list=[];
+      const D=b.domain,H=D?.turnHeal;if(!H)return;const dono=baseSide(D.side);for(const x of H.all?[dono,opp(dono)]:[dono]){const T=b.sides[x].team,list=[];
       const act=new Map(posOf(b).filter(p=>baseSide(p)===x&&upAt(b,p)).map(p=>[b.sides[p].active,p]));
       T.forEach((m,i)=>{
         if(m.fainted||m.hp>=m.maxHp)return;const n=Math.max(1,Math.floor(m.maxHp*H.frac));
         if(act.has(i)){const p=act.get(i);if(!H.type||typesOf(b,p).includes(H.type))heal(b,p,n,events,D.name);return;}
-        if(!H.bench)return;const was=m.hp;m.hp=Math.min(m.maxHp,m.hp+Math.max(1,Math.floor(n*(b.sides[x].healMult??1))));list.push({idx:i,amount:m.hp-was,hp:m.hp});});
-      if(list.length)events.push({k:"teamheal",side:x,src:D.name,list});
+        if(!H.bench||x!==dono)return;const was=m.hp;m.hp=Math.min(m.maxHp,m.hp+Math.max(1,Math.floor(n*(b.sides[x].healMult??1))));list.push({idx:i,amount:m.hp-was,hp:m.hp});});
+      if(list.length)events.push({k:"teamheal",side:x,src:D.name,list});}
     }
     function statusLocked(b,ms){return !!(ms?.stLock&&b.domain?.lockStatus);}
     function endDomain(b,events,why){
@@ -397,13 +402,13 @@
       const bastion=!!(b.domain?.bastion&&domAlly(b,s)&&typesOf(b,s).includes("Rock"));
       const sharp=!!(b.domain?.hazardBoost&&!domAlly(b,s));
       if(bastion&&(side.hazards.tspikes||side.hazards.rocks||side.hazards.spikes||side.hazards.web))events.push({k:"info",text:`O Bastião de pedra protegeu ${mon.name} dos perigos!`});
-      // Toxic Spikes
-      if(bastion){}
+      // Toxic Spikes: quem é Poison absorve, mesmo de Heavy-Duty Boots ou protegido pelo Bastião
+      if(side.hazards.tspikes>0&&typesOf(b,s).includes("Poison")){side.hazards.tspikes=0;events.push({k:"hazard",side:s,kind:"tspikes",layers:0,cleared:true,mon:mon.name});marcaHz(b,events);}
+      else if(bastion){}
       else if(side.hazards.tspikes>0&&itemOf(b,s)?.boots)heldSay(b,s,events,"protegeu dos espinhos");
       else if(side.hazards.tspikes>0){
         const t=typesOf(b,s);
-        if(t.includes("Poison")){side.hazards.tspikes=0;events.push({k:"hazard",side:s,kind:"tspikes",layers:0,cleared:true,mon:mon.name});}
-        else if(!t.includes("Flying")&&!t.includes("Steel"))giveStatus(b,s,side.hazards.tspikes>=2||sharp?"tox":"psn",events,"Toxic Spikes");
+        if(grounded(b,s)&&!t.includes("Steel"))giveStatus(b,s,side.hazards.tspikes>=2||sharp?"tox":"psn",events,"Toxic Spikes");
       }
       // Stealth Rock, Spikes e Sticky Web
       if(!itemOf(b,s)?.boots&&!bastion){
@@ -521,6 +526,8 @@
         if(b.phase==="switch")return false;
         const mon=activeMon(b,s);if(!mon?.moves?.[action.idx]&&action.idx!==-1)return false;
         const lk=activeState(b,s).lock;if(lk!=null&&itemOf(b,s)?.choiceLock&&action.idx!==lk)return false;
+        // cura sem usos: recusa enquanto houver outro golpe (preso por Choice ou Encore, ele sai e falha)
+        if(action.idx>=0&&curaResta(b,s,mon.moves[action.idx])===0&&!(lk!=null&&itemOf(b,s)?.choiceLock)&&!activeState(b,s).encore&&mon.moves.some(m=>curaResta(b,s,m)!==0))return false;
         // o Z-Move não gasta a vez dos outros poderes: pode vir junto com Tera ou Mega
         const wantZ=action.gimmick==="z"||!!action.z;
         const g=(action.gimmick||wantZ)&&gimmickOptions(b,s);
@@ -1018,6 +1025,8 @@
       const thru=cat==="physical"&&b.domain?.kinPierceProtect&&domKin(b,s)&&!itemOf(b,s)?.pads;
       if(thru&&affectsFoe&&ctx.protected.has(tSide))events.push({k:"info",text:`${A.name} atravessou a proteção de ${T.name}!`});
       if(affectsFoe&&!thru&&ctx.protected.has(tSide)&&cat!=="status"){events.push({k:"blocked",side:tSide});shieldContact(b,s,tSide,move,events,ctx);return;}
+      // Wide Guard e Quick Guard valem para o lado inteiro
+      {const Gd=ctx.guard?.[baseOf(tSide)];if(Gd&&cat!=="status"&&!M.breakProtect&&(Gd.wide&&emArea(b,move)||Gd.quick&&movePriority(move)>0&&baseOf(s)!==baseOf(tSide))){events.push({k:"blocked",side:tSide});return;}}
       // alvo no ar, debaixo da terra, na água ou sumido
       let semiMult=1;
       if(tS.semi&&!tS.fainted&&(affectsFoe||M.phaze||M.taunt||M.encore||M.disable||M.leechSeed||M.yawn||M.swapItems)){
@@ -1038,6 +1047,14 @@
           if(r>acc&&r>5){ev.miss=true;if(ctx.evade?.[tSide]&&r<=acc+ctx.evade[tSide])ev.dodged=true;blunder(b,s,events);return;}
         }
         if(ctx.protected.has(tSide)&&affectsFoe){events.push({k:"blocked",side:tSide});return;}
+        const cU=curaResta(b,s,move);
+        if(cU!=null){
+          if(cU===0){fail("os usos nesta batalha acabaram");return;}
+          const par=k==="life dew"||k==="jungle healing"?allyOf(b,s):null,cheio=x=>activeState(b,x).hp>=activeState(b,x).maxHp;
+          if(!M.wish&&cheio(s)&&!(par&&upAt(b,par)&&!cheio(par))&&!fx.stages.length&&!fx.status.length){fail("a Vida já está cheia");return;}
+          if(!(M.wish&&b.sides[s].wish))curaGasta(b,s,move);
+          if(par&&upAt(b,par))heal(b,par,Math.ceil(activeState(b,par).maxHp*fx.heal/100),events,move.name);
+        }
         if(fx.mech&&statusMech(b,s,idx,move,M,events,ctx,ev))return;
         applySecondary(b,s,move,events,{hit:true,status:true});
         if(fx.heal){
@@ -1052,7 +1069,7 @@
         if(fx.weather)setWeather(b,fx.weather.kind,fx.weather.turns,events,move.name,s);
         if(fx.terrain)setTerrain(b,fx.terrain.kind,fx.terrain.turns,events,move.name,s);
         if(fx.hazard==="tspikes"&&hazardBlocked(b,tSide))events.push({k:"info",text:`O ${b.domain.name} não deixa perigos ali.`});
-        else if(fx.hazard==="tspikes"){const h=b.sides[tSide].hazards;h.tspikes=Math.min(2,h.tspikes+1);events.push({k:"hazard",side:tSide,kind:"tspikes",layers:h.tspikes});}
+        else if(fx.hazard==="tspikes"){const h=b.sides[tSide].hazards;h.tspikes=Math.min(2,h.tspikes+1);events.push({k:"hazard",side:tSide,kind:"tspikes",layers:h.tspikes});marcaHz(b,events);}
         if(fx.haze){for(const x of posOf(b)){activeState(b,x).stages=[];}events.push({k:"info",text:"Todos os estágios foram zerados."});}
         if(fx.nextDouble){aS.nextDouble=fx.nextDouble;events.push({k:"info",text:`O próximo golpe ${fx.nextDouble==="physical"?"físico ":fx.nextDouble==="special"?"especial ":""}de ${A.name} causa o dobro do dano.`});}
         if(fx.nextHalf){aS.nextHalf=true;events.push({k:"info",text:`O próximo dano que ${A.name} receber cai pela metade.`});}
@@ -1118,6 +1135,7 @@
       if(M.power==="weather"&&!b.weather&&b.domain?.sand){power*=2;move={...move,type:"Rock"};}
       if(M.power==="weather"&&b.weather){power*=2;const wt={sun:"Fire",rain:"Water",sand:"Rock",hail:"Ice",snow:"Ice"}[b.weather.kind];if(wt)move={...move,type:wt};}
       if(M.knockOff&&soltavel(b,tSide)){power*=2;ev.itemX2=true;}
+      if(ctx.help?.[s]){power=Math.floor(power*Math.pow(1.5,ctx.help[s]));ev.helped=true;}
       if(semiMult>1)power*=semiMult;
       if(move.convPct)power=Math.round(power*(1+move.convPct/100));
       if((k==="solar beam"||k==="solar blade")&&b.weather&&b.weather.kind!=="sun"){power=Math.floor(power/2);}
@@ -1320,14 +1338,18 @@
         if(M.hazard==="rocks"){if(H.rocks)return fail("já há pedras");H.rocks=true;say(`Pedras pontiagudas flutuam no lado de ${T.name}!`);}
         if(M.hazard==="spikes"){if(H.spikes>=3)return fail("já há 3 camadas");H.spikes++;say(`Spikes espalhados no lado de ${T.name} (${H.spikes}/3)!`);}
         if(M.hazard==="web"){if(H.web)return fail("já há uma teia");H.web=true;say(`Uma teia pegajosa cobre o lado de ${T.name}!`);}
-        return true;}
+        marcaHz(b,events);return true;}
       if(M.clearHazards==="both"){for(const x of [s,tSide]){const H=b.sides[x].hazards;H.tspikes=0;H.rocks=false;H.spikes=0;H.web=false;}
         if(M.clearFoeScreens){const F=foeSide.field;F.reflect=0;F.light=0;F.veil=0;if(!tS.fainted)addStage(b,tSide,"eva",-1,events,{src:move.name,fromFoe:true});}
         if(M.selfStages)M.selfStages.forEach(x=>addStage(b,s,x.stat,x.n,events,{src:move.name}));
-        say("Os perigos de campo foram limpos!");return true;}
+        say("Os perigos de campo foram limpos!");marcaHz(b,events);return true;}
       if(M.wish){if(side.wish)return fail("já há um desejo");side.wish={turns:2,amount:Math.floor(aS.maxHp/2)};say(`${A.name} fez um desejo!`);return true;}
       if(M.swapItems){const ai=A.item&&!aS.itemGone?A.item:null,ti=T.item&&!tS.itemGone?T.item:null;if(!ai&&!ti)return fail("ninguém tem item");if(ti&&grudado(b,tSide,s,events)||ai&&abil(b,s).stick&&grudado(b,s,null,events))return true;
         A.item=ti?{...ti}:null;T.item=ai?{...ai}:null;aS.itemGone=false;tS.itemGone=false;aS.lock=null;tS.lock=null;say(`${A.name} trocou de item com ${T.name}!`);return true;}
+      // golpes de dupla: puxar os ataques, ajudar o parceiro e proteger o lado
+      if(M.follow){if(!b.dbl||!allyOf(b,s)||!upAt(b,allyOf(b,s)))return fail("não há parceiro para proteger");(ctx.follow=ctx.follow||{})[baseOf(s)]={s,powder:M.follow==="powder"};say(`${A.name} chamou toda a atenção para si!`);return true;}
+      if(M.help){const al=allyOf(b,s);if(!al||!upAt(b,al)||ctx.acted.has(al))return fail("o parceiro não pode ser ajudado agora");ctx.help=ctx.help||{};ctx.help[al]=(ctx.help[al]||0)+1;say(`${A.name} vai ajudar ${activeMon(b,al).name}!`);return true;}
+      if(M.guard){const ok=aS.protectStreak>0?d(3)===1:true;if(!ok){aS.protectStreak=0;return fail("falhou (uso seguido)");}aS.protectStreak++;ctx.guard=ctx.guard||{};(ctx.guard[baseOf(s)]=ctx.guard[baseOf(s)]||{})[M.guard]=true;say(M.guard==="wide"?`${A.name} protegeu o time dos golpes que acertam vários!`:`${A.name} protegeu o time dos golpes com prioridade!`);return true;}
       if(M.phaze){if(!forceOut(b,tSide,events,ctx))return fail("o alvo não tem quem entrar");return true;}
       if(M.growth){const n=b.weather?.kind==="sun"?2:1;addStage(b,s,"atk",n,events,{src:move.name});addStage(b,s,"spa",n,events,{src:move.name});return true;}
       if(M.selfStages&&M.charge){M.selfStages.forEach(x=>addStage(b,s,x.stat,x.n,events,{src:move.name}));return true;}
@@ -1487,7 +1509,7 @@
       if(M.halfCost&&!aS.fainted)hurt(b,s,Math.max(1,Math.ceil(aS.maxHp/2)),events,move.name);
       if(M.knockOff&&amount>0&&!tS.fainted&&!(tS.sub>0)&&soltavel(b,tSide)&&!grudado(b,tSide,s,events)){const nm=soltavel(b,tSide).name;tS.itemGone=true;events.push({k:"info",text:`${A.name} derrubou o ${nm} de ${T.name}!`});}
       if(M.stealItem&&amount>0&&!aS.fainted&&!itemOf(b,s)&&itemOf(b,tSide)&&soltavel(b,tSide)&&!grudado(b,tSide,s,events)){const it=itemOf(b,tSide);A.item={...it};aS.itemGone=false;tS.itemGone=true;events.push({k:"info",text:`${A.name} roubou o ${it.name} de ${T.name}!`});}
-      if(M.clearHazards==="self"&&!aS.fainted){const H=b.sides[s].hazards;if(H.tspikes||H.rocks||H.spikes||H.web){H.tspikes=0;H.rocks=false;H.spikes=0;H.web=false;events.push({k:"info",text:`${A.name} limpou os perigos do seu lado!`});}}
+      if(M.clearHazards==="self"&&!aS.fainted){const H=b.sides[s].hazards;if(H.tspikes||H.rocks||H.spikes||H.web){H.tspikes=0;H.rocks=false;H.spikes=0;H.web=false;events.push({k:"info",text:`${A.name} limpou os perigos do seu lado!`});marcaHz(b,events);}}
       if(M.selfStages&&!aS.fainted)M.selfStages.forEach(x=>addStage(b,s,x.stat,x.n,events,{src:move.name}));
       if(M.phaze&&amount>0&&!tS.fainted&&tS.sub<=0)forceOut(b,tSide,events,ctx);
       if(M.pivot&&!aS.fainted&&canEject(b,s)){aS.eject=true;events.push({k:"info",text:`${A.name} vai voltar para a Pokébola.`});}
@@ -1516,7 +1538,7 @@
       }
       for(const st of fx.status){
         if(cloak&&st.who!=="self"||o.fainted&&st.who!=="self"||o.follow&&st.who==="self")continue;
-        if(!happens(st.st==="frz"&&b.domain?.frzX?Math.min(100,(st.chance??100)*b.domain.frzX):st.chance??100))continue;
+        if(!happens(st.st==="frz"&&b.domain?.frzMax?Math.min(b.domain.frzMax,st.chance??100):st.chance??100))continue;
         const target=st.who==="self"?s:tSide;
         if(!activeState(b,target).fainted)giveStatus(b,target,st.st,events,move.name);
       }
@@ -1634,6 +1656,14 @@
     for(const S of [SPREAD_FOES,SPREAD_ALL])for(const x of [...S])S.add(x.replace(/'/g,"").replace(/-/g," "));
     /* Domínio dos Trovões: golpes Electric que atingem alguém pegam todos em volta */
     const domSpread=(D,m)=>!!(D?.spreadType&&m&&normT(m.type)===D.type&&(String(m.category||"").toLowerCase()!=="status"||(m.fx?.status||[]).some(x=>x.who==="foe")||(m.fx?.stages||[]).some(x=>x.who==="foe")));
+    const emArea=(b,m)=>{const k=key(m?.name);return SPREAD_FOES.has(k)||SPREAD_ALL.has(k)||domSpread(b.domain,m);};
+    /* Follow Me e Rage Powder: o golpe de um alvo só vai para quem chamou a atenção */
+    function puxado(b,s,mv,ctx){
+      const F=ctx.follow?.[opp(baseOf(s))];if(!b.dbl||!F||!upAt(b,F.s)||emArea(b,mv))return null;
+      if(F.powder&&(typesOf(b,s).includes("Grass")||abil(b,s).immune.powder||itemOf(b,s)?.goggles))return null;
+      if(/^(stalwart|propeller tail)$/.test(key(abil(b,s).name))||key(mv?.name)==="snipe shot")return null;
+      return F.s;
+    }
     function targetsOf(b,s,move){
       if(!b.dbl)return null;
       const k=key(move?.name);
@@ -1704,7 +1734,7 @@
         const a=P[o.s];
         if(a.target)b._tg[o.s]=a.target;else delete b._tg[o.s];
         const mv=activeMon(b,o.s).moves[a.idx];
-        const tg=targetsOf(b,o.s,mv);
+        const tg=targetsOf(b,o.s,mv),px=puxado(b,o.s,mv,ctx);if(px)b._tg[o.s]=px;
         const strike=()=>{if(tg&&tg.length>1)tg.forEach((t,i)=>{if(b.phase==="end"||activeState(b,o.s).fainted&&i>0)return;b._tg[o.s]=t;useMove(b,o.s,a.idx,events,ctx,{spread:true,follow:i>0});});else useMove(b,o.s,a.idx,events,ctx);};
         const at=events.length;strike();
         const marks=()=>{if(b.domain?.missCrit&&!domAlly(b,o.s)&&events.slice(at).some(e=>e.k==="move"&&e.side===o.s&&e.miss))activeState(b,o.s).eclipse=true;};marks();
@@ -1759,6 +1789,7 @@
       b.teams.p2=team.map(prepMon);
       Object.assign(sd,{name:name||sd.name,team:team.map(monState),active:0,needSwitch:false,pending:null,empty:false,gim:{mega:null,tera:null,z:false},healWish:false,passSub:0,wish:null});
       if(b.revivalUsed)delete b.revivalUsed.p2;
+      for(const t of b.sides.p1.team)t.curas=null; // andar novo: os golpes de cura voltam a ter todos os usos
       if(b.dbl){b.teams.p2b=b.teams.p2;Object.assign(b.sides.p2b,{active:1,needSwitch:false,pending:null,empty:team.length<2});
         // alguém voltou à luta entre os andares: a posição vazia pode ser ocupada de novo
         for(const x of ["p1","p1b"])if(b.sides[x].empty&&benchOf(b,x).length)b.sides[x].empty=false;}
@@ -1811,7 +1842,7 @@
       const side=b.sides[s],ms=activeState(b,s);
       const stg={};STAT_KEYS.forEach(k=>{const v=stageTotal(ms,k);if(v)stg[k]=v;});
       return {stg,cnf:ms.cnf>0,crit:ms.crit||0,swagger:ms.swagger>0,field:{...side.field},hazards:{...side.hazards},gim:{...side.gim},items:side.items,evadeStreak:ms.evadeStreak||0,lock:itemOf(b,s)?.choiceLock?ms.lock:null,itemGone:!!ms.itemGone,
-        semi:ms.semi||null,trapped:trapped(b,s),tar:ms.tar?{...ms.tar}:null,eclipse:!!(ms.eclipse&&b.domain?.missCrit),forced:ms.webbed&&b.domain?.entryStun&&!domAlly(b,s)?"web":ms.recharge?"recharge":ms.charge?ms.charge.name:null,forcedIdx:ms.charge?ms.charge.idx:null,sub:ms.sub||0,perish:ms.perish>0?ms.perish:0,
+        semi:ms.semi||null,curas:(activeMon(b,s).moves||[]).map(m=>curaResta(b,s,m)),trapped:trapped(b,s),tar:ms.tar?{...ms.tar}:null,eclipse:!!(ms.eclipse&&b.domain?.missCrit),forced:ms.webbed&&b.domain?.entryStun&&!domAlly(b,s)?"web":ms.recharge?"recharge":ms.charge?ms.charge.name:null,forcedIdx:ms.charge?ms.charge.idx:null,sub:ms.sub||0,perish:ms.perish>0?ms.perish:0,
         cursed:!!ms.cursed,seeded:!!ms.seeded,taunt:ms.taunt||0,encore:ms.encore?ms.encore.idx:null,disable:ms.disable?ms.disable.idx:null,yawn:ms.yawn||0,trick:b.trickRoom||0,domain:b.domain?{kind:b.domain.kind,side:b.domain.side,owner:b.domain.owner,name:b.domain.name}:null,revivalUsed:!!b.revivalUsed?.[String(s).replace(/b$/,"")]};
     }
 

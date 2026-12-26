@@ -21,11 +21,18 @@
   const fields=new Map();
   const HSL=[];for(let h=0;h<360;h++){const f=n=>{const k=(n+h/30)%12,a=.75*Math.min(.6,1-.6);return Math.round(255*(.6-a*Math.max(-1,Math.min(k-3,9-k,1))));};HSL.push([f(0),f(8),f(4)]);}
 
+  const ROCHA={o:"#241d1c",W:"#f7f0e2",L:"#c4b7a8",M:"#8f827a",D:"#605654",K:"#3f383b"},ACO={o:"#1b1c26",W:"#ffffff",L:"#c3cad8",M:"#8790a6",D:"#525a72"},
+    VENENO={o:"#220a30",P:"#ff8cf4",W:"#f1c4ff",L:"#c262ea",M:"#8c34b8",D:"#561a78"};
   /* sprites pequenos: letras = cores */
   const SPR={
-    rock:{p:["...o...","..oLo..",".oLMMo.","oLMMMDo","oMMMDDo",".oMDDo.","..ooo.."],c:{o:"#2a2630",L:"#c9c4cf",M:"#8d8898",D:"#5d5868"}},
-    spike:{p:["..o..",".oLo.",".oMo.","oLMDo","oMMDo","ooooo"],c:{o:"#22202a",L:"#e8e6ee",M:"#9a98a8",D:"#5a5868"}},
-    tspike:{p:["..o..",".oLo.",".oMo.","oLMDo","oMMDo","ooooo"],c:{o:"#2a1030",L:"#f0b8ff",M:"#b04ad8",D:"#6a2088"}},
+    rockA:{p:[".......o...","......oWo..",".....oWLo..","..o.oWLLDo.",".oWooWLMDo.",".oWLWLLMDDo","oWLLWLMMDDo","oWLMLLMDDKo","oLLMLMMDDKo",".oLMMMDDKo.",".oLMMDDKKo.","..oMMDDKo..","...oMDKo...","...oDKo....","....oo....."],c:ROCHA},
+    rockB:{p:["......o..",".....oWo.",".o..oWLo.","oWooWLMDo","oWLWLLMDo","oLLMLMDDo",".oLMMDDKo",".oLMMDKo.","..oMDDKo.","..oDKKo..","...ooo..."],c:ROCHA},
+    rockC:{p:["...o..","..oWo.",".oWLo.","oWLMDo","oLMMDo",".oMDKo",".oDKo.","..oo.."],c:ROCHA},
+    spike:{p:[".....o.....","....oWo....","....oWo....","oo..oLDo.oo","oWo.oLDooDo",".oWooLDoDo.",".oWLoLDDDo.","..oLLMDDo..","..oMMMDDo..","...ooooo..."],c:ACO},
+    spikeS:{p:["...o...","..oWo..","o.oLo.o","WooLooD","oWLLDDo",".oMMDo.","..ooo.."],c:ACO},
+    tspike:{p:[".....o.....","....oPo....","....oPo....","oo..oWDo.oo","oPo.oLDooPo",".oPooLDoPo.",".oWLoLDDDo.","..oLLMDDo..","..oMMMDDo..","...ooooo..."],c:VENENO},
+    tspikeS:{p:["...o...","..oPo..","o.oWo.o","PooLooP","oPLLDPo",".oMMDo.","..ooo.."],c:VENENO},
+    webI:{p:["w....w....w",".w...w...w.","..wwwwwww..","..w..w..w..","..w.www.w..","wwwwwwwwwww","..w.www.w..","..w..w..w..","..wwwwwww..",".w...w...w.","w....w....w"],c:{w:"#ffffff"}},
     hail:{p:[".o.","oLo",".o."],c:{o:"#7fb8e0",L:"#ffffff"}},
     hailB:{p:[".oo.","oLMo","oMMo",".oo."],c:{o:"#6aa6d4",L:"#ffffff",M:"#d8f0ff"}},
     flake:{p:[".w.","w.w",".w."],c:{w:"#ffffff"}},
@@ -68,8 +75,8 @@
     "domain-water":"Domínio das Marés (Tidefall): golpes Water +30%, Fire/Ground/Rock −30%, nenhum perigo no campo, inimigos com −10 de Precisão. Dissipa o Sol forte; na Chuva, aliados Water levam −1 QD e a chuva não acaba.",
     "domain-bug":"Domínio do Enxame (Silken Swarm): golpes Bug +30%, aliados Bug curam 1/8 por rodada, Speed, Attack e Sp. Atk do time do dono não caem. O inimigo que entra perde 1 estágio de Speed e a próxima ação.",
     "domain-electric":"Domínio dos Trovões (Thunder Throne): golpes Electric +30% e acertam todos em volta. 50% de paralisar cada um ao surgir, e quem entra é paralisado. Perder a ação por paralisia tira 1/6 do HP. Pokémon Electric são imunes a Electric.",
-    "domain-grass":"Domínio da Selva (Verdant Prison): golpes Grass +30%, o time do dono cura 1/8 por rodada (até o banco), os inimigos não trocam e roubo de vida cura o dobro.",
-    "domain-ice":"Domínio do Gelo Eterno (Endless Winter): Granizo sem fim, golpes Ice +30%, Pokémon Ice com +50% de Defense e Sp. Def. A chance de congelar dobra e o Freeze dura 1 rodada a mais.",
+    "domain-grass":"Domínio da Selva (Verdant Prison): golpes Grass +30%, todos em campo curam 1/8 por rodada, e o banco do dono também. Os inimigos não trocam e roubo de vida cura o dobro para os dois lados.",
+    "domain-ice":"Domínio do Gelo Eterno (Endless Winter): Granizo sem fim, golpes Ice +30%, Pokémon Ice com +50% de Defense e Sp. Def. A chance de congelar é de no máximo 40% e o Freeze dura 1 rodada a mais.",
     "domain-dark":"Domínio do Eclipse (Total Eclipse): golpes Dark +30%, inimigos com −15 de Precisão. Quem erra fica exposto e leva crítico do próximo golpe Dark.",
     "domain-psychic":"Domínio da Mente (Sovereign Mind): golpes Psychic +30%, Pokémon Psychic com +50% de Sp. Atk e Sp. Def, barreiras duram o dobro e inimigo confuso sempre se fere.",
     "domain-normal":"Domínio da Igualdade (Common Ground): golpes Normal +30% e acertam Ghost, só golpe Normal recebe STAB, e os estágios de todos voltaram a zero quando ele surgiu.",
@@ -218,18 +225,85 @@
     ctx.globalAlpha=1;
   }
 
-  function hazards(st,ctx,now,side,h){
-    if(!h)return;const p=st.geo[side].plat,cx=p.x+p.w/2,cy=p.y+p.h*.42,rx=p.w*.4,ry=Math.max(4,p.h*.3);
-    const F=k=>st.focus===k?1:.85;
-    if(h.web){ctx.globalAlpha=.5*F("web");ctx.fillStyle="#f4f4ff";
-      for(let i=0;i<10;i++){const a=i/10*Math.PI*2,n=Math.round(rx);for(let s=0;s<n;s+=1){ctx.fillRect(Math.round(cx+Math.cos(a)*s*rx/n),Math.round(cy+Math.sin(a)*s*ry/n),1,1);}}
-      [.35,.65,.95].forEach(k=>ringPx(ctx,cx,cy,rx*k,ry*k,"#f4f4ff",.5*F("web")));ctx.globalAlpha=1;
-      if(Math.random()<.04)burst(st,cx+R(-rx,rx),cy+R(-ry,ry),1,"","#ffffff");}
-    const spikesAt=(n,kind)=>{for(let i=0;i<n;i++){const a=Math.PI*(.08+.84*(i+.5)/n),x=cx+Math.cos(a)*rx*.92,y=cy+Math.sin(a)*ry*.9;spr(ctx,kind,x,y-1,F(kind==="spike"?"spikes":"tspikes"));}};
-    if(h.spikes)spikesAt(Math.min(3,h.spikes)*3,"spike");
-    if(h.tspikes){spikesAt(Math.min(2,h.tspikes)*3+1,"tspike");if(Math.random()<.08)st.parts.push({k:"bub",x:cx+R(-rx,rx),y:cy+R(0,ry),age:0,life:RI(20,40),side:1});}
-    if(h.rocks){for(let i=0;i<5;i++){const a=i/5*Math.PI*2+now/2200,x=cx+Math.cos(a)*rx*.85,y=cy-ry*.6+Math.sin(a)*ry*.7+Math.sin(now/400+i*1.3)*1.5;spr(ctx,"rock",x,y,F("rocks"));}}
+  /* ---------- Perigos de campo ----------
+     HZ guarda desde quando cada perigo está em campo (o campo é refeito a cada desenho da batalha):
+     o que chega cai do alto ou é tecido na hora; o que sai afunda, quebra ou se desfaz. */
+  const HZ={foe:{},me:{},visto:0},HK=["rocks","spikes","tspikes","web"],SAI=650;
+  function marcaPerigos(st,now){
+    const novo=now-HZ.visto>1500;HZ.visto=now;let vivo=false;
+    for(const side of ["foe","me"])for(const k of HK){
+      const n=Number(st.fx[side]?.[k])||0,q=HZ[side][k]||(HZ[side][k]={n:0,t:0,fim:0,era:0});
+      if(novo){q.n=n;q.t=-1e6;q.base=0;q.fim=0;}
+      else if(n!==q.n){if(n>q.n){q.base=q.n;q.t=now;q.fim=0;}else if(!n){q.era=q.n;q.fim=now;q.solta=false;}q.n=n;}
+      if(q.n||q.fim&&now-q.fim<SAI)vivo=true;}
+    return vivo;
   }
+  const sorteio=i=>{const v=Math.sin(i*127.1+11.7)*43758.5453;return v-Math.floor(v);};
+  /* espalha n peças pela plataforma; as de trás são desenhadas antes */
+  const LUGAR={};
+  function lugares(tipo,n){return LUGAR[tipo+n]||(LUGAR[tipo+n]=Array.from({length:n},(_,i)=>{const a=(i*2.39996+(tipo==="t"?1.1:0)),r=[.98,.6,.8][i%3];return {i,x:Math.cos(a)*r,y:Math.sin(a)*r*.95,s:sorteio(i+(tipo==="t"?40:0))};}).sort((a,b)=>a.y-b.y));}
+  const TEIA=new Map();
+  function teia(rx,ry){
+    rx=Math.round(rx);ry=Math.round(ry);const id=rx+"x"+ry;if(TEIA.has(id))return TEIA.get(id);if(TEIA.size>12)TEIA.clear();
+    const c=document.createElement("canvas"),W=c.width=rx*2+9,H=c.height=ry*2+13,x=c.getContext("2d"),cx=rx+4,cy=ry+4,N=ry<24?10:12,pt=[],voltas=ry<24?[.34,.66,.95]:[.2,.4,.62,.86];
+    const px=(X,Y,col)=>{x.fillStyle=col;x.fillRect(Math.round(X),Math.round(Y),1,1);};
+    const linha=(a,b,sag,cl)=>{const n=Math.max(2,Math.ceil(Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]))));for(let i=0;i<=n;i++){const t=i/n,q=1-Math.sin(t*Math.PI)*sag,X=cx+(a[0]+(b[0]-a[0])*t)*q,Y=cy+(a[1]+(b[1]-a[1])*t)*q;if(ry>=24)px(X,Y+1,"rgba(38,34,66,.5)");cl.push([X,Y]);}};
+    const claro=[],forte=[];
+    for(let i=0;i<N;i++){const a=(i+.5)/N*Math.PI*2+(sorteio(i)-.5)*.16,e=.9+sorteio(i+9)*.14;pt.push([Math.cos(a)*rx*e,Math.sin(a)*ry*e]);}
+    voltas.forEach((k,r)=>{for(let i=0;i<N;i++){if(r===3&&(i===4||i===9))continue;const p=pt[i],q=pt[(i+1)%N];linha([p[0]*k,p[1]*k],[q[0]*k,q[1]*k],.13,claro);}});
+    pt.forEach(p=>linha([0,0],p,0,forte));
+    claro.forEach(([X,Y])=>px(X,Y,"#c9d2ef"));forte.forEach(([X,Y])=>px(X,Y,"#ffffff"));
+    /* fios soltos na beirada e gotas de cola nos nós */
+    pt.forEach((p,i)=>{if(p[1]>ry*.3)for(let k=1;k<3+sorteio(i+30)*3;k++)px(cx+p[0],cy+p[1]+k,k%2?"#e8ecfb":"#aab4d8");
+      if(ry<24&&i%2)return;const g=voltas[voltas.length-1-i%2],X=Math.round(cx+p[0]*g),Y=Math.round(cy+p[1]*g);x.fillStyle="#8f9ccc";x.fillRect(X-1,Y,3,2);x.fillStyle="#ffffff";x.fillRect(X,Y-1,1,2);x.fillRect(X-1,Y,1,1);});
+    const o={c,cx,cy,W,H,pt};TEIA.set(id,o);return o;
+  }
+  const cai=p=>p>=1?0:p<.7?1-(p/.7)*(p/.7):Math.sin((p-.7)/.3*Math.PI)*.12;
+  function hazards(st,ctx,now,side){
+    const p=st.geo[side].plat,cx=p.x+p.w/2,cy=p.y+p.h*.42,rx=p.w*.42,ry=Math.max(6,p.h*.34),mini=rx<42,F=k=>st.focus===k?1:.94;
+    const vez=k=>{const q=HZ[side][k];if(!q)return null;const n=q.n||(q.fim&&now-q.fim<SAI?q.era:0);if(!n)return null;const fora=q.n?0:Math.min(1,(now-q.fim)/SAI);
+      return {n,fora,base:q.base||0,idade:now-q.t,q,solta(){if(!q.n&&!q.solta){q.solta=true;return true;}return false;}};};
+    const sombra=(x,y,w,a)=>{ctx.globalAlpha=a;ctx.fillStyle="#140f1c";ctx.fillRect(Math.round(x-w/2),Math.round(y),Math.round(w),1);ctx.fillRect(Math.round(x-w/2)+1,Math.round(y)+1,Math.max(1,Math.round(w)-2),1);ctx.globalAlpha=1;};
+
+    const w=vez("web");if(w){const T=teia(rx*1.04,ry*1.08),g=w.fora?1:Math.min(1,w.idade/700),x0=Math.round(cx-T.cx),y0=Math.round(cy-T.cy);
+      if(w.solta())for(let i=0;i<22;i++)burst(st,cx+R(-rx,rx),cy+R(-ry,ry),1,"up",i%2?"#ffffff":"#c9d2ef");
+      ctx.globalAlpha=F("web")*(1-w.fora);
+      if(g<1){ctx.save();ctx.beginPath();for(let a=0;a<24;a++){const t=a/24*Math.PI*2;ctx.lineTo(Math.round(cx+Math.cos(t)*(rx+6)*g),Math.round(cy+Math.sin(t)*(ry+8)*g));}ctx.clip();ctx.drawImage(T.c,x0,y0);ctx.restore();}
+      else ctx.drawImage(T.c,x0,y0+Math.round(w.fora*3));
+      /* um brilho corre por um fio de cada vez */
+      if(!w.fora){const v=now/900,q=T.pt[Math.floor(v)%T.pt.length],t=v%1;ctx.globalAlpha=1;ctx.fillStyle="#ffffff";const X=Math.round(cx+q[0]*t),Y=Math.round(cy+q[1]*t);ctx.fillRect(X-1,Y,3,1);ctx.fillRect(X,Y-1,1,3);}
+      ctx.globalAlpha=1;}
+
+    const chao=(v,tipo,k,por)=>{const L=lugares(tipo,por(v.n)),velhos=por(v.base),nm=(tipo==="t"?"tspike":"spike")+(mini?"S":""),h=mini?7:10;
+      for(const o of L){const novo=o.i>=velhos||!v.base,pr=novo?Math.max(0,Math.min(1,(v.idade-(o.i-(v.base?velhos:0))*55)/420)):1;if(!pr)continue;
+        const x=cx+o.x*rx*.94,y=cy+o.y*ry,alto=cai(pr)*(mini?26:44),some=v.fora;
+        if(tipo==="t"&&pr===1){ctx.globalAlpha=.75*(1-some*.6);ctx.fillStyle="#4a1668";const lw=(mini?7:13)+Math.round(some*6);ctx.fillRect(Math.round(x-lw/2),Math.round(y+1),lw,2);ctx.fillStyle="#9a3fd0";ctx.fillRect(Math.round(x-lw/2)+2,Math.round(y+1),Math.max(1,lw-6),1);ctx.globalAlpha=1;}
+        else sombra(x,y+1,(mini?6:11)*(1-Math.min(.6,alto/60)),.42*(1-some));
+        if(some&&tipo==="t"){/* afunda na poça de veneno */const sp=SPR[nm],cut=Math.ceil(sp.p.length*(1-some));ctx.save();ctx.beginPath();ctx.rect(Math.round(x)-8,Math.round(y)-h,17,h+2);ctx.clip();spr(ctx,nm,x,y-h/2+2+(sp.p.length-cut),1);ctx.restore();}
+        else spr(ctx,nm,x,y-h/2+2-alto-(some?some*8:0),F(k)*(1-some));
+        /* reflexo na ponta */
+        if(pr===1&&!some&&((now/90+o.s*60)|0)%60<3){ctx.fillStyle=tipo==="t"?"#ffd6fb":"#ffffff";const X=Math.round(x),Y=Math.round(y-h+2);ctx.fillRect(X-1,Y,3,1);ctx.fillRect(X,Y-1,1,3);}}
+      return L;};
+    const s=vez("spikes");if(s){if(s.solta())for(let i=0;i<14;i++)burst(st,cx+R(-rx,rx),cy+R(-ry,ry),1,"up","#c3cad8");chao(s,"s","spikes",n=>n?[0,5,9,13][Math.min(3,n)]:0);}
+    const t=vez("tspikes");if(t){const sai=t.solta(),L=chao(t,"t","tspikes",n=>n?[0,6,11][Math.min(2,n)]:0);
+      if(sai)for(let i=0;i<26;i++)st.parts.push({k:"bub",x:cx+R(-rx,rx),y:cy+R(-ry,ry),age:-RI(0,8),life:RI(18,34),side:1});
+      else if(!t.fora&&Math.random()<(LITE()?.05:.16)){const o=L[RI(0,L.length-1)];st.parts.push({k:"bub",x:cx+o.x*rx*.94+R(-4,4),y:cy+o.y*ry-2,age:0,life:RI(20,38),side:1});}}
+
+    const r=vez("rocks");if(r){const N=mini?5:7,tipos=mini?["rockB","rockC","rockC"]:["rockA","rockB","rockC"],L=[];
+      if(r.solta())for(let i=0;i<30;i++)burst(st,cx+R(-rx,rx),cy-R(0,ry*2),1,"up",["#cfb99d","#9a846e","#6b594c"][i%3]);
+      for(let i=0;i<N;i++){const a=i/N*Math.PI*2+now/3600;L.push({i,s:Math.sin(a),x:cx+Math.cos(a)*rx*(1+.08*(i%2)),y:cy+Math.sin(a)*ry*.95});}
+      L.sort((a,b)=>a.s-b.s).forEach(o=>{const pr=Math.max(0,Math.min(1,(r.idade-o.i*70)/500));if(!pr)return;
+        const nm=tipos[(o.i*2+(o.s<-.3?1:0))%3],h=SPR[nm].p.length,boia=(mini?5:9)+Math.sin(now/520+o.i*1.7)*2,alto=cai(pr)*60;
+        sombra(o.x,o.y+1,SPR[nm].p[0].length*(.85-boia/60),.36*(1-r.fora));
+        spr(ctx,nm,o.x,o.y-h/2-boia-alto+r.fora*r.fora*(boia+4),F("rocks")*(1-r.fora)*(o.s<-.3?.88:1));
+        /* pedrinhas que soltam da rocha */
+        if(pr===1&&!r.fora&&!mini){const q=(now/700+o.i*.37)%1;ctx.globalAlpha=1-q;ctx.fillStyle=o.i%2?"#9a846e":"#cfb99d";ctx.fillRect(Math.round(o.x-3+(o.i%3)*3),Math.round(o.y-boia+q*boia),1,1);ctx.globalAlpha=1;}});}
+  }
+  const ICO={};
+  function icone(k){if(ICO[k]!=null)return ICO[k];const q=SPR[{rocks:"rockB",spikes:"spike",tspikes:"tspike",web:"webI"}[k]];if(!q)return "";
+    const c=document.createElement("canvas"),w=q.p[0].length,h=q.p.length;c.width=c.height=13;const x=c.getContext("2d");
+    if(k==="web"){x.fillStyle="#4a4f78";x.fillRect(0,0,13,13);}
+    q.p.forEach((l,j)=>[...l].forEach((ch,i)=>{if(ch!=="."){x.fillStyle=q.c[ch];x.fillRect(i+((13-w)>>1),j+((13-h)>>1),1,1);}}));return ICO[k]=c.toDataURL();}
 
   function dome(st,ctx,now,side,kind,scale){
     const m=st.geo[side].mon,cx=m.x+m.w/2,cy=m.y+m.h*.56,rx=Math.max(14,m.w*.6*scale),ry=Math.max(14,m.h*.62*scale);
@@ -385,7 +459,7 @@
         case "petal":{p.age++;if(ptr){const dx=p.x-ptr.x,dy=p.y-ptr.y;if(dx*dx+dy*dy<260)p.x+=dx>0?1.2:-1.2;}p.x+=p.vx+Math.sin(p.age/16+p.ph)*.45;p.y+=p.vy;const a=Math.min(1,p.age/15,(p.life-p.age)/20);
           if(p.fl){ctx.globalAlpha=a;ctx.fillStyle="#ffb6d9";ctx.fillRect(Math.round(p.x),Math.round(p.y),2,1);ctx.fillStyle="#ffe4f0";ctx.fillRect(Math.round(p.x),Math.round(p.y)+1,1,1);}else spr(ctx,p.age%18<9?"leaf":"leaf2",p.x,p.y,a);
           alive=p.age<p.life&&p.y<H+4&&st.fx.domain?.kind==="grass";break;}
-        case "bub":{p.age++;p.y-=.3;ringPx(ctx,p.x,p.y,1.5,1.5,"#d88cff",Math.max(0,1-p.age/p.life));alive=p.age<p.life;break;}
+        case "bub":{p.age++;if(p.age<0)break;p.y-=.3;ringPx(ctx,p.x,p.y,1.5,1.5,"#d88cff",Math.max(0,1-p.age/p.life));alive=p.age<p.life;break;}
         case "wind":case "leaf":{p.age++;p.x+=p.vx;const on=st.fx?.[p.sd]?.tailwind,a=Math.min(1,p.age/10,(p.life-p.age)/10)*(st.focus==="tailwind"?1:.75);
           if(p.k==="leaf"){p.y+=Math.sin(p.age/6+p.ph)*.6;spr(ctx,p.age%16<8?"leaf":"leaf2",p.x,p.y,a);}
           else{ctx.globalAlpha=a*.55;ctx.fillStyle="#eaffea";const y=Math.round(p.y+Math.sin(p.age/8+p.ph));ctx.fillRect(Math.round(p.vx>0?p.x-p.len:p.x),y,p.len,1);
@@ -404,7 +478,7 @@
     if(st.dc.parentNode!==st.field)st.field.insertBefore(st.dc,st.field.querySelector(".ar7-plat,.ar7-spot,.ar7-mon")||st.c);
     if(!size(st))return;readState(st);
     const ctx=st.ctx;ctx.clearRect(0,0,st.W,st.H);
-    const active=st.w||st.dc.width||st.parts.length||Object.values(st.fx||{}).some(v=>v&&(typeof v!=="object"||Object.values(v).some(Boolean)));
+    const perigo=marcaPerigos(st,now),active=perigo||st.w||st.dc.width||st.parts.length||Object.values(st.fx||{}).some(v=>v&&(typeof v!=="object"||Object.values(v).some(Boolean)));
     st.field.classList.toggle("ff8-live",!!active);if(!active)return;
     geo(st,now);
     st.ripples=st.ripples.filter(r=>now-r.t<900);
@@ -412,7 +486,7 @@
     if(st.fx.terrain)terrainFx(st,ctx,now,st.fx.terrain);
     if(st.fx.trick)trick(st,ctx,now);
     domainFx(st,ctx,now);
-    hazards(st,ctx,now,"foe",st.fx.foe);hazards(st,ctx,now,"me",st.fx.me);
+    hazards(st,ctx,now,"foe");hazards(st,ctx,now,"me");
     sideFx(st,ctx,now,"foe",st.fx.foe);sideFx(st,ctx,now,"me",st.fx.me);
     step(st,ctx,now);
     if(st.flash>0){ctx.fillStyle=`rgba(255,255,255,${st.flash})`;ctx.fillRect(0,0,st.W,st.H);st.flash=Math.max(0,st.flash-.03);}
@@ -424,5 +498,5 @@
   function scan(){document.querySelectorAll(".ar7-field").forEach(attach);if(MEM.key&&performance.now()-MEM.last<700)fields.forEach(st=>{if(st.field.isConnected&&(st.dc.parentNode!==st.field||!st.dc.width))frame(st,performance.now());});}
   new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true});
   scan();
-  window.hhFieldFx={fields};
+  window.hhFieldFx={fields,icone};
 })();

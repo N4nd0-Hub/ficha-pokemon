@@ -6,13 +6,15 @@
    ============================================================ */
 (function(root){
   "use strict";
-  const N=v=>String(v||"").trim().slice(0,18),MIN=2,MAX=8,APOSTA=[100,250,500,1000,2000],
+  const N=v=>String(v||"").trim().slice(0,18),MIN=2,MAX=8,
+    /* formatos: 1, 3 e 6 são simples; acima de 20 é luta em dupla com aquele número de Pokémon */
+    FMT={1:"1 contra 1",3:"3 contra 3",6:"Time todo",22:"Dupla com 2",24:"Dupla com 4",26:"Dupla, time todo"},dupla=f=>+f>20,APOSTA=[100,250,500,1000,2000],
     /* valores de aposta pela dificuldade do bot mais forte do jogo (0 = só jogadores) */
     FICHAS={0:APOSTA,1:APOSTA,2:[250,500,1000,2000,5000],3:[500,1000,2000,5000,10000],4:[1000,2000,5000,10000,25000]},
     /* quanto paga: contra bot, depende de quão difícil ele é; entre bots, da diferença de força (o sorteio usa a mesma chance) */
     PAGA={1:{j:1.3,b:4},2:{j:1.6,b:2.6},3:{j:2,b:2},4:{j:3,b:1.5}},CHANCE=[.5,.66,.8,.88],PTS=[10,6,3,1];
   const mes=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
-  const cria=(nome,f,por)=>({id:Date.now().toString(36),nome:String(nome||"").trim().slice(0,30)||"Torneio da Quadra",f:[1,3,6].includes(+f)?+f:3,por:N(por),st:"insc",ins:[N(por)],jogos:[],ap:{},at:Date.now()});
+  const cria=(nome,f,por)=>({id:Date.now().toString(36),nome:String(nome||"").trim().slice(0,30)||"Torneio da Quadra",f:FMT[+f]?+f:3,por:N(por),st:"insc",ins:[N(por)],jogos:[],ap:{},at:Date.now()});
   const inscreve=(t,n)=>{n=N(n);if(t?.st!=="insc"||!n||t.ins.includes(n)||t.ins.length>=MAX)return false;t.ins.push(n);return true;};
   const sai=(t,n)=>{n=N(n);if(t?.st!=="insc"||!t.ins.includes(n))return false;t.ins=t.ins.filter(q=>q!==n);return true;};
   const bot=(t,n)=>Number(t?.bots?.[n]||0);
@@ -54,6 +56,6 @@
     s.cinto=s.cinto?.n===n?{...s.cinto,def:Number(s.cinto.def||0)+1}:{n,at:Date.now(),def:0};s.campeoes=[{n,t:t.nome,at:Date.now()},...(s.campeoes||[])].slice(0,20);return true;
   }
   function cancela(s){const t=s.torneio;if(!t||t.st==="fim")return false;for(const [k,L] of Object.entries(t.ap||{})){const [r,j]=k.split("-");if(!t.jogos[r]?.[j]?.v)for(const q in L)credita(s,q,L[q].val);}delete s.torneio;return true;}
-  const API={N,MIN,MAX,APOSTA,FICHAS,PTS,bot,botEntra,botSai,chance,fichas,paga,rola,mes,cria,inscreve,sai,comeca,FASE,chave,abertos,meu,par,aposta,vence,cancela,temporada};
+  const API={FMT,dupla,N,MIN,MAX,APOSTA,FICHAS,PTS,bot,botEntra,botSai,chance,fichas,paga,rola,mes,cria,inscreve,sai,comeca,FASE,chave,abertos,meu,par,aposta,vence,cancela,temporada};
   root.hhTorneioRegras=API;if(typeof module!=="undefined")module.exports=API;
 })(typeof window!=="undefined"?window:globalThis);

@@ -18,7 +18,7 @@
     oraculo:{n:"Sibila",t:"Oráculo do Coliseu",ty:["Psychic","Fairy"],c:"#b064c4",lay:"liga",hard:2,ph:"Eu já vi o fim desta luta.",say:"Sonhei com você ontem. No sonho, você hesitava.",win:"Isso não estava na visão. Que maravilha!",lose:"Foi igualzinho ao sonho.",after:"As visões cansam. Volte amanhã; eu já sei que você volta.",team:["clefairy:1,clefable:30|moonblast,flamethrower,calm-mind,moonlight","eevee:1,espeon:22|psychic,shadow-ball,dazzling-gleam,calm-mind","hatenna:1,hattrem:32,hatterene:42|psychic,dazzling-gleam,mystical-fire,giga-drain","abra:1,kadabra:16,alakazam:36|psychic,shadow-ball,focus-blast,recover","ralts:1,kirlia:20,gardevoir:30|moonblast,psychic,thunderbolt,will-o-wisp"]},
     campeao:{n:"Aristeu",t:"Campeão do Coliseu",ty:["Dragon"],c:"#b83838",lay:"liga",hard:4,ph:"A coroa pesa. Venha sentir.",say:"Sete Mestres, e você passou por todos. Então mostre a oitava batalha.",win:"Escute. Todo o Coliseu está gritando o seu nome.",lose:"Você caiu de pé. Isso também é raro por aqui.",after:"Deixe a multidão descansar. Amanhã a areia é nossa de novo.",team:["togepi:1,togetic:20,togekiss:35|air-slash,dazzling-gleam,flamethrower,nasty-plot","snorlax:1|body-slam,earthquake,crunch,rest","axew:1,fraxure:38,haxorus:48|dragon-claw,earthquake,poison-jab,dragon-dance","larvitar:1,pupitar:30,tyranitar:55|stone-edge,crunch,earthquake,ice-punch","gible:1,gabite:24,garchomp:48|dragon-claw,earthquake,stone-edge,swords-dance","dratini:1,dragonair:30,dragonite:55|outrage,extreme-speed,earthquake,dragon-dance"]}
   };
-  const SETE=Object.keys(M).filter(k=>k!=="campeao"),FMT={1:"1 contra 1",3:"3 contra 3",6:"time todo"};
+  const SETE=Object.keys(M).filter(k=>k!=="campeao"),FMT={1:"1 contra 1",3:"3 contra 3",6:"time todo",22:"dupla com 2",24:"dupla com 4",26:"dupla, time todo"};
   /* forma e golpes de cada um do time para um nível */
   function build(k,avg){const m=M[k],n=m.team.length;return m.team.map((s,i)=>{const [L,mv]=s.split("|"),lv=Math.max(5,Math.min(100,Math.round(avg)+m.hard-1+(i===n-1?1:0)));let sp="";for(const q of L.split(",")){const [a,b]=q.split(":");if(lv+(k==="campeao"?10:5)>=+b)sp=a;}return {sp,lv,moves:mv.split(",")};});}
   const prize=(k,lv)=>Math.round(lv*(k==="campeao"?500:180)/10)*10;
@@ -82,7 +82,7 @@
     async function versus(v,role){
       clearTimeout(timer);mod(null);W().stop();ui.busy=true;await c.cover("versus");const D=c.duel;await D?.antes(v,role);ui.busy=false;ui.fighting=true;document.body.classList.add("ex7-battle");if(D)D.sai();else{c.root.hidden=true;document.body.classList.remove("ex7-open");}
       const back=()=>{if(D){document.body.classList.remove("ex7-battle");D.volta();return;}ui.fighting=false;document.body.classList.remove("ex7-battle");c.root.hidden=false;document.body.classList.add("ex7-open");c.render();};
-      const me=c.myName(),ok=await root.hhArena.duel({id:v.did,role,format:v.f,scene:D?.scene||"coliseum",names:role==="p1"?{p1:me,p2:v.name}:{p1:v.name,p2:me},onEnd:r=>{D?.acaba(v,role,r);back();W().say("",[r.noGo?"A batalha não chegou a começar.":!r.ended?"Você saiu da batalha.":r.won?`Você venceu ${v.name}!`:`${v.name} venceu desta vez.`]);}});
+      const me=c.myName(),ok=await root.hhArena.duel({id:v.did,role,format:v.f>20?v.f-20:v.f,dbl:v.f>20,scene:D?.scene||"coliseum",names:role==="p1"?{p1:me,p2:v.name}:{p1:v.name,p2:me},onEnd:r=>{D?.acaba(v,role,r);back();W().say("",[r.noGo?"A batalha não chegou a começar.":!r.ended?"Você saiu da batalha.":r.won?`Você venceu ${v.name}!`:`${v.name} venceu desta vez.`]);}});
       if(!ok)back();else D?.comeca(v,role);await c.reveal();
     }
     function peer(p,o){
@@ -115,7 +115,7 @@
       const card=v.card?root.hhPubCard.html(v.card):`<p class="pc8-wait">${v.off?"Você está invisível para a mesa. Apareça para desafiar alguém.":v.late?"O cartão não chegou. Seu amigo pode precisar recarregar a página.":"Buscando o cartão…"}</p>`;
       if(v.st==="inv")return box(`${v.tn?"Torneio: ":""}${v.name} quer batalhar: ${FMT[v.f]}`,card,B("no","Recusar","ghost")+B("yes","Aceitar","primary"));
       if(v.st==="wait")return box(`Esperando ${v.name} responder`,card,B("no","Cancelar","ghost"));
-      return box(v.name,card,B("no","Fechar","ghost")+(v.off?"":[1,3,6].map(f=>B("ask",FMT[f][0].toUpperCase()+FMT[f].slice(1),"primary",`data-v="${f}"`)).join("")));
+      return box(v.name,card,B("no","Fechar","ghost")+(v.off?"":[1,3,6,22,24,26].map(f=>B("ask",FMT[f][0].toUpperCase()+FMT[f].slice(1),"primary",`data-v="${f}"`)).join("")));
     }
     function click(a,val){
       const v=ui.col;if(!v)return;if(a==="col-no")close();else if(a==="col-npc")fightNpc(v);else if(a==="col-retry")open(v.k);else if(a==="col-ask"&&FMT[val])ask(+val);

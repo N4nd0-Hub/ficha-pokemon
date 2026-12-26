@@ -414,7 +414,7 @@
   };
   document.addEventListener("hh:render",onFichaChange);
   document.addEventListener("hh:pokemonchange",onFichaChange);
-  window.hhArena={open,close,duel:o=>startDuel(o),wild:o=>startWild(o),item:n=>heldItemOf({heldItem:n}),abil:abilText,media:n=>{const L=teamSource().slice(0,n||6);return L.length?L.reduce((a,p)=>a+Number(p.level||1),0)/L.length:0;},aid:(t,p)=>wildAid(t,p),bag:o=>bagList(o),get busy(){return !!B;},get battle(){return B;},get rank(){return RANK;}};
+  window.hhArena={open,close,duel:o=>startDuel(o),wild:o=>startWild(o),item:n=>heldItemOf({heldItem:n}),abil:abilText,conta:()=>teamSource().length,media:n=>{const L=teamSource().slice(0,n||6);return L.length?L.reduce((a,p)=>a+Number(p.level||1),0)/L.length:0;},aid:(t,p)=>wildAid(t,p),bag:o=>bagList(o),get busy(){return !!B;},get battle(){return B;},get rank(){return RANK;}};
 
   /* Botão ⚔ Arena no topo: já foi criado no começo do arquivo (mountArenaBtn) */
 
@@ -686,8 +686,8 @@
     for(const pos of (B.state.dbl?["p2","p2b"]:["p2"])){
       if(!B.state.sides[pos]||!engine.canAct(B.state,pos))continue;
       let a=null;try{a=SURV()?.choose(B.state,engine,pos,RUN?.wild?.ia?{...aiRules,nivel:RUN.wild.ia}:aiRules);}catch(e){console.error("arena: oponente",e);}
-      if(B.state.dbl&&a?.kind==="switch"){const bench=engine.benchOf(B.state,pos);a=bench.length?{kind:"switch",idx:bench[0]}:null;}
-      if(B.state.dbl&&a?.kind==="move"){const foes=engine.foesOf(B.state,pos).filter(x=>{const sd=B.state.sides[x];return !sd.team[sd.active]?.fainted;});if(foes.length)a.target=foes[Math.floor(Math.random()*foes.length)];}
+      if(B.state.dbl&&a?.kind==="switch"){const bench=engine.benchOf(B.state,pos);a=bench.length?{kind:"switch",idx:bench.includes(a.idx)?a.idx:bench[0]}:null;}
+      if(B.state.dbl&&a?.kind==="move"&&!a.target){const foes=engine.foesOf(B.state,pos).filter(x=>{const sd=B.state.sides[x];return !sd.team[sd.active]?.fainted;});if(foes.length)a.target=foes[Math.floor(Math.random()*foes.length)];}
       if(a)ready=engine.submit(B.state,pos,a)||ready;
       if(!B.state.sides[pos].pending)ready=aiAny(pos)||ready;
     }
@@ -851,6 +851,7 @@
   /* Atualiza o que a tela mostra a cada evento (HP, status, estágios, clima) */
   function applyEventToView(ev){
     const v=B.view;if(!v)return;
+    if(ev.hz)for(const k of Object.keys(v.sides))if(ev.hz[baseOf(k)])v.sides[k].hazards={...ev.hz[baseOf(k)]};
     const sd=ev.side?v.sides[ev.side]:null,t=sd?sd.team[sd.active]:null;
     if((ev.k==="hit"||ev.k==="heal"||ev.k==="sdmg")&&t&&ev.hp!=null)t.hp=ev.hp;
     if(ev.k==="teamheal"&&sd)ev.list.forEach(q=>{if(sd.team[q.idx])sd.team[q.idx].hp=q.hp;});
@@ -895,8 +896,8 @@
     water:{ico:"🌊",sum:"Golpes Water +30%, Fire/Ground/Rock −30%, perigos lavados e inimigos com −10 de Precisão."},
     bug:{ico:"🕸",sum:"Golpes Bug +30%, cura para aliados Bug, Speed e ataques do time não caem, e o inimigo que entra fica preso na teia por uma rodada."},
     electric:{ico:"⚡",sum:"Golpes Electric +30% e acertam todos, paralisia em quem entra, choque em quem perde a ação e Pokémon Electric imunes a Electric."},
-    grass:{ico:"🌿",sum:"Golpes Grass +30%, o time cura 1/8 por rodada, os inimigos não trocam e o roubo de vida cura o dobro."},
-    ice:{ico:"❄",sum:"Granizo sem fim, golpes Ice +30%, Pokémon Ice com +50% de Defense e Sp. Def, e congelar fica mais fácil e dura mais."},
+    grass:{ico:"🌿",sum:"Golpes Grass +30%, todos em campo curam 1/8 por rodada (e o banco do dono), os inimigos não trocam e o roubo de vida cura o dobro para os dois lados."},
+    ice:{ico:"❄",sum:"Granizo sem fim, golpes Ice +30%, Pokémon Ice com +50% de Defense e Sp. Def, e o Freeze dura mais, com chance de no máximo 40%."},
     dark:{ico:"🌑",sum:"Golpes Dark +30%, inimigos com −15 de Precisão, e quem errar leva crítico do próximo golpe Dark."},
     psychic:{ico:"🔮",sum:"Golpes Psychic +30%, Pokémon Psychic com +50% de Sp. Atk e Sp. Def, barreiras duram o dobro e inimigo confuso sempre se fere."},
     normal:{ico:"⚪",sum:"Golpes Normal +30% e acertam Ghost, só eles recebem STAB, e os estágios de todos voltam a zero."},
@@ -1607,7 +1608,7 @@
     if(opt.vivo)try{await loadSb();sb=sb||window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}});}catch(e){}
     if(B){toast("Termine a batalha da Arena antes de explorar.");return false;}
     if(!engine){toast("A Arena ainda está carregando.");return false;}
-    const team=await buildTeam([1,3].includes(opt.max)?opt.max:6);
+    const team=await buildTeam(opt.max>=1&&opt.max<6?opt.max:6);
     if(!team.length){toast("Coloque Pokémon na Equipe primeiro.");return false;}
     opt.fromHub=!root.hidden;
     const th=opt.teamHp||{};
@@ -1619,7 +1620,7 @@
     root.hidden=false;document.body.classList.add("ar7-open");
     B={id:"wild-"+uidShort(),role:"p1",host:true,solo:true,arena:sceneOk(opt.scene)?opt.scene:"standard",dmg:RUN.dmg,format:6,names:{p1:me.name,p2:rival},state:null,teams:null,pendingTeams:{},specs:{},queue:[],playing:false,log:[],chosen:false,sel:{}};
     root.querySelectorAll(".ar7-turnban").forEach(q=>q.remove());for(const k in lastHp)delete lastHp[k];
-    B.state=engine.newBattle({id:B.id,format:6,damage:RUN.dmg,deep:B.arena==="ocean",
+    B.state=engine.newBattle({id:B.id,format:6,damage:RUN.dmg,deep:B.arena==="ocean",slots:opt.dbl&&alive.length>1&&foes.length>1?2:1,
       p1:{id:me.id,name:me.name,team:alive.map(i=>RUN.team[i]),items:true},
       p2:{id:"cpu",name:rival,team:foes}});
     alive.forEach((ri,j)=>{const st=B.state.sides.p1.team[j];st.hp=Math.min(st.maxHp,RUN.hp[ri].hp);for(const k in opt.boost||{})st.persist[k]=(st.persist[k]||0)+1;});
@@ -2022,13 +2023,14 @@
       if(f.light>0)h+=`<b class="ar7-chip scr">✨ Light Screen · ${nm} <small>${f.light}</small></b>`;
       if(f.veil>0)h+=`<b class="ar7-chip scr">🌌 Aurora Veil · ${nm} <small>${f.veil}</small></b>`;
       if(f.tailwind>0)h+=`<b class="ar7-chip tw">🍃 Tailwind · ${nm} <small>${f.tailwind}</small></b>`;
-      if(hz.rocks)h+=`<b class="ar7-chip hz">🪨 Stealth Rock · ${nm}</b>`;
-      if(hz.spikes)h+=`<b class="ar7-chip hz">📌 Spikes ×${hz.spikes} · ${nm}</b>`;
-      if(hz.web)h+=`<b class="ar7-chip hz">🕸 Sticky Web · ${nm}</b>`;
-      if(hz.tspikes)h+=`<b class="ar7-chip hz">☠ Toxic Spikes ×${hz.tspikes} · ${nm}</b>`;}
+      if(hz.rocks)h+=`<b class="ar7-chip hz">${hzIco("rocks")} Stealth Rock · ${nm}</b>`;
+      if(hz.spikes)h+=`<b class="ar7-chip hz">${hzIco("spikes")} Spikes ×${hz.spikes} · ${nm}</b>`;
+      if(hz.web)h+=`<b class="ar7-chip hz">${hzIco("web")} Sticky Web · ${nm}</b>`;
+      if(hz.tspikes)h+=`<b class="ar7-chip hz">${hzIco("tspikes")} Toxic Spikes ×${hz.tspikes} · ${nm}</b>`;}
     if(v.sides.p1.trick>0)h+=`<b class="ar7-chip trick">🌀 Trick Room <small>${v.sides.p1.trick}</small></b>`;
     return h;
   }
+  function hzIco(k){const u=window.hhFieldFx?.icone?.(k);return u?`<img class="hz-ico" src="${u}" alt="">`:"";}
   function monCard(side){
     const v=B.view,s=v.sides[side];if(!s||s.empty)return "";
     const t=B.teams[baseOf(side)]||B.teams[side],m=t[s.active],st=s.team[s.active];
@@ -2114,8 +2116,8 @@
           ${D&&!mustSwitch&&!s.forced&&foesUp.length>1?`<div class="ar9-targets" role="group" aria-label="Escolha o alvo"><span>🎯 Alvo:</span>${foesUp.map(p=>{const fm=B.teams[foe][v.sides[p].active];return `<button type="button" class="${tgt===p?"on":""}" data-ar="target" data-v="${esc(p)}" aria-pressed="${tgt===p}">${fm?.img?`<img src="${esc(fm.img)}" alt="" width="28" height="28">`:""}${esc(fm?.name||"?")}</button>`;}).join("")}</div>`:""}
           ${!mustSwitch&&s.forced?`<div class="ar9-forced"><p>${s.forced==="web"?`<b>${esc(mon.name)}</b> está preso nas teias e perde esta rodada.`:s.forced==="recharge"?`<b>${esc(mon.name)}</b> precisa recarregar depois do golpe forte.`:`<b>${esc(mon.name)}</b> continua o <b>${esc(s.forced)}</b>${s.semi?" (ainda invulnerável)":""}.`}</p><button type="button" class="ar7-btn primary" data-ar="move" data-idx="${s.forcedIdx??0}">▶ Continuar</button></div>`:""}
           ${mustSwitch||s.forced?"":`<div class="ar7-moves">${mon.moves.map((m0,i)=>{const zc=zOn&&engine.zMoveOk(mon,m0,g.z),m=zc?m0:(window.hhArenaRules?.convertMove?.(m0,mon.abil,normalizeTypeName(m0.type))||m0);const zOk=zOn&&engine.zMoveOk(mon,m,g.z);const rb=isRevival(m);const rbOff=rb&&(s.revivalUsed||!downOf(mine).length);
-            const locked=(s.lock!=null&&s.lock!==i)||(s.encore!=null&&s.encore!==i)||s.disable===i||(s.taunt>0&&String(m.category).toLowerCase()==="status")||rbOff;const zp=zOk?engine.zPower(m.power):0;return `<button type="button" class="ar7-move${zOk?" zmove":""}" data-ar="move" data-idx="${i}" ${(zOn&&!zOk)||locked?"disabled":""} ${rbOff?`title="${s.revivalUsed?"Revival Blessing já foi usado nesta batalha":"Ninguém do time desmaiou"}"`:locked?`title="Bloqueado (Choice, Encore, Disable ou Taunt)"`:""} style="--t:${typeColor(m.type)};--td:${typeDark(m.type)}" title="${esc(m.desc)}">
-            <b>${zOk?"Z-":""}${esc(m.name)}</b>${D&&engine.spreadKind?.(m.name,m,v.domain)?`<em class="ar9-spread" title="Acerta ${engine.spreadKind(m.name,m,v.domain)==="all"?"todos em volta, até o parceiro":"os dois oponentes"} com ×0,75">${engine.spreadKind(m.name,m,v.domain)==="all"?"TODOS":"2 ALVOS"}</em>`:""}<small><span class="mt">${esc(m.type)}${m.conv?" ♥":""}</span><s> · </s><span class="mc">${m.category==="Physical"?"Físico":m.category==="Special"?"Especial":"Status"}</span>${(()=>{const q=m.power?qdPreview(v,B.cur,m,zOk?zp:Math.round(Number(m.power)*(1+(m.convPct||0)/100)),tgt||undefined,{z:zOk,tera:sel.gimmick==="tera"?g.tera:""}):null;const dmg=q?`<s> · </s><em class="ar9-qd${q.mult>1?" se":q.mult<1?" nve":""}" title="${esc(q.title)}">${esc(q.label)}</em>`:"";return zOk?`${dmg}<s> · </s><span class="ma">não erra</span>`:`${dmg}${m.accuracy!=null?`<s> · </s><span class="ma">${m.accuracy}%</span>`:""}`;})()}</small></button>`;}).join("")}</div>
+            const locked=(s.lock!=null&&s.lock!==i)||(s.encore!=null&&s.encore!==i)||s.disable===i||(s.taunt>0&&String(m.category).toLowerCase()==="status")||rbOff||(s.curas?.[i]===0&&s.lock==null&&s.encore==null);const cu=s.curas?.[i];const zp=zOk?engine.zPower(m.power):0;return `<button type="button" class="ar7-move${zOk?" zmove":""}" data-ar="move" data-idx="${i}" ${(zOn&&!zOk)||locked?"disabled":""} ${rbOff?`title="${s.revivalUsed?"Revival Blessing já foi usado nesta batalha":"Ninguém do time desmaiou"}"`:cu===0?`title="Os usos deste golpe de cura acabaram nesta batalha"`:locked?`title="Bloqueado (Choice, Encore, Disable ou Taunt)"`:""} style="--t:${typeColor(m.type)};--td:${typeDark(m.type)}" title="${esc(m.desc)}">
+            <b>${zOk?"Z-":""}${esc(m.name)}</b>${cu!=null?`<em class="ar9-spread cura" title="Usos de cura que restam nesta batalha">${cu}/${window.hhArenaRules.curaUsos(m)}</em>`:""}${D&&engine.spreadKind?.(m.name,m,v.domain)?`<em class="ar9-spread" title="Acerta ${engine.spreadKind(m.name,m,v.domain)==="all"?"todos em volta, até o parceiro":"os dois oponentes"} com ×0,75">${engine.spreadKind(m.name,m,v.domain)==="all"?"TODOS":"2 ALVOS"}</em>`:""}<small><span class="mt">${esc(m.type)}${m.conv?" ♥":""}</span><s> · </s><span class="mc">${m.category==="Physical"?"Físico":m.category==="Special"?"Especial":"Status"}</span>${(()=>{const q=m.power?qdPreview(v,B.cur,m,zOk?zp:Math.round(Number(m.power)*(1+(m.convPct||0)/100)),tgt||undefined,{z:zOk,tera:sel.gimmick==="tera"?g.tera:""}):null;const dmg=q?`<s> · </s><em class="ar9-qd${q.mult>1?" se":q.mult<1?" nve":""}" title="${esc(q.title)}">${esc(q.label)}</em>`:"";return zOk?`${dmg}<s> · </s><span class="ma">não erra</span>`:`${dmg}${m.accuracy!=null?`<s> · </s><span class="ma">${m.accuracy}%</span>`:""}`;})()}</small></button>`;}).join("")}</div>
           <div class="ar9-tactics">
             ${g.mega.length||g.tera||g.z?`<div class="ar9-gims" role="group" aria-label="Gimmicks (uma de cada por batalha)">
               ${g.mega.map((f,i)=>`<button type="button" class="ar9-gim mega${sel.gimmick==="mega"&&(sel.form||0)===i?" on":""}" data-ar="gim" data-v="mega" data-form="${i}" aria-pressed="${sel.gimmick==="mega"&&(sel.form||0)===i}" title="Mega Evolui antes de atacar: ${esc(f.name)} (${esc((f.types||[]).join("/"))})"><img class="ar9-zico" src="${window.hhMegaStone?.icon||"assets/items/mega-stone.png?v=2"}" alt="">${g.mega.length>1?esc(f.name):"Mega Evoluir"}</button>`).join("")}
