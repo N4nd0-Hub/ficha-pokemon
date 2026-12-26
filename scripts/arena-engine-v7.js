@@ -104,7 +104,7 @@
     function monState(m){
       const hp=Math.max(1,Number(m.maxHp||m.stats?.hp||1));
       return {hp,maxHp:hp,fainted:false,status:null,slp:0,tox:0,cnf:0,stages:[],persist:{},crit:0,
-        flinch:false,enteredTurn:1,lastMove:"",lastType:"",fury:0,swagger:0,nextPhys:0,nextDouble:null,nextHalf:false,
+        aegis:[],aegisUse:0,aegisT:"",flinch:false,enteredTurn:1,lastMove:"",lastType:"",fury:0,swagger:0,nextPhys:0,nextDouble:null,nextHalf:false,
         hurt:{phys:0,spec:0,any:false},used:{},protectStreak:0,abilStages:[],evadeStreak:0,part:false,itemGone:false,lock:null,metro:{k:"",n:0},
         semi:null,charge:null,recharge:false,sub:0,destiny:false,perish:0,cursed:false,seeded:null,taunt:0,encore:null,disable:null,yawn:0,tar:null,lastIdx:-1,baton:false};
     }
@@ -525,7 +525,7 @@
     function resetVolatile(ms){
       ms.stages=[];ms.cnf=0;ms.crit=0;ms.flinch=false;ms.eject=false;ms.nextAcc=0;ms.nextFirst=false;ms.fury=0;ms.swagger=0;ms.protectStreak=0;ms.abilStages=[];ms.nextDouble=null;ms.nextHalf=false;ms.evadeStreak=0;ms.lock=null;ms.metro={k:"",n:0};
       ms.webbed=false;ms.eclipse=false;ms.boosterOn=false;ms.protoOn=false;ms.protoGuardTurn=0;
-      ms.semi=null;ms.charge=null;ms.recharge=false;ms.sub=0;ms.destiny=false;ms.perish=0;ms.cursed=false;ms.seeded=null;ms.taunt=0;ms.encore=null;ms.disable=null;ms.yawn=0;ms.tar=null;ms.lastIdx=-1;ms.baton=false;
+      ms.semi=null;ms.charge=null;ms.recharge=false;ms.sub=0;ms.destiny=false;ms.perish=0;ms.cursed=false;ms.seeded=null;ms.taunt=0;ms.encore=null;ms.disable=null;ms.yawn=0;ms.tar=null;ms.aegis=[];ms.aegisUse=0;ms.aegisT="";ms.reef=false;ms.defiant=false;ms.lastIdx=-1;ms.baton=false;
       if(ms.status==="tox")ms.tox=1;
     }
 
@@ -773,6 +773,7 @@
       // abilities e efeitos do atacante
       if(A.abil.pinch===mtype&&aS.hp*3<=aS.maxHp)q(1,`${A.abil.name} +1 QD`);
       if(A.abil.royal&&b.sides[atkSide].field.royal>0&&(mtype==="Bug"||mtype==="Fairy"))q(1,"Campo Real +1 QD");
+      if(A.abil.aegis&&aS.aegisUse)q(aS.aegisUse,`${A.abil.name} +${aS.aegisUse} QD`);
       if(physical&&aS.nextPhys){q(aS.nextPhys,`${A.abil.name} +${aS.nextPhys} QD`);aS.nextPhys=0;}
       if(physical&&aS.swagger>0)q(A.abil.critMode?.physDice||1,`Swagger Mode +${A.abil.critMode?.physDice||1} QD`);
       if(physical&&A.abil.aerial&&aS.lastType==="Flying")q(1,`${A.abil.name} +1 QD`);
@@ -1005,7 +1006,10 @@
         if(aS.cnf===0)events.push({k:"statusEnd",side:s,mon:A.name,st:"cnf"});
       }
       if(b.domain?.charm&&!opt.follow&&!opt.asleepOK&&!domAlly(b,s)&&d(100)<=b.domain.charm){aS.nextDouble=null;events.push({k:"cant",side:s,mon:A.name,reason:"charm"});return;}
-      const ev={k:"move",side:s,mon:A.name,move:move.name,type:move.type,category:move.category};if(move.conv)ev.conv=move.conv;aS.tipo2=RULES.tipo2(move);if(aS.tipo2)ev.type2=aS.tipo2;
+      const ev={k:"move",side:s,mon:A.name,move:move.name,type:move.type,category:move.category};if(move.conv)ev.conv=move.conv;aS.tipo2=RULES.tipo2(move);
+      // Aegis Sovereign: o ataque leva todas as cargas; se errar, elas se perdem
+      if(!opt.follow){aS.aegisUse=0;if(A.abil.aegis&&aS.aegis?.length&&String(move.category||"").toLowerCase()!=="status"){aS.aegisUse=aS.aegis.reduce((x,y)=>x+y,0);aS.aegis=[];}}
+      if(aS.tipo2)ev.type2=aS.tipo2;
       if(CB?.dbl){ev.target=tSide;if(opt.spread)ev.spread=true;if(opt.follow)ev.follow=true;}
       if(isZ){ev.z=true;ev.power=move.power;if(A.gimmick?.zTitle)ev.zTitle=A.gimmick.zTitle;}
       // item: Choice prende no golpe; Metronome conta usos seguidos
@@ -1182,7 +1186,7 @@
       if(M.breakScreens){const F=b.sides[tSide].field;if(F.reflect>0||F.light>0||F.veil>0){F.reflect=0;F.light=0;F.veil=0;events.push({k:"info",text:`${A.name} quebrou as barreiras de ${T.name}!`});}}
       // dano fixo, nocaute e golpes que custam a vida
       if(M.fixed||M.ohko||M.gambit||M.endeavor){
-        if(typeMult(b,s,normT(move.type))===0){events.push({k:"hit",side:tSide,crit:false,mult:0,amount:0,immune:true,hp:tS.hp});if(abil(b,tSide).immuneHeal)heal(b,tSide,Math.ceil(tS.maxHp*abil(b,tSide).immuneHeal/100),events,abil(b,tSide).name);return;}
+        if(typeMult(b,s,normT(move.type))===0){events.push({k:"hit",side:tSide,crit:false,mult:0,amount:0,immune:true,hp:tS.hp});aegisGuarda(b,s,tSide,move,true,events);if(abil(b,tSide).immuneHeal)heal(b,tSide,Math.ceil(tS.maxHp*abil(b,tSide).immuneHeal/100),events,abil(b,tSide).name);return;}
         if(wonderBlocks(b,s,move,typeMult(b,s,normT(move.type)))){events.push({k:"hit",side:tSide,crit:false,mult:1,amount:0,immune:true,guard:abil(b,tSide).name,hp:tS.hp});wonderBack(b,s,tSide,events);return;}
         let amount=0;
         if(M.ohko){
@@ -1267,7 +1271,7 @@
       if(b.damage==="matrix")amount=matrixDamage(b,s,move,hit,{crit,critKind:ev.critKind,power,hits});
       else for(let i=0;i<hits;i++)amount+=damage(b,s,move,hit,{crit,critKind:ev.critKind,power});
       if(hits>1)hit.hits=hits;
-      if(hit.immune){hit.amount=0;hit.hp=tS.hp;events.push(hit);if(hit.guard)wonderBack(b,s,tSide,events);
+      if(hit.immune){hit.amount=0;hit.hp=tS.hp;events.push(hit);if(!hit.guard&&hit.mult===0)aegisGuarda(b,s,tSide,move,true,events);if(hit.guard)wonderBack(b,s,tSide,events);
         const ab=abil(b,tSide);const mt=normT(move.type);
         if(ab.absorb?.[mt])heal(b,tSide,Math.ceil(tS.maxHp*ab.absorb[mt]/100),events,ab.name);
         else if(ab.immuneHeal&&hit.guard==null)heal(b,tSide,Math.ceil(tS.maxHp*ab.immuneHeal/100),events,ab.name);
@@ -1299,6 +1303,17 @@
       return true;
     }
     /* Abyssal Reef: depois do golpe Dark reforçado, os estágios de Defense são gastos */
+    /* Aegis Sovereign: guarda uma carga por golpe recebido (não por acerto) */
+    function aegisGuarda(b,s,tSide,move,imune,events){
+      const T=activeMon(b,tSide),tS=activeState(b,tSide),G=T.abil.aegis,t=normT(move.type);if(!G||tS.fainted||baseSide(s)===baseSide(tSide))return;
+      let ev=null;for(let i=events.length-1;i>=0&&!ev;i--)if(events[i].k==="move")ev=events[i];
+      if(ev){if(ev.aegis===tSide)return;ev.aegis=tSide;}
+      const C=tS.aegis=[...(tS.aegis||[])],n=imune?G.immune:G.resist;
+      if(C.length<G.max)C.push(n);else{const i=C.indexOf(Math.min(...C));if(C[i]<n)C[i]=n;}
+      events.push({k:"ability",side:tSide,mon:T.name,name:T.abil.name,text:`próximo ataque com +${C.reduce((x,y)=>x+y,0)} dados!`});
+      if(imune){if(tS.hp<tS.maxHp)heal(b,tSide,Math.max(1,Math.floor(tS.maxHp*G.heal)),events,T.abil.name);return;}
+      if(tS.aegisT&&tS.aegisT!==t){tS.aegisT="";addStage(b,tSide,G.stage,1,events,{src:T.abil.name,rounds:null});}else tS.aegisT=t;
+    }
     function gastaReef(b,s,events){const ms=activeState(b,s);if(!ms.reef)return;ms.reef=false;const n=stageTotal(ms,"def");if(n<=0)return;
       ms.stages=ms.stages.filter(x=>x.stat!=="def");if(ms.persist)ms.persist.def=0;
       const A=activeMon(b,s);events.push({k:"ability",side:s,mon:A.name,name:A.abil.name,text:"gastou a Defense acumulada!"},{k:"stage",side:s,mon:A.name,stat:"def",n:-n,applied:-n,total:stageTotal(ms,"def"),src:A.abil.name});}
@@ -1454,6 +1469,7 @@
         if(tS.status==="slp"&&physical&&d(6)>=5){tS.status=null;tS.slp=0;events.push({k:"statusEnd",side:tSide,mon:T.name,st:"slp"});}
       }
       gastaReef(b,s,events);
+      if(amount>0&&abil(b,tSide).aegis&&hit.mult!=null&&!hit.immune){if(hit.mult>0&&hit.mult<1&&tS.hp>0)aegisGuarda(b,s,tSide,move,false,events);else if(hit.mult>=1)tS.aegisT="";}
       // Pixilate e Aerilate: o 1º alvo atingido no turno perde estágio
       {const C=move.conv&&abil(b,s).convert;if(C?.drop&&amount>0&&aS.convTurn!==b.turn){aS.convTurn=b.turn;if(!tS.fainted&&tS.hp>0)addStage(b,tSide,C.drop.stat,C.drop.n,events,{src:abil(b,s).name,rounds:C.drop.rounds,fromFoe:true});}}
       // Sharpness e Strong Jaw: o 1º alvo atingido no turno perde 1 estágio de Defense por 3 rodadas
@@ -1889,7 +1905,7 @@
       const side=b.sides[s],ms=activeState(b,s);
       const stg={};STAT_KEYS.forEach(k=>{const v=stageTotal(ms,k);if(v)stg[k]=v;});
       return {stg,cnf:ms.cnf>0,crit:ms.crit||0,swagger:ms.swagger>0,field:{...side.field},hazards:{...side.hazards},gim:{...side.gim},items:side.items,evadeStreak:ms.evadeStreak||0,lock:itemOf(b,s)?.choiceLock?ms.lock:null,itemGone:!!ms.itemGone,
-        semi:ms.semi||null,curas:(activeMon(b,s).moves||[]).map(m=>curaResta(b,s,m)),trapped:trapped(b,s),tar:ms.tar?{...ms.tar}:null,eclipse:!!(ms.eclipse&&b.domain?.missCrit),forced:ms.webbed&&b.domain?.entryStun&&!domAlly(b,s)?"web":ms.recharge?"recharge":ms.charge?ms.charge.name:null,forcedIdx:ms.charge?ms.charge.idx:null,sub:ms.sub||0,perish:ms.perish>0?ms.perish:0,
+        semi:ms.semi||null,curas:(activeMon(b,s).moves||[]).map(m=>curaResta(b,s,m)),aegis:abil(b,s).aegis?(ms.aegis||[]).reduce((x,y)=>x+y,0):0,trapped:trapped(b,s),tar:ms.tar?{...ms.tar}:null,eclipse:!!(ms.eclipse&&b.domain?.missCrit),forced:ms.webbed&&b.domain?.entryStun&&!domAlly(b,s)?"web":ms.recharge?"recharge":ms.charge?ms.charge.name:null,forcedIdx:ms.charge?ms.charge.idx:null,sub:ms.sub||0,perish:ms.perish>0?ms.perish:0,
         cursed:!!ms.cursed,seeded:!!ms.seeded,taunt:ms.taunt||0,encore:ms.encore?ms.encore.idx:null,disable:ms.disable?ms.disable.idx:null,yawn:ms.yawn||0,trick:b.trickRoom||0,domain:b.domain?{kind:b.domain.kind,side:b.domain.side,owner:b.domain.owner,name:b.domain.name}:null,revivalUsed:!!b.revivalUsed?.[String(s).replace(/b$/,"")]};
     }
 
