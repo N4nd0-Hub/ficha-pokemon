@@ -177,3 +177,7 @@ test("condições de ordem e de dano sofrido não viram bônus permanente", () =
   for (const [t, k] of [["Se acertar antes do alvo agir no turno, causa +1 dado da QD de dano.", "antes"], ["Se o usuário sofreu dano físico nesta rodada antes de agir, causa +1 dado da QD de dano.", "levou"]]) { const g = L.ler("golpe", { ...D, text: t }).regras; assert.ok(g.length && g.every(r => r.se?.[k]), t); }
   assert.equal(L.ler("golpe", { ...D, text: "Durante o Modo Turbo, o bônus sobe para +2 dados da QD." }).regras.length, 0);
 });
+test("prova de golpe Ghost não escolhe um alvo imune", () => {
+  const d = { name: "Spirit Flicker", type: "Ghost", category: "Special", power: 50, text: "20% de chance de causar Flinch. Se o alvo estiver com Sleep ou confuso, causa +1 dado da QD de dano (o espírito aproveita a mente enfraquecida)." };
+  const r = L.ler("golpe", d).regras; assert.equal(r.length, 2); for (const regra of r) assert.ok(P.testa("golpe", d, { regra, estrito: 1 }).ok, JSON.stringify(regra));
+});
