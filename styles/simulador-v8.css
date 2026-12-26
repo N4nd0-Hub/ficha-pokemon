@@ -1,0 +1,10 @@
+/* Simulador do Pokédex GM: só a batalha aparece */
+html.sim,html.sim body{background:#12161f!important;overflow:hidden}
+html.sim body>*:not(#hhArena):not(.sim-barra){display:none!important}
+html.sim #hhArena{position:fixed;inset:0;z-index:10}
+.sim-barra{display:none}
+html.sim body.ar7-open .sim-barra{position:fixed;right:8px;top:8px;z-index:99999;display:flex;gap:6px}
+.sim-barra button{font:700 11px/1 Silkscreen,monospace;color:#f2f4f8;background:#263042;border:2px solid #0b0e14;box-shadow:inset 2px 2px 0 #465672,inset -2px -2px 0 #171d29;padding:8px 9px;cursor:pointer}
+.sim-barra button.on{background:#b3262c;box-shadow:inset 2px 2px 0 #e2575c,inset -2px -2px 0 #741519}
+html.sim .ar7-top>*{visibility:hidden}
+html.sim .ar7-top{min-height:0!important;height:46px;padding:0!important}

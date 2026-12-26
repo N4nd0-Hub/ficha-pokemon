@@ -266,5 +266,8 @@
     const DEFENSIVA=/^(levitate|filter|solid rock|thick fat|water absorb|volt absorb|flash fire|dry skin|sap sipper|lightning rod|storm drain|motor drive|earth eater|well-baked body|multiscale|sturdy|soundproof|bulletproof|heatproof|fluffy|fur coat|ice scales|marvel scale|water bubble|wonder guard|purifying salt|dazzling|armor tail|queenly majesty|battle armor|shell armor|immunity)$/;
     const out={};for(const k in T)out[key(k)]=typeof T[k]==="function"?{}:T[k];return out;
   }
-  const o={monta};if(node)module.exports=o;else root.hhHabilidades=o;
+  let NM=null;const chave=s=>(node?require("./arena-rules-v7.js"):root.hhArenaRules).canon(s);
+  /* nomes com regra própria aqui */
+  const nomes=()=>NM||(NM=new Set(Object.keys(monta({key:chave},()=>({})))));
+  const o={monta,nomes};if(node)module.exports=o;else root.hhHabilidades=o;
 })(typeof window!=="undefined"?window:globalThis);

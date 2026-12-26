@@ -152,7 +152,7 @@
     tS.soulUsed=true;events.push({k:"ability",side,mon:T.name,name:T.abil.name});events.push({k:"info",text:`A alma de ${T.name} segurou a casca: ficou com 1 de HP!`});return true;
   }
   function bondHold(b,side,T,tS,events){
-    if(!(tS.sub>0)&&soulHold(side,T,tS,events))return true;
+    if(!(tS.sub>0)&&(soulHold(side,T,tS,events)||X.segura(b,side,events)))return true;
     if(!T||Number(T.bond||0)<200||tS.bondUsed||tS.hp<=1)return false;
     tS.bondUsed=true;events.push({k:"info",text:`${T.name} aguentou firme com 1 HP para não decepcionar o treinador! (Laço)`});return true;
   }
@@ -450,17 +450,17 @@
       if(side.hazards.tspikes>0&&!side.hazards.fixo?.tspikes&&typesOf(b,s).includes("Poison")){side.hazards.tspikes=0;events.push({k:"hazard",side:s,kind:"tspikes",layers:0,cleared:true,mon:mon.name});marcaHz(b,events);}
       else if(bastion){}
       else if(side.hazards.tspikes>0&&itemOf(b,s)?.boots)heldSay(b,s,events,"protegeu dos espinhos");
-      else if(side.hazards.tspikes>0){
+      else if(side.hazards.tspikes>0&&!X.semPerigo(b,s,"tspikes")){
         const t=typesOf(b,s);
         if(grounded(b,s)&&!t.includes("Steel"))giveStatus(b,s,side.hazards.tspikes>=2||sharp?"tox":"psn",events,"Toxic Spikes");
       }
       // Stealth Rock, Spikes e Sticky Web
       if(!itemOf(b,s)?.boots&&!bastion){
         const H=side.hazards;
-        if(H.rocks){const m=rules.typeMultiplier("Rock",typesOf(b,s));const dmg=Math.max(1,Math.floor(ms.maxHp*(sharp?0.25:0.125)*m));events.push({k:"info",text:`Pedras pontiagudas acertaram ${mon.name}!`});hurt(b,s,dmg,events,"Stealth Rock");}
+        if(H.rocks&&!X.semPerigo(b,s,"rocks")){const m=rules.typeMultiplier("Rock",typesOf(b,s));const dmg=Math.max(1,Math.floor(ms.maxHp*(sharp?0.25:0.125)*m));events.push({k:"info",text:`Pedras pontiagudas acertaram ${mon.name}!`});hurt(b,s,dmg,events,"Stealth Rock");}
         if(!ms.fainted&&grounded(b,s)){
-          if(H.spikes>0){const f=(sharp?[0,1/6,1/4,1/3]:[0,1/8,1/6,1/4])[Math.min(3,H.spikes)];events.push({k:"info",text:`${mon.name} pisou nos Spikes!`});hurt(b,s,Math.max(1,Math.floor(ms.maxHp*f)),events,"Spikes");}
-          if(!ms.fainted&&H.web&&!X.tem(b,s,"semTeia")){events.push({k:"info",text:`${mon.name} ficou preso na Sticky Web!`});addStage(b,s,"spe",sharp?-2:-1,events,{src:"Sticky Web",fromFoe:true});}
+          if(H.spikes>0&&!X.semPerigo(b,s,"spikes")){const f=(sharp?[0,1/6,1/4,1/3]:[0,1/8,1/6,1/4])[Math.min(3,H.spikes)];events.push({k:"info",text:`${mon.name} pisou nos Spikes!`});hurt(b,s,Math.max(1,Math.floor(ms.maxHp*f)),events,"Spikes");}
+          if(!ms.fainted&&H.web&&!X.tem(b,s,"semTeia")&&!X.semPerigo(b,s,"web")){events.push({k:"info",text:`${mon.name} ficou preso na Sticky Web!`});addStage(b,s,"spe",sharp?-2:-1,events,{src:"Sticky Web",fromFoe:true});}
         }
       }
       // Fragmentos do Domínio de Pedra
@@ -863,6 +863,7 @@
       if(dS.nextHalf){total=Math.max(1,Math.floor(total/2));notes.push("defesa reforçada ½");dS.nextHalf=false;}
       if(X.dobro(b,other(atkSide))){total*=2;notes.push("exposto: dano dobrado");}
       {const dA=abil(b,other(atkSide));if(X.metade(b,atkSide,other(atkSide))){total=Math.max(1,Math.floor(total/2));notes.push(`${dA.name} ½`);}}
+      if(aS.corteX){total=Math.max(1,Math.floor(total*aS.corteX));notes.push(`${abil(b,other(atkSide)).name} ×${+aS.corteX.toFixed(2)}`);}
       if(aS.furaX){total=Math.max(1,Math.floor(total*aS.furaX));notes.push(`${abil(b,atkSide).name} ×${aS.furaX}`);}
       const F=key(abil(b,atkSide).name)==="infiltrator"?{}:b.sides[other(atkSide)].field;
       if(physical&&(F.reflect>0||F.veil>0)){total=Math.max(1,Math.floor(total/2));notes.push(F.veil>0?"Aurora Veil ½":"Reflect ½");}
@@ -1013,7 +1014,7 @@
       if(ev&&!ev.semiStart&&!ev.chargeStart&&ctx.mvAtual?.s===s&&activeState(b,s)===aS)X.fecha(b,s,ctx.mvAtual.move,ev,events,ctx,idx);
     }
     /* golpe de status que mira o inimigo (o texto nem sempre diz: Taunt, Soak, Skill Swap…) */
-    const miraInim=(mv,M)=>String(mv.category||"").toLowerCase()!=="status"||mv.fx.stages.some(x=>x.who==="foe")||mv.fx.status.some(x=>x.who==="foe")||!!(M.taunt||M.encore||M.disable||M.leechSeed||M.yawn||M.painSplit||M.swapItems||M.foeStages)||X.miraInim(key(mv.name));
+    const miraInim=(mv,M)=>String(mv.category||"").toLowerCase()!=="status"||mv.fx.stages.some(x=>x.who==="foe")||mv.fx.status.some(x=>x.who==="foe")||!!(M.taunt||M.encore||M.disable||M.leechSeed||M.yawn||M.painSplit||M.swapItems||M.foeStages)||X.miraInim(key(mv.name))||!!mv.fx.leitor?.some(r=>r.ef.some(e=>/foe/.test(e.w||"")||/^(rouba|tiraItem|expulsa|copia|transforma|anulaAb|copiaAb)$/.test(e.k)));
     function usaGolpe(b,s,idx,events,ctx,opt){
       let A=activeMon(b,s);const aS=activeState(b,s),livre=opt.follow||opt.emprestado;// 2º alvo ou golpe copiado: já passou por estes testes
       if(aS.fainted)return;
@@ -1142,7 +1143,7 @@
       }
       // golpes de status
       if(cat==="status"){
-        if(affectsFoe&&!X.certeiro(b,s,tSide)&&!tS.fainted&&move.accuracy!=null&&!move.alwaysHits&&!fx.neverMiss&&(fx.stages.some(x=>x.who==="foe")||fx.status.some(x=>x.who==="foe"))){
+        if(affectsFoe&&!X.certeiro(b,s,tSide)&&!tS.fainted&&move.accuracy!=null&&!move.alwaysHits&&!fx.neverMiss&&(fx.stages.some(x=>x.who==="foe")||fx.status.some(x=>x.who==="foe")||fx.leitor?.length)){
           const acc=accuracyFor(b,s,move,ctx);const r=d(100);ev.roll=r;ev.acc=acc;
           aS.nextAcc=0;
           if(r>acc&&r>5){ev.miss=true;if(ctx.evade?.[tSide]&&r<=acc+ctx.evade[tSide])ev.dodged=true;blunder(b,s,events);X.errou(b,s,tSide,move,events,ctx,ev);return;}
@@ -1156,6 +1157,7 @@
           if(!(M.wish&&b.sides[s].wish))curaGasta(b,s,move);
           if(par&&upAt(b,par)&&k==="life dew")heal(b,par,Math.ceil(activeState(b,par).maxHp*fx.heal/100),events,move.name);
         }
+        if(fx.leitor?.length)X.usaTexto(b,s,tSide,move,events,ctx);
         if(X.temStatus(k)){X.status(b,s,move,events,ctx,ev);if(isSound(move))throatSpray(b,s,events);return;}
         if(fx.mech&&statusMech(b,s,idx,move,M,events,ctx,ev))return;
         applySecondary(b,s,move,events,{hit:true,status:true});
@@ -1183,7 +1185,7 @@
           heal(b,s,Math.max(1,Math.floor(aS.maxHp/16)),events,"Royal Command");
         }else if(A.abil.royal&&side.field.royal>0&&k==="quiver dance"){side.field.royal+=2;events.push({k:"field",side:s,kind:"royal",turns:side.field.royal,extended:true});}
         if(isSound(move))throatSpray(b,s,events);
-        if(!fx.stages.length&&!fx.status.length&&!fx.heal&&!fx.rest&&!fx.selfCrit&&!fx.weather&&!fx.terrain&&!fx.hazard&&!fx.haze&&!fx.field&&!fx.nextDouble&&!fx.nextHalf&&!(A.abil.royal&&k==="quiver dance")){
+        if(!fx.leitor?.length&&!fx.stages.length&&!fx.status.length&&!fx.heal&&!fx.rest&&!fx.selfCrit&&!fx.weather&&!fx.terrain&&!fx.hazard&&!fx.haze&&!fx.field&&!fx.nextDouble&&!fx.nextHalf&&!(A.abil.royal&&k==="quiver dance")){
           ev.status=true;ev.desc=String(move.desc||"").slice(0,160);
         }
         return;
@@ -2024,7 +2026,7 @@
 
     /* dano de um golpe sem passar pelo resto do turno (Future Sight, tombo do Jump Kick) */
     function dano(b,s,move){const h={},o={crit:false,critKind:"",power:Number(move.power)||60,hits:1};return Math.max(1,b.damage==="matrix"?matrixDamage(b,s,move,h,o):damage(b,s,move,h,o));}
-    X=EFX.monta({RULES,rules,rand,d,roll,sum,chance,normT,key,posOf,foesOf,allyOf,upAt,other,baseOf,opp,activeState,activeMon,typesOf,abil,itemOf,useUpItem,addStage,stageTotal,effStat,heal,hurt,giveStatus,canStatus,grounded,isSound,isPunch,checkFaint,benchOf,typeMult1,typeMult,setWeather,setTerrain,useMove,dano,part,soltavel,grudado,marcaHz,poePerigo,tiraPerigos,canEject,boss,BITE,emArea,movePriority,applySwitch});
+    X=EFX.monta({RULES,rules,rand,d,roll,sum,chance,normT,key,posOf,foesOf,allyOf,upAt,other,baseOf,opp,activeState,activeMon,typesOf,abil,itemOf,useUpItem,addStage,stageTotal,effStat,heal,hurt,giveStatus,canStatus,grounded,isSound,isPunch,checkFaint,benchOf,typeMult1,typeMult,setWeather,setTerrain,useMove,dano,part,soltavel,grudado,marcaHz,poePerigo,tiraPerigos,canEject,boss,BITE,emArea,movePriority,applySwitch,forceOut});
     const W=f=>(b,...a)=>{CB=b;return f(b,...a);};
     return {newBattle,reinforce:W(reinforce),aid:W(aid),allied:W(allied),rage:W(rage),submit:W(submit),resolve:W(resolve),recover:W(recover),walkover:W(walkover),canAct:W(canAct),movePriority,activeMon,activeState,view:W(view),stageTotal,effStat:W(effStat),previa:W((b,s,t,m)=>X.previa(b,s,t||other(s),m)),gimmickOptions:W(gimmickOptions),zMoveOk,zPower,zDice,
       posOf,foesOf,allyOf,benchOf:W(benchOf),targetsOf:W(targetsOf),baseOf,

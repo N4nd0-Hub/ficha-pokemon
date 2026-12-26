@@ -289,9 +289,13 @@
     if(/(?:volta|retorna|recua) para a pok[eé] ?ball|(?:troca|switch(?:es)? out)[^.]*(?:ap[óo]s|depois de|after) (?:atacar|attacking|o ataque)|(?:ap[óo]s|depois de|after) (?:atacar|attacking)[^.]*(?:troca|switch)/i.test(T))return {...MECHANICS.pivot,custom:true};
     return null;
   }
+  /* textos do GM: arena-leitor-v8.js lê o que os padrões daqui não alcançam */
+  const LEITOR=()=>typeof module!=="undefined"&&module.exports?require("./arena-leitor-v8.js"):(typeof window!=="undefined"?window:globalThis).hhLeitor;
+  const propria=k=>!!(SPECIAL[k]||OFFICIAL[k]||DOMAINS[k]||CONVERT[k]||FORCA[k]||CORRIGE[k]||/^(protosynthesis|quark drive|adaptability|technician|tough claws|mega launcher|contrary|simple)$/.test(k));
   function parseMove(move){
     const name=canon(move?.name);
-    const text=String(move?.desc||move?.description||"");
+    const inteiro=String(move?.desc||move?.description||""),lido=inteiro.trim()&&name&&move.name!=="§"?LEITOR()?.regrasDe("golpe",{name:move.name,type:move.type,category:move.category,power:move.power,text:inteiro}):null;
+    const text=lido?lido.texto:inteiro;
     const cat=String(move?.category||"").toLowerCase();
     const fx={stages:[],status:[],flinch:0,drain:0,heal:0,recoil:0,weather:null,hits:null,critStage:0,selfCrit:0,
       protect:PROTECT.has(name),firstTurnOnly:false,falseSwipe:false,counter:null,doubleIf:[],hazard:null,
@@ -430,6 +434,9 @@
       if(M.curse||M.bellyDrum)fx.stages=[];
       if(M.hazard)fx.hazard=null;
       if(M.follow||M.help||M.guard){fx.stages=[];fx.status=[];fx.heal=0;fx.protect=false;}
+    }
+    if(lido?.regras.length){fx.leitor=lido.regras;
+      for(const r of lido.regras)if(!r.q&&!r.f&&!r.se)for(const e of r.ef){if(e.k==="prio")fx.priority=e.n;if(e.k==="certeiro")fx.neverMiss=true;if(e.k==="furaProt")fx.mech={...(fx.mech||{}),breakProtect:true};}
     }
     fx.scale=parseScale(text);
     // "+1QD de qualidade" por Velocidade não é aumento de estágio: não deixa virar stage
@@ -681,7 +688,8 @@
   function parseAbility(name,text){
     const a=emptyAbility(name);
     const nm=key(name);
-    const T=String(text||"");
+    let T=String(text||"");
+    if(nm&&T.trim()&&!propria(nm)){const q=LEITOR()?.regrasDe("ability",{name,text:T});if(q){T=q.texto;if(q.regras.length){a.leitor=q.regras;const E=q.regras.flatMap(r=>r.q?[]:r.ef);if(E.some(e=>e.k==="furaAb"))a.breakImmune=true;if(E.some(e=>e.k==="imFlinch"))a.immune.flinch=true;if(E.some(e=>e.k==="semDreno"))a.immune.drain=true;}}}
     if(nm==="protosynthesis"||nm==="quark drive")return parseParadox(a,nm,T);
     // Domínios (exclusivos dos Pokémon Apex): o motor cuida de tudo, o texto não é lido
     // Pixilate: golpes de um tipo viram de outro, com Power extra e uma queda no 1º alvo do turno
@@ -903,8 +911,8 @@
   /* o item pode sair do Pokémon? Mega Stone e Z-Crystal não saem */
   const tiravel=it=>!!it?.name&&(!/(?:[a-z]ite(?: [xyz])?|ium z)$/i.test(String(it.name).trim())||/^eviolite$/i.test(String(it.name).trim()));
   /* usos por batalha dos golpes de cura: 100% da Vida = 1, a partir de 50% = 3, menos = 5. Roubo de vida e cura passiva não têm limite. */
-  const curaUsos=m=>{const fx=m?.fx||parseMove(m);if(!fx||String(m?.category||"").toLowerCase()!=="status")return 0;return fx.rest||fx.heal>=100?1:fx.heal>=50||fx.mech?.wish?3:fx.heal>0?5:0;};
-  const api={HEROI,tipo2,curaUsos,forca,forcaPct,tiravel,highStat,convertMove,domainTypes,parseScale,parseEntryTurn,canon,moveCond,MECHANICS,parseMove,parseAbility,parseStages,statusKeys,weatherKey,STAT_LABEL,STATUS_LABEL,WEATHER_LABEL,TERRAIN_LABEL,TERRAIN_MOVES,key,SEMI_HIT,MECH};
+  const curaUsos=m=>{const fx=m?.fx||parseMove(m);if(!fx||String(m?.category||"").toLowerCase()!=="status")return 0;const h=fx.heal||100*Math.max(0,...(fx.leitor||[]).filter(r=>!r.q||r.q==="usa").flatMap(r=>r.ef).map(e=>e.k==="cura"&&/^(eu|time)$/.test(e.w)?e.f||0:0));return fx.rest||h>=100?1:h>=50||fx.mech?.wish?3:h>0?5:0;};
+  const api={propria,HEROI,tipo2,curaUsos,forca,forcaPct,tiravel,highStat,convertMove,domainTypes,parseScale,parseEntryTurn,canon,moveCond,MECHANICS,parseMove,parseAbility,parseStages,statusKeys,weatherKey,STAT_LABEL,STATUS_LABEL,WEATHER_LABEL,TERRAIN_LABEL,TERRAIN_MOVES,key,SEMI_HIT,MECH};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;
   else root.hhArenaRules=api;
 })(typeof window!=="undefined"?window:globalThis);
