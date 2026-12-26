@@ -9,8 +9,8 @@
    ========================================================================= */
 (root=>{
   const P=[
-    {id:"2026/3.6",quieto:true,data:"26/12/2026",nome:"Juniper e Adson em batalha",itens:[
-      ["novo","Sprites de batalha da Juniper e do Adson","Quem usa um dos dois aparece de costas na abertura da luta, e de frente para o rival."]
+    {id:"2026/3.6",quieto:true,data:"26/12/2026",nome:"Treinadores em batalha",itens:[
+      ["novo","Sprites de batalha","Quem usa Juniper, Adson, Faye, Owen ou Virgil aparece de costas na abertura da luta, e de frente para o rival."]
     ]},
     {id:"2026/3.5",quieto:true,data:"26/12/2026",nome:"Abilities escritas à mão",itens:[
       ["novo","O texto manda na luta","Abilities e golpes criados pelo Mestre são lidos frase por frase. O que a frase diz (gatilho, chance, clima, HP, tipo do golpe) é o que acontece na batalha."],
