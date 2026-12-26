@@ -60,6 +60,8 @@ def dif(n, r):   # escudo de dificuldade: uma divisa por grau
         F.add(Lay(r).poly([(2, 2), (24, 2), (24, 14), (13, 27), (2, 14)], 1, 2)); F.add(Lay(r).poly([(5, 5), (21, 5), (21, 13), (13, 22), (5, 13)], 0, 1), False)
         for i in range(n): y = 13.5 - (i - (n - 1) / 2) * 3.6 - .6 * n; F.add(Lay(LOUCA).ln([(8, y), (13, y + 3)], 0, False).ln([(13, y + 3), (18, y)], 0, False).ln([(8, y + 1), (13, y + 4)], 1, False).ln([(13, y + 4), (18, y + 1)], 1, False), False)
 for n, r in ((1, VERD), (2, AZUL), (3, ROXO), (4, VERM)): dif(n, r)
+# dupla: cada Pokébola vermelha tem uma parceira azul
+S("f22", 34, 20)(lambda F: [bola(F, 9 + i * 16, 10, 7.2, (VERM, AZUL)[i]) for i in range(2)]); S("f24", 34, 20)(lambda F: [bola(F, 10 + i // 2 * 14, 5 + i % 2 * 10, 4.4, (VERM, AZUL)[i % 2]) for i in range(4)]); S("f26", 34, 20)(lambda F: [bola(F, 6 + i // 2 * 11, 5 + i % 2 * 10, 4.4, (VERM, AZUL)[i % 2]) for i in range(6)])
 S("f1", 34, 20)(lambda F: bola(F, 17, 10, 8.4)); S("f3", 34, 20)(lambda F: [bola(F, 6 + i * 11, 10, 5.4) for i in range(3)]); S("f6", 34, 20)(lambda F: [bola(F, 6 + i % 3 * 11, 5 + i // 3 * 10, 4.4) for i in range(6)])
 @S("vs", 30, 26)
 def _(F):

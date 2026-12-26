@@ -8,7 +8,7 @@
 .ar7-field .ar7-chip small{animation:ff8tick 2s ease-in-out infinite}
 .ar7-chip.scr{background:linear-gradient(90deg,rgba(200,90,160,.9),rgba(80,150,220,.9))}
 .ar7-chip.tw{background:rgba(50,150,80,.9)}
-.ar7-chip.hz{background:rgba(110,90,70,.9)}
+.ar7-chip.hz{background:#f3ece2}
 .ar7-chip.trick{background:linear-gradient(90deg,rgba(120,50,190,.92),rgba(200,90,230,.92))}
 .ar7-chip.w-snow{background:rgba(120,170,220,.9)}
 @keyframes ff8chip{from{opacity:0;transform:translateX(30px)}}

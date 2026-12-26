@@ -39,20 +39,20 @@
       aviso(p,o){
         const did=/^c[a-z0-9]{3,10}$/.test(p.did||"")?p.did:"";if(!did)return;
         if(p.op==="fim"){if(live?.did===did)live=null;W().redraw?.();return;}
-        const novo=live?.did!==did;if(live?.eu)return;live={did,f:[1,3,6].includes(+p.f)?+p.f:6,a:nome(o).slice(0,18),b:String(p.b||"").slice(0,18),pa:dexOk(p.pa),pb:dexOk(p.pb),at:Date.now(),t:novo?0:live.t};
+        const novo=live?.did!==did;if(live?.eu)return;live={did,f:FM[+p.f]?+p.f:6,a:nome(o).slice(0,18),b:String(p.b||"").slice(0,18),pa:dexOk(p.pa),pb:dexOk(p.pb),at:Date.now(),t:novo?0:live.t};
         if(novo&&live.b!==c.name()&&!ui.fighting&&!c.blocked())W().call(`<b>${esc(live.a)}</b> e <b>${esc(live.b)}</b> estão batalhando na quadra`,"Assistir",assistir,12000);}
     };
     /* jogo do torneio contra um bot (torneio-bots-v8.js): a mesa assiste como em qualquer batalha da quadra */
     async function lutaBot(bot,f,fim){
       const A=window.hhArena,S=window.hhArenaSurvival,B=window.hhTorneioBots,b=B?.BOTS[bot];if(!b||!A?.wild||!S?.makeSpecies||ui.fighting||ui.busy||A.busy)return false;
-      const media=A.media(f);if(!media){toast("Coloque Pokémon na Equipe primeiro.");return false;}
+      const dp=f>20,n=dp?f-20:f,media=A.media(n);if(!media){toast("Coloque Pokémon na Equipe primeiro.");return false;}
       if(vivo()){toast("Espere a batalha da quadra acabar.");return false;}
       const D=B.DIF[b.d],lv=B.nivel(bot,media);ui.busy=true;W().stop();toast(`${bot} está escolhendo o time…`);
       const um=async q=>{for(let i=0;i<2;i++)try{return await S.makeSpecies(q.sp,lv,D.bonus,q.mv,{build:q.es,ability:q.ab,abilityText:A.abil(q.ab),item:q.it?A.item(q.it):null});}catch(e){}return null;};
       let foes=[];try{foes=(await Promise.all(B.time(bot,f).map(um)));}catch(e){}
       if(!foes.length||foes.some(q=>!q)){ui.busy=false;toast("O time do bot não chegou. Confira a internet e tente de novo.");return false;}
       const did="c"+Math.random().toString(36).slice(2,9).padEnd(4,"0");await fecha();ui.busy=false;duel.sai();
-      const ok=await A.wild({foe:foes[0],foes,trainer:bot,scene:"quadra",teamHp:{},max:f,ia:D.ia,semPpg:1,vivo:did,weather:"",
+      const ok=await A.wild({foe:foes[0],foes,trainer:bot,scene:"quadra",teamHp:{},max:n,dbl:dp,ia:D.ia,semPpg:1,vivo:did,weather:"",
         onEnd:r=>{clearInterval(duel.iv);if(live){tell("fim",{did:live.did});live=null;}duel.volta();fim(!!r.won);}});
       if(!ok){duel.volta();abre();return false;}
       live={did,f,a:c.name(),b:bot,pa:dex(),pb:Number(foes[0].dex)||0,eu:1,at:Date.now(),t:0};const diz=()=>{if(live?.eu)tell("live",{did:live.did,f:live.f,b:live.b,pa:live.pa,pb:live.pb});};diz();clearInterval(duel.iv);duel.iv=setInterval(diz,9000);
@@ -60,11 +60,11 @@
     }
     const vivo=()=>{if(live&&!live.eu&&Date.now()-live.at>25000)live=null;return live;};
     async function assistir(){const L=vivo();if(!L||ui.fighting||ui.col){if(!L)toast("A batalha já acabou.");return;}W().stop();ui.busy=true;await fecha();ui.busy=false;duel.sai();
-      const ok=await window.hhArena?.duel({id:L.did,role:"spec",format:L.f,scene:"quadra",names:{p1:L.a,p2:L.b},onEnd:()=>duel.volta()});if(!ok)duel.volta();abre();}
+      const ok=await window.hhArena?.duel({id:L.did,role:"spec",format:L.f>20?L.f-20:L.f,dbl:L.f>20,scene:"quadra",names:{p1:L.a,p2:L.b},onEnd:()=>duel.volta()});if(!ok)duel.volta();abre();}
     const COL=window.hhColiseu?.({ui,esc,sfx,toast,render,save:c.save,renderAll(){},myName:c.name,root:c.host(),cover:fecha,reveal:async()=>abre(),blocked:()=>c.blocked()||!!ui.col,wst:()=>({}),duel})||null;
 
     /* ---------- a placa e os lados ---------- */
-    const FM={1:"1 contra 1",3:"3 contra 3",6:"time todo"};
+    const FM={1:"1 contra 1",3:"3 contra 3",6:"time todo",22:"dupla com 2",24:"dupla com 4",26:"dupla, time todo"};
     function desafiar(){const L=peers().slice(0,8);if(!L.length){W().say("Quadra",["Ninguém mais está no Chalé agora. Chame alguém da mesa!"]);return;}if(L.length===1){COL?.friend(L[0]);return;}W().say("Quadra",["Quem você quer desafiar?"],id=>{const o=peers().find(q=>q.id===id);if(o)COL?.friend(o);},[...L.map(o=>[o.id,nome(o)]),["","Ninguém"]]);}
     function placar(){const L=(c.state()?.duelos||[]).slice(0,5);if(!L.length){W().say("Placar da quadra",["Nenhuma batalha ainda. Quem estreia?"]);return;}
       const n={};for(const q of c.state().duelos)n[q.v]=(n[q.v]||0)+1;const top=Object.entries(n).sort((a,b)=>b[1]-a[1])[0];

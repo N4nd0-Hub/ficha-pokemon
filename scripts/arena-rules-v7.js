@@ -154,7 +154,7 @@
     "protect":4,"detect":4,"endure":4,"spiky shield":4,"king's shield":4,"baneful bunker":4,"silk trap":4,"burning bulwark":4,"obstruct":4,
     "quick attack":1,"aqua jet":1,"mach punch":1,"bullet punch":1,"ice shard":1,"shadow sneak":1,"sucker punch":1,"accelerock":1,
     "jet punch":1,"vacuum wave":1,"water shuriken":1,"grassy glide":1,"thunderclap":1,"zippy zap":2,
-    "counter":-5,"mirror coat":-5,"revenge":-4,"avalanche":-4,"focus punch":-3,"roar":-6,"whirlwind":-6,"trick room":-7
+    "counter":-5,"mirror coat":-5,"revenge":-4,"avalanche":-4,"focus punch":-3,"roar":-6,"whirlwind":-6,"trick room":-7,"follow me":2,"rage powder":2,"spotlight":3,"helping hand":5
   };
   /* Golpes clássicos cujo texto na ficha às vezes é só narrativo */
   const KNOWN={
@@ -237,7 +237,9 @@
     "stealth rock":{hazard:"rocks"},"spikes":{hazard:"spikes"},"sticky web":{hazard:"web"},
     "rapid spin":{clearHazards:"self",selfStages:[{stat:"spe",n:1}]},"mortal spin":{clearHazards:"self"},"defog":{clearHazards:"both",clearFoeScreens:true},
     "tidy up":{clearHazards:"both",selfStages:[{stat:"atk",n:1},{stat:"spe",n:1}]},
-    "smack down":{grounds:true},"thousand arrows":{grounds:true},"growth":{growth:true}
+    "smack down":{grounds:true},"thousand arrows":{grounds:true},"growth":{growth:true},
+    // batalha em dupla
+    "follow me":{follow:"all"},"rage powder":{follow:"powder"},"spotlight":{follow:"all"},"helping hand":{help:true},"wide guard":{guard:"wide"},"quick guard":{guard:"quick"}
   };
 
   /* Nomes vindos do PokéAPI chegam sem apóstrofo e sem hífen ("kings-shield" vira
@@ -290,6 +292,7 @@
     const pm=/prioridade\s*([+\-−–])\s*(\d)/i.exec(text)||/priority\s*([+\-−–])\s*(\d)/i.exec(text);
     fx.priority=pm?(pm[1]==="+"?1:-1)*Number(pm[2]):(PRIORITY[name]||0);
     if(HEAL50.has(name))fx.heal=50;
+    if(name==="life dew"||name==="jungle healing")fx.heal=25;
     if(WEATHER_MOVES[name])fx.weather={kind:WEATHER_MOVES[name],turns:5};
     if(TERRAIN_MOVES[name]){fx.terrain={kind:TERRAIN_MOVES[name],turns:5};fx.stages=[];fx.status=[];}
     for(const s of sentences(text)){
@@ -402,6 +405,7 @@
       if(M.curse||M.bellyDrum||M.substitute||M.selfKO||M.taunt||M.encore||M.disable||M.leechSeed||M.yawn||M.screen||M.hazard||M.trickRoom||M.tailwind||M.perish||M.destiny||M.pivot||M.wish||M.painSplit){fx.stages=M.foeStages||M.curse?[]:fx.stages.filter(x=>x.who!=="foe"||cat!=="status");fx.status=[];fx.heal=0;}
       if(M.curse||M.bellyDrum)fx.stages=[];
       if(M.hazard)fx.hazard=null;
+      if(M.follow||M.help||M.guard){fx.stages=[];fx.status=[];fx.heal=0;fx.protect=false;}
     }
     fx.scale=parseScale(text);
     // "+1QD de qualidade" por Velocidade não é aumento de estágio: não deixa virar stage
@@ -562,10 +566,10 @@
     "silken swarm":{kind:"bug",type:"Bug",name:"Domínio do Enxame",powerPct:30,turnHeal:{frac:1/8,type:"Bug"},guard:["spe","atk","spa"],webEntry:true,entryStun:true},
     // parHurt: dano de quem perde a ação por paralisia; immuneSelf: Pokémon do tipo imunes a golpes do tipo; spreadType: golpes do tipo acertam todos
     "thunder throne":{kind:"electric",type:"Electric",name:"Domínio dos Trovões",powerPct:30,burnOnInvoke:50,burnOnEntry:true,status:"par",parHurt:1/6,immuneSelf:true,spreadType:true},
-    // trap: inimigos não trocam; drainX: roubo de vida cura mais
-    "verdant prison":{kind:"grass",type:"Grass",name:"Domínio da Selva",powerPct:30,turnHeal:{frac:1/8,bench:true},trap:true,drainX:2},
-    // hail: Granizo sem fim; statBuff: Pokémon do tipo com atributos ×mult; frzX/frzHold: congela mais e por uma rodada a mais
-    "endless winter":{kind:"ice",type:"Ice",name:"Domínio do Gelo Eterno",powerPct:30,hail:true,holdWeather:["hail"],blockWeather:["rain","sun","sand","snow"],statBuff:{stats:["def","spd"],mult:1.5},frzX:2,frzHold:1},
+    // turnHeal.all: cura quem está em campo nos dois lados (o banco só do dono); trap: inimigos não trocam; drainX: roubo de vida cura mais, para todos
+    "verdant prison":{kind:"grass",type:"Grass",name:"Domínio da Selva",powerPct:30,turnHeal:{frac:1/8,bench:true,all:true},trap:true,drainX:2},
+    // hail: Granizo sem fim; statBuff: Pokémon do tipo com atributos ×mult; frzMax: teto da chance de Freeze; frzHold: congela por uma rodada a mais
+    "endless winter":{kind:"ice",type:"Ice",name:"Domínio do Gelo Eterno",powerPct:30,hail:true,holdWeather:["hail"],blockWeather:["rain","sun","sand","snow"],statBuff:{stats:["def","spd"],mult:1.5},frzMax:40,frzHold:1},
     // missCrit: o inimigo que erra leva crítico do próximo golpe do tipo
     "total eclipse":{kind:"dark",type:"Dark",name:"Domínio do Eclipse",powerPct:30,foeAcc:15,missCrit:true},
     // screens2: barreiras gastam um turno a cada duas rodadas; cnfHurt: inimigo confuso sempre se fere
@@ -823,7 +827,9 @@
   const highStat=v=>{v=Number(v)||0;return v<=175?0:Math.min(20,Math.ceil((v-175)/25)*5);};
   /* o item pode sair do Pokémon? Mega Stone e Z-Crystal não saem */
   const tiravel=it=>!!it?.name&&(!/(?:[a-z]ite(?: [xyz])?|ium z)$/i.test(String(it.name).trim())||/^eviolite$/i.test(String(it.name).trim()));
-  const api={tiravel,highStat,convertMove,domainTypes,parseScale,parseEntryTurn,canon,moveCond,MECHANICS,parseMove,parseAbility,parseStages,statusKeys,weatherKey,STAT_LABEL,STATUS_LABEL,WEATHER_LABEL,TERRAIN_LABEL,TERRAIN_MOVES,key,SEMI_HIT,MECH};
+  /* usos por batalha dos golpes de cura: 100% da Vida = 1, a partir de 50% = 3, menos = 5. Roubo de vida e cura passiva não têm limite. */
+  const curaUsos=m=>{const fx=m?.fx||parseMove(m);if(!fx||String(m?.category||"").toLowerCase()!=="status")return 0;return fx.rest||fx.heal>=100?1:fx.heal>=50||fx.mech?.wish?3:fx.heal>0?5:0;};
+  const api={curaUsos,tiravel,highStat,convertMove,domainTypes,parseScale,parseEntryTurn,canon,moveCond,MECHANICS,parseMove,parseAbility,parseStages,statusKeys,weatherKey,STAT_LABEL,STATUS_LABEL,WEATHER_LABEL,TERRAIN_LABEL,TERRAIN_MOVES,key,SEMI_HIT,MECH};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;
   else root.hhArenaRules=api;
 })(typeof window!=="undefined"?window:globalThis);

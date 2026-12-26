@@ -6,12 +6,12 @@ const mon=(name,types,moves=[nada],ability="",stats={})=>({name,types,ability,ab
 const mk=(a,b,rand)=>{const e=create({statDice:()=>({dice:1,fixed:0}),powerToDice:()=>"2d6",typeMultiplier:()=>1,normalizeType:x=>x,rand});return {e,bt:e.newBattle({id:"t",format:6,p1:{id:"A",name:"Ana",team:a},p2:{id:"B",name:"Beto",team:b}})};};
 const M=i=>({kind:"move",idx:i||0}),S=i=>({kind:"switch",idx:i}),go=(o,a,b)=>{o.e.submit(o.bt,"p1",a);o.e.submit(o.bt,"p2",b);return o.e.resolve(o.bt);};
 test("os três dão +30% de Power no próprio tipo",()=>{for(const [n,t] of [["Endless Winter","Ice"],["Total Eclipse","Dark"],["Sovereign Mind","Psychic"]]){const D=R.parseAbility(n,"").domain;assert.equal(D.type,t);assert.equal(D.powerPct,30);}});
-test("Gelo Eterno: Granizo sem fim, defesas ×1,5, congelar dobra e dura 1 rodada a mais",()=>{
-  let r=.5;const beam=mv("Ice Beam","Ice","Special",90,"10% de chance de congelar o alvo (Freeze).",100),sun=mv("Sunny Day","Fire","Status",0,"Invoca sol forte por 5 turnos.");
+test("Gelo Eterno: Granizo sem fim, defesas ×1,5, Freeze com teto de 40% e 1 rodada a mais",()=>{
+  let r=.5;const beam=mv("Ice Beam","Ice","Special",90,"60% de chance de congelar o alvo (Freeze).",100),sun=mv("Sunny Day","Fire","Status",0,"Invoca sol forte por 5 turnos.");
   const o=mk([mon("Rei",["Ice"],[nada,beam],"Endless Winter",{spe:200}),mon("R",["Ice"])],[mon("X",["Normal"],[sun,nada])],()=>r),x=o.bt.sides.p2.team[0];
   assert.equal(o.e.effStat(o.bt,"p1","def"),120);assert.equal(o.e.effStat(o.bt,"p1","spd"),120);assert.equal(o.e.effStat(o.bt,"p2","def"),80);
   for(let i=0;i<8;i++)go(o,M(),M(0));assert.equal(o.bt.weather?.kind,"hail");assert.ok(x.hp<400);
-  r=.15;go(o,M(1),M(1));assert.equal(x.status,"frz","15 só congela com a chance dobrada");
+  r=.45;go(o,M(1),M(1));assert.equal(x.status,null,"60% cai para o teto de 40%");r=.35;go(o,M(1),M(1));assert.equal(x.status,"frz");
   r=.99;let ev=go(o,M(),M(1));assert.ok(x.frzHold===0);assert.equal(x.status,null,"na rodada a mais já paga, descongela");
   o.bt.sides.p2.team[0].status=null;r=.15;x.frzHold=0;const b=mk([mon("Rei",["Ice"],[beam],"Endless Winter",{spe:1})],[mon("X",["Normal"],[nada],"",{spe:200})],()=>.15);go(b,M(),M());const y=b.bt.sides.p2.team[0];assert.equal(y.status,"frz");assert.equal(y.frzHold,1);
   ev=go(o,S(1),M(1));assert.equal(o.bt.weather,null,"o Granizo acaba com o Domínio");

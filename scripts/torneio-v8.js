@@ -7,7 +7,7 @@
   "use strict";
   window.hhTorneio=function(c){
     const R=window.hhTorneioRegras,W=()=>window.hhWorld,TS=()=>window.hhTrainerSprites,{esc,toast,sfx}=c;if(!R)return null;
-    const FM={1:"1 contra 1",3:"3 contra 3",6:"Time todo"},br=n=>"₽ "+Math.round(n).toLocaleString("pt-BR"),MES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"],mesN=m=>`${MES[+m.slice(5)-1]||""} de ${m.slice(0,4)}`;
+    const FM=R.FMT,falta=f=>R.dupla(f)&&(window.hhArena?.conta?.()||0)<2&&(toast("Dupla precisa de pelo menos 2 Pokémon na Equipe."),true),estilo=(n,f)=>{const b=window.hhTorneioBots?.BOTS[n];return (R.dupla(f)&&b?.dp?.es)||b?.es||"";},br=n=>"₽ "+Math.round(n).toLocaleString("pt-BR"),MES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"],mesN=m=>`${MES[+m.slice(5)-1]||""} de ${m.slice(0,4)}`;
     const V="20261225g1",P=(n,k=2,alt="")=>`<img class="px" src="assets/paineis/${n}.png?v=${V}" alt="${alt}" style="--k:${k}">`;
     const st=()=>c.state()||{},T=()=>st().torneio,eu=()=>R.N(c.name()),mestre=()=>c.gm()||T()?.por===eu(),online=n=>c.peers().find(o=>R.N(c.nome(o))===n);
     let box=null,ocupado=false,ap=null;
@@ -34,12 +34,12 @@
       if(!box)return;const s=st(),t=T(),me=eu(),y=box.querySelector("main")?.scrollTop||0;let h="",pe="";
       if(!t||t.st==="fim"){
         if(t){const J=t.jogos[t.jogos.length-2]||[],g=J.find(q=>q.b&&(q.v===q.a?q.b:q.a)!==t.vice&&[t.camp,t.vice].includes(q.v)),ter=g?(g.v===g.a?g.b:g.a):"";h+=`<div class="tn8-camp"><h3 class="tn8-f"><span>${esc(t.camp)} venceu</span></h3><div class="pod">${P("confete",3)}${P("podio",3,"Pódio")}<div class="p1">${rosto(t.camp)}<img src="${W().art("cinturinho")}" alt="Cinturão"></div><div class="p2">${rosto(t.vice)}</div>${ter?`<div class="p3">${rosto(ter)}</div>`:""}</div><ul><li>${P("taca1")}<b>${esc(t.camp)}</b></li><li>${P("taca2")}<b>${esc(t.vice)}</b></li>${ter?`<li>${P("taca3")}<b>${esc(ter)}</b></li>`:""}</ul></div>${chaveH(t)}`;}
-        h+=`<form><h3 class="tn8-f"><span>${t?"Próximo torneio":"Abrir um torneio"}</span></h3><label>Nome<input name="nome" maxlength="30" value="" placeholder="Torneio da Quadra" autocomplete="off"></label><fieldset><legend>Formato</legend>${[1,3,6].map(f=>`<label><input type="radio" name="f" value="${f}" ${f===3?"checked":""}><span>${P("f"+f,2)}${FM[f]}</span></label>`).join("")}</fieldset><button type="submit" class="ok">Abrir inscrições</button></form>`;
+        h+=`<form><h3 class="tn8-f"><span>${t?"Próximo torneio":"Abrir um torneio"}</span></h3><label>Nome<input name="nome" maxlength="30" value="" placeholder="Torneio da Quadra" autocomplete="off"></label>${[["Simples",[1,3,6]],["Dupla: dois de cada lado ao mesmo tempo",[22,24,26]]].map(([g,L])=>`<fieldset><legend>${g}</legend>${L.map(f=>`<label><input type="radio" name="f" value="${f}" ${f===3?"checked":""}><span>${P("f"+f,2)}${FM[f]}</span></label>`).join("")}</fieldset>`).join("")}<button type="submit" class="ok">Abrir inscrições</button></form>`;
       }else if(t.st==="insc"){
-        const d=t.ins.includes(me);h+=`<div class="tn8-in"><h3 class="tn8-f"><span>Inscritos <small>${t.ins.length} de ${R.MAX}</small></span></h3><ul>${t.ins.map(n=>`<li>${rosto(n)}<b>${esc(n)}</b>${selo(n)}${temCinto(n)}${R.bot(t,n)?`<small>${esc(BT?.BOTS[n]?.es||"")}</small>${mestre()?`<button type="button" class="tira" data-tn="bsai" data-e="${esc(n)}" aria-label="Tirar ${esc(n)}">${P("x",1)}</button>`:""}`:""}</li>`).join("")}</ul>${mestre()&&t.ins.length<R.MAX?`<fieldset class="tn8-bots"><legend>Adicionar bot</legend>${[1,2,3,4].map(d=>`<button type="button" data-tn="bot" data-v="${d}" ${livres(t,d).length?"":"disabled"}>${P("dif"+d,2)}<span>${DIF(d).n}<small>até ${br(R.FICHAS[d].at(-1))}</small></span></button>`).join("")}</fieldset>`:""}<p>${mestre()?"Quando todos entrarem, sorteie a chave.":`Esperando ${esc(t.por)} sortear a chave.`}</p></div>`;
+        const d=t.ins.includes(me);h+=`<div class="tn8-in"><h3 class="tn8-f"><span>Inscritos <small>${t.ins.length} de ${R.MAX}</small></span></h3><ul>${t.ins.map(n=>`<li>${rosto(n)}<b>${esc(n)}</b>${selo(n)}${temCinto(n)}${R.bot(t,n)?`<small>${esc(estilo(n,t.f))}</small>${mestre()?`<button type="button" class="tira" data-tn="bsai" data-e="${esc(n)}" aria-label="Tirar ${esc(n)}">${P("x",1)}</button>`:""}`:""}</li>`).join("")}</ul>${mestre()&&t.ins.length<R.MAX?`<fieldset class="tn8-bots"><legend>Adicionar bot</legend>${[1,2,3,4].map(d=>`<button type="button" data-tn="bot" data-v="${d}" ${livres(t,d).length?"":"disabled"}>${P("dif"+d,2)}<span>${DIF(d).n}<small>até ${br(R.FICHAS[d].at(-1))}</small></span></button>`).join("")}</fieldset>`:""}<p>${mestre()?"Quando todos entrarem, sorteie a chave.":`Esperando ${esc(t.por)} sortear a chave.`}</p></div>`;
         pe=`${d?`<button type="button" data-tn="sai">Sair da lista</button>`:`<button type="button" class="ok" data-tn="entra" ${t.ins.length>=R.MAX?"disabled":""}>Quero lutar</button>`}${mestre()?`<button type="button" data-tn="cancela">Cancelar</button><button type="button" class="ok" data-tn="comeca" ${t.ins.length<R.MIN?"disabled":""}>Sortear a chave</button>`:""}`;
       }else{
-        const g=R.meu(t,me),ad=g&&(g.a===me?g.b:g.a),o=ad&&online(ad),bt=ad&&R.bot(t,ad);h+=(g?`<div class="tn8-vez">${P("espadas",2)}<p><b>${R.FASE(t,g.r)}:</b> você contra ${esc(ad)}${bt?` (${DIF(bt).n}, ${esc(BT?.BOTS[ad]?.es||"")})`:""}.</p>${bt?`<button type="button" class="ok" data-tn="lbot">Lutar agora</button>`:o?`<button type="button" class="ok" data-tn="luta">Chamar para a quadra</button>`:`<small>${esc(ad)} não está no Chalé agora.</small>`}</div>`:"")+chaveH(t);if(mestre())pe=`<button type="button" data-tn="cancela">Cancelar o torneio</button>`;
+        const g=R.meu(t,me),ad=g&&(g.a===me?g.b:g.a),o=ad&&online(ad),bt=ad&&R.bot(t,ad);h+=(g?`<div class="tn8-vez">${P("espadas",2)}<p><b>${R.FASE(t,g.r)}:</b> você contra ${esc(ad)}${bt?` (${DIF(bt).n}, ${esc(estilo(ad,t.f))})`:""}.</p>${bt?`<button type="button" class="ok" data-tn="lbot">Lutar agora</button>`:o?`<button type="button" class="ok" data-tn="luta">Chamar para a quadra</button>`:`<small>${esc(ad)} não está no Chalé agora.</small>`}</div>`:"")+chaveH(t);if(mestre())pe=`<button type="button" data-tn="cancela">Cancelar o torneio</button>`;
       }
       const S=s.temporada?.m===R.mes()?s.temporada:null,L=Object.entries(S?.pts||{}).sort((a,b)=>b[1]-a[1]);
       h=`<div class="tn8-e">${h}</div><aside><section class="tn8-ci"><h3 class="tn8-f"><span>Cinturão</span></h3><img src="${W().art("ic_cinturao")}" alt="">${s.cinto?`<p><b>${esc(s.cinto.n)}</b>${s.cinto.def?`<br>${s.cinto.def} ${s.cinto.def>1?"defesas":"defesa"}`:""}</p>`:"<p>Ainda sem dono. O primeiro campeão leva.</p>"}</section>
@@ -53,7 +53,7 @@
     async function clica(e){
       if(e.target===box)return;const b=e.target.closest("[data-tn]");if(!b||b.disabled)return;const a=b.dataset.tn,k=b.dataset.k,[r,j]=(k||"").split("-").map(Number),n=eu();
       if(a==="x")return fecha();if(a==="abreap"){ap=ap===k?null:k;return pinta();}
-      if(a==="entra")return muda(s=>R.inscreve(s.torneio,n)?undefined:false);if(a==="sai")return muda(s=>R.sai(s.torneio,n)?undefined:false);
+      if(a==="entra")return falta(T().f)?undefined:muda(s=>R.inscreve(s.torneio,n)?undefined:false);if(a==="sai")return muda(s=>R.sai(s.torneio,n)?undefined:false);
       if(a==="comeca")return muda(s=>R.comeca(s.torneio)?undefined:false,"chave");
       if(a==="cancela"){if(confirm("Cancelar o torneio? As apostas em aberto voltam para cada um."))muda(s=>R.cancela(s)?undefined:false);return;}
       if(a==="wo"){const q=T().jogos[r][j][b.dataset.e];if(confirm(`${q} passa sem lutar? As apostas deste jogo voltam.`)&&await muda(s=>R.vence(s,r,j,q,true)?undefined:false))acerta();return;}
@@ -61,12 +61,12 @@
       if(a==="bot"){const L=livres(T(),+b.dataset.v),q=L[Math.floor(Math.random()*L.length)];if(q)muda(s=>R.botEntra(s.torneio,q,+b.dataset.v)?undefined:false);return;}
       if(a==="bsai")return muda(s=>R.botSai(s.torneio,b.dataset.e)?undefined:false);
       if(a==="rola"){let q="";b.disabled=true;if(await muda(s=>(q=R.rola(s,r,j))?undefined:false)){sfx("level");toast(`${q} venceu!`);acerta();}return;}
-      if(a==="lbot"){const t=T(),g=R.meu(t,n),q=g&&(g.a===n?g.b:g.a),id=t?.id;if(!q||!R.bot(t,q))return;fecha();
+      if(a==="lbot"){const t=T(),g=R.meu(t,n),q=g&&(g.a===n?g.b:g.a),id=t?.id;if(!q||!R.bot(t,q)||falta(t.f))return;fecha();
         const ok=await c.lutaBot(q,t.f,async ganhei=>{const v=ganhei?n:q;
           const certo=await muda(s=>{const g=s.torneio?.id===id&&R.meu(s.torneio,n);return g&&[g.a,g.b].includes(q)&&R.vence(s,g.r,g.j,v)?undefined:false;});
           toast(certo?`${v} venceu. Resultado na chave.`:"Não deu para salvar o resultado. O dono do torneio pode marcar na chave.");acerta();abre();});
         if(!ok)abre();return;}
-      if(a==="luta"){const g=R.meu(T(),n),o=g&&online(g.a===n?g.b:g.a);if(!o){toast("Seu adversário saiu do Chalé.");return pinta();}fecha();c.desafia(o,T().f);}
+      if(a==="luta"){const g=R.meu(T(),n),o=g&&online(g.a===n?g.b:g.a);if(!o){toast("Seu adversário saiu do Chalé.");return pinta();}if(falta(T().f))return;fecha();c.desafia(o,T().f);}
     }
     /* fim de um duelo na quadra: se os dois tinham jogo marcado neste formato, vale pelo torneio */
     function resultado(s,ganhou,perdeu,f){const t=s.torneio,g=t&&t.f===f&&R.par(t,ganhou,perdeu);if(!g)return false;return R.vence(s,g.r,g.j,ganhou);}

@@ -9,6 +9,14 @@
    ========================================================================= */
 (root=>{
   const P=[
+    {id:"2026/3.0",quieto:true,data:"25/12/2026",nome:"Torneio de Dupla",itens:[
+      ["novo","Torneio em Dupla","Cada treinador luta com dois ao mesmo tempo. Dá para abrir com 2 Pokémon, 4 ou o time todo, com bots, apostas e plateia."],
+      ["novo","Golpes de dupla","Follow Me, Rage Powder, Spotlight, Helping Hand, Wide Guard e Quick Guard agora funcionam na luta."],
+      ["regra","Golpes de cura têm limite","Por batalha: 100% da Vida, 1 uso. De 50% para cima, 3. Menos que isso, 5. Roubo de vida e cura passiva não têm limite."],
+      ["regra","Domínio de gelo","A chance de Freeze não dobra mais e nunca passa de 40%."],
+      ["regra","Domínio de grama","A cura por rodada e o roubo de vida em dobro valem para os dois lados. O banco só cura para o dono do Domínio."],
+      ["melhor","Perigos de campo redesenhados","Stealth Rock, Spikes, Toxic Spikes e Sticky Web ganharam pixel art nova, com animação para chegar e para sumir."],
+      ["certo","Toxic Spikes e Pokémon Poison","Quem é Poison absorve os espinhos ao entrar, mesmo com Heavy-Duty Boots, e eles somem do campo na hora."]]},
     {id:"2026/2.9",quieto:true,data:"25/12/2026",nome:"Bots no torneio",itens:[
       ["novo","Bots na chave do torneio","Quem abre o torneio completa a chave com bots de quatro dificuldades. Dá para jogar até sozinho, e a mesa assiste às lutas."],
       ["novo","Times do competitivo","Os bots Elite e Competitivo usam os Pokémon, itens e golpes mais usados do SV OU no Smogon, e pensam melhor na troca."],

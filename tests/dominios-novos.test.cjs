@@ -23,8 +23,8 @@ test("Domínio dos Trovões em dupla: golpe Electric atinge todos em volta",()=>
   for(const s of ["p1","p1b","p2","p2b"])o.e.submit(o.bt,s,M(0,{target:"p2"}));const ev=o.e.resolve(o.bt),h=ev.filter(x=>x.k==="hit");assert.deepEqual(h.map(x=>x.side).sort(),["p1b","p2","p2b"]);assert.ok(h.find(x=>x.side==="p1b").immune);
 });
 test("Domínio da Selva: cura até o banco, prende o inimigo e dobra o roubo de vida",()=>{
-  const o=mk([mon("Mata",["Grass"],[nada,drain],"Verdant Prison",{spe:200}),mon("Banco",["Normal"])],[mon("X",["Normal"],[nada,uturn]),mon("Y",["Normal"])]);const T=o.bt.sides.p1.team;T[0].hp=T[1].hp=60;
-  go(o,M(),M(0));assert.equal(T[0].hp,90);assert.equal(T[1].hp,90);
+  const o=mk([mon("Mata",["Grass"],[nada,drain],"Verdant Prison",{spe:200}),mon("Banco",["Normal"])],[mon("X",["Normal"],[nada,uturn]),mon("Y",["Normal"])]);const T=o.bt.sides.p1.team;T[0].hp=T[1].hp=60;const X=o.bt.sides.p2.team;X[0].hp=X[1].hp=60;
+  go(o,M(),M(0));assert.equal(T[0].hp,90);assert.equal(T[1].hp,90);assert.ok(X[0].hp>60,"o inimigo em campo também cura");assert.equal(X[1].hp,60,"o banco do inimigo não");
   assert.equal(o.e.submit(o.bt,"p2",S(1)),false);assert.equal(o.e.view(o.bt,"p2").trapped,true);
   const ev=go(o,M(1),M(1)),hit=ev.find(x=>x.k==="hit"&&x.side==="p2"),he=ev.find(x=>x.k==="heal"&&x.src==="Giga Drain");assert.equal(he.amount,Math.floor(hit.amount*.5*2));assert.equal(o.bt.phase,"choose","U-turn não tira do campo");
   o.e.activeState(o.bt,"p2").hp=1;go(o,M(1),M(0));assert.equal(o.bt.phase,"switch");assert.equal(o.e.submit(o.bt,"p2",S(1)),true,"quem desmaia é substituído");
