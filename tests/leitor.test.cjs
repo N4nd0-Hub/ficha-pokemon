@@ -159,3 +159,21 @@ test("Abilities dos fakemons com regra própria mudam a luta", () => {
 test("Ability que só age com golpe invulnerável aparece na prova", () => {
   assert.ok(P.testa("ability", { name: "Teste", text: "Quando utiliza moves que causam períodos de Invulnerabilidade, o dano causado por esse move é considerado crítico automático." }, { regra: null }).ok);
 });
+test("Grease Kick: +1 dado só quando acerta antes do alvo agir, +2 em Swagger Mode", () => {
+  const T = "Move exclusivo de Pompadon. Se acertar antes do alvo agir no turno, causa +1 dado da QD de dano. 25% de chance de reduzir a Precisão do alvo em 1 estágio (respingos na cara). Durante o Swagger Mode, o bônus sobe para +2 dados da QD.";
+  const nota = (spe, swag) => {
+    const e = ENG.create({ statDice: () => ({ dice: 1, fixed: 0 }), powerToDice: p => Math.ceil(p / 20) + "d6", typeMultiplier: () => 1, normalizeType: x => x || "", rand: () => .5 });
+    const mon = (n, s, ab, mv) => ({ name: n, species: "x", types: ["Normal"], level: 50, stats: { hp: 900, atk: 100, def: 100, spa: 100, spd: 100, spe: s }, maxHp: 900, ability: ab, abilityText: "", moves: [mv] });
+    const b = e.newBattle({ id: "g", format: 6, damage: "matrix", slots: 1, p1: { id: "A", name: "A", team: [mon("Pompadon", spe, "Swagger Drive", { name: "Grease Kick", type: "Fighting", category: "Physical", power: 85, accuracy: 90, desc: T })] }, p2: { id: "B", name: "B", team: [mon("Alvo", 80, "", { name: "Tackle", type: "Normal", category: "Physical", power: 40, accuracy: 100, desc: "" })] } });
+    if (swag) e.activeState(b, "p1").swagger = 3;
+    e.submit(b, "p1", { kind: "move", idx: 0 }); e.submit(b, "p2", { kind: "move", idx: 0 });
+    return e.resolve(b).filter(x => x.k === "hit" && x.side === "p2").flatMap(x => x.notes || []).filter(x => /Grease Kick/.test(x));
+  };
+  assert.deepEqual(nota(200), ["Grease Kick +1 QD"]); assert.deepEqual(nota(10), []); assert.deepEqual(nota(200, 1), ["Grease Kick +2 QD"]); assert.deepEqual(nota(10, 1), []);
+  assert.equal(R.parseMove({ name: "Grease Kick", type: "Fighting", category: "Physical", power: 85, desc: T }).stages[0].chance, 25);
+});
+test("condições de ordem e de dano sofrido não viram bônus permanente", () => {
+  const D = { name: "Golpe X", type: "Fighting", category: "Physical", power: 60 };
+  for (const [t, k] of [["Se acertar antes do alvo agir no turno, causa +1 dado da QD de dano.", "antes"], ["Se o usuário sofreu dano físico nesta rodada antes de agir, causa +1 dado da QD de dano.", "levou"]]) { const g = L.ler("golpe", { ...D, text: t }).regras; assert.ok(g.length && g.every(r => r.se?.[k]), t); }
+  assert.equal(L.ler("golpe", { ...D, text: "Durante o Modo Turbo, o bônus sobe para +2 dados da QD." }).regras.length, 0);
+});

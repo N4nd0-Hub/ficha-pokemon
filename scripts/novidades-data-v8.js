@@ -9,6 +9,9 @@
    ========================================================================= */
 (root=>{
   const P=[
+    {id:"2026/3.7",quieto:true,data:"26/12/2026",nome:"Grease Kick",itens:[
+      ["certo","Grease Kick no valor certo","O bônus só entra quando o golpe acerta antes do alvo agir: +1 dado, ou +2 em Swagger Mode. Desde cedo ele somava +3 sempre."]
+    ]},
     {id:"2026/3.6",quieto:true,data:"26/12/2026",nome:"Treinadores em batalha",itens:[
       ["novo","Sprites de batalha","Juniper, Adson, Faye, Owen, Virgil e Kiichi aparecem de costas na abertura da luta, e de frente para o rival."]
     ]},

@@ -116,9 +116,10 @@
     tira(/(?:se |quando |enquanto )?(?:o usuario )?(?:for o ultimo|ultimo pokemon (?:de pe|vivo|do time))[^,.]*/,()=>{c.ultimo=1;});
     tira(/(?:se |quando |enquanto )(?:o usuario |ele )?(?:nao (?:estiver |esta )?segur\w+(?: nenhum| um)? ?(?:item)?|estiver sem item|sem item)/,()=>{c.semItem=1;});
     tira(/(?:se |quando |enquanto )(?:o usuario |ele )?(?:estiver |esta )?(?:segur\w+|com) (?:um )?item/,()=>{c.comItem=1;});
+    tira(new RegExp("(?:se |quando )(?:o usuario |o golpe )?(?:agir|atacar|acertar|atingir) antes (?:d[oe] "+FOE+" (?:agir|atacar|se mover))(?: (?:no|neste|nesse) turno| n[ae]st?a? rodada)?"),()=>{c.antes=1;});
     tira(new RegExp("(?:se |quando )(?:o usuario )?(?:agir|atacar|for) (?:primeiro|antes(?: do "+FOE+")?|mais rapid\\w(?: que o "+FOE+")?)"),()=>{c.antes=1;});
     tira(new RegExp("(?:se |quando )(?:o usuario )?(?:agir|atacar) (?:depois(?: do "+FOE+")?|por ultimo)|(?:se |quando )(?:o )?"+FOE+" ja (?:tiver agido|agiu|atacou)"),()=>{c.depois=1;});
-    tira(/(?:se |quando )(?:o usuario )?(?:levou|levar|sofreu|recebeu|tiver (?:levado|recebido)) dano (?:neste|no mesmo|nesse) turno/,()=>{c.levou=1;});
+    tira(/(?:se |quando )(?:o usuario )?(?:levou|levar|sofreu|recebeu|tiver (?:levado|recebido)) dano(?: fisico| de um ataque| do alvo)* (?:neste turno|no mesmo turno|nesse turno|nesta rodada|nessa rodada)?(?: ?antes de agir)?(?: ?neste turno| ?nesta rodada)?/,()=>{c.levou=1;});
     tira(/(?:no|durante o|em seu|no seu) (?:primeiro turno(?: em campo)?|turno em que (?:entra|entrar)(?: em campo)?|mesmo turno em que entra)/,()=>{c.novo=1;});
     tira(new RegExp("(?:contra |se )(?:um |o )?(?:"+FOE+" )?(?:que )?(?:acabou de entrar|entrou neste turno|entrando em campo)"),()=>{c.alvoNovo=1;});
     return {c:Object.keys(c).length?c:null,s};
@@ -300,7 +301,7 @@
     if(golpe)e.ef=e.ef.map(x=>x.k==="imStatus"&&golpe.st?{k:"tela",x:"salva",t:5}:x.k==="semQueda"&&golpe.st?{k:"tela",x:"nevoa",t:5}:x);
     const regras=[];
     // tem um "se…" que não foi entendido: melhor não valer do que valer sempre
-    const solta=!q&&!se&&!f&&!lm.l&&/(?:^|[ ,])(?:se|caso|quando|enquanto|sempre que|toda vez que|a cada vez que)(?: |$)/.test(norm(cru).replace(/enquanto (?:o usuario |ele |ela |este pokemon )?(?:estiver|esta|permanecer|ficar) (?:em campo|na batalha|ativo|vivo)/,""))||golpe&&(/\b(?:role|rola|rolar?) (?:um |1)?d\d|^[a-z]+(?: [a-z]+)?: ?(?:sempre|na|o |a |quando)|conta como|^enquanto (?:estiver|esta) \w+,|ate o fim d[ao] (?:rodada|turno), (?:os |as )?(?:ataques|golpes)|o critico altera/.test(norm(cru))||/^(?:sai|entra|entrouInim|item|aliMorreu|acordou|subiuInim|caiu)$/.test(q))||/^\d ?- ?\d /.test(norm(cru))||golpe&&/^(?:alvos? [^,]{0,40}imunes?|respeita)/.test(norm(cru));
+    const solta=!q&&!se&&!lm.l&&/(?:^|[ ,])(?:durante [oa]|antes d[eo])(?: |$)/.test(norm(cru))||!q&&!se&&!f&&!lm.l&&/(?:^|[ ,])(?:se|caso|quando|enquanto|sempre que|toda vez que|a cada vez que)(?: |$)/.test(norm(cru).replace(/enquanto (?:o usuario |ele |ela |este pokemon )?(?:estiver|esta|permanecer|ficar) (?:em campo|na batalha|ativo|vivo)/,""))||golpe&&(/\b(?:role|rola|rolar?) (?:um |1)?d\d|^[a-z]+(?: [a-z]+)?: ?(?:sempre|na|o |a |quando)|conta como|^enquanto (?:estiver|esta) \w+,|ate o fim d[ao] (?:rodada|turno), (?:os |as )?(?:ataques|golpes)|o critico altera/.test(norm(cru))||/^(?:sai|entra|entrouInim|item|aliMorreu|acordou|subiuInim|caiu)$/.test(q))||/^\d ?- ?\d /.test(norm(cru))||golpe&&/^(?:alvos? [^,]{0,40}imunes?|respeita)/.test(norm(cru));
     if(solta)e.ef=[];
     if(e.ef.length){
       const pas=e.ef.filter(x=>PASSIVOS.has(x.k)),ato=e.ef.filter(x=>!PASSIVOS.has(x.k));
@@ -394,7 +395,7 @@
   let OFI=null;const chave=n=>String(n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/['’.]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
   function oficial(n){if(!OFI)OFI=new Set(NOMES.split("|"));return OFI.has(chave(n).replace(/^z-/,""));}
   /* nome com regra pronta no motor: o texto não muda a luta */
-  function pronta(tipo,nome){const R=RULES(),k=R.canon(nome);if(!String(nome||"").trim())return false;return tipo==="golpe"?oficial(nome)||/^(mind partition|steadfast guard|aerial tag|sky gallop|royal command|aurora veil)$/.test(k):!!(R.propria?.(k)||(node?require("./arena-habilidades-v8.js"):root.hhHabilidades)?.nomes?.().has(k));}
+  function pronta(tipo,nome){const R=RULES(),k=R.canon(nome);if(!String(nome||"").trim())return false;return tipo==="golpe"?oficial(nome)||/^(grease kick|mind partition|steadfast guard|aerial tag|sky gallop|royal command|aurora veil)$/.test(k):!!(R.propria?.(k)||(node?require("./arena-habilidades-v8.js"):root.hhHabilidades)?.nomes?.().has(k));}
   const cache=new Map();
   function ler(tipo,d){
     const ck=tipo+"\u0001"+[d.name,d.type,d.category,d.power,d.text??d.description??d.desc].join("\u0001");if(cache.has(ck))return cache.get(ck);
