@@ -636,7 +636,11 @@
     }
     return out;
   }
-  const CONVERT={pixilate:{kind:"pixilate",from:"Normal",to:"Fairy",pct:30,drop:{stat:"spa",n:-1,rounds:3}}};
+  const CONVERT={pixilate:{kind:"pixilate",from:"Normal",to:"Fairy",pct:30,drop:{stat:"spa",n:-1,rounds:3}},
+    aerilate:{kind:"aerilate",from:"Normal",to:"Flying",pct:20,drop:{stat:"acc",n:-1,rounds:3}}};
+  /* golpe de dois tipos ao mesmo tempo: a fraqueza conta os dois e cada tipo dá o próprio STAB */
+  const DOIS_TIPOS={"sky gallop":["Electric","Flying"]};
+  const tipo2=move=>{const q=move&&!move.zBase&&DOIS_TIPOS[key(move.name)];return q?(q[0]===move.type?q[1]:q[1]===move.type?q[0]:""):"";};
   /* golpes que escolhem o próprio tipo ficam de fora */
   const SELF_TYPE=/^(struggle|weather ball|terrain pulse|tera blast|tera starstorm|hidden power|judgment|multi-attack|techno blast|natural gift|revelation dance)$/;
   /* o golpe como ele sai com a Ability: usado pelo motor, pelo botão e pelo computador */
@@ -800,6 +804,8 @@
   /* Abilities com regras que não cabem nos padrões acima. O motor lê
      estas marcações em pontos específicos da batalha. */
   const SPECIAL={
+    // atributo reduzido pelo inimigo: +2 Attack por 2 rodadas e +1 dado nos físicos do turno
+    "defiant":a=>{a.defiant=true;a.notes=[];},
     // Mega Kleavor: perigos no máximo e que ninguém retira; o +50% de Power em Rock está em FORCA
     "scorching rocks":a=>{a.hazFixo=true;a.notes=[];},
     "sharpness":a=>{a.notes=[];},"strong jaw":a=>{a.notes=[];},
@@ -814,6 +820,9 @@
     // abaixo de 50% do HP, uma vez por batalha e até o fim dela: −1 QD recebido e Defense não cai
     "sand core":a=>{a.sandCore=true;a.lowHp=null;a.dmgTaken=[];a.notes=[];},
     // +1 Defense a cada golpe físico; +1 QD em Water na chuva ou em água profunda
+    // contato sofrido: +1 Defense (até +3); Water +5 fixo na chuva ou em água profunda;
+    // golpe Dark de contato com +2 Defense ou mais: +12 fixo e gasta os estágios de Defense
+    "abyssal reef":a=>{a.hurtStage={cat:"physical",stat:"def",n:1,cap:3,contato:true};a.deepBoost={type:"Water",dice:0,flat:5};a.reef={type:"Dark",min:2,flat:12};a.hitBack=[];a.weatherBoost=[];a.dmgBoost=[];a.scale=[];a.notes=[];},
     "pressure reef":a=>{a.hurtStage={cat:"physical",stat:"def",n:1};a.deepBoost={type:"Water",dice:1};a.weatherBoost=[];a.notes=[];},
     // sem críticos, −5 em golpe super efetivo e metade dos dados no primeiro golpe físico da batalha
     "battle armor":a=>{a.noCrit=true;a.seFlat=5;a.plate=true;a.notes=[];},
@@ -843,7 +852,7 @@
   const tiravel=it=>!!it?.name&&(!/(?:[a-z]ite(?: [xyz])?|ium z)$/i.test(String(it.name).trim())||/^eviolite$/i.test(String(it.name).trim()));
   /* usos por batalha dos golpes de cura: 100% da Vida = 1, a partir de 50% = 3, menos = 5. Roubo de vida e cura passiva não têm limite. */
   const curaUsos=m=>{const fx=m?.fx||parseMove(m);if(!fx||String(m?.category||"").toLowerCase()!=="status")return 0;return fx.rest||fx.heal>=100?1:fx.heal>=50||fx.mech?.wish?3:fx.heal>0?5:0;};
-  const api={curaUsos,forca,forcaPct,tiravel,highStat,convertMove,domainTypes,parseScale,parseEntryTurn,canon,moveCond,MECHANICS,parseMove,parseAbility,parseStages,statusKeys,weatherKey,STAT_LABEL,STATUS_LABEL,WEATHER_LABEL,TERRAIN_LABEL,TERRAIN_MOVES,key,SEMI_HIT,MECH};
+  const api={tipo2,curaUsos,forca,forcaPct,tiravel,highStat,convertMove,domainTypes,parseScale,parseEntryTurn,canon,moveCond,MECHANICS,parseMove,parseAbility,parseStages,statusKeys,weatherKey,STAT_LABEL,STATUS_LABEL,WEATHER_LABEL,TERRAIN_LABEL,TERRAIN_MOVES,key,SEMI_HIT,MECH};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;
   else root.hhArenaRules=api;
 })(typeof window!=="undefined"?window:globalThis);

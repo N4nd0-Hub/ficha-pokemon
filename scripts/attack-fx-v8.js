@@ -38,6 +38,11 @@
     laco:{p:["kk...kk","kpkkkpk","kppwppk","kpkkkpk","kk...kk"],c:{k:"#8c1460",p:"#ff9cd8",w:"#ffffff"}},
     estrela:{p:["..w..",".wpw.","wpppw",".wpw.","..w.."],c:{w:"#ffffff",p:"#ff9cd8"}},
     notar:{p:["..pp","..kp","..k.","ppk.","ppk."],c:{p:"#ff9cd8",k:"#ff4cac"}},
+    pena:{p:["....ww","..wwbk",".wbbk.","wbbk..","bk....","k....."],c:{w:"#ffffff",b:"#a4dcff",k:"#3f9cf0"}},
+    penac:{p:["..w",".wb","wb.","k.."],c:{w:"#ffffff",b:"#a4dcff",k:"#3f9cf0"}},
+    brisa:{p:[".www.","....w","wwww."],c:{w:"#d8f2ff"}},
+    penona:{p:[".......kk",".....kkwk","...kkwwbk","..kwwbbk.",".kwbbbk..",".kbbbk...","kbkkk....","kk......."],c:{k:"#1c4a94",w:"#ffffff",b:"#a4dcff"}},
+    nuvem:{p:["..kkk...",".kwwwkk.","kwwwwwbk","kbwwwbbk",".kkkkkk."],c:{k:"#1c4a94",w:"#ffffff",b:"#a4dcff"}},
     note:{p:[".kk","..k","kkk","kk."],c:{k:"#ffffff"}}
   };
   const st=new WeakMap();let live=new Set(),raf=0,last=0;
@@ -96,7 +101,8 @@
   }
 
   /* ---------- Pixilate: golpes Normal que viraram Fairy ---------- */
-  const PX=["#8c1460","#ff4cac","#ff9cd8","#ffffff"],DOCE=["coracao","estrela","heart","star","laco"];
+  /* cada Ability que converte tem o próprio tema: cores, partículas e formas */
+  const tema=(PX,DOCE,CL,ESC,G1,G2,NOTA)=>{
   const doce=(s,x,y,n,sp=1.4,up=.5)=>{for(let i=0;i<n;i++){const a=R(0,6.3),v=R(.4,sp);part(s,{x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-up,g:.015,fric:.975,life:RI(24,44),kind:DOCE[i%5]});}};
   /* a energia sai bege, como Normal, e se tinge de rosa em volta de quem ataca */
   function converte(s,A,dur){const N=["#c6c6a7","#f0f0e0"];
@@ -109,10 +115,10 @@
     // Hyper Beam e outros raios: feixe largo com duas fitas em espiral
     if(/beam|cannon|laser|\bray\b/.test(n)){
       const w=4.6*K,D=980;
-      add(s,D+120,(c,p)=>{c.globalAlpha=.3*Math.sin(Math.min(1,p*1.1)*Math.PI);c.fillStyle="#5c0c44";c.fillRect(0,0,s.W,s.H);},pre-60);
-      add(s,D,(c,p,now)=>{const g=Math.min(1,p/.16),f=p>.8?1-(p-.8)/.2:1,N=Math.ceil(dist*g),T=now/1000,fita=(fase,frente)=>{for(let i=0;i<=N;i++){const h=i*.13-T*15+fase;if((Math.cos(h)>0)!==frente)continue;const q=Math.sin(h)*(w+4.5*K)*f,x=A.x+dx*i/dist+nx*q,y=A.y+dy*i/dist+ny*q;px(c,x-1,y-1,PX[0],.9,3,3);px(c,x-1,y,fase?"#ffd4f0":PX[1],1,2,2);}};
+      add(s,D+120,(c,p)=>{c.globalAlpha=.3*Math.sin(Math.min(1,p*1.1)*Math.PI);c.fillStyle=ESC;c.fillRect(0,0,s.W,s.H);},pre-60);
+      add(s,D,(c,p,now)=>{const g=Math.min(1,p/.16),f=p>.8?1-(p-.8)/.2:1,N=Math.ceil(dist*g),T=now/1000,fita=(fase,frente)=>{for(let i=0;i<=N;i++){const h=i*.13-T*15+fase;if((Math.cos(h)>0)!==frente)continue;const q=Math.sin(h)*(w+4.5*K)*f,x=A.x+dx*i/dist+nx*q,y=A.y+dy*i/dist+ny*q;px(c,x-1,y-1,PX[0],.9,3,3);px(c,x-1,y,fase?CL:PX[1],1,2,2);}};
         fita(0,false);fita(Math.PI,false);
-        for(let i=0;i<=N;i++){const x=A.x+dx*i/dist,y=A.y+dy*i/dist,ab=Math.min(1,.35+i/(9*K)),ww=Math.max(1,(w*ab+Math.sin(i*.34-T*34)*1.3)*f);for(let k=-Math.ceil(ww);k<=ww;k++){const e=Math.abs(k)/ww;px(c,x+nx*k,y+ny*k,e<.36?PX[3]:e<.62?"#ffd4f0":e<.84?PX[2]:PX[1],e>.93?.7:1);}
+        for(let i=0;i<=N;i++){const x=A.x+dx*i/dist,y=A.y+dy*i/dist,ab=Math.min(1,.35+i/(9*K)),ww=Math.max(1,(w*ab+Math.sin(i*.34-T*34)*1.3)*f);for(let k=-Math.ceil(ww);k<=ww;k++){const e=Math.abs(k)/ww;px(c,x+nx*k,y+ny*k,e<.36?PX[3]:e<.62?CL:e<.84?PX[2]:PX[1],e>.93?.7:1);}
           const b=(i-T*170)%46;if(b>-3&&b<0)for(let k=-Math.ceil(ww);k<=ww;k++)px(c,x+nx*k,y+ny*k,PX[3],.9);}
         fita(0,true);fita(Math.PI,true);
         for(let j=0;j<3;j++){const u=(T*2.6+j/3)%1;ring(c,A.x,A.y,4+u*A.s*.42,3+u*A.s*.42,PX[j%2?1:2],(1-u)*f);}
@@ -123,24 +129,37 @@
     }
     // voz e som: ondas rosa com notas
     if(/voice|boomburst|sing|round|echo|uproar|screech|roar|sound|song|snore|howl|chatter/.test(n)){
-      const an=Math.atan2(dy,dx);for(let i=0;i<7;i++)add(s,620,(c,p)=>{const r=4+p*(dist+A.s*.4),ab=.5+.22*Math.sin(i);const gr=Math.round(4+3*K);for(let k=0;k<gr;k++)for(let a=-ab;a<=ab;a+=1.1/Math.max(6,r)){const q=r-k*1.4+Math.sin(a*16+p*20)*2.2;if(q<2)continue;const e=k/gr;px(c,A.x+Math.cos(an+a)*q,A.y+Math.sin(an+a)*q,e<.2?PX[3]:e<.5?(i%2?"#ffd4f0":PX[2]):e<.8?PX[1]:PX[0],(1-p*.5)*(e>.8?.5:.92),2,2);}},pre+i*85);
-      add(s,900,(c,p)=>{if(Math.random()<.6){const t=R(.1,.9);part(s,{x:A.x+dx*t+nx*R(-14,14),y:A.y+dy*t+ny*R(-14,14),vx:dx/dist*R(.4,1.2),vy:-R(.2,.8),life:RI(18,30),kind:Math.random()<.6?"notar":DOCE[RI(0,3)]});}},pre);
+      const an=Math.atan2(dy,dx);for(let i=0;i<7;i++)add(s,620,(c,p)=>{const r=4+p*(dist+A.s*.4),ab=.5+.22*Math.sin(i);const gr=Math.round(4+3*K);for(let k=0;k<gr;k++)for(let a=-ab;a<=ab;a+=1.1/Math.max(6,r)){const q=r-k*1.4+Math.sin(a*16+p*20)*2.2;if(q<2)continue;const e=k/gr;px(c,A.x+Math.cos(an+a)*q,A.y+Math.sin(an+a)*q,e<.2?PX[3]:e<.5?(i%2?CL:PX[2]):e<.8?PX[1]:PX[0],(1-p*.5)*(e>.8?.5:.92),2,2);}},pre+i*85);
+      add(s,900,(c,p)=>{if(Math.random()<.6){const t=R(.1,.9);part(s,{x:A.x+dx*t+nx*R(-14,14),y:A.y+dy*t+ny*R(-14,14),vx:dx/dist*R(.4,1.2),vy:-R(.2,.8),life:RI(18,30),kind:Math.random()<.6?NOTA:DOCE[RI(0,3)]});}},pre);
       return pre+760;
     }
     // estrelas e golpes espalhados
     if(/swift|star|spike|spit|swarm|barrage|gem/.test(n)||styleOf("Normal",o.move)==="wide"){
-      for(let i=0;i<22;i++){const off=R(-1,1)*A.s*.7,gd=i%3!==2;add(s,500,(c,p)=>{const t=ease(p),q=at(t),arc=Math.sin(t*Math.PI)*off;for(let j=1;j<15;j++){const u=Math.max(0,t-j*.014),z=at(u),ar=Math.sin(u*Math.PI)*off;px(c,z.x+nx*ar,z.y+ny*ar,PX[j<4?3:j<9?2:1],1-j/15,2,j<8?3:2);}spr(c,gd?"estrelona":"coracao",q.x+nx*arc,q.y+ny*arc,1,Math.floor(p*12+i)%2===0);},pre+i*24);}
+      for(let i=0;i<22;i++){const off=R(-1,1)*A.s*.7,gd=i%3!==2;add(s,500,(c,p)=>{const t=ease(p),q=at(t),arc=Math.sin(t*Math.PI)*off;for(let j=1;j<15;j++){const u=Math.max(0,t-j*.014),z=at(u),ar=Math.sin(u*Math.PI)*off;px(c,z.x+nx*ar,z.y+ny*ar,PX[j<4?3:j<9?2:1],1-j/15,2,j<8?3:2);}spr(c,gd?G1:G2,q.x+nx*arc,q.y+ny*arc,1,Math.floor(p*12+i)%2===0);},pre+i*24);}
       return pre+640;
     }
     // o resto: esfera rosa com cauda de fita
-    const r=Math.round(5*K);add(s,460,(c,p)=>{const e=easeIn(p),q=at(e);for(let j=26;j>0;j--){const t=Math.max(0,e-j*.012),z=at(t);for(const d of [-1,1]){const h=Math.sin(j*.45-p*24)*d*(r*.9)*(1-j/40);px(c,z.x+nx*h,z.y+ny*h,d>0?PX[1]:"#ffd4f0",1-j/28,2,2);}}
+    const r=Math.round(5*K);add(s,460,(c,p)=>{const e=easeIn(p),q=at(e);for(let j=26;j>0;j--){const t=Math.max(0,e-j*.012),z=at(t);for(const d of [-1,1]){const h=Math.sin(j*.45-p*24)*d*(r*.9)*(1-j/40);px(c,z.x+nx*h,z.y+ny*h,d>0?PX[1]:CL,1-j/28,2,2);}}
       disc(c,q.x,q.y,r+2,PX[0],.9);disc(c,q.x,q.y,r+1,PX[1],1);disc(c,q.x-1,q.y-1,r*.7,PX[2],1);disc(c,q.x-r*.3,q.y-r*.35,r*.32,PX[3],1);if(Math.random()<.7)part(s,{x:q.x+R(-3,3),y:q.y+R(-3,3),vy:-R(.1,.5),life:RI(14,26),kind:DOCE[RI(0,4)]});},pre);
     return pre+480;
+  }
+  return {PX,CL,doce,converte,cast:castPixi};
+  };
+  const TEMA={pixilate:tema(["#8c1460","#ff4cac","#ff9cd8","#ffffff"],["coracao","estrela","heart","star","laco"],"#ffd4f0","#5c0c44","estrelona","coracao","notar"),
+    aerilate:tema(["#1c4a94","#3f9cf0","#a4dcff","#ffffff"],["pena","penac","brisa","feather","penac"],"#d8f2ff","#0c2c5c","penona","nuvem","brisa")};
+  /* Sky Gallop: marcas de casco elétricas pelo ar e penas caindo */
+  const casco=(c,x,y,a,k)=>{const F=["..kkkk..",".kwyyyk.","kwyyyyyk","kwyk.kyk","kyyk.kyk","kyyk.kyk","kyyk.kyk",".kk...k."],C={w:"#ffffff",y:k%2?"#ffd23f":"#8fd8ff",k:k%2?"#7a4c00":"#123c78"};F.forEach((l,j)=>[...l].forEach((q,i)=>{if(q!==".")px(c,x+i-4,y+j-4,C[q],a,1,1);}));};
+  function galope(s,A,B){
+    const n=7,X=(B.x-A.x)*.8,Y=(B.y-A.y)*.8,q=t=>({x:A.x+X*t,y:A.y+Y*t-Math.sin(t*Math.PI)*A.s*.34});
+    for(let i=0;i<n;i++){const t=(i+.5)/n,z=q(t),dy=(i%2?1:-1)*A.s*.07;
+      add(s,520,(c,p)=>{const f=p<.6?1:1-(p-.6)/.4;casco(c,z.x,z.y+dy,f,i);if(p<.35)ring(c,z.x,z.y+dy,3+p*26,2+p*13,"#fff27a",1-p*2.6);},60+i*52);
+      setTimeout(()=>{spray(s,z.x,z.y+dy,6,["#fff27a","#ffffff","#ffd23f"],{sp:1.7});part(s,{x:z.x,y:z.y,vx:R(-.4,.4),vy:.3,g:.015,fric:.97,life:RI(30,46),kind:i%2?"pena":"feather"});},60+i*52);}
+    add(s,560,(c,p)=>{const g=Math.min(1,p/.72),f=p>.72?1-(p-.72)/.28:1;let u=q(0);for(let i=1;i<=26*g;i++){const v=q(i/26),j=R(-3,3);line(c,u.x,u.y+1,v.x,v.y+j+1,"#a07800",f*.8,4);line(c,u.x,u.y,v.x,v.y+j,"#ffd23f",f,3);line(c,u.x,u.y,v.x,v.y+j,"#ffffff",f,1);u={x:v.x,y:v.y+j};}},40);
   }
   /* ---------- golpe especial ---------- */
   function cast(field,o){
     if(RM())return 300;
-    if(o.conv==="pixilate")return castPixi(field,o);
+    if(TEMA[o.conv])return TEMA[o.conv].cast(field,o);
     const s=get(field),type=o.type||"Normal",C=col(type),A=P(s,o.from),B=P(s,o.to),sty=styleOf(type,o.move);
     const dx=B.x-A.x,dy=B.y-A.y,dist=Math.hypot(dx,dy),nx=-dy/dist,ny=dx/dist,K=Math.max(1,Math.min(2.4,A.s/38));
     const at=(t)=>({x:A.x+dx*t,y:A.y+dy*t});
@@ -230,9 +249,10 @@
   /* ---------- investida física: rastro ---------- */
   function dash(field,o){
     if(RM())return;
-    const pixi=o.conv==="pixilate",s=get(field),C=pixi?PX:col(o.type),A=P(s,o.from),B=P(s,o.to);
+    const th=TEMA[o.conv],pixi=!!th,s=get(field),C=pixi?th.PX:col(o.type),A=P(s,o.from),B=P(s,o.to);
     // investida convertida: duas fitas rosa acompanham o corpo
-    if(pixi){converte(s,A,200);const X=(B.x-A.x)*.6,Y=(B.y-A.y)*.6;add(s,620,(c,p)=>{const f=p>.6?1-(p-.6)/.4:1,g=Math.min(1,p/.45);for(let i=0;i<46;i++){const t=i/46*g;for(const d of [-1,1]){const h=Math.sin(t*13-p*12)*d*A.s*.2;px(c,A.x+X*t,A.y+Y*t+h,d>0?PX[1]:"#ffd4f0",f*(.35+.65*t),3,2);}}if(Math.random()<.8)part(s,{x:A.x+X*g+R(-5,5),y:A.y+Y*g+R(-A.s*.25,A.s*.25),vx:-Math.sign(X)*R(.2,.9),vy:-R(0,.4),life:RI(16,28),kind:DOCE[RI(0,4)]});},120);}
+    if(o.conv==="skygallop")return galope(s,A,B);
+    if(pixi){const PX=th.PX,CL=th.CL;th.converte(s,A,200);const X=(B.x-A.x)*.6,Y=(B.y-A.y)*.6;add(s,620,(c,p)=>{const f=p>.6?1-(p-.6)/.4:1,g=Math.min(1,p/.45);for(let i=0;i<46;i++){const t=i/46*g;for(const d of [-1,1]){const h=Math.sin(t*13-p*12)*d*A.s*.2;px(c,A.x+X*t,A.y+Y*t+h,d>0?PX[1]:CL,f*(.35+.65*t),3,2);}}if(Math.random()<.8)part(s,{x:A.x+X*g+R(-5,5),y:A.y+Y*g+R(-A.s*.25,A.s*.25),vx:-Math.sign(X)*R(.2,.9),vy:-R(0,.4),life:RI(16,28),kind:DOCE[RI(0,4)]});},120);}
     add(s,420,(c,p)=>{const k=p<.55?p/.55:1-(p-.55)/.45,x=A.x+(B.x-A.x)*.55*k,y=A.y+(B.y-A.y)*.55*k;
       for(let i=0;i<6;i++){const t=i/6;px(c,x-(B.x-A.x)*.08*t+R(-1,1),y+R(-A.s*.25,A.s*.25),C[i%2?2:3],(1-t)*.7*Math.sin(p*Math.PI),3,1);}},80);
   }
@@ -240,11 +260,13 @@
   /* ---------- impacto ---------- */
   function impact(field,o){
     if(RM())return;
-    const pixi=o.conv==="pixilate",s=get(field),type=o.type||"Normal",C=pixi?PX:col(type),T=P(s,o.at),big=!!o.big,n=String(o.move||"").toLowerCase();
+    const th=TEMA[o.conv],pixi=!!th,s=get(field),type=o.type||"Normal",C=pixi?th.PX:col(type),T=P(s,o.at),big=!!o.big,n=String(o.move||"").toLowerCase();
     const x=T.x,y=T.y,sz=T.s;
-    if(pixi){doce(s,T.x,T.y,big?30:20,big?2.6:2);add(s,560,(c,p)=>{for(let i=0;i<3;i++){const r=(3+p*T.s*(.45+i*.16));ring(c,T.x,T.y,r,r*.75,PX[1+i],1-p,i===1?6:0,p*4*(i%2?1:-1));}});
+    if(o.conv==="skygallop"){spray(s,x,y,big?30:20,["#fff27a","#ffffff","#a4dcff"],{sp:2.8});for(let i=0;i<9;i++){const a=R(0,6.3);part(s,{x,y,vx:Math.cos(a)*1.6,vy:Math.sin(a)*1.4-.4,g:.02,fric:.95,life:RI(24,38),kind:i%2?"pena":"penac"});}add(s,420,(c,p)=>{for(const d of [-1,1])casco(c,x+d*sz*.14,y+d*2,1-p,d+2);ring(c,x,y,4+p*sz*.7,3+p*sz*.42,"#a4dcff",1-p,5,p*5);});}
+    if(pixi){const PX=th.PX;th.doce(s,T.x,T.y,big?30:20,big?2.6:2);add(s,560,(c,p)=>{for(let i=0;i<3;i++){const r=(3+p*T.s*(.45+i*.16));ring(c,T.x,T.y,r,r*.75,PX[1+i],1-p,i===1?6:0,p*4*(i%2?1:-1));}});
+      if(o.conv==="aerilate")add(s,520,(c,p)=>{const f=p>.6?1-(p-.6)/.4:1;for(let k=0;k<3;k++)for(let i=0;i<34;i++){const t=i/34,a=t*5.2+k*2.09-p*9,q=T.s*.52*t*Math.min(1,p*2.4);px(c,T.x+Math.cos(a)*q,T.y+Math.sin(a)*q*.8,PX[t<.35?3:t<.7?2:1],f*(1-t*.3),2,2);}});
       // coração que cresce no alvo
-      add(s,460,(c,p)=>{const z=T.s*.017*(p<.4?p/.4*1.25:1.25-(p-.4)*.3),f=p>.6?1-(p-.6)/.4:1;for(let y=-14;y<=14;y++)for(let q=-15;q<=15;q++){const u=q/12,v=-y/12+.15,e=(u*u+v*v-1)**3-u*u*v*v*v;if(e<0){const b=(u*u+v*v-.72)**3-u*u*v*v*v>0;px(c,T.x+q*z,T.y+y*z,b?PX[1]:u<-.3&&v>.4?PX[3]:PX[2],f*(b?1:.55),Math.ceil(z),Math.ceil(z));}}});}
+      else add(s,460,(c,p)=>{const z=T.s*.017*(p<.4?p/.4*1.25:1.25-(p-.4)*.3),f=p>.6?1-(p-.6)/.4:1;for(let y=-14;y<=14;y++)for(let q=-15;q<=15;q++){const u=q/12,v=-y/12+.15,e=(u*u+v*v-1)**3-u*u*v*v*v;if(e<0){const b=(u*u+v*v-.72)**3-u*u*v*v*v>0;px(c,T.x+q*z,T.y+y*z,b?PX[1]:u<-.3&&v>.4?PX[3]:PX[2],f*(b?1:.55),Math.ceil(z),Math.ceil(z));}}});}
     // estrela de impacto
     const KK=Math.max(1,Math.min(2.4,sz/38));
     add(s,big?420:340,(c,p)=>{const r=(5+Math.sqrt(p)*sz*(big?.5:.38));for(let i=0;i<12;i++){const a=i/12*Math.PI*2+.2,l=i%2?r*.55:r;line(c,x+Math.cos(a)*l*.35,y+Math.sin(a)*l*.35,x+Math.cos(a)*l,y+Math.sin(a)*l,i%2?C[2]:C[3],1-p,i%2?1:Math.round(KK));}
@@ -285,9 +307,20 @@
   /* ---------- golpe de status: coluna de energia ---------- */
   function status(field,o){
     if(RM())return;
-    const pixi=o.conv==="pixilate",s=get(field),C=pixi?PX:col(o.type),A=P(s,o.at);if(pixi){converte(s,A,380);doce(s,A.x,A.y,12,1.1,.8);}
+    const th=TEMA[o.conv],pixi=!!th,s=get(field),C=pixi?th.PX:col(o.type),A=P(s,o.at);if(pixi){th.converte(s,A,380);th.doce(s,A.x,A.y,12,1.1,.8);}
     add(s,800,(c,p)=>{for(let i=0;i<2;i++){const k=(p+i*.5)%1;ring(c,A.x,A.y+A.s*.4-k*A.s*.9,A.s*.4*(1-k*.4),A.s*.15*(1-k*.4),C[i?2:1],(1-k)*.8,3,p*6);}
       if(Math.random()<.8)part(s,{x:A.x+R(-A.s*.35,A.s*.35),y:A.y+A.s*.4,vy:-R(.6,1.4),life:RI(16,26),c:C[RI(1,3)],kind:o.type==="Fairy"?"star":"dot",size:RI(1,2)});});
   }
-  window.hhAttackFx={cast,impact,dash,status,styleOf};
+  /* entrada do Raikirin: três raios caem, os cascos riscam o chão e as penas descem */
+  function raikirin(field,o){
+    if(RM())return;const s=get(field),A=P(s,o.at),pe=A.y+A.s*.42;
+    for(let k=0;k<3;k++){const dl=k*130,x0=A.x+[-.35,.4,0][k]*A.s,seg=[];let x=x0+R(-14,14);for(let i=0;i<=12;i++){seg.push([i===12?x0:x+=R(-6,6),pe*i/12]);}
+      add(s,k===2?460:300,(c,p)=>{const f=p<.5?1:1-(p-.5)*2,g=Math.min(12,Math.ceil(p*40));for(let i=0;i<g;i++){const a=seg[i],b=seg[i+1]||seg[i];line(c,a[0]-1,a[1],b[0]-1,b[1],"#a07800",f*.8,k===2?4:3);line(c,a[0],a[1],b[0],b[1],"#ffd23f",f,k===2?3:2);line(c,a[0],a[1],b[0],b[1],"#ffffff",f,1);if(i%4===2)line(c,a[0],a[1],a[0]+(i%8<4?9:-9),a[1]+8,"#fff27a",f*.8,1);}},dl);
+      setTimeout(()=>spray(s,x0,pe,k===2?26:12,["#fff27a","#ffffff","#ffd23f","#a4dcff"],{sp:2.6,up:1,g:.09}),dl+90);}
+    add(s,170,(c,p)=>{c.globalAlpha=.4*(1-p);c.fillStyle="#fffbe0";c.fillRect(0,0,s.W,s.H);},270);
+    for(let i=0;i<8;i++){const a=i/8*Math.PI*2,x=A.x+Math.cos(a)*A.s*.55,y=pe+Math.sin(a)*A.s*.15;add(s,560,(c,p)=>casco(c,x,y,p<.5?1:2-p*2,i),380+i*45);}
+    add(s,620,(c,p)=>{for(let i=0;i<3;i++)ring(c,A.x,pe,6+p*A.s*(.6+i*.2),2+p*A.s*(.16+i*.05),["#ffffff","#ffd23f","#a4dcff"][i],1-p,i?6:0,p*5);},300);
+    for(let i=0;i<14;i++)setTimeout(()=>part(s,{x:A.x+R(-A.s*.7,A.s*.7),y:A.y-A.s*R(.3,.8),vx:R(-.5,.5),vy:R(.2,.5),g:.008,fric:.985,life:RI(44,70),kind:["pena","penac","feather"][i%3]}),260+i*35);
+  }
+  window.hhAttackFx={raikirin,cast,impact,dash,status,styleOf};
 })();

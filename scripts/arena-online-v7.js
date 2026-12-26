@@ -78,7 +78,7 @@
       const hs=window.hhArenaRules?.highStat||(()=>0);
       const oq=qualityOf(atk),dq=qualityOf(def),gap=oq-dq;
       const dk0=v.domain?.kind||"",dn=baseOf(v.domain?.side)===baseOf(mine),DT=(D.types||[]).map(normalizeTypeName).filter(Boolean),dt=window.hhArenaRules?.domainTypes?.(dk0,normalizeTypeName(move.type),DT,dn)||DT;
-      const cru=DT.length&&!dt.length?1:defensiveMultiplier(normalizeTypeName(move.type),dt),lente=!!A.abil?.tinted&&cru>0&&cru<1,mult=lente?Math.min(1,cru*2):cru;
+      const t2=gim.z?"":window.hhArenaRules?.tipo2?.(move)||"",cru=(DT.length&&!dt.length?1:defensiveMultiplier(normalizeTypeName(move.type),dt))*(t2&&DT.length?defensiveMultiplier(t2,DT):1),lente=!!A.abil?.tinted&&cru>0&&cru<1,mult=lente?Math.min(1,cru*2):cru;
       if(mult===0)return {label:"imune",title:"O alvo é imune a esse tipo"};
       if(D.abil?.wonder&&!A.abil?.breakImmune&&mult<=1&&!/^struggle$/i.test(move.name||""))return {label:"imune",title:`${D.abil.name}: só golpe super efetivo causa dano`};
       // vários acertos: 2–5 vira 3 fixos (5 no crítico natural), Power somado
@@ -90,10 +90,11 @@
       const mt=normalizeTypeName(move.type),tt=A.tera||gim.tera||"";
       const own=[...(A.types||[]),...(A.origTypes||[])].map(normalizeTypeName);
       const stab=dk0==="normal"&&mt!=="Normal"?0:tt===mt?2:own.includes(mt)?1:0;n+=stab;
+      const st2=t2&&dk0!=="normal"?tt===t2?2:own.includes(t2)?1:0:0;n+=st2;
       // Forge Belly / Kiln Shell: o dado a mais também aparece no botão
       if(A.abil?.shell&&!phys){const x=A.abil.dmgBoost.find(q=>q.cond.types.includes(mt)),h=v.sides[mine].team[v.sides[mine].active];if(x&&!(x.cond.overHalf&&h.hp*2<=h.maxHp))n+=x.dice;}
       const label=qd.split("+").map(x=>`${n}${x}`).join("+")+(hits>1?` ×${hits}`:"");
-      return {label,qd,mult,title:`QD ${qd}: Q${oq} do seu ${phys?"ATK":"SP.ATK"} contra Q${dq} da ${phys?"DEF":"SP.DEF"} do alvo · ${n} dado${n>1?"s":""} de Poder${solta?" (alvo com item: Power ×2)":""}${pf?` (${A.abil.name}: +${pf}% de Power)`:""}${mult>=4?" (×4: +2 dados e +2 degraus)":mult>1?" (×2: +1 dado e +1 degrau)":mult<=.25?" (×¼: −2 dados e −2 degraus)":mult<1?" (×½: −1 dado e −1 degrau)":""}${lente?` · ${A.abil.name}: ignora uma resistência`:""}${stab?" · STAB +1 dado":""}${hs(atk)?` · atributo alto +${hs(atk)} fixo`:""}${hs(def)?` · defesa alta do alvo −${hs(def)} fixo`:""}${hits>1?` · ${hits} acertos, cada um rola o próprio dano (2–5 = 3 fixos, 5 no Crítico Natural)`:""}`};
+      return {label,qd,mult,title:`QD ${qd}: Q${oq} do seu ${phys?"ATK":"SP.ATK"} contra Q${dq} da ${phys?"DEF":"SP.DEF"} do alvo · ${n} dado${n>1?"s":""} de Poder${solta?" (alvo com item: Power ×2)":""}${pf?` (${A.abil.name}: +${pf}% de Power)`:""}${mult>=4?" (×4: +2 dados e +2 degraus)":mult>1?" (×2: +1 dado e +1 degrau)":mult<=.25?" (×¼: −2 dados e −2 degraus)":mult<1?" (×½: −1 dado e −1 degrau)":""}${lente?` · ${A.abil.name}: ignora uma resistência`:""}${stab+st2?` · STAB +${stab+st2} dado${stab+st2>1?"s":""}`:""}${hs(atk)?` · atributo alto +${hs(atk)} fixo`:""}${hs(def)?` · defesa alta do alvo −${hs(def)} fixo`:""}${hits>1?` · ${hits} acertos, cada um rola o próprio dano (2–5 = 3 fixos, 5 no Crítico Natural)`:""}`};
     }catch(e){return null;}
   }
   let people={},chat=[],outgoing=null,incoming=null,myTeamCache=null;
@@ -751,6 +752,7 @@
     const events=s.events||[];
     if(initial||!B.view){if(!B.view){B.intro=true;setTimeout(()=>{if(B){B.intro=false;if(!B.playing)render(true);}},2200);}B.view=JSON.parse(JSON.stringify(s));B.view.events=[];if(events.length)pushLog(events);render();
       // Domínio invocado logo na entrada: a abertura toca depois do "VS"
+      setTimeout(()=>{const f=root.querySelector(".ar7-field");if(B&&f)for(const k of posList("p1").concat(posList("p2")))if(upPos(k)&&/^raikirin/i.test(monName(k)))try{window.hhArenaFx?.play(f,{k:"switch",side:k,to:monName(k)},{pos:posCls});}catch(e){}},2350);
       const dom=events.find(e=>e.k==="domain"&&!e.end);if(dom)setTimeout(()=>{if(B)animate(dom);},2500);
       return;}
     if(!events.length){
@@ -1118,6 +1120,8 @@
     if(a.nodeType!==b.nodeType)return false;
     if(a.nodeType!==1)return true;
     if(a.tagName!==b.tagName)return false;
+    // outro Pokémon no lugar: imagem nova, para não mostrar a antiga enquanto a nova carrega
+    if(a.tagName==="IMG"&&a.getAttribute("src")!==b.getAttribute("src")&&a.closest(".ar7-mon"))return false;
     // cartas diferentes (outro Pokémon/outra pessoa) são trocadas inteiras
     const ka=a.getAttribute("data-id")||a.getAttribute("data-idx")||"",kb=b.getAttribute("data-id")||b.getAttribute("data-idx")||"";
     return ka===kb;
@@ -2118,7 +2122,7 @@
           ${!mustSwitch&&s.forced?`<div class="ar9-forced"><p>${s.forced==="web"?`<b>${esc(mon.name)}</b> está preso nas teias e perde esta rodada.`:s.forced==="recharge"?`<b>${esc(mon.name)}</b> precisa recarregar depois do golpe forte.`:`<b>${esc(mon.name)}</b> continua o <b>${esc(s.forced)}</b>${s.semi?" (ainda invulnerável)":""}.`}</p><button type="button" class="ar7-btn primary" data-ar="move" data-idx="${s.forcedIdx??0}">▶ Continuar</button></div>`:""}
           ${mustSwitch||s.forced?"":`<div class="ar7-moves">${mon.moves.map((m0,i)=>{const zc=zOn&&engine.zMoveOk(mon,m0,g.z),m=zc?m0:(window.hhArenaRules?.convertMove?.(m0,mon.abil,normalizeTypeName(m0.type))||m0);const zOk=zOn&&engine.zMoveOk(mon,m,g.z);const rb=isRevival(m);const rbOff=rb&&(s.revivalUsed||!downOf(mine).length);
             const locked=(s.lock!=null&&s.lock!==i)||(s.encore!=null&&s.encore!==i)||s.disable===i||(s.taunt>0&&String(m.category).toLowerCase()==="status")||rbOff||(s.curas?.[i]===0&&s.lock==null&&s.encore==null);const cu=s.curas?.[i];const zp=zOk?engine.zPower(m.power):0;return `<button type="button" class="ar7-move${zOk?" zmove":""}" data-ar="move" data-idx="${i}" ${(zOn&&!zOk)||locked?"disabled":""} ${rbOff?`title="${s.revivalUsed?"Revival Blessing já foi usado nesta batalha":"Ninguém do time desmaiou"}"`:cu===0?`title="Os usos deste golpe de cura acabaram nesta batalha"`:locked?`title="Bloqueado (Choice, Encore, Disable ou Taunt)"`:""} style="--t:${typeColor(m.type)};--td:${typeDark(m.type)}" title="${esc(m.desc)}">
-            <b>${zOk?"Z-":""}${esc(m.name)}</b>${cu!=null?`<em class="ar9-spread cura" title="Usos de cura que restam nesta batalha">${cu}/${window.hhArenaRules.curaUsos(m)}</em>`:""}${D&&engine.spreadKind?.(m.name,m,v.domain)?`<em class="ar9-spread" title="Acerta ${engine.spreadKind(m.name,m,v.domain)==="all"?"todos em volta, até o parceiro":"os dois oponentes"} com ×0,75">${engine.spreadKind(m.name,m,v.domain)==="all"?"TODOS":"2 ALVOS"}</em>`:""}<small><span class="mt">${esc(m.type)}${m.conv?" ♥":""}</span><s> · </s><span class="mc">${m.category==="Physical"?"Físico":m.category==="Special"?"Especial":"Status"}</span>${(()=>{const q=m.power?qdPreview(v,B.cur,m,zOk?zp:Math.round(Number(m.power)*(1+(m.convPct||0)/100)),tgt||undefined,{z:zOk,tera:sel.gimmick==="tera"?g.tera:""}):null;const dmg=q?`<s> · </s><em class="ar9-qd${q.mult>1?" se":q.mult<1?" nve":""}" title="${esc(q.title)}">${esc(q.label)}</em>`:"";return zOk?`${dmg}<s> · </s><span class="ma">não erra</span>`:`${dmg}${m.accuracy!=null?`<s> · </s><span class="ma">${m.accuracy}%</span>`:""}`;})()}</small></button>`;}).join("")}</div>
+            <b>${zOk?"Z-":""}${esc(m.name)}</b>${cu!=null?`<em class="ar9-spread cura" title="Usos de cura que restam nesta batalha">${cu}/${window.hhArenaRules.curaUsos(m)}</em>`:""}${D&&engine.spreadKind?.(m.name,m,v.domain)?`<em class="ar9-spread" title="Acerta ${engine.spreadKind(m.name,m,v.domain)==="all"?"todos em volta, até o parceiro":"os dois oponentes"} com ×0,75">${engine.spreadKind(m.name,m,v.domain)==="all"?"TODOS":"2 ALVOS"}</em>`:""}<small><span class="mt">${esc(m.type)}${m.conv==="pixilate"?" ♥":""}</span><s> · </s><span class="mc">${m.category==="Physical"?"Físico":m.category==="Special"?"Especial":"Status"}</span>${(()=>{const q=m.power?qdPreview(v,B.cur,m,zOk?zp:Math.round(Number(m.power)*(1+(m.convPct||0)/100)),tgt||undefined,{z:zOk,tera:sel.gimmick==="tera"?g.tera:""}):null;const dmg=q?`<s> · </s><em class="ar9-qd${q.mult>1?" se":q.mult<1?" nve":""}" title="${esc(q.title)}">${esc(q.label)}</em>`:"";return zOk?`${dmg}<s> · </s><span class="ma">não erra</span>`:`${dmg}${m.accuracy!=null?`<s> · </s><span class="ma">${m.accuracy}%</span>`:""}`;})()}</small></button>`;}).join("")}</div>
           <div class="ar9-tactics">
             ${g.mega.length||g.tera||g.z?`<div class="ar9-gims" role="group" aria-label="Gimmicks (uma de cada por batalha)">
               ${g.mega.map((f,i)=>`<button type="button" class="ar9-gim mega${sel.gimmick==="mega"&&(sel.form||0)===i?" on":""}" data-ar="gim" data-v="mega" data-form="${i}" aria-pressed="${sel.gimmick==="mega"&&(sel.form||0)===i}" title="Mega Evolui antes de atacar: ${esc(f.name)} (${esc((f.types||[]).join("/"))})"><img class="ar9-zico" src="${window.hhMegaStone?.icon||"assets/items/mega-stone.png?v=2"}" alt="">${g.mega.length>1?esc(f.name):"Mega Evoluir"}</button>`).join("")}

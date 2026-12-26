@@ -264,7 +264,15 @@
         if(applied>0&&!noMirror&&!activeState(b,o).fainted&&itemOf(b,o)?.mirrorHerb){useUpItem(b,o,events,"copiou o aumento");addStage(b,o,stat,applied,events,{src:"Mirror Herb",noMirror:true});}
       }
       if(applied>0)stageHeal(b,s,idx,stat,events);
+      // Defiant: queda causada pelo inimigo. Ability e Sticky Web só valem no começo do turno seguinte
+      if(applied<0&&fromFoe&&idx===side.active&&mon.abil.defiant&&!ms.fainted){
+        if(src==="Sticky Web"||src===b.domain?.name||foesOf(b,s).some(x=>activeMon(b,x).abil?.name===src))ms.defiant=true;else defiant(b,s,events);}
       return applied;
+    }
+    function defiant(b,s,events){
+      const ms=activeState(b,s),nm=activeMon(b,s).abil.name;ms.defiant=false;ms.defiantTurn=b.turn;
+      ms.stages=ms.stages.filter(x=>!x.defiant);events.push({k:"ability",side:s,mon:activeMon(b,s).name,name:nm});
+      const n=ms.stages.length;addStage(b,s,"atk",2,events,{src:nm,rounds:2});if(ms.stages.length>n)ms.stages[ms.stages.length-1].defiant=true;
     }
     const matesUp=(b,s)=>posOf(b).filter(x=>baseOf(x)===baseOf(s)&&upAt(b,x));
     /* "aumento de Estágios cura a equipe": uma vez por ação, mesmo que ela suba vários atributos */
@@ -684,7 +692,14 @@
     const wonderBlocks=(b,atkSide,move,mult)=>{const D=abil(b,other(atkSide));return !!D.wonder&&mult<=1&&!abil(b,atkSide).breakImmune&&key(move.name)!=="struggle";};
     /* Unsealed Soul: quem teve o golpe bloqueado perde parte do HP */
     function wonderBack(b,s,tSide,events){const D=abil(b,tSide);if(!D.wonderHurt||activeState(b,s).fainted)return;events.push({k:"ability",side:tSide,mon:activeMon(b,tSide).name,name:D.name});hurt(b,s,Math.max(1,Math.floor(activeState(b,s).maxHp*D.wonderHurt)),events,D.name);}
+    /* golpe de dois tipos (Sky Gallop): multiplica a eficácia dos dois; imune a um deles, não leva nada */
     function typeMult(b,atkSide,mtype,semLente=false){
+      const t2=activeState(b,atkSide).tipo2;if(!t2||t2===mtype)return typeMult1(b,atkSide,mtype,semLente);
+      const m=typeMult1(b,atkSide,mtype,true)*typeMult1(b,atkSide,t2,true);
+      return !semLente&&abil(b,atkSide).tinted&&m>0&&m<1?Math.min(1,m*2):m;
+    }
+    const stab2=(b,s,move)=>{const t=RULES.tipo2(move);return t?stabDice(b,s,t):0;};
+    function typeMult1(b,atkSide,mtype,semLente=false){
       const defTypes=typesOf(b,other(atkSide));
       let mult=defTypes.length?rules.typeMultiplier(mtype,defTypes):1;
       if(mult===0&&itemOf(b,other(atkSide))?.ringTarget)mult=defTypes.reduce((x,t)=>{const v=rules.typeMultiplier(mtype,[t]);return x*(v===0?1:v);},1);
@@ -710,7 +725,7 @@
       if(wonderBlocks(b,atkSide,move,mult)){ev.amount=0;ev.immune=true;ev.guard=abil(b,other(atkSide)).name;return 0;}
       let base=move.zBase?zDice(power):powerDice(power);
       const bonusStat=rules.statDice(effStat(b,atkSide,physical?"atk":"spa"));
-      const sd=stabDice(b,atkSide,mtype),stab=sd>0;
+      const sd=stabDice(b,atkSide,mtype)+stab2(b,atkSide,move),stab=sd>0;
       let bonusDice=bonusStat.dice+sd,fixed=bonusStat.fixed;
       ev.stab=stab;if(sd>1)ev.tera=true;
       let add=0,pen=0;
@@ -762,6 +777,7 @@
       if(physical&&aS.swagger>0)q(A.abil.critMode?.physDice||1,`Swagger Mode +${A.abil.critMode?.physDice||1} QD`);
       if(physical&&A.abil.aerial&&aS.lastType==="Flying")q(1,`${A.abil.name} +1 QD`);
       if(physical&&(aS.status==="brn")&&!A.abil.guts){pen+=1;notes.push("Burn −1 QD");}
+      if(physical&&A.abil.defiant&&aS.defiantTurn===b.turn)q(1,`${A.abil.name} +1 QD`);
       if(physical&&A.abil.guts&&aS.status)q(1,"Guts +1 QD");
       // abilities do defensor
       {const P=A.abil?.proto;if(aS.protoOn&&P?.boost&&(!P.boost.cat||(P.boost.cat==="physical")===physical)&&(!P.boost.types?.length||P.boost.types.includes(mtype)))q(P.boost.dice,`${A.abil.name} +${P.boost.dice} QD`);}
@@ -772,7 +788,7 @@
         if(Dm.kinDice&&domKin(b,defSide))q(-Dm.kinDice,`${Dm.name} −${Dm.kinDice} QD`);}
       if(physical&&aS.tar?.dmg>0)q(-1,"Preso em Piche −1 QD");
       if(D.abil.sandCore&&dS.used.sandCore)q(-1,`${D.abil.name} −1 QD`);
-      {const w=A.abil.deepBoost;if(w&&w.type===mtype&&(b.weather?.kind==="rain"&&!umb||b.deep||b.domain?.kind==="water"))q(w.dice,`${A.abil.name} +${w.dice} QD`);}
+      {const w=A.abil.deepBoost;if(w&&w.type===mtype&&(b.weather?.kind==="rain"&&!umb||b.deep||b.domain?.kind==="water")&&w.dice)q(w.dice,`${A.abil.name} +${w.dice} QD`);}
       for(const t of D.abil.dmgTaken)if((!t.type||t.type===mtype)&&(!t.fullHp||dS.hp>=dS.maxHp))q(t.dice,`${D.abil.name} ${t.dice} QD`);
       // abilities escritas na ficha: "Moves Dark causam +1 dado da QD", "golpes físicos contra o usuário sofrem −1"
       for(const x of A.abil.dmgBoost||[])if(condOk(x.cond,b,atkSide,atkSide,move,mtype,physical))q(x.dice,`${A.abil.name} +${x.dice} QD`);
@@ -793,6 +809,8 @@
       if(A.abil.entryTurn&&aS.enteredTurn===b.turn){const e={...A.abil.entryTurn,n:Math.min(SCALE_CAP,A.abil.entryTurn.n)};if(e.kind==="step"){qs+=e.n;notes.push(`${A.abil.name} +${e.n} degrau (acabou de entrar)`);}else q(e.n,`${A.abil.name} +${e.n} QD (acabou de entrar)`);}
       // item segurado do atacante
       let flat=0;const it=itemOf(b,atkSide);
+      {const w=A.abil.deepBoost;if(w?.flat&&w.type===mtype&&(b.weather?.kind==="rain"&&!umb||b.deep||b.domain?.kind==="water")){flat+=w.flat;notes.push(`${A.abil.name} +${w.flat}`);}
+        const r=A.abil.reef;if(r&&r.type===mtype&&physical&&!it?.pads&&!(it?.punch&&isPunch(move))&&(aS.reef||stageTotal(aS,"def")>=r.min)){flat+=r.flat;aS.reef=true;notes.push(`${A.abil.name} +${r.flat}`);}}
       if(it){
         if(it.typeQD&&it.typeQD.types.includes(mtype))q(it.typeQD.n,`${it.name} +${it.typeQD.n} QD`);
         if(it.allQD)q(it.allQD,`${it.name} +${it.allQD} QD`);
@@ -870,6 +888,7 @@
       const sd=stabDice(b,atkSide,mtype);
       // STAB, clima e bônus de abilities/itens: tudo em dados da QD (o mesmo dado do golpe)
       let stab=sd?(ab==="adaptability"||sd>1?2:1):0;if(sd>1)ev.tera=true;
+      stab+=stab2(b,atkSide,move);
       count=Math.max(1,count+stab+(ex.qa||0)-(ex.qp||0)+(ex.add||0)-(ex.pen||0));
       if(plateUp(b,defSide,physical)&&count>1){count=Math.floor(count/2);ex.notes.push(`${abil(b,defSide).name} ½ dos dados`);}
       const extra=0;
@@ -986,7 +1005,7 @@
         if(aS.cnf===0)events.push({k:"statusEnd",side:s,mon:A.name,st:"cnf"});
       }
       if(b.domain?.charm&&!opt.follow&&!opt.asleepOK&&!domAlly(b,s)&&d(100)<=b.domain.charm){aS.nextDouble=null;events.push({k:"cant",side:s,mon:A.name,reason:"charm"});return;}
-      const ev={k:"move",side:s,mon:A.name,move:move.name,type:move.type,category:move.category};if(move.conv)ev.conv=move.conv;
+      const ev={k:"move",side:s,mon:A.name,move:move.name,type:move.type,category:move.category};if(move.conv)ev.conv=move.conv;aS.tipo2=RULES.tipo2(move);if(aS.tipo2)ev.type2=aS.tipo2;
       if(CB?.dbl){ev.target=tSide;if(opt.spread)ev.spread=true;if(opt.follow)ev.follow=true;}
       if(isZ){ev.z=true;ev.power=move.power;if(A.gimmick?.zTitle)ev.zTitle=A.gimmick.zTitle;}
       // item: Choice prende no golpe; Metronome conta usos seguidos
@@ -1279,8 +1298,12 @@
       if(tS.sub<=0)tS.sub=0;
       return true;
     }
+    /* Abyssal Reef: depois do golpe Dark reforçado, os estágios de Defense são gastos */
+    function gastaReef(b,s,events){const ms=activeState(b,s);if(!ms.reef)return;ms.reef=false;const n=stageTotal(ms,"def");if(n<=0)return;
+      ms.stages=ms.stages.filter(x=>x.stat!=="def");if(ms.persist)ms.persist.def=0;
+      const A=activeMon(b,s);events.push({k:"ability",side:s,mon:A.name,name:A.abil.name,text:"gastou a Defense acumulada!"},{k:"stage",side:s,mon:A.name,stat:"def",n:-n,applied:-n,total:stageTotal(ms,"def"),src:A.abil.name});}
     function afterSub(b,s,move,M,events,amount){
-      const aS=activeState(b,s);
+      const aS=activeState(b,s);gastaReef(b,s,events);
       if(move.fx.recoil&&amount>0)hurt(b,s,Math.max(1,Math.floor(amount*move.fx.recoil/100)),events,"recoil");
       if(M.recharge&&!aS.fainted)aS.recharge=true;
       if(M.halfCost&&!aS.fainted)hurt(b,s,Math.max(1,Math.ceil(aS.maxHp/2)),events,move.name);
@@ -1430,7 +1453,8 @@
         tS.hurt.any=true;if(physical)tS.hurt.phys+=amount;else tS.hurt.spec+=amount;
         if(tS.status==="slp"&&physical&&d(6)>=5){tS.status=null;tS.slp=0;events.push({k:"statusEnd",side:tSide,mon:T.name,st:"slp"});}
       }
-      // Pixilate: o 1º alvo atingido no turno perde estágio
+      gastaReef(b,s,events);
+      // Pixilate e Aerilate: o 1º alvo atingido no turno perde estágio
       {const C=move.conv&&abil(b,s).convert;if(C?.drop&&amount>0&&aS.convTurn!==b.turn){aS.convTurn=b.turn;if(!tS.fainted&&tS.hp>0)addStage(b,tSide,C.drop.stat,C.drop.n,events,{src:abil(b,s).name,rounds:C.drop.rounds,fromFoe:true});}}
       // Sharpness e Strong Jaw: o 1º alvo atingido no turno perde 1 estágio de Defense por 3 rodadas
       if(amount>0&&aS.forcaTurn!==b.turn&&RULES.forca(abil(b,s),move,mtype)?.drop){aS.forcaTurn=b.turn;if(!tS.fainted&&tS.hp>0)addStage(b,tSide,"def",-1,events,{src:abil(b,s).name,rounds:3,fromFoe:true});}
@@ -1458,7 +1482,7 @@
         lowHpCheck(b,tSide,events);
         const D=abil(b,tSide);
         if(D.plate&&physical&&amount>0&&!tS.used.plate){tS.used.plate=true;events.push({k:"ability",side:tSide,mon:T.name,name:D.name,text:"segurou o golpe, mas a couraça rachou!"});}
-        if(D.hurtStage&&amount>0&&D.hurtStage.cat===cat){events.push({k:"ability",side:tSide,mon:T.name,name:D.name});addStage(b,tSide,D.hurtStage.stat,D.hurtStage.n,events,{src:D.name});}
+        const H=D.hurtStage,aI=itemOf(b,s);if(H&&amount>0&&H.cat===cat&&!(H.contato&&(aI?.pads||aI?.punch&&isPunch(move)))&&!(H.cap&&stageTotal(tS,H.stat)>=H.cap)){events.push({k:"ability",side:tSide,mon:T.name,name:D.name});addStage(b,tSide,H.stat,H.n,events,{src:D.name,cap:H.cap||null});}
       }
       // ability do atacante ao acertar
       for(const h of A.abil.onHit){
@@ -1711,6 +1735,7 @@
         if(!finish(b,events))settle(b,events,false);
         floorClear(b);b.events=events;return events;
       }
+      for(const s of POS)if(activeState(b,s).defiant&&!activeState(b,s).fainted)defiant(b,s,events);
       const ties={};POS.forEach(x=>{ties[x]=rand();});
       // ações forçadas: recarga, segundo turno de Fly/Dig/Solar Beam e Encore
       for(const s of POS){

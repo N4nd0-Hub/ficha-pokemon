@@ -91,9 +91,10 @@
     // com Tera ligada, os tipos originais continuam dando STAB
     const sn=tera?.active?tera.snapshot:null;
     const types=[p?.type1,p?.type2,sn?.type1,sn?.type2].map(normType).filter(Boolean);
-    if(!types.includes(type))return 0;
+    const t2=window.hhArenaRules?.tipo2?.({name:m?.name,type})||"",mais=t2&&types.includes(t2)?1:0;
+    if(!types.includes(type))return mais;
     void bpDice;
-    return hasAbility(p,"Adaptability")?2:1;
+    return (hasAbility(p,"Adaptability")?2:1)+mais;
   }
 
   /* Perfil completo do golpe, ou null para golpes sem dano. */
