@@ -106,7 +106,7 @@
       return {hp,maxHp:hp,fainted:false,status:null,slp:0,tox:0,cnf:0,stages:[],persist:{},crit:0,
         flinch:false,enteredTurn:1,lastMove:"",lastType:"",fury:0,swagger:0,nextPhys:0,nextDouble:null,nextHalf:false,
         hurt:{phys:0,spec:0,any:false},used:{},protectStreak:0,abilStages:[],evadeStreak:0,part:false,itemGone:false,lock:null,metro:{k:"",n:0},
-        semi:null,charge:null,recharge:false,sub:0,destiny:false,perish:0,cursed:false,seeded:null,taunt:0,encore:null,disable:null,yawn:0,lastIdx:-1,baton:false};
+        semi:null,charge:null,recharge:false,sub:0,destiny:false,perish:0,cursed:false,seeded:null,taunt:0,encore:null,disable:null,yawn:0,tar:null,lastIdx:-1,baton:false};
     }
     function newBattle({id,format,p1,p2,damage:dmgMode,slots,endless,deep}){
       const side=(info)=>({id:info.id,name:info.name,active:0,needSwitch:false,pending:null,hazards:{tspikes:0,rocks:false,spikes:0,web:false},field:{},faintedLastTurn:false,
@@ -159,7 +159,15 @@
     /* ainda tem alguém no banco para entrar? */
     const canEject=(b,s)=>benchOf(b,s).length>0&&!activeState(b,s).fainted&&!trapped(b,s);
     /* Domínio da Selva: o lado inimigo do dono não troca enquanto ele durar (quem desmaia sai normalmente) */
-    const trapped=(b,s)=>!!(b.domain?.trap&&!domAlly(b,s));
+    const trapped=(b,s)=>!!(b.domain?.trap&&!domAlly(b,s))||activeState(b,s).tar?.trap>0;
+    /* item que um golpe do inimigo consegue tirar, e a Ability que não deixa (Sticky Mud, Sticky Hold) */
+    const soltavel=(b,s)=>{const it=activeMon(b,s).item;return !activeState(b,s).itemGone&&RULES.tiravel(it)?it:null;};
+    function grudado(b,s,by,events){
+      const D=abil(b,s);if(!D.stick)return false;
+      events.push({k:"ability",side:s,mon:activeMon(b,s).name,name:D.name,text:`não deixou soltar o ${activeMon(b,s).item?.name||"item"}!`});
+      if(D.stick.spe&&by&&!activeState(b,by).fainted)addStage(b,by,"spe",-D.stick.spe,events,{src:D.name,fromFoe:true,rounds:3});
+      return true;
+    }
     const SOUND=/^(boomburst|bug buzz|chatter|clanging scales|clangorous soul|clangorous soulblaze|confide|disarming voice|echoed voice|eerie spell|grass whistle|growl|heal bell|hyper voice|metal sound|noble roar|overdrive|parting shot|perish song|psychic noise|relic song|roar|round|screech|sing|snarl|snore|sparkling aria|supersonic|torch song|alluring voice|uproar)$/;
     const PUNCH=/punch|^(hammer arm|ice hammer|meteor mash|sky uppercut|rage fist|headlong rush|double iron bash|plasma fists|surging strikes|wicked blow)$/;
     const grounded=(b,s)=>!!(b.domain?.groundAll&&!domAlly(b,s))||!typesOf(b,s).includes("Flying")&&key(abil(b,s).name)!=="levitate"&&!itemOf(b,s)?.groundImmune;
@@ -487,7 +495,7 @@
     function resetVolatile(ms){
       ms.stages=[];ms.cnf=0;ms.crit=0;ms.flinch=false;ms.eject=false;ms.nextAcc=0;ms.nextFirst=false;ms.fury=0;ms.swagger=0;ms.protectStreak=0;ms.abilStages=[];ms.nextDouble=null;ms.nextHalf=false;ms.evadeStreak=0;ms.lock=null;ms.metro={k:"",n:0};
       ms.webbed=false;ms.eclipse=false;ms.boosterOn=false;ms.protoOn=false;ms.protoGuardTurn=0;
-      ms.semi=null;ms.charge=null;ms.recharge=false;ms.sub=0;ms.destiny=false;ms.perish=0;ms.cursed=false;ms.seeded=null;ms.taunt=0;ms.encore=null;ms.disable=null;ms.yawn=0;ms.lastIdx=-1;ms.baton=false;
+      ms.semi=null;ms.charge=null;ms.recharge=false;ms.sub=0;ms.destiny=false;ms.perish=0;ms.cursed=false;ms.seeded=null;ms.taunt=0;ms.encore=null;ms.disable=null;ms.yawn=0;ms.tar=null;ms.lastIdx=-1;ms.baton=false;
       if(ms.status==="tox")ms.tox=1;
     }
 
@@ -738,6 +746,7 @@
         if(Dm.rainGuard&&b.weather?.kind==="rain"&&domAlly(b,defSide)&&typesOf(b,defSide).includes("Water"))q(-Dm.rainGuard,`${Dm.name} (Chuva) −${Dm.rainGuard} QD`);
         if(Dm.bastion&&physical&&domAlly(b,defSide)&&typesOf(b,defSide).includes("Rock"))q(-1,`${Dm.name} (Bastião) −1 QD`);
         if(Dm.kinDice&&domKin(b,defSide))q(-Dm.kinDice,`${Dm.name} −${Dm.kinDice} QD`);}
+      if(physical&&aS.tar?.dmg>0)q(-1,"Preso em Piche −1 QD");
       if(D.abil.sandCore&&dS.used.sandCore)q(-1,`${D.abil.name} −1 QD`);
       {const w=A.abil.deepBoost;if(w&&w.type===mtype&&(b.weather?.kind==="rain"&&!umb||b.deep||b.domain?.kind==="water"))q(w.dice,`${A.abil.name} +${w.dice} QD`);}
       for(const t of D.abil.dmgTaken)if((!t.type||t.type===mtype)&&(!t.fullHp||dS.hp>=dS.maxHp))q(t.dice,`${D.abil.name} ${t.dice} QD`);
@@ -1108,7 +1117,7 @@
         if(tk==="grassy"&&/^(earthquake|bulldoze|magnitude)$/.test(k)&&grounded(b,tSide))power=Math.floor(power/2);}
       if(M.power==="weather"&&!b.weather&&b.domain?.sand){power*=2;move={...move,type:"Rock"};}
       if(M.power==="weather"&&b.weather){power*=2;const wt={sun:"Fire",rain:"Water",sand:"Rock",hail:"Ice",snow:"Ice"}[b.weather.kind];if(wt)move={...move,type:wt};}
-      if(M.knockOff&&itemOf(b,tSide))power=Math.floor(power*1.5);
+      if(M.knockOff&&soltavel(b,tSide)){power*=2;ev.itemX2=true;}
       if(semiMult>1)power*=semiMult;
       if(move.convPct)power=Math.round(power*(1+move.convPct/100));
       if((k==="solar beam"||k==="solar blade")&&b.weather&&b.weather.kind!=="sun"){power=Math.floor(power/2);}
@@ -1317,7 +1326,7 @@
         if(M.selfStages)M.selfStages.forEach(x=>addStage(b,s,x.stat,x.n,events,{src:move.name}));
         say("Os perigos de campo foram limpos!");return true;}
       if(M.wish){if(side.wish)return fail("já há um desejo");side.wish={turns:2,amount:Math.floor(aS.maxHp/2)};say(`${A.name} fez um desejo!`);return true;}
-      if(M.swapItems){const ai=A.item&&!aS.itemGone?A.item:null,ti=T.item&&!tS.itemGone?T.item:null;if(!ai&&!ti)return fail("ninguém tem item");
+      if(M.swapItems){const ai=A.item&&!aS.itemGone?A.item:null,ti=T.item&&!tS.itemGone?T.item:null;if(!ai&&!ti)return fail("ninguém tem item");if(ti&&grudado(b,tSide,s,events)||ai&&abil(b,s).stick&&grudado(b,s,null,events))return true;
         A.item=ti?{...ti}:null;T.item=ai?{...ai}:null;aS.itemGone=false;tS.itemGone=false;aS.lock=null;tS.lock=null;say(`${A.name} trocou de item com ${T.name}!`);return true;}
       if(M.phaze){if(!forceOut(b,tSide,events,ctx))return fail("o alvo não tem quem entrar");return true;}
       if(M.growth){const n=b.weather?.kind==="sun"?2:1;addStage(b,s,"atk",n,events,{src:move.name});addStage(b,s,"spa",n,events,{src:move.name});return true;}
@@ -1447,6 +1456,10 @@
       if(amount>0&&contact&&spikes&&!aS.fainted){events.push({k:"info",text:`${A.name} se feriu nas defesas do ${spikes.n}!`});hurt(b,s,Math.max(1,Math.floor(aS.maxHp*spikes.f)),events,spikes.n);}
       if(amount>0&&aIt?.recoil&&!aS.fainted){heldSay(b,s,events,"cobrou o preço");hurt(b,s,Math.max(1,Math.floor(aS.maxHp*aIt.recoil)),events,aIt.name);}
       if(!aS.fainted)itemPinch(b,s,events);
+      // Sticky Mud: quem encosta fica Preso em Piche; outro contato só reinicia a duração
+      {const D=abil(b,tSide);if(D.tar&&contact&&amount>0&&!aS.fainted){
+        const ja=!!aS.tar,dm=/elegoop/i.test(`${T.name} ${T.species||""}`)?1:D.tar.dmg;aS.tar={dmg:dm+1,trap:D.tar.trap+1};// +1: o turno do contato não conta
+        if(!ja)events.push({k:"ability",side:tSide,mon:T.name,name:D.name,text:`${A.name} ficou Preso em Piche!`});}}
       if(tS.shellHit){tS.shellHit=false;const D=abil(b,tSide);
         if(D.shell&&D.shell.frac&&amount>0&&!aS.fainted){
           events.push({k:"ability",side:tSide,mon:T.name,name:D.name,text:"segurou parte do golpe e devolveu o calor!"});
@@ -1472,8 +1485,8 @@
       if(fainted&&tS.destiny&&!aS.fainted&&!boss(b,s)){events.push({k:"info",text:`${T.name} levou ${A.name} junto (Destiny Bond)!`});aS.hp=0;checkFaint(b,s,events);}
       if(M.recharge&&!aS.fainted)aS.recharge=true;
       if(M.halfCost&&!aS.fainted)hurt(b,s,Math.max(1,Math.ceil(aS.maxHp/2)),events,move.name);
-      if(M.knockOff&&amount>0&&!tS.fainted&&itemOf(b,tSide)){const nm=itemOf(b,tSide).name;tS.itemGone=true;events.push({k:"info",text:`${A.name} derrubou o ${nm} de ${T.name}!`});}
-      if(M.stealItem&&amount>0&&!aS.fainted&&!itemOf(b,s)&&itemOf(b,tSide)){const it=itemOf(b,tSide);A.item={...it};aS.itemGone=false;tS.itemGone=true;events.push({k:"info",text:`${A.name} roubou o ${it.name} de ${T.name}!`});}
+      if(M.knockOff&&amount>0&&!tS.fainted&&!(tS.sub>0)&&soltavel(b,tSide)&&!grudado(b,tSide,s,events)){const nm=soltavel(b,tSide).name;tS.itemGone=true;events.push({k:"info",text:`${A.name} derrubou o ${nm} de ${T.name}!`});}
+      if(M.stealItem&&amount>0&&!aS.fainted&&!itemOf(b,s)&&itemOf(b,tSide)&&soltavel(b,tSide)&&!grudado(b,tSide,s,events)){const it=itemOf(b,tSide);A.item={...it};aS.itemGone=false;tS.itemGone=true;events.push({k:"info",text:`${A.name} roubou o ${it.name} de ${T.name}!`});}
       if(M.clearHazards==="self"&&!aS.fainted){const H=b.sides[s].hazards;if(H.tspikes||H.rocks||H.spikes||H.web){H.tspikes=0;H.rocks=false;H.spikes=0;H.web=false;events.push({k:"info",text:`${A.name} limpou os perigos do seu lado!`});}}
       if(M.selfStages&&!aS.fainted)M.selfStages.forEach(x=>addStage(b,s,x.stat,x.n,events,{src:move.name}));
       if(M.phaze&&amount>0&&!tS.fainted&&tS.sub<=0)forceOut(b,tSide,events,ctx);
@@ -1588,6 +1601,7 @@
         const ms=activeState(b,s),side=b.sides[s];
         if(!ms.fainted&&ms.perish>0){ms.perish--;events.push({k:"info",text:`${activeMon(b,s).name}: contagem da Perish Song ${ms.perish}.`});if(ms.perish===0){ms.hp=0;checkFaint(b,s,events);}}
         if(side.wish){side.wish.turns--;if(side.wish.turns<=0){if(!ms.fainted){events.push({k:"info",text:"O desejo se realizou!"});heal(b,s,side.wish.amount,events,"Wish");}side.wish=null;}}
+        if(ms.tar){ms.tar.dmg=Math.max(0,ms.tar.dmg-1);ms.tar.trap=Math.max(0,ms.tar.trap-1);if(!ms.tar.dmg&&!ms.tar.trap){ms.tar=null;events.push({k:"info",text:`${activeMon(b,s).name} se soltou do piche.`});}}
         if(ms.taunt>0){ms.taunt--;if(!ms.taunt)events.push({k:"info",text:`${activeMon(b,s).name} não está mais provocado.`});}
         if(ms.encore){ms.encore.n--;if(ms.encore.n<=0)ms.encore=null;}
         if(ms.disable){ms.disable.n--;if(ms.disable.n<=0)ms.disable=null;}
@@ -1797,7 +1811,7 @@
       const side=b.sides[s],ms=activeState(b,s);
       const stg={};STAT_KEYS.forEach(k=>{const v=stageTotal(ms,k);if(v)stg[k]=v;});
       return {stg,cnf:ms.cnf>0,crit:ms.crit||0,swagger:ms.swagger>0,field:{...side.field},hazards:{...side.hazards},gim:{...side.gim},items:side.items,evadeStreak:ms.evadeStreak||0,lock:itemOf(b,s)?.choiceLock?ms.lock:null,itemGone:!!ms.itemGone,
-        semi:ms.semi||null,trapped:trapped(b,s),eclipse:!!(ms.eclipse&&b.domain?.missCrit),forced:ms.webbed&&b.domain?.entryStun&&!domAlly(b,s)?"web":ms.recharge?"recharge":ms.charge?ms.charge.name:null,forcedIdx:ms.charge?ms.charge.idx:null,sub:ms.sub||0,perish:ms.perish>0?ms.perish:0,
+        semi:ms.semi||null,trapped:trapped(b,s),tar:ms.tar?{...ms.tar}:null,eclipse:!!(ms.eclipse&&b.domain?.missCrit),forced:ms.webbed&&b.domain?.entryStun&&!domAlly(b,s)?"web":ms.recharge?"recharge":ms.charge?ms.charge.name:null,forcedIdx:ms.charge?ms.charge.idx:null,sub:ms.sub||0,perish:ms.perish>0?ms.perish:0,
         cursed:!!ms.cursed,seeded:!!ms.seeded,taunt:ms.taunt||0,encore:ms.encore?ms.encore.idx:null,disable:ms.disable?ms.disable.idx:null,yawn:ms.yawn||0,trick:b.trickRoom||0,domain:b.domain?{kind:b.domain.kind,side:b.domain.side,owner:b.domain.owner,name:b.domain.name}:null,revivalUsed:!!b.revivalUsed?.[String(s).replace(/b$/,"")]};
     }
 

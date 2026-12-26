@@ -40,10 +40,23 @@
   if(typeof oldMove==="function")window.translateMoveEffectPt=v=>fix(v)??oldMove(v);
   if(typeof oldAb==="function")window.translateAbilityTextPt=v=>fix(v)??oldAb(v);
 
+  /* textos que acompanham regra nova: Knock Off com Power dobrado e Sticky Mud com "Preso em Piche" */
+  const PICHE={t:"O piche mineral de Tartusk é mais denso e se prende violentamente a qualquer coisa que o toque. O item segurado por Tartusk não pode ser removido, roubado nem trocado. Quem acerta Tartusk com um golpe de contato fica Preso em Piche por 2 turnos: −1 dado da QD nos golpes físicos e não pode ser trocado. O efeito não acumula: outro golpe de contato só reinicia a duração.",
+    e:"O corpo de piche mineral de Elegoop gruda em tudo que encosta. O item segurado por Elegoop não pode ser removido, roubado nem trocado. Quem acerta Elegoop com um golpe de contato fica Preso em Piche por 2 turnos e não pode ser trocado; no primeiro deles, também perde 1 dado da QD nos golpes físicos. O efeito não acumula: outro golpe de contato só reinicia a duração."};
+  function atual(p){
+    let ch=false;
+    (p.moves||[]).concat(p.moveMemory||[]).forEach(m=>{if(!/^knock[ -]off$/i.test(m?.name||"")||typeof m.description!=="string")return;
+      const d=m.description.replace("O alvo derruba o item que está segurando.","Se o alvo segura um item, o Power dobra e o item cai até o fim da batalha.").replace(/Se o alvo segurar um item removível, o Power aumenta em 50%/g,"Se o alvo segurar um item removível, o Power dobra");if(d!==m.description){m.description=d;ch=true;}});
+    if(/^sticky mud$/i.test(String(p.abilityName||"").trim())&&/Prendido em Piche|piche mineral do usuário/i.test(p.abilityText||"")){
+      const n=`${p.name||""} ${p.apiData?.speciesName||""} ${p.abilityText.replace(/Em Elegoop.*$/,"")}`,k=/elegoop/i.test(n)?"e":/tartusk/i.test(n)?"t":"";
+      if(k){p.abilityText=PICHE[k];p.abilityFromSpecies=p.abilityName;ch=true;}}
+    return ch;
+  }
   /* conserta o que já está salvo: golpes e ability dos Pokémon e a enciclopédia */
   function migrate(){
     let changed=false;
     try{(state.pokemon||[]).forEach(p=>{
+      if(atual(p))changed=true;
       (p.moves||[]).forEach(mv=>{const f=fix(mv.description);if(f&&f!==mv.description){mv.description=f;changed=true;}});
       const fa=fix(p.abilityText);if(fa&&fa!==p.abilityText){p.abilityText=fa;changed=true;}
     });}catch(e){}

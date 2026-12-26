@@ -420,7 +420,7 @@
     return {name:String(name||""),onEnter:{stages:[],foeStatus:null,weather:null,terrain:null,field:null,foeAccFirstTurn:0},onHit:[],onKO:{stages:[],healPct:0,nextPhys:0},
       lowHp:null,weatherSpeed:null,weatherBoost:[],pinch:null,immune:{status:new Set(),flinch:false,powder:false,drain:false,types:new Set(),intimidate:false,statDrop:false,stats:[],teamStats:[]},stageHeal:null,wonder:false,wonderHurt:0,soulOnce:false,twin:false,breakImmune:false,
       absorb:{},onHurtContact:[],hitBack:[],dmgTaken:[],tinted:false,maxHits:false,endTurn:{stages:[],healPct:0},sturdy:false,guts:false,
-      critMode:null,aerial:false,keepOnMiss:false,ruin:[],notes:[],dmgBoost:[],guard:[],autoCrit:[],prio:[],seFlat:0,scale:[],entryTurn:null,sandCore:false,hurtStage:null,deepBoost:null,noCrit:false,plate:false,shell:null};
+      critMode:null,aerial:false,keepOnMiss:false,ruin:[],notes:[],dmgBoost:[],guard:[],autoCrit:[],prio:[],seFlat:0,scale:[],entryTurn:null,sandCore:false,hurtStage:null,deepBoost:null,noCrit:false,plate:false,shell:null,stick:null,tar:null};
   }
   const OFFICIAL={
     "intimidate":a=>a.onEnter.stages.push({who:"foe",stat:"atk",n:-1}),
@@ -808,6 +808,9 @@
     "kappa style":a=>{a.maxHits=true;a.onKO.stages=[{who:"self",stat:"acc",n:1}];},
     "aerial momentum":a=>{a.aerial=true;a.onHit=[{cond:{flinch:true},stage:{who:"self",stat:"spe",n:1,cap:3}}];},
     "blazing heart":a=>{a.onHit=[{cond:{contact:true},stage:{who:"self",stat:"atk",n:1,cap:3}},{cond:{contact:true,types:["Fire","Fighting"]},stage:{who:"self",stat:"spe",n:1}}];a.keepOnMiss=true;},
+    // piche de Elegoop e Tartusk: o item não sai, e quem encosta fica preso (o motor dá 1 turno de −1 QD em Elegoop e 2 em Tartusk)
+    "sticky mud":(a,T)=>{a.stick={spe:0};a.tar={dmg:/elegoop/i.test(T||"")&&!/tartusk|usu[áa]rio/i.test(T||"")?1:2,trap:2};a.notes=[];},
+    "sticky hold":a=>{a.stick={spe:1};a.notes=[];},
     // linha do Pupitar de Elysium: +1 dado em Fire e Steel especiais e −1d6 no primeiro golpe físico da rodada
     "forge belly":a=>{a.shell={frac:0,burn:0};a.dmgBoost=[{dice:1,cond:{cat:"special",types:["Fire","Steel"],overHalf:true}}];a.onHurtContact=[{st:"brn",chance:30}];a.hitBack=[];a.notes=[];},
     // quando a couraça segura o golpe, o atacante perde 1/16 da Vida e, se encostou, tem 40% de Burn
@@ -818,7 +821,9 @@
   /* Atributo alto: acima de 175, +5 fixo a cada 25 pontos (176, 201, 226, 251), no máximo 20.
      No Attack/Sp.Atk soma no dano; no Defense/Sp.Def tira do dano, sem passar da metade do golpe. */
   const highStat=v=>{v=Number(v)||0;return v<=175?0:Math.min(20,Math.ceil((v-175)/25)*5);};
-  const api={highStat,convertMove,domainTypes,parseScale,parseEntryTurn,canon,moveCond,MECHANICS,parseMove,parseAbility,parseStages,statusKeys,weatherKey,STAT_LABEL,STATUS_LABEL,WEATHER_LABEL,TERRAIN_LABEL,TERRAIN_MOVES,key,SEMI_HIT,MECH};
+  /* o item pode sair do Pokémon? Mega Stone e Z-Crystal não saem */
+  const tiravel=it=>!!it?.name&&(!/(?:[a-z]ite(?: [xyz])?|ium z)$/i.test(String(it.name).trim())||/^eviolite$/i.test(String(it.name).trim()));
+  const api={tiravel,highStat,convertMove,domainTypes,parseScale,parseEntryTurn,canon,moveCond,MECHANICS,parseMove,parseAbility,parseStages,statusKeys,weatherKey,STAT_LABEL,STATUS_LABEL,WEATHER_LABEL,TERRAIN_LABEL,TERRAIN_MOVES,key,SEMI_HIT,MECH};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;
   else root.hhArenaRules=api;
 })(typeof window!=="undefined"?window:globalThis);

@@ -329,7 +329,7 @@
     const own=engine.view?engine.view(b,side).lock:null;
     if(own!=null&&me.moves[own])return extra({kind:"move",idx:own});
     const fs=engine.activeState(b,foe),vida=ms.hp/Math.max(1,ms.maxHp),fvida=fs.hp/Math.max(1,fs.maxHp);
-    if(N>=4&&!b.dbl&&ms.enteredTurn<b.turn-1&&vida>.35){
+    if(N>=4&&!b.dbl&&!engine.view?.(b,side).trapped&&ms.enteredTurn<b.turn-1&&vida>.35){
       // matchup ruim: guarda o Pokémon e põe quem responde melhor
       const eu=combina(s.active,F),q=banco(F);if(q&&eu<.8&&q.v>eu*2.4&&Math.random()<.6)return {kind:"switch",idx:q.i};}
     const scored=me.moves.map((m,i)=>{
@@ -365,7 +365,7 @@
       const stab=(me.types||[]).map(rules.normalizeType).includes(mtype)?1.5:1;
       const off=engine.effStat(b,side,cat==="physical"?"atk":"spa"),def=engine.effStat(b,foe,cat==="physical"?"def":"spd");
       const acc=m.accuracy==null?1:Math.min(.9,m.accuracy/100);
-      const sc=(N>=3&&fvida<.25&&(m.priority>0||m.fx?.priority>0)?2:1)*(m.power||60)*(1+(cm.convPct||0)/100)*stab*mult*(off+40)/(def+40)*acc;
+      const sc=(N>=3&&fvida<.25&&(m.priority>0||m.fx?.priority>0)?2:1)*(m.power||60)*(m.fx?.mech?.knockOff&&!fs.itemGone&&root.hhArenaRules?.tiravel(F.item)?2:1)*(1+(cm.convPct||0)/100)*stab*mult*(off+40)/(def+40)*acc;
       return {i,sc};
     });
     const K=[2,1,2,5,12][N]||2,mx=Math.max(1,...scored.map(x=>x.sc));scored.forEach(x=>{x.sc=N===2?x.sc:x.sc/mx*10;});
