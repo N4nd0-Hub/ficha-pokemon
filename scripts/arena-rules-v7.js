@@ -235,7 +235,8 @@
     "trick room":{trickRoom:true},"tailwind":{tailwind:true},"reflect":{screen:"reflect"},"light screen":{screen:"light"},"aurora veil":{screen:"veil"},
     "brick break":{breakScreens:true},"psychic fangs":{breakScreens:true},"raging bull":{breakScreens:true},
     "stealth rock":{hazard:"rocks"},"spikes":{hazard:"spikes"},"sticky web":{hazard:"web"},
-    "rapid spin":{clearHazards:"self",selfStages:[{stat:"spe",n:1}]},"mortal spin":{clearHazards:"self"},"defog":{clearHazards:"both",clearFoeScreens:true},
+    "stone axe":{deixa:"rocks"},"ceaseless edge":{deixa:"spikes"},
+    "rapid spin":{clearHazards:"self"},"mortal spin":{clearHazards:"self"},"defog":{clearHazards:"both",clearFoeScreens:true},
     "tidy up":{clearHazards:"both",selfStages:[{stat:"atk",n:1},{stat:"spe",n:1}]},
     "smack down":{grounds:true},"thousand arrows":{grounds:true},"growth":{growth:true},
     // batalha em dupla
@@ -291,6 +292,7 @@
     // prioridade
     const pm=/prioridade\s*([+\-−–])\s*(\d)/i.exec(text)||/priority\s*([+\-−–])\s*(\d)/i.exec(text);
     fx.priority=pm?(pm[1]==="+"?1:-1)*Number(pm[2]):(PRIORITY[name]||0);
+    if(cat!=="status"&&/chance maior de (?:acerto )?cr[íi]tico/i.test(text))fx.critStage=Math.max(fx.critStage,1);
     if(HEAL50.has(name))fx.heal=50;
     if(name==="life dew"||name==="jungle healing")fx.heal=25;
     if(WEATHER_MOVES[name])fx.weather={kind:WEATHER_MOVES[name],turns:5};
@@ -639,6 +641,15 @@
   const SELF_TYPE=/^(struggle|weather ball|terrain pulse|tera blast|tera starstorm|hidden power|judgment|multi-attack|techno blast|natural gift|revelation dance)$/;
   /* o golpe como ele sai com a Ability: usado pelo motor, pelo botão e pelo computador */
   function convertMove(move,abil,type){const c=abil?.convert;return c&&move&&!move.zBase&&(type||move.type)===c.from&&!SELF_TYPE.test(key(move.name))?{...move,type:c.to,conv:c.kind,convPct:c.pct}:move;}
+  /* Abilities que só aumentam o Power de um grupo de golpes. Technician, Tough Claws e
+     Mega Launcher já entram na conta da QD; aqui ficam as outras. Vale no motor, no botão e na ficha. */
+  const CORTE=/slash|\bcut\b|blade|sword|scissor|razor|cutter|ceaseless edge|kowtow cleave|population bomb|stone axe|tachyon|behemoth|psyblade|mighty cleave|aerial ace|cross poison|psycho cut/;
+  const MORDIDA=/\bbite\b|fang|crunch|jaw lock|fishious rend/;
+  const SOM=/sound|hyper voice|boomburst|bug buzz|\bsong\b|\bvoice\b|snarl|snore|uproar|round|chatter|overdrive|clang|relic song|torch song|psychic noise|eerie spell|howl|roar\b/;
+  const FORCA={sharpness:{pct:50,re:CORTE,drop:true},"strong jaw":{pct:50,re:MORDIDA,drop:true},"punk rock":{pct:30,re:SOM},"scorching rocks":{pct:50,type:"Rock"},
+    steelworker:{pct:50,type:"Steel"},"dragon's maw":{pct:50,type:"Dragon"},transistor:{pct:50,type:"Electric"},"rocky payload":{pct:50,type:"Rock"},"fire mane":{pct:50,type:"Fire"},"water bubble":{pct:50,type:"Water"}};
+  const forca=(abil,move,type)=>{const q=FORCA[key(typeof abil==="string"?abil:abil?.name)];return q&&move&&!move.zBase&&(q.type?(type||move.type)===q.type:q.re.test(canon(move.name)))?q:null;};
+  const forcaPct=(abil,move,type)=>forca(abil,move,type)?.pct||0;
   function parseAbility(name,text){
     const a=emptyAbility(name);
     const nm=key(name);
@@ -789,6 +800,9 @@
   /* Abilities com regras que não cabem nos padrões acima. O motor lê
      estas marcações em pontos específicos da batalha. */
   const SPECIAL={
+    // Mega Kleavor: perigos no máximo e que ninguém retira; o +50% de Power em Rock está em FORCA
+    "scorching rocks":a=>{a.hazFixo=true;a.notes=[];},
+    "sharpness":a=>{a.notes=[];},"strong jaw":a=>{a.notes=[];},
     "royal field":a=>{a.onEnter.field={kind:"royal",turns:3};a.onEnter.stages=a.onEnter.stages.filter(x=>!(x.who==="foe"&&x.stat==="spe"));a.immune.powder=true;a.royal=true;},
     "command pheromone":a=>{a.onEnter.stages=[{who:"team",stat:"atk",n:1,cap:3}];a.onEnter.foeAccFirstTurn=-1;a.onKO.healPct=a.onKO.healPct||10;},
     // valem mesmo se a ficha tiver só o nome da ability, sem o texto
@@ -829,7 +843,7 @@
   const tiravel=it=>!!it?.name&&(!/(?:[a-z]ite(?: [xyz])?|ium z)$/i.test(String(it.name).trim())||/^eviolite$/i.test(String(it.name).trim()));
   /* usos por batalha dos golpes de cura: 100% da Vida = 1, a partir de 50% = 3, menos = 5. Roubo de vida e cura passiva não têm limite. */
   const curaUsos=m=>{const fx=m?.fx||parseMove(m);if(!fx||String(m?.category||"").toLowerCase()!=="status")return 0;return fx.rest||fx.heal>=100?1:fx.heal>=50||fx.mech?.wish?3:fx.heal>0?5:0;};
-  const api={curaUsos,tiravel,highStat,convertMove,domainTypes,parseScale,parseEntryTurn,canon,moveCond,MECHANICS,parseMove,parseAbility,parseStages,statusKeys,weatherKey,STAT_LABEL,STATUS_LABEL,WEATHER_LABEL,TERRAIN_LABEL,TERRAIN_MOVES,key,SEMI_HIT,MECH};
+  const api={curaUsos,forca,forcaPct,tiravel,highStat,convertMove,domainTypes,parseScale,parseEntryTurn,canon,moveCond,MECHANICS,parseMove,parseAbility,parseStages,statusKeys,weatherKey,STAT_LABEL,STATUS_LABEL,WEATHER_LABEL,TERRAIN_LABEL,TERRAIN_MOVES,key,SEMI_HIT,MECH};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;
   else root.hhArenaRules=api;
 })(typeof window!=="undefined"?window:globalThis);
