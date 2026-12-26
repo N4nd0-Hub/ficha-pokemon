@@ -570,7 +570,7 @@
           return {id:f.id,name:f.name,types:f.types,baseStats:f.baseStats,image:(f.image&&f.image.dataUrl)||'',trigger:f.trigger||{},specialRules:f.specialRules||[]};
         });
         current.triggerForms=trig;
-        if(!trig.length){current.formActive=null;current.formBaseTypes=null;}
+        if(!trig.length){if(current.formDelta)window.hhTriggerForms?.desliga(current);current.formActive=null;current.formBaseTypes=null;}
       }
       if(current && current.apiData) {
         current.apiData.gmCatalogId=species.gmId;

@@ -91,7 +91,7 @@
       const own=[...(A.types||[]),...(A.origTypes||[])].map(normalizeTypeName);
       const stab=dk0==="normal"&&mt!=="Normal"?0:tt===mt?2:own.includes(mt)?1:0;n+=stab;
       const st2=t2&&dk0!=="normal"?tt===t2?2:own.includes(t2)?1:0:0;n+=st2;
-      const ag=v.sides[mine].aegis||0;n+=ag;
+      const ag=(v.sides[mine].aegis||0)+(v.sides[mine].heroi?1:0);n+=ag;
       // Forge Belly / Kiln Shell: o dado a mais também aparece no botão
       if(A.abil?.shell&&!phys){const x=A.abil.dmgBoost.find(q=>q.cond.types.includes(mt)),h=v.sides[mine].team[v.sides[mine].active];if(x&&!(x.cond.overHalf&&h.hp*2<=h.maxHp))n+=x.dice;}
       const label=qd.split("+").map(x=>`${n}${x}`).join("+")+(hits>1?` ×${hits}`:"");
@@ -342,7 +342,7 @@
   }
   // forma por gatilho (Pokédex GM): a Arena troca sozinha quando o gatilho acontece
   async function trigFormOf(p0){
-    const f=(p0.triggerForms||[])[0];if(!f)return null;
+    const f=(p0.triggerForms||[])[0];if(!f||f.delta)return null;
     let img="";try{img=await compactImage(f.image||"");}catch(e){img=f.image||"";}
     const T=f.trigger||{};
     return {name:f.name,img,types:(f.types||[]).map(normalizeTypeName).filter(Boolean),trigger:{weather:T.weather||[],items:T.items||[],ability:!!T.ability,hpBelow:T.hpBelow||null}};
@@ -361,6 +361,8 @@
           ability:p0.abilityName||"",abilityText:String(p0.abilityText||"").slice(0,900),img:await compactImage(displayPokemonImage(p0))};
         p={...p0,name:sn.name,type1:sn.type1,type2:sn.type2,stats:sn.stats,baseStats:sn.baseStats,maxHp:sn.maxHp,abilityName:sn.abilityName,abilityText:sn.abilityText,imageUrl:sn.imageUrl||p0.imageUrl};
       }
+      // Hero Form ligada na ficha: a luta começa na Zero Form e a Ability faz a troca
+      if(p.formActive&&p.formDelta)p={...p,formActive:null,stats:window.hhTriggerForms.soma(p.stats,p.formDelta,-1),baseStats:window.hhTriggerForms.soma(p.baseStats,p.formDelta,-1)};
       if(tr?.active&&tr.snapshot)p={...p,type1:tr.snapshot.type1,type2:tr.snapshot.type2};
       let gimmick=null;try{gimmick=await gimmicksOf(p0,{...p,megaNow});}catch(e){}
       const moves=(p.moves||[]).filter(m=>m.active&&!(typeof isMoveLevelLocked==="function"&&isMoveLevelLocked(m,p0))).slice(0,5)
@@ -774,6 +776,11 @@
     if(ev.k==="reinforce")newFoe(ev);
     if(ev.k==="move"&&ev.side==="p1"&&RUN?.wild?.raid)Object.assign(RUN.wild.raid,{mv:ev.move||ev.name||"",mt:ev.type||"Normal",mk:(RUN.wild.raid.mk||0)+1});
     pushLog([ev]);
+    // Zero to Hero: o time já guarda a forma nova; na entrada ainda aparece a antiga, até o redemoinho estourar
+    if(ev.k==="switch"){const h=(s.events||[]).find(q=>q.heroi&&q.side===ev.side);if(h)B.antes={...B.antes,[ev.side]:{name:h.mon,...(h.de?{img:h.de}:{})}};if(h)new Image().src=h.img;}
+    if(ev.heroi&&B.antes?.[ev.side]){const bt=B,k=ev.side;setTimeout(()=>{if(bt.antes)delete bt.antes[k];if(B!==bt)return;
+      // troca só a imagem: redesenhar o campo agora apagaria a cena no meio
+      const im=root.querySelector(`.ar7-mon.${posCls(k)} img`);if(im&&ev.img)im.src=ev.img;setTimeout(()=>{if(B===bt)render(true);},1000);},window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?0:850);}
     const was=ev.k==="gimmick"&&ev.kind==="mega"?root.querySelector(`.ar7-mon.${posCls(ev.side)} img`)?.src:"";
     applyEventToView(ev);
     if(ev.k==="switch"){B.view.sides[ev.side].active=s.sides[ev.side].active;}
@@ -783,7 +790,7 @@
     if(ev.k==="gimmick"){const el=root.querySelector(`.ar7-mon.${posCls(ev.side)}`);
       if(ev.kind==="tera"&&window.hhTera)teraMs=teraScene(ev);
       else if(ev.kind==="mega"&&(teraMs=megaScene(ev,was))){}
-      else{el?.classList.add("ar9-evolve",ev.kind);sfx("page");}
+      else{if(!ev.heroi)el?.classList.add("ar9-evolve",ev.kind);sfx("page");}
       buzz([20,30,60]);}
     if(ev.k==="evade"&&!ev.fail){const el=root.querySelector(`.ar7-mon.${posCls(ev.side)}`);el?.classList.remove("ar9-dodge");void el?.offsetWidth;el?.classList.add("ar9-dodge");}
     const wait=animate(ev);
@@ -879,7 +886,7 @@
       sd.gim=sd.gim||{mega:null,tera:null,z:false};
       sd.gim[ev.kind]=ev.idx;
       const m=B.teams?.[ev.side]?.[ev.idx];
-      if(m&&!B.host){if(ev.kind==="mega")Object.assign(m,{name:ev.to,img:ev.img||m.img,types:ev.types,ability:ev.ability,mega:true});else if(ev.kind==="form"||ev.kind==="unform")Object.assign(m,{name:ev.to,img:ev.img||m.img,types:ev.types});else Object.assign(m,{types:ev.types,tera:ev.type});}
+      if(m&&!B.host){if(ev.kind==="mega")Object.assign(m,{name:ev.to,img:ev.img||m.img,types:ev.types,ability:ev.ability,mega:true});else if(ev.kind==="form"||ev.kind==="unform")Object.assign(m,{name:ev.to,img:ev.img||m.img,types:ev.types,...(ev.stats?{stats:ev.stats}:{})});else Object.assign(m,{types:ev.types,tera:ev.type});}
       const st=sd.team[ev.idx];if(st&&ev.maxHp){st.maxHp=ev.maxHp;st.hp=ev.hp;}
     }
     if(ev.k==="move"&&ev.z&&sd){sd.gim=sd.gim||{};sd.gim.z=true;}
@@ -2045,7 +2052,7 @@
   function hzIco(k){const u=window.hhFieldFx?.icone?.(k);return u?`<img class="hz-ico" src="${u}" alt="">`:"";}
   function monCard(side){
     const v=B.view,s=v.sides[side];if(!s||s.empty)return "";
-    const t=B.teams[baseOf(side)]||B.teams[side],m=t[s.active],st=s.team[s.active];
+    const t=B.teams[baseOf(side)]||B.teams[side],m=B.antes?.[side]?{...t[s.active],...B.antes[side]}:t[s.active],st=s.team[s.active];
     if(!m||!st)return "";
     const pc=posCls(side),cls=pc.replace("."," "),pos=pc.split(".")[0];
     const pct=hpPct(st);

@@ -428,6 +428,9 @@
         anim(p,[{transform:`translate(${x}px,-20px) rotate(0)`,opacity:0},{opacity:1,offset:.2},{transform:`translate(${x+R(-30,30)}px,${field.clientHeight*.8}px) rotate(${R(-200,200)}deg)`,opacity:0}],{duration:1300,delay:i*50});}
       label(field,{...at,y:field.clientHeight*.45},"👑 Campo Real","royal");return 1100;
     }
+    if(ev.k==="gimmick"&&ev.heroi&&window.hhAttackFx?.heroi){const pos=P(ev.side);window.hhAttackFx.heroi(field,{at:center(field,pos)});
+      monAnim(field,pos,[{opacity:1},{opacity:1,transform:"translateY(-6px)",offset:.42},{opacity:0,transform:"translateY(-14px)",offset:.55},{opacity:0}],{duration:880});
+      setTimeout(()=>{monAnim(field,pos,[{filter:"brightness(6)",transform:"translateY(-22px) scale(1.1)"},{filter:"brightness(2)",transform:"translateY(-26px) scale(1.06)",offset:.4},{filter:"none",transform:"none"}],{duration:640,easing:"ease-out"});shake(field,7);},880);return 1900;}
     if(ev.k==="switch"){const at=center(field,P(ev.side));if(/^raikirin/i.test(ev.to||"")&&window.hhAttackFx?.raikirin){window.hhAttackFx.raikirin(field,{at});monAnim(field,P(ev.side),[{opacity:0,filter:"brightness(6)",transform:"translateY(-70px)"},{opacity:1,filter:"brightness(4)",transform:"translateY(0)",offset:.35},{transform:"translateY(-9px)",filter:"brightness(1.4)",offset:.6},{transform:"none",filter:"none"}],{duration:900,easing:"cubic-bezier(.3,.8,.4,1)"});setTimeout(()=>shake(field,6),300);return 1200;}rings(l,at,{colors:["#ffffff","#ffd23f","#ff5a4d"]},2,1.2);burst(l,at,{shape:"star",colors:["#ffffff","#ffe27a"],glow:"#fff"},{n:10,size:10});return 800;}
     return 0;
   }

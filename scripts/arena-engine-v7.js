@@ -773,6 +773,7 @@
       // abilities e efeitos do atacante
       if(A.abil.pinch===mtype&&aS.hp*3<=aS.maxHp)q(1,`${A.abil.name} +1 QD`);
       if(A.abil.royal&&b.sides[atkSide].field.royal>0&&(mtype==="Bug"||mtype==="Fairy"))q(1,"Campo Real +1 QD");
+      if(aS.heroiUse)q(1,`${A.abil.name} +1 QD`);
       if(A.abil.aegis&&aS.aegisUse)q(aS.aegisUse,`${A.abil.name} +${aS.aegisUse} QD`);
       if(physical&&aS.nextPhys){q(aS.nextPhys,`${A.abil.name} +${aS.nextPhys} QD`);aS.nextPhys=0;}
       if(physical&&aS.swagger>0)q(A.abil.critMode?.physDice||1,`Swagger Mode +${A.abil.critMode?.physDice||1} QD`);
@@ -1008,6 +1009,7 @@
       if(b.domain?.charm&&!opt.follow&&!opt.asleepOK&&!domAlly(b,s)&&d(100)<=b.domain.charm){aS.nextDouble=null;events.push({k:"cant",side:s,mon:A.name,reason:"charm"});return;}
       const ev={k:"move",side:s,mon:A.name,move:move.name,type:move.type,category:move.category};if(move.conv)ev.conv=move.conv;aS.tipo2=RULES.tipo2(move);
       // Aegis Sovereign: o ataque leva todas as cargas; se errar, elas se perdem
+      if(!opt.follow){aS.heroiUse=!!aS.heroiDado&&String(move.category||"").toLowerCase()!=="status";if(aS.heroiUse)aS.heroiDado=false;}
       if(!opt.follow){aS.aegisUse=0;if(A.abil.aegis&&aS.aegis?.length&&String(move.category||"").toLowerCase()!=="status"){aS.aegisUse=aS.aegis.reduce((x,y)=>x+y,0);aS.aegis=[];}}
       if(aS.tipo2)ev.type2=aS.tipo2;
       if(CB?.dbl){ev.target=tSide;if(opt.spread)ev.spread=true;if(opt.follow)ev.follow=true;}
@@ -1606,7 +1608,17 @@
       }
     }
 
+    /* Zero to Hero: quem saiu de pé volta na Hero Form e fica nela até o fim da batalha */
+    function viraHeroi(b,s,events){
+      const side=b.sides[s],idx=side.active,ms=activeState(b,s),mon=activeMon(b,s),H=RULES.HEROI;if(!ms.heroiVem||ms.heroi||ms.fainted)return;
+      ms.heroiVem=false;ms.heroi=true;ms.heroiDado=true;
+      const stats={...mon.stats};for(const k in H.delta)stats[k]=Number(stats[k]||0)+H.delta[k];
+      const next={...mon,name:H.nome(mon.name),img:H.arte(mon.img),stats,baseName:mon.name};b.teams[s][idx]=next;
+      events.push({k:"ability",side:s,mon:mon.name,name:mon.abil.name},{k:"gimmick",kind:"form",heroi:true,side:s,idx,mon:mon.name,to:next.name,de:mon.img||"",img:next.img,types:next.types,ability:next.ability,stats,hp:ms.hp,maxHp:ms.maxHp});
+      addStage(b,s,"spe",1,events,{src:mon.abil.name});
+    }
     function applySwitch(b,s,idx,events){
+      {const m=activeMon(b,s),q=activeState(b,s);if(m.abil?.heroi&&!q.heroi&&!q.fainted&&q.hp>0&&RULES.HEROI.serve(m))q.heroiVem=true;}
       const side=b.sides[s];
       const fromMs=activeState(b,s);
       const from=activeMon(b,s).name,tired=!fromMs.fainted&&fromMs.hp>0;
@@ -1619,6 +1631,7 @@
       {const ns=activeState(b,s);
         if(pass){ns.stages=pass.stages;ns.persist=pass.persist;ns.sub=pass.sub;ns.crit=pass.crit;}
         if(side.passSub){ns.sub=side.passSub;side.passSub=0;events.push({k:"info",text:`${activeMon(b,s).name} recebeu o substituto!`});}}
+      viraHeroi(b,s,events);
       onEnter(b,s,events,false);
       // Terra Partida: quem trocou (sem ser por desmaio) paga 1/8 do HP Máximo
       {const D=b.domain;if(D?.switchHurt&&tired&&!domAlly(b,s)&&!activeState(b,s).fainted){events.push({k:"info",text:`O chão se abriu embaixo de ${activeMon(b,s).name}!`});hurt(b,s,Math.max(1,Math.floor(activeState(b,s).maxHp*D.switchHurt)),events,D.name);}}
@@ -1904,7 +1917,7 @@
     function view(b,s){
       const side=b.sides[s],ms=activeState(b,s);
       const stg={};STAT_KEYS.forEach(k=>{const v=stageTotal(ms,k);if(v)stg[k]=v;});
-      return {stg,cnf:ms.cnf>0,crit:ms.crit||0,swagger:ms.swagger>0,field:{...side.field},hazards:{...side.hazards},gim:{...side.gim},items:side.items,evadeStreak:ms.evadeStreak||0,lock:itemOf(b,s)?.choiceLock?ms.lock:null,itemGone:!!ms.itemGone,
+      return {stg,heroi:!!ms.heroiDado,cnf:ms.cnf>0,crit:ms.crit||0,swagger:ms.swagger>0,field:{...side.field},hazards:{...side.hazards},gim:{...side.gim},items:side.items,evadeStreak:ms.evadeStreak||0,lock:itemOf(b,s)?.choiceLock?ms.lock:null,itemGone:!!ms.itemGone,
         semi:ms.semi||null,curas:(activeMon(b,s).moves||[]).map(m=>curaResta(b,s,m)),aegis:abil(b,s).aegis?(ms.aegis||[]).reduce((x,y)=>x+y,0):0,trapped:trapped(b,s),tar:ms.tar?{...ms.tar}:null,eclipse:!!(ms.eclipse&&b.domain?.missCrit),forced:ms.webbed&&b.domain?.entryStun&&!domAlly(b,s)?"web":ms.recharge?"recharge":ms.charge?ms.charge.name:null,forcedIdx:ms.charge?ms.charge.idx:null,sub:ms.sub||0,perish:ms.perish>0?ms.perish:0,
         cursed:!!ms.cursed,seeded:!!ms.seeded,taunt:ms.taunt||0,encore:ms.encore?ms.encore.idx:null,disable:ms.disable?ms.disable.idx:null,yawn:ms.yawn||0,trick:b.trickRoom||0,domain:b.domain?{kind:b.domain.kind,side:b.domain.side,owner:b.domain.owner,name:b.domain.name}:null,revivalUsed:!!b.revivalUsed?.[String(s).replace(/b$/,"")]};
     }

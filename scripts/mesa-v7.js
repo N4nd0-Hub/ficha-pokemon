@@ -258,7 +258,7 @@
     const G=window.hhGmPatch,back=current,a=document.getElementById("preserveInvestedStats"),b=document.getElementById("syncCurrentStats"),old=[a?.checked,b?.checked];
     current=X;state.currentId=X.id;
     try{
-      if(X.formActive){if(X.formBaseTypes){X.type1=X.formBaseTypes[0];X.type2=X.formBaseTypes[1]||"";}X.formActive=null;X.formBaseTypes=null;}
+      if(X.formActive){if(X.formDelta)window.hhTriggerForms?.desliga(X);if(X.formBaseTypes){X.type1=X.formBaseTypes[0];X.type2=X.formBaseTypes[1]||"";}X.formActive=null;X.formBaseTypes=null;}
       clearTemporaryGimmicksForSpeciesChange();
       const snap=JSON.parse(JSON.stringify(X));delete snap.evolutionHistory;
       const inv=w.invest?{...G.investOf(X),...w.invest}:G.investOf(X),hp={maxHp:X.maxHp,currentHp:X.currentHp,stats:X.stats};
