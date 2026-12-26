@@ -9,6 +9,12 @@
    ========================================================================= */
 (root=>{
   const P=[
+    {id:"2026/3.1",quieto:true,data:"25/12/2026",nome:"Kleavor afiado",itens:[
+      ["certo","Stone Axe e Ceaseless Edge","Stone Axe deixa Stealth Rock e Ceaseless Edge deixa Spikes depois do acerto. O texto dos golpes na ficha também foi arrumado."],
+      ["certo","Mega Kleavor","Scorching Rocks vale na luta: perigos no máximo, que ninguém retira, e +50% de Power em golpes Rock."],
+      ["certo","Abilities que aumentam Power","Sharpness, Strong Jaw, Punk Rock, Steelworker, Dragon's Maw, Transistor e parecidas agora somam na luta e na conta da ficha."],
+      ["certo","Chance maior de crítico","Slash, Stone Edge e os outros golpes com esse texto ganham +5 de margem de crítico na luta."],
+      ["certo","Rapid Spin","Subia Speed duas vezes por uso. Agora sobe 1 estágio."]]},
     {id:"2026/3.0",quieto:true,data:"25/12/2026",nome:"Torneio de Dupla",itens:[
       ["novo","Torneio em Dupla","Cada treinador luta com dois ao mesmo tempo. Dá para abrir com 2 Pokémon, 4 ou o time todo, com bots, apostas e plateia."],
       ["novo","Golpes de dupla","Follow Me, Rage Powder, Spotlight, Helping Hand, Wide Guard e Quick Guard agora funcionam na luta."],

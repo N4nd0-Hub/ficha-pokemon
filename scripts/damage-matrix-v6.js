@@ -77,6 +77,7 @@
   function effectivePower(p,m){
     let power=Number(m?.convPower??m?.power??0);
     if(knock(m)&&settings().alvoItem)power*=2;
+    {const pf=window.hhArenaRules?.forcaPct?.(p?.abilityName||"",m,normType(m?.type))||0;if(pf)power=Math.round(power*(1+pf/100));}
     if(hasAbility(p,"Technician")&&power<=60)power=Math.floor(power*1.5);
     if(hasAbility(p,"Tough Claws")&&isPhysical(m))power=Math.floor(power*1.30);
     if(hasAbility(p,"Mega Launcher")&&/(pulse|aura)/i.test(m?.name||""))power=Math.floor(power*1.5);

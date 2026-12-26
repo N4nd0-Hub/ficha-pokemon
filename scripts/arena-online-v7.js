@@ -70,6 +70,7 @@
       const A=B.teams[baseOf(mine)][v.sides[mine].active],D=B.teams[baseOf(foe)][v.sides[foe].active];
       if(!A||!D||!power)return null;
       const solta=/^knock[ -]off$/i.test(move.name||"")&&!gim.z&&!v.sides[foe].itemGone&&!!window.hhArenaRules?.tiravel(D.item);if(solta)power*=2;
+      const pf=gim.z?0:window.hhArenaRules?.forcaPct?.(A.abil,move,normalizeTypeName(move.type))||0;if(pf)power=Math.round(power*(1+pf/100));
       const phys=String(move.category||"").toLowerCase()==="physical";
       const ak=phys?"atk":"spa",dk=phys?"def":"spd";
       const atk=Math.floor(Number(A.stats?.[ak]||0)*stageMul(v.sides[mine].stg?.[ak]||0));
@@ -92,7 +93,7 @@
       // Forge Belly / Kiln Shell: o dado a mais também aparece no botão
       if(A.abil?.shell&&!phys){const x=A.abil.dmgBoost.find(q=>q.cond.types.includes(mt)),h=v.sides[mine].team[v.sides[mine].active];if(x&&!(x.cond.overHalf&&h.hp*2<=h.maxHp))n+=x.dice;}
       const label=qd.split("+").map(x=>`${n}${x}`).join("+")+(hits>1?` ×${hits}`:"");
-      return {label,qd,mult,title:`QD ${qd}: Q${oq} do seu ${phys?"ATK":"SP.ATK"} contra Q${dq} da ${phys?"DEF":"SP.DEF"} do alvo · ${n} dado${n>1?"s":""} de Poder${solta?" (alvo com item: Power ×2)":""}${mult>=4?" (×4: +2 dados e +2 degraus)":mult>1?" (×2: +1 dado e +1 degrau)":mult<=.25?" (×¼: −2 dados e −2 degraus)":mult<1?" (×½: −1 dado e −1 degrau)":""}${lente?` · ${A.abil.name}: ignora uma resistência`:""}${stab?" · STAB +1 dado":""}${hs(atk)?` · atributo alto +${hs(atk)} fixo`:""}${hs(def)?` · defesa alta do alvo −${hs(def)} fixo`:""}${hits>1?` · ${hits} acertos, cada um rola o próprio dano (2–5 = 3 fixos, 5 no Crítico Natural)`:""}`};
+      return {label,qd,mult,title:`QD ${qd}: Q${oq} do seu ${phys?"ATK":"SP.ATK"} contra Q${dq} da ${phys?"DEF":"SP.DEF"} do alvo · ${n} dado${n>1?"s":""} de Poder${solta?" (alvo com item: Power ×2)":""}${pf?` (${A.abil.name}: +${pf}% de Power)`:""}${mult>=4?" (×4: +2 dados e +2 degraus)":mult>1?" (×2: +1 dado e +1 degrau)":mult<=.25?" (×¼: −2 dados e −2 degraus)":mult<1?" (×½: −1 dado e −1 degrau)":""}${lente?` · ${A.abil.name}: ignora uma resistência`:""}${stab?" · STAB +1 dado":""}${hs(atk)?` · atributo alto +${hs(atk)} fixo`:""}${hs(def)?` · defesa alta do alvo −${hs(def)} fixo`:""}${hits>1?` · ${hits} acertos, cada um rola o próprio dano (2–5 = 3 fixos, 5 no Crítico Natural)`:""}`};
     }catch(e){return null;}
   }
   let people={},chat=[],outgoing=null,incoming=null,myTeamCache=null;
@@ -2023,10 +2024,10 @@
       if(f.light>0)h+=`<b class="ar7-chip scr">✨ Light Screen · ${nm} <small>${f.light}</small></b>`;
       if(f.veil>0)h+=`<b class="ar7-chip scr">🌌 Aurora Veil · ${nm} <small>${f.veil}</small></b>`;
       if(f.tailwind>0)h+=`<b class="ar7-chip tw">🍃 Tailwind · ${nm} <small>${f.tailwind}</small></b>`;
-      if(hz.rocks)h+=`<b class="ar7-chip hz">${hzIco("rocks")} Stealth Rock · ${nm}</b>`;
-      if(hz.spikes)h+=`<b class="ar7-chip hz">${hzIco("spikes")} Spikes ×${hz.spikes} · ${nm}</b>`;
-      if(hz.web)h+=`<b class="ar7-chip hz">${hzIco("web")} Sticky Web · ${nm}</b>`;
-      if(hz.tspikes)h+=`<b class="ar7-chip hz">${hzIco("tspikes")} Toxic Spikes ×${hz.tspikes} · ${nm}</b>`;}
+      if(hz.rocks)h+=`<b class="ar7-chip hz">${hzIco("rocks")} Stealth Rock · ${nm}${hz.fixo?.rocks?" <small>fixo</small>":""}</b>`;
+      if(hz.spikes)h+=`<b class="ar7-chip hz">${hzIco("spikes")} Spikes ×${hz.spikes} · ${nm}${hz.fixo?.spikes?" <small>fixo</small>":""}</b>`;
+      if(hz.web)h+=`<b class="ar7-chip hz">${hzIco("web")} Sticky Web · ${nm}${hz.fixo?.web?" <small>fixo</small>":""}</b>`;
+      if(hz.tspikes)h+=`<b class="ar7-chip hz">${hzIco("tspikes")} Toxic Spikes ×${hz.tspikes} · ${nm}${hz.fixo?.tspikes?" <small>fixo</small>":""}</b>`;}
     if(v.sides.p1.trick>0)h+=`<b class="ar7-chip trick">🌀 Trick Room <small>${v.sides.p1.trick}</small></b>`;
     return h;
   }

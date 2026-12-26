@@ -47,6 +47,9 @@
     let ch=false;
     (p.moves||[]).concat(p.moveMemory||[]).forEach(m=>{if(!/^knock[ -]off$/i.test(m?.name||"")||typeof m.description!=="string")return;
       const d=m.description.replace("O alvo derruba o item que está segurando.","Se o alvo segura um item, o Power dobra e o item cai até o fim da batalha.").replace(/Se o alvo segurar um item removível, o Power aumenta em 50%/g,"Se o alvo segurar um item removível, o Power dobra");if(d!==m.description){m.description=d;ch=true;}});
+    // golpes de Hisui e Paldea salvos com o texto em inglês pela metade: volta o efeito escrito à mão
+    (p.moves||[]).concat(p.moveMemory||[]).forEach(m=>{const t=window.HH_EFEITO_NOVO?.[String(m?.name||"").toLowerCase().trim().replace(/['’.]/g,"").replace(/\s+/g,"-")];
+      if(t&&m.description!==t&&/\b(?:its|the|this|with|for|several|from|user|target)\b/i.test(m.description||"")){m.description=t;ch=true;}});
     if(/^sticky mud$/i.test(String(p.abilityName||"").trim())&&/Prendido em Piche|piche mineral do usuário/i.test(p.abilityText||"")){
       const n=`${p.name||""} ${p.apiData?.speciesName||""} ${p.abilityText.replace(/Em Elegoop.*$/,"")}`,k=/elegoop/i.test(n)?"e":/tartusk/i.test(n)?"t":"";
       if(k){p.abilityText=PICHE[k];p.abilityFromSpecies=p.abilityName;ch=true;}}
