@@ -1,0 +1,18 @@
+/* abertura da batalha com a arte dos treinadores: rival de frente, você de costas */
+.tb8{--w:256px;position:absolute;z-index:1;width:var(--w);height:var(--w);background-size:200% 200%;background-repeat:no-repeat;image-rendering:pixelated;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
+.tb8.foe{right:4%;top:calc(50% - var(--w)*.62);animation:tb8-foe 2.6s both,tb8-f 1s steps(1) infinite}
+.tb8.me{--w:384px;left:2%;bottom:calc(var(--w)*-.2);background-position-y:100%;animation:tb8-me 2.6s both,tb8-f 1s steps(1) infinite}
+@keyframes tb8-f{0%,100%{background-position-x:0}50%{background-position-x:100%}}
+@keyframes tb8-foe{0%{transform:translateX(140%)}16%,84%{transform:none}100%{transform:translateX(140%)}}
+@keyframes tb8-me{0%{transform:translateX(-120%)}16%,84%{transform:none}100%{transform:translateX(-120%)}}
+.ar7-vsintro.com-tb{overflow:hidden;animation-delay:2.3s}
+.ar7-vsintro.com-tb>b,.ar7-vsintro.com-tb>span:not(.ar12-tr){grid-row:1;z-index:2}
+.ar7-vsintro.com-tb>span:not(.ar12-tr){grid-column:2}
+.ar7-vsintro.com-tb b.l{grid-column:1/-1;margin:3% 38% 0 0;text-align:left}
+.ar7-vsintro.com-tb b.r{grid-column:1/-1;margin:0 0 4% 42%;text-align:right}
+.ar7-field:has(.com-tb) .ar7-hud{animation-delay:2.45s}
+@media (max-width:700px){.tb8{--w:128px}.tb8.me{--w:192px}}
+@media (prefers-reduced-motion:reduce){.tb8.foe,.tb8.me{animation:none}}
+/* o Pokémon só sai da Poké Ball quando o treinador se afasta */
+.ar7-field:has(.com-tb) .ar7-mon.intro{animation:tb8-mon .6s 2.15s cubic-bezier(.2,.8,.3,1.2) both;transform-origin:50% 90%}
+@keyframes tb8-mon{0%{transform:scale(.08);opacity:0;filter:brightness(8)}25%{opacity:1}60%{filter:brightness(5)}100%{transform:none;opacity:1;filter:none}}
