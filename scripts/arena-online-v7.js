@@ -774,6 +774,7 @@
   /* mostra um evento da luta e devolve quanto esperar por ele */
   function playEvent(ev,s){
     if(ev.k==="reinforce")newFoe(ev);
+    if(ev.k==="muda"||ev.k==="stgs"){applyEventToView(ev);patch();return 0;}// mudança sem cena: a frase vem no evento seguinte
     if(ev.k==="move"&&ev.side==="p1"&&RUN?.wild?.raid)Object.assign(RUN.wild.raid,{mv:ev.move||ev.name||"",mt:ev.type||"Normal",mk:(RUN.wild.raid.mk||0)+1});
     pushLog([ev]);
     // Zero to Hero: o time já guarda a forma nova; na entrada ainda aparece a antiga, até o redemoinho estourar
@@ -783,7 +784,7 @@
       const im=root.querySelector(`.ar7-mon.${posCls(k)} img`);if(im&&ev.img){im.src=ev.img;const nm=im.closest(".ar7-spot")?.querySelector(".ar7-hud-name b");if(nm)nm.textContent=ev.to;}setTimeout(()=>{if(B===bt)render(true);},930);},window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?0:1800);}
     const was=ev.k==="gimmick"&&ev.kind==="mega"?root.querySelector(`.ar7-mon.${posCls(ev.side)} img`)?.src:"";
     applyEventToView(ev);
-    if(ev.k==="switch"){B.view.sides[ev.side].active=s.sides[ev.side].active;}
+    if(ev.k==="switch"){B.view.sides[ev.side].active=ev.idx??s.sides[ev.side].active;}
     if(ev.k==="faint"){B.view.sides[ev.side].team[B.view.sides[ev.side].active].fainted=true;}
     if(ev.k==="reinforce"||ev.k==="aid"||ev.k==="switch"||ev.k==="gimmick"||ev.k==="revive"||(ev.k==="item"&&ev.revived))render(true);else patch();
     let teraMs=0;
@@ -838,7 +839,7 @@
   function newFoe(ev){
     if(!B.host){B.teams.p2=ev.mons;if(B.teams.p2b)B.teams.p2b=ev.mons;}
     B.names={...B.names,p2:ev.name};
-    const v=B.view.sides,clean={stg:{},cnf:false,crit:0,swagger:false,sub:0,semi:null,perish:0,cursed:false,seeded:false,taunt:0,encore:null,disable:null,yawn:0,tar:null,itemGone:false,needSwitch:false,gim:{mega:null,tera:null,z:false}};
+    const v=B.view.sides,clean={stg:{},cnf:false,crit:0,swagger:false,sub:0,semi:null,perish:0,cursed:false,seeded:false,taunt:0,encore:null,disable:null,yawn:0,tar:null,efs:[],itemGone:false,needSwitch:false,gim:{mega:null,tera:null,z:false}};
     const team=()=>ev.team.map(t=>({...t}));
     Object.assign(v.p2,clean,{name:ev.name,active:0,team:team(),empty:false});if(v.p2b)Object.assign(v.p2b,clean,{name:ev.name,active:1,team:team(),empty:ev.team.length<2});
     for(const k in lastHp)delete lastHp[k];
@@ -875,12 +876,14 @@
     if(ev.k==="status"&&!ev.fail&&sd){if(ev.st==="cnf")sd.cnf=true;else if(t)t.status=ev.st;}
     if(ev.k==="statusEnd"&&sd){if(ev.st==="cnf")sd.cnf=false;else if(t)t.status=null;}
     if(ev.k==="stage"&&sd&&ev.applied){sd.stg=sd.stg||{};sd.stg[ev.stat]=ev.total;if(!ev.total)delete sd.stg[ev.stat];}
+    if(ev.k==="stgs"&&sd)sd.stg={...ev.stg};
+    if(ev.k==="muda"){const m=B.teams?.[ev.side]?.[ev.idx]||B.teams?.[baseOf(ev.side)]?.[ev.idx];if(m&&!B.host)Object.assign(m,ev.patch);}
     if(ev.k==="weather")v.weather=ev.end?null:{kind:ev.kind,turns:ev.turns};
     if(ev.k==="terrain")v.terrain=ev.end?null:{kind:ev.kind,turns:ev.turns};
     if(ev.k==="domain")v.domain=ev.end?null:{kind:ev.kind,side:ev.side,owner:ev.mon,name:ev.name};
     if(ev.k==="field"&&sd){sd.field=sd.field||{};sd.field[ev.kind]=ev.end?0:ev.turns;}
     if(ev.k==="aid")for(const k of ["p1","p1b"])if(v.sides[k])v.sides[k].team=ev.team.map(t=>({...t}));
-    if(ev.k==="switch"&&sd){sd.stg={};sd.cnf=false;}
+    if(ev.k==="switch"&&sd){sd.stg={};sd.cnf=false;sd.efs=[];}
     if(ev.k==="faint"&&t){t.fainted=true;t.status=null;sd.stg={};sd.cnf=false;}
     if(ev.k==="gimmick"&&sd){
       sd.gim=sd.gim||{mega:null,tera:null,z:false};
@@ -2025,6 +2028,7 @@
     if(s.encore!=null)h+=`<i class="ar7-stg down" title="Encore: repete o mesmo golpe">ENCORE</i>`;
     if(s.disable!=null)h+=`<i class="ar7-stg down" title="Um golpe está bloqueado">DISABLE</i>`;
     if(s.yawn)h+=`<i class="ar7-stg down" title="Vai dormir no fim do próximo turno">😪 SONO</i>`;
+    for(const e of s.efs||[])h+=`<i class="ar7-stg ${/^(Aqua Ring|Ingrain|Flutuando|Stockpile|Charged|Lock-On|Steadfast)/.test(e)?"up":"down"}" title="${esc(e)}">${esc(e.toUpperCase())}</i>`;
     return h;
   }
   /* estado do campo para os efeitos em pixel art (field-fx-v8.js) */
@@ -2036,6 +2040,7 @@
     if(v.terrain){const U=TER_UI[v.terrain.kind];if(U)h+=`<b class="ar7-chip ter-${esc(v.terrain.kind)}">${U.ico} ${U.name} <small>${v.terrain.turns}</small></b>`;}
     if(v.domain)h+=`<b class="ar7-chip dom-${esc(v.domain.kind)}">${(DOM_UI[v.domain.kind]||DOM_UI.fire).ico} ${esc(v.domain.name)} · ${esc(v.domain.owner||"")}</b>`;
     if(v.weather)h+=`<b class="ar7-chip w-${v.weather.kind}">${W_ICON[v.weather.kind]||""} ${W_LABEL[v.weather.kind]||""} <small>${v.domain?.kind==="ice"&&v.weather.kind==="hail"?"∞":v.weather.turns}</small></b>`;
+    for(const c of v.sides.p1?.campo||[])h+=`<b class="ar7-chip scr">✦ ${esc(c.n)}${c.s?` · ${esc(sideName(c.s))}`:""} <small>${c.t}</small></b>`;
     for(const k of ["p1","p2"]){const f=v.sides[k].field||{},hz=v.sides[k].hazards||{},nm=esc(sideName(k));
       if(f.royal>0)h+=`<b class="ar7-chip royal">👑 Campo Real · ${nm} <small>${f.royal}</small></b>`;
       if(f.reflect>0)h+=`<b class="ar7-chip scr">🛡 Reflect · ${nm} <small>${f.reflect}</small></b>`;
@@ -2136,7 +2141,7 @@
           ${!mustSwitch&&s.forced?`<div class="ar9-forced"><p>${s.forced==="web"?`<b>${esc(mon.name)}</b> está preso nas teias e perde esta rodada.`:s.forced==="recharge"?`<b>${esc(mon.name)}</b> precisa recarregar depois do golpe forte.`:`<b>${esc(mon.name)}</b> continua o <b>${esc(s.forced)}</b>${s.semi?" (ainda invulnerável)":""}.`}</p><button type="button" class="ar7-btn primary" data-ar="move" data-idx="${s.forcedIdx??0}">▶ Continuar</button></div>`:""}
           ${mustSwitch||s.forced?"":`<div class="ar7-moves">${mon.moves.map((m0,i)=>{const zc=zOn&&engine.zMoveOk(mon,m0,g.z),m=zc?m0:(window.hhArenaRules?.convertMove?.(m0,mon.abil,normalizeTypeName(m0.type))||m0);const zOk=zOn&&engine.zMoveOk(mon,m,g.z);const rb=isRevival(m);const rbOff=rb&&(s.revivalUsed||!downOf(mine).length);
             const locked=(s.lock!=null&&s.lock!==i)||(s.encore!=null&&s.encore!==i)||s.disable===i||(s.taunt>0&&String(m.category).toLowerCase()==="status")||rbOff||(s.curas?.[i]===0&&s.lock==null&&s.encore==null);const cu=s.curas?.[i];const zp=zOk?engine.zPower(m.power):0;return `<button type="button" class="ar7-move${zOk?" zmove":""}" data-ar="move" data-idx="${i}" ${(zOn&&!zOk)||locked?"disabled":""} ${rbOff?`title="${s.revivalUsed?"Revival Blessing já foi usado nesta batalha":"Ninguém do time desmaiou"}"`:cu===0?`title="Os usos deste golpe de cura acabaram nesta batalha"`:locked?`title="Bloqueado (Choice, Encore, Disable ou Taunt)"`:""} style="--t:${typeColor(m.type)};--td:${typeDark(m.type)}" title="${esc(m.desc)}">
-            <b>${zOk?"Z-":""}${esc(m.name)}</b>${cu!=null?`<em class="ar9-spread cura" title="Usos de cura que restam nesta batalha">${cu}/${window.hhArenaRules.curaUsos(m)}</em>`:""}${D&&engine.spreadKind?.(m.name,m,v.domain)?`<em class="ar9-spread" title="Acerta ${engine.spreadKind(m.name,m,v.domain)==="all"?"todos em volta, até o parceiro":"os dois oponentes"} com ×0,75">${engine.spreadKind(m.name,m,v.domain)==="all"?"TODOS":"2 ALVOS"}</em>`:""}<small><span class="mt">${esc(m.type)}${m.conv==="pixilate"?" ♥":""}</span><s> · </s><span class="mc">${m.category==="Physical"?"Físico":m.category==="Special"?"Especial":"Status"}</span>${(()=>{const q=m.power?qdPreview(v,B.cur,m,zOk?zp:Math.round(Number(m.power)*(1+(m.convPct||0)/100)),tgt||undefined,{z:zOk,tera:sel.gimmick==="tera"?g.tera:""}):null;const dmg=q?`<s> · </s><em class="ar9-qd${q.mult>1?" se":q.mult<1?" nve":""}" title="${esc(q.title)}">${esc(q.label)}</em>`:"";return zOk?`${dmg}<s> · </s><span class="ma">não erra</span>`:`${dmg}${m.accuracy!=null?`<s> · </s><span class="ma">${m.accuracy}%</span>`:""}`;})()}</small></button>`;}).join("")}</div>
+            <b>${zOk?"Z-":""}${esc(m.name)}</b>${cu!=null?`<em class="ar9-spread cura" title="Usos de cura que restam nesta batalha">${cu}/${window.hhArenaRules.curaUsos(m)}</em>`:""}${D&&engine.spreadKind?.(m.name,m,v.domain)?`<em class="ar9-spread" title="Acerta ${engine.spreadKind(m.name,m,v.domain)==="all"?"todos em volta, até o parceiro":"os dois oponentes"} com ×0,75">${engine.spreadKind(m.name,m,v.domain)==="all"?"TODOS":"2 ALVOS"}</em>`:""}<small><span class="mt">${esc(m.type)}${m.conv==="pixilate"?" ♥":""}</span><s> · </s><span class="mc">${m.category==="Physical"?"Físico":m.category==="Special"?"Especial":"Status"}</span>${(()=>{const pv=B.state&&!zOk&&String(m.category).toLowerCase()!=="status"?(()=>{try{return engine.previa(B.state,B.cur,tgt||"",m).power;}catch(e){return 0;}})():0,pw=pv||Number(m.power)||0;const q=pw?qdPreview(v,B.cur,m,zOk?zp:Math.round(pw*(1+(m.convPct||0)/100)),tgt||undefined,{z:zOk,tera:sel.gimmick==="tera"?g.tera:""}):null;const dmg=q?`<s> · </s><em class="ar9-qd${q.mult>1?" se":q.mult<1?" nve":""}" title="${esc(q.title)}">${esc(q.label)}</em>`:"";return zOk?`${dmg}<s> · </s><span class="ma">não erra</span>`:`${dmg}${m.accuracy!=null?`<s> · </s><span class="ma">${m.accuracy}%</span>`:""}`;})()}</small></button>`;}).join("")}</div>
           <div class="ar9-tactics">
             ${g.mega.length||g.tera||g.z?`<div class="ar9-gims" role="group" aria-label="Gimmicks (uma de cada por batalha)">
               ${g.mega.map((f,i)=>`<button type="button" class="ar9-gim mega${sel.gimmick==="mega"&&(sel.form||0)===i?" on":""}" data-ar="gim" data-v="mega" data-form="${i}" aria-pressed="${sel.gimmick==="mega"&&(sel.form||0)===i}" title="Mega Evolui antes de atacar: ${esc(f.name)} (${esc((f.types||[]).join("/"))})"><img class="ar9-zico" src="${window.hhMegaStone?.icon||"assets/items/mega-stone.png?v=2"}" alt="">${g.mega.length>1?esc(f.rotulo||f.name):"Mega Evoluir"}</button>`).join("")}
@@ -2151,7 +2156,7 @@
             </div>
             ${streak>=2?`<p class="ar9-tired">${streak>=3?"⚠ Cansado: a próxima evasão custa 1/16 do HP.":"Mais uma evasão seguida e o cansaço começa."}</p>`:""}
           </div>`}
-          <p class="ar7-party-title">${mustSwitch?"Escolha quem entra:":s.trapped?`Trocar Pokémon <small>(${s.tar?.trap?"Preso em Piche":"as raízes do Domínio não deixam"})</small>`:`Trocar Pokémon <small>(gasta o turno)</small>`}</p>
+          <p class="ar7-party-title">${mustSwitch?"Escolha quem entra:":s.trapped?`Trocar Pokémon <small>(${s.tar?.trap?"Preso em Piche":v.domain?.kind==="grass"?"as raízes do Domínio não deixam":"preso em campo"})</small>`:`Trocar Pokémon <small>(gasta o turno)</small>`}</p>
           <div class="ar7-party">${team.map((m,i)=>{const st=s.team[i];const held=!mustSwitch&&!!s.trapped,dis=held||st.fainted||i===s.active||partnerIdx.includes(i);return `<button type="button" class="ar7-switch" data-ar="switch" data-idx="${i}" ${dis?"disabled":""} title="${held?(s.tar?.trap?"Preso em Piche: não pode trocar":"As raízes do Domínio não deixam trocar"):`Trocar para ${esc(m.name)}`}">
             ${m.img?`<img src="${esc(m.img)}" alt="" width="34" height="34">`:`<i>${esc(m.name.slice(0,1))}</i>`}<span><b>${esc(m.name.replace(/\s*\([^)]*\)$/,"")||m.name)}</b><small class="${hpClass(hpPct(st))}">${st.fainted?"desmaiado":`${st.hp}/${st.maxHp}`}</small></span></button>`;}).join("")}</div>
           ${mustSwitch?"":RUN?.wild?`<button type="button" class="ar7-btn ar7-forfeit" data-ar="wild-flee">${RUN.wild.trainer?"🏳 Desistir":RUN.wild.raid?"🏃 Sair da raid":"🏃 Fugir"}</button>`:`<button type="button" class="ar7-btn ar7-forfeit" data-ar="forfeit">🏳 Desistir</button>`}`;

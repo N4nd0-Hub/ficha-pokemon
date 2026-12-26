@@ -355,13 +355,16 @@
     };
     // Choice Band, Specs e Scarf prendem no primeiro golpe: outro golpe seria recusado
     const own=engine.view?engine.view(b,side).lock:null;
+    const vw=engine.view?engine.view(b,side):null;if(vw?.forcedIdx!=null&&me.moves[vw.forcedIdx])return {kind:"move",idx:vw.forcedIdx};
     if(own!=null&&me.moves[own])return extra({kind:"move",idx:own});
     const fs=engine.activeState(b,foe),vida=ms.hp/Math.max(1,ms.maxHp),fvida=fs.hp/Math.max(1,fs.maxHp);
     if(N>=4&&!b.dbl&&!engine.view?.(b,side).trapped&&ms.enteredTurn<b.turn-1&&vida>.35){
       // matchup ruim: guarda o Pokémon e põe quem responde melhor
       const eu=combina(s.active,F),q=banco(F);if(q&&eu<.8&&q.v>eu*2.4&&Math.random()<.6)return {kind:"switch",idx:q.i};}
     const scored=me.moves.map((m,i)=>{
-      const cat=String(m.category||"").toLowerCase();
+      const cat=String(m.category||"").toLowerCase(),pv=(()=>{try{return engine.previa?.(b,side,foe,m);}catch(e){return null;}})();
+      if(pv?.falha)return {i,sc:.05};
+      if(pv&&pv.vale!=null)return {i,sc:Math.max(.05,N>=3?pv.vale:Math.min(40,pv.vale*.3))};
       if(cat==="status"&&N>=3){
         const fx=m.fx||{},H=b.sides[foe]?.hazards||{},hz=fx.hazard||fx.mech?.hazard;
         if(hz){const tem=hz==="rocks"?H.rocks:hz==="web"?H.web:hz==="spikes"?H.spikes>0:H.tspikes>0;return {i,sc:tem||b.sides[foe].team.filter(t=>!t.fainted).length<3?1:150};}
@@ -397,7 +400,7 @@
       const s2=t2&&(me.types||[]).map(rules.normalizeType).includes(t2)?1.2:1;
       const off=engine.effStat(b,side,cat==="physical"?"atk":"spa"),def=engine.effStat(b,foe,cat==="physical"?"def":"spd");
       const acc=m.accuracy==null?1:Math.min(.9,m.accuracy/100);
-      const sc=(N>=3&&fvida<.25&&(m.priority>0||m.fx?.priority>0)?2:1)*(m.power||60)*(m.fx?.mech?.knockOff&&!fs.itemGone&&root.hhArenaRules?.tiravel(F.item)?2:1)*(1+(cm.convPct||0)/100)*stab*s2*mult*m2*(off+40)/(def+40)*acc;
+      const sc=(N>=3&&fvida<.25&&(m.priority>0||m.fx?.priority>0)?2:1)*(pv?.power||m.power||60)*(m.fx?.mech?.knockOff&&!fs.itemGone&&root.hhArenaRules?.tiravel(F.item)?2:1)*(1+(cm.convPct||0)/100)*stab*s2*mult*m2*(off+40)/(def+40)*acc;
       return {i,sc};
     });
     if(rules.alvo)return {notas:scored,extra};
