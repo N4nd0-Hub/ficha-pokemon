@@ -138,3 +138,4 @@
 @media (prefers-reduced-motion:reduce){.lr-ult,.lr-ult *,.lr-vivo i,.lr-reac,.lr-reac *{animation:none!important}}
 .ar7-vs .lr-ic{width:16px;height:16px;vertical-align:-3px}
 .ar7-field.dbl .lr-reac.plateia{bottom:calc(var(--b,7)*1% + 17%)}
+.lr-espera::after{content:"";animation:lr-pontos 1.6s steps(1) infinite}@keyframes lr-pontos{0%{content:"."}33%{content:".."}66%{content:"..."}}

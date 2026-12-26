@@ -182,6 +182,7 @@
       if(c.recoil&&!(move?.fx?.recoil||move?.fx?.mech?.selfKO))return false;
       if(c.semi&&!move?.fx?.mech?.semi)return false;
       if(c.superEff&&typeMult(b,atk,mtype)<2)return false;
+      if(c.overHalf){const ms=activeState(b,who);if(ms.hp*2<=ms.maxHp)return false;}
       if(c.fullHp){const ms=activeState(b,who);if(ms.hp<ms.maxHp)return false;}
       return true;
     }
@@ -866,6 +867,11 @@
     /* Chefe de raid (mon.raid={base,dr}): a Vida é multiplicada, então o que tira ou cura uma parte do HP
        máximo conta sobre a Vida normal dele; e a couraça corta uma parte de todo golpe. */
     const boss=(b,s)=>activeMon(b,s)?.raid||null,part=(b,s)=>{const r=boss(b,s);return r?Math.min(1,Math.max(1,Number(r.base)||1)/activeState(b,s).maxHp):1;};
+    /* Forge Belly / Kiln Shell: o primeiro golpe físico da rodada perde 1d6 */
+    function shellCut(b,s,move,a,h){
+      const D=abil(b,s),ms=activeState(b,s);if(!D.shell||!(a>0)||String(move.category||"").toLowerCase()!=="physical"||ms.sub>0||ms.shellAt===b.turn)return a;
+      ms.shellAt=b.turn;ms.shellHit=true;const c=d(6);h.notes=[...(h.notes||[]),`${D.name} −${c}`];return Math.max(1,a-c);
+    }
     function plate(b,s,a,h){const r=boss(b,s),dr=Math.min(.8,Math.max(0,Number(r?.dr)||0));if(!dr||!(a>0))return a;h.notes=[...(h.notes||[]),`Couraça −${Math.round(dr*100)}%`];return Math.max(1,Math.round(a*(1-dr)));}
     function heal(b,s,amount,events,src){
       const ms=activeState(b,s);if(ms.fainted||amount<=0)return 0;if(ms.hp<ms.maxHp&&healLocked(b,s,events))return 0;amount=Math.max(1,Math.round(amount*part(b,s)));
@@ -1172,7 +1178,7 @@
             if(ab.absorb?.[mt])heal(b,tSide,Math.ceil(tS.maxHp*ab.absorb[mt]/100),events,ab.name);
             else if(ab.immuneHeal&&h.guard==null)heal(b,tSide,Math.ceil(tS.maxHp*ab.immuneHeal/100),events,ab.name);
             return;}
-          void pw;a=plate(b,tSide,a,h);
+          void pw;a=shellCut(b,tSide,move,plate(b,tSide,a,h),h);
           if(abil(b,tSide).sturdy&&tS.hp>=tS.maxHp&&a>=tS.hp){a=tS.hp-1;h.notes=[...(h.notes||[]),abil(b,tSide).name];}
           const ti=itemOf(b,tSide);
           if(i===0&&ti?.resist&&ti.resist.type===normT(move.type)&&(!ti.resist.se||h.mult>=2)&&a>0){a=Math.max(1,Math.floor(a/2));h.notes=[...(h.notes||[]),`${ti.name} ½`];useUpItem(b,tSide,events,"diminuiu o dano pela metade");}
@@ -1202,7 +1208,7 @@
         if(ab.absorb?.[mt])heal(b,tSide,Math.ceil(tS.maxHp*ab.absorb[mt]/100),events,ab.name);
         else if(ab.immuneHeal&&hit.guard==null)heal(b,tSide,Math.ceil(tS.maxHp*ab.immuneHeal/100),events,ab.name);
         return;}
-      amount=plate(b,tSide,amount,hit);
+      amount=shellCut(b,tSide,move,plate(b,tSide,amount,hit),hit);
       if(opt.spread&&amount>0){amount=Math.max(1,Math.floor(amount*.75));hit.notes=[...(hit.notes||[]),"vários alvos ×0,75"];}
       if(fx.falseSwipe&&amount>=tS.hp)amount=Math.max(0,tS.hp-1);
       if(abil(b,tSide).sturdy&&tS.hp>=tS.maxHp&&amount>=tS.hp){amount=tS.hp-1;hit.notes=[...(hit.notes||[]),abil(b,tSide).name];}
@@ -1441,6 +1447,11 @@
       if(amount>0&&contact&&spikes&&!aS.fainted){events.push({k:"info",text:`${A.name} se feriu nas defesas do ${spikes.n}!`});hurt(b,s,Math.max(1,Math.floor(aS.maxHp*spikes.f)),events,spikes.n);}
       if(amount>0&&aIt?.recoil&&!aS.fainted){heldSay(b,s,events,"cobrou o preço");hurt(b,s,Math.max(1,Math.floor(aS.maxHp*aIt.recoil)),events,aIt.name);}
       if(!aS.fainted)itemPinch(b,s,events);
+      if(tS.shellHit){tS.shellHit=false;const D=abil(b,tSide);
+        if(D.shell&&D.shell.frac&&amount>0&&!aS.fainted){
+          events.push({k:"ability",side:tSide,mon:T.name,name:D.name,text:"segurou parte do golpe e devolveu o calor!"});
+          hurt(b,s,Math.max(1,Math.floor(aS.maxHp*D.shell.frac)),events,D.name);
+          if(contact&&!aS.fainted&&chance(D.shell.burn))giveStatus(b,s,"brn",events,D.name);}}
       // revide da ability do alvo: fração do HP Máximo do atacante ou do dano que entrou
       if(amount>0)for(const r of abil(b,tSide).hitBack){
         if(aS.fainted)break;

@@ -420,7 +420,7 @@
     return {name:String(name||""),onEnter:{stages:[],foeStatus:null,weather:null,terrain:null,field:null,foeAccFirstTurn:0},onHit:[],onKO:{stages:[],healPct:0,nextPhys:0},
       lowHp:null,weatherSpeed:null,weatherBoost:[],pinch:null,immune:{status:new Set(),flinch:false,powder:false,drain:false,types:new Set(),intimidate:false,statDrop:false,stats:[],teamStats:[]},stageHeal:null,wonder:false,wonderHurt:0,soulOnce:false,twin:false,breakImmune:false,
       absorb:{},onHurtContact:[],hitBack:[],dmgTaken:[],tinted:false,maxHits:false,endTurn:{stages:[],healPct:0},sturdy:false,guts:false,
-      critMode:null,aerial:false,keepOnMiss:false,ruin:[],notes:[],dmgBoost:[],guard:[],autoCrit:[],prio:[],seFlat:0,scale:[],entryTurn:null,sandCore:false,hurtStage:null,deepBoost:null,noCrit:false,plate:false};
+      critMode:null,aerial:false,keepOnMiss:false,ruin:[],notes:[],dmgBoost:[],guard:[],autoCrit:[],prio:[],seFlat:0,scale:[],entryTurn:null,sandCore:false,hurtStage:null,deepBoost:null,noCrit:false,plate:false,shell:null};
   }
   const OFFICIAL={
     "intimidate":a=>a.onEnter.stages.push({who:"foe",stat:"atk",n:-1}),
@@ -808,6 +808,10 @@
     "kappa style":a=>{a.maxHits=true;a.onKO.stages=[{who:"self",stat:"acc",n:1}];},
     "aerial momentum":a=>{a.aerial=true;a.onHit=[{cond:{flinch:true},stage:{who:"self",stat:"spe",n:1,cap:3}}];},
     "blazing heart":a=>{a.onHit=[{cond:{contact:true},stage:{who:"self",stat:"atk",n:1,cap:3}},{cond:{contact:true,types:["Fire","Fighting"]},stage:{who:"self",stat:"spe",n:1}}];a.keepOnMiss=true;},
+    // linha do Pupitar de Elysium: +1 dado em Fire e Steel especiais e −1d6 no primeiro golpe físico da rodada
+    "forge belly":a=>{a.shell={frac:0,burn:0};a.dmgBoost=[{dice:1,cond:{cat:"special",types:["Fire","Steel"],overHalf:true}}];a.onHurtContact=[{st:"brn",chance:30}];a.hitBack=[];a.notes=[];},
+    // quando a couraça segura o golpe, o atacante perde 1/16 da Vida e, se encostou, tem 40% de Burn
+    "kiln shell":a=>{a.shell={frac:1/16,burn:40};a.dmgBoost=[{dice:1,cond:{cat:"special",types:["Fire","Steel"]}}];a.onHurtContact=[];a.hitBack=[];a.notes=[];},
     "water veil":a=>{a.immune.status.add("brn");a.immune.status.add("dbrn");}
   };
 

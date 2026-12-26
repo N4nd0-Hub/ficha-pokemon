@@ -88,6 +88,8 @@
       const mt=normalizeTypeName(move.type),tt=A.tera||gim.tera||"";
       const own=[...(A.types||[]),...(A.origTypes||[])].map(normalizeTypeName);
       const stab=dk0==="normal"&&mt!=="Normal"?0:tt===mt?2:own.includes(mt)?1:0;n+=stab;
+      // Forge Belly / Kiln Shell: o dado a mais também aparece no botão
+      if(A.abil?.shell&&!phys){const x=A.abil.dmgBoost.find(q=>q.cond.types.includes(mt)),h=v.sides[mine].team[v.sides[mine].active];if(x&&!(x.cond.overHalf&&h.hp*2<=h.maxHp))n+=x.dice;}
       const label=qd.split("+").map(x=>`${n}${x}`).join("+")+(hits>1?` ×${hits}`:"");
       return {label,qd,mult,title:`QD ${qd}: Q${oq} do seu ${phys?"ATK":"SP.ATK"} contra Q${dq} da ${phys?"DEF":"SP.DEF"} do alvo · ${n} dado${n>1?"s":""} de Poder${mult>=4?" (×4: +2 dados e +2 degraus)":mult>1?" (×2: +1 dado e +1 degrau)":mult<=.25?" (×¼: −2 dados e −2 degraus)":mult<1?" (×½: −1 dado e −1 degrau)":""}${lente?` · ${A.abil.name}: ignora uma resistência`:""}${stab?" · STAB +1 dado":""}${hs(atk)?` · atributo alto +${hs(atk)} fixo`:""}${hs(def)?` · defesa alta do alvo −${hs(def)} fixo`:""}${hits>1?` · ${hits} acertos, cada um rola o próprio dano (2–5 = 3 fixos, 5 no Crítico Natural)`:""}`};
     }catch(e){return null;}
@@ -434,7 +436,7 @@
       lobby.on("broadcast",{event:"challenge-reply"},({payload})=>onReply(payload));
       lobby.on("broadcast",{event:"card-req"},({payload:p})=>{if(p?.to!==me.id||!window.hhPubCard)return;hhPubCard.mine().then(card=>send(lobby,"card",{to:p.from,from:me.id,card})).catch(()=>{});});
       lobby.on("broadcast",{event:"card"},({payload:p})=>{if(p?.to!==me.id||!CARDS.has(p.from))return;CARDS.set(p.from,{at:Date.now(),card:hhPubCard.clean(p.card)});if(incoming?.from===p.from||seeCard===p.from)render(true);});
-      await new Promise((ok,ko)=>lobby.subscribe(st=>{if(st==="SUBSCRIBED")ok();else if(st==="CHANNEL_ERROR"||st==="TIMED_OUT")ko(new Error(st));}));
+      await new Promise((ok,ko)=>lobby.subscribe(st=>{if(st==="SUBSCRIBED"){ok();if(status==="on")track();}else if(st==="CHANNEL_ERROR"||st==="TIMED_OUT")ko(new Error(st));}));
       status="on";await track();loadRank();
     }catch(e){status="error";lobby=null;}
     connecting=false;render();
@@ -507,6 +509,33 @@
   }
 
   /* ---------- Batalha: rede ---------- */
+  /* Quem assiste não pode depender de uma mensagem só. "marca" resume onde a luta está;
+     de tempos em tempos o espectador manda a sua, e quem luta só responde se estiver diferente. */
+  const marca=s=>s?[s.id,s.turn,s.phase,s.sides?.p2?.name||""].join("|"):"";
+  let pulsoT=0;
+  function pulso(ja){
+    if(B?.role!=="spec"||!battleCh||B.runOver||B.playing||B.queue.length||B.espera?.length)return;
+    if(!ja&&B.view&&B.view.phase!=="end"&&Date.now()-(B.heard||0)<12000)return;
+    send(battleCh,"sync",{have:marca(B.view)});
+  }
+  const jaTem=p=>!!p?.have&&p.have===marca(B?.state);
+  /* Começo da luta ou andar novo do Abismo. Se a animação do andar anterior ainda está
+     tocando, o novo espera ela acabar: antes, a antiga terminava por cima dele. */
+  function recebeInicio(p){
+    if(!B||!p?.state)return;B.heard=Date.now();if(p.fresh)B.run=true;
+    if(B.role==="spec"&&B.view&&marca(B.view)===marca(p.state)&&!B.playing)return;
+    if(p.fresh&&B.view&&(B.playing||B.queue.length)){
+      if(p.state.id===B.view.id)return; // a fila chega lá sozinha
+      (B.espera=B.espera||[]).push({i:p});return;}
+    if(p.fresh&&B.teams&&p.state.id!==B.view?.id){B.view=null;B.log=[];B.logN=0;B.luta=null;B.histOk=true;B.queue=[];B.teams=null;B.shownTurn=1;B.gone={};for(const k in lastHp)delete lastHp[k];}
+    if(!B.teams||p.fresh){B.teams=p.teams;B.names=p.names;B.format=p.format;}
+    B.sub=p.sub||"";if(sceneOk(p.arena))B.arena=p.arena;if(p.dmg)B.dmg=p.dmg==="classic"?"classic":"matrix";const first=!B.view;applyState(p.state,true);if(first)shareArt();pedeArte();
+  }
+  function soltaEspera(){
+    while(B?.espera?.length&&!B.playing){const q=B.espera.shift();if(q.i)recebeInicio(q.i);else if(q.e.id===B.view?.id)applyState(q.e,false);}
+  }
+  /* a mesma pessoa já começou outra corrida? */
+  const outraCorrida=()=>{const n=B?.names?.p1;return n?Object.values(people).find(p=>p.name===n&&p.status==="survival"&&p.battle&&p.battle!==B.id):null;};
   async function joinBattle({id,role,format,names,arena,dmg,dbl}){
     B={id,role,dbl:!!dbl,done:new Set(),dmg:"matrix",arena:sceneOk(arena)?arena:"standard",host:role==="p1",format:Number(format)||3,names,state:null,teams:null,pendingTeams:{},specs:{},queue:[],playing:false,log:[],chosen:false};
     for(const k in lastHp)delete lastHp[k];
@@ -516,21 +545,24 @@
     battleCh.on("broadcast",{event:"team"},({payload})=>{if(!B?.host)return;if(B.state){if(B.teams&&B.role==="p1"&&payload.id===B.pendingTeams.p2?.id)mandaInicio();return;}desempacota(payload);hostTeam(payload);});
     battleCh.on("broadcast",{event:"art-req"},({payload})=>{if(B&&B.role!=="spec"&&Array.isArray(payload?.ks))shareArt(payload.ks.map(String));});
     battleCh.on("broadcast",{event:"action"},({payload})=>{if(B?.host)hostAction(payload.side,payload.action,payload.turn);});
-    battleCh.on("broadcast",{event:"sync"},()=>{if(B?.host&&B.state){mandaInicio();mandaHist(battleCh);}shareArt();});
-    battleCh.on("broadcast",{event:"start"},({payload})=>{if(!B||B.host)return;desempacota(payload);
-      // descida do Abismo / Sem Fim: cada andar chega como um "start" novo
-      if(payload.fresh&&B.teams&&payload.state?.id!==B.view?.id){B.view=null;B.log=[];B.luta=null;B.histOk=false;B.queue=[];B.playing=false;B.teams=null;for(const k in lastHp)delete lastHp[k];}
-      if(!B.teams){B.teams=payload.teams;B.names=payload.names;B.format=payload.format;}
-      B.sub=payload.sub||"";if(sceneOk(payload.arena))B.arena=payload.arena;if(payload.dmg)B.dmg=payload.dmg==="classic"?"classic":"matrix";const first=!B.view;applyState(payload.state,true);if(first)shareArt();pedeArte();});
-    battleCh.on("broadcast",{event:"runend"},({payload})=>{if(!B||B.host)return;pushLog([{k:"info",text:payload.text||"A corrida acabou."}]);if(B.view)B.view.phase="end";render(true);});
-    battleCh.on("broadcast",{event:"state"},({payload})=>{if(!B||B.host)return;desempacota(payload);applyState(payload,false);});
+    battleCh.on("broadcast",{event:"sync"},({payload})=>{if(jaTem(payload))return;if(B?.host&&B.state){mandaInicio();if(!payload?.have)mandaHist(battleCh);}shareArt();});
+    battleCh.on("broadcast",{event:"start"},({payload})=>{if(!B||B.host)return;desempacota(payload);recebeInicio(payload);});
+    battleCh.on("broadcast",{event:"runend"},({payload})=>{if(!B||B.host)return;B.heard=Date.now();B.runOver=true;pushLog([{k:"info",text:payload.text||"A corrida acabou."}]);if(B.view&&!B.playing)B.view.phase="end";render(true);});
+    battleCh.on("broadcast",{event:"state"},({payload})=>{if(!B||B.host)return;desempacota(payload);B.heard=Date.now();
+      if(B.espera?.length){B.espera.push({e:payload});return;}
+      // estado de um andar cujo começo se perdeu: pede de novo em vez de misturar com o anterior
+      if(B.view&&payload.id!==B.view.id){pulso(true);return;}
+      applyState(payload,false);});
     battleCh.on("broadcast",{event:"art"},({payload})=>gotArt(payload));
     battleCh.on("broadcast",{event:"emote"},({payload})=>showEmote(payload));
     battleCh.on("broadcast",{event:"say"},({payload})=>ouve(payload));
     battleCh.on("broadcast",{event:"hist"},({payload})=>{if(B?.role==="spec"&&B.view&&LUTA()?.recebe(B,payload))render(true);});
-    await new Promise(ok=>battleCh.subscribe(st=>{if(st==="SUBSCRIBED")ok();}));
+    const canal=battleCh;let volta=false;
+    await new Promise(ok=>battleCh.subscribe(st=>{if(st!=="SUBSCRIBED")return;ok();
+      // a conexão caiu e voltou: entra de novo na sala e pega o que perdeu
+      if(volta&&B&&battleCh===canal){canal.track({id:me.id,name:me.name,role,...(B.cheer?{cheer:B.cheer}:{})});if(role==="spec")pulso(true);}volta=true;}));
     await battleCh.track({id:me.id,name:me.name,role});
-    if(role==="spec")send(battleCh,"sync",{});
+    if(role==="spec"){send(battleCh,"sync",{});const bt=B;clearInterval(pulsoT);pulsoT=setInterval(()=>{if(B!==bt||battleCh!==canal){if(!B||B.role!=="spec")clearInterval(pulsoT);return;}pulso();},6000);}
     else{
       const team=await buildTeam(B.format);
       if(B.host)hostTeam({side:"p1",id:me.id,name:me.name,team});
@@ -572,6 +604,7 @@
     const still=Object.values(battleCh.presenceState()).some(a=>a[a.length-1]?.role===s);
     if(still)return;
     if(B.host&&s==="p2"&&B.state&&B.state.phase!=="end"){engine.walkover(B.state,"p2");broadcastState();}
+    else if(B.run&&s==="p1"&&B.view){if(!B.runOver){B.runOver=true;B.view.phase="end";pushLog([{k:"hostleft"}]);render(true);track();}}
     else if(!B.host&&s==="p1"&&B.view&&B.view.phase!=="end"){B.view.phase="end";B.view.winner=null;pushLog([{k:"hostleft"}]);render();track();}
   }
   function leaveBattle(silent){
@@ -741,18 +774,18 @@
     return r?.ms||0;
   }
   async function playQueue(){
-    if(!B)return;B.playing=true;
-    while(B&&B.queue.length){
+    if(!B)return;const bt=B;B.playing=true;
+    while(B===bt&&B.queue.length){
       const s=B.queue.shift();
       for(const ev of s.events){
-        if(!B)return;
+        if(B!==bt)return;
         // o dado de acerto rola antes, para o texto não entregar o resultado
         let dado=0;try{dado=rolaDado(ev);}catch(e){console.error("arena: dado",e);}
-        if(dado){await new Promise(r=>setTimeout(r,dado));if(!B)return;}
+        if(dado){await new Promise(r=>setTimeout(r,dado));if(B!==bt)return;}
         let ms=500;try{ms=playEvent(ev,s);}catch(e){console.error("arena: animação",ev.k,e);}
         await new Promise(r=>setTimeout(r,ms));
       }
-      if(!B)return;
+      if(B!==bt)return;
       B.view=JSON.parse(JSON.stringify(s));B.view.events=[];B.chosen=false;B.done=new Set();B.picked={};
       if(B.view.phase==="end"){sfx(B.view.winner===B.role?"page":"select");buzz([30,40,30]);}
       if(!B.queue.length)B.playing=false;
@@ -765,9 +798,9 @@
       }
       if(B.view.phase==="clear"&&B.solo&&B.host&&RUN&&!RUN.done){onFloorClear();render(true);}
       if(B.view.phase==="end"&&B.solo&&RUN&&!RUN.done){onWaveEnd();render(true);}
-      if(B.view.phase==="end"&&!RUN?.wild?.raid){const f=root.querySelector(".ar7-field");if(f){const t=document.createElement("b");t.className="ar7-turnban end";t.textContent=B.view.winner?`${sideName(B.view.winner)} venceu!`:"Fim";f.appendChild(t);}}
+      if(B.view.phase==="end"&&!RUN?.wild?.raid&&!B.espera?.length){const f=root.querySelector(".ar7-field");if(f){const t=document.createElement("b");t.className="ar7-turnban end";t.textContent=B.view.winner?`${sideName(B.view.winner)} venceu!`:"Fim";f.appendChild(t);}}
     }
-    if(B)B.playing=false;
+    if(B===bt){B.playing=false;soltaEspera();}
   }
   /* Sem Fim: o oponente novo entra no mesmo campo */
   function newFoe(ev){
@@ -1371,7 +1404,7 @@
     if(!sb||!RUN)return;
     try{
       const ch=sb.channel("hh-arena-b:"+RUN.id,{config:{presence:{key:me.id},broadcast:{self:false}}});
-      ch.on("broadcast",{event:"sync"},()=>{if(B?.solo&&B.state&&RUN?.ch===ch){send(ch,"start",runStartPayload());mandaHist(ch);shareArt();}});
+      ch.on("broadcast",{event:"sync"},({payload})=>{if(jaTem(payload))return;if(B?.solo&&B.state&&RUN?.ch===ch){send(ch,"start",runStartPayload());if(!payload?.have)mandaHist(ch);shareArt();}});
       ch.on("broadcast",{event:"emote"},({payload})=>showEmote(payload));
       ch.on("broadcast",{event:"say"},({payload})=>ouve(payload));
       ch.on("presence",{event:"sync"},()=>{if(B?.solo){leSala(Object.values(ch.presenceState()).map(a=>a[a.length-1]));render();}});
@@ -2013,7 +2046,12 @@
     const ended=v.phase==="end";
     let panel="";
     if((ended||v.phase==="clear")&&B.solo&&B.host)panel=survivalPanel(v);
-    else if(ended){
+    else if(ended&&B.role==="spec"&&B.run){
+      const nx=B.runOver?outraCorrida():null,quem=esc(sideName("p1")),venceu=v.winner==="p1";
+      panel=`<div class="ar7-result ${B.runOver?"":venceu?"win":"lose"}"><b>${B.runOver?"A corrida acabou":venceu?`${quem} venceu o andar!`:`O time de ${quem} caiu`}</b>${B.runOver?"":`<small class="lr-espera">Esperando ${quem} continuar</small>`}
+        ${LUTA()?.destaques(B,lutaCtx())||""}
+        <div class="ar7-modal-actions"><button type="button" class="ar7-btn${nx?"":" primary"}" data-ar="leave">Voltar ao lobby</button>${nx?`<button type="button" class="ar7-btn primary" data-ar="watch-next" data-id="${esc(nx.battle)}">Assistir à nova corrida</button>`:""}</div></div>`;
+    }else if(ended){
       const win=v.winner;
       panel=`<div class="ar7-result ${win===B.role||win&&B.role==="spec"?"win":win?"lose":""}"><b>${win?(B.role===win?"Você venceu!":B.role==="spec"?`${esc(sideName(win))} venceu!`:"Você perdeu…"):"Batalha encerrada"}</b>
         ${LUTA()?.destaques(B,lutaCtx())||""}
@@ -2121,6 +2159,7 @@
     else if(a==="cancel"){if(outgoing){send(lobby,"challenge-cancel",{id:outgoing.id});outgoing=null;render();}}
     else if(a==="accept")reply(true);
     else if(a==="decline")reply(false);
+    else if(a==="watch-next"){const n=B?.names;leaveBattle(true);spectate(b.dataset.id,n);}
     else if(a==="watch")spectate(b.dataset.id,{p1:b.dataset.p1,p2:b.dataset.p2});
     else if(a==="leave"&&RUN?.wild){if(RUN.over)wildFinish("back");else if(confirm(RUN.wild.trainer?"Sair agora conta como derrota. Sair?":"Sair agora conta como fuga. Sair?"))wildFinish("fled");}
     else if(a==="leave"){if(B&&B.role!=="spec"&&B.view&&B.view.phase!=="end"&&!confirm("Sair agora conta como desistência. Sair?"))return;leaveBattle();render();}
