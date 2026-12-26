@@ -47,8 +47,8 @@
   window.hhZUse=()=>{const m=(current.moves||[]).find(x=>String(x.id)===ui.mv);if(m)window.consumeZMove(m.name);};
   let open=false;new MutationObserver(()=>{const on=modal.classList.contains("open");if(on===open)return;open=on;if(on){if(ui.pid!==current?.id){ui.pid=current?.id;ui.mv=null;}ui.see=null;paint();}}).observe(modal,{attributes:true,attributeFilter:["class"]});
   const r0=window.renderGimmickUI;if(typeof r0==="function")window.renderGimmickUI=function(){const r=r0.apply(this,arguments);if(open)paint();return r;};
-  // ícone do cristal encaixado no botão da área de poderes
+  // cristal equipado: entra no lugar do anel, no botão da área de poderes
   const btn=$("zGimmickBtn");
-  const mark=()=>{try{const c=Z.crystalOf(current);let i=btn?.querySelector(".z8-badge");if(!c){i?.remove();return;}if(!i&&btn){i=document.createElement("img");i.className="z8-badge";i.alt="";btn.append(i);}if(i)i.src=Z.icon(c.type);}catch(e){}};
+  const mark=()=>{try{const c=Z.crystalOf(current);const casa=btn?.querySelector(".gx-tile")||btn;let i=btn?.querySelector(".z8-badge");casa?.classList.toggle("com-z",!!c);if(!c){i?.remove();return;}if(!i&&casa){i=document.createElement("img");i.className="z8-badge gx-px";i.alt="";casa.append(i);}if(i)i.src=Z.icon(c.type);}catch(e){}};
   document.addEventListener("hh:render",mark);document.addEventListener("hh:pokemonchange",mark);setTimeout(mark,800);
 })();

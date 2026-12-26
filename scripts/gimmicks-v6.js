@@ -49,7 +49,7 @@
     const G=g();
     const st={
       tera:G.tera?.active?["on",`${G.tera.type||"ATIVO"}`]:["ready",String(norm1(G.tera?.fixed)||"PRONTO").toUpperCase()],
-      z:G.zMove?.prepared?(G.zMove.used?["used","USADO"]:["on",`Z ${G.zMove.type||""}`]):["ready","VAZIO"],
+      z:G.zMove?.prepared?(G.zMove.used?["used","USADO"]:["on",String(G.zMove.type||"Z")]):["ready","VAZIO"],
       mega:G.mega?.active?["on","ATIVA"]:["ready","PRONTO"]
     };
     Object.entries(INFO).forEach(([k,info])=>{
