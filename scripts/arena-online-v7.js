@@ -438,14 +438,17 @@
       lobby.on("broadcast",{event:"challenge-reply"},({payload})=>onReply(payload));
       lobby.on("broadcast",{event:"card-req"},({payload:p})=>{if(p?.to!==me.id||!window.hhPubCard)return;hhPubCard.mine().then(card=>send(lobby,"card",{to:p.from,from:me.id,card})).catch(()=>{});});
       lobby.on("broadcast",{event:"card"},({payload:p})=>{if(p?.to!==me.id||!CARDS.has(p.from))return;CARDS.set(p.from,{at:Date.now(),card:hhPubCard.clean(p.card)});if(incoming?.from===p.from||seeCard===p.from)render(true);});
-      await new Promise((ok,ko)=>lobby.subscribe(st=>{if(st==="SUBSCRIBED"){ok();if(status==="on")track();}else if(st==="CHANNEL_ERROR"||st==="TIMED_OUT")ko(new Error(st));}));
-      status="on";await track();loadRank();
+      const sala=lobby;
+      await new Promise((ok,ko)=>lobby.subscribe(st=>{if(st==="SUBSCRIBED"){ok();if(status==="on")naSala.ja();}
+        else if(st==="CLOSED"&&lobby===sala&&status==="on"){lobby=null;status="off";naSala.zera();setTimeout(()=>{if(!lobby&&!root.hidden)connect();},4000);}
+        else if(st==="CHANNEL_ERROR"||st==="TIMED_OUT")ko(new Error(st));}));
+      status="on";await naSala.ja();loadRank();
     }catch(e){status="error";lobby=null;}
     connecting=false;render();
   }
   function disconnect(){
-    try{lobby&&sb?.removeChannel(lobby);}catch(e){}
-    lobby=null;people={};status="off";outgoing=null;incoming=null;
+    const ch=lobby;lobby=null;naSala.zera();try{ch&&sb?.removeChannel(ch);}catch(e){}
+    people={};status="off";outgoing=null;incoming=null;
   }
   async function switchRoom(next){
     next=normRoom(next);if(next===room&&lobby)return;
@@ -459,10 +462,20 @@
     if(B.role==="spec")return {status:"watch",battle:B.id};
     return {status:"battle",battle:B.id,vs:B.names?.[B.role==="p1"?"p2":"p1"]||""};
   }
+  /* O servidor tira da sala quem manda mais de uns 5 estados em 30 s. Cada sala ganha um
+     "conta-gotas": junta as mudanças seguidas, não repete o que já foi e manda no máximo 4 por 30 s. */
+  function gotas(manda){
+    let T=[],t=0,ult="";
+    const vai=async()=>{t=0;const now=Date.now();T=T.filter(x=>now-x<30000);if(T.length>=4){t=setTimeout(vai,T[0]+30200-now);return;}
+      const p=manda.monta();if(!p)return;const k=JSON.stringify(p);if(k===ult)return;ult=k;T.push(now);
+      try{await manda.envia({...p,at:now});}catch(e){ult="";}};
+    return {pede(){if(!t)t=setTimeout(vai,300);},ja(){ult="";clearTimeout(t);return vai();},zera(){clearTimeout(t);t=0;ult="";}};
+  }
+  const naSala=gotas({monta:()=>lobby?{id:me.id,name:me.name,team:teamPreview(),...myStatus(),names:B?.names||null,ver:window.hhBuild||""}:null,envia:p=>lobby.track(p)});
+  const naLuta=gotas({monta:()=>B?.role==="spec"&&battleCh?{id:me.id,name:me.name,role:"spec",cheer:B.cheer||""}:null,envia:p=>battleCh.track(p)});
   async function track(){
     if(!lobby)return;
-    lastTrackedName=me.name;
-    try{await lobby.track({id:me.id,name:me.name,team:teamPreview(),at:Date.now(),...myStatus(),names:B?.names||null,ver:window.hhBuild||""});}catch(e){}
+    lastTrackedName=me.name;naSala.pede();
   }
   const send=(ch,event,payload)=>ch?.send({type:"broadcast",event,payload:/^(team|start|state)$/.test(event)?empacota(payload):payload});
 
@@ -1031,7 +1044,7 @@
     B.torcida={p1:[],p2:[]};sp.forEach(x=>{if(x.cheer==="p1"||x.cheer==="p2")B.torcida[x.cheer].push(String(x.name||"").slice(0,24));});
     if(B.view)for(const id in B.specs)if(!old[id]&&id!==me.id)B.log.push({line:`<b>${esc(B.specs[id])}</b> chegou para assistir.`,cls:"plateia",k:"plateia",s:"",t:B.view.turn||1,n:B.logN=(B.logN||0)+1});
   }
-  function torce(s){if(!B||B.role!=="spec"||!battleCh)return;B.cheer=B.cheer===s?"":s;battleCh.track({id:me.id,name:me.name,role:"spec",cheer:B.cheer});render(true);}
+  function torce(s){if(!B||B.role!=="spec"||!battleCh)return;B.cheer=B.cheer===s?"":s;naLuta.pede();render(true);}
   /* balão de quem luta sai do lado dele; o da plateia, do meio */
   const ladoDe=p=>{if(!B||p.role==="spec"||B.specs?.[p.id])return "";if(p.role==="p1"||p.role==="p2")return p.role===mySide()?"eu":"ele";return B.role==="spec"?"":p.id===me.id?"eu":"ele";};
   let ditoEm=0;
