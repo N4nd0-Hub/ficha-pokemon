@@ -15,6 +15,19 @@
   const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[m]));
   const formOf=p=>(p?.triggerForms||[]).find(f=>String(f.id)===String(p.formActive))||null;
   const W={sun:"Sol Forte",rain:"Chuva",sand:"Tempestade de areia",hail:"Granizo",snow:"Neve"};
+  const soma=(a,d,q=1)=>{const o={...a};for(const k in d)o[k]=Number(o[k]||0)+q*d[k];return o;};
+  /* Palafin com Zero to Hero já vem com a Hero Form registrada (aqui os atributos também mudam) */
+  function garante(p){
+    const H=window.hhArenaRules?.HEROI;if(!p||!H)return;
+    const tem=/^zero[ -]to[ -]hero$/i.test(String(p.abilityName||"").trim())&&p.apiData?.source==="PokeAPI"&&H.serve(p);
+    if(tem&&!p.triggerForms?.length)p.triggerForms=[{id:"palafin-hero",name:"Palafin (Hero Form)",types:H.types,image:H.arte(p.imageUrl),delta:H.delta,trigger:{text:"sair de campo e voltar"}}];
+    else if(!tem&&p.triggerForms?.[0]?.id==="palafin-hero"){desliga(p);p.triggerForms=[];}
+  }
+  function desliga(p){
+    if(p.formBaseTypes){p.type1=p.formBaseTypes[0];p.type2=p.formBaseTypes[1]||"";}
+    if(p.formDelta){p.stats=soma(p.stats,p.formDelta,-1);p.baseStats=soma(p.baseStats,p.formDelta,-1);}
+    p.formActive=null;p.formBaseTypes=null;p.formDelta=null;
+  }
   function triggerText(f){
     const T=f?.trigger||{};if(T.text)return T.text;
     const out=[...(T.weather||[]).map(w=>W[w]||w),...(T.items||[]),T.hpBelow?`HP ≤ ${Math.round(T.hpBelow*100)}%`:""].filter(Boolean);
@@ -25,12 +38,12 @@
     const p=cur();if(!p?.triggerForms?.length)return;
     const f=p.triggerForms[0];
     if(p.formActive){
-      if(p.formBaseTypes){p.type1=p.formBaseTypes[0];p.type2=p.formBaseTypes[1]||"";}
-      p.formActive=null;p.formBaseTypes=null;
+      desliga(p);
       toast(`${p.name} voltou à forma normal.`);
     }else{
       const types=(f.types||[]).filter(Boolean);
       if(types.length&&(types[0]!==p.type1||(types[1]||"")!==(p.type2||""))){p.formBaseTypes=[p.type1,p.type2||""];p.type1=types[0];p.type2=types[1]||"";}
+      if(f.delta){p.formDelta={...f.delta};p.stats=soma(p.stats,f.delta);p.baseStats=soma(p.baseStats,f.delta);}
       p.formActive=f.id;
       toast(`✦ ${f.name}!`);
       const stage=document.getElementById("sumStage");
@@ -41,7 +54,7 @@
   }
 
   function render(){
-    const p=cur();
+    const p=cur();garante(p);
     const box=document.querySelector("#sumScreen .sum-left-actions");if(!box)return;
     let btn=box.querySelector("[data-tf=toggle]");
     const has=!!p?.triggerForms?.length;
@@ -57,5 +70,5 @@
   document.addEventListener("click",e=>{if(e.target.closest("#sumScreen [data-tf=toggle]"))toggle();});
   ["hh:render","hh:pokemonchange"].forEach(ev=>document.addEventListener(ev,render));
   setTimeout(render,400);
-  window.hhTriggerForms={toggle,render,triggerText};
+  window.hhTriggerForms={soma,garante,desliga,toggle,render,triggerText};
 })();

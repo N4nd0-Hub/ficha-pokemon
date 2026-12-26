@@ -322,5 +322,26 @@
     add(s,620,(c,p)=>{for(let i=0;i<3;i++)ring(c,A.x,pe,6+p*A.s*(.6+i*.2),2+p*A.s*(.16+i*.05),["#ffffff","#ffd23f","#a4dcff"][i],1-p,i?6:0,p*5);},300);
     for(let i=0;i<14;i++)setTimeout(()=>part(s,{x:A.x+R(-A.s*.7,A.s*.7),y:A.y-A.s*R(.3,.8),vx:R(-.5,.5),vy:R(.2,.5),g:.008,fric:.985,life:RI(44,70),kind:["pena","penac","feather"][i%3]}),260+i*35);
   }
-  window.hhAttackFx={raikirin,cast,impact,dash,status,styleOf};
+  /* Zero to Hero: o redemoinho engole o Palafin, estoura, e a Hero Form aparece com brilho dourado */
+  function heroi(field,o){
+    if(RM())return;const s=get(field),A=P(s,o.at),pe=A.y+A.s*.48,W=["#0c3a7a","#1f78d8","#58b8ff","#c8f0ff","#ffffff"],OURO=["#ffd23f","#fff2a8","#ffffff"];
+    // funil: faixas que giram em volta de um cilindro, com espuma nas bordas e gotas soltas
+    const alt=A.s*1.12;add(s,960,(c,p)=>{const h=alt*ease(Math.min(1,p/.38)),f=p>.88?1-(p-.88)/.12:1,T=p*15;
+      for(let y=0;y<h;y++){const u=y/alt,w=A.s*(.2+.3*Math.pow(u,1.25)),m=Math.sin(u*5-T*.8)*A.s*.05,topo=false;
+        for(let x=-Math.round(w);x<=w;x++){const e=x/w,g=Math.asin(Math.max(-1,Math.min(1,e))),b=Math.sin(g*2+u*24-T*2.2)+.45*Math.sin(g*5-u*13+T*3.1),q=Math.abs(e);
+          let k=b>1.05?4:b>.6?3:b>-.25?2:1;if(q>.8)k=Math.max(0,k-1);if(q>.94)k=0;if(topo&&(x+y)%3)k=4;
+          px(c,A.x+x+m,pe-y,W[k],f*(q>.94?.7:.96),1,1);}
+        if(y%5===0){const a=T*2+y*.7,r=w*(1.12+.12*Math.sin(y));px(c,A.x+m+Math.cos(a)*r,pe-y+Math.sin(a)*2,W[3+(y%2)],f,2,2);}}
+      // boca do funil, com o fundo escuro e a borda de espuma
+      {const u=h/alt,w=A.s*(.2+.3*Math.pow(u,1.25)),m=Math.sin(u*5-T*.8)*A.s*.05,yy=pe-h,ry=w*.24;for(let y=-ry;y<=ry;y++){const k=w*Math.sqrt(1-y*y/(ry*ry));for(let x=-k;x<=k;x++){const d=Math.hypot(x/w,y/ry),a=Math.atan2(y/ry,x/w);px(c,A.x+x+m,yy+y,d>.86?W[4]:d>.72?W[3]:Math.sin(a*2+d*9+T*2)>.45?W[1]:W[0],f,1,1);}}}
+      for(let i=0;i<22;i++){const a=T*1.4+i*.286,r=A.s*(.34+.08*Math.sin(i*2.1));px(c,A.x+Math.cos(a)*r,pe+Math.sin(a)*A.s*.09,W[3+(i&1)],f,2,1);}
+      if(Math.random()<.9)part(s,{x:A.x+R(-A.s*.45,A.s*.45),y:pe-R(0,h),vx:R(-1.4,1.4),vy:-R(.3,1.2),g:.07,life:RI(14,26),c:W[RI(2,4)],kind:"dot",size:RI(1,2)});});
+    setTimeout(()=>{spray(s,A.x,A.y,54,W.slice(1),{sp:4,up:1.4,g:.12,life:[20,38],size:2});spray(s,A.x,A.y,22,OURO,{sp:3,up:.8,life:[24,44]});},850);
+    add(s,200,(c,p)=>{c.globalAlpha=.5*(1-p);c.fillStyle="#eafaff";c.fillRect(0,0,s.W,s.H);},840);
+    // raios dourados atrás e anel de onda
+    add(s,900,(c,p)=>{const f=p<.6?1:1-(p-.6)/.4;for(let i=0;i<12;i++){const a=i/12*6.283+p*.7,r0=A.s*.5,r1=r0+A.s*(.2+.22*Math.min(1,p*3))*(i%2?1:.6);line(c,A.x+Math.cos(a)*r0,A.y+Math.sin(a)*r0*.9,A.x+Math.cos(a)*r1,A.y+Math.sin(a)*r1*.9,OURO[i%3],f,i%2?2:1);}
+      ring(c,A.x,pe,8+p*A.s,3+p*A.s*.26,W[3],1-p);ring(c,A.x,pe,4+p*A.s*.75,2+p*A.s*.2,"#ffffff",1-p);},860);
+    for(let i=0;i<9;i++)setTimeout(()=>part(s,{x:A.x+R(-A.s*.5,A.s*.5),y:A.y+R(-A.s*.45,A.s*.3),vy:-R(.1,.4),life:RI(18,30),kind:"star"}),1000+i*60);
+  }
+  window.hhAttackFx={heroi,raikirin,cast,impact,dash,status,styleOf};
 })();

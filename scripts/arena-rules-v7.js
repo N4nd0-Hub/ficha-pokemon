@@ -803,7 +803,15 @@
 
   /* Abilities com regras que não cabem nos padrões acima. O motor lê
      estas marcações em pontos específicos da batalha. */
+  /* Zero to Hero: quanto a Hero Form tem a mais que a Zero Form (o HP é igual) */
+  const HEROI={delta:{atk:90,def:25,spa:53,spd:25,spe:0},types:["Water"],
+    img:"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10256.png",
+    serve:p=>/palafin/i.test(`${p?.species||""} ${p?.name||""} ${p?.baseName||""} ${p?.apiData?.speciesName||""}`),
+    // mantém a versão shiny. "Palafin Zero" vira "Palafin Hero"; apelido fica com "(Hero)"
+    arte:src=>/official-artwork\/(shiny\/)?964\.png/.test(src||"")?src.replace("964.png","10256.png"):HEROI.img,
+    nome:n=>/zero/i.test(n)?n.replace(/zero/i,"Hero"):/palafin/i.test(n)?`${n} Hero`:`${n} (Hero)`};
   const SPECIAL={
+    "zero to hero":a=>{a.heroi=true;a.notes=[];},
     // atributo reduzido pelo inimigo: +2 Attack por 2 rodadas e +1 dado nos físicos do turno
     "defiant":a=>{a.defiant=true;a.notes=[];},
     // Mega Kleavor: perigos no máximo e que ninguém retira; o +50% de Power em Rock está em FORCA
@@ -854,7 +862,7 @@
   const tiravel=it=>!!it?.name&&(!/(?:[a-z]ite(?: [xyz])?|ium z)$/i.test(String(it.name).trim())||/^eviolite$/i.test(String(it.name).trim()));
   /* usos por batalha dos golpes de cura: 100% da Vida = 1, a partir de 50% = 3, menos = 5. Roubo de vida e cura passiva não têm limite. */
   const curaUsos=m=>{const fx=m?.fx||parseMove(m);if(!fx||String(m?.category||"").toLowerCase()!=="status")return 0;return fx.rest||fx.heal>=100?1:fx.heal>=50||fx.mech?.wish?3:fx.heal>0?5:0;};
-  const api={tipo2,curaUsos,forca,forcaPct,tiravel,highStat,convertMove,domainTypes,parseScale,parseEntryTurn,canon,moveCond,MECHANICS,parseMove,parseAbility,parseStages,statusKeys,weatherKey,STAT_LABEL,STATUS_LABEL,WEATHER_LABEL,TERRAIN_LABEL,TERRAIN_MOVES,key,SEMI_HIT,MECH};
+  const api={HEROI,tipo2,curaUsos,forca,forcaPct,tiravel,highStat,convertMove,domainTypes,parseScale,parseEntryTurn,canon,moveCond,MECHANICS,parseMove,parseAbility,parseStages,statusKeys,weatherKey,STAT_LABEL,STATUS_LABEL,WEATHER_LABEL,TERRAIN_LABEL,TERRAIN_MOVES,key,SEMI_HIT,MECH};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;
   else root.hhArenaRules=api;
 })(typeof window!=="undefined"?window:globalThis);
