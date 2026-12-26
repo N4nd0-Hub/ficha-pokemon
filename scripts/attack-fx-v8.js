@@ -322,26 +322,26 @@
     add(s,620,(c,p)=>{for(let i=0;i<3;i++)ring(c,A.x,pe,6+p*A.s*(.6+i*.2),2+p*A.s*(.16+i*.05),["#ffffff","#ffd23f","#a4dcff"][i],1-p,i?6:0,p*5);},300);
     for(let i=0;i<14;i++)setTimeout(()=>part(s,{x:A.x+R(-A.s*.7,A.s*.7),y:A.y-A.s*R(.3,.8),vx:R(-.5,.5),vy:R(.2,.5),g:.008,fric:.985,life:RI(44,70),kind:["pena","penac","feather"][i%3]}),260+i*35);
   }
-  /* Zero to Hero: o redemoinho engole o Palafin, estoura, e a Hero Form aparece com brilho dourado */
+  /* Zero to Hero: 36 quadros desenhados (scripts/build-tornado.py). A folha tem três camadas: fundo, que fica
+     atrás do Pokémon; água, na frente; e brilhos, por cima da silhueta que gira dentro do tornado. */
+  const TORN={g:{e:1,w:150,h:132},p:{e:.62,w:94,h:82}},TN=36,TFPS=14;
+  const foto=(src)=>{const im=new Image();im.src=src;return im;};
+  function preparaHeroi(){for(const k in TORN)TORN[k].im=TORN[k].im||foto(`assets/fx/tornado-${k}.png?v=1`);}
+  function sombraDe(im,alt){
+    if(!im?.naturalWidth)return null;const k=alt/im.naturalHeight,c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.round(alt);
+    const x=c.getContext("2d");x.drawImage(im,0,0,c.width,c.height);x.globalCompositeOperation="source-in";x.fillStyle="#0a1f4a";x.fillRect(0,0,c.width,c.height);return c;}
   function heroi(field,o){
-    if(RM())return;const s=get(field),A=P(s,o.at),pe=A.y+A.s*.48,W=["#0c3a7a","#1f78d8","#58b8ff","#c8f0ff","#ffffff"],OURO=["#ffd23f","#fff2a8","#ffffff"];
-    // funil: faixas que giram em volta de um cilindro, com espuma nas bordas e gotas soltas
-    const alt=A.s*1.12;add(s,960,(c,p)=>{const h=alt*ease(Math.min(1,p/.38)),f=p>.88?1-(p-.88)/.12:1,T=p*15;
-      for(let y=0;y<h;y++){const u=y/alt,w=A.s*(.2+.3*Math.pow(u,1.25)),m=Math.sin(u*5-T*.8)*A.s*.05,topo=false;
-        for(let x=-Math.round(w);x<=w;x++){const e=x/w,g=Math.asin(Math.max(-1,Math.min(1,e))),b=Math.sin(g*2+u*24-T*2.2)+.45*Math.sin(g*5-u*13+T*3.1),q=Math.abs(e);
-          let k=b>1.05?4:b>.6?3:b>-.25?2:1;if(q>.8)k=Math.max(0,k-1);if(q>.94)k=0;if(topo&&(x+y)%3)k=4;
-          px(c,A.x+x+m,pe-y,W[k],f*(q>.94?.7:.96),1,1);}
-        if(y%5===0){const a=T*2+y*.7,r=w*(1.12+.12*Math.sin(y));px(c,A.x+m+Math.cos(a)*r,pe-y+Math.sin(a)*2,W[3+(y%2)],f,2,2);}}
-      // boca do funil, com o fundo escuro e a borda de espuma
-      {const u=h/alt,w=A.s*(.2+.3*Math.pow(u,1.25)),m=Math.sin(u*5-T*.8)*A.s*.05,yy=pe-h,ry=w*.24;for(let y=-ry;y<=ry;y++){const k=w*Math.sqrt(1-y*y/(ry*ry));for(let x=-k;x<=k;x++){const d=Math.hypot(x/w,y/ry),a=Math.atan2(y/ry,x/w);px(c,A.x+x+m,yy+y,d>.86?W[4]:d>.72?W[3]:Math.sin(a*2+d*9+T*2)>.45?W[1]:W[0],f,1,1);}}}
-      for(let i=0;i<22;i++){const a=T*1.4+i*.286,r=A.s*(.34+.08*Math.sin(i*2.1));px(c,A.x+Math.cos(a)*r,pe+Math.sin(a)*A.s*.09,W[3+(i&1)],f,2,1);}
-      if(Math.random()<.9)part(s,{x:A.x+R(-A.s*.45,A.s*.45),y:pe-R(0,h),vx:R(-1.4,1.4),vy:-R(.3,1.2),g:.07,life:RI(14,26),c:W[RI(2,4)],kind:"dot",size:RI(1,2)});});
-    setTimeout(()=>{spray(s,A.x,A.y,54,W.slice(1),{sp:4,up:1.4,g:.12,life:[20,38],size:2});spray(s,A.x,A.y,22,OURO,{sp:3,up:.8,life:[24,44]});},850);
-    add(s,200,(c,p)=>{c.globalAlpha=.5*(1-p);c.fillStyle="#eafaff";c.fillRect(0,0,s.W,s.H);},840);
-    // raios dourados atrás e anel de onda
-    add(s,900,(c,p)=>{const f=p<.6?1:1-(p-.6)/.4;for(let i=0;i<12;i++){const a=i/12*6.283+p*.7,r0=A.s*.5,r1=r0+A.s*(.2+.22*Math.min(1,p*3))*(i%2?1:.6);line(c,A.x+Math.cos(a)*r0,A.y+Math.sin(a)*r0*.9,A.x+Math.cos(a)*r1,A.y+Math.sin(a)*r1*.9,OURO[i%3],f,i%2?2:1);}
-      ring(c,A.x,pe,8+p*A.s,3+p*A.s*.26,W[3],1-p);ring(c,A.x,pe,4+p*A.s*.75,2+p*A.s*.2,"#ffffff",1-p);},860);
-    for(let i=0;i<9;i++)setTimeout(()=>part(s,{x:A.x+R(-A.s*.5,A.s*.5),y:A.y+R(-A.s*.45,A.s*.3),vy:-R(.1,.4),life:RI(18,30),kind:"star"}),1000+i*60);
+    if(RM())return;preparaHeroi();const s=get(field),A=P(s,o.at),q=s.W<240||A.s<56?TORN.p:TORN.g,im=q.im,x0=Math.round(A.x-q.w/2),y0=Math.round(A.y+A.s*.42-(q.h-13*q.e)+3*q.e);
+    const t=document.createElement("canvas");t.className="afx8 afx8-tras";t.setAttribute("aria-hidden","true");t.width=s.W;t.height=s.H;field.appendChild(t);const tc=t.getContext("2d");
+    const F=[foto(o.de),foto(o.para)],S=[];
+    const linha=(c,i,l)=>{if(im.naturalWidth)c.drawImage(im,i*q.w,l*q.h,q.w,q.h,x0,y0,q.w,q.h);};
+    add(s,TN/TFPS*1000,(c,p)=>{const i=Math.min(TN-1,Math.floor(p*TN));tc.clearRect(0,0,t.width,t.height);linha(tc,i,0);linha(c,i,1);
+      if(i>12&&i<25){const n=i<19?0:1;S[n]=S[n]||sombraDe(F[n],q.e*58);const g=S[n],gira=Math.cos((i-12)*1.25);if(g){const w=Math.max(3,Math.round(g.width*Math.abs(gira))),y=y0+q.h-(28+2*(i%3))*q.e-g.height;
+        c.save();c.globalAlpha=.8;c.imageSmoothingEnabled=false;c.translate(x0+q.w/2,0);if(gira<0)c.scale(-1,1);c.drawImage(g,Math.round(-w/2),Math.round(y),w,g.height);c.restore();}}
+      linha(c,i,2);});
+    add(s,160,(c,p)=>{c.globalAlpha=.55*(1-p);c.fillStyle="#eafaff";c.fillRect(0,0,s.W,s.H);},25/TFPS*1000);
+    setTimeout(()=>t.remove(),TN/TFPS*1000+80);
   }
+  heroi.prepara=preparaHeroi;
   window.hhAttackFx={heroi,raikirin,cast,impact,dash,status,styleOf};
 })();

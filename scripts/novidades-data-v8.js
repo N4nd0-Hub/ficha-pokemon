@@ -11,6 +11,7 @@
   const P=[
     {id:"2026/3.3",quieto:true,data:"25/12/2026",nome:"De Zero a Hero",itens:[
       ["certo","Zero to Hero","Palafin que sai de campo volta na Hero Form e fica nela até o fim da batalha, com +1 de Speed e +1 dado no primeiro golpe de dano."],
+      ["melhor","Transformação quadro a quadro","São 36 quadros em pixel art: a poça se abre, as fitas d'água sobem, o tornado engole Palafin e estoura."],
       ["novo","Hero Form na ficha","O botão ✦ na ficha de Palafin troca a arte e os atributos, para usar na mesa."]]},
     {id:"2026/3.2",quieto:true,data:"25/12/2026",nome:"Galope no céu",itens:[
       ["novo","Sky Gallop","Golpe físico de Raikirin, Electric e Flying ao mesmo tempo: a fraqueza conta os dois tipos e cada um dá o próprio STAB. 20% de chance de Paralysis."],

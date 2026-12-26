@@ -777,10 +777,10 @@
     if(ev.k==="move"&&ev.side==="p1"&&RUN?.wild?.raid)Object.assign(RUN.wild.raid,{mv:ev.move||ev.name||"",mt:ev.type||"Normal",mk:(RUN.wild.raid.mk||0)+1});
     pushLog([ev]);
     // Zero to Hero: o time já guarda a forma nova; na entrada ainda aparece a antiga, até o redemoinho estourar
-    if(ev.k==="switch"){const h=(s.events||[]).find(q=>q.heroi&&q.side===ev.side);if(h)B.antes={...B.antes,[ev.side]:{name:h.mon,...(h.de?{img:h.de}:{})}};if(h)new Image().src=h.img;}
+    if(ev.k==="switch"){const h=(s.events||[]).find(q=>q.heroi&&q.side===ev.side);if(h)B.antes={...B.antes,[ev.side]:{name:h.mon,...(h.de?{img:h.de}:{})}};if(h){new Image().src=h.img;window.hhAttackFx?.heroi?.prepara?.();}}
     if(ev.heroi&&B.antes?.[ev.side]){const bt=B,k=ev.side;setTimeout(()=>{if(bt.antes)delete bt.antes[k];if(B!==bt)return;
       // troca só a imagem: redesenhar o campo agora apagaria a cena no meio
-      const im=root.querySelector(`.ar7-mon.${posCls(k)} img`);if(im&&ev.img)im.src=ev.img;setTimeout(()=>{if(B===bt)render(true);},1000);},window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?0:850);}
+      const im=root.querySelector(`.ar7-mon.${posCls(k)} img`);if(im&&ev.img){im.src=ev.img;const nm=im.closest(".ar7-spot")?.querySelector(".ar7-hud-name b");if(nm)nm.textContent=ev.to;}setTimeout(()=>{if(B===bt)render(true);},930);},window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?0:1800);}
     const was=ev.k==="gimmick"&&ev.kind==="mega"?root.querySelector(`.ar7-mon.${posCls(ev.side)} img`)?.src:"";
     applyEventToView(ev);
     if(ev.k==="switch"){B.view.sides[ev.side].active=s.sides[ev.side].active;}
