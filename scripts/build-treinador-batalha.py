@@ -1,31 +1,26 @@
-"""Sprites de batalha dos treinadores a partir da arte enviada (pixels de 16x16).
-uso: build-treinador-batalha.py <frente.png> <costas.png> <nome>
-Sai assets/treinadores/<nome>.png: 2 linhas (frente, costas) x 2 quadros (respira), 128x128 cada."""
+"""Sprites de batalha dos treinadores a partir da arte enviada (2048x2048, fundo transparente).
+uso: build-treinador-batalha.py <nome> <frente.png> <grade> <corte> <costas.png> <grade> <corte> [desce]
+grade = quantos pixels a arte tem de lado (Juniper 128; Adson 256 na frente e 200 nas costas).
+corte = linha, nessa grade, acima da qual o corpo desce para respirar.
+Sai assets/treinadores/<nome>-frente.png e <nome>-costas.png, 2 quadros cada."""
 import sys
 from PIL import Image
 import numpy as np
-f,c,nome=sys.argv[1:4]
-def nativo(p):
-    a=np.array(Image.open(p).convert("RGBA")).astype(float);n=a.shape[0]//16;o=np.zeros((n,n,4),np.uint8)
-    for y in range(n):
-        for x in range(n):
-            q=a[y*16+4:y*16+12,x*16+4:x*16+12].reshape(-1,4)
+def nativo(p,n):
+    a=np.array(Image.open(p).convert("RGBA")).astype(float);c=a.shape[0]/n;o=np.zeros((n,n,4),np.uint8);m=c*.28
+    lim=[(int(round(i*c+m)),max(int(round(i*c+m))+1,int(round((i+1)*c-m)))) for i in range(n)]
+    for y,(y0,y1) in enumerate(lim):
+        for x,(x0,x1) in enumerate(lim):
+            q=a[y0:y1,x0:x1].reshape(-1,4)
             if np.median(q[:,3])>=128:o[y,x,:3]=np.median(q[q[:,3]>=128][:,:3],axis=0);o[y,x,3]=255
     # pontinhos soltos que sobraram do recorte
-    m=o[...,3]>0
+    v=o[...,3]>0
     for y in range(n):
         for x in range(n):
-            if m[y,x] and m[max(0,y-1):y+2,max(0,x-1):x+2].sum()<=2:o[y,x]=0
+            if v[y,x] and v[max(0,y-1):y+2,max(0,x-1):x+2].sum()<=2:o[y,x]=0
     return o
 def desce(o,corte,k):
-    """tudo acima do corte desce k pixels: as linhas logo acima dele somem atrás do cinto"""
-    r=o.copy();r[:corte]=0
-    for y in range(corte):
-        if y+k<corte:r[y+k]=o[y]
-    return r
-CINTO=50
-fr=[]
-for p in (f,c):
-    o=nativo(p);print(p,"altura",np.where(o[...,3].any(1))[0][[0,-1]],"cores",len(np.unique(o[o[...,3]>0],axis=0)))
-    fr.append(np.concatenate([o,desce(o,CINTO,1)],axis=1))
-Image.fromarray(np.concatenate(fr,axis=0)).save(f"assets/treinadores/{nome}.png",optimize=True)
+    r=o.copy();r[:corte]=0;r[k:corte]=o[:corte-k];return r
+nome=sys.argv[1];k=int(sys.argv[8]) if len(sys.argv)>8 else 1
+for lado,(p,n,corte) in (("frente",sys.argv[2:5]),("costas",sys.argv[5:8])):
+    o=nativo(p,int(n));Image.fromarray(np.concatenate([o,desce(o,int(corte),k)],axis=1)).save(f"assets/treinadores/{nome}-{lado}.png",optimize=True)
