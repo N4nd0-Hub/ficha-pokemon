@@ -34,7 +34,7 @@
   function cenas(r,tipo,d,eu){
     const L=[],f=r?.f||null,se=r?.se||{},E=r?.ef||[],q=r?.q||"",add=(n,o)=>L.push({n,...o});
     const pre=S=>{const a=S.S("p1"),z=S.S("p2");if(se.hpMax)a.hp=Math.max(1,Math.floor(a.maxHp*se.hpMax*.98));if(se.ahpMax)z.hp=Math.max(1,Math.floor(z.maxHp*se.ahpMax*.95));if(se.clima)S.b.weather={kind:se.clima[0],turns:5};if(se.terr)S.b.terrain={kind:se.terr,turns:5};const pst=(x,l)=>{const s=l[0]==="*"?"psn":l[0];if(s==="cnf")x.cnf=9;else{x.status=s;if(s==="slp")x.slp=x===z?9:3;if(s==="tox")x.tox=1;}};if(se.alvoSt)pst(z,se.alvoSt);if(se.meuSt)pst(a,se.meuSt);if(se.alvoCaiu)z.stages.push({stat:se.alvoCaiu[0],n:-2,rounds:null});if(se.levou)a.hurt.any=true;if(se.semItem)a.itemGone=true;};
-    const alvoT=se.alvoTipo?[se.alvoTipo[0]]:null,meu=golpe(tipo==="golpe"?{}:f),dele=golpe(f,60,f?.se?null:null);if(tipo==="golpe")meu.eu=1;
+    const alvoT=se.alvoTipo?[se.alvoTipo[0]]:null,meu=golpe(tipo==="golpe"?{}:f),dele=golpe(f,60,f?.se?null:null);if(tipo==="golpe"){meu.eu=1;if(TT[d.type])meu.type=d.type;}
     // tipos que fazem o golpe ser super efetivo ou resistido
     const tAlvo=x=>alvoT||(f?.se?[contra(x)]:f?.nve?[LE.TIPOS.find(t=>{const m=mult(x,[t]);return m>0&&m<1;})||"Steel"]:f?.neutro||mult(x,["Normal"])>0?["Normal"]:[LE.TIPOS.find(t=>mult(x,[t])===1)||"Water"]);
     if(f?.se){const w=LE.TIPOS.find(t=>mult(t,eu)>=2);if(w&&!f.tipos)dele.type=w;}
