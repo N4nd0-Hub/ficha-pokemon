@@ -27,7 +27,7 @@
     const fecha=()=>new Promise(ok=>{veu?.remove();veu=document.createElement("div");veu.className="qd8-veu";veu.innerHTML="<i></i><i></i>";document.body.append(veu);setTimeout(ok,matchMedia("(prefers-reduced-motion:reduce)").matches?60:620);});
     const abre=()=>{const v=veu;veu=null;if(!v)return;v.classList.add("out");setTimeout(()=>v.remove(),650);};
     /* torneio (torneio-v8.js) */
-    const TN=window.hhTorneio?.({esc,toast,sfx,save:c.save,trainer:c.trainer,name:c.name,nome,peers,gm:c.gm,state:c.state,mutate:c.mutate,load:c.load,blocked:()=>c.blocked()||!!ui.col||ui.fighting,desafia:(o,f)=>COL?.desafia(o,f),rolando:(a,b)=>{const L=vivo();return !!L&&[L.a,L.b].sort().join("|")===[a,b].sort().join("|");}})||null;
+    const TN=window.hhTorneio?.({esc,toast,sfx,save:c.save,trainer:c.trainer,name:c.name,nome,peers,gm:c.gm,state:c.state,mutate:c.mutate,load:c.load,blocked:()=>c.blocked()||!!ui.col||ui.fighting,desafia:(o,f)=>COL?.desafia(o,f),lutaBot,rolando:(a,b)=>{const L=vivo();return !!L&&[L.a,L.b].sort().join("|")===[a,b].sort().join("|");}})||null;
     const duel={scene:"quadra",dex,vale:(n,f)=>!!TN?.vale(c.name(),n,f),
       sai(){ui.fighting=true;c.host().parentElement.classList.add("lutando");},
       volta(){ui.fighting=false;c.host().parentElement.classList.remove("lutando");render();W().focus();},
@@ -42,6 +42,22 @@
         const novo=live?.did!==did;if(live?.eu)return;live={did,f:[1,3,6].includes(+p.f)?+p.f:6,a:nome(o).slice(0,18),b:String(p.b||"").slice(0,18),pa:dexOk(p.pa),pb:dexOk(p.pb),at:Date.now(),t:novo?0:live.t};
         if(novo&&live.b!==c.name()&&!ui.fighting&&!c.blocked())W().call(`<b>${esc(live.a)}</b> e <b>${esc(live.b)}</b> estão batalhando na quadra`,"Assistir",assistir,12000);}
     };
+    /* jogo do torneio contra um bot (torneio-bots-v8.js): a mesa assiste como em qualquer batalha da quadra */
+    async function lutaBot(bot,f,fim){
+      const A=window.hhArena,S=window.hhArenaSurvival,B=window.hhTorneioBots,b=B?.BOTS[bot];if(!b||!A?.wild||!S?.makeSpecies||ui.fighting||ui.busy||A.busy)return false;
+      const media=A.media(f);if(!media){toast("Coloque Pokémon na Equipe primeiro.");return false;}
+      if(vivo()){toast("Espere a batalha da quadra acabar.");return false;}
+      const D=B.DIF[b.d],lv=B.nivel(bot,media);ui.busy=true;W().stop();toast(`${bot} está escolhendo o time…`);
+      const um=async q=>{for(let i=0;i<2;i++)try{return await S.makeSpecies(q.sp,lv,D.bonus,q.mv,{build:q.es,ability:q.ab,abilityText:A.abil(q.ab),item:q.it?A.item(q.it):null});}catch(e){}return null;};
+      let foes=[];try{foes=(await Promise.all(B.time(bot,f).map(um)));}catch(e){}
+      if(!foes.length||foes.some(q=>!q)){ui.busy=false;toast("O time do bot não chegou. Confira a internet e tente de novo.");return false;}
+      const did="c"+Math.random().toString(36).slice(2,9).padEnd(4,"0");await fecha();ui.busy=false;duel.sai();
+      const ok=await A.wild({foe:foes[0],foes,trainer:bot,scene:"quadra",teamHp:{},max:f,ia:D.ia,semPpg:1,vivo:did,weather:"",
+        onEnd:r=>{clearInterval(duel.iv);if(live){tell("fim",{did:live.did});live=null;}duel.volta();fim(!!r.won);}});
+      if(!ok){duel.volta();abre();return false;}
+      live={did,f,a:c.name(),b:bot,pa:dex(),pb:Number(foes[0].dex)||0,eu:1,at:Date.now(),t:0};const diz=()=>{if(live?.eu)tell("live",{did:live.did,f:live.f,b:live.b,pa:live.pa,pb:live.pb});};diz();clearInterval(duel.iv);duel.iv=setInterval(diz,9000);
+      abre();return true;
+    }
     const vivo=()=>{if(live&&!live.eu&&Date.now()-live.at>25000)live=null;return live;};
     async function assistir(){const L=vivo();if(!L||ui.fighting||ui.col){if(!L)toast("A batalha já acabou.");return;}W().stop();ui.busy=true;await fecha();ui.busy=false;duel.sai();
       const ok=await window.hhArena?.duel({id:L.did,role:"spec",format:L.f,scene:"quadra",names:{p1:L.a,p2:L.b},onEnd:()=>duel.volta()});if(!ok)duel.volta();abre();}
