@@ -154,6 +154,7 @@
     "protect":4,"detect":4,"endure":4,"spiky shield":4,"king's shield":4,"baneful bunker":4,"silk trap":4,"burning bulwark":4,"obstruct":4,
     "quick attack":1,"aqua jet":1,"mach punch":1,"bullet punch":1,"ice shard":1,"shadow sneak":1,"sucker punch":1,"accelerock":1,
     "jet punch":1,"vacuum wave":1,"water shuriken":1,"grassy glide":1,"thunderclap":1,"zippy zap":2,
+    "ally switch":2,"mind partition":3,"baby-doll eyes":1,"beak blast":-3,"bide":1,"circle throw":-6,"crafty shield":3,"dragon tail":-6,"ion deluge":1,"magic coat":4,"shell trap":-3,"snatch":4,"teleport":-6,"vital throw":-1,"spotlight":3,
     "counter":-5,"mirror coat":-5,"revenge":-4,"avalanche":-4,"focus punch":-3,"roar":-6,"whirlwind":-6,"trick room":-7,"follow me":2,"rage powder":2,"spotlight":3,"helping hand":5
   };
   /* Golpes clássicos cujo texto na ficha às vezes é só narrativo */
@@ -174,6 +175,13 @@
     "draco meteor":{stages:[{who:"self",stat:"spa",n:-2}]},"overheat":{stages:[{who:"self",stat:"spa",n:-2}]},"leaf storm":{stages:[{who:"self",stat:"spa",n:-2}]}
   };
 
+  /* Efeitos oficiais que o texto da ficha às vezes não diz (dados da PokéAPI). Só entram se o texto não deu outro número. */
+  const RECUO={"brave bird":33,"double-edge":33,"flare blitz":33,"head charge":25,"head smash":50,"light of ruin":50,"submission":25,"take down":25,"volt tackle":33,"wild charge":25,"wood hammer":33,"wave crash":33};
+  const DA_STATUS={"bounce":["par",30],"buzzy buzz":["par",100],"freeze-dry":["frz",10],"sizzly slide":["brn",100],"splishy splash":["par",30],"toxic thread":["psn",100],"combat torque":["par",30],"blazing torque":["brn",30],"noxious torque":["psn",30],"magical torque":["cnf",30],"wildbolt storm":["par",20],"sandsear storm":["brn",20],"malignant chain":["tox",50],"axe kick":["cnf",30]};
+  const DA_FLINCH={"double iron bash":30,"floaty fall":30,"wicked torque":0,"triple arrows":30};
+  const DA_ESTAGIO={"hyperspace fury":[["self","def",-1]],"shift gear":[["self","atk",1],["self","spe",2]],"sweet scent":[["foe","eva",-2]],"zippy zap":[["self","eva",1]],"springtide storm":[["foe","atk",-1,30]],"bleakwind storm":[["foe","spe",-1,30]],"toxic thread":[["foe","spe",-1]]};
+  const CRIT_ALTO=new Set(["razor wind","sky attack","snipe shot"]);
+  /* golpes que mudam de Power por conta própria: o "dobra" do texto não entra duas vezes (ver arena-efeitos-v8.js) */
   /* Golpes de vários acertos oficiais. "2–5" segue a regra do Heaven & Hell:
      3 acertos fixos, 5 no Crítico Natural (Skill Link, Loaded Dice e afins: 5).
      perHit: Power de cada acerto quando ele muda (Triple Axel, Triple Kick). */
@@ -206,7 +214,9 @@
     // só funcionam contra a ação do alvo
     "sucker punch":{needFoeAttack:true},"thunderclap":{needFoeAttack:true},"upper hand":{needFoePriority:true,flinch:100},
     "feint":{breakProtect:true,needFoeProtect:false},"fake out":{firstTurn:true,flinch:100},"first impression":{firstTurn:true},
-    "focus punch":{focus:true},
+    "focus punch":{focus:true},"bide":{charge:true,bide:true,say:"está aguentando os golpes!"},
+    "future sight":{futuro:true},"doom desire":{futuro:true},
+    "hyper drill":{breakProtect:true},"mighty cleave":{breakProtect:true},"hyperspace fury":{breakProtect:true},"hyperspace hole":{breakProtect:true},
     // custam a própria vida
     "explosion":{selfKO:true},"self-destruct":{selfKO:true},"misty explosion":{selfKO:true},
     "memento":{selfKO:true,foeStages:[{stat:"atk",n:-2},{stat:"spa",n:-2}]},
@@ -246,10 +256,11 @@
   /* Nomes vindos do PokéAPI chegam sem apóstrofo e sem hífen ("kings-shield" vira
      "Kings Shield", "u-turn" vira "U Turn"). canon() devolve a chave das tabelas. */
   const flat=s=>String(s||"").replace(/['’‘`´]/g,"").replace(/[-\s]+/g," ").trim();
+  const HIFEN=new Set(["lock-on","topsy-turvy","trick-or-treat","mud-slap","wake-up slap","freeze-dry","power-up punch","baby-doll eyes","double-edge","x-scissor","v-create","multi-attack","forest's curse","land's wrath","self-destruct","will-o-wisp","soft-boiled"]);
   let ALIAS=null;
   function canon(s){
     const k=key(String(s||"").replace(/[’‘`´]/g,"'"));
-    if(!ALIAS){ALIAS=new Map();for(const t of [PROTECT,POWDER,new Set(Object.keys(PRIORITY)),new Set(Object.keys(KNOWN)),new Set(Object.keys(MULTI)),new Set(Object.keys(MECH)),new Set(Object.keys(WEATHER_MOVES)),new Set(Object.keys(TERRAIN_MOVES)),...Object.values(SEMI_HIT).map(o=>new Set(Object.keys(o)))])for(const x of t)if(flat(x)!==x)ALIAS.set(flat(x),x);}
+    if(!ALIAS){ALIAS=new Map();for(const t of [PROTECT,POWDER,new Set(Object.keys(PRIORITY)),new Set(Object.keys(KNOWN)),new Set(Object.keys(MULTI)),new Set(Object.keys(MECH)),HIFEN,new Set(Object.keys(WEATHER_MOVES)),new Set(Object.keys(TERRAIN_MOVES)),...Object.values(SEMI_HIT).map(o=>new Set(Object.keys(o)))])for(const x of t)if(flat(x)!==x)ALIAS.set(flat(x),x);}
     return ALIAS.get(flat(k))||k;
   }
   /* Golpe exclusivo: mecânica escolhida no formulário (move.mechanic) ou escrita
@@ -391,8 +402,19 @@
     if(name==="royal command")fx.field="royal";
     if(name==="rest"){fx.rest=true;fx.heal=0;}
     if(fx.hazard)fx.status=[];
+    if(cat!=="status"){
+      if(!fx.recoil&&RECUO[name])fx.recoil=RECUO[name];
+      if(!fx.critStage&&CRIT_ALTO.has(name))fx.critStage=1;
+      if(!fx.flinch&&DA_FLINCH[name])fx.flinch=DA_FLINCH[name];
+    }
+    {const q=DA_STATUS[name];if(q&&!fx.status.some(x=>x.who==="foe"))fx.status.push({who:"foe",st:q[0],chance:q[1]});}
+    for(const [who,stat,n,ch] of DA_ESTAGIO[name]||[])if(!fx.stages.some(x=>x.stat===stat))fx.stages.push({who,stat,n,cap:null,chance:ch||100});
+    // o motor sorteia o status destes (Tri Attack: Burn, Freeze ou Paralysis)
+    if(name==="false swipe"||name==="hold back")fx.falseSwipe=true;
+    if(/^(syrup bomb|octolock)$/.test(name))fx.stages=[]; // a queda é no fim de cada turno
+    if(/^(tri attack|dire claw|secret power|psycho shift)$/.test(name))fx.status=[];
     // golpes de dreno oficiais (quando o texto não diz quanto)
-    const DRAIN={"absorb":50,"mega drain":50,"giga drain":50,"drain punch":50,"leech life":50,"horn leech":50,"draining kiss":75,"oblivion wing":75,"parabolic charge":50,"dream eater":50,"bitter blade":50,"matcha gotcha":50};
+    const DRAIN={"absorb":50,"mega drain":50,"giga drain":50,"drain punch":50,"leech life":50,"horn leech":50,"draining kiss":75,"oblivion wing":75,"parabolic charge":50,"dream eater":50,"bitter blade":50,"matcha gotcha":50,"bouncy bubble":100};
     if(!fx.drain&&DRAIN[name]&&cat!=="status")fx.drain=DRAIN[name];
     // tabela oficial manda sobre o texto
     if(MULTI[name]){const [a,b2,per]=MULTI[name];fx.hits={min:a,max:b2,...(per?{perHit:per}:{})};}
@@ -637,7 +659,9 @@
     return out;
   }
   const CONVERT={pixilate:{kind:"pixilate",from:"Normal",to:"Fairy",pct:30,drop:{stat:"spa",n:-1,rounds:3}},
-    aerilate:{kind:"aerilate",from:"Normal",to:"Flying",pct:20,drop:{stat:"acc",n:-1,rounds:3}}};
+    aerilate:{kind:"aerilate",from:"Normal",to:"Flying",pct:20,drop:{stat:"acc",n:-1,rounds:3}},
+    refrigerate:{kind:"refrigerate",from:"Normal",to:"Ice",pct:20,drop:{stat:"spe",n:-1,rounds:3}},galvanize:{kind:"galvanize",from:"Normal",to:"Electric",pct:20,drop:{stat:"spe",n:-1,rounds:3}},
+    dragonize:{kind:"dragonize",from:"Normal",to:"Dragon",pct:20,drop:{stat:"spd",n:-1,rounds:3}},"power conduit":{kind:"powerconduit",from:"Normal",to:"Electric",pct:0}};
   /* golpe de dois tipos ao mesmo tempo: a fraqueza conta os dois e cada tipo dá o próprio STAB */
   const DOIS_TIPOS={"sky gallop":["Electric","Flying"]};
   const tipo2=move=>{const q=move&&!move.zBase&&DOIS_TIPOS[key(move.name)];return q?(q[0]===move.type?q[1]:q[1]===move.type?q[0]:""):"";};
@@ -798,8 +822,26 @@
     }
     const off=OFFICIAL[nm];if(off)off(a);
     if(SPECIAL[nm])SPECIAL[nm](a,T);
+    if(CORRIGE[nm])CORRIGE[nm](a,T);
+    // quantos dados Guts, Blaze, Torrent, Overgrow e Swarm somam: o número do texto, ou 2
+    {const m=/\+\s*(\d)\s*(?:d6|dados?\b)/i.exec(T);if(a.guts||a.pinch)a.forcaN=m?Number(m[1]):2;}
+    // o texto e a regra oficial diziam a mesma coisa duas vezes (Static dava 30% + 30%)
+    {const v=new Set();a.onHurtContact=a.onHurtContact.filter(x=>!v.has(x.st)&&v.add(x.st));}
     return a;
   }
+  /* Leituras erradas do texto: o efeito certo destas está em arena-habilidades-v8.js */
+  const semTipo=(a,...t)=>t.forEach(x=>a.immune.types.delete(x)),semSt=(a,...t)=>t.forEach(x=>a.immune.status.delete(x));
+  const CORRIGE={
+    "healer":a=>{semTipo(a,"Poison");},"immunity":a=>{semTipo(a,"Poison");},"leaf guard":a=>{a.immune.status.clear();a.immune.types.clear();},
+    "magic guard":a=>{a.immune.status.clear();},"levitate":a=>{semSt(a,"tox","psn");},"eelevate":a=>{semSt(a,"tox","psn");a.immune.types.add("Ground");},
+    "guts":a=>{a.onHurtContact=[];},"toxic debris":a=>{a.onHurtContact=[];},"keen eye":a=>{a.immune.statDrop=false;},"draconic rampage":a=>{a.immune.statDrop=false;a.breakImmune=true;},
+    "magnet pull":a=>{a.onEnter.stages=[];},"download":a=>{a.onEnter.stages=[];},"commander":a=>{a.onEnter.stages=[];},"wimp out":a=>{a.endTurn.stages=[];},"grass pelt":a=>{a.endTurn.healPct=0;},"poison heal":a=>{a.endTurn.healPct=0;},
+    "speed boost":a=>{a.endTurn.stages=[{who:"self",stat:"spe",n:1,cap:3}];},"gluttony":a=>{a.lowHp=null;},"harvest guardian":a=>{a.onKO.stages=[];},"predatory bloom":a=>{a.onKO.healPct=0;},
+    "chilling neigh":a=>{a.onKO.stages=[{who:"self",stat:"atk",n:1,cap:null}];},"as one (glastrier)":a=>{a.onKO.stages=[{who:"self",stat:"atk",n:1,cap:null}];},
+    "relentless combo":a=>{a.onHit=[];},"jaw dominus":a=>{a.onHit=[];},"verdant rampage":a=>{a.onHit=[];},"undertow":a=>{a.onHit=[];},"white funeral":a=>{a.onHit=[];},"fossil sovereign":a=>{a.onHit=[];},"tidal armor":a=>{a.onHit=[];},"counterstep":a=>{a.onHit=[];},
+    "rock head":a=>{a.dmgTaken=[];},"telepathy":a=>{a.dmgTaken=[];},"aura break":a=>{a.guard=[];},"purifying salt":a=>{["psn","tox","brn","dbrn","par","slp","frz"].forEach(x=>a.immune.status.add(x));},
+    "eter force":a=>{a.immune.types.delete("Ground");a.immune.types.delete("Fighting");},"riptide rush":a=>{a.weatherBoost=[];a.onHit=[{cond:{cat:"physical",types:["Water","Fighting"]},stage:{who:"self",stat:"spe",n:1}}];},"divider":a=>{a.breakImmune=true;}
+  };
 
   /* Abilities com regras que não cabem nos padrões acima. O motor lê
      estas marcações em pontos específicos da batalha. */

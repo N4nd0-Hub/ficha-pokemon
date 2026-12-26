@@ -9,6 +9,13 @@
    ========================================================================= */
 (root=>{
   const P=[
+    {id:"2026/3.4",quieto:true,data:"26/12/2026",nome:"Tudo funcionando",itens:[
+      ["certo","Safeguard e golpes de status","Safeguard, Mist, Gravity, Transform, Skill Swap, Attract, Magic Coat, Stockpile e mais de 100 golpes que não faziam nada agora fazem o que o texto diz."],
+      ["certo","Golpes com regra própria","Low Kick por peso, Hex, Facade, Body Press, Future Sight, Wrap, Outrage, Pursuit, High Jump Kick e muitos outros seguem a própria regra."],
+      ["certo","Abilities","Mais de 300 Abilities foram revistas: Disguise, Trace, Regenerator, Magic Bounce, Imposter, Truant, Multiscale, as dos fakemons da mesa e outras."],
+      ["certo","Efeitos em dobro","Static, Flame Body, Poison Point e Speed Boost valiam duas vezes na luta. Agora valem uma."],
+      ["novo","Selos na batalha","O campo mostra Safeguard, Gravity e outros efeitos com os turnos que faltam. O Pokémon mostra se está preso, com sal ou sem cura."],
+      ["melhor","Rivais mais espertos","O computador sabe quando esses golpes valem a pena e quando iam falhar."]]},
     {id:"2026/3.3",quieto:true,data:"25/12/2026",nome:"De Zero a Hero",itens:[
       ["certo","Zero to Hero","Palafin que sai de campo volta na Hero Form e fica nela até o fim da batalha, com +1 de Speed e +1 dado no primeiro golpe de dano."],
       ["melhor","Transformação quadro a quadro","São 36 quadros em pixel art: a poça se abre, as fitas d'água sobem, o tornado engole Palafin e estoura."],
