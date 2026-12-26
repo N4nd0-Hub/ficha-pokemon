@@ -6,7 +6,7 @@
    • Versão nova do site: só baixa o que mudou, o resto vem da cópia anterior.
    • Fontes do Google: guardadas depois do primeiro uso.
    Os dados das fichas ficam no save local do navegador, não aqui. */
-const CACHE="ficha-v7-20261226w1";
+const CACHE="ficha-v7-20261226x1";
 const CORE=["./","./index.html","./manifest.webmanifest","./assets/icons/icon-192.png"];
 
 self.addEventListener("install",event=>{
