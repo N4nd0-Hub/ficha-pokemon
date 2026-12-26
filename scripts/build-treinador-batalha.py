@@ -1,7 +1,7 @@
-"""Sprites de batalha dos treinadores a partir da arte enviada (2048x2048, fundo transparente).
+"""Sprites de batalha dos treinadores a partir da arte enviada (quadrada, fundo transparente).
 uso: build-treinador-batalha.py <nome> <frente.png> <grade> <corte> <costas.png> <grade> <corte> [desce]
-grade = quantos pixels a arte tem de lado (Juniper 128; Adson 256 na frente e 200 nas costas; Faye 256 e 368).
-corte = linha, nessa grade, acima da qual o corpo desce para respirar.
+grade = quantos pixels a arte tem de lado (Juniper 128; Adson 256 na frente e 200 nas costas; Faye 256 e 368; Kiichi 256 e 128).
+corte = linha, nessa grade, acima da qual o corpo desce para respirar; desce = quantas linhas (2, ou 2,1 para frente e costas diferentes).
 Sai assets/treinadores/<nome>-frente.png e <nome>-costas.png, 2 quadros cada."""
 import sys
 from PIL import Image
@@ -21,6 +21,6 @@ def nativo(p,n):
     return o
 def desce(o,corte,k):
     r=o.copy();r[:corte]=0;r[k:corte]=o[:corte-k];return r
-nome=sys.argv[1];k=int(sys.argv[8]) if len(sys.argv)>8 else 1
-for lado,(p,n,corte) in (("frente",sys.argv[2:5]),("costas",sys.argv[5:8])):
+nome=sys.argv[1];K=[int(x) for x in (sys.argv[8] if len(sys.argv)>8 else "1").split(",")]
+for lado,(p,n,corte),k in (("frente",sys.argv[2:5],K[0]),("costas",sys.argv[5:8],K[-1])):
     o=nativo(p,int(n));Image.fromarray(np.concatenate([o,desce(o,int(corte),k)],axis=1)).save(f"assets/treinadores/{nome}-{lado}.png",optimize=True)

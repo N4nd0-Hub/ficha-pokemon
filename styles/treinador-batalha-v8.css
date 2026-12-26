@@ -4,6 +4,8 @@
 .tb8.me{--w:384px;left:2%;bottom:calc(var(--w)*-.2);animation:tb8-me 2.6s both,tb8-f 1s steps(1) infinite}
 /* costas: as artes do Adson, do Owen e do Virgil têm 200 pixels de lado, a da Faye 368 */
 .tb8.me:is(.adson,.owen,.virgil){--w:400px}.tb8.me.faye{--w:368px}
+/* o Kiichi fica agachado: aparece inteiro, na escala dos outros */
+.tb8.me.kiichi{--w:256px;left:7%;bottom:2%}
 @keyframes tb8-f{0%,100%{background-position-x:0}50%{background-position-x:100%}}
 @keyframes tb8-foe{0%{transform:translateX(140%)}16%,84%{transform:none}100%{transform:translateX(140%)}}
 @keyframes tb8-me{0%{transform:translateX(-120%)}16%,84%{transform:none}100%{transform:translateX(-120%)}}
@@ -13,7 +15,7 @@
 .ar7-vsintro.com-tb b.l{grid-column:1/-1;margin:3% 38% 0 0;text-align:left}
 .ar7-vsintro.com-tb b.r{grid-column:1/-1;margin:0 0 4% 42%;text-align:right}
 .ar7-field:has(.com-tb) .ar7-hud{animation-delay:2.45s}
-@media (max-width:700px){.tb8{--w:128px}.tb8.me{--w:192px}.tb8.me:is(.adson,.owen,.virgil){--w:200px}.tb8.me.faye{--w:184px}}
+@media (max-width:700px){.tb8{--w:128px}.tb8.me{--w:192px}.tb8.me:is(.adson,.owen,.virgil){--w:200px}.tb8.me.faye{--w:184px}.tb8.me.kiichi{--w:128px}}
 @media (prefers-reduced-motion:reduce){.tb8.foe,.tb8.me{animation:none}}
 /* o Pokémon só sai da Poké Ball quando o treinador se afasta */
 .ar7-field:has(.com-tb) .ar7-mon.intro{animation:tb8-mon .6s 2.15s cubic-bezier(.2,.8,.3,1.2) both;transform-origin:50% 90%}
