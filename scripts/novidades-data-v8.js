@@ -14,7 +14,9 @@
       ["melhor","Registro da luta refeito","Separado por turno e com a cor de cada lado. As abas Danos e Placar mostram cada golpe e quem mais bateu."],
       ["novo","Assistir lutas ficou completo","Quem assiste vê os dois times, troca de lado, torce por alguém e recebe o que já aconteceu ao chegar no meio."],
       ["novo","Reações em pixel art","São 10, saem do lado de quem mandou e somam quando repetem. Dá para esconder todas."],
-      ["novo","Conversa durante a luta","Lutadores e plateia trocam mensagens curtas, que aparecem no campo e na aba Conversa."]]},
+      ["novo","Conversa durante a luta","Lutadores e plateia trocam mensagens curtas, que aparecem no campo e na aba Conversa."],
+      ["certo","Assistir corridas não trava mais","No Abismo e no Sem Fim, quem assiste acompanha todos os andares, mesmo se a conexão cair, e pode ir direto para a próxima corrida."],
+      ["certo","Kiln Shell e Forge Belly","As Abilities do Pupitar e do Larvitar de Elysium agora fazem na luta tudo o que o texto diz."]]},
     {id:"2026/2.7",quieto:true,data:"25/12/2026",nome:"Mais leve e PPg certo",itens:[
       ["novo","Dado de acerto na luta","O d100 rola em pixel art no canto do alvo antes do golpe, com a precisão na régua. Vale também na ficha."],
       ["certo","Travadas com texto na tela","Conversas e avisos derrubavam os quadros por segundo no mapa, no Sítio e na ficha. Agora aparecem sem pesar."],

@@ -69,6 +69,8 @@
     // dano fixo: "sofre 1d6 (de dano)", "perde 1d6 HP"
     s=s.replace(new RegExp(HURT_VERB+"\\s+"+D+"(?:\\s*(?:de\\s+)?(?:dano|HP|PV|de Vida)(?:\\s+adicional)?)?","gi"),
       (m,v,n,d)=>/^perde/i.test(v)?`${v} ${pctText(pctOf(+n,+d))}`:`${v} dano igual a ${pctText(pctOf(+n,+d))}`);
+    // "sofre 1d6 de dano Fire": o tipo ficava grudado em "HP Máximo"
+    s=s.replace(/dano igual a (\S+(?: \([\d,]+%\))? do HP Máximo) (Normal|Fire|Water|Electric|Grass|Ice|Fighting|Poison|Ground|Flying|Psychic|Bug|Rock|Ghost|Dragon|Dark|Steel|Fairy)\b/g,"dano $2 igual a $1");
     // "causa 1d6 de dano (adicional) ao atacante" e "1d6 de dano" soltos
     s=s.replace(new RegExp("(causa|causam)\\s+"+D+"\\s+(?:de\\s+)?dano(\\s+adicional)?","gi"),
       (m,v,n,d)=>`${v} dano igual a ${pctText(pctOf(+n,+d))}`);

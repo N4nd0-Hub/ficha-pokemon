@@ -100,6 +100,11 @@
   }
   /* Tinted Lens (ou Ability escrita com o mesmo efeito): uma resistência do alvo não conta */
   function ignoraResist(p){try{return !!window.hhArenaRules?.parseAbility(p?.abilityName||"",p?.abilityText||"").tinted;}catch(e){return hasAbility(p,"Tinted Lens");}}
+  /* Forge Belly / Kiln Shell: +1 dado em golpes especiais Fire e Steel (Forge Belly só acima de metade da Vida) */
+  function forjaDados(p,m){
+    try{const a=window.hhArenaRules?.parseAbility(p?.abilityName||"",p?.abilityText||"");if(!a?.shell||!isSpecial(m))return 0;
+      const b=a.dmgBoost.find(x=>x.cond.types.includes(normType(m.type)));if(!b||b.cond.overHalf&&Number(p.currentHp??p.maxHp)*2<=Number(p.maxHp||1))return 0;return b.dice;}catch(e){return 0;}
+  }
   function profile(m,p=(typeof current!=="undefined"?current:null),{z=false}={}){
     if(!m||!p)return null;
     if(!(isPhysical(m)||isSpecial(m))||!(Number(m.power)>0))return null;
@@ -121,9 +126,10 @@
     // STAB agora são dados da QD (o mesmo dado do golpe)
     const stab=stabDice(p,m,bpDice);
     count+=stab;
+    const forja=forjaDados(p,m);count+=forja;
     const baseExpression=QD_DICE[qd].map(s=>`${count}d${s}`).join(" + ");
     const immune=eff===0,statPlus=highStat(offStat),statCut=highStat(defStat),fix=levelBonus+statPlus;
-    const expression=immune?"Imune • 0 HP":`${baseExpression}${stab?` (inclui +${stab} STAB)`:""}${levelBonus?` + ${levelBonus} fixos`:""}${statPlus?` + ${statPlus} do atributo alto`:""}${statCut?` − ${statCut} da defesa alta do alvo`:""}`;
+    const expression=immune?"Imune • 0 HP":`${baseExpression}${stab?` (inclui +${stab} STAB)`:""}${forja?` (inclui +${forja} de ${p.abilityName})`:""}${levelBonus?` + ${levelBonus} fixos`:""}${statPlus?` + ${statPlus} do atributo alto`:""}${statCut?` − ${statCut} da defesa alta do alvo`:""}`;
     const short=immune?"Imune":`${QD_DICE[qd].map(x=>`${count}d${x}`).join("+")}${fix?` +${fix}`:""}${statCut?` −${statCut}`:""}`;
     return {baseQd:qdFromGap(gap),baseCount:bpDice,count,qd,sides:QD_DICE[qd],hits,effectiveBP,offKey,defKey,offStat,defStat,offQ,defQ,gap,effectiveness:eff,lente:lente?String(p.abilityName||"Tinted Lens"):"",stab,levelBonus,statPlus,statCut,immune,baseExpression,expression,short};
   }
