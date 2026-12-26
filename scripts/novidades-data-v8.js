@@ -12,6 +12,7 @@
     {id:"2026/3.5",quieto:true,data:"26/12/2026",nome:"Abilities escritas à mão",itens:[
       ["novo","O texto manda na luta","Abilities e golpes criados pelo Mestre são lidos frase por frase. O que a frase diz (gatilho, chance, clima, HP, tipo do golpe) é o que acontece na batalha."],
       ["novo","Simulador no Pokédex GM","O Mestre testa um Fakemon na batalha de verdade antes de publicar, sem mexer na ficha de ninguém."],
+      ["certo","Três Abilities de fakemons","Relentless Storm, Ghostly Waylay e Romantic Tide agora fazem na luta o que o texto promete."],
       ["regra","Condição que o site não entende","Se a frase tem um “se” ou “quando” que o site não reconhece, o efeito não vale. Antes ele podia valer sempre."]
     ]},
     {id:"2026/3.4",quieto:true,data:"26/12/2026",nome:"Tudo funcionando",itens:[

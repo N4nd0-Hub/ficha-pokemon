@@ -127,7 +127,7 @@ for (const [tipo, lista] of [["ability", AB], ["golpe", MV]]) test(`${tipo}: cad
   });
 });
 test("condição que ninguém entende não vira bônus permanente", () => {
-  for (const t of ["Se o alvo estiver com a Precisão reduzida, o golpe recebe +1 dado da QD de dano.", "Sharpness adiciona +2 dados da QD.", "Após acertar, role 1d6: 1-2 o alvo sofre Flinch"]) assert.equal(L.ler("golpe", { name: "Golpe X", type: "Fire", category: "Physical", power: 60, text: t }).regras.length, 0, t);
+  for (const t of ["Sharpness adiciona +2 dados da QD.", "Após acertar, role 1d6: 1-2 o alvo sofre Flinch"]) assert.equal(L.ler("golpe", { name: "Golpe X", type: "Fire", category: "Physical", power: 60, text: t }).regras.length, 0, t);
   assert.equal(L.ler("ability", { name: "Ability X", text: "Se a lua estiver cheia, seus golpes causam +3 dados de dano." }).regras.length, 0);
 });
 test("história não vira regra e nome oficial fica com a regra dele", () => {
@@ -149,6 +149,12 @@ test("lutas ao acaso com textos misturados não quebram e o estado viaja em JSON
       for (const s of ["p1", "p2"]) for (const m of b.sides[s].team) assert.ok(Number.isFinite(m.hp ?? 0) && (m.hp ?? 0) >= 0);
     }
   }
+});
+test("alvo com atributo reduzido, crítico entre parênteses e vírgula solta", () => {
+  for (const t of ["Se o alvo estiver com a Precisão reduzida, o golpe recebe +1 dado da QD de dano.", "Se o alvo estiver com o Attack reduzido, o golpe recebe +1 dado de dano.", "Taxa de crítico aumentada (+1 estágio) e ignora os estágios positivos de Defense do alvo.", "Possui 10% de Chance de reduzir em -1 Estágio, a Velocidade do alvo."]) { const d = { name: "Golpe X", type: "Fire", category: "Physical", power: 60, text: t }, r = L.ler("golpe", d); assert.ok(r.frases.every(f => f.ok === "sim"), t); for (const g of r.regras.length ? r.regras : [null]) assert.ok(P.testa("golpe", d, { regra: g, estrito: 1 }).ok, t); }
+});
+test("Abilities dos fakemons com regra própria mudam a luta", () => {
+  for (const [n, t] of [["Relentless Storm", ["Bug"]], ["Ghostly Waylay", ["Grass"]], ["Romantic Tide", ["Water"]]]) { const p = P.testa("ability", { name: n, text: "" }, { regra: null, tipos: t, estrito: 1 }); assert.ok(p.ok, n + " " + (p.erro || "")); }
 });
 test("Ability que só age com golpe invulnerável aparece na prova", () => {
   assert.ok(P.testa("ability", { name: "Teste", text: "Quando utiliza moves que causam períodos de Invulnerabilidade, o dano causado por esse move é considerado crítico automático." }, { regra: null }).ok);
