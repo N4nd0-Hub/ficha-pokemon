@@ -1,6 +1,6 @@
 """Sprites de batalha dos treinadores a partir da arte enviada (quadrada, fundo transparente).
 uso: build-treinador-batalha.py <nome> <frente.png> <grade> <corte> <costas.png> <grade> <corte> [desce]
-grade = quantos pixels a arte tem de lado (Juniper 128; Adson 256 na frente e 200 nas costas; Faye 256 e 368; Kiichi 256 e 128).
+grade = quantos pixels a arte tem de lado (Juniper 128; Adson 256 na frente e 200 nas costas; Faye 256 e 368; Kiichi 256 e 128; Lyra 256; Adrien 256 e 384).
 corte = linha, nessa grade, acima da qual o corpo desce para respirar; desce = quantas linhas (2, ou 2,1 para frente e costas diferentes).
 Sai assets/treinadores/<nome>-frente.png e <nome>-costas.png, 2 quadros cada."""
 import sys
