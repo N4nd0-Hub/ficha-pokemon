@@ -9,6 +9,10 @@
    ========================================================================= */
 (root=>{
   const P=[
+    {id:"2026/3.9",quieto:true,data:"27/12/2026",nome:"Ferramentas do Chalé",itens:[
+      ["melhor","Ferramentas com animação própria","Machado, picareta, enxada, pá, foice, martelo, regador e sementes têm 8 quadros cada, para todos os personagens e roupas."],
+      ["melhor","O golpe acerta na hora certa","A árvore treme, a pedra racha e a terra vira no mesmo instante em que a ferramenta encosta."]
+    ]},
     {id:"2026/3.8",quieto:true,data:"27/12/2026",nome:"Música",itens:[
       ["novo","Músicas de batalha","Pokémon selvagem, treinador, líder, raid e chefe têm música própria."],
       ["novo","Tema de cada jogador","Adson, Faye, Juniper, Kiichi, Owen e Virgil têm um tema. Ele toca quando você luta contra outro jogador e no botão Tema do Trainer Card."],
