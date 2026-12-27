@@ -13,7 +13,8 @@
       ["novo","Músicas de batalha","Pokémon selvagem, treinador, líder, raid e chefe têm música própria."],
       ["novo","Tema de cada jogador","Adson, Faye, Juniper, Kiichi, Owen e Virgil têm um tema. Ele toca quando você luta contra outro jogador e no botão Tema do Trainer Card."],
       ["novo","Som no mapa e no Chalé","Rotas, casas, cavernas e o Chalé também têm música. No quarto, vale a música que você escolheu lá."],
-      ["novo","Painel de som","A nota no topo da ficha, no mapa e na batalha abre o volume, os botões de desligar e a lista de todas as músicas."]
+      ["novo","Painel de som","A nota no topo da ficha, no mapa e na batalha abre o volume, os botões de desligar e a lista de todas as músicas."],
+      ["melhor","Estátuas do Coliseu","O leão saiu. Um novo guardião de mármore ocupa a entrada, a arena e o cenário de batalha."]
     ]},
     {id:"2026/3.7",quieto:true,data:"26/12/2026",nome:"Grease Kick e Z-Move",itens:[
       ["certo","Botão do Z-Move","Com um cristal equipado, ele aparece dentro do quadradinho e não tapa mais o nome."],
