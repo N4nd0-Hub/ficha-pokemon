@@ -30,7 +30,7 @@
   /* monta tudo. d: {pergunta, alvos, golpes, junto, gasta, aviso, time, titulo, forcado, escolhe} */
   function monta(d,visto){V={};
     for(const m of d.golpes||[])V["g"+m.i]=visorGolpe(m);for(const m of d.time||[])V["t"+m.i]=visorMon(m);for(const o of [...(d.junto||[]),...(d.gasta||[])])V[o.vi]=visorTexto(o.nome,o.texto||"",o.ic);
-    const pad=d.golpes?.length?"g"+(d.golpes.find(m=>!m.off)||d.golpes[0]).i:d.time?.length?"t"+(d.time.find(m=>!m.off)||d.time[0]).i:"";d.visto=V[visto]?visto:pad;
+    const pad=d.golpes?.length?"g"+(d.golpes.find(m=>!m.off)||d.golpes[0]).i:d.time?.length?"t"+(d.time.find(m=>!m.off)||d.time[0]).i:"";const morto=d.escolhe&&d.time?.some(m=>m.off&&"t"+m.i===visto);d.visto=V[visto]&&!morto?visto:pad;
     return `<div class="pl8${d.escolhe?" escolhe":""}">${d.pergunta}${d.alvos||""}${d.forcado||""}
       ${d.golpes?.length?`<div class="ar7-moves pl8-g">${d.golpes.map(golpe).join("")}</div>`:""}
       ${d.visto?`<div class="vs8" aria-live="off">${V[d.visto]}</div>`:""}
