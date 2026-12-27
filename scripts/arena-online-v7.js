@@ -424,7 +424,9 @@
   };
   document.addEventListener("hh:render",onFichaChange);
   document.addEventListener("hh:pokemonchange",onFichaChange);
-  window.hhArena={open,close,duel:o=>startDuel(o),wild:o=>startWild(o),item:n=>heldItemOf({heldItem:n}),abil:abilText,conta:()=>teamSource().length,media:n=>{const L=teamSource().slice(0,n||6);return L.length?L.reduce((a,p)=>a+Number(p.level||1),0)/L.length:0;},aid:(t,p)=>wildAid(t,p),bag:o=>bagList(o),get busy(){return !!B;},get battle(){return B;},get rank(){return RANK;}};
+  window.hhArena={open,close,duel:o=>startDuel(o),wild:o=>startWild(o),item:n=>heldItemOf({heldItem:n}),abil:abilText,conta:()=>teamSource().length,media:n=>{const L=teamSource().slice(0,n||6);return L.length?L.reduce((a,p)=>a+Number(p.level||1),0)/L.length:0;},aid:(t,p)=>wildAid(t,p),bag:o=>bagList(o),get busy(){return !!B;},get battle(){return B;},
+    /* resumo da luta para a música */
+    get luta(){if(!B)return null;const w=RUN?.wild,fo=mySide()==="p1"?"p2":"p1",end=B.view?.phase==="end";return {id:B.id,fim:end&&(!B.solo||!!w||!!RUN?.done),selvagem:!!w,raid:!!w?.raid,trainer:w?.trainer||"",chefe:!!(w?.foe?.boss||w?.foes?.some(f=>f.boss)),regiao:RUN?.region?.id||"",andar:w?0:Number(RUN?.wave||0),eu:B.role==="spec"?trOf(mySide()):myTr()||window.hhTreinador?.who("",me.name)||"",rival:trOf(fo),nomeRival:sideName(fo)};},get rank(){return RANK;}};
   // só dentro do simulador do Pokédex GM
   if(window.hhSim)window.hhArena.sim={get B(){return B;},engine,ai:aiRules,act,pos:posList,falta:needsChoice,fim(){if(RUN?.wild)wildFinish("back");}};
 
@@ -2171,7 +2173,7 @@
       }
     }
     return `<section class="ar7-battle"><div class="lr-esq">
-      <div class="ar7-vs"><b>${esc(sideName(foe))}</b><span>VS</span><b>${esc(sideName(mine))}</b><small>${B.role==="spec"&&B.sub?`${esc(B.sub)} · `:""}${B.solo&&RUN?.attempt?`🔁 ${RUN.attempt}ª tentativa · `:""}${B.solo&&RUN?.region?`⛰ ${esc(RUN.region.area)} · Andar ${RUN.wave} · ${RUN.waveInfo?.depth||RUN.wave*40} m${RUN.waveInfo?.boss?" · GUARDIÃO":RUN.waveInfo?.elite?" · Montanhista":""} · `:B.solo&&!RUN?.wild?`🗼 Andar ${RUN?.wave||1}${RUN?.waveInfo?.boss?" · CHEFE":RUN?.waveInfo?.elite?" · Elite":""} · `:""}Turno ${v.turn}${specs.length?` · ${LUTA()?.ic("olho")||""} ${specs.length}`:""}${B.dmg==="matrix"?"":" · Dano antigo (d6)"}</small>${RUN?.wild?.raid?raidBar():""}</div>
+      <div class="ar7-vs"><b>${esc(sideName(foe))}</b><span>VS</span><b>${esc(sideName(mine))}</b><button type="button" class="ar7-som" data-musica="painel" title="Som" aria-label="Som">${window.hhIcons?.svg("note",16)||"♪"}</button><small>${B.role==="spec"&&B.sub?`${esc(B.sub)} · `:""}${B.solo&&RUN?.attempt?`🔁 ${RUN.attempt}ª tentativa · `:""}${B.solo&&RUN?.region?`⛰ ${esc(RUN.region.area)} · Andar ${RUN.wave} · ${RUN.waveInfo?.depth||RUN.wave*40} m${RUN.waveInfo?.boss?" · GUARDIÃO":RUN.waveInfo?.elite?" · Montanhista":""} · `:B.solo&&!RUN?.wild?`🗼 Andar ${RUN?.wave||1}${RUN?.waveInfo?.boss?" · CHEFE":RUN?.waveInfo?.elite?" · Elite":""} · `:""}Turno ${v.turn}${specs.length?` · ${LUTA()?.ic("olho")||""} ${specs.length}`:""}${B.dmg==="matrix"?"":" · Dano antigo (d6)"}</small>${RUN?.wild?.raid?raidBar():""}</div>
       <div class="ar7-field${isDbl()?" dbl":""}${RUN?.wild?.raid?" raid":""}" data-scene="${esc(B.arena||"standard")}" data-weather="${esc(B.view.weather?.kind||"")}" data-fx="${esc(fxData())}" style="--ar7-t:-${(performance.now()/1000).toFixed(2)}s">
         <div class="ar7-fx" aria-hidden="true"></div><i class="ar7-plat foe" aria-hidden="true"></i><i class="ar7-plat me" aria-hidden="true"></i>
         ${posList(foe).map(p=>monCard(p)).join("")}${matesHtml()}${posList(mine).map(p=>monCard(p)).join("")}

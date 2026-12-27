@@ -6,7 +6,7 @@
    • Versão nova do site: só baixa o que mudou, o resto vem da cópia anterior.
    • Fontes do Google: guardadas depois do primeiro uso.
    Os dados das fichas ficam no save local do navegador, não aqui. */
-const CACHE="ficha-v7-20261227a2";
+const CACHE="ficha-v7-20261227a3";
 const CORE=["./","./index.html","./manifest.webmanifest","./assets/icons/icon-192.png"];
 
 self.addEventListener("install",event=>{
@@ -22,7 +22,7 @@ async function herda(){
   const html=await index.text(),usa=new Set([...html.matchAll(/(?:src|href)="([^"]+\?v=[^"]+)"/g)].map(m=>new URL(m[1].replace(/&amp;/g,"&"),self.registration.scope).href));
   for(const nome of await caches.keys()){
     if(nome===CACHE||!nome.startsWith("ficha-"))continue;const velho=await caches.open(nome);
-    for(const req of await velho.keys()){if(!usa.has(req.url)||await novo.match(req))continue;const r=await velho.match(req);if(r?.ok)await novo.put(req,r);}
+    for(const req of await velho.keys()){if(!usa.has(req.url)&&!/\/assets\/musicas\//.test(req.url)||await novo.match(req))continue;const r=await velho.match(req);if(r?.ok)await novo.put(req,r);}
   }
 }
 const limpa=h=>{h.delete("content-encoding");h.delete("content-length");return h;};
