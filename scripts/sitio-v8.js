@@ -172,7 +172,7 @@
   }
 
   /* ---------- desenho por cima do mapa ---------- */
-  function arteDe(r){return window.hhBicho?.arte(r.ico,r.shiny,r.r.img)||r.im;}
+  function arteDe(r){return window.hhBicho?.arte(r.ico,r.shiny,r.r.img,window.hhBicho.virado(r.r.name,r.r.species))||r.im;}
   function lanchePinta(q,r,sg){const k=(clock-r.lanche.t)/2.3,I=r.lanche.im,im=I.complete!==undefined?I:null;if(k>=1){r.lanche=null;return;}if(!im?.complete||!im.naturalWidth)return;const n=k<.15?16:k<.45?12:k<.75?8:4,x=r.px+12-sg*(r.lg||30)*.44,y=r.py+T-1-(r.bo||12)+3;q.g.drawImage(im,0,0,im.naturalWidth,im.naturalHeight*n/16,Math.round(x-8-q.cam.x),Math.round(y-8+16-n-q.cam.y),16,n);if(k>.15&&Math.random()<.12&&!q.L)W().at(x,y,{vx:R(-20,20),vy:-24,g:140,l:0,life:.4,c:pick(["#ffd890","#f08060","#fff4d0"]),s:1});}
   const am_=e=>e.x*.9+e.y*.5;
   /* os frutos pendem da copa e balançam cada um no seu tempo; ao tocar na árvore, chacoalham */
@@ -817,7 +817,7 @@
     channel:()=>on?`hh-sitio-${mesa()?.state?.mesa||mesa()?.state?.gmCode||""}`:"",
     name:()=>A()?.myName?.()||"",look:()=>{const c=A(),a=c?.avatarOf?.(),id=(a&&TS()?.all?.some(q=>q.id===a)?a:TS()?.byName?.(c?.myName?.())?.id)||(gm()?"lyra":"ranger");return window.hhRoupa?.dress(id)||id;},life:()=>null,
     cond:()=>({wk:skyNow(),tk:dayTk()}),known:()=>true,
-    follow(){const p=team().find(q=>Number(q.apiData?.pokemonId||0)>0)||team()[0];if(!p)return null;const id=(()=>{try{return Number(officialPokedexId(p))||0;}catch(e){return 0;}})(),u=A()?.pImg?.(p)||p.imageUrl||"";const S_="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/";return {key:p.id+u.slice(-20),id,shiny:!!p.shiny,urls:[...(id&&id<=807?[`${S_}versions/generation-vii/icons/${id}.png`]:[]),...(id&&id<=905?[`${S_}versions/generation-viii/icons/${id}.png`]:[]),...(id?[`${S_}${id}.png`]:[]),u].filter(Boolean)};},
+    follow(){const p=team().find(q=>Number(q.apiData?.pokemonId||0)>0)||team()[0];if(!p)return null;const id=(()=>{try{return Number(officialPokedexId(p))||0;}catch(e){return 0;}})(),u=A()?.pImg?.(p)||p.imageUrl||"";const S_="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/";return {key:p.id+u.slice(-20),id,vira:!!window.hhBicho?.virado(p.name,p.speciesName,p.apiData?.speciesName),shiny:!!p.shiny,urls:[...(id&&id<=807?[`${S_}versions/generation-vii/icons/${id}.png`]:[]),...(id&&id<=905?[`${S_}versions/generation-viii/icons/${id}.png`]:[]),...(id?[`${S_}${id}.png`]:[]),u].filter(Boolean)};},
     pet:F=>petSeg(F),surfer,fished,use(m,x,y,a){if(!m.casa)return use(m,x,y,a);const r=RS.find(q=>q.map===m.id&&Math.round(q.px/T)===x&&Math.round(q.py/T)===y);if(r){pet(r);return true;}return CA().use(m,x,y,a);},
     /* no celular a faixa de sementes e construções ocupa o meio: a câmera sobe o treinador */
     lift:()=>innerWidth<700&&root?.classList.contains("bld")&&!root.classList.contains("inc")?(root.classList.contains("cats")?.17:.1):innerWidth>=700&&root?.classList.contains("cats")&&!root.classList.contains("inc")?.13:0,
