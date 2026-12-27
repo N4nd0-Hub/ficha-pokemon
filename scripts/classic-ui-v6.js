@@ -45,6 +45,9 @@
     type(){tone(1900,10,{gain:.012})},
     error(){tone(200,120,{type:"sawtooth",gain:.025})}
   };
+  /* o painel de som (musica-v8.js) lê e troca daqui */
+  let pintaSom=()=>{};
+  Object.defineProperties(sfx,{on:{get:()=>soundOn},liga:{value(v){soundOn=!!v;store.set(SOUND_KEY,soundOn?"on":"off");pintaSom();if(soundOn)sfx.page();}},pinta:{value:()=>pintaSom()}});
   window.hhClassicSfx=sfx;
 
   function addSoundButton(){
@@ -55,18 +58,13 @@
     btn.id="clSoundBtn";
     btn.className="cl-sound-btn";
     const sync=()=>{
-      btn.setAttribute("aria-pressed",String(soundOn));
-      if(window.hhIcons)btn.innerHTML=window.hhIcons.svg(soundOn?"note":"mute",18,"cl-px");else btn.textContent=soundOn?"♪":"♪̸";
-      btn.title=soundOn?"Som dos menus ligado — clique para silenciar":"Som dos menus desligado — clique para ligar";
+      const on=soundOn||!!window.hhMusica?.ligada;
+      if(window.hhIcons)btn.innerHTML=window.hhIcons.svg(on?"note":"mute",18,"cl-px");else btn.textContent=on?"♪":"♪̸";
+      btn.title="Som e música";
       btn.setAttribute("aria-label",btn.title);
     };
-    btn.addEventListener("click",()=>{
-      soundOn=!soundOn;
-      store.set(SOUND_KEY,soundOn?"on":"off");
-      sync();
-      if(soundOn)sfx.page();
-    });
-    sync();
+    btn.addEventListener("click",()=>{if(window.hhMusica)window.hhMusica.painel();else sfx.liga(!soundOn);});
+    pintaSom=sync;sync();
     const anchor=actions.querySelector(".top-action-divider");
     if(anchor)anchor.insertAdjacentElement("beforebegin",btn);
     else actions.prepend(btn);

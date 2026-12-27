@@ -1,0 +1,34 @@
+/* Painel de som: caixa em pixel, sem canto redondo */
+.mu8{width:min(560px,calc(100vw - 20px));max-height:min(640px,calc(100dvh - 20px));padding:0;border:4px solid #0b0e14;background:#1b2230;color:#eef1f7;font-family:Silkscreen,monospace;box-shadow:inset 4px 4px 0 #33405a,inset -4px -4px 0 #121824;overflow:hidden}
+.mu8[open]{display:flex;flex-direction:column}
+.mu8::backdrop{background:rgba(6,8,14,.66)}
+.mu8 header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#b3262c;box-shadow:inset 4px 4px 0 #dc5257,inset -4px -4px 0 #741519}
+.mu8 header b{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:400}
+.mu8 button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:0}
+.mu8 header button{min-width:40px;min-height:36px;background:#741519;font-size:14px}
+.mu8-aj{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;padding:14px;border-bottom:4px solid #0b0e14}
+.mu8-ch{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:0 12px;background:#263042;box-shadow:inset 2px 2px 0 #3d4b66,inset -2px -2px 0 #171d29;font-size:13px;text-align:left}
+.mu8-ch i{flex:0 0 40px;height:20px;background:#0f141e;box-shadow:inset 0 0 0 2px #0b0e14;position:relative}
+.mu8-ch i::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;background:#7a859c}
+.mu8-ch[aria-checked=true] i{background:#2f7d43}.mu8-ch[aria-checked=true] i::after{left:22px;background:#f4f7e8}
+.mu8 label{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px;font-size:12px;min-height:36px}
+.mu8 input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:24px;margin:0;background:linear-gradient(#0f141e,#0f141e) center/100% 8px no-repeat;border-radius:0}
+.mu8 input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:24px;background:#f0c845;border:2px solid #0b0e14;border-radius:0}
+.mu8 input::-moz-range-thumb{width:12px;height:20px;background:#f0c845;border:2px solid #0b0e14;border-radius:0}
+.mu8-ag{grid-column:1/-1;margin:0;font-size:12px;color:#f0d070}
+.mu8.off label{opacity:.45}
+.mu8-ls{overflow:auto;padding:4px 14px 14px;overscroll-behavior:contain}
+.mu8-ls h4{margin:12px 0 6px;font-size:12px;font-weight:400;color:#9fb0cf}
+.mu8-ls section>div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.mu8-ls button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;background:#263042;box-shadow:inset 2px 2px 0 #3d4b66,inset -2px -2px 0 #171d29;font-size:12px;text-align:left;min-width:0}
+.mu8-ls span{overflow:hidden;text-overflow:ellipsis}
+.mu8-ls i{flex:0 0 12px;height:12px;background:linear-gradient(#f0d070,#f0d070) 0 0/4px 12px,linear-gradient(#f0d070,#f0d070) 4px 2px/4px 8px,linear-gradient(#f0d070,#f0d070) 8px 4px/4px 4px;background-repeat:no-repeat}
+.mu8-ls [aria-pressed=true]{background:#2f7d43;box-shadow:inset 2px 2px 0 #5cb473,inset -2px -2px 0 #1b4c28}
+.mu8-ls [aria-pressed=true] i{background:#fff}
+.mu8-ls .toca{box-shadow:inset 0 0 0 2px #f0d070}
+.mu8 :focus-visible{outline:2px solid #fff;outline-offset:-4px}
+/* nota ao lado do VS na batalha */
+.ar7-som{display:inline-grid;place-items:center;width:32px;height:32px;padding:0;border:2px solid var(--cl-ink,#181a24);border-radius:0;background:#263042;color:#fff;cursor:pointer}
+.mu8-mini{cursor:pointer;color:inherit}
+html.sim .ar7-som{display:none}
+@media (max-width:480px){.mu8-ls section>div{grid-template-columns:1fr 1fr}.mu8-aj{grid-template-columns:1fr;padding:10px}.mu8-ls{padding:0 10px 10px}}
