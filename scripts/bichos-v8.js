@@ -129,9 +129,13 @@
     const tem_=(X,Y)=>X>=0&&Y>=0&&X<L&&Y<H+2&&D[(Y*L+X)*4+3]===255,F=[];for(let Y=0;Y<H+2;Y++)for(let X=0;X<L;X++)if(!tem_(X,Y))for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]])if(tem_(X+a,Y+b)){const j=((Y+b)*L+X+a)*4;F.push([X,Y,[D[j]*.22+10,D[j+1]*.2+8,D[j+2]*.26+18]]);break;}for(const q of F)poe(...q);
     const r=novo(L,H+2);r.getContext("2d").putImageData(o,0,0);return r;}
   const ARTE=new Map(),SP="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/";
+  /* artes da mesa que olham para a direita: o mapa espera todas olhando para a esquerda */
+  const DIREITA=/^(elegoop|excaliburn|manakiri|(mega )?mardevoir|platycco|raikirin|skordragon|tartusk|thesilbon|toxipico|verkjerk|mega haxorus|mega milotic|(machoke|machamp|tyranitar) \((elysium|ondu))/i;
+  const virado=(...n)=>n.some(q=>DIREITA.test(String(q||"").trim()));
+  const espelho=c=>{const r=novo(c.width,c.height),q=r.getContext("2d");q.translate(c.width,0);q.scale(-1,1);q.drawImage(c,0,0);return r;};
   /* devolve a arte pronta, ou null enquanto carrega. id: número do sprite (formas também). url: arte própria */
-  function arte(id,shiny,url){id=Number(id)||0;const k=id?id+(shiny?"s":""):url||"";if(!k)return null;let e=ARTE.get(k);if(e)return e.c;e={c:null};ARTE.set(k,e);const L=[...(id&&shiny?[SP+"shiny/"+id+".png"]:[]),...(id?[SP+id+".png"]:[]),...(url?[url]:[])],im=new Image();
-    const prox=()=>{const u=L.shift();if(!u)return;if(/^https?:/.test(u))im.crossOrigin="anonymous";else im.removeAttribute?.("crossorigin");im.src=u;};im.onerror=prox;im.onload=()=>{try{e.c=pontos(im,id?tam(id):40);if(!e.c)prox();}catch(_){prox();}};prox();return null;}
+  function arte(id,shiny,url,vira){id=Number(id)||0;const k=id?id+(shiny?"s":""):url||"";if(!k)return null;let e=ARTE.get(k);if(e)return e.c;e={c:null};ARTE.set(k,e);const L=[...(id&&shiny?[SP+"shiny/"+id+".png"]:[]),...(id?[SP+id+".png"]:[]),...(url?[url]:[])],im=new Image();
+    const prox=()=>{const u=L.shift();if(!u)return;if(/^https?:/.test(u))im.crossOrigin="anonymous";else im.removeAttribute?.("crossorigin");im.src=u;};im.onerror=prox;im.onload=()=>{try{e.c=pontos(im,id?tam(id):40);if(!e.c)prox();else if(vira&&!/PokeAPI/.test(im.src))e.c=espelho(e.c);}catch(_){prox();}};prox();return null;}
 
   /* ---------- balões desenhados à mão ---------- */
   const G={amor:["#e8405c",".11.11.","1211111","1111111","1111111",".11111.","..111..","...1..."],nota:["#4a62d8","...1111","...1111","...1..1","...1..1",".111.11","1111111",".11..1."],excl:["#e8503c","..111..","..111..","..111..","..111..","...1...",".......","..111.."],duvida:["#4a62d8",".1111..","11..11.","....11.","...11..","...1...",".......","...1..."],gota:["#3f9ae0","...1...","..111..","..111..",".11111.",".12111.",".11111.","..111.."],estrela:["#e8a020","...1...","...1...","1111111",".11111.","..111..",".11.11.",".1...1."],raiva:["#d83848","1.1.1.1",".1.1.1.","1.....1",".......","1.....1",".1.1.1.","1.1.1.1"],suor:["#58b0e8",".....1.","1...111",".1..111","....111","1....1.",".1.....","......."],fruta:["#e8503c","...33..","..3....",".11111.","1121111","1111111","1111111",".11111."],bola:["#e84048",".11111.","1111111","1111111","4422244","2222222","2222222",".22222."],folha:["#4caf50",".....11","..11111",".111311",".113111",".131111","3111...","3......"],trevo:["#4caf50",".11.11.","1111111",".11311.","...3...","1111111",".113.1.","..3...."]};
@@ -164,6 +168,6 @@
     if(m==="raio"){const s=Math.floor(u*16);for(let i=0;i<3;i++){let X=x+Math.sin(s*7.1+i*2.4)*w*.7,Y=y-h-10;const R=[[X,Y]];for(let q=0;q<5;q++){X+=Math.sin(s*13.7+i*5.1+q*3.3)*7;Y+=(h+10)/5;R.push([X,Y]);}for(const [e,c] of [[3,C[2]],[1,C[0]]])for(let q=0;q<5;q++){const [a,b]=R[q],[c2,d]=R[q+1];for(let z=0;z<6;z++)P(a+(c2-a)*z/6-(e>>1),b+(d-b)*z/6,e,Math.ceil((h+10)/30)+1,c);}}}
     else if(m==="levita"){const r=12+Math.sin(u*9)*3;for(let i=0;i<20;i++){const a=i*.314+u*3;P(x+Math.cos(a)*(r+w*.3),y-h*.45+Math.sin(a)*(r*.5),2,2,C[i%4]);}}
     else if(m==="brilho"){const q=Math.floor(u*10)%3+3;for(let i=0;i<3;i++){const X=x+[-14,12,2][i],Y=y-h*[.8,.55,1][i],z=(q+i)%5+1;P(X-z,Y,z*2+1,1,C[0]);P(X,Y-z,1,z*2+1,C[0]);P(X-1,Y-1,3,3,C[3]);}}}
-  const API={FORMA,jeito,idDe,pose,mexe,DUR,TRUQUE,truque,linhas,desenha,arte,pontos,tam,balao,tem,zzz,solta,porCima,limpa};
+  const API={virado,FORMA,jeito,idDe,pose,mexe,DUR,TRUQUE,truque,linhas,desenha,arte,pontos,tam,balao,tem,zzz,solta,porCima,limpa};
   root.hhBicho=API;if(typeof module!=="undefined")module.exports=API;
 })(typeof window!=="undefined"?window:globalThis);
