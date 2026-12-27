@@ -72,10 +72,8 @@
     function resultado(s,ganhou,perdeu,f){const t=s.torneio,g=t&&t.f===f&&R.par(t,ganhou,perdeu);if(!g)return false;return R.vence(s,g.r,g.j,ganhou);}
     const vale=(a,b,f)=>{const t=T();return !!t&&t.f===f&&!!R.par(t,a,b);};
     function aviso(p,o){const n=c.nome(o);c.load?.().then(()=>{pinta();acerta();}).catch(()=>{});if(!/^(abriu|chave)$/.test(p.x||"")||c.blocked()||box)return;W().call(p.x==="abriu"?`<b>${esc(n)}</b> abriu um torneio na quadra`:"A chave do torneio foi sorteada","Ver",abre,15000);}
-    /* bandeirinhas enquanto há torneio e o cinturão em cima do campeão */
+    /* bandeirinhas enquanto há torneio */
     function ents(E,q,m){
-      const A=window.hhWorldAtlas?.cinturinho,cn=st().cinto?.n;
-      if(cn&&A)for(const o of [{n:eu(),px:q.P?.px,py:q.P?.py,ok:!q.P?.hide},...c.peers().filter(z=>z.map===m.id).map(z=>({n:R.N(c.nome(z)),px:z.px,py:z.py,ok:!z.hide,pe:1}))])if(o.ok&&o.n===cn&&o.px!=null)E.push({z:1e7,fn(){q.spr(A,Math.round(o.px+12-A[2]/2),Math.round(o.py-(o.pe?46:34)-(q.L?0:Math.abs(Math.sin(q.t*2))*1.5)));}});
       const t=T(),z=m.quadra;if(!z||!t||t.st==="fim")return;
       E.push({z:(z.y+.2)*24,fn(){const x0=z.x*24-14,x1=(z.x+z.w)*24+14,y=z.y*24-44,C=["#e0393e","#ffd23f","#4f8de8","#3fae5a"];for(const x of [x0,x1]){q.px(x-1,y-4,3,48,"#6c4028");q.px(x-1,y-4,1,48,"#a06a3a");}for(let i=0;i<14;i++){const u=(i+.5)/14,x=x0+(x1-x0)*u,d=Math.sin(u*Math.PI)*10+(q.L?0:Math.sin(q.t*2+i)*1);q.px(x-9,y+Math.sin(i/14*Math.PI)*10,19,1,"#3c2816");for(let k=0;k<8;k++)q.px(x-4+k*.5,y+d+k,9-k,1,C[i%4]);}}});
     }

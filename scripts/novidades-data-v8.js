@@ -12,7 +12,8 @@
     {id:"2026/3.7",quieto:true,data:"26/12/2026",nome:"Grease Kick e Z-Move",itens:[
       ["certo","Botão do Z-Move","Com um cristal equipado, ele aparece dentro do quadradinho e não tapa mais o nome."],
       ["certo","Grease Kick no valor certo","O bônus só entra quando o golpe acerta antes do alvo agir: +1 dado, ou +2 em Swagger Mode. Desde cedo ele somava +3 sempre."],
-      ["melhor","Arte do Kabuto e do Kabutops","Os desenhos estão mais nítidos e sem a borda branca, no Pokédex GM e na ficha."]
+      ["melhor","Arte do Kabuto e do Kabutops","Os desenhos estão mais nítidos e sem a borda branca, no Pokédex GM e na ficha."],
+      ["melhor","Cinturão fora da cabeça","O campeão do torneio não anda mais com o cinturão em cima da cabeça. Ele continua no painel do torneio."]
     ]},
     {id:"2026/3.6",quieto:true,data:"26/12/2026",nome:"Treinadores em batalha",itens:[
       ["novo","Sprites de batalha","Juniper, Adson, Faye, Owen, Virgil e Kiichi aparecem de costas na abertura da luta, e de frente para o rival."]
