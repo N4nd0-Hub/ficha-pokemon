@@ -10,6 +10,8 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["melhor","Painel de golpes","Golpes, extras, itens e equipe organizados. Passe o mouse (ou segure o dedo) para ler o golpe e ver a mira no alvo. Teclas 1 a 9 atacam."],
+      ["melhor","Encontros no Explorar","Cena nova: tipos, fraquezas, raridade e chance da Poké Ball na tela. Escolha quem começa a batalha e toque no Pokémon para ele reagir."],
       ["novo","Abertura das batalhas","Cena nova em pixel art: os treinadores se encaram e, na hora do VS, aperte sem parar para empurrar o rival. Não muda nada na luta."],
       ["certo","Rival invisível na abertura","Em batalhas entre amigos, cada um só via o próprio treinador. Agora os dois aparecem, com ou sem arte de batalha."],
       ["melhor","Corredor dos quartos","O segundo andar do Chalé tem tapete novo com medalhões, papel de parede, piso trabalhado e um capacho na cor de cada quarto."],

@@ -594,7 +594,7 @@
     ui.busy=true;await cover(foe.boss?"boss":"versus");ui.busy=false;ui.fighting=true;document.body.classList.add("ex7-battle");
     root.hidden=true;document.body.classList.remove("ex7-open");
     const C=cond();
-    const ok=await window.hhArena.wild({foe,scene:sceneOf(foe),area:a.name,teamHp:e.teamHp,weather:C.w.battle||"",boost:window.hhFood?.boost(),
+    const ok=await window.hhArena.wild({foe,primeiro:ui.lider||"",scene:sceneOf(foe),area:a.name,teamHp:e.teamHp,weather:C.w.battle||"",boost:window.hhFood?.boost(),
       onBall:(info,cb)=>{openCapture({foe,info,inBattle:true,cb});},
       onEnd:res=>afterBattle(foe,res)});
     if(!ok){ui.fighting=false;document.body.classList.remove("ex7-battle");root.hidden=false;document.body.classList.add("ex7-open");}else if(e.world)W8().beat?.();
@@ -1181,12 +1181,11 @@
     }
     else if(ev.kind==="poke"&&ui.view==="world"){
       const hasBall=balls().length>0,alive=teamState().some(x=>!x.fainted),f=ev.foe,sc=sceneOf(f),rar=RAR[f.rarity]||RAR.common;
-      return `<div class="w8-enc${f.boss?" boss":""}" role="dialog" aria-label="Encontro"><i class="w8-encbg" style="background-image:url('assets/arenas/${sc}.png?v=20261214g2')"></i>
-        <div class="w8-foe"><i style="background-image:url('assets/arenas/${sc}-platform.png?v=20261214g2')"></i><img src="${esc(f.img||f.sprite)}" alt="${esc(f.name)}">${f.shiny?`<b>✨</b>`:""}</div>
-        <div class="w8-me"><i style="background-image:url('assets/arenas/${sc}-platform.png?v=20261214g2')"></i><img src="${TS().url(myLook(),"up")}" alt=""></div>
-        <div class="w8-encbox"><div class="w8-encname"><b>${esc(f.name)}</b><small>Lv. ${f.level}</small><span>${f.types.map(chip).join("")}</span><em>${f.boss?`👑 Chefe · HP ×${String(f.mul||2).replace(".",",")}`:`${"★".repeat(rar.stars)} ${esc(rar.label)}`}${f.special?` · ✦ ${esc({inicial:"Inicial",pseudo:"Pseudo-lendário",fossil:"Fóssil",especial:"Especial"}[f.special]||"Especial")}`:""}</em></div>
-          <p>${f.boss?`${esc(f.name)} bloqueia o caminho!${f.help?` O grupo cansou o chefe.`:""}`:f.fished?`Um ${esc(f.name)} mordeu a isca!`:`Um ${esc(f.name)} selvagem apareceu!`}${alive?"":" Todo o time está desmaiado."}${hasBall?"":" Você está sem Poké Balls."}</p>
-          <div class="w8-encacts"><button type="button" class="go" data-ex="battle" ${alive?"":"disabled"}>Batalhar</button><button type="button" data-ex="ball" ${hasBall?"":"disabled"}>Poké Ball</button><button type="button" data-ex="flee">Fugir <small>−1 Vida</small></button></div></div></div>`;
+      const ts=teamState(),lid=ts.find(x=>!x.fainted&&String(x.p.id)===String(ui.lider))||ts.find(x=>!x.fainted),b0=balls()[0];let cn=null;if(b0)try{const q=nac({foe:f,info:{pct:1,fainted:false,status:"",turn:ev.round||1},myLevel:Number(lid?.p.level||1),turn:ev.round||1},b0.id,false);cn=q.value;}catch(e){}
+      return window.hhEncontro.html({foe:f,cena:sc,look:myLook(),lider:String(lid?.p.id??""),vivo:alive,capturado:(state.pokemon||[]).some(p=>norm(p.name)===norm(f.name)),raro:rar.label,raroN:rar.stars,
+        especial:f.special?({inicial:"Inicial",pseudo:"Pseudo-lendário",fossil:"Fóssil",especial:"Especial"}[f.special]||"Especial"):"",
+        bola:hasBall?{n:balls().reduce((a,b)=>a+b.qty,0),nac:cn}:null,time:ts.map(x=>({id:String(x.p.id),nome:x.p.name,img:pImg(x.p),lv:Number(x.p.level||1),pct:x.pct,fora:x.fainted})),
+        frase:f.boss?`${f.name} bloqueia o caminho!${f.help?" O grupo cansou o chefe.":""}`:f.fished?`Um ${f.name} mordeu a isca!`:`Um ${f.name} selvagem apareceu!`});
     }
     else if(ev.kind==="poke"){
       const hasBall=balls().length>0,alive=teamState().some(x=>!x.fainted);
@@ -1448,6 +1447,7 @@
     const ws=root.querySelector("[data-worldslot]");if(ws&&W8()&&!window.hhSitio?.on)W8().mount(ws);
     const life=root.querySelector("[data-maplife]");if(life&&window.hhMapLife)window.hhMapLife.mount(life,life.dataset.maplife,known);
     afterRender();
+    window.hhEncontro?.monta(root.querySelector(".en8"));
     if(ui.view==="world"){const go=root.querySelector(".w8-encacts button:not([disabled])");if(go)go.focus({preventScroll:true});else if(ui.drop&&!ui.ev&&!ui.cap&&!root.hidden){const d=ui.drop;ui.drop=null;setTimeout(()=>showGot(d.L,d.text),350);}}
     if(ui.intro){introShow();const fc=root.querySelector(".w8-intrgrid [aria-pressed=true]");if(!root.querySelector(".w8-intro").contains(document.activeElement))fc?.focus({preventScroll:true});}
     if(ui.pwd)setTimeout(()=>root.querySelector("#ex7Pwd")?.focus(),30);
@@ -1530,6 +1530,7 @@
     else if(a==="step")step(Number(v));
     else if(a==="ok"){ui.ev=null;render();}
     else if(a==="flee")flee();
+    else if(a==="lider"){ui.lider=b.dataset.v;sfx("select");render();root.querySelector(`.en8-t[data-v="${CSS.escape(ui.lider)}"]`)?.focus({preventScroll:true});}
     else if(a==="battle")battle();
     else if(a==="ball"){const ev=ui.ev;openCapture({foe:ev.foe,info:{pct:1,fainted:false,status:"",turn:ev.round||1},inBattle:false});}
     else if(a==="pickball"){if(ui.cap){ui.cap.ball=v;render();}}
