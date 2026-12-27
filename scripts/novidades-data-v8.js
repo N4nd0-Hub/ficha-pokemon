@@ -10,6 +10,7 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["melhor","Corredor dos quartos","O segundo andar do Chalé tem tapete novo com medalhões, papel de parede, piso trabalhado e um capacho na cor de cada quarto."],
       ["melhor","Companheiro com mais espaço","O Pokémon que segue você no mapa anda um pouco mais atrás, sem grudar no treinador."],
       ["certo","Pokémon andando de costas","Raikirin e outros fakemons que andavam de costas agora olham para onde vão."],
       ["melhor","Árvores de Apricorn","Cada cor tem sua árvore. Ela floresce, dá fruto verde e amadurece; na colheita, os frutos caem no chão e vêm até você."],

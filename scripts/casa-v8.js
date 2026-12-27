@@ -163,16 +163,14 @@
     const {o,F}=p;if(o.t==="plush"){const d=o.mon&&doll(o.mon);if(d)g.drawImage(d,Math.round(p.x*T+12-d.width/2-X0),Math.round((p.y+1)*T-2-p.up-d.height-Y0));return;}
     const s=spr("h_"+F.spr,p.c,nt&&/window$/.test(o.t));if(!s)return;const X=p.x*T-s.ax,Y=F.wall?(p.y+1)*T-14-s.ay:(p.y+1)*T-s.ay-(p.up||0)+(F.flat?0:-1);
     if(p.fx){const W2=F.w*T;g.save();g.translate(Math.round(p.x*T*2+W2-X0),0);g.scale(-1,1);g.drawImage(s.c,Math.round(X),Math.round(Y-Y0));g.restore();}else g.drawImage(s.c,Math.round(X-X0),Math.round(Y-Y0));}
-  /* corredores e escada: iguais para todas as mesas */
-  const HFIX={"sitio-casa":[],"sitio-cima":[["bigplant",24,9],["floorlamp",28,7],["bench",27,12],["floorlamp",24,21],["plant",2,15],["plant",50,15],["plant",2,32],["plant",50,32],["showcase",27,23],["floorlamp",24,30],["floorlamp",28,30]]};
-  const HRUG={"sitio-casa":[],"sitio-cima":[[3,16,47,1],[3,33,47,1],[26,7,1,27]]};
-  const HWALL={"sitio-cima":[["window",12,14],["painting",20,14],["painting",31,14],["window",39,14],["painting",12,31],["window",20,31],["window",31,31],["painting",39,31]]};
+  /* corredor dos quartos: igual para todas as mesas. A pintura fica em corredor-v8.js */
+  const HALL_=m=>m.id==="sitio-cima"?window.hhCorredor:null;
   function compose(m,base){
     const w=m.w,OCC=new Map(),WL=new Map(),P=[],L=[],nt=night(),off=q=>OFF.has(okey(q)),cv=document.createElement("canvas");cv.width=w*T;cv.height=m.h*T;const g=cv.getContext("2d");g.imageSmoothingEnabled=false;m.solid.set(base);
     const low=(x,y)=>x>=0&&y>=0&&x<w&&y<m.h&&m.lvl[y*w+x]===0,face=(x,y)=>low(x,y)&&window.hhWorldGround.faceAt(m,x,y);
     // fundo dos corredores
-    for(let y=0;y<m.h;y++)for(let x=0;x<w;x++){if(face(x,y))fillTex(g,"hw_lisa","#e8c890",x*T,y*T,T,T,0,(y-(face(x,y-1)?1:0))*T);else if(low(x,y))fillTex(g,"hf_madeira","x",x*T,y*T,T,T,0,0);}
-    for(const [x,y,a,b] of HRUG[m.id]||[]){g.fillStyle="#6c2434";g.fillRect(x*T,y*T+1,a*T,b*T-2);g.fillStyle="#b83c44";g.fillRect(x*T+2,y*T+3,a*T-4,b*T-6);g.fillStyle="#e8c060";if(a>b){g.fillRect(x*T+4,y*T+5,a*T-8,1);g.fillRect(x*T+4,y*T+T-6,a*T-8,1);}else{g.fillRect(x*T+5,y*T+4,1,b*T-8);g.fillRect(x*T+T-6,y*T+4,1,b*T-8);}}
+    for(let y=0;y<m.h;y++)for(let x=0;x<w;x++){if(face(x,y))fillTex(g,"hw_lisa","#e8c890",x*T,y*T,T,T,0,(y-(face(x,y-1)?1:0))*T);else if(low(x,y))fillTex(g,m.id==="sitio-cima"?"hf_espinha":"hf_madeira","x",x*T,y*T,T,T,0,0);}
+    const HC=HALL_(m);if(HC)g.drawImage(HC.pinta(m,face,low,(a,b)=>{const c=document.createElement("canvas");c.width=a;c.height=b;return c;}),0,0);
     const Z=zonesOf(m.id);
     for(const k of Z){const z=zoneOf(k),d=decoOf(k),c=colorOf(k),[fn,fc]=floorTex({...d,color:c}),[wn,wc]=wallTex(d,c);fillTex(g,fn,fc,z.x*T,z.y*T,z.w*T,z.h*T,z.x*T,z.y*T);fillTex(g,wn,wc,z.x*T,(z.y-2)*T,z.w*T,2*T,z.x*T,(z.y-2)*T);}
     // sombra das paredes no chão e a moldura de madeira em cima delas
@@ -181,11 +179,12 @@
       const bar=(a,b,p,q,h)=>{g.fillStyle="#1c1014";g.fillRect(a,b,p,q);g.fillStyle="#8c5c3c";g.fillRect(a+(p>q?0:1),b+(p>q?1:0),p-(p>q?0:2),q-(p>q?2:0));g.fillStyle="#c08a58";if(p>q)g.fillRect(a,b+(h?q-3:1),p,1);else g.fillRect(a+(h?p-3:1),b,1,q);};
       if(low(x,y+1))bar(x*T,y*T+T-7,T,7,0);if(low(x,y-1))bar(x*T,y*T,T,7,0);if(low(x+1,y))bar(x*T+T-7,y*T,7,T,0);if(low(x-1,y))bar(x*T,y*T,7,T,0);
       for(const [i,j] of [[1,1],[-1,1],[1,-1],[-1,-1]])if(low(x+i,y+j)&&!low(x+i,y)&&!low(x,y+j)){g.fillStyle="#1c1014";g.fillRect(x*T+(i>0?T-7:0),y*T+(j>0?T-7:0),7,7);g.fillStyle="#8c5c3c";g.fillRect(x*T+(i>0?T-6:0),y*T+(j>0?T-6:0),6,6);}}
+    if(HC)HC.portas(g,MP.ROOMS.map((r,i)=>[r.x+4,r.y+8,colorOf(roomK(i))]),mixW,shade);
     const put=p=>{const {o,F}=p;const E_=p;if(p.on){E_.below=OCC.get(p.y*w+p.x)||null;OCC.set(p.y*w+p.x,E_);}else if(F.solid)for(let j=0;j<F.h;j++)for(let i=0;i<F.w;i++){const q=(p.y-j)*w+p.x+i;m.solid[q]=1;OCC.set(q,E_);}else if(!F.flat&&!F.wall){E_.below=OCC.get(p.y*w+p.x)||null;OCC.set(p.y*w+p.x,E_);}
       if(F.wall)for(let i=0;i<F.w;i++)WL.set((p.y)*w+p.x+i,E_);
       const bx=p.x*T,by=(p.y+1)*T-(p.up||0),mx=v=>p.fx?F.w*T-v:v;if(off(p))return;if(o.t==="natal")for(const [dy,r] of [[-28,96],[-90,84],[-150,60]])L.push([bx+36,by+dy,r,"w"]);if(F.lamp)L.push([bx+mx(F.lamp[0]),by+F.lamp[1],64,"w"]);if(F.fire)L.push([bx+mx(F.fire[0]),by+F.fire[1],o.t==="stove"?40:92,"f"]);if(F.light&&F.light!=="d")L.push([bx+F.w*12,by-(F.wall?26:30),F.wall?44:52,F.light]);};
     const all=[];for(const k of Z){const z=zoneOf(k),Lk=layoutOf(k);for(const o of [...fixOf(k),...Lk])if(FURN[o.t]&&!(E?.drag?.o===o)&&!E?.drag?.ride?.includes(o))all.push(pieceAt(k,z,o,Lk));}
-    for(const [t,x,y] of HFIX[m.id]||[])all.push({o:{t},F:FURN[t],k:"",x,y,c:FURN[t].col||"#c0503c",zz:(y+1)*T-.5});for(const [t,x,y] of HWALL[m.id]||[])all.push({o:{t},F:FURN[t],k:"",x,y,c:"#c0503c"});
+    for(const [t,x,y,r,c] of HC?.CHAO||[]){const o={t,r:r||0},F=FURN[t]&&fm(o);if(F)all.push({o,F,k:"",x,y,c:c||F.col||"#c0503c",fx:!!F.mir,zz:(y+1)*T-.5});}for(const [t,x,y,c] of HC?.PAREDE||[])if(FURN[t])all.push({o:{t},F:FURN[t],k:"",x,y,c:c||FURN[t].col||"#c0503c"});
     // Natal: a árvore fica em cima do tapete de Pokébola da sala, onde quer que a mesa tenha posto ele (some enquanto alguém decora)
     if(m.id==="sitio-casa"&&!E&&FURN.natal&&(ST()?.natal?.()||window.hhNatal?.pendente())){const r=all.find(q=>q.k==="z-sala"&&q.o.t==="pokerug"),z=zoneOf("z-sala");all.push({o:{t:"natal"},F:FURN.natal,k:"z-sala",z,x:r?r.x:z.x+9,y:r?r.y:z.y+12,c:"#38904c",zz:((r?r.y:z.y+12)+1)*T-.5});}
     for(const p of all.filter(q=>q.F.flat).sort((a,b)=>b.F.w*b.F.h-a.F.w*a.F.h)){blit(g,p);}

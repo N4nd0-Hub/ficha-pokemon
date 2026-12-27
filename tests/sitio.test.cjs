@@ -20,3 +20,8 @@ test("casa: todo cômodo e quarto tem entrada, e as escadas ligam os andares",()
   for(const z of [...Object.values(MP.ZONES),...MP.ROOMS]){const m=M[z.map];for(let y=0;y<z.h;y++)for(let x=0;x<z.w;x++){if((z.block||[]).some(b=>x>=b[0]&&x<b[0]+b[2]&&y>=b[1]&&y<b[1]+b[3]))continue;assert.ok(m.reach[(z.y+y)*m.w+z.x+x],`${z.n||z.i} ${x},${y}`);}for(const [x,y] of z.ins)assert.ok(x>=0&&y>=0&&x<z.w&&y<z.h);}
   assert.ok([...M["sitio-casa"].warps.values()].some(w=>w.to==="sitio-cima")&&[...M["sitio-casa"].warps.values()].some(w=>w.to==="#fora")&&[...M["sitio-cima"].warps.values()].some(w=>w.to==="sitio-casa"));
 });
+test("corredor dos quartos: nada na frente das portas e das placas",()=>{
+  const D=globalThis.hhWorldDefs||window.hhWorldDefs,MP=require("../scripts/world-maps-casa.js"),{CHAO,PAREDE}=require("../scripts/corredor-v8.js"),m=D["sitio-cima"]();
+  for(const [t,x,y] of CHAO){assert.equal(m.solid[y*m.w+x],0,t);for(const r of MP.ROOMS)assert.ok(!(x>=r.x+3-(/bench|dresser|showcase/.test(t)?1:0)&&x<=r.x+5&&y>=r.y+8&&y<=r.y+11),t+" na porta "+r.i);}
+  for(const [t,x] of PAREDE)for(const r of MP.ROOMS)assert.ok(!(x>=r.x+3&&x<=r.x+5),t);
+});
