@@ -9,6 +9,13 @@
    ========================================================================= */
 (root=>{
   const P=[
+    {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["melhor","Árvores de Apricorn","Cada cor tem sua árvore. Ela floresce, dá fruto verde e amadurece; na colheita, os frutos caem no chão e vêm até você."],
+      ["melhor","Pokémon com movimento de verdade","No mapa, cada um anda conforme o corpo: pisa, galopa, rasteja, quica, nada ou voa. O tamanho segue a altura da espécie."],
+      ["novo","Brincar com os Pokémon do Chalé","Fale com um deles para fazer carinho, dar fruta, jogar bola, ver um truque do tipo dele ou chamar para passear."],
+      ["novo","Eles têm vida própria","Dormem à noite, brincam entre si, cheiram flores, olham você trabalhar e vêm correndo dar oi para o dono."],
+      ["regra","Felicidade no Chalé","Uma vez por dia para cada Pokémon seu: carinho +1, bola +1 e fruta +1, ou +2 se for o sabor que a Nature dele prefere."]
+    ]},
     {id:"2026/3.9",quieto:true,data:"27/12/2026",nome:"Ferramentas do Chalé",itens:[
       ["melhor","Ferramentas com animação própria","Machado, picareta, enxada, pá, foice, martelo, regador e sementes têm 8 quadros cada, para todos os personagens e roupas."],
       ["melhor","O golpe acerta na hora certa","A árvore treme, a pedra racha e a terra vira no mesmo instante em que a ferramenta encosta."]
