@@ -382,21 +382,9 @@ body.ar7-open{overflow:hidden}
 .ar7-dmg.super{color:#ffb347}
 
 /* Abertura da batalha e aviso de turno */
-.ar7-vsintro{position:absolute;inset:0;z-index:7;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;pointer-events:none;animation:ar7-vsout .35s 1.6s forwards}
-.ar7-vsintro::before,.ar7-vsintro::after{content:"";position:absolute;left:0;right:0;height:50%;background:linear-gradient(90deg,var(--cl-banner,#e3262f),color-mix(in srgb,var(--cl-banner,#e3262f) 60%,#000));z-index:-1}
-.ar7-vsintro::before{top:0;clip-path:polygon(0 0,100% 0,100% 72%,0 100%);animation:ar7-slide-l .45s cubic-bezier(.2,.8,.3,1) both}
-.ar7-vsintro::after{bottom:0;background:linear-gradient(90deg,#20243a,#3a4070);clip-path:polygon(0 28%,100% 0,100% 100%,0 100%);animation:ar7-slide-r .45s cubic-bezier(.2,.8,.3,1) both}
-.ar7-vsintro b{font:900 clamp(14px,3.2vw,26px) var(--cl-pixel,system-ui);color:#fff;text-transform:uppercase;text-shadow:0 3px 0 rgba(0,0,0,.4);padding:0 4%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ar7-vsintro b.l{text-align:right;align-self:start;margin-top:12%;animation:ar7-slide-l .5s .1s both}
-.ar7-vsintro b.r{text-align:left;align-self:end;margin-bottom:12%;animation:ar7-slide-r .5s .1s both}
-.ar7-vsintro span{font:900 clamp(30px,7vw,60px) var(--cl-pixel,system-ui);color:#ffd23f;-webkit-text-stroke:2px #5a1410;text-shadow:0 5px 0 #5a1410;animation:ar7-vspop .5s .3s cubic-bezier(.2,.9,.3,1.5) both}
 .ar7-turnban{position:absolute;left:0;right:0;top:44%;z-index:7;text-align:center;padding:8px 0;font:900 clamp(14px,3vw,22px) var(--cl-pixel,system-ui);color:#fff;text-transform:uppercase;letter-spacing:.12em;
   background:linear-gradient(90deg,transparent,rgba(15,18,30,.75) 20%,rgba(15,18,30,.75) 80%,transparent);text-shadow:0 2px 0 #000;animation:ar7-ban 1.5s forwards;pointer-events:none}
 .ar7-turnban.end{color:#ffd23f;animation:ar7-ban-end .6s forwards}
-@keyframes ar7-slide-l{from{transform:translateX(-110%)}}
-@keyframes ar7-slide-r{from{transform:translateX(110%)}}
-@keyframes ar7-vspop{from{transform:scale(3);opacity:0}}
-@keyframes ar7-vsout{to{opacity:0;visibility:hidden}}
 @keyframes ar7-ban{0%{transform:scaleY(0);opacity:0}15%,80%{transform:scaleY(1);opacity:1}100%{opacity:0}}
 @keyframes ar7-ban-end{from{transform:scale(.4);opacity:0}}
 
@@ -411,10 +399,13 @@ body.ar7-open{overflow:hidden}
 .ar7-hud{animation:ar7-hudin .45s cubic-bezier(.2,.8,.3,1) both}
 .ar7-spot.foe .ar7-hud{--hx:-120%}
 .ar7-spot.me .ar7-hud{--hx:120%}
-.ar7-field:not(:has(.ar7-vsintro)) .ar7-hud{animation:none}
+.ar7-field:not(.entra) .ar7-hud{animation:none}
 @keyframes ar7-hudin{from{transform:translateX(var(--hx));opacity:0}}
-.ar7-field:has(.ar7-vsintro) .ar7-hud{animation-delay:1.75s}
-.ar7-mon.intro.foe,.ar7-mon.intro.me{animation-delay:1.3s}
+/* abertura (abertura-batalha-v8.js): campo vazio até as Poké Balls caírem */
+.ar7-field.aguarda :is(.ar7-mon,.ar7-hud,.ar13-mates,.ar7-chips){visibility:hidden}
+.ar7-field.entra .ar7-hud{animation-delay:.3s}
+.ar7-mon.intro:is(.foe,.me){animation:ar7-sai .55s .06s cubic-bezier(.2,.8,.3,1.2) both;transform-origin:50% 90%}
+@keyframes ar7-sai{0%{transform:scale(.08);opacity:0;filter:brightness(8)}25%{opacity:1}60%{filter:brightness(5)}100%{transform:none;opacity:1;filter:none}}
 .ar7-p.s-tint.under{z-index:2;mix-blend-mode:multiply}
 
 /* Montar o time da arena */

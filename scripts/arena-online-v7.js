@@ -486,13 +486,32 @@
       try{await manda.envia({...p,at:now});}catch(e){ult="";}};
     return {pede(){if(!t)t=setTimeout(vai,300);},ja(){ult="";clearTimeout(t);return vai();},zera(){clearTimeout(t);t=0;ult="";}};
   }
-  const naSala=gotas({monta:()=>lobby?{id:me.id,name:me.name,team:teamPreview(),...myStatus(),names:B?.names||null,look:myTr(),ver:window.hhBuild||""}:null,envia:p=>lobby.track(p)});
+  const naSala=gotas({monta:()=>lobby?{id:me.id,name:me.name,team:teamPreview(),...myStatus(),names:B?.names||null,look:meuLook(),ver:window.hhBuild||""}:null,envia:p=>lobby.track(p)});
   const naLuta=gotas({monta:()=>B?.role==="spec"&&battleCh?{id:me.id,name:me.name,role:"spec",cheer:B.cheer||""}:null,envia:p=>battleCh.track(p)});
   /* treinadores com arte própria na abertura */
-  const myTr=()=>{try{return window.hhTreinador?.who(window.hhExplore?.look?.(),me.name)||"";}catch(e){return "";}};
-  function trOf(s){const H=window.hhTreinador;if(!H||!B)return "";if(B.role!=="spec"&&s===mySide())return myTr();if(RUN?.wild)return "";const n=sideName(s),p=Object.values(people).find(q=>q.id!==me.id&&q.name===n);return p?.look!=null?H.who(p.look||"-",n):H.who("",n);}
-  function introTr(foe,mine){const H=window.hhTreinador;return H?H.html(trOf(foe),"foe")+H.html(trOf(mine),"me"):"";}
-  const comTr=()=>{const m=mySide();return introTr(m==="p1"?"p2":"p1",m);};
+  const lookOk=k=>{k=String(k||"").slice(0,24);return window.hhTrainerSprites?.all?.some(q=>q.id===k)?k:"";};
+  const meuLook=()=>{try{return lookOk(window.hhExplore?.look?.())||window.hhTrainerSprites?.byName?.(me.name)?.id||"ranger";}catch(e){return "ranger";}};
+  /* o boneco de cada lado vem no começo da luta (B.looks). Sem ele: a sala, depois o nome, depois o boneco comum. Vazio só para rival sem boneco */
+  function lookDe(s){if(!B)return "";if(B.role!=="spec"&&s===mySide())return meuLook();if(B.looks&&B.looks[s]!=null)return lookOk(B.looks[s]);if(RUN&&s!=="p1")return "";
+    const n=sideName(s),p=Object.values(people).find(q=>q.id!==me.id&&q.name===n);return lookOk(p?.look)||window.hhTrainerSprites?.byName?.(n)?.id||"ranger";}
+  const myTr=()=>{try{return window.hhTreinador?.who(meuLook(),me.name)||"";}catch(e){return "";}};
+  function trOf(s){const H=window.hhTreinador;if(!H||!B)return "";if(B.role!=="spec"&&s===mySide())return myTr();const k=lookDe(s);return k?H.who(k,""):"";}
+  /* ---------- abertura: a cena é de abertura-batalha-v8.js. B.intro: "cena" (campo vazio), "entra" (os Pokémon saem) e false ---------- */
+  let toqueT=0;
+  function abreCena(s){
+    const bt=B,on=()=>B===bt,w=RUN?.wild,fim=()=>{if(!on())return;B.cena=null;B.intro=false;if(!B.playing)render(true);const L=B.posIntro||[];B.posIntro=null;for(const f of L)f();};
+    const entra=()=>{if(!on())return;B.intro="entra";render(true);};
+    const A=window.hhAbertura,mine=mySide(),foe=mine==="p1"?"p2":"p1";
+    // quem chega no meio da luta não vê a cena
+    if(!A||s.turn>1||s.phase==="end"||root.hidden){B.intro="entra";setTimeout(fim,950);return;}
+    B.intro="cena";const curta=!!w&&!w.trainer&&!w.raid||!w&&!!RUN&&RUN.wave>1,rede=!RUN&&B.role!=="spec"&&!!battleCh;
+    const lado=k=>{const sd=s.sides[k]||{},T=B.teams?.[k]||[],m=T[sd.active]||T[0]||{};return {nome:sideName(k),look:lookDe(k),arte:k==="p2"&&w?.art||null,mon:{img:hiImg(m.img||""),tipo:m.types?.[0]||m.type1||"Normal"},bolas:k==="p2"&&curta?[]:(sd.team||[]).map(t=>t.fainted?0:1)};};
+    try{B.cena=A.toca({eu:lado(mine),foe:lado(foe),curta,disputa:curta?"":B.role==="spec"?(RUN||B.run?"":"ver"):rede?"rede":"cpu",vivo:()=>on()&&!root.hidden,
+      alvo:()=>{const q=c=>root.querySelector(".ar7-field .ar7-mon."+c)?.getBoundingClientRect();return {eu:q("me"),foe:q("foe")};},
+      aoTocar:rede?n=>{if(toqueT)return;toqueT=setTimeout(()=>{toqueT=0;if(on()&&battleCh)send(battleCh,"aperta",{s:mine,n:B.cena?.placar[0]||n});},180);}:null,aoAbrir:entra,aoFim:fim});}
+    catch(e){console.error("abertura",e);entra();setTimeout(fim,950);}
+  }
+  const depoisDaCena=f=>{if(B?.intro)(B.posIntro=B.posIntro||[]).push(f);else f();};
   async function track(){
     if(!lobby)return;
     lastTrackedName=me.name;naSala.pede();
@@ -564,7 +583,7 @@
       (B.espera=B.espera||[]).push({i:p});return;}
     if(p.fresh&&B.teams&&p.state.id!==B.view?.id){B.view=null;B.log=[];B.logN=0;B.luta=null;B.histOk=true;B.queue=[];B.teams=null;B.shownTurn=1;B.gone={};for(const k in lastHp)delete lastHp[k];}
     if(!B.teams||p.fresh){B.teams=p.teams;B.names=p.names;B.format=p.format;}
-    B.sub=p.sub||"";if(sceneOk(p.arena))B.arena=p.arena;if(p.dmg)B.dmg=p.dmg==="classic"?"classic":"matrix";const first=!B.view;applyState(p.state,true);if(first)shareArt();pedeArte();
+    if(p.looks)B.looks=p.looks;B.sub=p.sub||"";if(sceneOk(p.arena))B.arena=p.arena;if(p.dmg)B.dmg=p.dmg==="classic"?"classic":"matrix";const first=!B.view;applyState(p.state,true);if(first)shareArt();pedeArte();
   }
   function soltaEspera(){
     while(B?.espera?.length&&!B.playing){const q=B.espera.shift();if(q.i)recebeInicio(q.i);else if(q.e.id===B.view?.id)applyState(q.e,false);}
@@ -590,6 +609,7 @@
       applyState(payload,false);});
     battleCh.on("broadcast",{event:"art"},({payload})=>gotArt(payload));
     battleCh.on("broadcast",{event:"emote"},({payload})=>showEmote(payload));
+    battleCh.on("broadcast",{event:"aperta"},({payload})=>{if(B?.cena&&/^p[12]$/.test(payload?.s||""))B.cena.rival(payload.n,payload.s===mySide()?"eu":"foe");});
     battleCh.on("broadcast",{event:"say"},({payload})=>ouve(payload));
     battleCh.on("broadcast",{event:"hist"},({payload})=>{if(B?.role==="spec"&&B.view&&LUTA()?.recebe(B,payload))render(true);});
     const canal=battleCh;let volta=false;
@@ -600,9 +620,9 @@
     if(role==="spec"){send(battleCh,"sync",{});const bt=B;clearInterval(pulsoT);pulsoT=setInterval(()=>{if(B!==bt||battleCh!==canal){if(!B||B.role!=="spec")clearInterval(pulsoT);return;}pulso();},6000);}
     else{
       const team=await buildTeam(B.format);
-      if(B.host)hostTeam({side:"p1",id:me.id,name:me.name,team});
+      if(B.host)hostTeam({side:"p1",id:me.id,name:me.name,look:meuLook(),team});
       else{
-        const sendTeam=()=>{if(B&&!B.teams)send(battleCh,"team",{side:"p2",id:me.id,name:me.name,team});};
+        const sendTeam=()=>{if(B&&!B.teams)send(battleCh,"team",{side:"p2",id:me.id,name:me.name,look:meuLook(),team});};
         sendTeam();B.resend=setInterval(()=>{if(!B||B.teams)clearInterval(B?.resend);else sendTeam();},2500);
       }
     }
@@ -668,10 +688,10 @@
   /* quem ainda não recebeu o começo continua mandando o time: responde com o começo de novo */
   /* quem chega no meio recebe o que já aconteceu */
   const mandaHist=ch=>{try{if(LUTA())send(ch,"hist",LUTA().pacote(B));}catch(e){console.error("arena: histórico",e);}};
-  const mandaInicio=()=>send(battleCh,"start",{teams:B.teams,state:pub(B.state),names:B.names,format:B.format,arena:B.arena,dmg:B.dmg});
+  const mandaInicio=()=>send(battleCh,"start",{teams:B.teams,state:pub(B.state),names:B.names,looks:B.looks||null,format:B.format,arena:B.arena,dmg:B.dmg});
   function hostTeam(p){
     if(!B?.host||B.state)return;
-    B.pendingTeams[p.side]={id:p.id,name:p.name,team:p.team};
+    B.pendingTeams[p.side]={id:p.id,name:p.name,team:p.team};if(p.look)B.looks={...B.looks,[p.side]:lookOk(p.look)};
     if(B.pendingTeams.p1&&B.pendingTeams.p2){
       const two=B.dbl&&B.pendingTeams.p1.team.length>=2&&B.pendingTeams.p2.team.length>=2;
       B.state=engine.newBattle({id:B.id,format:B.format,p1:B.pendingTeams.p1,p2:B.pendingTeams.p2,damage:B.dmg,slots:two?2:1});
@@ -767,10 +787,10 @@
   function applyState(s,initial){
     if(!B)return;
     const events=s.events||[];
-    if(initial||!B.view){if(!B.view){B.intro=true;setTimeout(()=>{if(B){B.intro=false;if(!B.playing)render(true);}},comTr()?2850:2200);}B.view=JSON.parse(JSON.stringify(s));B.view.events=[];if(events.length)pushLog(events);render();
+    if(initial||!B.view){const nova=!B.view;B.view=JSON.parse(JSON.stringify(s));B.view.events=[];if(events.length)pushLog(events);if(nova)abreCena(s);render(nova);
       // Domínio invocado logo na entrada: a abertura toca depois do "VS"
-      setTimeout(()=>{const f=root.querySelector(".ar7-field");if(B&&f)for(const k of posList("p1").concat(posList("p2")))if(upPos(k)&&/^raikirin/i.test(monName(k)))try{window.hhArenaFx?.play(f,{k:"switch",side:k,to:monName(k)},{pos:posCls});}catch(e){}},2350);
-      const dom=events.find(e=>e.k==="domain"&&!e.end);if(dom)setTimeout(()=>{if(B)animate(dom);},comTr()?3150:2500);
+      depoisDaCena(()=>{const f=root.querySelector(".ar7-field");if(B&&f)for(const k of posList("p1").concat(posList("p2")))if(upPos(k)&&/^raikirin/i.test(monName(k)))try{window.hhArenaFx?.play(f,{k:"switch",side:k,to:monName(k)},{pos:posCls});}catch(e){}});
+      const dom=events.find(e=>e.k==="domain"&&!e.end);if(dom)depoisDaCena(()=>setTimeout(()=>{if(B)animate(dom);},300));
       return;}
     if(!events.length){
       // só mudou quem já escolheu
@@ -1445,7 +1465,7 @@
       :`🗼 Desafio Sem Fim · Andar ${RUN.wave} · ${RUN.attempt||1}ª tentativa`;
   }
   function runStartPayload(){
-    return {teams:B.teams,state:pub(B.state),names:B.names,format:6,arena:B.arena,dmg:B.dmg,fresh:!RUN.wild,sub:RUN.wild?"":runSubtitle()};
+    return {teams:B.teams,state:pub(B.state),names:B.names,looks:{p1:meuLook(),p2:""},format:6,arena:B.arena,dmg:B.dmg,fresh:!RUN.wild,sub:RUN.wild?"":runSubtitle()};
   }
   function openRunCh(){
     if(!sb||!RUN)return;
@@ -2091,7 +2111,7 @@
         ${m.raid?`<small class="ar13-plate" title="Todo golpe causa menos dano neste chefe">🛡 Couraça ${Math.round(100*m.raid.dr)}% · ${st.hp.toLocaleString("pt-BR")} HP</small>`:""}
         <div class="ar7-badges">${hudBadges(s)}</div>
       </div>`}
-      <div class="ar7-mon ${cls}${st.fainted?" fainted":""}${B.intro?" intro":""}${s.semi&&!st.fainted?` semi semi-${s.semi}`:""}" ${s.semi?`style="--semi:${esc(window.hhArenaFx?.look(s.semiType||m.moves?.[s.forcedIdx]?.type||"Normal")?.glow||"#fff")}"`:""}>${m.img?`<img src="${esc(hiImg(m.img))}" alt="${esc(m.name)}">`:`<i>${esc(m.name.slice(0,1))}</i>`}${teraOn&&m.img&&!st.fainted&&window.hhTera?window.hhTera.html(m.tera,hiImg(m.img),{flip:pos==="me",crest:m.gimmick?.crest,onReady:()=>{if(B)render(true);}}):""}</div>
+      <div class="ar7-mon ${cls}${st.fainted?" fainted":""}${B.intro==="entra"?" intro":""}${s.semi&&!st.fainted?` semi semi-${s.semi}`:""}" ${s.semi?`style="--semi:${esc(window.hhArenaFx?.look(s.semiType||m.moves?.[s.forcedIdx]?.type||"Normal")?.glow||"#fff")}"`:""}>${m.img?`<img src="${esc(hiImg(m.img))}" alt="${esc(m.name)}">`:`<i>${esc(m.name.slice(0,1))}</i>`}${teraOn&&m.img&&!st.fainted&&window.hhTera?window.hhTera.html(m.tera,hiImg(m.img),{flip:pos==="me",crest:m.gimmick?.crest,onReady:()=>{if(B)render(true);}}):""}</div>
     </div>`;
   }
   const lastHp={};
@@ -2174,10 +2194,9 @@
     }
     return `<section class="ar7-battle"><div class="lr-esq">
       <div class="ar7-vs"><b>${esc(sideName(foe))}</b><span>VS</span><b>${esc(sideName(mine))}</b><button type="button" class="ar7-som" data-musica="painel" title="Som" aria-label="Som">${window.hhIcons?.svg("note",16)||"♪"}</button><small>${B.role==="spec"&&B.sub?`${esc(B.sub)} · `:""}${B.solo&&RUN?.attempt?`🔁 ${RUN.attempt}ª tentativa · `:""}${B.solo&&RUN?.region?`⛰ ${esc(RUN.region.area)} · Andar ${RUN.wave} · ${RUN.waveInfo?.depth||RUN.wave*40} m${RUN.waveInfo?.boss?" · GUARDIÃO":RUN.waveInfo?.elite?" · Montanhista":""} · `:B.solo&&!RUN?.wild?`🗼 Andar ${RUN?.wave||1}${RUN?.waveInfo?.boss?" · CHEFE":RUN?.waveInfo?.elite?" · Elite":""} · `:""}Turno ${v.turn}${specs.length?` · ${LUTA()?.ic("olho")||""} ${specs.length}`:""}${B.dmg==="matrix"?"":" · Dano antigo (d6)"}</small>${RUN?.wild?.raid?raidBar():""}</div>
-      <div class="ar7-field${isDbl()?" dbl":""}${RUN?.wild?.raid?" raid":""}" data-scene="${esc(B.arena||"standard")}" data-weather="${esc(B.view.weather?.kind||"")}" data-fx="${esc(fxData())}" style="--ar7-t:-${(performance.now()/1000).toFixed(2)}s">
+      <div class="ar7-field${isDbl()?" dbl":""}${B.intro?` ${B.intro==="entra"?"entra":"aguarda"}`:""}${RUN?.wild?.raid?" raid":""}" data-scene="${esc(B.arena||"standard")}" data-weather="${esc(B.view.weather?.kind||"")}" data-fx="${esc(fxData())}" style="--ar7-t:-${(performance.now()/1000).toFixed(2)}s">
         <div class="ar7-fx" aria-hidden="true"></div><i class="ar7-plat foe" aria-hidden="true"></i><i class="ar7-plat me" aria-hidden="true"></i>
         ${posList(foe).map(p=>monCard(p)).join("")}${matesHtml()}${posList(mine).map(p=>monCard(p)).join("")}
-        ${B.intro?`<div class="ar7-vsintro${RUN?.wild?.art?" com-tr":""}${introTr(foe,mine)?" com-tb":""}" aria-hidden="true">${RUN?.wild?.art?`<span class="ar12-tr">${RUN.wild.art.map(u=>`<img src="${u}" alt="">`).join("")}</span>`:""}${introTr(foe,mine)}<b class="l">${esc(sideName(foe))}</b><span>VS</span><b class="r">${esc(sideName(mine))}</b></div>`:""}
         <div class="ar7-wx" aria-hidden="true"></div>
         <div class="ar7-chips">${fieldChips()}</div>
         <span class="ar7-scene-tag">${esc(sceneLabel(B.arena))}</span>
