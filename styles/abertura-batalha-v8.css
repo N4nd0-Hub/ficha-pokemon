@@ -1,0 +1,13 @@
+/* abertura da batalha (scripts/abertura-batalha-v8.js) */
+.ab8{position:fixed;inset:0;z-index:10080;touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ab8.abre{pointer-events:none}
+.ab8 canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.ab8 button{position:absolute;font:400 16px/1 Silkscreen,monospace;color:#fff;text-transform:uppercase;border:0;border-radius:0;cursor:pointer;-webkit-text-stroke:0;touch-action:manipulation}
+.ab8 [hidden]{display:none}
+.ab8-pula{right:calc(12px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));min-height:44px;padding:0 14px;background:#1c132c;box-shadow:0 0 0 2px #140c18,inset 0 2px 0 #4a3a60,inset 0 -4px 0 #0e0918}
+.ab8-toque{left:50%;bottom:calc(6% + env(safe-area-inset-bottom));min-width:190px;min-height:60px;padding:0 24px 6px;margin-left:-95px;background:#ffcc34;color:#2a0c18!important;box-shadow:0 0 0 4px #2a0c18,inset 0 4px 0 #fff3a8,inset 0 -8px 0 #d87a1c;animation:ab8-pulsa .4s steps(2,jump-none) infinite}
+.ab8-toque b{font:400 24px/1 Silkscreen,monospace}
+.ab8-toque:active{transform:translateY(4px);box-shadow:0 0 0 4px #2a0c18,inset 0 2px 0 #fff3a8,inset 0 -3px 0 #d87a1c}
+.ab8 button:focus-visible{outline:4px solid #fff;outline-offset:4px}
+@keyframes ab8-pulsa{to{background:#ffe07a}}
+@media (prefers-reduced-motion:reduce){.ab8-toque{animation:none}}

@@ -52,7 +52,7 @@
       let foes=[];try{foes=(await Promise.all(B.time(bot,f).map(um)));}catch(e){}
       if(!foes.length||foes.some(q=>!q)){ui.busy=false;toast("O time do bot não chegou. Confira a internet e tente de novo.");return false;}
       const did="c"+Math.random().toString(36).slice(2,9).padEnd(4,"0");await fecha();ui.busy=false;duel.sai();
-      const ok=await A.wild({foe:foes[0],foes,trainer:bot,scene:"quadra",teamHp:{},max:n,dbl:dp,ia:D.ia,semPpg:1,vivo:did,weather:"",
+      const ok=await A.wild({foe:foes[0],foes,trainer:bot,scene:"quadra",teamHp:{},art:[W().npcArt?.(b.px)].filter(Boolean),max:n,dbl:dp,ia:D.ia,semPpg:1,vivo:did,weather:"",
         onEnd:r=>{clearInterval(duel.iv);if(live){tell("fim",{did:live.did});live=null;}duel.volta();fim(!!r.won);}});
       if(!ok){duel.volta();abre();return false;}
       live={did,f,a:c.name(),b:bot,pa:dex(),pb:Number(foes[0].dex)||0,eu:1,at:Date.now(),t:0};const diz=()=>{if(live?.eu)tell("live",{did:live.did,f:live.f,b:live.b,pa:live.pa,pb:live.pb});};diz();clearInterval(duel.iv);duel.iv=setInterval(diz,9000);
