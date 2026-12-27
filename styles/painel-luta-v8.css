@@ -82,3 +82,7 @@
   .vs8{min-height:70px;padding:7px 9px}.vs8-t .gm8{--s:26px!important}.vs8-t small .gm8{--s:14px!important}.vs8 p{margin-top:6px;-webkit-line-clamp:2;font-size:12.5px!important}
   .ac8{min-height:36px;padding:4px 8px}.ac8 s{height:16px}.eq8-f,.eq8-f img{width:36px;height:32px}.eq8{gap:3px;padding:3px 3px 4px}
 }
+/* alvo na dupla */
+.ar7 .pl8 .ar9-targets{display:flex;align-items:center;gap:9px}
+.ar7 .pl8 .ar9-targets button{display:flex;align-items:center;gap:7px;flex:1 1 0;min-width:0;min-height:38px;padding:3px 9px!important;border:0!important;border-radius:0!important;background:#352a50!important;color:#fff!important;font-size:11px!important;box-shadow:0 -2px 0 #140c18,0 2px 0 #140c18,-2px 0 0 #140c18,2px 0 0 #140c18,inset 0 2px 0 #5c4c80!important}
+.ar7 .pl8 .ar9-targets button.on{background:#a02c40!important;box-shadow:0 -2px 0 #ffd860,0 2px 0 #ffd860,-2px 0 0 #ffd860,2px 0 0 #ffd860!important}
