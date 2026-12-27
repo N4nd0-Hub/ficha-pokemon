@@ -1,4 +1,4 @@
-# ================================================================== Coliseu de Helikon: fachada, estátuas (leão alado, vitória, herói), braseiros e arquibancada
+# ================================================================== Coliseu de Helikon: fachada, estátuas (guardião, vitória, herói), braseiros e arquibancada
 MRB = P("#fffdf4", "#f6ecd6", "#e0cfb0", "#b9a283", "#87705e", "#3e2f34"); BRZ = P("#ffe9a0", "#e8b04c", "#b87a30", "#84522a", "#583422", "#2a1812"); TIL = P("#ffb48c", "#e87c54", "#c4543c", "#943a34", "#64282c", "#321418")
 LAU = P("#d4f08c", "#94c858", "#5c9c44", "#3a743c", "#265434", "#12301f"); FIR = P("#fffbd0", "#ffe45c", "#ffac34", "#f06428", "#b03424"); DKA = P("#6a4a48", "#4e3438", "#3a262e", "#2a1a24", "#1c121a", "#140c14"); SND = P("#fff0c4", "#f2d894", "#dcb868", "#bc9250", "#94703e", "#4c3828")
 def fcol(c, x, y0, b, w=5, r=MRB, cap=True):   # coluna estriada: x centro, y0 topo, b base
@@ -35,7 +35,7 @@ def coliseu():
     for x in np.linspace(x0 + 40, x0 + W - 40, 9):
         if abs(x - mid) > 60: c.box(x, 26, x + 1, 62, BRZ[3]); c.poly([(x + 2, 27), (x + 17, 32), (x + 2, 38)], RED[1 if int(x) % 2 else 2]); c.dot(x, 25, GOLD[0]); c.dot(x + 1, 25, GOLD[0])
     c.ring(OUTW); tier(x0 + 30, x0 + W - 30, 62, 122, 14, 17, 40, 3); tier(x0 + 14, x0 + W - 14, 122, 212, 12, 22, 62, 5, 1); tier(x0, x0 + W, 212, b, 10, 28, 76, 7)
-    # pórtico: escadaria, seis colunas, frontão com o leão
+    # pórtico: escadaria, seis colunas, frontão
     q = C(c.w, c.h); pw = 108
     for i in range(5): q.box(mid - pw - 12 + i * 3, b - 4 * i - 3, mid + pw + 12 - i * 3, b - 4 * i, MRB[1]); q.box(mid - pw - 12 + i * 3, b - 4 * i, mid + pw + 12 - i * 3, b - 4 * i, MRB[3]); q.box(mid - pw - 12 + i * 3, b - 4 * i - 3, mid + pw + 12 - i * 3, b - 4 * i - 3, MRB[0])
     q.box(mid - pw, b - 158, mid + pw, b - 20, DKA[1]); q.quad((mid - pw, b - 158), (pw * 2, 0), (0, 138), blocks(15, 9, 9, 0), [dk(k, .72) for k in MRB])
@@ -61,22 +61,12 @@ def asa(c, sx, sy, a, k, r, n=9):   # asa erguida: penas longas saindo do braço
         for i in range(n):
             t = (i + step) / n; bx, by = sx + (wx - sx) * t, sy + (wy - sy) * t ** .8; an = -.62 + t * 1.55; l = L_ * k * (.55 + .45 * t); ex, ey = bx + a * math.cos(an) * l, by - math.sin(an) * l; f = C(c.w, c.h); f.line(bx, by, ex, ey, r[c0 + (a > 0)], max(2, round(w * k))); f.ell(ex, ey, w * k / 2 + .4, w * k / 2 + .4, [r[c0 + (a > 0)]] * 5); f.line(bx, by - 1, ex, ey - 1, r[0]); f.ring(r[3 if L_ < 40 else 4]); q.over(f)
     q.line(sx, sy, wx, wy, r[2], max(3, round(8 * k))); q.line(sx - a, sy - 1, wx - a, wy - 1, r[0], max(2, round(4 * k))); q.ell(wx, wy, 5 * k, 5 * k, r); q.ring(r[5]); c.over(q)
-def leao(r=MRB):   # leão alado sentado, com coroa de louros, olhando para a frente
-    c = C(150, 178); b = 170; x = 74; pedestal(c, x, b, 104, 30, r)
-    y = b - 36; q = C(c.w, c.h)
-    for a in (-1, 1): asa(c, x + a * 14, y - 32, a, 1.12, r)
-    q.line(x + 26, y - 4, x + 44, y - 8, r[2], 5); q.line(x + 44, y - 8, x + 46, y - 22, r[2], 5); q.ell(x + 46, y - 26, 5, 7, r)   # cauda
-    q.ell(x - 20, y - 11, 14, 13, r); q.ell(x + 20, y - 11, 14, 13, r); q.ell(x, y - 28, 20, 26, r)
-    for a in (-1, 1): q.line(x + a * 9, y - 34, x + a * 9, y - 3, r[4], 13); q.line(x + a * 9, y - 34, x + a * 9, y - 3, r[1], 11); q.line(x + a * 9 - 3, y - 32, x + a * 9 - 3, y - 4, r[0], 2); q.ell(x + a * 9, y - 3, 8, 4.5, r); [q.box(x + a * 9 + k, y - 3, x + a * 9 + k, y, r[4]) for k in (-3, 0, 3)]
-    for i in range(16):   # juba
-        an = i * math.pi / 8; q.ell(x + math.cos(an) * 16, y - 62 + math.sin(an) * 17, 8, 8, r)
-    q.ell(x, y - 61, 17, 17, [r[2], r[3], r[3], r[4], r[4]]); [q.ell(x + a * 12, y - 74, 4.5, 5, r) for a in (-1, 1)]; q.ell(x, y - 61, 13, 13, r); q.ell(x, y - 54, 8, 6, [r[0], r[0], r[1], r[2], r[3]])
-    for a in (-1, 1): q.box(x + a * 6 - 2, y - 64, x + a * 6 + 1, y - 63, r[4]); q.box(x + a * 6 - 2, y - 67, x + a * 6 + 2, y - 66, r[2]); q.line(x, y - 52, x + a * 4, y - 50, r[4])
-    q.poly([(x - 4, y - 58), (x + 4, y - 58), (x, y - 54)], r[4]); q.line(x, y - 54, x, y - 52, r[4])
-    for a in (-1, 1):   # louros de bronze
-        for i in range(6): px, py = x + a * (3 + i * 2.6), y - 77 + i * i * .42; q.line(px, py, px + a * 4, py - 4, GOLD[1 if i % 2 else 2], 2)
-    q.ell(x, y - 78, 2.6, 2.6, GOLD); q.ring(r[5]); c.over(q); c.ring(r[5]); c.eshadow(x + 6, b, 62, 7, 80); return c
-reg("leao", leao(), 5, 2, 14, 172)
+def estatua(vira=False, r=MRB):   # arte enviada pelo Mestre (scripts/arte), num degrau de marmore
+    im = Image.open(os.path.join(os.path.dirname(__file__), "arte/estatua-coliseu.png")); im = im.transpose(Image.FLIP_LEFT_RIGHT) if vira else im
+    a = np.array(im); w = a.shape[1]; xs = np.nonzero(a[-3, :, 3])[0]; c = C(140, 142); b = 134; q = C(140, 142)
+    q.box(12, b - 9, 127, b, r[1]); q.box(12, b - 9, 127, b - 7, r[0]); q.box(12, b - 1, 127, b, r[3]); [q.box(x, b - 6, x, b - 2, r[3]) for x in range(30, 126, 19)]; q.ring(r[5]); c.over(q)
+    x0 = int(70 - (xs[0] + xs[-1]) / 2); y0 = b - 6 - a.shape[0]; m = a[..., 3] > 0; c.a[y0:y0 + a.shape[0], x0:x0 + w][m] = a[m]; c.eshadow(74, b, 60, 7, 80); return c
+reg("guardiao", estatua(), 5, 2, 10, 136); reg("guardiaoE", estatua(True), 5, 2, 10, 136)
 def vestido(q, x, y, r, w=11, h=46):   # túnica pregueada
     m = (c_ := q) and (q.yy > y - h) & (q.yy <= y) & (np.abs(q.xx - x - np.sin(q.yy * .06) * 1.5) <= 5 + (q.yy - y + h) / h * (w - 4)); q.idx(m, np.digitize((q.xx - x) / w, [-.5, .2, .6]) + ((q.xx + (q.yy // 12)) % 4 == 0), r)
 def vitoria(r=MRB):   # figura alada erguendo a coroa

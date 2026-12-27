@@ -28,7 +28,16 @@ for _ in range(150):
 for k, c in ((0, "#bc9250"), (1, "#fff0c4")): d.ellipse([40 + k, 108 + k, 280 - k, 190 - k], outline=hx(c))
 def put(n, x, b, k=.5): s = half(n, k); im.alpha_composite(s, (int(x - s.width / 2), b - s.height))
 for x in (10, 98, 222, 310): put("colunaG", x, 104, .67)
-put("vitoria", 54, 104); put("vitoria", 266, 104); put("leao", 160, 103, .56); put("pira", 124, 105, .56); put("pira", 196, 105, .56)
+put("vitoria", 54, 104); put("vitoria", 266, 104);
+def menor(n, k):   # reduz sem borrar: poucas cores e contorno refeito
+    a = sp(n); a = a.crop((0, 0, a.width, a.height)); w, h = round(a.width * k), round(a.height * k); m = a.getchannel("A").point(lambda v: 255 if v == 255 else 0).resize((w, h), Image.BOX).point(lambda v: 255 if v > 110 else 0)
+    c = a.convert("RGB").resize((w, h), Image.LANCZOS).quantize(20, dither=0).convert("RGBA"); c.putalpha(m); o = c.copy(); g = m.load()
+    for y in range(h):
+        for x in range(w):
+            if g[x, y] and any(not (0 <= x + p < w and 0 <= y + q < h and g[x + p, y + q]) for p, q in ((1, 0), (-1, 0), (0, 1), (0, -1))): o.putpixel((x, y), hx("#2c2c36"))
+    return o
+est = menor("guardiao", .7); im.alpha_composite(est, (160 - est.width // 2, 105 - est.height))
+put("pira", 116, 105, .56); put("pira", 204, 105, .56)
 O = R / "assets/arenas"; im.convert("RGB").save(O / "coliseum.png")
 p = Image.new("RGBA", (128, 40)); d = ImageDraw.Draw(p); d.ellipse([2, 10, 125, 38], fill=(0, 0, 0, 70)); d.ellipse([4, 6, 123, 34], fill=hx("#94703e")); d.ellipse([4, 2, 123, 30], fill=hx("#bc9250")); d.ellipse([7, 3, 120, 28], fill=hx("#f2d894"))
 for _ in range(60): a = rr.uniform(0, 6.28); q = rr.uniform(0, .92); x, y = 64 + math.cos(a) * 54 * q, 15 + math.sin(a) * 11 * q; d.line([(x, y), (x + 3, y)], fill=hx(rr.choice(["#dcb868", "#fff0c4"])))
