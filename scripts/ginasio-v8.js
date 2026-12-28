@@ -1,8 +1,8 @@
 /* ============================================================
-   V8 — Ginásios da Aventura: Sylphora (Sylvana, Grass) e Nerona (Sunny, Water).
+   V8 — Ginásios da Aventura: Sylphora (Sylvana, Grass), Nerona (Sunny, Water) e Altamuralha (Sebastian, Rock).
    Primeiro desafio: time fixo, até o nível "ate" do líder. Depois de vencer, abre o modo
    Implacável: seis Pokémon do Lv. 65 ao 100, conforme a Equipe de quem desafia.
-   Mapas: syl-ginasio e ner-ginasio (world-maps-helikon.js). Batalha: arena-online-v7.js.
+   Mapas: syl-ginasio, ner-ginasio (world-maps-helikon.js) e alta-salao (world-maps-altamuralha.js). Batalha: arena-online-v7.js.
    explore-v7.js chama hhGinasio(ctx), como faz com o Coliseu.
    ============================================================ */
 (function(root){
@@ -21,7 +21,14 @@
     oi:["Opa! Desceu até aqui sem prender a respiração? Já gostei de você!","Eu sou o Sunny. O mar entrou nesta concha faz uns mil anos e nunca mais quis sair. Eu também não."],
     volta:["Voltou! A água estava com saudade.","Da outra vez a gente brincou na beira. Quer ver como é lá no fundo?"],
     vence:["Hahaha! Que onda foi essa?","Você nada bem. Volte quando quiser conhecer a minha maré cheia."],venceI:["Uau… A maré virou, e fui eu que fiquei na areia!","Você venceu o meu Implacável. Isso merece uma flor."],
-    perde:["Tomou caldo, hein? Acontece. Respira, seca o cabelo e tenta de novo!"],perdeI:["Maré cheia não perdoa. Descanse e volte, eu deixo a luz acesa."]}};
+    perde:["Tomou caldo, hein? Acontece. Respira, seca o cabelo e tenta de novo!"],perdeI:["Maré cheia não perdoa. Descanse e volte, eu deixo a luz acesa."]},
+  sebastian:{n:"Sebastian",t:"Líder do Ginásio de Altamuralha",ty:"Rock",cena:"catedral",mapa:"alta-salao",ate:32,pre:6400,a:"o",cor:["#6c84a4","#48607e","#dce4f0","#263444"],
+    um:[["nosepass",28,"Sturdy","","tank","rock-slide,thunder-wave,spark,rest"],["boldore",29,"Sturdy","","attacker","rock-blast,headbutt,iron-defense,mud-slap"],["onix",30,"Rock Head","","tank","rock-slide,dragon-breath,bind,stealth-rock"],["rhyhorn",31,"Lightning Rod","","bruiser","bulldoze,smack-down,stomp,scary-face"],["lycanroc-midnight",32,"Vital Spirit","Sitrus Berry","attacker","rock-slide,crunch,counter,sucker-punch"]],
+    imp:[["glimmora",-1,"Toxic Debris","Focus Sash","special","power-gem,sludge-wave,earth-power,spiky-shield"],["tyranitar",0,"Sand Stream","Smooth Rock","bruiser","stone-edge,crunch,ice-punch,stealth-rock"],["aerodactyl",0,"Tough Claws","Life Orb","speedy","stone-edge,dual-wingbeat,earthquake,fire-fang"],["garganacl",0,"Purifying Salt","Leftovers","tank","salt-cure,body-press,recover,iron-defense"],["lycanroc-dusk",0,"Tough Claws","Hard Stone","attacker","accelerock,close-combat,psychic-fangs,swords-dance"],["rhyperior",2,"Solid Rock","Assault Vest","bruiser","stone-edge,earthquake,megahorn,ice-punch"]],
+    oi:["Você atravessou a nave inteira sem olhar para trás. Bom sinal.","Sebastian. Esta arena é minha, e esta gente veio ver se você aguenta."],
+    volta:["De novo aqui. Achei que você tinha aprendido.","Na primeira vez eu segurei o peso. Hoje a montanha desce."],
+    vence:["Hm. Faz tempo que ninguém me tira do lugar.","Guarde esse barulho na memória. É por você que estão gritando."],venceI:["…Nem uma avalanche. Impressionante.","Você venceu o meu Implacável. Esta areia não vai esquecer o seu nome."],
+    perde:["Pedra não tem pressa. Volte quando você também não tiver."],perdeI:["Caiu de pé, pelo menos. Levante e volte."]}};
   /* nível-base do Implacável: fica entre a média e o mais forte da Equipe, de 65 a 100 */
   const base=niv=>{const n=niv.map(Number).filter(v=>v>0);if(!n.length)return 65;const m=n.reduce((a,b)=>a+b,0)/n.length;return Math.max(65,Math.min(100,Math.round((m+Math.max(...n))/2)+1));};
   const time=(k,modo,niv)=>{const b=base(niv);return L[k][modo].map(([sp,lv,ab,it,es,mv])=>({sp,ab,it,es,mv:mv.split(","),lv:modo==="um"?lv:Math.max(65,Math.min(100,b+lv))}));};
@@ -77,9 +84,33 @@
       for(const [i,[id,x,y]] of PARA.entries())E.push({z:y*24+23,fn(){const im=B.arte(id);if(im)q.bicho(bs[i]=bs[i]||{j:B.jeito?.(id),i},im,x*24,y*24,Math.sin(q.t*.4+i*2)>0,false);}});
       E.push({z:1e6,fn(){for(let c=0;c<7;c++){const dir=c%2?1:-1,d=(q.t*(26+c*5)+c*311)%vai,X=dir>0?d-60:W_+60-d,Y=[250,520,930,1080,1190,1330,1640][c]+Math.sin(q.t*.5+c)*40,C=[["#ffd04c","#fff0a8"],["#ff8c74","#ffd0b8"],["#8ce4f4","#e4ffff"]][c%3];for(let n=0;n<9;n++)peixe(q,Math.round(X+n*37%46-n*3),Math.round(Y+n*29%30+Math.sin(q.t*3+n)*2),dir>0,C[0],C[1]);}}});
     }
+    /* a catedral: o fundo inteiro é uma imagem e a plateia é gente de verdade, de frente para a areia. Mesmas ovais de build-catedral.py */
+    let FUNDO=null,GENTE=null;
+    const fundo=()=>{if(!FUNDO){FUNDO=new Image();FUNDO.src="assets/world/catedral.png?v=20261228b1";}return FUNDO;};
+    function gente(){
+      if(GENTE)return GENTE;GENTE=[];const Q=[1,2,3,4,5,6,7,8,11,12,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,33,34,35],rd=i=>{const v=Math.sin(i*127.1+3.7)*43758.5;return v-Math.floor(v);},ESC=[-2.42,-.72,.72,2.42,0,Math.PI,-Math.PI];let n=0;
+      for(let k=0;k<5;k++){const rx=326+(k+.6)*34,ry=218+(k+.6)*30,cy=636-10*k,N=Math.round(Math.PI*(rx+ry)/29);
+        for(let i=0;i<N;i++){n++;const a=(i+(k%2)*.5)/N*Math.PI*2-Math.PI,x=588+Math.cos(a)*rx,y=cy+Math.sin(a)*ry;if(rd(n)<.16||Math.abs(x-588)<(y>636?66:126)||ESC.some(e=>Math.abs(Math.atan2(Math.sin(a-e),Math.cos(a-e)))*rx<19))continue;
+          const s=Math.sin(a);GENTE.push({x:Math.round(x),y:Math.round(y),a,k,i:n,f:rd(n+900),r:Q[Math.floor(rd(n+400)*Q.length)],d:s<-.42?"down":s>.42?"up":Math.cos(a)<0?"right":"left"});}}
+      return GENTE;
+    }
+    function catedral(E,q,m){
+      const im=fundo(),c=q.cam,vw=q.g.canvas.width,vh=q.g.canvas.height;
+      E.push({z:-1e9,fn(){if(im.complete&&im.naturalWidth)q.g.drawImage(im,c.x,c.y,vw,vh,0,0,vw,vh);else q.px(c.x,c.y,vw,vh,"#646a88");}});
+      for(const p of gente()){if(p.x<c.x-20||p.x>c.x+vw+20||p.y<c.y-4||p.y>c.y+vh+52)continue;
+        /* a "ola" dá a volta na arena; fora dela, alguém pula sozinho de vez em quando */
+        let o=0,b=0;if(!q.L){const w=Math.sin(p.a-q.t*.9),z=(q.t*.35+p.f*9)%9;if(w>.93)o=Math.sin((w-.93)/.07*Math.PI/2)*7;else if(z<.5)o=Math.abs(Math.sin(z*4*Math.PI))*5;b=(q.t+p.f*20)%4.3<.14?3:0;}
+        E.push({z:p.y,fn(){q.person("",p.d,b,p.x-12,p.y-22-Math.round(o),p.r);}});}
+      for(const [i,o] of m.objs.entries())if(o.n==="seb_brasa"){const x=o.x*24+12,y=(o.y+1)*24-59;if(x<c.x-30||x>c.x+vw+30||y<c.y-10||y>c.y+vh+60)continue;
+        E.push({z:(o.y+1)*24+.5,fn(){const t=q.L?0:Math.floor(q.t*9)+i*3;for(const [w,h,co] of [[13,26,"#e8602c"],[10,20,"#ff9430"],[6,13,"#ffd84c"],[3,7,"#fff8d0"]])for(let j=0;j<h;j+=2){const u=j/h,l=Math.max(1,Math.round(w*Math.pow(1-u,.8)*(.86+.2*Math.sin(t*1.9+j*.5)))),d=Math.round(Math.sin(t*.9+j*.32)*u*3.4);q.px(x-l+d,y-j,l*2,2,co);}
+          if(!q.L)for(let z=0;z<4;z++){const k=(q.t*.8+z*.25+i*.13)%1;q.g.globalAlpha=1-k;q.px(Math.round(x+Math.sin(k*6+z*2)*8),Math.round(y-20-k*34),2,2,z%2?"#ffd84c":"#ff9430");}q.g.globalAlpha=1;}});}
+      if(q.L)return;
+      E.push({z:1e6,fn(){const g=q.g;for(const [x,w,k,co] of [[520,26,.34,"#ffe0a0"],[572,34,.12,"#fff4d0"],[628,28,-.2,"#bfe4ff"]]){g.globalAlpha=.075+.02*Math.sin(q.t*.8+x);for(let y=150;y<720;y+=3)q.px(Math.round(x-(y-150)*k),y,Math.round(w+(y-150)*.12),3,co);}
+        for(let i=0;i<34;i++){const x=420+((i*97+q.t*(4+i%3*2))%340),y=170+((i*61+q.t*(5+i%4*2))%520);g.globalAlpha=.35+.35*Math.sin(q.t*1.7+i);q.px(Math.round(x),Math.round(y),i%4?1:2,i%4?1:2,"#fff0c0");}g.globalAlpha=1;}});
+    }
     /* pétalas caindo sobre a arena */
     const COR=["#f2606c","#ff9c90","#e4a8f0","#bc78d0","#ffe468","#94d858"];
-    function ents(E,q,m){if(q.L)return;if(m.id==="ner-ginasio")return mar(E,q,m);if(m.id!=="syl-ginasio")return;E.push({z:1e6,fn(){const w=m.w*24,h=m.h*24;for(let i=0;i<54;i++){const f=i*1.7,x=((i*173.3+q.t*(9+i%5*4)+Math.sin(q.t*1.3+f)*14)%w+w)%w,y=((i*291.7+q.t*(16+i%4*5))%h+h)%h,g=Math.sin(q.t*3+f)>0;q.px(Math.round(x),Math.round(y),g?3:2,g?2:3,COR[i%6]);q.px(Math.round(x),Math.round(y),1,1,"#fff4e8");}}});}
+    function ents(E,q,m){if(m.id==="alta-salao")return catedral(E,q,m);if(m.id==="altamuralha"){fundo();return;}if(q.L)return;if(m.id==="ner-ginasio")return mar(E,q,m);if(m.id!=="syl-ginasio")return;E.push({z:1e6,fn(){const w=m.w*24,h=m.h*24;for(let i=0;i<54;i++){const f=i*1.7,x=((i*173.3+q.t*(9+i%5*4)+Math.sin(q.t*1.3+f)*14)%w+w)%w,y=((i*291.7+q.t*(16+i%4*5))%h+h)%h,g=Math.sin(q.t*3+f)>0;q.px(Math.round(x),Math.round(y),g?3:2,g?2:3,COR[i%6]);q.px(Math.round(x),Math.round(y),1,1,"#fff4e8");}}});}
     return {talk,modal,click,ents,name:n=>L[n.gin]?.n||"",get aberto(){return !!ui.gin;}};
   };
 })(typeof window!=="undefined"?window:globalThis);

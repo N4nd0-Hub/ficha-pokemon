@@ -1018,6 +1018,42 @@ def sunny(F, d, f, c, dy, bl):
         V = Lay(MENTA).spans(8 + dy, [(4, 12), (3, 11), (3, 8)], MENTA); V.dots([(3, 9 + dy), (4, 9 + dy), (4, 10 + dy), (3, 10 + dy), (5, 10 + dy)], "#fc8cb0").dots([(7, 8 + dy), (8, 8 + dy)], "#f4fffa"); F.add(V)
 
 CH["sunny"] = dict(fn=sunny, skin="tan", eye="#2cc4cc", blush=hx("#e08c6c"), shirt=BLACK, sleeve=BLACK, pants=MAR, lower=SKIN["tan"], split=37, shoe=LARANJA, sole="#7c3414", boot=chinelo)
+CACAU = R_("#94705c", "#66493c", "#4a332c", "#32221f", "#170d10"); CAPOTE = R_("#7c90a8", "#4c6078", "#38485c", "#283444", "#0e141e"); COTA = R_("#8c94b0", "#5e6684", "#444b64", "#30364a", "#12141e"); COURO = R_("#7c6458", "#564440", "#403232", "#2e2426", "#141013")
+def sebastian(F, d, f, c, dy, bl):
+    """Sebastian: cabelo castanho ao vento, cicatriz e barba rala, casaco azul-ardosia jogado nos ombros, cota, cintos e botas"""
+    h = CACAU; k = CAPOTE; sk = SKIN["fair"]; pr = "#dce4f0"
+    def fios(T, pts):   # mechas ao vento: x, y, tamanho, para que lado
+        for x, y, n, s_ in pts:
+            for i in range(n):
+                w = max(1, 3 - i * 3 // n); yy = y + dy - round(math.sin(i / n * 2.6) * 1.3)
+                for q in range(w): T.dot(x + s_ * i, yy + q, h[0] if q == 0 and i < n - 1 else h[1] if q < 2 else h[2])
+    if d == "d":
+        F.add(Lay(k).spans(24 + dy, [(8, 23)] * 5 + [(7, 24)] * 4 + [(6, 25)] * 4 + [(5, 26)] * 3 + [(5, 8)], [k[2], k[3], k[3], k[3], k[4]], 1, 2)); F.add(Lay(k).spans(40 + dy, [(23, 26)], [k[2], k[3], k[3], k[3], k[4]]))
+        B = Lay(h).spans(10 + dy, [(5, 25)] * 9 + [(6, 26), (7, 26), (7, 26), (8, 25)], h, 1, 3); fios(B, [(24, 12, 6, 1), (24, 16, 6, 1), (23, 20, 6, 1), (6, 20, 3, -1)]); F.add(B)
+        legs_front(F, c, f); torso_front(F, c, dy); F.add(Lay(COTA).dots([(15, y + dy) for y in range(24, 31)] + [(16, y + dy) for y in range(24, 31)], COTA[0]).dots([(12, 26 + dy), (13, 27 + dy), (18, 27 + dy), (19, 26 + dy), (12, 29 + dy), (19, 29 + dy)], COTA[3]), False)
+        F.add(Lay(COURO).spans(31 + dy, [(10, 21), (10, 21)], COURO).dots([(15, 31 + dy), (16, 31 + dy), (15, 32 + dy)], pr)); F.add(Lay(COURO).dots([(11 + i, 33 + dy + i // 4) for i in range(10)], COURO[0]), False)
+        arms_front(F, c, dy, f, None, True, 0)
+        A = Lay(k).spans(23 + dy, [(8, 12), (6, 12), (5, 11), (5, 9), (5, 8), (4, 7), (4, 7), (4, 6), (4, 6), (4, 6), (3, 6), (3, 6), (3, 5)], k, 1, 1).dots([(11, 24 + dy), (10, 25 + dy), (8, 26 + dy)], pr).dots([(4, 34 + dy), (5, 34 + dy)], k[0]); B2 = Lay(k).spans(23 + dy, [(19, 23), (19, 25), (20, 26), (22, 26), (23, 26), (24, 27), (24, 27), (25, 27), (25, 28), (25, 28), (25, 28), (26, 29), (26, 29)], k, 1, 1).dots([(20, 24 + dy), (21, 25 + dy), (23, 26 + dy)], pr).dots([(27, 34 + dy), (28, 34 + dy)], k[0]); F.add(A); F.add(B2)
+        F.add(Lay(k).spans(20 + dy, [(8, 10), (8, 11), (9, 12)], k, 1, 1)); F.add(Lay(k).spans(20 + dy, [(21, 23), (20, 23), (19, 22)], k, 1, 1))
+        head_front(F, c, dy, bl, h[3])
+        F.add(Lay(sk).dots([(11, 20 + dy), (12, 21 + dy), (13, 22 + dy), (18, 22 + dy), (19, 21 + dy), (20, 20 + dy), (15, 22 + dy), (16, 22 + dy), (14, 22 + dy), (17, 22 + dy)], "#a87c64").dots([(14, 20 + dy), (15, 20 + dy), (16, 20 + dy), (17, 20 + dy)], sk[3]).dots([(15, 21 + dy), (16, 21 + dy)], sk[1]).dots([(21, 11 + dy), (20, 12 + dy), (22, 19 + dy), (21, 18 + dy)], "#c8705c"), False)
+        T = Lay(h).ell(15.5, 9 + dy, 10, 7.4, h, y1=8 + dy); T.spans(8 + dy, [(5, 10), (5, 9), (5, 8), (5, 7), (5, 7), (5, 7), (5, 7), (5, 7), (6, 7)], h, 1, 1).spans(8 + dy, [(20, 26), (22, 26), (23, 26), (24, 26), (24, 26), (24, 26), (24, 25), (24, 25)], h, 1, 2)
+        fios(T, [(23, 5, 5, 1), (25, 9, 5, 1), (24, 13, 5, 1)]); T.streak([(13, 2 + dy), (9, 5 + dy), (7, 9 + dy)], h[0]).streak([(16, 2 + dy), (13, 5 + dy), (11, 8 + dy)], h[2]).streak([(18, 2 + dy), (20, 5 + dy), (22, 8 + dy)], h[2]).streak([(20, 3 + dy), (23, 7 + dy)], h[0]); F.add(T); F.add(bang(Lay(h), [(8, 9 + dy, 4), (12, 9 + dy, 2), (19, 9 + dy, 3)], h))
+    elif d == "u":
+        legs_front(F, c, f); arms_front(F, c, dy, f, None, True, 0)
+        F.add(Lay(k).spans(22 + dy, [(10, 21), (7, 24), (6, 25), (6, 25), (6, 25), (6, 25), (6, 25), (6, 25), (6, 25), (5, 26), (5, 26), (5, 26), (4, 27), (4, 27), (4, 27), (4, 27), (3, 28), (3, 28), (4, 27)], k, 1, 3).streak([(16, 26 + dy), (16, 41 + dy)], k[3]).streak([(11, 28 + dy), (9, 40 + dy)], k[2]).streak([(20, 28 + dy), (22, 40 + dy)], k[3]).dots([(7, 24 + dy), (24, 24 + dy), (13, 31 + dy), (18, 31 + dy)], pr))
+        for xs in ([(4, 6)] * 9 + [(3, 6), (3, 6)], [(25, 27)] * 9 + [(25, 28), (25, 28)]): F.add(Lay(k).spans(25 + dy, xs, k, 1, 1).dots([(xs[-1][0] + 1, 34 + dy), (xs[-1][0] + 2, 34 + dy)], k[0]))
+        F.add(Lay(k).spans(20 + dy, [(8, 23), (8, 23), (9, 22)], k, 1, 2))
+        T = Lay(h).ell(15.5, 11.6 + dy, 10.4, 9.8, h).spans(14 + dy, [(5, 26)] * 5 + [(6, 25), (7, 25), (8, 24), (9, 22), (11, 19)], h, 1, 3); fios(T, [(24, 6, 5, 1), (25, 11, 6, 1), (24, 16, 6, 1), (23, 20, 5, 1), (7, 19, 3, -1)])
+        for x in (9, 13, 17, 21): T.streak([(x, 6 + dy), (x + 1, 14 + dy), (x, 22 + dy)], h[2])
+        T.streak([(11, 3 + dy), (8, 9 + dy)], h[0]).streak([(15, 3 + dy), (15, 8 + dy)], h[0]); F.add(T)
+    else:
+        F.add(Lay(k).spans(25 + dy, [(13, 21)] * 5 + [(13, 22)] * 4 + [(14, 24)] * 4 + [(15, 25)] * 3, [k[2], k[3], k[3], k[3], k[4]], 1, 2)); legs_side(F, c, f); torso_side(F, c, dy); F.add(Lay(COURO).spans(31 + dy, [(11, 19), (11, 19)], COURO).dots([(12, 31 + dy)], pr)); arm_side(F, c, dy, f, None, 0)
+        F.add(Lay(k).spans(22 + dy, [(12, 20), (12, 21), (13, 22), (15, 22), (16, 22), (17, 22), (17, 22), (17, 23), (17, 23), (18, 23), (18, 24), (18, 24), (19, 25), (19, 25), (20, 26), (20, 26), (21, 26)], k, 1, 2).dots([(13, 23 + dy), (15, 24 + dy), (17, 27 + dy), (18, 31 + dy)], pr)); F.add(Lay(k).spans(20 + dy, [(12, 20), (11, 20)], k, 1, 1))
+        head_side(F, c, dy, bl, h[3]); F.add(Lay(sk).dots([(9, 21 + dy), (10, 21 + dy), (11, 22 + dy), (12, 22 + dy), (13, 22 + dy), (14, 21 + dy)], "#a87c64").dots([(11, 12 + dy), (12, 19 + dy)], "#c8705c"), False)
+        T = Lay(h).ell(16.5, 9.4 + dy, 9.6, 7.6, h, y1=8 + dy).spans(9 + dy, [(15, 26)] * 5 + [(17, 26)] * 4 + [(18, 26), (19, 26), (19, 25), (20, 25)], h, 1, 3); fios(T, [(24, 6, 5, 1), (25, 11, 5, 1), (24, 15, 6, 1), (23, 19, 5, 1)]); T.dots([(8, 7 + dy), (7, 8 + dy), (7, 9 + dy)], h[1]).streak([(12, 3 + dy), (18, 5 + dy), (22, 12 + dy)], h[0]).streak([(10, 6 + dy), (17, 8 + dy), (20, 18 + dy)], h[2]); F.add(T)
+
+CH["sebastian"] = dict(fn=sebastian, skin="fair", eye="#7a5440", blush=hx("#d89878"), shirt=COTA, sleeve=COTA, pants=COURO, lower=R_("#6c5850", "#483a38", "#352a2b", "#261e20", "#100c0e"), split=39, shoe=COURO, sole="#1a1416")
 ORDER = list(CH)
 
 def render(cid, d, f):

@@ -143,6 +143,7 @@ body.ar7-open{overflow:hidden}
 .ar7-field[data-scene="quadra"]{--scene:url("../assets/arenas/quadra.png?v=20261225g1");--plat:url("../assets/arenas/quadra-platform.png?v=20261225g1")}
 .ar7-field[data-scene="arvore"]{--scene:url("../assets/arenas/arvore.png?v=20261228a1");--plat:url("../assets/arenas/arvore-platform.png?v=20261228a1")}
 .ar7-field[data-scene="concha"]{--scene:url("../assets/arenas/concha.png?v=20261228a1");--plat:url("../assets/arenas/concha-platform.png?v=20261228a1")}
+.ar7-field[data-scene="catedral"]{--scene:url("../assets/arenas/catedral.png?v=20261228a1");--plat:url("../assets/arenas/catedral-platform.png?v=20261228a1")}
 .ar7-field[data-scene="temple"]{--scene:url("../assets/arenas/temple.png?v=20261214g2");--plat:url("../assets/arenas/temple-platform.png?v=20261214g2")}
 .ar7-field[data-scene="city"]{--scene:url("../assets/arenas/city.png?v=20261214g2");--plat:url("../assets/arenas/city-platform.png?v=20261214g2")}
 .ar7-field[data-scene="mountain"]{--scene:url("../assets/arenas/mountain.png?v=20261214g2");--plat:url("../assets/arenas/mountain-platform.png?v=20261214g2")}

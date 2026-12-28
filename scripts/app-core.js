@@ -5595,7 +5595,8 @@ const COMBAT_ARENAS={
   coliseum:{label:"Coliseu"},
   quadra:{label:"Quadra de terra"},
   arvore:{label:"Alto da Árvore"},
-  concha:{label:"Grande Concha"}
+  concha:{label:"Grande Concha"},
+  catedral:{label:"Catedral do Rochedo"}
 };
 
 function normalizeCombatArena(value){
