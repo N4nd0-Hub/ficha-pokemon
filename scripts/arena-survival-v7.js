@@ -288,7 +288,8 @@
     const build=BUILDS[opt?.build||D.build]?opt?.build||D.build:"bruiser",fiel=opt?.fiel&&level===D.nv&&D.ficha,stats=fiel?{...D.ficha}:distribute(D.base,level,bonus,build).stats;if(D.plus&&!fiel)stats[D.plus]+=level;
     const L=await Promise.all((moves||D.um).map(m=>typeof m==="string"?get("move/"+m).then(moveOf):{...m}));
     return {name:D.name,apiName:"",level,types:[...D.types],stats,maxHp:stats.hp,ability:D.ability,abilityText:D.abilityText||opt?.abilityText||"",img:D.img,sprite:D.img,moves:L,build:BUILDS[build].label,nature:D.nature,dex:0,
-      bst:Object.values(D.base).reduce((a,b)=>a+b,0),rarity:"veryrare",special:"",shiny:false,...(opt?.item?{item:opt.item}:{})};
+      bst:Object.values(D.base).reduce((a,b)=>a+b,0),rarity:"veryrare",special:"",shiny:false,...(opt?.item?{item:opt.item}:{}),
+      ...(D.mega?{gimmick:{megaForms:[{name:D.mega.name,types:[...D.mega.types],stats:Object.fromEntries(Object.keys(stats).map(k=>[k,k==="hp"?stats.hp:Math.max(1,stats[k]+D.mega.base[k]-D.base[k])])),maxHp:stats.hp,ability:D.mega.ability,abilityText:D.mega.abilityText,img:D.mega.img}]}}:{})};
   }
   async function foeFrom(p,level,bonus,chosen){
     const base={};p.stats.forEach(s=>{base[STAT_KEY[s.stat.name]]=s.base_stat;});
@@ -401,7 +402,7 @@
       }
       const cm=root.hhArenaRules?.convertMove?.(m,me.abil,rules.normalizeType(m.type))||m,mtype=rules.normalizeType(cm.type);
       const mult=(F.types||[]).length?(T=>T.length?rules.typeMultiplier(mtype,T):1)((R=>R?R(b.domain?.kind,mtype,F.types.map(rules.normalizeType),String(b.domain?.side||"").slice(0,2)===String(side).slice(0,2)):F.types.map(rules.normalizeType))(root.hhArenaRules?.domainTypes)):1;
-      const t2=root.hhArenaRules?.tipo2?.(m)||"",m2=t2&&(F.types||[]).length?rules.typeMultiplier(t2,F.types.map(rules.normalizeType)):1;
+      const t2=root.hhArenaRules?.tipo2?.(m,me.ability)||"",m2=t2&&(F.types||[]).length?rules.typeMultiplier(t2,F.types.map(rules.normalizeType)):1;
       if(F.abil?.wonder&&mult*m2<=1&&!me.abil?.breakImmune&&!/^struggle$/i.test(m.name||""))return {i,sc:.5};
       const stab=(me.types||[]).map(rules.normalizeType).includes(mtype)?1.5:1;
       const s2=t2&&(me.types||[]).map(rules.normalizeType).includes(t2)?1.2:1;

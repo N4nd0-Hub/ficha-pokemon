@@ -230,6 +230,16 @@
       "crowned antlers":{pct:(h,c)=>CHIFRE.test(c.k)?50:0},"tidal armor":{hit:(h,c)=>{if(c.tipo==="Water"){h.say();h.eu("def",1,{cap:2});}},def:(h,c)=>{if(c.fis&&(stageTotal(h.a,"def")>0||stageTotal(h.a,"spd")>0)&&h.turno("ta"))c.q(-1);}},"poison heal":{},guts:{},adaptability:{},technician:{},simple:{subi:(h,c)=>{h.v.si={k:c.stat,t:h.b.turn};},baixa:(h,c)=>h.v.si?.k===c.stat&&h.v.si.t===h.b.turn?(h.v.si=null,h.say("ignorou a redução!"),false):undefined},levitate:{},intimidate:{},insomnia:{barrouSt:nenhuma},"gale wings":{},"rough skin":{},gooey:{},"tangling hair":{},"sweet veil":{entra:h=>{const x=h.ali();if(x&&S(h.b,x).status==="slp"){h.say();h.limpa(x);}}},telepathy:{def:(h,c)=>{if(E.emArea(h.b,c.move)&&h.b.dbl)c.q(-1);}},"wonder guard":{},"magnet pull":{entrouInim:(h,c)=>{if(typesOf(h.b,c.em).includes("Steel")){h.say();h.st(c.em,"spe",-1,{r:3});}},entra:(h,c)=>{if(c.start)for(const x of h.foes())if(typesOf(h.b,x).includes("Steel")){h.say();h.st(x,"spe",-1,{r:3});}},prende:(h,c)=>typesOf(h.b,c.s).includes("Steel")},"sand stream":{},"swift swim":{},"sand rush":{},"slush rush":{},"surge surfer":{},"fur coat":{baixa:(h,c)=>c.stat==="def"&&h.b.golpeFis?(h.say(),false):undefined},"draconic rampage":{lev:(h,c)=>{if(!c.crit||h.a.fainted)return;h.say("entrou em Fúria!");h.eu("atk",3,{r:2});h.eu("acc",-2,{r:3});h.v.fu=h.b.turn+2;},baixa:h=>h.v.fu>=h.b.turn?(h.say(),false):undefined},"blazing heart":{},"jaw dominus":{hit:(h,c)=>{if(!E.BITE.test(c.k))return;h.say();h.eu("atk",1,{cap:3});if(c.ko)h.cura(1/8);}},"volcanic hearth":{},
       /* ---- dos fakemons da mesa ---- */
       "aerial momentum":{},
+      /* ---- time do Sunny ---- */
+      // Superbeon: Water e Flying contam como os dois tipos (tipo2, nas regras); com Rain ou Tailwind do time, +1 dado e Speed ×1,2
+      "skycurrent flow":{entra:h=>h.say(),atk:(h,c)=>{if(/^(Water|Flying)$/.test(c.tipo)&&corrente(h))c.q(1);},stat:(h,k)=>k==="spe"&&corrente(h)?1.2:1},
+      // Vaporage: o clima em dobro está em setWeather
+      "steam veil":{entra:h=>h.say("se cobriu de vapor!"),eva:()=>10,lev:(h,c)=>{if(c.fis&&!h.a.fainted&&h.umaTurno("sv")&&stageTotal(h.a,"spa")<3){h.say();h.eu("spa",1,{cap:3});}},fim:h=>{if((h.clima("rain")||h.clima("sun"))&&h.a.hp<h.a.maxHp)h.cura(1/16);}},
+      // Mega Greninja: vira o tipo de cada golpe até o fim da rodada; agir primeiro e derrubar rendem bônus
+      "perfect forme":{usa:(h,c)=>{if(c.move.zBase||h.A.tera||c.k==="struggle")return;const t=typesOf(h.b,h.s);if(t.length===1&&t[0]===c.tipo)return;h.v.pf=1;h.say(`virou do tipo ${c.tipo}!`);X().muda(h.b,h.s,{types:[c.tipo]},h.ev);},
+        atk:(h,c)=>{if(!h.agiu(h.t))c.q(1);if(c.crit&&h.v.shin)c.q(h.v.shin);},prec:h=>h.agiu(h.t)?0:10,
+        ko:h=>{if((h.v.shin||0)>=2)return;h.v.shin=(h.v.shin||0)+1;h.say(h.v.shin>1?"aprofundou o Modo Shinobi!":"entrou em Modo Shinobi!");h.eu("spe",1);h.eu("spa",1);},
+        fim:h=>{if(!h.v.pf)return;h.v.pf=0;const o=h.A.origTypes;if(o?.length)X().muda(h.b,h.s,{types:[...o]},h.ev);}},
       /* ---- time da Sylvana ---- */
       // Magnome: ao sair do Dig (acertando ou não) fica meio enterrado por 1 rodada, derruba a Speed inimiga e limpa clima e Terrain
       "subterranean instinct":{hit:(h,c)=>{if(c.k==="dig")emerge(h);},erro:(h,c)=>{if(c.k==="dig")emerge(h);},def:(h,c)=>{if(h.v.terra>=h.b.turn)c.q(-2);},eva:h=>h.v.terra>=h.b.turn?50:0},
@@ -256,6 +266,7 @@
       "kappa style":{},"dark ambush":{ko:h=>{h.say();h.eu("atk",1);h.eu("eva",1);}},"aggressive cuteness":{fura:true,eficAtk:(h,c)=>h.b.golpeFis&&c.m>0&&c.m<1?1:c.m},"blade of judgment":{},"all glamour":{},divider:{eficAtk:(h,c)=>c.m>0&&c.m<1?1:c.m,atk:(h,c)=>{if(c.mult>=2)c.q(2);}}
     };
     /* ---- peças usadas nas linhas acima ---- */
+    const corrente=h=>h.clima("rain")||h.b.sides[h.s].field?.tailwind>0;
     function limpaCampo(h){let n=0;if(h.b.weather){n++;h.ev.push({k:"weather",kind:h.b.weather.kind,turns:0,end:true});h.b.weather=null;}if(h.b.terrain){n++;h.ev.push({k:"terrain",kind:h.b.terrain.kind,turns:0,end:true});h.b.terrain=null;}return n;}
     function emerge(h){if(h.a.fainted)return;h.say("rompeu o chão e a terra tremeu!");h.v.terra=h.b.turn+1;for(const x of h.foes())if(stageTotal(S(h.b,x),"spe")>-3)h.st(x,"spe",-1);limpaCampo(h);}
     function veu(h,x){if(!typesOf(h.b,x).includes("Grass"))return;h.say("o véu de flores protegeu!");h.cura(1/16,x);return false;}

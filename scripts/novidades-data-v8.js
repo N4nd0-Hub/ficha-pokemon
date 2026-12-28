@@ -10,6 +10,7 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["novo","Time novo do Sunny","O Líder de Nerona ganhou Laperion, Superbeon e Vaporage, com Abilities próprias, e um Greninja que Mega Evolui."],
       ["novo","Time novo da Sylvana","A Líder de Sylphora agora luta com cinco Pokémon só dela, cada um com golpe e Ability próprios. No Implacável eles também vêm."],
       ["novo","Ginásio de Altamuralha","O castelo virou uma catedral-arena, com areia, vitrais e plateia. O Líder Sebastian, do tipo Rock, está lá."],
       ["certo","Fakemons no Fly","Fly, Surf, Extreme Speed e Teleport agora mostram o fakemon certo, e os amigos também veem."],

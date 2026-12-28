@@ -78,7 +78,7 @@
       const hs=window.hhArenaRules?.highStat||(()=>0);
       const oq=qualityOf(atk),dq=qualityOf(def),gap=oq-dq;
       const dk0=v.domain?.kind||"",dn=baseOf(v.domain?.side)===baseOf(mine),DT=(D.types||[]).map(normalizeTypeName).filter(Boolean),dt=window.hhArenaRules?.domainTypes?.(dk0,normalizeTypeName(move.type),DT,dn)||DT;
-      const t2=gim.z?"":window.hhArenaRules?.tipo2?.(move)||"",cru=(DT.length&&!dt.length?1:defensiveMultiplier(normalizeTypeName(move.type),dt))*(t2&&DT.length?defensiveMultiplier(t2,DT):1),lente=!!A.abil?.tinted&&cru>0&&cru<1,mult=lente?Math.min(1,cru*2):cru;
+      const t2=gim.z?"":window.hhArenaRules?.tipo2?.(move,A.abil?.name||A.ability)||"",cru=(DT.length&&!dt.length?1:defensiveMultiplier(normalizeTypeName(move.type),dt))*(t2&&DT.length?defensiveMultiplier(t2,DT):1),lente=!!A.abil?.tinted&&cru>0&&cru<1,mult=lente?Math.min(1,cru*2):cru;
       if(mult===0)return {label:"imune",title:"O alvo é imune a esse tipo"};
       if(D.abil?.wonder&&!A.abil?.breakImmune&&mult<=1&&!/^struggle$/i.test(move.name||""))return {label:"imune",title:`${D.abil.name}: só golpe super efetivo causa dano`};
       // vários acertos: 2–5 vira 3 fixos (5 no crítico natural), Power somado
