@@ -15,3 +15,5 @@ test("rodas: a folha tem uma linha por treinador e roupa",()=>{const b=fs.readFi
 test("Teleport: sai de qualquer lugar e leva só às cidades descobertas",()=>{
   for(const m of M)assert.equal(V.trava("tp",m,true),"");assert.deepEqual(V.destinos("tp",M,{...o,seen:()=>true}).map(d=>d.id),["ner"]);
 });
+
+test("viagem: quem não tem número na PokéAPI viaja com a própria arte, na tela de todos",()=>{const fs=require("fs"),e=fs.readFileSync("scripts/world-engine-v8.js","utf8"),v=fs.readFileSync("scripts/viagem-v8.js","utf8");assert.match(v,/im=W\(\)\.montaria\(q\)/);assert.match(e,/im=montaria\(o\.tq\)/);assert.match(e,/arteDe\(P\.tq,"t"\)/);assert.match(e,/url:artePub\(p\.tu\)/);});

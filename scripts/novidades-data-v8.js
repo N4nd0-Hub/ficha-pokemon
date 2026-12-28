@@ -10,6 +10,7 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["certo","Fakemons no Fly","Fly, Surf, Extreme Speed e Teleport agora mostram o fakemon certo, e os amigos também veem."],
       ["novo","Ginásio de Nerona","O Líder Sunny, do tipo Water, espera dentro da Grande Concha, onde o mar entra. Também tem o modo Implacável."],
       ["novo","Ginásio de Sylphora","A Líder Sylvana, do tipo Grass, espera no alto da Árvore. Suba pelo elevador de cipó, ao lado do palácio."],
       ["novo","Modo Implacável","Venceu a Sylvana? Ela volta com seis Pokémon do Lv. 65 ao 100, conforme a sua Equipe."],
