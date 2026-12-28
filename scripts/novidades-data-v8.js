@@ -10,6 +10,8 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["certo","Wish voltou a curar","Em dupla, a cura vem no fim do turno seguinte e para quem fez o pedido. Se ele sair com U-turn, Volt Switch ou Baton Pass, cura quem entrar no lugar."],
+      ["certo","Textos de golpes dos fakemons","Golpes que apareciam meio em inglês nas fichas de fakemon agora vêm com a descrição certa em português."],
       ["novo","Forma verdadeira das insígnias","As 18 insígnias têm uma segunda forma, animada com o próprio elemento. Ela desperta para quem vence o Líder no Implacável."],
       ["novo","Animações da Sundella","Sweet Contempt e Sweet Escape agora têm animação própria, desenhada quadro a quadro em pixel art."],
       ["novo","Docitta, Glacitta e Sundella","Linha nova na Pokédex. Sundella entra e sai quando quiser, enfraquece o inimigo com Sweet Contempt e fortalece quem vier depois."],

@@ -32,11 +32,14 @@
   const times=async o=>Promise.all([Promise.all(o.eu.map(monta)),Promise.all(o.foe.map(monta))]);
   S.monta=monta;S.pontos=pontos;
   let ult=null,auto=0,vez=0;
-  S.fecha=()=>{vez++;auto=0;if(A()?.sim.B)A().sim.fim();};
+  /* ao recomeçar, a luta antiga fecha calada: avisar o Pokédex GM faria ele cobrir a luta nova com a tela de montagem */
+  let calado=false;
+  const encerra=()=>{vez++;auto=0;if(A()?.sim.B)A().sim.fim();};
+  S.fecha=encerra;
   S.auto=v=>{auto=v===undefined?!auto:!!v;pinta();return auto;};
   S.luta=async o=>{
-    S.fecha();const eu=vez;ult=o;const [t,f]=await times(o);if(eu!==vez)return false;
-    const ok=await A().wild({sim:1,semPpg:1,time:t,foe:f[0],foes:f,trainer:o.dbl||f.length>1?"Time rival":f[0].name,scene:o.cena||"standard",weather:o.clima||"",dbl:!!o.dbl,ia:3,onEnd:r=>{auto=0;try{S.aoFim?.(r);}catch(e){}}});
+    calado=true;try{encerra();}finally{calado=false;}const eu=vez;ult=o;let t,f;try{[t,f]=await times(o);}catch(e){if(eu===vez)try{S.aoFim?.({outcome:"erro"});}catch(_){}throw e;}if(eu!==vez)return false;
+    const ok=await A().wild({sim:1,semPpg:1,time:t,foe:f[0],foes:f,trainer:o.dbl||f.length>1?"Time rival":f[0].name,scene:o.cena||"standard",weather:o.clima||"",dbl:!!o.dbl,ia:3,onEnd:r=>{auto=0;if(!calado)try{S.aoFim?.(r);}catch(e){}}});
     auto=!!o.auto;pinta();return ok;
   };
   S.denovo=()=>ult&&S.luta({...ult,auto});
