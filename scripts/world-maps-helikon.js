@@ -98,6 +98,8 @@
     b.house("casaP0",16,50,["syl-casa-a",5,8,"up"],3).house("casaP1",9,50,"Fechada.",3).house("casaP2",61,50,["syl-casa-b",5,8,"up"],3).house("casaP0",74,50,"Fechada.",3);
     b.house("cogu0",17,70,["syl-casa-c",5,8,"up"],2).house("cogu1",23,71,"Cheira a sopa de cogumelo.",2).house("cogu0",30,71,"Fechada.",2).house("cogu1",50,71,["syl-casa-d",5,8,"up"],2).house("cogu0",56,70,"Fechada.",2).house("casaP1",63,69,"Fechada.",2);
     b.obj("fonte",40,56).obj("banco",34,51).obj("banco",48,51).obj("banca1",32,60).obj("banca0",50,60).obj("poco",70,64).row("cerca",18,40,6).obj("tronco",8,64).obj("toco",66,62);
+    // elevador de cipó: sobe para o Ginásio, no alto da Árvore
+    b.house("syl_elev",59,27,["syl-ginasio",22,48,"up"],2,"pave",2).obj("syl_galho",59,27,{ghost:1}).sign(58,28,["GINÁSIO DE SYLPHORA","Líder: Sylvana · Tipo Grass","O elevador sobe até o alto da Árvore."]).npc("guarda",63,28,["O Ginásio fica lá em cima, no alto da Árvore. O elevador é de cipó, mas aguenta até um Snorlax."],{face:"left"});
     b.lamps("lampP",[[37,36],[47,36],[37,44],[47,44],[30,57],[54,57],[37,66],[47,66],[37,78],[47,78],[20,56],[66,56],[31,28],[53,28]]);for(const x of [33,51])b.obj("bandeiraP",x,27);
     b.blob(70,40,5,3,"water",.4).blob(14,40,4,3,"water",.4);for(const [x,y] of [[69,40],[72,41],[13,40]])b.m.objs.push({n:"ninfeia",x,y,ghost:1,flat:1});
     b.row("cerca",20,83,17).row("cerca",48,83,17).obj("portaoP",39,84);
@@ -135,6 +137,19 @@
     b.scatter(["bush0","bush1","fern","mush2","mush3"],4,4,64,56,{dx:3,dy:3,p:.3,test:(x,y)=>b.m.mat[b.K(x,y)]===M.grass}).decor(["fl0","fl2"],40,(x,y)=>b.m.mat[b.K(x,y)]===M.grass);
     b.fill(35,60,3,4,"grass",1);b.warp(35,63,3,1,"sylphora",52,8,"down",{same:1});
     b.npc("anciao",34,58,["Você está em cima da Árvore. Pise leve."]).npc("moca",40,35,["Daqui dá para ver o mar de Nerona. Lá, aquele risquinho azul."],{walk:2});return b.done();};
+  /* Ginásio de Sylphora: discos do tronco no alto da Árvore. Quem luta e as regras: ginasio-v8.js */
+  DEF["syl-ginasio"]=()=>{const b=Builder("syl-ginasio",{name:"Ginásio de Sylphora",region:"sylphora",w:45,h:54,biome:"copa",base:"rocktop",seed:267,spawn:[22,48],mood:"wind"});
+    const disco=(n,x,y,rx,ry,cy)=>{const cx=x+(n==="syl_disco"?13.5:n==="syl_disco2"?6.5:4.5);b.each(0,0,45,54,(i,xx,yy)=>{if(((xx+.5-cx)/rx)**2+((yy+.5-cy)/ry)**2<.86)b.m.mat[i]=M.wood;});b.m.objs.push({n,x,y,ghost:1,flat:1});};
+    b.fill(21,24,3,24,"bridge",1).fill(12,34,21,3,"bridge",1);
+    disco("syl_disco3",18,50,4.5,3.5,47.5);disco("syl_disco2",16,39,6.5,4.5,35.5);disco("syl_disco3",5,38,4.5,3.5,35.5);disco("syl_disco3",31,38,4.5,3.5,35.5);disco("syl_disco",9,25,13,10,16);
+    b.obj("syl_cesto",21,50).warp(21,50,3,1,"sylphora",60,28,"down",{same:1});
+    b.obj("syl_flor",17,9).obj("syl_arco",19,24);b.each(17,6,11,2,i=>b.m.solid[i]=1);
+    b.obj("syl_cant2",14,10).obj("syl_cant2",29,10);for(const [x,y] of [[16,12],[28,12]])b.obj("syl_estand",x,y);
+    b.lamps("syl_botao",[[12,13],[32,13],[11,18],[33,18],[14,22],[30,22],[18,37],[26,37],[18,33],[26,33],[6,34],[12,33],[32,33],[38,34],[19,47],[25,47]]);
+    b.obj("syl_cant3",8,34).obj("syl_cant3",34,34).obj("banco",9,37).obj("banco",34,37);
+    b.npc("moca",22,11,["…"],{skin:"sylvana",gin:"sylvana"}).npc("enfermeira",7,36,["Subiu a pé ou de elevador? De qualquer jeito, deixa eu cuidar do seu time."],{act:"heal",face:"right"})
+      .npc("jardineira",37,36,["Eu cuido dos botões de luz. Eles só abrem quando alguém batalha bonito.","A Sylvana diz que planta e treinador crescem do mesmo jeito: devagar e com tombo."],{face:"left"}).npc("campista",24,38,["Fire, Ice, Poison, Flying e Bug. Decorei a lista e perdi mesmo assim."],{face:"left"}).npc("moca",20,45,["Cada anel deste tronco é um ano. Eu parei de contar no trezentos."],{face:"right"});
+    b.sign(25,45,["GINÁSIO DE SYLPHORA","Líder: Sylvana","Primeiro desafio: Pokémon até o Lv. 16.","Depois dele, o Implacável."]);return b.done();};
   DEF["syl-riacho"]=()=>{const b=Builder("syl-riacho",{name:"Riacho Sombreado",region:"sylphora",area:"riacho",w:74,h:60,biome:"noturna",base:"grass",seed:271,spawn:[3,31],items:8,mood:"dark"});
     b.level(0,0,74,7,1).path([[52,7],[46,18],[50,30],[38,40],[40,52],[34,59]],8,"dirt",0).path([[52,5],[46,18],[50,30],[38,40],[40,52],[34,59]],5,"water",0).fall(50,7,5,2);
     b.path([[0,31],[16,31],[26,24],[42,24]],2,"dirt").fill(42,23,10,3,"bridge",1).path([[52,24],[64,24],[64,42],[52,48]],2,"dirt").path([[16,31],[14,46],[28,50]],2,"dirt").fill(34,46,12,2,"bridge",1).path([[28,47],[34,47]],2,"dirt").path([[46,47],[52,48]],2,"dirt");

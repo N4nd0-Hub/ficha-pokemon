@@ -492,7 +492,7 @@
   const lookOk=k=>{k=String(k||"").slice(0,24);return window.hhTrainerSprites?.all?.some(q=>q.id===k)?k:"";};
   const meuLook=()=>{try{return lookOk(window.hhExplore?.look?.())||window.hhTrainerSprites?.byName?.(me.name)?.id||"ranger";}catch(e){return "ranger";}};
   /* o boneco de cada lado vem no começo da luta (B.looks). Sem ele: a sala, depois o nome, depois o boneco comum. Vazio só para rival sem boneco */
-  function lookDe(s){if(!B)return "";if(B.role!=="spec"&&s===mySide())return meuLook();if(B.looks&&B.looks[s]!=null)return lookOk(B.looks[s]);if(RUN&&s!=="p1")return "";
+  function lookDe(s){if(!B)return "";if(B.role!=="spec"&&s===mySide())return meuLook();if(B.looks&&B.looks[s]!=null)return lookOk(B.looks[s]);if(RUN&&s!=="p1")return lookOk(RUN.wild?.look);
     const n=sideName(s),p=Object.values(people).find(q=>q.id!==me.id&&q.name===n);return lookOk(p?.look)||window.hhTrainerSprites?.byName?.(n)?.id||"ranger";}
   const myTr=()=>{try{return window.hhTreinador?.who(meuLook(),me.name)||"";}catch(e){return "";}};
   function trOf(s){const H=window.hhTreinador;if(!H||!B)return "";if(B.role!=="spec"&&s===mySide())return myTr();const k=lookDe(s);return k?H.who(k,""):"";}
@@ -1465,7 +1465,7 @@
       :`🗼 Desafio Sem Fim · Andar ${RUN.wave} · ${RUN.attempt||1}ª tentativa`;
   }
   function runStartPayload(){
-    return {teams:B.teams,state:pub(B.state),names:B.names,looks:{p1:meuLook(),p2:""},format:6,arena:B.arena,dmg:B.dmg,fresh:!RUN.wild,sub:RUN.wild?"":runSubtitle()};
+    return {teams:B.teams,state:pub(B.state),names:B.names,looks:{p1:meuLook(),p2:lookOk(RUN.wild?.look)},format:6,arena:B.arena,dmg:B.dmg,fresh:!RUN.wild,sub:RUN.wild?"":runSubtitle()};
   }
   function openRunCh(){
     if(!sb||!RUN)return;

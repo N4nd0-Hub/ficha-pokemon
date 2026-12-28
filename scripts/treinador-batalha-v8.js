@@ -5,10 +5,12 @@
    ============================================================ */
 (function(){
   "use strict";
-  const IDS=["juniper","adson","faye","owen","virgil","kiichi","lyra","adrien"],V=(document.currentScript?.src.match(/\?v=([\w]+)/)||[])[1]||"0";
+  const IDS=["juniper","adson","faye","owen","virgil","kiichi","lyra","adrien"],FRENTE=["sylvana"],V=(document.currentScript?.src.match(/\?v=([\w]+)/)||[])[1]||"0";
   const base=id=>String(id||"").split(":")[0],tem=id=>IDS.includes(base(id)),src=(id,l)=>`assets/treinadores/${id}-${l}.png?v=${V}`;
   /* o boneco escolhido manda; sem boneco conhecido, vale o personagem com o nome da pessoa */
   const who=(look,name)=>{if(look)return tem(look)?base(look):"";const r=window.hhTrainerSprites?.byName?.(name)?.id;return tem(r)?base(r):"";};
-  window.hhTreinador={IDS,who,src};
+  /* tem a arte desse lado? Líderes só têm a de frente */
+  const lado=(id,costas)=>tem(id)||!costas&&FRENTE.includes(base(id));
+  window.hhTreinador={IDS,FRENTE,who,src,lado};
   setTimeout(()=>{for(const id of IDS)for(const l of ["frente","costas"])new Image().src=src(id,l);},3500);
 })();

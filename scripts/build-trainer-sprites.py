@@ -895,6 +895,65 @@ bath("lyra", top="conj", coat=BLUL, trim=YEL, pants=BLACK, hat="oculos", hatc=CY
 bath("kleon", top="flor", coat=GRK, trim=WHITE, pants=WHITE, hat="sol")
 bath("adrien", top="lycra", manga=3, coat=NAVA, trim=IVO, pants=APA)
 bath("haruto", top="flor", coat=AQUA, trim=ORANGE, miolo=WHITE, pants=ORANGE, hat="oculos", hatc=AQUA)
+# ---------------------------------------------------------------- Sylvana, Lider do Ginasio de Sylphora. Ultima linha da folha, sem roupas extras
+CORAL = R_("#ffa494", "#f2525c", "#ca3450", "#962444", "#3c0c24"); ORQ = R_("#ecbcf4", "#cc88d6", "#a060b0", "#704084", "#3c0c24"); FOLHA = R_("#74e4a8", "#2eae78", "#1f8660", "#17624c", "#0a2c28"); MUSGO = R_("#34a084", "#1c7c68", "#146052", "#0f4840", "#0a2c28")
+def flor_(L, x, y):
+    L.dots([(x, y - 1), (x - 1, y), (x + 1, y), (x, y + 1)], "#ffd84a").dot(x, y, "#fff8c8").dots([(x + 1, y + 1), (x - 1, y + 1)], "#e09a2c").dots([(x - 1, y - 1), (x + 1, y - 1)], "#ffe88a"); return L
+def sylvana(F, d, f, c, dy, bl):
+    """Sylvana: cabelo coral com mechas orquidea e flores amarelas, tiara verde, bolero branco e vestido-folha"""
+    h, q, g, m = CORAL, ORQ, FOLHA, MUSGO; hi = hx("#ffd0c0")
+    def mechas(L, L2):   # pinta uma faixa de orquidea por cima do que ja e cabelo
+        for pts in L2:
+            for o in (0, 1):
+                for (xa, ya), (xb, yb) in zip(pts, pts[1:]):
+                    n = max(1, int(max(abs(xb - xa), abs(yb - ya))))
+                    for i in range(n + 1):
+                        k = (int(round(xa + (xb - xa) * i / n)) + o, int(round(ya + (yb - ya) * i / n)) + dy)
+                        if L.p.get(k) in h[:4]: L.p[k] = q[h.index(L.p[k])]
+        return L
+    def cachos(L, pts):  # pontas arredondadas saindo do volume
+        for x, y, r in pts: L.ell(x, y + dy, r, r * .9, h)
+        return L
+    def saia(rows, a, b, y=30):   # vestido-folha: miolo escuro e abas claras, com nervura
+        F.add(Lay(m).spans(y + dy, rows, m, 1, 3))
+        for A in (a, b):
+            if A: F.add(Lay(g).spans(y + dy, A, g, 1, 1))
+    if d == "d":
+        B = Lay(h).spans(9 + dy, [(5, 26)] * 3 + [(4, 27)] * 5 + [(3, 28)] * 9 + [(4, 27), (5, 26)], h, 1, 3); cachos(B, [(4.4, 17, 2.7), (26.6, 17, 2.7), (4.6, 23, 3.2), (26.4, 23, 3.2), (6, 28, 2.6), (25, 28, 2.6)]); mechas(B, [[(3, 14), (2, 19)], [(27, 13), (28, 21)], [(6, 25), (5, 29)]]); F.add(B)
+        legs_front(F, c, f); sk = SKIN[c["skin"]]; F.add(Lay(sk).spans(23 + dy, [(12, 19), (10, 21), (10, 21), (10, 21), (10, 21)], sk))
+        F.add(Lay(BLACK).spans(27 + dy, [(10, 14), (10, 21), (10, 21), (11, 20)], BLACK).dots([(19, 27 + dy), (18, 27 + dy), (20, 27 + dy), (21, 27 + dy)], BLACK[1]).dots([(15, 28 + dy), (16, 28 + dy)], "#ffd84a"))
+        saia([(11, 20), (10, 21), (10, 21), (9, 22), (9, 22), (9, 22), (9, 22), (9, 22), (10, 22), (10, 21), (11, 15)], [(10, 14), (9, 13), (8, 12), (8, 11), (7, 11), (7, 10), (7, 10), (7, 10), (7, 9), (7, 9), (8, 9)], [(17, 21), (18, 22), (19, 23), (20, 23), (20, 24), (21, 24), (21, 24), (21, 24), (22, 24), (22, 24), (22, 23)])
+        F.add(Lay(m).dots([(15, y + dy) for y in range(33, 38)], m[3]).dots([(13, 34 + dy), (13, 35 + dy)], m[0]), False)
+        arms_front(F, c, dy, f, None, True, 5); w = c["sleeve"]; F.add(Lay(w).spans(22 + dy, [(9, 13), (8, 12), (8, 11), (8, 10)], w, 1, 1)); F.add(Lay(w).spans(22 + dy, [(18, 22), (19, 23), (20, 23), (21, 23)], w, 1, 1))
+        F.add(Lay(w).spans(21 + dy, [(12, 19), (12, 19)], w)); F.add(flor_(Lay(FOLHA), 15, 23 + dy), False)
+        head_front(F, c, dy, bl)
+        if not bl: F.add(Lay(sk).dots([(x, 14 + dy) for x in (10, 11, 12, 19, 20, 21)], "#34b884"), False)
+        F.add(Lay(sk).dots([(14, 20 + dy), (17, 20 + dy)], sk[3]).dots([(15, 21 + dy), (16, 21 + dy)], "#e25a5c"), False)
+        T = Lay(h).ell(15.5, 9.6 + dy, 11, 8.8, h, y1=10 + dy).spans(9 + dy, [(4, 9), (4, 9), (4, 8), (4, 8), (4, 7), (4, 7), (3, 7), (3, 7), (3, 7), (3, 7), (4, 7), (4, 8), (3, 8), (3, 8), (4, 8), (5, 7)], h, 1, 2).spans(9 + dy, [(22, 27), (22, 27), (23, 27), (23, 27), (24, 27), (24, 27), (24, 28), (24, 28), (24, 28), (24, 28), (24, 27), (23, 27), (23, 28), (23, 28), (23, 27), (24, 26)], h, 1, 2)
+        bang(T, [(7, 11 + dy, 4), (10, 11 + dy, 3), (20, 11 + dy, 3), (22, 11 + dy, 3)], h); T.ell(9, 10.6 + dy, 3.4, 2, h)
+        mechas(T, [[(17, 3), (20, 8), (22, 12)], [(12, 2), (9, 5)], [(5, 12), (4, 18), (6, 23)], [(26, 10), (26, 17), (24, 23)]]); T.streak([(14, 7 + dy), (9, 9 + dy), (7, 12 + dy)], h[2]).streak([(13, 8 + dy), (9, 10 + dy)], hi).streak([(17, 8 + dy), (21, 11 + dy)], h[2]); F.add(T)
+        F.add(Lay(g).spans(4 + dy, [(10, 21), (7, 24), (6, 9)], g, 1, 1).dots([(22, 6 + dy), (23, 6 + dy), (24, 6 + dy), (25, 6 + dy)], g[2]).dots([(11, 4 + dy), (12, 4 + dy), (13, 4 + dy)], g[0]))
+        N = Lay(FOLHA); [flor_(N, x, y + dy) for x, y in ((25, 9), (5, 16), (26, 18), (6, 23))]; F.add(N, False)
+        F.add(Lay(WHITE).dots([(8, 19 + dy), (8, 20 + dy), (23, 19 + dy), (23, 20 + dy)], "#ffffff"), False)
+    elif d == "u":
+        legs_front(F, c, f); torso_front(F, c, dy, c["sleeve"]); saia([(11, 20), (10, 21), (9, 22), (9, 22), (8, 23), (8, 23), (8, 23), (8, 23), (9, 22), (9, 22), (10, 14)], [(10, 14), (9, 13), (8, 12), (8, 11), (7, 11), (7, 10), (7, 10), (7, 10), (7, 9), (7, 9), (8, 9)], [(17, 21), (18, 22), (19, 23), (20, 23), (20, 24), (21, 24), (21, 24), (21, 24), (22, 24), (22, 24), (22, 23)]); arms_front(F, c, dy, f, None, True, 5)
+        T = Lay(h).ell(15.5, 11.6 + dy, 11.2, 10.2, h).spans(12 + dy, [(4, 27)] * 4 + [(3, 28)] * 10 + [(4, 27), (4, 27), (5, 26), (7, 24)], h, 2, 4); cachos(T, [(4.6, 17, 2.9), (26.4, 17, 2.9), (4.7, 24, 3.2), (26.3, 24, 3.2), (8, 29, 2.8), (14, 30.6, 2.8), (20, 30.4, 2.8), (24.4, 28.6, 2.6)])
+        mechas(T, [[(10, 3), (7, 12), (8, 22), (6, 28)], [(16, 7), (15, 16), (17, 25), (15, 31)], [(21, 4), (24, 13), (22, 22), (24, 28)]]); 
+        for a in (11, 19): T.streak([(a, 8 + dy), (a + 1, 16 + dy), (a, 28 + dy)], h[2])
+        T.streak([(8, 7 + dy), (6, 12 + dy)], hi).streak([(13, 3 + dy), (12, 6 + dy)], hi); F.add(T); F.add(Lay(g).spans(5 + dy, [(8, 23), (6, 25)], g, 2, 3))
+        N = Lay(FOLHA); [flor_(N, x, y + dy) for x, y in ((25, 11), (6, 15), (19, 18), (11, 24), (25, 23))]; F.add(N, False)
+    else:
+        B = Lay(h).spans(10 + dy, [(16, 26)] * 6 + [(17, 27)] * 8 + [(18, 27), (18, 27), (19, 26)], h, 1, 3); cachos(B, [(26, 16, 2.8), (26.4, 22, 3), (23, 27.6, 3)]); mechas(B, [[(24, 13), (26, 21), (23, 28)]]); F.add(B)
+        legs_side(F, c, f); torso_side(F, c, dy, c["sleeve"]); F.add(Lay(BLACK).spans(27 + dy, [(11, 16), (11, 18), (11, 19)], BLACK))
+        saia([(12, 20), (11, 20), (11, 21), (10, 21), (10, 21), (10, 22), (10, 22), (10, 22), (11, 22), (11, 21), (12, 16)], [(16, 20), (17, 21), (17, 22), (18, 23), (18, 23), (19, 24), (19, 24), (19, 24), (20, 25), (21, 25), (22, 24)], None)
+        arm_side(F, c, dy, f, None, 5); w = c["sleeve"]; F.add(Lay(w).spans(21 + dy, [(12, 18), (12, 18)], w)); sk = SKIN[c["skin"]]; head_side(F, c, dy, bl)
+        if not bl: F.add(Lay(sk).dots([(9, 14 + dy), (10, 14 + dy)], "#34b884"), False)
+        F.add(Lay(sk).dots([(9, 20 + dy)], "#e25a5c"), False)
+        T = Lay(h).ell(16, 9.8 + dy, 10.4, 8.8, h, y1=10 + dy).spans(10 + dy, [(16, 26)] * 3 + [(17, 26)] * 3 + [(18, 27)] * 6 + [(18, 27), (18, 26), (19, 26), (20, 25), (21, 24)], h, 1, 3); cachos(T, [(26.4, 15, 2.4), (26.6, 21, 2.8), (22.6, 26.4, 2.8)]); bang(T, [(6, 10 + dy, 3), (9, 11 + dy, 3), (12, 11 + dy, 4)], h); T.ell(8, 9.6 + dy, 3, 1.9, h)
+        mechas(T, [[(15, 3), (12, 8), (12, 13)], [(21, 5), (23, 13), (21, 21), (23, 27)]]); T.streak([(18, 7 + dy), (20, 15 + dy), (22, 24 + dy)], h[2]).streak([(12, 4 + dy), (9, 7 + dy)], hi); F.add(T)
+        F.add(Lay(g).spans(4 + dy, [(13, 18), (12, 20), (18, 22)], g, 1, 1)); N = Lay(FOLHA); [flor_(N, x, y + dy) for x, y in ((21, 9), (25, 16), (21, 22))]; F.add(N, False)
+
+CH["sylvana"] = dict(fn=sylvana, skin="tan", eye="#4a3a3c", blush=hx("#e07c6c"), shirt=WHITE, sleeve=R_("#ffffff", "#f6eef0", "#d8c8d0", "#aa98a8", "#4a3c4c"), pants=SKIN["tan"], lower=SKIN["tan"], split=99, shoe=BLACK, sole="#1a1822")
 ORDER = list(CH)
 
 def render(cid, d, f):

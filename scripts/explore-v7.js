@@ -1318,6 +1318,8 @@
   /* treinadores, Pokéstops, raids e a Equipe Balance (explore-life-v8.js) */
   const LCTX={ui,X,wst,save,render,renderAll:()=>renderAll(),trainer,team,teamState,teamAvg,region,regions:REGIONS,area,exp,cond,known,mayGo,goTo,goRegion,gm,hpNow,setHp,paintHp,giveItem,takeOne,giftable,rollLoot,itemName,showGot,openCapture,log,toast,sfx,cover,reveal,endExpedition,spotLeft,spotUse,fmtTime,esc,chip,TS,okLook,myLook,myName,body,root,scene:()=>sceneOf({}),blocked:()=>HOOKS.blocked(),fato:e=>{try{MIS?.ev(e);}catch(err){console.error(err);}}};
   const LIFE=window.hhExploreLife?.(LCTX)||null,COL=LIFE&&window.hhColiseu?.({...LCTX,fight:LIFE.fight})||null;PEER.duel=(p,o)=>COL?.peer(p,o);
+  /* Ginásios (ginasio-v8.js) */
+  const GIN=LIFE&&window.hhGinasio?.({...LCTX,fight:LIFE.fight})||null;
   /* concursos do Teatro de Helikon (concurso-v8.js) */
   /* missões do Mestre (missoes-v8.js) */
   const MIS=window.hhMissoes?.({...LCTX,life:LIFE,tipoNome:TYPE_PT,itemSprite,tem:s=>isBag(s)?bagQuantity(s):invItems().filter(i=>i.apiName===s).reduce((a,i)=>a+Number(i.qty||0),0),
@@ -1332,7 +1334,7 @@
     ghost:()=>!!PT()?.hidden,gm:()=>gm.on||(!!PT()?.isGm()&&!mesaOn()),
     open:()=>ui.view==="world"&&(!root.hidden||!!ui.fighting),fighting:()=>!!ui.fighting,life:()=>Math.round(100*hpNow()/maxHp()),
     surfer:()=>knows("surf"),used:(m,t,x,y)=>LIFE?.used(m,t)??spotLeft(t,m,x,y)>0,mayGo,
-    people:m=>[...(LIFE?.people(m)||[]),...(MIS?.people(m)||[])],talk:n=>!!MIS?.talk(n)||!!CC?.talk(n)||!!COL?.talk(n)||!!LIFE?.talk(n),tick:(dt,m)=>{LIFE?.tick(dt,m);MIS?.tick(dt,m);},hint:(m,x,y,a)=>LIFE?.hint(a)||COL?.hint(a)||CC?.hint(a)||PORY?.hint(a)||"",ents:(E,q,m)=>{LIFE?.ents(E,q,m);MIS?.ents(E,q,m);PORY?.ents(E,q,m);},
+    people:m=>[...(LIFE?.people(m)||[]),...(MIS?.people(m)||[])],talk:n=>!!MIS?.talk(n)||!!GIN?.talk(n)||!!CC?.talk(n)||!!COL?.talk(n)||!!LIFE?.talk(n),tick:(dt,m)=>{LIFE?.tick(dt,m);MIS?.tick(dt,m);},hint:(m,x,y,a)=>LIFE?.hint(a)||COL?.hint(a)||CC?.hint(a)||PORY?.hint(a)||"",ents:(E,q,m)=>{LIFE?.ents(E,q,m);GIN?.ents(E,q,m);MIS?.ents(E,q,m);PORY?.ents(E,q,m);},
     lost(o){toast(o?`Você perdeu ${o.name} de vista.`:"");},
     /* perto da água: pescar, surfar e mergulhar */
     water(m,{surf,dive:dv,fish}){
@@ -1359,8 +1361,8 @@
       if(v==="hp"){if(hpNow()<15){toast("Você está cansado demais para dividir Vida.");return;}setHp(hpNow()-10);paintHp();W8().tell("hp",{},o.id);W8().emote("❤️");}
     },[["hi5","Toca aqui!"],["duel","Ver cartão e batalhar"],["follow","Seguir"],["gift","Dar item"],["hp","Dividir 10 de Vida"],["no","Nada"]]);},
     peer(k,p,o){if(k==="trade"){window.hhTrade?.sync();return;}if(ui.view!=="world")return;if(Object.hasOwn(PEER,k)&&typeof PEER[k]==="function")PEER[k](p,o);},
-    blocked:()=>root.hidden||!!ui.wgift||!!window.hhEncFx?.on||ui.view!=="world"||!!ui.ev||!!ui.camp||!!ui.cap||ui.busy||ui.pwd||ui.gm||ui.looks||ui.intro||!!ui.raid||!!ui.col||!!CC?.on||!!MIS?.on||!!ui.pory||!!ui.viag||document.body.classList.contains("it7-open"),
-    cond,look:()=>myLook(),name:myName,npcName:n=>MIS?.name(n)||COL?.name(n)||CC?.name(n)||LIFE?.name(n)||NAMES[n.id]||"",known,
+    blocked:()=>root.hidden||!!ui.wgift||!!window.hhEncFx?.on||ui.view!=="world"||!!ui.ev||!!ui.camp||!!ui.cap||ui.busy||ui.pwd||ui.gm||ui.looks||ui.intro||!!ui.raid||!!ui.col||!!ui.gin||!!CC?.on||!!MIS?.on||!!ui.pory||!!ui.viag||document.body.classList.contains("it7-open"),
+    cond,look:()=>myLook(),name:myName,npcName:n=>MIS?.name(n)||GIN?.name(n)||COL?.name(n)||CC?.name(n)||LIFE?.name(n)||NAMES[n.id]||"",known,
     follow(){const p=teamState().find(x=>!x.fainted)?.p;if(!p)return null;const id=dexOf(p);const S="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/",own=pImg(p),alt=/mega|gmax|alola|galar|hisui|paldea/i.test(p.name||"");
       const u=[];if(id&&!alt){if(id<=807)u.push(`${S}versions/generation-vii/icons/${id}.png`);if(id<=905)u.push(`${S}versions/generation-viii/icons/${id}.png`);u.push(`${S}${p.shiny?"shiny/":""}${id}.png`);}if(own)u.push(own);return u.length?{key:`${p.id}|${id}|${own.slice(-40)}`,urls:u,id:alt?0:id,shiny:!!p.shiny,vira:!!window.hhBicho?.virado(p.name,p.speciesName,p.apiData?.speciesName)}:null;},
     onMap(m){if(m.region!==X().region)goRegion(m.region);const e=wexp(m);if(m.area)e.log=[{t:`Você entrou em ${m.name}.`,c:"info"}];e.boss=null;keepPos(true);loadBoss(m);W8().follow();paintWorld();LIFE?.onMap(m);PORY?.onMap();MIS?.le();},
@@ -1440,7 +1442,7 @@
     const keepScroll=[...root.querySelectorAll(".ex7-body,.ex9-left,.ex9-right,.ex9-center")].map(el=>[el.className.split(" ").find(c=>/^ex9-|^ex7-body$/.test(c)),el.scrollTop]);
     const sameView=ui.lastView===ui.view;ui.lastView=ui.view;
     const ballsX=root.querySelector(".cp8-balls")?.scrollLeft||0;
-    root.innerHTML=`<div class="ex7-win${gm.on?" gm-on":""}${ui.view==="world"?" w8-win":""}">${ui.view==="world"?"":head()}${ui.view==="world"?worldView():ui.view==="area"?areaView():mapView()}${ui.camp?campModal():""}${ui.looks?looksModal():""}${ui.gm?gmModal():""}${ui.raid&&ui.view==="world"?LIFE.modal():""}${ui.col&&ui.view==="world"?COL.modal():""}${ui.intro?introModal():""}
+    root.innerHTML=`<div class="ex7-win${gm.on?" gm-on":""}${ui.view==="world"?" w8-win":""}">${ui.view==="world"?"":head()}${ui.view==="world"?worldView():ui.view==="area"?areaView():mapView()}${ui.camp?campModal():""}${ui.looks?looksModal():""}${ui.gm?gmModal():""}${ui.raid&&ui.view==="world"?LIFE.modal():""}${ui.col&&ui.view==="world"?COL.modal():""}${ui.gin&&ui.view==="world"?GIN.modal():""}${ui.intro?introModal():""}
       <button type="button" class="ex7-gmbtn" data-ex="gm" aria-label="Modo Mestre" title="Modo Mestre">♛</button></div>`;
     if(sameView)keepScroll.forEach(([c,t])=>{const el=c&&root.querySelector("."+c);if(el&&t)el.scrollTop=t;});
     const slot=ui.cap&&root.querySelector("[data-capslot]");if(slot){slot.replaceWith(ui.cap.scene.el);const bx=root.querySelector(".cp8-balls");if(bx)bx.scrollLeft=ballsX;}
@@ -1471,6 +1473,7 @@
     if(a==="wpory"){PORY?.call();return;}
     if(a==="dish"){if(window.hhFood?.eat(v)){ui.camp=null;render();}return;}
     if(a.startsWith("raid-")&&LIFE?.click(a))return;
+    if(a.startsWith("gin-")){GIN?.click(a,b.dataset.v);return;}
     if(a.startsWith("col-")){COL?.click(a,b.dataset.v);return;}
     if(/^gm-(rob|raid|life)$/.test(a)&&gm.on){ui.gm=false;render();LIFE?.[{"gm-rob":"gmRob","gm-raid":"gmRaid","gm-life":"gmReset"}[a]]();return;}
     if(a==="wmap"){W8().stop();keepPos(true);ui.view="map";ui.mapSel=null;sfx("page");render();return;}
@@ -1563,7 +1566,7 @@
   });
   document.addEventListener("keydown",e=>{
     if(root.hidden)return;
-    if(e.key==="Escape"){if(ui.intro)return;if(ui.wgift){ui.wgift=null;render();}else if(ui.looks){ui.looks=false;render();}else if(ui.gm){ui.gm=false;render();}else if(ui.camp){ui.camp=null;render();}else if(ui.pwd){ui.pwd=false;render();}else if(ui.wteam||ui.wgroup){ui.wteam=ui.wgroup=false;render();}else if(!ui.ev&&ui.view!=="world")close();return;}
+    if(e.key==="Escape"){if(ui.intro)return;if(ui.wgift){ui.wgift=null;render();}else if(ui.gin){if(!ui.gin.st)GIN.click("gin-sai");}else if(ui.looks){ui.looks=false;render();}else if(ui.gm){ui.gm=false;render();}else if(ui.camp){ui.camp=null;render();}else if(ui.pwd){ui.pwd=false;render();}else if(ui.wteam||ui.wgroup){ui.wteam=ui.wgroup=false;render();}else if(!ui.ev&&ui.view!=="world")close();return;}
     // setas andam no mapa da área
     const e2=exp();
     if(ui.view==="area"&&e2&&!ui.ev&&!ui.busy){const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-W,ArrowDown:W}[e.key];if(d){const to=e2.pos+d;if(to>=0&&to<W*H&&neighbors(e2.pos).includes(to)){e.preventDefault();step(to);}}}

@@ -22,5 +22,7 @@ def nativo(p,n):
 def desce(o,corte,k):
     r=o.copy();r[:corte]=0;r[k:corte]=o[:corte-k];return r
 nome=sys.argv[1];K=[int(x) for x in (sys.argv[8] if len(sys.argv)>8 else "1").split(",")]
+# costas "-" = so a de frente (lideres)
 for lado,(p,n,corte),k in (("frente",sys.argv[2:5],K[0]),("costas",sys.argv[5:8],K[-1])):
+    if p=="-":continue
     o=nativo(p,int(n));Image.fromarray(np.concatenate([o,desce(o,int(corte),k)],axis=1)).save(f"assets/treinadores/{nome}-{lado}.png",optimize=True)

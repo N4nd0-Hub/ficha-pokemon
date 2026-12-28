@@ -16,8 +16,8 @@
   const força=(meu,dele)=>cl((meu-dele)/11,-1,1);
   /* o computador só entra na disputa quando a pessoa entra */
   const cpu=(meu,ms,ritmo)=>meu?Math.min(meu+5,Math.floor(ms/1000*ritmo)):0;
-  const CORES={juniper:"#c8283c",lyra:"#2f62d8",adrien:"#3f7cb8",kleon:"#4f9c34",haruto:"#e0702c",ranger:"#3f8a5a",scout:"#2f98a0"};
-  const JEITO={juniper:"raio",adson:"quadro",faye:"petala",owen:"folha",virgil:"estrela",kiichi:"gota",lyra:"nota",adrien:"floco",kleon:"folha",haruto:"brasa"};
+  const CORES={juniper:"#c8283c",lyra:"#2f62d8",adrien:"#3f7cb8",kleon:"#4f9c34",haruto:"#e0702c",sylvana:"#1f9468",ranger:"#3f8a5a",scout:"#2f98a0"};
+  const JEITO={juniper:"raio",adson:"quadro",faye:"petala",owen:"folha",virgil:"estrela",kiichi:"gota",lyra:"nota",adrien:"floco",kleon:"folha",haruto:"brasa",sylvana:"petala"};
   const TIPO={Normal:["#b89c78","estrela"],Fire:["#e8562c","brasa"],Water:["#3a80e0","gota"],Electric:["#e0a81c","raio"],Grass:["#4c9c40","folha"],Ice:["#58b4d0","floco"],Fighting:["#c04038","estrela"],Poison:["#9048b8","bolha"],Ground:["#b88844","pedra"],Flying:["#7094d8","pena"],Psychic:["#e0508c","estrela"],Bug:["#8ca828","folha"],Rock:["#988050","pedra"],Ghost:["#644c98","brasa"],Dragon:["#5548d8","raio"],Dark:["#4c4050","pena"],Steel:["#7c8ca8","quadro"],Fairy:["#e080b0","petala"]};
   const BM={raio:["..11","..1.",".11.","111.",".1..","11..","1..."],nota:["..111","..1.1","..1..","111..","111.."],petala:[".11.","1111","1121",".22."],folha:["..11",".121","121.","2..."],estrela:["..1..","..1..","11211","..1..","..1.."],gota:[".1.","121","111",".1."],floco:["1.1.1",".121.","12.21",".121.","1.1.1"],brasa:[".1.","112","122",".2."],bolha:[".11.","1..1","1..1",".11."],pedra:[".11.","1112","1122",".22."],pena:["...1","..12",".12.","12.."],quadro:["111","1.1","111"]};
   if(typeof module!=="undefined")module.exports={TEMPO,forca:força,cpu,JEITO,TIPO,BM};
@@ -36,7 +36,7 @@
   /* figura de um lado: arte de batalha → boneco do mapa → arte do personagem → Pokémon da frente. Devolve quadros já no tamanho final */
   async function figura(p,costas){
     const b=base(p.look);
-    if(TB()?.IDS?.includes(b)){const im=await imagem(TB().src(b,costas?"costas":"frente"));if(im){const n=im.naturalHeight,k=n<=128?(costas&&b!=="kiichi"?3:2):n<=260?(costas?2:1):1,F=[0,1].map(i=>recorte(im,i*n,0,n,n)),B=caixa(F[0]),q=F.map(c=>recorte(c,B[0],Math.max(0,B[1]),B[2],Math.min(n-B[1],B[3]+2),k));return {F:q,k,tr:1};}}
+    if(TB()?.lado?.(b,costas)){const im=await imagem(TB().src(b,costas?"costas":"frente"));if(im){const n=im.naturalHeight,k=n<=128?(costas&&b!=="kiichi"?3:2):n<=260?(costas?2:1):1,F=[0,1].map(i=>recorte(im,i*n,0,n,n)),B=caixa(F[0]),q=F.map(c=>recorte(c,B[0],Math.max(0,B[1]),B[2],Math.min(n-B[1],B[3]+2),k));return {F:q,k,tr:1};}}
     if(conhece(p.look)||p.look&&conhece(b)){try{const L=conhece(p.look)?p.look:b,c=TS().canvas(L,costas?"up":"down",0),B=caixa(c),k=costas?5:4,m=recorte(c,B[0],B[1],B[2],B[3],k),d=tela(m.width,m.height+k),g=d.getContext("2d");g.drawImage(m,0,k);return {F:[Object.assign(tela(m.width,m.height+k),{}),d].map((q,i)=>{if(!i)q.getContext("2d").drawImage(m,0,0);return q;}),k,tr:1};}catch(e){}}
     if(p.arte?.length){const L=(await Promise.all(p.arte.slice(0,3).map(u=>imagem(u)))).filter(Boolean);if(L.length){const k=4,C=L.map(im=>{const c=recorte(im,0,0,im.naturalWidth,im.naturalHeight),B=caixa(c);return recorte(c,...B,k);}),w=C.reduce((a,c)=>a+c.width-(C.length>1?18:0),0)+18,h=Math.max(...C.map(c=>c.height))+k,F=[0,1].map(f=>{const c=tela(w,h),g=c.getContext("2d");let x=0;C.forEach((q,i)=>{g.drawImage(q,x,h-k-q.height+((i+f)%2?k:0));x+=q.width-18;});return c;});return {F,k,tr:1};}}
     const im=await imagem(p.mon?.img,true);if(!im)return null;
