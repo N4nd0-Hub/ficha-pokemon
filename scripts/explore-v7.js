@@ -1251,7 +1251,7 @@
   const NAMES={enfermeira:"Enfermeira",vendedor:"Vendedor",ferreiro:"Ferreiro",guarda:"Guarda",anciao:"Ancião",cavaleira:"Cavaleira",minerador:"Minerador",coveiro:"Coveiro",viuva:"Viúva",crianca:"???"};
   const dexOf=p=>{try{return Number(officialPokedexId(p))||0;}catch(e){return 0;}};
   /* quem no time (de pé) sabe o move; o Mestre pode usar qualquer um para testar */
-  function knows(move){const alive=teamState().filter(x=>!x.fainted).map(x=>x.p),p=alive.find(p=>(p.moves||[]).some(q=>String(q?.name||"").toLowerCase().replace(/[^a-z]/g,"")===move.replace(/[^a-z]/g,"")))||(gm.on?alive[0]:null);if(!p)return null;const alt=/mega|gmax|alola|galar|hisui|paldea/i.test(p.name||"");return {id:alt?0:dexOf(p),shiny:!!p.shiny,name:p.name,url:pImg(p)};}
+  function knows(move){const alive=teamState().filter(x=>!x.fainted).map(x=>x.p),p=alive.find(p=>(p.moves||[]).some(q=>String(q?.name||"").toLowerCase().replace(/[^a-z]/g,"")===move.replace(/[^a-z]/g,"")))||(gm.on?alive[0]:null);if(!p)return null;const alt=/mega|gmax|alola|galar|hisui|paldea/i.test(p.name||"");return {id:alt?0:dexOf(p),shiny:!!p.shiny,name:p.name,url:pImg(p),vira:!!window.hhBicho?.virado(p.name,p.speciesName,p.apiData?.speciesName)};}
   const RODS=[[0,"Vara Velha",.8,0],[8,"Vara Boa",1,1],[25,"Super Vara",1.2,3]],rod=()=>[...RODS].reverse().find(q=>Number(X().fish||0)>=q[0]);
   /* jogar a linha cansa, na Aventura e no Chalé: false = Vida insuficiente */
   const fishVida=()=>window.hhLoot.FISH.vida;

@@ -27,7 +27,7 @@
     const visto=id=>gm.on||Object.keys(wst().seen[id]||{}).length>0;
     const lista=k=>destinos(k,W().maps().map(id=>{const m=W().map(id);m.id=m.id||id;return m;}),{here:W().cur.id,region:X().region,home:W().home,known:r=>known(r)||gm.on,seen:visto});
     const porque=k=>trava(k,W().cur,W().surfing)||(knows(MOVE[k])?"":`Nenhum Pokémon de pé na Equipe sabe ${NOME[k]}.`);
-    function open(k){W().stop();ui.viag=k||KS.find(z=>!porque(z))||"fly";sfx("page");render();}
+    function open(k){W().stop();ui.viag=k||KS.find(z=>!porque(z))||"fly";for(const z of KS)W().montaria(knows(MOVE[z]));sfx("page");render();}
     function modal(){
       const k=ui.viag,no=porque(k),L=no?[]:lista(k),q=knows(MOVE[k]),reg=order.filter(r=>L.some(d=>d.region===r));reg.sort((a,b)=>(b===X().region)-(a===X().region));
       return `<div class="ex7-modal fv8" role="dialog" aria-label="Viagem rápida"><div class="ex7-card fv8-card">
@@ -38,8 +38,9 @@
     async function go(id,k,o={}){
       if(!W().maps().includes(id)||ui.busy)return;const m=W().map(id),q=o.mon||knows(MOVE[k]);if(!q||(!known(m.region)&&!gm.on))return;const de=X().region,at=o.at||chegada(m,centers()),viz=o.mon?[]:W().near(24).filter(p=>p.map===W().cur.id);
       ui.viag="";ui.busy=true;W().stop();render();
-      for(const p of viz)W().tell("viaj",{m:id,v:k,i:q.id||0,s:q.shiny?1:0,x:at[0],y:at[1]},p.id);
+      for(const p of viz)W().tell("viaj",{m:id,v:k,i:q.id||0,s:q.shiny?1:0,...(q.id?{}:{u:W().artePub(q.url),r:q.vira?1:0}),x:at[0],y:at[1]},p.id);
       try{
+        await W().prepara(q);
         await W().viagem(IDA[k],q);
         const entra=async()=>{if(m.region!==X().region)goRegion(m.region);await W().enter(id,at[0],at[1],"down",{now:1,quiet:1});};
         if(lite())await entra();else await cena(k,de,m,q,entra);
@@ -50,7 +51,7 @@
     /* convite que chega de um amigo */
     function peer(p,o){
       const k=okK(p.v),id=String(p.m||"");if(!W().maps().includes(id))return;const m=W().map(id);if(!known(m.region)&&!gm.on)return;if(trava(k,W().cur,W().surfing))return;
-      W().call(`<b>${esc(o.name)}</b> vai ${VERBO[k]} para ${esc(m.name)}`,"Ir junto",()=>{if(C.blocked()){toast("Termine o que está fazendo primeiro.");return;}const x=Math.max(0,Math.min(m.w-1,p.x|0)),y=Math.max(0,Math.min(m.h-1,p.y|0)),lado=[[1,0],[-1,0],[0,1],[2,0],[-2,0]].map(([a,b])=>[x+a,y+b]).find(([a,b])=>{const z=b*m.w+a;return a>=0&&b>=0&&a<m.w&&b<m.h&&!m.solid[z]&&m.reachS[z]&&!m.warps.has(z)&&!m.wet[z];});go(id,k,{mon:{id:Math.max(0,Math.min(1400,p.i|0)),shiny:!!p.s},...(lado?{at:lado}:{})});},14000);
+      W().call(`<b>${esc(o.name)}</b> vai ${VERBO[k]} para ${esc(m.name)}`,"Ir junto",()=>{if(C.blocked()){toast("Termine o que está fazendo primeiro.");return;}const x=Math.max(0,Math.min(m.w-1,p.x|0)),y=Math.max(0,Math.min(m.h-1,p.y|0)),lado=[[1,0],[-1,0],[0,1],[2,0],[-2,0]].map(([a,b])=>[x+a,y+b]).find(([a,b])=>{const z=b*m.w+a;return a>=0&&b>=0&&a<m.w&&b<m.h&&!m.solid[z]&&m.reachS[z]&&!m.warps.has(z)&&!m.wet[z];});go(id,k,{mon:{id:Math.max(0,Math.min(1400,p.i|0)),shiny:!!p.s,url:W().artePub(p.u),vira:!!p.r},...(lado?{at:lado}:{})});},14000);
     }
     /* ---------- a cena no caminho ---------- */
     const img=u=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=u;setTimeout(()=>ok(i.complete&&i.naturalWidth?i:null),2500);});
@@ -60,8 +61,8 @@
       const pt=x=>R[x]?.pos||[240,150],ma=C.mapOf(de),mb=C.mapOf(m.region),same=de===m.region,B=pt(m.region),A=same?[Math.max(20,B[0]-70),Math.min(280,B[1]+34)]:pt(de),T_=k==="tp"?1150:k==="es"?1500:same?1700:ma===mb?2500:3300;
       const art={};if(k==="fly")for(const x of new Set([ma,mb]))art[x]={im:await img(MP[x].img),fog:(await Promise.all((x==="elysius"?["frostrine","aelora"]:["typhon","lethe","neoastra"]).filter(z=>!known(z)).map(z=>img(`assets/explore/fog-${z}.png`)))).filter(Boolean)};
       const night=C.cond().tk==="night",cor=R[m.region].color,SC=2.4,rc=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));},nuvem=(x,y,s)=>{rc(x-13*s,y,26*s,5*s,"#ffffff");rc(x-8*s,y-4*s,13*s,5*s,"#ffffff");rc(x+1*s,y-2*s,9*s,4*s,"#ffffff");rc(x-13*s,y+4*s,26*s,1.4*s,"#cfe0f4");};
-      const mon=()=>W().mon(q.id,q.shiny,1),TS=root.hhTrainerSprites;
-      const quem=(x,y,rt,t,al=1)=>{const im=q.id?mon():null,tr=TS?.canvas(C.myLook(),rt?"right":"left",TS.POSE?.ride??0),s=2,h=im?.height||24,w=im?.width||30;g.globalAlpha=al;if(tr)g.drawImage(tr,Math.round(x-32),Math.round(y-h*s*.62-82),64,96);if(im){const f=1+(k==="fly"?Math.sin(t*20)*.07:0),hh=Math.round(h*s*f);g.save();g.translate(Math.round(x),Math.round(y-hh));if(rt)g.scale(-1,1);g.drawImage(im,Math.round(-w*s/2),0,w*s,hh);g.restore();}else{rc(x-26,y-24,52,16,"#fff");}g.globalAlpha=1;};
+      const TS=root.hhTrainerSprites;
+      const quem=(x,y,rt,t,al=1)=>{const im=W().montaria(q),tr=TS?.canvas(C.myLook(),rt?"right":"left",TS.POSE?.ride??0),s=2,h=im?.height||24,w=im?.width||30;g.globalAlpha=al;if(tr)g.drawImage(tr,Math.round(x-32),Math.round(y-h*s*.62-82),64,96);if(im){const f=1+(k==="fly"?Math.sin(t*20)*.07:0),hh=Math.round(h*s*f);g.save();g.translate(Math.round(x),Math.round(y-hh));if(rt)g.scale(-1,1);g.drawImage(im,Math.round(-w*s/2),0,w*s,hh);g.restore();}else nuvem(x,y-20,2.2);g.globalAlpha=1;};
       let skip=0;box.addEventListener("click",()=>{skip=1;});const t0=performance.now();let ent=null;
       await new Promise(fim=>{const passo=now=>{
         let el=now-t0;if(skip&&!ent)el=Math.max(el,T_*.8);const K=Math.min(1,el/T_),t=now/1000;
