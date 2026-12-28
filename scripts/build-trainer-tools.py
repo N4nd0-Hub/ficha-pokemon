@@ -289,7 +289,9 @@ def folha(cid):
     return out
 if __name__ == "__main__":
     D = "assets/chalet/ferramentas"; ids = sys.argv[2].split(",") if len(sys.argv) > 2 else t.ORDER
-    if len(sys.argv) > 1:
+    if len(sys.argv) > 2 and sys.argv[1] == "so":   # so: grava apenas os ids dados
+        for i in ids: folha(i).quantize(255, method=2, dither=0).save(f"{D}/{i.replace(':', '-')}.png", optimize=True)
+    elif len(sys.argv) > 1:
         L = [folha(i) for i in ids]; p = Image.new("RGBA", (L[0].width, L[0].height * len(L)), (112, 160, 96, 255))
         for i, q in enumerate(L): p.alpha_composite(q, (0, i * q.height))
         p.save(sys.argv[1])

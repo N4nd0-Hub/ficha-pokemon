@@ -119,6 +119,13 @@
     X.cave=pebbles(mk((x,y,i)=>{const e=vc.d2[i]-vc.d1[i];if(e<1.2)return 3;if(e<2.4&&vc.dy[i]<0)return 0;const v=N1[i]*.5+N2[i]*.3+(vc.id[i]-.5)*.35+bay(x,y)*.1+.1;return v>.55?1:v>.3?1+(N3[i]>.6?1:0):2;}),44,25);
     const vr=voronoi(8,8,61,1);
     X.rocktop=mk((x,y,i)=>{const e=vr.d2[i]-vr.d1[i];if(e<1.2)return 4;const l=-(vr.dx[i]+vr.dy[i]);return l>8?0:l>-4?1+(N3[i]>.66?1:0):2+(l<-12?1:0);});
+    { // copa vista de cima: tufos redondos, um por cima do outro, com folhas soltas
+      const o=X.copa=new Uint8Array(TS*TS).fill(4),r=rng(63),L=[];for(let j=0;j<7;j++)for(let i=0;i<6;i++)L.push([(i+.5*(j%2)+.5+(r()-.5)*.5)*TS/6,(j+.5+(r()-.5)*.4)*TS/7,17+r()*8]);L.sort((a,b)=>a[1]-b[1]);
+      const folha=(x,y,v)=>{const f=r()<.5?1:-1;put(o,x,y,Math.max(0,v-1));put(o,x+f,y,v);put(o,x+f,y+1,v);put(o,x+2*f,y+1,v);put(o,x+2*f,y+2,Math.min(4,v+1));};
+      for(const [cx,cy,R] of L){const q=(x,y)=>Math.hypot(x,y*1.22)+(N3[((Math.round(cy+y)+TS)%TS)*TS+(Math.round(cx+x)+TS)%TS]-.5)*7;
+        for(let y=-R-3|0;y<=R+3;y++)for(let x=-R-3|0;x<=R+3;x++){const d=q(x,y);if(d>=R)continue;const v=1.9+(x*.5+y*1.5)/R+bay(x+64,y+64)*.5;put(o,Math.round(cx+x),Math.round(cy+y),d>R-1.6&&y>0?4:Math.max(1,Math.min(4,Math.round(v+.4))));}
+        for(let k=0;k<R*R*.16;k++){const g=r()*TAU,e=Math.sqrt(r())*.93,x=Math.cos(g)*e,y=Math.sin(g)*e/1.22;folha(Math.round(cx+x*R),Math.round(cy+y*R),Math.max(0,Math.min(4,Math.round(1.5+x*.6+y*2+(r()-.5)*1.3))));}}
+    }
     X.wood=mk((x,y,i)=>{const r=Math.floor(y/8),ox=(r*37)%96,lx=(x+ox)%96,ly=y%8;if(ly===7)return 4;if(lx===0)return 4;if(ly===0)return 0;const g=Math.sin((x+N1[i]*20)*.25+r*2.1)*.5+N3[i];return (g>1.1?3:0)||((r*5)%3===0?2:1);});
     X.bridge=mk((x,y,i)=>{const lx=x%8,ly=y%24;if(lx===7)return 4;if(lx===0)return 0;if((ly===3||ly===20)&&lx===3)return 4;return N3[i]>.62?2:((x>>3)*5)%3===0?2:1;});
     X.carpet=mk((x,y)=>{const lx=x%24,ly=y%24,d=Math.abs(lx-12)+Math.abs(ly-12);return d===10?0:d<4?(d<2?0:1):d===6?3:2;});
@@ -233,7 +240,7 @@
         const am=A[k],info=INFO[am];
         const big=X.BIG[ti]*.5+X.BIG[((y*3%TS+TS)%TS)*TS+((x*3%TS+TS)%TS)]*.5+bay(x,y)*.12;
         const row=R.mat[am][info.hard?0:big>.60?2:big<.42?1:0];
-        const tex=X[TEXOF[am]];col=row[tex[ti]];
+        const tex=am===MAT.rocktop&&m.biome==="copa"?X.copa:X[TEXOF[am]];col=row[tex[ti]];
         // bordas entre materiais
         const pr=info.pr,An=A[k-W],Aw=A[k-1],Ae=A[k+1],As=A[k+W];
         const same=l;let hi=-1;

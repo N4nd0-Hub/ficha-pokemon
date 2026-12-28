@@ -61,7 +61,7 @@
     const put=(n,x,y,w,act)=>{m.objs.push({n,x,y});for(let i=0;i<w;i++){const k=K(x+i,y);m.solid[k]=1;m.tall[k]=0;m.reach[k]=0;m.acts.set(k,{...act,x,y});}for(let j=-1;j<2;j++)for(let i=-1;i<=w;i++)m.tall[K(x+i,y+j)]=0;};
     const place=(w,gap,test,ok)=>{const q=L.find(([x,y])=>!m.keep[K(x,y)]&&!m.keep[K(x+w-1,y)]&&m.reach[K(x,y)]&&openAt(m,x,y,w)&&!nearW(x,y,6)&&far(busy,x,y,gap)&&test(x,y));if(q){busy.push([q[0],q[1]]);ok(q[0],q[1]);}return q;};
     // Pokéstops: perto do caminho (cidades têm mais)
-    for(let i=0,n=m.area?(L.length>1800?2:1):3;i<n;i++)place(1,i?20:7,road,(x,y)=>{put("parada",x,y,1,{t:"stop"});m.stops.push([x,y]);})||place(1,9,()=>true,(x,y)=>{put("parada",x,y,1,{t:"stop"});m.stops.push([x,y]);});
+    for(let i=0,n=m.id==="syl-ginasio"?0:m.area?(L.length>1800?2:1):3;i<n;i++)place(1,i?20:7,road,(x,y)=>{put("parada",x,y,1,{t:"stop"});m.stops.push([x,y]);})||place(1,9,()=>true,(x,y)=>{put("parada",x,y,1,{t:"stop"});m.stops.push([x,y]);});
     // toca de raid: uma por área, num canto aberto
     if(m.area&&m.area!=="fundo"&&m.area!=="naufragio")place(3,8,(x,y)=>openAt(m,x,y-1,3)&&openAt(m,x,y-2,3),(x,y)=>{put("covil0",x,y,3,{t:"raid"});m.den=[x,y];});
     // treinadores: longe das portas, olhando para onde alguém passa

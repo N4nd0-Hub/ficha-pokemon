@@ -7,7 +7,7 @@ from PIL import Image
 sp = importlib.util.spec_from_file_location("tr", os.path.join(os.path.dirname(__file__), "build-trainer-sprites.py")); t = importlib.util.module_from_spec(sp); sp.loader.exec_module(t)
 Lay, SKIN, ramp, hx = t.Lay, t.SKIN, t.ramp, t.hx
 CW, CH_, OX, OY = 48, 60, 8, 7      # o corpo normal (32 x 48) fica em (8,7); o chão é a linha 49 dele
-COR = dict(virgil=t.ORANGE, faye=t.LILAC, juniper=t.MAG, owen=t.REDO, adson=t.PURA, kiichi=t.TEALK, ranger=ramp("#a8dc8c", "#5cae5c", "#3c8248", "#285c38", "#10301c"), scout=ramp("#8cf0e4", "#3fb8b8", "#2a8894", "#1e626e", "#0b2c38"), lyra=t.BLUL, kleon=t.GRK, adrien=t.NAVA, haruto=t.AQUA)
+COR = dict(virgil=t.ORANGE, faye=t.LILAC, juniper=t.MAG, owen=t.REDO, adson=t.PURA, kiichi=t.TEALK, ranger=ramp("#a8dc8c", "#5cae5c", "#3c8248", "#285c38", "#10301c"), scout=ramp("#8cf0e4", "#3fb8b8", "#2a8894", "#1e626e", "#0b2c38"), lyra=t.BLUL, kleon=t.GRK, adrien=t.NAVA, haruto=t.AQUA, sylvana=t.FOLHA)
 TYRE = ramp("#5c5a68", "#3c3a46", "#2a2832", "#1e1c26", "#0e0d13"); STEEL = ramp("#ffffff", "#dce2ee", "#aab4c8", "#7a849c", "#2c3244"); SEAT = ramp("#a87850", "#7c5236", "#5a3a28", "#40281c", "#1c100c"); CREAM = ramp("#fffaf0", "#f0e6d0", "#d0c0a0", "#a08c70", "#40342c")
 o_lf, o_ls, o_af, o_as = t.legs_front, t.legs_side, t.arms_front, t.arm_side
 last = {}; view = {}
