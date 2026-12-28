@@ -1,0 +1,25 @@
+/* ============================================================
+   V8 — Itens de Elysius
+   Itens da mesa que não existem na PokéAPI: entram no catálogo oficial
+   (Mochila, Loja, Itemdex, item segurado) com ícone próprio.
+   ============================================================ */
+(function(){
+  "use strict";
+  const ITENS=[
+    {id:99010,apiName:"life-vest",name:"Life Vest",category:"evolution",categoryPt:"Evolução",cost:3000,flingPower:30,
+      description:"Evolução: segurando este item, Charcadet evolui para Vaporage ao subir de nível durante Rain.",automation:null,icon:"assets/items/life-vest.png?v=1"}
+  ];
+  const norm=v=>{try{return normalizeItemSearch(v);}catch(e){return String(v||"").toLowerCase().replace(/[^a-z0-9]+/g,"-");}};
+  const POR=new Map(ITENS.flatMap(i=>[[norm(i.apiName),i],[norm(i.name),i]]));
+  try{
+    ITENS.forEach(i=>{
+      if(!POKEAPI_ITEM_CATALOG.some(x=>x.apiName===i.apiName))POKEAPI_ITEM_CATALOG.push(i);
+      POKEAPI_ITEM_SEARCH.set(norm(i.apiName),i);POKEAPI_ITEM_SEARCH.set(norm(i.name),i);
+      POKEAPI_ITEM_BY_SLUG.set(i.apiName,i);
+    });
+  }catch(e){}
+  try{const orig=window.pokeApiItemSpriteUrl;if(typeof orig==="function")window.pokeApiItemSpriteUrl=function(x){const i=POR.get(norm(typeof x==="string"?x:(x?.apiName||x?.name||"")));return i?i.icon:orig.apply(this,arguments);};}catch(e){}
+  // imagem montada direto do endereço da PokéAPI: troca pela nossa
+  document.addEventListener("error",e=>{const t=e.target;if(t?.tagName!=="IMG"||t.dataset.ely)return;const m=/\/items\/([a-z0-9-]+)\.png/.exec(t.src||""),i=m&&POR.get(norm(m[1]));if(i){e.stopImmediatePropagation();t.dataset.ely="1";t.src=i.icon;}},true);
+  window.hhItensElysius=ITENS;
+})();
