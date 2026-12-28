@@ -57,7 +57,7 @@
       const e=t.evolution||{},lv=lvOf(e),req=String(e.requirements||"").trim();
       const textReq=req&&!/^(?:n[ií]vel|lv\.?|level)\s*\d+$/i.test(req)?req:"";
       const o=intOption(t,lv,textReq||(lv?`Lv. ${lv}`:"Evolução registrada"));
-      if(textReq&&lv==null)o.special=textReq;o.gmExtra=true;return o;
+      if(textReq&&lv==null){o.special=textReq;o.held=heldOf(textReq);}o.gmExtra=true;return o;
     });
   }
   function baseOptionsOf(p){
@@ -153,7 +153,7 @@
       if(level==null&&!req||(level!=null&&tnextLv!=null&&level===tnextLv)){level=lvOf(ev);req=String(ev.requirements||"").trim();}
       const textReq=req&&!/^(?:n[ií]vel|lv\.?|level)\s*\d+$/i.test(req)?req:"";
       const o=intOption(t,level,textReq||(level?`Lv. ${level}`:"Evolução registrada"));
-      if(textReq&&level==null)o.special=textReq;
+      if(textReq&&level==null){o.special=textReq;o.held=heldOf(textReq);}
       return o;
     });
   }
@@ -205,6 +205,8 @@
   }
 
   /* ---------- Pronto para evoluir? ---------- */
+  /* "…segurando um Life Vest" → item que o Pokémon precisa estar segurando */
+  function heldOf(t){return (/segurando\s+(?:uma?\s+|o\s+|a\s+)?([A-Z][\w'’-]*(?:\s+[A-Z][\w'’-]*)*)/.exec(String(t||""))||[])[1]||"";}
   function bagHas(slug){try{return slug&&bagQuantity(slug)>0;}catch(e){return false;}}
   function statusOf(p,o){
     const lv=Number(p.level||1);
@@ -216,6 +218,8 @@
     if(o.item&&!bagHas(o.item))return {ready:false,kind:"item",label:`Precisa de ${pretty(o.item)} na Bolsa`,soft:true};
     if(o.item)return {ready:true,kind:"item",label:`${pretty(o.item)} na Bolsa ✓`};
     if(o.trade)return {ready:false,kind:"trade",label:"Evolui por troca: evolua quando o Mestre liberar",soft:true};
+    if(o.held&&nk(p.heldItem)!==nk(o.held))return {ready:false,kind:"held",label:`Precisa segurar ${o.held}`,soft:true};
+    if(o.held)return {ready:false,kind:"special",label:`${o.held} segurado ✓ · evolua quando a condição acontecer`,soft:true};
     if(o.special)return {ready:false,kind:"special",label:"Condição especial: evolua quando o Mestre liberar",soft:true};
     return {ready:true,kind:"level",label:o.level?"Nível alcançado!":"Pronto para evoluir"};
   }
