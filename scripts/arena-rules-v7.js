@@ -696,7 +696,7 @@
     const nm=key(name);
     let T=String(text||"");
     if(/^(subterranean instinct|current bloom|thorn recoil|rooted harmony|skycurrent flow|steam veil|perfect forme|sweet escape)$/.test(nm))T=""; // regra inteira em arena-habilidades-v8.js
-    if(nm&&T.trim()&&!propria(nm)){const q=LEITOR()?.regrasDe("ability",{name,text:T});if(q){T=q.texto;if(q.regras.length){a.leitor=q.regras;const E=q.regras.flatMap(r=>r.q?[]:r.ef);if(E.some(e=>e.k==="furaAb"))a.breakImmune=true;if(E.some(e=>e.k==="imFlinch"))a.immune.flinch=true;if(E.some(e=>e.k==="semDreno"))a.immune.drain=true;}}}
+    if(nm&&T.trim()&&!propria(nm)){const q=LEITOR()?.regrasDe("ability",{name,text:T});if(q){T=q.texto;if(q.regras.length){a.leitor=q.regras;const E=q.regras.flatMap(r=>r.q?[]:r.ef);if(E.some(e=>e.k==="furaAb"))a.breakImmune=true;if(E.some(e=>e.k==="semDreno"&&e.seed))a.immune.seed=true;if(E.some(e=>e.k==="imFlinch"))a.immune.flinch=true;if(E.some(e=>e.k==="semDreno"))a.immune.drain=true;}}}
     if(nm==="protosynthesis"||nm==="quark drive")return parseParadox(a,nm,T);
     // Domínios (exclusivos dos Pokémon Apex): o motor cuida de tudo, o texto não é lido
     // Pixilate: golpes de um tipo viram de outro, com Power extra e uma queda no 1º alvo do turno
@@ -894,7 +894,7 @@
     // sem críticos, −5 em golpe super efetivo e metade dos dados no primeiro golpe físico da batalha
     "battle armor":a=>{a.noCrit=true;a.seFlat=5;a.plate=true;a.notes=[];},
     "swagger drive":a=>{a.onEnter.stages=[{who:"self",stat:"atk",n:1}];a.onHit=a.onHit.filter(h=>!h.cond.crit);a.critMode={turns:2,physDice:1,immuneDrops:["atk","spe"]};},
-    "toxic shell":a=>{a.onHurtContact=[{st:"psn",chance:35}];a.immune.status.add("tox");a.immune.drain=true;},
+    "toxic shell":a=>{a.onHurtContact=[{st:"psn",chance:35}];a.immune.status.add("tox");a.immune.drain=true;a.immune.seed=true;},
     "emergency dash":a=>{a.lowHp={pct:50,stages:[{who:"self",stat:"spe",n:2}],once:true};},
     "hydro rush":a=>{a.onHit=[{cond:{cat:"physical",types:["Fighting"]},stage:{who:"self",stat:"spe",n:1}}];a.weatherBoost=[{weather:"rain",types:["Water"],dice:1}];},
     "hydro rush+":a=>{},
