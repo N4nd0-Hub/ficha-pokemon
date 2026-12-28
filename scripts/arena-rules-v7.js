@@ -292,9 +292,11 @@
   /* textos do GM: arena-leitor-v8.js lê o que os padrões daqui não alcançam */
   const LEITOR=()=>typeof module!=="undefined"&&module.exports?require("./arena-leitor-v8.js"):(typeof window!=="undefined"?window:globalThis).hhLeitor;
   const propria=k=>!!(SPECIAL[k]||OFFICIAL[k]||DOMAINS[k]||CONVERT[k]||FORCA[k]||CORRIGE[k]||/^(protosynthesis|quark drive|adaptability|technician|tough claws|mega launcher|contrary|simple)$/.test(k));
+  /* golpes do time da Sylvana: a regra está em arena-efeitos-v8.js, o texto não é lido */
+  const DA_SYLVANA={"royal decree":{},"magical terrain":{},"tectonic ruin":{},biorelay:{},"high noon burst":{hits:{min:2,max:6}},"mossy barrier":{priority:2}};
   function parseMove(move){
     const name=canon(move?.name);
-    const inteiro=String(move?.desc||move?.description||""),lido=inteiro.trim()&&name&&move.name!=="§"?LEITOR()?.regrasDe("golpe",{name:move.name,type:move.type,category:move.category,power:move.power,text:inteiro}):null;
+    const minha=DA_SYLVANA[name],inteiro=minha?"":String(move?.desc||move?.description||""),lido=inteiro.trim()&&name&&move.name!=="§"?LEITOR()?.regrasDe("golpe",{name:move.name,type:move.type,category:move.category,power:move.power,text:inteiro}):null;
     const text=lido?lido.texto:inteiro;
     const cat=String(move?.category||"").toLowerCase();
     const fx={stages:[],status:[],flinch:0,drain:0,heal:0,recoil:0,weather:null,hits:null,critStage:0,selfCrit:0,
@@ -403,6 +405,7 @@
       if(kn.selfCrit)fx.selfCrit=Math.max(fx.selfCrit,kn.selfCrit);
       if(kn.hazard)fx.hazard=kn.hazard;if(kn.haze)fx.haze=true;if(kn.rest)fx.rest=true;
     }
+    if(minha)Object.assign(fx,minha);
     if(name==="royal command")fx.field="royal";
     if(name==="rest"){fx.rest=true;fx.heal=0;}
     if(fx.hazard)fx.status=[];
@@ -689,6 +692,7 @@
     const a=emptyAbility(name);
     const nm=key(name);
     let T=String(text||"");
+    if(/^(subterranean instinct|current bloom|thorn recoil|rooted harmony)$/.test(nm))T=""; // regra inteira em arena-habilidades-v8.js
     if(nm&&T.trim()&&!propria(nm)){const q=LEITOR()?.regrasDe("ability",{name,text:T});if(q){T=q.texto;if(q.regras.length){a.leitor=q.regras;const E=q.regras.flatMap(r=>r.q?[]:r.ef);if(E.some(e=>e.k==="furaAb"))a.breakImmune=true;if(E.some(e=>e.k==="imFlinch"))a.immune.flinch=true;if(E.some(e=>e.k==="semDreno"))a.immune.drain=true;}}}
     if(nm==="protosynthesis"||nm==="quark drive")return parseParadox(a,nm,T);
     // Domínios (exclusivos dos Pokémon Apex): o motor cuida de tudo, o texto não é lido

@@ -7,10 +7,11 @@
    ============================================================ */
 (function(root){
   "use strict";
+  /* "@nome" = fakemon de fakemon-lideres-v8.js, com a lista de golpes "um" ou "imp" de lá */
   /* time: [espécie, nível (1º desafio) ou diferença do nível-base (Implacável), Ability, item, estilo, golpes] */
   const L={sylvana:{n:"Sylvana",t:"Líder do Ginásio de Sylphora",ty:"Grass",cena:"arvore",mapa:"syl-ginasio",ate:16,pre:3200,a:"a",cor:["#2eae78","#1f8660","#f8b830","#1f6044"],
-    um:[["cherubi",13,"Chlorophyll","","special","magical-leaf,leech-seed,tackle,growth"],["shroomish",14,"Effect Spore","","tank","mega-drain,headbutt,stun-spore,leech-seed"],["roselia",15,"Poison Point","","special","mega-drain,acid,magical-leaf,stun-spore"],["tropius",16,"Chlorophyll","Sitrus Berry","bruiser","razor-leaf,gust,stomp,growth"]],
-    imp:[["whimsicott",-1,"Prankster","Focus Sash","speedy","moonblast,giga-drain,leech-seed,stun-spore"],["ferrothorn",-1,"Iron Barbs","Leftovers","tank","power-whip,gyro-ball,leech-seed,stealth-rock"],["breloom",0,"Technician","Life Orb","attacker","bullet-seed,mach-punch,rock-tomb,spore"],["rillaboom",0,"Grassy Surge","Miracle Seed","attacker","wood-hammer,knock-off,drain-punch,u-turn"],["venusaur",0,"Chlorophyll","Black Sludge","special","sludge-bomb,giga-drain,earth-power,sleep-powder"],["tsareena",2,"Queenly Majesty","Assault Vest","bruiser","trop-kick,high-jump-kick,play-rough,triple-axel"]],
+    um:[["@chubansho",10,"","","speedy","um"],["@magnome",12,"","","bruiser","um"],["@trollossal",12,"","","tank","um"],["@cactombar",12,"","","attacker","um"],["@tsarperina",16,"","Sitrus Berry","special","um"]],
+    imp:[["@chubansho",-1,"","Focus Sash","speedy","imp"],["@magnome",0,"","Soft Sand","bruiser","imp"],["breloom",0,"Technician","Life Orb","attacker","bullet-seed,mach-punch,rock-tomb,spore"],["@trollossal",0,"","Leftovers","tank","imp"],["@cactombar",1,"","Life Orb","attacker","imp"],["@tsarperina",2,"","Miracle Seed","special","imp"]],
     oi:["Chegou até aqui em cima? Então a Árvore gostou de você.","Eu sou a Sylvana. Cuido deste Ginásio e de tudo que cresce nele."],
     volta:["Olha só quem voltou! Da outra vez eu estava só regando.","Agora eu vou podar."],
     vence:["Ah! Você passou por mim como vento de primavera.","Gostei. Volte quando quiser me ver sem segurar nada."],venceI:["Nem a tempestade derrubou você… Que raízes!","Você venceu o meu Implacável. Pouca gente pode dizer isso."],
@@ -44,7 +45,7 @@
     function talk(n){const k=n.gin,l=L[k];if(!l)return false;const s=st(k);W().say(l.n,s.um?l.volta:l.oi,()=>{sfx("page");mod({k,modo:s.um?"imp":"um"});});return true;}
     async function chama(k,modo){
       const S=root.hhArenaSurvival,A=root.hhArena;if(!S?.makeSpecies||!A?.wild)return null;
-      const um=async q=>{for(let i=0;i<2;i++)try{return await S.makeSpecies(q.sp,q.lv,modo==="um"?4:30,q.mv,{build:q.es,ability:q.ab,abilityText:A.abil(q.ab),item:q.it?A.item(q.it):null});}catch(e){}return null;};
+      const um=async q=>{for(let i=0;i<2;i++)try{const F=q.sp[0]==="@"&&root.hhFakemonLideres?.[q.sp.slice(1)];if(F)return await S.makeCustom(F,q.lv,modo==="um"?4:30,F[q.mv[0]],{fiel:modo==="um",build:q.es,abilityText:A.abil(F.ability),item:q.it?A.item(q.it):null});return await S.makeSpecies(q.sp,q.lv,modo==="um"?4:30,q.mv,{build:q.es,ability:q.ab,abilityText:A.abil(q.ab),item:q.it?A.item(q.it):null});}catch(e){}return null;};
       const F=await Promise.all(time(k,modo,niveis()).map(um));return F.every(Boolean)?F:null;
     }
     async function luta(v){
