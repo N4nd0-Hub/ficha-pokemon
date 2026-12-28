@@ -10,11 +10,13 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["certo","Skordragon imune de verdade","Dragon Shell agora barra Poison, Toxic e Leech Seed. O Leech Seed também não pega mais em Venoskor."],
+      ["melhor","Tyrant Stinger é Dragon","O golpe exclusivo do Skordragon mudou de Poison para Dragon e ganha STAB."],
       ["melhor","Leitor do GM entende frases complexas","\"Torna todo dano em neutro\", \"não possui fraquezas\", \"a cada 3 turnos\", \"para cada aliado derrotado\" e muito mais agora valem na luta."],
       ["melhor","Tempos por tipo de produção","O tempo jogado fica em cima e cada produção no seu grupo: Plantações, Rancho, Coletas, Cozinha, Creche, Apricorn, Laboratório e Academia."],
       ["melhor","Menus do Chalé redesenhados","Cada lugar tem a sua placa, o seu ícone e a sua cor, com os itens em slots. Vale também para as janelas do Sítio."],
       ["melhor","Arte nova do Skordragon","A imagem do Skordragon foi trocada na Pokédex, na ficha e nas batalhas."],
-      ["novo","Tyrant Stinger","Golpe exclusivo de Skordragon: Poison, físico, 100 de Power e 70% de Accuracy. Causa Toxic; se o alvo já tem Toxic, o dano dele soma no golpe."],
+      ["novo","Tyrant Stinger","Golpe exclusivo de Skordragon: Dragon, físico, 100 de Power e 70% de Accuracy. Causa Toxic; se o alvo já tem Toxic, o dano dele soma no golpe."],
       ["certo","Wish voltou a curar","Em dupla, a cura vem no fim do turno seguinte e para quem fez o pedido. Se ele sair com U-turn, Volt Switch ou Baton Pass, cura quem entrar no lugar."],
       ["certo","Textos de golpes dos fakemons","Golpes que apareciam meio em inglês nas fichas de fakemon agora vêm com a descrição certa em português."],
       ["novo","Forma verdadeira das insígnias","As 18 insígnias têm uma segunda forma, animada com o próprio elemento. Ela desperta para quem vence o Líder no Implacável."],

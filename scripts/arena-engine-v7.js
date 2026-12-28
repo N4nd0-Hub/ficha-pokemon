@@ -1470,7 +1470,7 @@
       if(M.taunt){if(tS.taunt>0)return fail("o alvo já está provocado");tS.taunt=3;say(`${T.name} caiu na provocação: só pode atacar por 3 turnos!`);return true;}
       if(M.encore){const li=tS.lastIdx;if(li<0||tS.encore)return fail("o alvo não tem golpe para repetir");tS.encore={idx:li,n:3};say(`${T.name} ficou preso no bis: só usa ${T.moves[li]?.name} por 3 turnos!`);return true;}
       if(M.disable){const li=tS.lastIdx;if(li<0||tS.disable)return fail("o alvo não tem golpe para bloquear");tS.disable={idx:li,n:4};say(`${T.moves[li]?.name} de ${T.name} foi bloqueado por 4 turnos!`);return true;}
-      if(M.leechSeed){if(typesOf(b,tSide).includes("Grass"))return fail("Pokémon Grass são imunes");if(tS.seeded)return fail("o alvo já tem sementes");tS.seeded=s;say(`${T.name} foi semeado!`);return true;}
+      if(M.leechSeed){if(typesOf(b,tSide).includes("Grass"))return fail("Pokémon Grass são imunes");if(abil(b,tSide).immune.seed)return fail(`${T.name} é imune (${abil(b,tSide).name})`);if(tS.seeded)return fail("o alvo já tem sementes");tS.seeded=s;say(`${T.name} foi semeado!`);return true;}
       if(M.yawn){if(tS.status||tS.yawn)return fail("não funcionou");tS.yawn=2;say(`${T.name} ficou com sono…`);return true;}
       if(M.trickRoom){b.trickRoom=b.trickRoom>0?0:5;say(b.trickRoom?"As dimensões se distorceram: os mais lentos agem primeiro por 5 turnos!":"As dimensões voltaram ao normal.");return true;}
       if(M.tailwind){if(side.field.tailwind>0)return fail("o vento já está soprando");side.field.tailwind=4;say(`Um vento a favor soprou para o time de ${A.name}! (4 turnos)`);for(const x of [s,allyOf(b,s)])if(x&&upAt(b,x))X.roda(b,x,"ventoAFavor",events,ctx,{});return true;}
