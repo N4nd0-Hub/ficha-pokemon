@@ -311,7 +311,7 @@
       if(b.terrain?.kind==="electric"&&st==="slp"&&grounded(b,s))return "terrain";
       if((st==="brn"||st==="dbrn")&&types.includes("Fire"))return "type";
       if(st==="par"&&types.includes("Electric"))return "type";
-      if((st==="psn"||st==="tox")&&(types.includes("Poison")||types.includes("Steel"))&&!(b.quem&&key(abil(b,b.quem).name)==="corrosion"))return "type";
+      if((st==="psn"||st==="tox")&&(types.includes("Poison")||types.includes("Steel"))&&!(b.quem&&(key(abil(b,b.quem).name)==="corrosion"||X.tem(b,b.quem,"corrosao"))))return "type";
       if(st==="frz"&&types.includes("Ice"))return "type";
       if(st==="cnf")return ms.cnf>0?"already":"";
       if(ms.status)return "already";
@@ -413,7 +413,7 @@
       if(b.domain?.blockWeather?.includes(kind)){events.push({k:"info",text:`O ${b.domain.name} impede ${WX_PT[kind]||kind}!`});return false;}
       if(X.barraClima(b,s,kind,events))return false;
       if(s&&itemOf(b,s)?.weatherTurns)turns=Math.max(turns,itemOf(b,s).weatherTurns);
-      if(s&&/^(rain|sun)$/.test(kind)&&key(abil(b,s).name)==="steam veil")turns*=2;
+      if(s&&(/^(rain|sun)$/.test(kind)&&key(abil(b,s).name)==="steam veil"||X.tem(b,s,"climaX")))turns*=2;
       if(b.weather&&b.weather.kind===kind){b.weather.turns=Math.max(b.weather.turns,turns);}
       else b.weather={kind,turns,...(s?{por:s}:{})};
       events.push({k:"weather",kind,turns,src});
@@ -426,6 +426,7 @@
       if(b.domain?.blockTerrain){events.push({k:"info",text:`O ${b.domain.name} não deixa nenhum Terrain se formar!`});return false;}
       if(b.campo?.silencio>0){events.push({k:"info",text:"Nenhum Terrain consegue se formar agora."});return false;}
       if(s&&/terrain extender/i.test(itemOf(b,s)?.name||""))turns=Math.max(turns,8);
+      if(s&&X.tem(b,s,"climaX"))turns*=2;
       if(b.terrain&&b.terrain.kind===kind){b.terrain.turns=Math.max(b.terrain.turns,turns);}
       else b.terrain={kind,turns};
       events.push({k:"terrain",kind,turns:b.terrain.turns,src});
@@ -973,7 +974,7 @@
     const SHIELD_HIT={"king's shield":{stat:"atk",n:-1},"obstruct":{stat:"def",n:-2},"silk trap":{stat:"spe",n:-1},"spiky shield":{hurt:1/8},"baneful bunker":{st:"psn"},"burning bulwark":{st:"brn"}};
     function shieldContact(b,s,tSide,move,events,ctx){
       const sh=SHIELD_HIT[ctx.shield?.[tSide]];
-      if(!sh||String(move.category||"").toLowerCase()!=="physical"||key(abil(b,s).name)==="long reach"||itemOf(b,s)?.pads||activeState(b,s).fainted)return;
+      if(!sh||String(move.category||"").toLowerCase()!=="physical"||X.semContato(b,s)||itemOf(b,s)?.pads||activeState(b,s).fainted)return;
       const src=activeMon(b,tSide).moves.find(m=>key(m.name)===ctx.shield[tSide])?.name||"Escudo";
       if(sh.stat)addStage(b,s,sh.stat,sh.n,events,{src,fromFoe:true});
       if(sh.hurt)hurt(b,s,Math.max(1,Math.floor(activeState(b,s).maxHp*sh.hurt)),events,src);
@@ -1326,7 +1327,7 @@
             else if(ab.immuneHeal&&h.guard==null)heal(b,tSide,Math.ceil(tS.maxHp*ab.immuneHeal/100),events,ab.name);
             X.imune(b,s,tSide,move,events,ctx,h);
             return;}
-          void pw;a=shellCut(b,tSide,move,plate(b,tSide,a,h),h);
+          void pw;a=X.segura1(b,s,tSide,move,shellCut(b,tSide,move,plate(b,tSide,a,h),h),h,ctx);
           if(abil(b,tSide).sturdy&&tS.hp>=tS.maxHp&&a>=tS.hp){a=tS.hp-1;h.notes=[...(h.notes||[]),abil(b,tSide).name];tS.segurou=true;}
           const ti=itemOf(b,tSide);
           if(i===0&&ti?.resist&&ti.resist.type===normT(move.type)&&(!ti.resist.se||h.mult>=2)&&a>0){a=Math.max(1,Math.floor(a/2));h.notes=[...(h.notes||[]),`${ti.name} ½`];useUpItem(b,tSide,events,"diminuiu o dano pela metade");}
@@ -1358,7 +1359,7 @@
         else if(ab.immuneHeal&&hit.guard==null)heal(b,tSide,Math.ceil(tS.maxHp*ab.immuneHeal/100),events,ab.name);
         X.imune(b,s,tSide,move,events,ctx,hit);
         return;}
-      amount=shellCut(b,tSide,move,plate(b,tSide,amount,hit),hit);
+      amount=X.segura1(b,s,tSide,move,shellCut(b,tSide,move,plate(b,tSide,amount,hit),hit),hit,ctx);
       // Tyrant Stinger: o Toxic que já corre no alvo rola os dados do turno e soma no golpe
       if(k==="tyrant stinger"&&tS.status==="tox"&&!(tS.sub>0)){const x=X.tomaStatus(b,tSide,sum(roll(Math.max(1,tS.tox),8))+Math.floor(Number(T.level||1)/5));if(x>0){amount+=x;hit.toxina=x;hit.notes=[...(hit.notes||[]),`Toxic +${x}`];}}
       if(opt.spread&&amount>0){amount=Math.max(1,Math.floor(amount*.75));hit.notes=[...(hit.notes||[]),"vários alvos ×0,75"];}
@@ -1627,7 +1628,7 @@
         else if(dIt.hitRecoil&&dIt.hitRecoil.cat===cat&&!aS.fainted){useUpItem(b,tSide,events,"machucou o atacante");hurt(b,s,Math.max(1,Math.floor(aS.maxHp*dIt.hitRecoil.frac)),events,dIt.name);}
         itemPinch(b,tSide,events);
       }
-      const contact=physical&&key(abil(b,s).name)!=="long reach"&&!aIt?.pads&&!(aIt?.punch&&isPunch(move));
+      const contact=physical&&!X.semContato(b,s)&&!aIt?.pads&&!(aIt?.punch&&isPunch(move));
       if(amount>0&&contact&&dIt?.contactHurt&&!aS.fainted){heldSay(b,tSide,events,"machucou quem encostou");hurt(b,s,Math.max(1,Math.floor(aS.maxHp*dIt.contactHurt)),events,dIt.name);}
       if(amount>0&&contact&&spikes&&!aS.fainted){events.push({k:"info",text:`${A.name} se feriu nas defesas do ${spikes.n}!`});hurt(b,s,Math.max(1,Math.floor(aS.maxHp*spikes.f)),events,spikes.n);}
       if(amount>0&&aIt?.recoil&&!aS.fainted){heldSay(b,s,events,"cobrou o preço");hurt(b,s,Math.max(1,Math.floor(aS.maxHp*aIt.recoil)),events,aIt.name);}
