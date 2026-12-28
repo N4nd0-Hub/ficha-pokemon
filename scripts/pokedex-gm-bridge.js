@@ -169,12 +169,16 @@
     var match = String(s || '').match(/(?:lv\.?|level|nível)\s*(\d+)/i);
     return match ? Number(match[1]) : null;
   }
+  /* descrição salva meio em inglês no Pokédex GM volta para o texto em português */
+  function textoMove(m){var t=String(m.text || m.description || ''),n=window.HH_EFEITO_NOVO && window.HH_EFEITO_NOVO[String(m.name).toLowerCase().trim().replace(/['’.]/g,'').replace(/\s+/g,'-')];
+    if(n && /\b(?:the|its|this|with|and|by|of|user|target)\b/i.test(t))return n;
+    return window.hhFixEffectPt && window.hhFixEffectPt(t) || t;}
   function moves(raw) {
     return Array.isArray(raw) ? raw.filter(function(m){return m && m.name;}).map(function(m) {
       var accuracy = m.accuracy == null || m.accuracy === '' ? null : Number(m.accuracy);
       return {name:String(m.name),type:m.type || 'Normal',category:m.category || 'Status',
         power:Number(m.power || 0),accuracy:accuracy == null ? null : Math.max(1,Math.min(90,accuracy)),
-        alwaysHits:accuracy == null,description:window.hhQdText?window.hhQdText.convert(String(m.text || m.description || '')):String(m.text || m.description || ''),
+        alwaysHits:accuracy == null,description:window.hhQdText?window.hhQdText.convert(textoMove(m)):textoMove(m),
         learnLevel:learnLevel(m.learn),learnMethod:m.learn || '',
         source:'Pokédex GM',specialRules:m.specialRules || []};
     }) : [];

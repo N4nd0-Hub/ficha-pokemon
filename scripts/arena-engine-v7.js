@@ -121,7 +121,8 @@
         for(const k of ["p1","p2"]){
           const sd=b.sides[k];sd.slot=0;
           const sb=Object.create(sd);
-          Object.assign(sb,{active:1,needSwitch:false,pending:null,slot:1,empty:sd.team.length<2});
+          // desejos e substituto deixado são de cada posição, não do time
+          Object.assign(sb,{active:1,needSwitch:false,pending:null,slot:1,empty:sd.team.length<2,wish:null,wishOk:0,healWish:false,passSub:0});
           b.sides[k+"b"]=sb;b.teams[k+"b"]=b.teams[k];
         }
       }
@@ -1729,6 +1730,7 @@
         if(side.passSub){ns.sub=side.passSub;side.passSub=0;events.push({k:"info",text:`${activeMon(b,s).name} recebeu o substituto!`});}}
       viraHeroi(b,s,events);
       onEnter(b,s,events,false);
+      if(side.wishOk){const n=side.wishOk;side.wishOk=0;if(!activeState(b,s).fainted){events.push({k:"info",text:"O desejo se realizou!"});heal(b,s,n,events,"Wish");}}
       if(doce&&!activeState(b,s).fainted)events.push({k:"info",side:s,doce,text:`${activeMon(b,s).name} recebeu o presente de ${from}!`});
       if(doce&&!activeState(b,s).fainted)for(const x of ["atk","spa"])addStage(b,s,x,doce,events,{src:"Sweet Escape",rounds:null});
       if(bast&&!activeState(b,s).fainted)heal(b,s,Math.max(1,Math.floor(activeState(b,s).maxHp*bast/16)),events,"Baton Pass");
@@ -1801,7 +1803,12 @@
       for(const s of order){
         const ms=activeState(b,s),side=b.sides[s];
         if(!ms.fainted&&ms.perish>0){ms.perish--;events.push({k:"info",text:`${activeMon(b,s).name}: contagem da Perish Song ${ms.perish}.`});if(ms.perish===0){ms.hp=0;checkFaint(b,s,events);}}
-        if(side.wish){side.wish.turns--;if(side.wish.turns<=0){if(!ms.fainted){events.push({k:"info",text:"O desejo se realizou!"});heal(b,s,side.wish.amount,events,"Wish");}side.wish=null;}}
+        if(side.wish){side.wish.turns--;if(side.wish.turns<=0){
+          // quem usou U-turn, Baton Pass… está de saída: a cura é de quem entra no lugar
+          if(!ms.fainted&&ms.eject&&canEject(b,s))side.wishOk=side.wish.amount;
+          else if(!ms.fainted){events.push({k:"info",text:"O desejo se realizou!"});heal(b,s,side.wish.amount,events,"Wish");}
+          else if(!side.empty)events.push({k:"info",text:"O desejo se realizou, mas não havia ninguém de pé para receber a cura."});
+          side.wish=null;}}
         if(ms.tar){ms.tar.dmg=Math.max(0,ms.tar.dmg-1);ms.tar.trap=Math.max(0,ms.tar.trap-1);if(!ms.tar.dmg&&!ms.tar.trap){ms.tar=null;events.push({k:"info",text:`${activeMon(b,s).name} se soltou do piche.`});}}
         if(ms.taunt>0){ms.taunt--;if(!ms.taunt)events.push({k:"info",text:`${activeMon(b,s).name} não está mais provocado.`});}
         if(ms.encore){ms.encore.n--;if(ms.encore.n<=0)ms.encore=null;}
@@ -1975,10 +1982,10 @@
       const events=[],sd=b.sides.p2;
       if(b.domain&&baseSide(b.domain.side)==="p2")endDomain(b,events,"saiu de campo");
       b.teams.p2=team.map(prepMon);
-      Object.assign(sd,{name:name||sd.name,team:team.map(monState),active:0,needSwitch:false,pending:null,empty:false,gim:{mega:null,tera:null,z:false},healWish:false,passSub:0,wish:null});
+      Object.assign(sd,{name:name||sd.name,team:team.map(monState),active:0,needSwitch:false,pending:null,empty:false,gim:{mega:null,tera:null,z:false},healWish:false,passSub:0,wish:null,wishOk:0});
       if(b.revivalUsed)delete b.revivalUsed.p2;
       for(const t of b.sides.p1.team)t.curas=null; // andar novo: os golpes de cura voltam a ter todos os usos
-      if(b.dbl){b.teams.p2b=b.teams.p2;Object.assign(b.sides.p2b,{active:1,needSwitch:false,pending:null,empty:team.length<2});
+      if(b.dbl){b.teams.p2b=b.teams.p2;Object.assign(b.sides.p2b,{active:1,needSwitch:false,pending:null,empty:team.length<2,wish:null,wishOk:0,healWish:false,passSub:0});
         // alguém voltou à luta entre os andares: a posição vazia pode ser ocupada de novo
         for(const x of ["p1","p1b"])if(b.sides[x].empty&&benchOf(b,x).length)b.sides[x].empty=false;}
       b.phase="switch";
