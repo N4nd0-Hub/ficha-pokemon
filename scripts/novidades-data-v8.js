@@ -10,6 +10,7 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["novo","Linha do Superbeon","Fonkub evolui para Katwer no Lv. 12, e Katwer evolui para Superbeon no Lv. 22."],
       ["novo","Linha do Laperion e Life Vest","Shellap evolui para Lapisle, que evolui para Laperion. Charcadet vira Vaporage ao subir de nível na Rain segurando um Life Vest."],
       ["novo","Time novo do Sunny","O Líder de Nerona ganhou Laperion, Superbeon e Vaporage, com Abilities próprias, e um Greninja que Mega Evolui."],
       ["novo","Time novo da Sylvana","A Líder de Sylphora agora luta com cinco Pokémon só dela, cada um com golpe e Ability próprios. No Implacável eles também vêm."],
