@@ -1501,7 +1501,7 @@
         return true;// o desmaio vem depois do golpe (ctx.selfKO)
       }
       if(M.pivot){
-        if(M.foeStages&&!tS.fainted)M.foeStages.forEach(x=>addStage(b,tSide,x.stat,x.n,events,{src:move.name,fromFoe:true}));
+        if(M.foeStages&&!tS.fainted){let caiu=0;M.foeStages.forEach(x=>{if(addStage(b,tSide,x.stat,x.n,events,{src:move.name,fromFoe:true})<0)caiu++;});if(caiu){const mv=events.filter(e=>e.k==="move"&&e.side===s).pop();if(mv)mv.pegou=true;}}
         if(!canEject(b,s))return M.foeStages?true:fail("não tem quem entrar");
         if(M.shedTail){const cost=Math.ceil(aS.maxHp/2);if(aS.hp<=cost)return fail("não tem HP suficiente");hurt(b,s,cost,events,"Shed Tail");side.passSub=Math.floor(aS.maxHp/4);}
         if(M.baton){aS.baton=true;aS.batonBio=aS.biorelay>=b.turn;}
@@ -1729,6 +1729,7 @@
         if(side.passSub){ns.sub=side.passSub;side.passSub=0;events.push({k:"info",text:`${activeMon(b,s).name} recebeu o substituto!`});}}
       viraHeroi(b,s,events);
       onEnter(b,s,events,false);
+      if(doce&&!activeState(b,s).fainted)events.push({k:"info",side:s,doce,text:`${activeMon(b,s).name} recebeu o presente de ${from}!`});
       if(doce&&!activeState(b,s).fainted)for(const x of ["atk","spa"])addStage(b,s,x,doce,events,{src:"Sweet Escape",rounds:null});
       if(bast&&!activeState(b,s).fainted)heal(b,s,Math.max(1,Math.floor(activeState(b,s).maxHp*bast/16)),events,"Baton Pass");
       // Terra Partida: quem trocou (sem ser por desmaio) paga 1/8 do HP Máximo
