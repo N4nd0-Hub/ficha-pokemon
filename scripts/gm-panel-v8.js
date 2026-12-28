@@ -461,7 +461,7 @@
     else if(k==="mon")fields=`<label>Espécie<input name="species" list="gpSpecies" placeholder="Ex.: Eevee" required autocomplete="off"></label><label>Nível<input name="level" type="number" min="1" max="100" value="5"></label><label>Vai para<select name="group"><option value="team">Equipe (se tiver vaga)</option><option value="box">PC</option></select></label><label class="gp-checkl"><input type="checkbox" name="shiny"> Shiny</label><p class="gp-note">Cada jogador escolhido recebe um.</p>`;
     else if(k==="ppg")fields=`<label>PPg para cada Pokémon da equipe<input name="n" type="number" min="1" value="3" required></label>`;
     else if(k==="vida")fields=`<p class="gp-note">Enche a Vida de exploração de quem receber.</p>`;
-    else if(k==="badge")fields=`<label>Nome da insígnia<input name="bname" maxlength="40" placeholder="Ex.: Insígnia Rocha" required></label><label>Tipo<select name="btype"><option value="">—</option>${Object.keys(TYPE_COLOR).map(t=>`<option>${t}</option>`).join("")}</select></label><label>Onde / de quem (opcional)<input name="bnote" maxlength="80" placeholder="Ex.: Ginásio de Altamuralha"></label><p class="gp-note">Acende no estojo de insígnias do Cartão de Treinador.</p>`;
+    else if(k==="badge")fields=`<label>Nome da insígnia<input name="bname" maxlength="40" placeholder="Ex.: Insígnia Rocha" required></label><label>Tipo<select name="btype"><option value="">—</option>${Object.keys(TYPE_COLOR).map(t=>`<option>${t}</option>`).join("")}</select></label><label>Forma<select name="bforma"><option value="">Insígnia</option><option value="verdadeira">Forma verdadeira (venceu o Implacável)</option></select></label><label>Onde / de quem (opcional)<input name="bnote" maxlength="80" placeholder="Ex.: Ginásio de Altamuralha"></label><p class="gp-note">Acende no estojo de insígnias do Cartão de Treinador.</p>`;
     else if(k==="quest")fields=`<label>Título<input name="title" maxlength="60" placeholder="Ex.: Ervas para a Enfermeira" required></label><label>O que fazer<input name="goal" maxlength="160" placeholder="Ex.: Trazer 3 Oran Berry"></label><label>Recompensa (₽)<input name="reward" type="number" min="0" step="1" value="300"></label>`;
     else fields=`<label>Recado<input name="text" maxlength="200" placeholder="Ex.: Boa sessão! Encontrem-se no Centro Pokémon." required></label>`;
     return `<form class="gp-give" data-gm="give">
@@ -553,7 +553,7 @@
     else if(k==="mon"){if(!v("species"))return;payload={species:v("species"),level:Number(v("level")||5),group:v("group"),shiny:!!form.querySelector("[name=shiny]")?.checked,label:`Pokémon: ${v("species")} Lv. ${v("level")||5}`};}
     else if(k==="ppg"){const n=Math.round(Number(v("n")));if(!(n>0))return;payload={n,label:`+${n} PPg (equipe)`};}
     else if(k==="vida")payload={label:"Vida de exploração cheia"};
-    else if(k==="badge"){if(!v("bname"))return;payload={name:v("bname"),type:v("btype"),note:v("bnote"),label:`Insígnia ${v("bname")}`};}
+    else if(k==="badge"){if(!v("bname"))return;const vd=v("bforma")==="verdadeira";payload={name:v("bname"),type:v("btype"),note:v("bnote"),...(vd?{verdadeira:true}:{}),label:`${vd?"Forma verdadeira":"Insígnia"} ${v("bname")}`};}
     else if(k==="quest"){if(!v("title"))return;payload={id:"q"+Date.now().toString(36),title:v("title"),goal:v("goal"),reward:Number(v("reward")||0),label:`Missão: ${v("title")}`};}
     else{if(!v("text"))return;payload={text:v("text"),label:`Recado: ${v("text")}`};}
     if(!payload)return;

@@ -216,9 +216,10 @@
     if(g.kind==="badge"){
       // usa o estojo de insígnias do Cartão de Treinador: acende a de mesmo nome ou a próxima vazia
       t.badges=Array.isArray(t.badges)?t.badges:[];
-      let b=t.badges.find(x=>String(x.name||"").toLowerCase()===String(p.name||"").toLowerCase())||t.badges.find(x=>!x.earned);
+      let b=t.badges.find(x=>String(x.name||"").toLowerCase()===String(p.name||"").toLowerCase())||(p.verdadeira&&p.type&&t.badges.find(x=>x.earned&&x.type===p.type))||t.badges.find(x=>!x.earned);
       if(!b){b={id:Math.random().toString(36).slice(2,14)};t.badges.push(b);}
-      Object.assign(b,{name:p.name||b.name,earned:true,type:p.type||b.type||"",note:p.note||b.note||""});
+      Object.assign(b,{name:p.name||b.name,earned:true,type:p.type||b.type||"",note:p.note||b.note||"",...(p.verdadeira?{verdadeira:true}:{})});
+      if(p.verdadeira){setTimeout(()=>{try{window.hhBadgeCase?.cerimonia?.(b);window.hhBadgeCase?.render?.();}catch(e){}},900);return `Forma verdadeira: ${b.name}`;}
       return `Insígnia ${p.name||""}`;}
     if(g.kind==="quest"){t.quests=t.quests||[];if(!t.quests.some(q=>q.id===p.id))t.quests.push({...p,at:Date.now(),done:false});try{document.dispatchEvent(new CustomEvent("hh:quest",{detail:p}));}catch(e){}return `Nova missão: ${p.title||""}`;}
     if(g.kind==="note")return p.text||"recado";
