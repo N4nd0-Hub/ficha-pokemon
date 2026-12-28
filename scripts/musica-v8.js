@@ -35,7 +35,7 @@
       return JOG.includes(l.eu)?l.eu:JOG.includes(l.rival)?l.rival:um(TR,l.nomeRival);   // jogador contra jogador
     }
     if(c?.outra||!m)return "";
-    if(m.kind==="cave"||m.fundo)return "abismo";
+    if(m.kind==="cave"||m.fundo&&!/ginasio/.test(m.id||""))return "abismo";
     if(m.region==="chale"||/-(centro|loja|refugio|estalagem|casa-?\w*)$/.test(m.id||""))return "chale";
     return "rota";
   }
