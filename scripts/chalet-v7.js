@@ -868,7 +868,7 @@
       <button type="button" class="cm8-close" data-ch="close" aria-label="Fechar">✕</button></header>`;
   }
   /* dentro do jogo o painel tem a própria barra: o topo da tela continua sendo o do sítio */
-  function head(s,k){const S=TSP(),av=S?(avatarOf()||(gmMode()?"lyra":"")):"";return `<header class="cm8-hd">${av?`<button type="button" class="cm8-av" data-ch="pick" title="Trocar visual" aria-label="Trocar visual" style="background-image:url(${stripOf(window.hhRoupa?.dress(av)||av,"w",["down"]).u})"></button>`:""}<h2>${TITLE[k]||`Chalé <small>${esc(LEVELS[s.level].label)}</small>`}</h2><button type="button" class="cm8-close" data-ch="close" aria-label="Fechar">✕</button></header>`;}
+  function head(s,k,over=true){const S=TSP(),av=S&&over?(avatarOf()||(gmMode()?"lyra":"")):"";return `<header class="cm8-hd"><i class="lugar">${ic((PLACES.find(q=>q[0]===k)||PLACES[0])[2],38)}</i><h2>${TITLE[k]||`Chalé <small>${esc(LEVELS[s.level].label)}</small>`}</h2>${av?`<button type="button" class="cm8-av" data-ch="pick" title="Trocar visual" aria-label="Trocar visual" style="background-image:url(${stripOf(window.hhRoupa?.dress(av)||av,"w",["down"]).u})"></button>`:""}${over?`<button type="button" class="cm8-close" data-ch="close" aria-label="Fechar">✕</button>`:""}</header>`;}
   function render(){
     if(!root||root.hidden)return;const over=inGame();root.classList.toggle("over",over);root.classList.toggle("boot",!over&&!C.loaded&&inMesa());const s=C.unlocked?C.state:null;let inner,k="";ui.tab=ALIAS[ui.tab]||ui.tab;if(!VIEW[ui.tab])ui.tab="inicio";
     if(!inMesa())inner=locked("Este aparelho ainda não está na <b>Mesa</b> do Mestre. Entre uma vez e ele fica salvo.",true);
@@ -877,7 +877,7 @@
     else if(TSP()&&(ui.pick||(!s.avatars[me()]&&!gmMode())))inner=picker(s);
     else{const rc=readyCount(s);k=ui.tab;let html="";try{html=VIEW[k](s);}catch(e){console.error(e);html="<p>Esta parte não abriu. Feche e abra o chalé de novo.</p>";}
       inner=`${over?"":`<button type="button" class="cm8-play" data-ch="play">${ic("chale0",52)}<span><b>${ST()?.on?"Voltar ao sítio":"Entrar no sítio"}</b><small>andar, plantar e construir</small></span></button>`}
-        <section class="cm8-panel${ui.busy?" busy":""}" data-tab="${k}" aria-label="${esc(TITLE[k]||"Início")}">${over?head(s,k):TITLE[k]?`<h2>${TITLE[k]}</h2>`:""}<div class="cm8-body">${html}</div></section>
+        <section class="cm8-panel${ui.busy?" busy":""}" data-tab="${k}" aria-label="${esc(TITLE[k]||"Início")}">${head(s,k,over)}<div class="cm8-body">${html}</div></section>
         <nav class="cm8-dock" aria-label="Lugares do chalé">${PLACES.map(([p,n,i])=>`<button type="button" data-ch="tab" data-v="${p}" ${p===k?`aria-current="page"`:""}>${ic(i,36)}<span>${n}</span>${rc[p]?`<em>${rc[p]}</em>`:""}</button>`).join("")}</nav>`;}
     const html=(over?"":topBar(s))+inner;if(root._html===html)return;root._html=html;
     const el=root.querySelector(".cm8-ui"),bd=el.querySelector(".cm8-body"),sc=bd?.scrollTop||0,dk=el.querySelector(".cm8-dock")?.scrollLeft,fx=document.activeElement,fk=fx&&el.contains(fx)?(fx.dataset.draft?`[data-draft="${fx.dataset.draft}"]`:fx.dataset.note!==undefined?"[data-note]":fx.dataset.motto!==undefined?"[data-motto]":fx.dataset.filter!==undefined?"[data-filter]":fx.dataset.ch?`[data-ch="${fx.dataset.ch}"][data-v="${CSS.escape(fx.dataset.v||"")}"]`:""):"",fv=fx?.value;

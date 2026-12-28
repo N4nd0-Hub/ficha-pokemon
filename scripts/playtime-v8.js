@@ -26,8 +26,8 @@
   }
   const get=()=>{const t=T()||{},on=t.d===day();const g={av:t.av||0,ch:t.ch||0,hav:on&&t.hav||0,hch:on&&t.hch||0};g.all=g.av+g.ch;return g;};
   const fmt=k=>text(get()[k]);
-  const cells=()=>[["av","Aventura"],["ch","Chalé"]].map(([k,n])=>`<div><small>${n}</small><b data-tempo="${k}">${fmt(k)}</b><small>hoje: <span data-tempo="h${k}">${fmt("h"+k)}</span></small></div>`).join("");
-  const html=()=>`<section class="tmp8"><h4>Seu tempo de jogo</h4><div>${cells()}</div></section>`;
+  const cells=I=>[["av","Aventura"],["ch","Chalé"]].map(([k,n])=>`<div>${I?.[k]?`<i class="q">${I[k]}</i>`:""}<small>${n}</small><b data-tempo="${k}">${fmt(k)}</b><small>hoje <span data-tempo="h${k}">${fmt("h"+k)}</span></small></div>`).join("");
+  const html=I=>`<section class="tmp8"><h4>Seu tempo de jogo</h4><div>${cells(I)}</div></section>`;
   function paint(){document.querySelectorAll("[data-tempo]").forEach(e=>{const v=fmt(e.dataset.tempo);if(e.textContent!==v)e.textContent=v;});}
   setInterval(tick,5000);
   document.addEventListener("visibilitychange",()=>{if(document.hidden){tick();save();}else last=performance.now();});
