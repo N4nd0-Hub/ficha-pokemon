@@ -294,7 +294,8 @@
   const propria=k=>!!(SPECIAL[k]||OFFICIAL[k]||DOMAINS[k]||CONVERT[k]||FORCA[k]||CORRIGE[k]||/^(protosynthesis|quark drive|adaptability|technician|tough claws|mega launcher|contrary|simple)$/.test(k));
   /* golpes próprios de Elysius: a regra está em arena-efeitos-v8.js, o texto não é lido */
   const DOS_LIDERES={"royal decree":{},"magical terrain":{},"tectonic ruin":{},biorelay:{},"high noon burst":{hits:{min:2,max:6}},"mossy barrier":{priority:2},
-    /* time do Sunny */ "echo resonance":{sound:true},"tectonic shell":{},"calm current":{},"aqua shuriken final form":{priority:1},"sweet contempt":{}};
+    /* time do Sunny */ "echo resonance":{sound:true},"tectonic shell":{},"calm current":{},"aqua shuriken final form":{priority:1},"sweet contempt":{},
+    /* Skordragon: o Toxic que o alvo já tem soma no dano (no motor) */ "tyrant stinger":{status:[{who:"foe",st:"tox",chance:100}]}};
   function parseMove(move){
     const name=canon(move?.name);
     const minha=DOS_LIDERES[name],inteiro=minha?"":String(move?.desc||move?.description||""),lido=inteiro.trim()&&name&&move.name!=="§"?LEITOR()?.regrasDe("golpe",{name:move.name,type:move.type,category:move.category,power:move.power,text:inteiro}):null;

@@ -302,6 +302,12 @@
       }
       if(ev.noTarget)return 500;
       // ataque físico: investida até o alvo
+      if(/^tyrant stinger$/i.test(ev.move||"")&&AFX?.ferrao){
+        const t=AFX.ferrao(field,{from,to,erra:!!ev.miss}),v=String(pos).startsWith("me")?1:-1,w=String(tpos).startsWith("foe")?1:-1;
+        monAnim(field,pos,[{transform:"none"},{transform:`translate(${-9*v}px,3px)`,offset:.35},{transform:`translate(${-11*v}px,4px)`,offset:.78},{transform:`translate(${15*v}px,-5px)`,offset:.92},{transform:"none"}],{duration:t+140,easing:"ease-in-out"});
+        if(ev.miss){setTimeout(()=>{monAnim(field,tpos,[{transform:"none"},{transform:`translate(${30*w}px,-6px)`,offset:.3},{transform:`translate(${30*w}px,0)`,offset:.7},{transform:"none"}],{duration:620,easing:"ease-out"});label(field,to,"Errou!","miss");},Math.max(0,t-230));return t+500;}
+        return t;
+      }
       if(cat==="physical"){
         const dx=(to.x-from.x)*.55,dy=(to.y-from.y)*.55,flip=String(pos).startsWith("me")?" scaleX(-1)":"";
         if(AFX)AFX.dash(field,{from,to,type:lastMove.type,conv:cv});
@@ -348,12 +354,14 @@
       }
       if(!window.hhAttackFx&&lk.frost){const f=el(l,"s-frost",{width:at.s*1.2+"px",height:at.s*1.2+"px"});anim(f,[{transform:`translate(${at.x-at.s*.6}px,${at.y-at.s*.6}px)`,opacity:0},{opacity:.9,offset:.3},{transform:`translate(${at.x-at.s*.6}px,${at.y-at.s*.6}px)`,opacity:0}],{duration:900});}
       if(big)shake(field,ev.crit?9:6);
+      if(ev.toxina&&window.hhAttackFx?.toxina){window.hhAttackFx.toxina(field,{at});
+        setTimeout(()=>{shake(field,9);label(field,{...at,y:at.y-at.s*.3},`Toxic +${ev.toxina}`,"weak");monAnim(field,pos,[{filter:"brightness(2.6) saturate(2)",transform:"none"},{filter:"brightness(1)",transform:"translateX(-6px)",offset:.3},{transform:"translateX(5px)",offset:.6},{transform:"none"}],{duration:380});},window.hhAttackFx.toxina.estouro);}
       if(ev.crit)label(field,at,"Crítico!","crit");
       else if(ev.mult>=2)label(field,at,ev.mult>=4?"Extremamente efetivo!":"Super efetivo!","super");
       else if(ev.mult>0&&ev.mult<1)label(field,at,"Pouco efetivo","weak");
       // o alvo pisca na cor do golpe
       monAnim(field,pos,[{filter:"none"},{filter:`brightness(2.2) drop-shadow(0 0 10px ${lk.glow})`},{filter:"none"},{filter:`brightness(1.8)`},{filter:"none"}],{duration:420});
-      return big?1050:900;
+      return ev.toxina?1600:big?1050:900;
     }
     if(ev.k==="heal"){aura(l,center(field,P(ev.side)),look("Grass"));label(field,center(field,P(ev.side)),"+"+ev.amount,"heal");return 800;}
     if(ev.k==="blocked"){const at=center(field,P(ev.side));shield(l,at,LOOK.Water);label(field,at,"Protegido!","weak");return 900;}

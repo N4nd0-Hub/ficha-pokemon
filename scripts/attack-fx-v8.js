@@ -344,10 +344,10 @@
   }
   heroi.prepara=preparaHeroi;
   /* Sundella: folhas desenhadas em scripts/build-sundella-fx.py, duas camadas (atrás e na frente do Pokémon) */
-  const SUN={contempt:{},escape:{}},SC={g:{e:1,w:140,h:136},p:{e:.62,w:87,h:84}};
-  function preparaSundella(){for(const n in SUN)for(const k in SC)SUN[n][k]=SUN[n][k]||foto(`assets/fx/${n}-${k}.png?v=1`);}
+  const SUN={contempt:{},escape:{},ferrao:{},toxina:{}},SC={g:{e:1,w:140,h:136},m:{e:.8,w:112,h:109},p:{e:.62,w:87,h:84}},ALTO={ferrao:1,toxina:1};
+  function preparaSundella(){for(const n in SUN)for(const k in SC)if(k!=="m"||ALTO[n])SUN[n][k]=SUN[n][k]||foto(`assets/fx/${n}-${k}.png?v=1`);}
   function folha(field,s,nome,at,ini,fim,ms,delay=0){
-    const A=P(s,at),k=s.W<240||A.s<56?"p":"g",q=SC[k],im=SUN[nome][k],n=Math.abs(fim-ini)+1,x0=Math.round(A.x-q.w/2),y0=Math.round(A.y+A.s*.42-122*q.e+3*q.e);
+    const A=P(s,at),cabe=k=>A.y+A.s*.42-119*SC[k].e>=-3,k=s.W<240||A.s<56?"p":!ALTO[nome]||cabe("g")?"g":cabe("m")?"m":"p",q=SC[k],im=SUN[nome][k],n=Math.abs(fim-ini)+1,x0=Math.round(A.x-q.w/2),y0=Math.round(A.y+A.s*.42-122*q.e+3*q.e);
     const t=document.createElement("canvas");t.className="afx8 afx8-tras";t.setAttribute("aria-hidden","true");t.width=s.W;t.height=s.H;field.appendChild(t);const tc=t.getContext("2d");
     add(s,ms,(c,p)=>{const i=ini+Math.sign(fim-ini||1)*Math.min(n-1,Math.floor(p*n));tc.clearRect(0,0,t.width,t.height);if(!im.naturalWidth)return;tc.drawImage(im,i*q.w,0,q.w,q.h,x0,y0,q.w,q.h);c.globalAlpha=1;c.drawImage(im,i*q.w,q.h,q.w,q.h,x0,y0,q.w,q.h);},delay);
     setTimeout(()=>t.remove(),delay+ms+60);
@@ -377,5 +377,17 @@
     folha(field,s,"escape",o.at,16,39,1700);return 1500;
   }
   escape.prepara=preparaSundella;
-  window.hhAttackFx={contempt,escape,heroi,raikirin,cast,impact,dash,status,styleOf};
+  /* Tyrant Stinger (folhas de scripts/build-skordragon-fx.py): a cauda sai do chão atrás do alvo e crava no quadro 13;
+     quem já estava com Toxic leva depois o estouro de farpas */
+  const FQ=66;
+  function ferrao(field,o){
+    if(RM())return 300;preparaSundella();const s=get(field);
+    if(o.erra){folha(field,s,"ferrao",o.to,0,12,13*FQ);folha(field,s,"ferrao",o.to,11,1,11*FQ,13*FQ);return 13*FQ;}
+    folha(field,s,"ferrao",o.to,0,29,30*FQ);
+    add(s,130,(c,p)=>{c.globalAlpha=.32*(1-p);c.fillStyle="#f6c0f0";c.fillRect(0,0,s.W,s.H);},13*FQ);
+    return 13*FQ;
+  }
+  function toxina(field,o){if(RM())return 0;preparaSundella();folha(field,get(field),"toxina",o.at,0,19,20*FQ,3*FQ);return 23*FQ;}
+  toxina.estouro=9*FQ;
+  window.hhAttackFx={ferrao,toxina,contempt,escape,heroi,raikirin,cast,impact,dash,status,styleOf};
 })();

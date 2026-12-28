@@ -789,7 +789,7 @@
     const events=s.events||[];
     if(initial||!B.view){const nova=!B.view;B.view=JSON.parse(JSON.stringify(s));B.view.events=[];if(events.length)pushLog(events);if(nova)abreCena(s);render(nova);
       // Domínio invocado logo na entrada: a abertura toca depois do "VS"
-      if(/sundella/i.test(JSON.stringify(Object.values(B.teams||{}).map(t=>(t||[]).map(m=>m?.name)))))window.hhAttackFx?.escape?.prepara?.();
+      if(/sundella|skordragon|tyrant stinger/i.test(JSON.stringify(Object.values(B.teams||{}).map(t=>(t||[]).map(m=>[m?.name,...(m?.moves||[]).map(x=>x?.name)])))))window.hhAttackFx?.escape?.prepara?.();
       depoisDaCena(()=>{const f=root.querySelector(".ar7-field");if(B&&f)for(const k of posList("p1").concat(posList("p2")))if(upPos(k)&&/^(raikirin|sundella)/i.test(monName(k)))try{window.hhArenaFx?.play(f,{k:"switch",side:k,to:monName(k)},{pos:posCls});}catch(e){}});
       const dom=events.find(e=>e.k==="domain"&&!e.end);if(dom)depoisDaCena(()=>setTimeout(()=>{if(B)animate(dom);},300));
       return;}
