@@ -31,7 +31,7 @@
     /* efeitos do lado (Safeguard, Mist…) e do campo inteiro (Gravity, Magic Room…), em rodadas */
     const lado=(b,s)=>{const q=b.sides[baseOf(s)];return q.lado=q.lado||{};};
     const campo=b=>b.campo=b.campo||{};
-    const LADO_FIM={salva:"O Safeguard acabou para o time de",nevoa:"A Mist se desfez no lado de",sorte:"O Lucky Chant acabou para o time de",arco:"O arco-íris sumiu do lado de",fogo:"O mar de fogo apagou no lado de",pantano:"O pântano secou no lado de"};
+    const LADO_FIM={salva:"O Safeguard acabou para o time de",nevoa:"A Mist se desfez no lado de",sorte:"O Lucky Chant acabou para o time de",arco:"O arco-íris sumiu do lado de",fogo:"O mar de fogo apagou no lado de",pantano:"O pântano secou no lado de",decreto:"O Royal Decree perdeu a força para o time de",magico:"O encanto do Magical Terrain acabou para o time de"};
     const CAMPO_FIM={gravity:"A gravidade voltou ao normal.",mud:"O Mud Sport acabou.",water:"O Water Sport acabou.",magic:"O Magic Room acabou: os itens voltam a funcionar.",wonder:"O Wonder Room acabou.",tranca:"",silencio:"Climas e Terrains podem voltar a aparecer."};
 
     /* troca temporária (tipo, Ability, atributos, golpes): volta ao normal quando sai de campo */
@@ -81,7 +81,9 @@
 
     /* ---------- Power ---------- */
     const uso=(h,n)=>{const q=h.a;q.usos=q.usos||{};return q.usos[n]||0;};
+    const enterrado=h=>key(abil(h.b,h.s).name)==="subterranean instinct"&&h.a.hv?.terra>=h.b.turn;
     const POW={
+      "tectonic ruin":(h,c)=>enterrado(h)?90:c.p,
       hex:(h,c)=>h.d.status||comatoso(h.b,h.t)?c.p*2:c.p,"infernal parade":(h,c)=>h.d.status?c.p*2:c.p,
       venoshock:(h,c)=>/psn|tox/.test(h.d.status||"")?c.p*2:c.p,"barb barrage":(h,c)=>/psn|tox/.test(h.d.status||"")?c.p*2:c.p,
       facade:(h,c)=>/psn|tox|brn|par/.test(h.a.status||"")?c.p*2:c.p,"smelling salts":(h,c)=>h.d.status==="par"?c.p*2:c.p,"wake-up slap":(h,c)=>h.d.status==="slp"||comatoso(h.b,h.t)?c.p*2:c.p,
@@ -161,7 +163,11 @@
       "sparkly swirl":h=>curaTime(h),"freezy frost":h=>{for(const x of posOf(h.b))S(h.b,x).stages=[];h.info("Todos os estágios foram zerados.");},
       fling:h=>{const it=itemOf(h.b,h.s);if(!it)return;useUpItem(h.b,h.s,h.ev,"foi arremessado");const n=key(it.name);if(/flame orb/.test(n))h.cond(h.t,"brn");else if(/toxic orb/.test(n))h.cond(h.t,"tox");else if(/light ball/.test(n))h.cond(h.t,"par");else if(/poison barb/.test(n))h.cond(h.t,"psn");else if(/kings rock|king's rock|razor fang/.test(n)&&!h.ctx.acted?.has(h.t))h.d.flinch=true;else if(baga(it))comeBaga(h,it,h.t);},
       "natural gift":h=>useUpItem(h.b,h.s,h.ev,"foi usado no golpe"),"spit up":h=>gastaEstoque(h),uproar:h=>{for(const x of posOf(h.b))if(S(h.b,x).status==="slp"){S(h.b,x).status=null;h.ev.push({k:"statusEnd",side:x,mon:Mo(h.b,x).name,st:"slp"});}},
-      "spectral thief":()=>{}, "meteor assault":()=>{}
+      "spectral thief":()=>{}, "meteor assault":()=>{},
+      /* time da Sylvana */
+      "royal decree":h=>{const D=h.b.domain;if(D?.kind!=="grass"||baseOf(D.side)!==baseOf(h.s))return;h.info(`${h.A.name} deu uma ordem à selva!`);for(const x of [h.s,h.ali()])if(x)h.cura(1/16,x,"Royal Decree");const B=h.b.sides[h.s];B.team.forEach((q,i)=>{if(!q.fainted&&!posOf(h.b).some(x=>baseOf(x)===baseOf(h.s)&&h.b.sides[x].active===i)&&q.hp<q.maxHp)q.hp=Math.min(q.maxHp,q.hp+Math.max(1,Math.floor(q.maxHp/16)));});for(const x of h.foes())h.st(x,"spe",-1);lado(h.b,h.s).decreto=2;},
+      "tectonic ruin":h=>{let n=0;if(h.b.weather){n++;h.ev.push({k:"weather",kind:h.b.weather.kind,turns:0,end:true});h.b.weather=null;}if(h.b.terrain){n++;semTerreno(h);}if(n)h.info("As camadas da terra engoliram o campo!");for(const x of posOf(h.b))if(upAt(h.b,x))h.st(x,"spe",-1,{r:2});},
+      "high noon burst":(h,c)=>{if(!c.ko&&!h.agiu(h.t)&&!abil(h.b,h.t).immune.flinch&&chance(Math.round(100*(1-.9**Math.max(1,c.hit?.hitNo||1)))))h.d.flinch=true;}
     };
     const semTipo=(h,t)=>{const ts=typesOf(h.b,h.s).filter(x=>x!==t);muda(h.b,h.s,{types:ts,origTypes:(h.A.origTypes||[]).filter(x=>x!==t)},h.ev);h.info(`${h.A.name} perdeu o tipo ${t}!`);};
     const semTerreno=h=>{if(h.b.terrain){h.ev.push({k:"terrain",kind:h.b.terrain.kind,turns:0,end:true});h.b.terrain=null;}};
@@ -201,6 +207,9 @@
       /* golpes criados para a mesa */
       "aerial tag":h=>{const f=benchOf(h.b,h.s);if(!f.length||!E.canEject(h.b,h.s))return h.fail("não tem quem entrar");h.info(`${h.A.name} tocou a mão do parceiro!`);h.ctx.trocou=h.s;E.applySwitch(h.b,h.s,f[0],h.ev);const n=Mo(h.b,h.s),m=n.moves[0];if(m&&!S(h.b,h.s).fainted&&!(m.fx?.mech?.ohko)&&key(m.name)!=="aerial tag"){S(h.b,h.s).emprestado={...m};E.useMove(h.b,h.s,-2,h.ev,h.ctx,{emprestado:true});S(h.b,h.s).emprestado=null;}return true;},
       "steadfast guard":h=>{if(h.a.hp*2<=h.a.maxHp)return h.fail("precisa estar acima de metade do HP");const n=h.a.firmeza?.n||0;if(n>=3)return h.fail("a guarda já está no máximo");h.a.firmeza={n:n+1,t:h.b.turn};return h.info(`${h.A.name} firmou a guarda: −${5*(n+1)} de dano por golpe!`);},
+      "magical terrain":h=>{if(!E.setTerrain(h.b,"misty",5,h.ev,"Magical Terrain",h.s))return true;lado(h.b,h.s).magico=5;return h.info(`Golpes Fairy do time de ${h.A.name} causam +1 dado enquanto o campo durar!`);},
+      biorelay:h=>{h.cura(1/16);h.eu("atk",1);h.eu("spd",1);h.eu("spe",h.b.terrain?.kind==="electric"?2:1);h.a.biorelay=h.b.turn+1;return h.info(`${h.A.name} guardou energia para passar adiante!`);},
+      "mossy barrier":h=>{h.a.musgo=3;h.eu("def",1);h.eu("spd",1);h.info(`${h.A.name} se cobriu de musgo!`);const x=h.ali();if(x){(h.ctx.follow=h.ctx.follow||{})[baseOf(h.s)]={s:h.s,um:1};h.info(`${h.A.name} vai entrar na frente do próximo golpe contra ${Mo(h.b,x).name}!`);}return true;},
       "mind partition":h=>{if(h.a.ultK==="mind partition")return h.fail("precisa de um turno de recarga");(h.ctx.divide=h.ctx.divide||{})[h.s]=true;return h.info(`${h.A.name} ergueu uma parede mental: o dano será dividido!`);},
       "chilly reception":h=>{E.setWeather(h.b,"snow",5,h.ev,"Chilly Reception",h.s);if(E.canEject(h.b,h.s)){h.a.eject=true;h.info(`${h.A.name} vai trocar de lugar!`);}return true;},
       "take heart":h=>{h.limpa(h.s);h.eu("spa",1);h.eu("spd",1);return true;},"jungle healing":h=>{for(const x of [h.s,h.ali()])if(x){h.cura(1/4,x);h.limpa(x);}return true;},"lunar blessing":h=>{for(const x of [h.s,h.ali()])if(x){h.cura(1/4,x);h.limpa(x);}return true;},
@@ -285,7 +294,7 @@
       tombo(b,s,move,ev,ctx){const k=key(move.name),h=H(b,s,ev,ctx);if(!/^(jump kick|high jump kick|axe kick|supercell slam)$/.test(k)||h.a.fainted)return;h.info(`${h.A.name} errou e caiu com tudo!`);h.fere(1/2,s,move.name);},
       anula(b,s,t,move,ev,ctx){if(S(b,t).sub>0||abil(b,s).breakImmune||baseOf(s)===baseOf(t)&&false)return false;const m=E.typeMult(b,s,normT(move.type));if(m===0)return false;return roda(b,t,"zera",ev,ctx,{move,fis:String(move.category).toLowerCase()==="physical"},s)===true;},
       firme(b,t,ev,ctx){const T=hab(b,t)||{},h=H(b,t,ev,ctx);if(S(b,t).raiz){h.info(`${h.A.name} está enraizado e não saiu do lugar!`);return true;}if(!T.fixo&&!T.fixoSe?.(h))return false;if(T.resistiu)T.resistiu(h);else h.say("não saiu do lugar!");return true;},
-      marcaDano(b,s,t,move,n,hit,ev){const q=S(b,t),fis=String(move.category).toLowerCase()==="physical";q.levou=(q.levou||0)+1;q.ultDano={n,perdeu:hit.lost||n,fis:fis&&key(abil(b,s).name)!=="long reach"&&!itemOf(b,s)?.pads,de:s};q.ultStatus=q.status||"";if(q.charge?.name==="Bide")q.bide=(q.bide||0)+n;if(q.segurou){q.segurou=false;roda(b,t,"segurou",ev,null,{});}},
+      marcaDano(b,s,t,move,n,hit,ev){const q=S(b,t),fis=String(move.category).toLowerCase()==="physical";q.levou=(q.levou||0)+1;if(fis&&move.fx?.contact!==false&&!itemOf(b,s)?.pads)q.contT=b.turn;q.ultDano={n,perdeu:hit.lost||n,fis:fis&&key(abil(b,s).name)!=="long reach"&&!itemOf(b,s)?.pads,de:s};q.ultStatus=q.status||"";if(q.charge?.name==="Bide")q.bide=(q.bide||0)+n;if(q.segurou){q.segurou=false;roda(b,t,"segurou",ev,null,{});}},
       metade:(b,s,t)=>!!CTX?.divide?.[t]||!abil(b,s).breakImmune&&!!hab(b,t)?.metade?.(H(b,t,[],null,s)),
       curaX:(b,s,n)=>{const x=hab(b,s)?.curaMais;return x&&b.quem===s?Math.floor(n*x):n;},
       semDano(b,s,src,ev){const k=key(abil(b,s).name);if(k!=="magic guard"&&!hab(b,s)?.semIndireto||CUSTO.test(String(src))||src==="Curse"&&!S(b,s).cursed)return false;roda(b,s,"evitou",ev,null,{});return true;},
@@ -296,7 +305,7 @@
       pioraStatus:(b,s,move,st)=>st==="brn"&&key(abil(b,s).name)==="blaze"&&S(b,s).hp*3<=S(b,s).maxHp?"dbrn":st,
       imune(b,s,t,move,ev,ctx,hit){api.tombo(b,s,move,ev,ctx);if(!S(b,t).fainted)roda(b,t,"absorveu",ev,ctx,{move,tipo:normT(move.type)},s);},
       /* efeitos do campo e dos lados, com as rodadas que faltam */
-      doCampo(b){const o=[],nm={gravity:"Gravity",magic:"Magic Room",wonder:"Wonder Room",mud:"Mud Sport",water:"Water Sport"},L={salva:"Safeguard",nevoa:"Mist",sorte:"Lucky Chant",arco:"Arco-íris",fogo:"Mar de fogo",pantano:"Pântano"};
+      doCampo(b){const o=[],nm={gravity:"Gravity",magic:"Magic Room",wonder:"Wonder Room",mud:"Mud Sport",water:"Water Sport"},L={salva:"Safeguard",nevoa:"Mist",sorte:"Lucky Chant",arco:"Arco-íris",fogo:"Mar de fogo",pantano:"Pântano",decreto:"Royal Decree",magico:"Magical Terrain"};
         for(const k in nm)if(b.campo?.[k]>0)o.push({n:nm[k],t:b.campo[k]});for(const s of ["p1","p2"]){for(const k in L)if(b.sides[s].lado?.[k]>0)o.push({n:L[k],t:b.sides[s].lado[k],s});for(const f of b.sides[s].futuro||[])o.push({n:f.nome,t:f.n,s});}return o;},
       /* conta sem usar o golpe: Power do momento e se ele falharia. O computador e o botão do golpe usam. */
       previa(b,s,t,m){const h=H(b,s,[],{},t),k=key(m.name),st=String(m.category||"").toLowerCase()==="status";let p=Number(m.power)||0,falha="";
@@ -305,7 +314,7 @@
         return {power:Math.round(p),falha,vale:st&&ST[k]?vale(h,k):null};},
       /* selos que a tela mostra ao lado do Pokémon */
       selos(b,s){const q=S(b,s),o=[],p=(c,t)=>{if(c)o.push(t);};
-        p(q.firmeza,`Steadfast Guard −${5*(q.firmeza?.n||0)}`);p(q.anel,"Aqua Ring");p(q.raiz,"Ingrain");p(q.aperto,q.aperto?.nome);p(q.preso||q.semSaida,"Sem fuga");p(q.amor,"Attract");p(q.semCura>0,"Heal Block");p(q.semSom>0,"Throat Chop");p(q.salgado,"Salt Cure");p(q.xarope>0,"Syrup Bomb");p(q.pesadelo,"Nightmare");p(q.embargo>0,"Embargo");p(q.tormento,"Torment");p(q.ima>0,"Flutuando");p(q.alcatrao,"Tar Shot");p(q.estoque>0,`Stockpile ${q.estoque}`);p(q.carregado>0,"Charged");p(q.mira>0,"Lock-On");return o;},ST,POW,HIT,FALHA,H,roda,lado,campo,forma,muda,desfaz,daAb,fixaAb,peso,baga,comeBaga,marcaEst,sorteia,comatoso,transforma,prende,
+        p(q.firmeza,`Steadfast Guard −${5*(q.firmeza?.n||0)}`);p(q.anel,"Aqua Ring");p(q.musgo>0,`Mossy Barrier (${q.musgo})`);p(q.hv?.terra>=b.turn,"Enterrado");p(q.raiz,"Ingrain");p(q.aperto,q.aperto?.nome);p(q.preso||q.semSaida,"Sem fuga");p(q.amor,"Attract");p(q.semCura>0,"Heal Block");p(q.semSom>0,"Throat Chop");p(q.salgado,"Salt Cure");p(q.xarope>0,"Syrup Bomb");p(q.pesadelo,"Nightmare");p(q.embargo>0,"Embargo");p(q.tormento,"Torment");p(q.ima>0,"Flutuando");p(q.alcatrao,"Tar Shot");p(q.estoque>0,`Stockpile ${q.estoque}`);p(q.carregado>0,"Charged");p(q.mira>0,"Lock-On");return o;},ST,POW,HIT,FALHA,H,roda,lado,campo,forma,muda,desfaz,daAb,fixaAb,peso,baga,comeBaga,marcaEst,sorteia,comatoso,transforma,prende,
       /* pode agir? */
       impedido(b,s,ev,ctx,mv){
         const q=S(b,s),m=Mo(b,s);q.exposto=false;
@@ -404,6 +413,8 @@
         com(s,"","atk",h);com(t,"","def",H(b,t,[],null,s));
         const al=allyOf(b,s);if(al&&upAt(b,al))com(al,"","atkAli",H(b,al,[],null,t));const ta=allyOf(b,t);if(ta&&upAt(b,ta)&&ta!==s)com(ta,"","defAli",H(b,ta,[],null,s));
         if(k==="hydro steam"&&b.weather?.kind==="sun")q(1,"Hydro Steam: sem a penalidade do Sol");
+        {const L=b.sides[baseOf(s)].lado||{};if(tipo==="Fairy"&&L.decreto>0)c.q(1,"Royal Decree");if(tipo==="Fairy"&&L.magico>0&&b.terrain?.kind==="misty")c.q(1,"Magical Terrain");}
+        if(k==="tectonic ruin"){const n=(b.weather?1:0)+(b.terrain?1:0);if(n)c.q(n,"Tectonic Ruin");}
         // Grease Kick: acertou antes do alvo agir, +1 dado; em Swagger Mode, +2
         if(k==="grease kick"&&!move.zBase&&!h.agiu(t))c.q(h.a.swagger>0?2:1,"Grease Kick");
         doGolpe(move,"atk",H(b,s,[],null,t),{...c,q:n=>n&&q(n,`${move.name} ${n>0?"+":"−"}${Math.abs(n)} QD`),step:n=>step(n,move.name),flat:n=>flat(n,move.name)});
@@ -418,7 +429,7 @@
       },
       precisao(b,s,t,move,ctx){let n=roda(b,s,"prec",[],ctx,{move,k:key(move.name),tipo:normT(move.type),fis:String(move.category).toLowerCase()==="physical",status:String(move.category).toLowerCase()==="status"},t)||0;n+=doGolpe(move,"prec",H(b,s,[],ctx,t),{move,k:key(move.name),tipo:normT(move.type)})||0;n-=roda(b,t,"eva",[],ctx,{move,k:key(move.name),tipo:normT(move.type),status:String(move.category).toLowerCase()==="status"},s)||0;if(b.campo?.gravity>0)n+=20;return n;},
       certeiro:(b,s,t)=>S(b,s).mira>0||S(b,t).teleci>0||S(b,t).exposto||[s,t].some(x=>key(abil(b,x).name)==="no guard"),
-      margem:(b,s,move,t)=>(doGolpe(move,"margem",H(b,s,[],null,t),{move,k:key(move.name)})||0)+(roda(b,s,"margem",[],null, {move,k:key(move.name)},t)||0),
+      margem:(b,s,move,t)=>(key(move.name)==="high noon burst"?5:0)+(doGolpe(move,"margem",H(b,s,[],null,t),{move,k:key(move.name)})||0)+(roda(b,s,"margem",[],null, {move,k:key(move.name)},t)||0),
       /* chance do efeito secundário */
       chanceSec(b,s,t,n,quem){if(n>=100||quem==="self"&&n>=100)return n;const ab=key(abil(b,s).name);if(ab==="serene grace")n=Math.min(60,Math.max(n,n+20));if(b.sides[baseOf(s)].lado?.arco>0)n=Math.min(100,n*2);const g=hab(b,t)?.menosSec;if(g&&quem!=="self"&&!abil(b,s).breakImmune)n=Math.max(0,n-g);return n;},
       semSec(b,s,t,move,ev){if(b.semSec===b.golpe&&b.golpe)return true;if(abil(b,s).breakImmune)return false;
@@ -489,7 +500,7 @@
       },
       sai(b,s,ev){const q=S(b,s);if(!q.fainted)roda(b,s,"sai",ev,null,{});desfaz(b,s);if(q.forma&&q.formaBase&&!HAB[key(Mo(b,s).ability||"")]?.guardaForma){const m=Mo(b,s),f=q.formaBase;b.teams[s][b.sides[s].active]={...m,stats:f.stats,types:f.types,origTypes:f.origTypes,name:f.name,img:f.img};q.forma="";}},
       /* tudo que some ao sair de campo */
-      zera(q){for(const k of ["amor","preso","aperto","anel","raiz","semSaida","semSom","semCura","salgado","xarope","raiva","exposto","tormento","selo","embargo","visto","mira","teleci","ima","foco","rancor","pesadelo","alcatrao","estoque","furia","carregado","transformado","emprestado","derrubado","antesFalha","ultK","hv","ht","semSecAgora","critAgora","multAgora","golpeK","perfura","furaX","hitNo","bide","segurou","comGas","pesou","firmeza","resid","corteX","corr","tc","farol","apito","mumia","abVolta"])if(k in q)q[k]=null;},
+      zera(q){for(const k of ["amor","preso","aperto","anel","musgo","biorelay","contT","raiz","semSaida","semSom","semCura","salgado","xarope","raiva","exposto","tormento","selo","embargo","visto","mira","teleci","ima","foco","rancor","pesadelo","alcatrao","estoque","furia","carregado","transformado","emprestado","derrubado","antesFalha","ultK","hv","ht","semSecAgora","critAgora","multAgora","golpeK","perfura","furaX","hitNo","bide","segurou","comGas","pesou","firmeza","resid","corteX","corr","tc","farol","apito","mumia","abVolta"])if(k in q)q[k]=null;},
       pesaItem(b,s){return b.campo?.magic>0||S(b,s).embargo>0||key(Mo(b,s).abil?.name||"")==="klutz";},
       perdeuItem(b,s,ev,it){const q=S(b,s);if(baga(it))q.comeuBaga=true;roda(b,s,"item",ev,null, {it,baga:baga(it)});const al=allyOf(b,s);if(al&&upAt(b,al))roda(b,al,"itemAli",ev,null, {it,de:s});},
       semBaga(b,s){return foesOf(b,s).some(x=>upAt(b,x)&&/^(unnerve|as one.*)$/.test(key(abil(b,x).name)));},
@@ -497,7 +508,7 @@
       /* fim da rodada de cada Pokémon */
       fim(b,s,ev){
         const q=S(b,s),m=Mo(b,s),h=H(b,s,ev,{});b.quem=null;
-        if(q.anel)h.cura(1/16,s,"Aqua Ring");if(q.raiz)h.cura(1/16,s,"Ingrain");
+        if(q.anel)h.cura(1/16,s,"Aqua Ring");if(q.musgo>0){q.musgo--;h.cura(1/16,s,"Mossy Barrier");}if(q.raiz)h.cura(1/16,s,"Ingrain");
         if(q.aperto){if(!upAt(b,q.aperto.por)||b.sides[q.aperto.por].active!==q.aperto.idx)q.aperto=null;else{hurt(b,s,Math.max(1,Math.floor(q.maxHp*E.part(b,s)/16)),ev,q.aperto.nome,true);q.aperto.n--;if(q.aperto.n<=0){q.aperto=null;h.info(`${m.name} se soltou!`);}}if(q.fainted)return;}
         if(q.preso?.polvo&&api.preso(b,s)){h.st(s,"def",-1,{src:"Octolock"});h.st(s,"spd",-1,{src:"Octolock"});}
         if(q.salgado){hurt(b,s,Math.max(1,Math.floor(q.maxHp*E.part(b,s)/(typesOf(b,s).some(t=>t==="Water"||t==="Steel")?4:8))),ev,"Salt Cure",true);if(q.fainted)return;}
@@ -538,7 +549,7 @@
         grudge:hp<.3?50:3,spite:h.d.lastIdx>=0&&!h.d.disable?60:0,torment:h.d.tormento?0:35,imprison:h.a.selo?0:15,"heal block":h.d.semCura>0?0:25,nightmare:h.d.status==="slp"&&!h.d.pesadelo?150:0,"tar shot":h.d.alcatrao?0:50,"guard split":15,"power split":15,"speed swap":effStat(h.b,h.t,"spe")>effStat(h.b,h.s,"spe")*1.3?60:0,"power trick":0,"power shift":0,
         "guard swap":0,"power swap":0,"heart swap":sobe(h.d)-sobe(h.a)>1?150:0,"psych up":sobe(h.d)-sobe(h.a)>1?140:0,"topsy-turvy":sobe(h.d)>1?160:0,"psycho shift":h.a.status&&!h.d.status?150:0,stockpile:(h.a.estoque||0)<3?90:0,swallow:h.a.estoque&&hp<.6?180:0,"flower shield":0,rototiller:typesOf(h.b,h.s).includes("Grass")&&bom?130:0,"venom drench":/psn|tox/.test(h.d.status||"")?110:0,captivate:40,
         "strength sap":hp<.7?220:40,coaching:ali?120:0,"aromatic mist":ali?60:0,decorate:ali?140:0,"gear up":0,"magnetic flux":0,"spicy extract":5,"clangorous soul":bom&&hp>.7?190:0,"fillet away":bom&&hp>.8?190:0,"heal pulse":(ali?S(h.b,h.ali()).hp/S(h.b,h.ali()).maxHp:hp)<.5?220:0,"floral healing":(ali?S(h.b,h.ali()).hp/S(h.b,h.ali()).maxHp:hp)<.5?220:0,"jungle healing":hp<.6||h.a.status?170:0,"lunar blessing":hp<.6||h.a.status?170:0,
-        "chilly reception":45,"aerial tag":40,"steadfast guard":hp>.6&&(h.a.firmeza?.n||0)<3?80:0,"mind partition":h.a.ultK==="mind partition"?0:40};
+        "chilly reception":45,biorelay:bom&&!(h.a.biorelay>=h.b.turn)?165:15,"mossy barrier":h.a.musgo>0?5:hp>.25?120:40,"magical terrain":h.b.terrain?.kind==="misty"?0:85,"aerial tag":40,"steadfast guard":hp>.6&&(h.a.firmeza?.n||0)<3?80:0,"mind partition":h.a.ultK==="mind partition"?0:40};
       return T[k]??T[k.replace(/-/g," ")]??15;
     }
     function vida(b,s,ev,ctx,de){if(!S(b,s).fainted)roda(b,s,"vida",ev,ctx||{}, {de,r:S(b,s).hp/S(b,s).maxHp},de||undefined);}

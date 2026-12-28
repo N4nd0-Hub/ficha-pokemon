@@ -283,6 +283,13 @@
     if(opt?.ability){f.ability=opt.ability;f.abilityText=opt.abilityText||"";}if(opt?.item)f.item=opt.item;if(opt?.tera)f.gimmick={teraType:opt.tera};
     return f;
   }
+  /* Fakemon de Líder (fakemon-lideres-v8.js): Base Stats próprios, Nature com +Nível no atributo dela (com "fiel", no nível da ficha original usa os atributos dela), golpes oficiais e próprios */
+  async function makeCustom(D,level,bonus=0,moves=null,opt=null){
+    const build=BUILDS[opt?.build||D.build]?opt?.build||D.build:"bruiser",fiel=opt?.fiel&&level===D.nv&&D.ficha,stats=fiel?{...D.ficha}:distribute(D.base,level,bonus,build).stats;if(D.plus&&!fiel)stats[D.plus]+=level;
+    const L=await Promise.all((moves||D.um).map(m=>typeof m==="string"?get("move/"+m).then(moveOf):{...m}));
+    return {name:D.name,apiName:"",level,types:[...D.types],stats,maxHp:stats.hp,ability:D.ability,abilityText:D.abilityText||opt?.abilityText||"",img:D.img,sprite:D.img,moves:L,build:BUILDS[build].label,nature:D.nature,dex:0,
+      bst:Object.values(D.base).reduce((a,b)=>a+b,0),rarity:"veryrare",special:"",shiny:false,...(opt?.item?{item:opt.item}:{})};
+  }
   async function foeFrom(p,level,bonus,chosen){
     const base={};p.stats.forEach(s=>{base[STAT_KEY[s.stat.name]]=s.base_stat;});
     const build=BUILDS[chosen.build]?chosen.build:pick(Object.keys(BUILDS));
@@ -411,5 +418,5 @@
     return extra({kind:"move",idx:0});
   }
 
-  root.hhArenaSurvival={makeWave,waveInfo,distribute,describe,choose,BUILDS,REGIONS,regionInfo,makeRegionWave,typePool,makeWild,makeSpecies,rarityOf};
+  root.hhArenaSurvival={makeWave,waveInfo,distribute,describe,choose,BUILDS,REGIONS,regionInfo,makeRegionWave,typePool,makeWild,makeSpecies,makeCustom,rarityOf};
 })(window);

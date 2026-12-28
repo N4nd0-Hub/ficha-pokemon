@@ -768,7 +768,7 @@
       if(dice<=0&&!critFixed)dice=1;
       const rolls=roll(dice);
       let total=Math.max(1,sum(rolls)+fixed+critFixed-defFixed);
-      total=finalMods(b,atkSide,cat,physical,total+(ex.flat||0),notes,mult);
+      total=finalMods(b,atkSide,cat,physical,total+(ex.flat||0),notes,mult,move);
       ev.dice=(ev.dice||0)+dice;ev.rolls=[...(ev.rolls||[]),...rolls];ev.fixed=(ev.fixed||0)+fixed+critFixed-defFixed;
       if(notes.length)ev.notes=[...new Set([...(ev.notes||[]),...notes])];
       return total;
@@ -855,7 +855,7 @@
     }
     // couraça inteira (Battle Armor): só o primeiro golpe físico da batalha
     const plateUp=(b,x,physical)=>physical&&abil(b,x).plate&&!activeState(b,x).used.plate&&!(activeState(b,x).sub>0);
-    function finalMods(b,atkSide,cat,physical,total,notes,mult){
+    function finalMods(b,atkSide,cat,physical,total,notes,mult,move){
       const aS=activeState(b,atkSide),dS=activeState(b,other(atkSide));
       {const DA=abil(b,other(atkSide));if(DA.neutralGuard&&mult===1){total=Math.max(1,Math.floor(total*DA.neutralGuard));notes.push(`${DA.name} ×${+DA.neutralGuard.toFixed(2)}`);}}
       if(physical&&aS.status==="dbrn"){total=Math.max(1,Math.floor(total/2));notes.push("Deep Burn ½");}
@@ -865,7 +865,7 @@
       {const dA=abil(b,other(atkSide));if(X.metade(b,atkSide,other(atkSide))){total=Math.max(1,Math.floor(total/2));notes.push(`${dA.name} ½`);}}
       if(aS.corteX){total=Math.max(1,Math.floor(total*aS.corteX));notes.push(`${abil(b,other(atkSide)).name} ×${+aS.corteX.toFixed(2)}`);}
       if(aS.furaX){total=Math.max(1,Math.floor(total*aS.furaX));notes.push(`${abil(b,atkSide).name} ×${aS.furaX}`);}
-      const F=key(abil(b,atkSide).name)==="infiltrator"?{}:b.sides[other(atkSide)].field;
+      const F=key(abil(b,atkSide).name)==="infiltrator"||key(move.name)==="tectonic ruin"&&key(abil(b,atkSide).name)==="subterranean instinct"&&activeState(b,atkSide).hv?.terra>=b.turn?{}:b.sides[other(atkSide)].field;
       if(physical&&(F.reflect>0||F.veil>0)){total=Math.max(1,Math.floor(total/2));notes.push(F.veil>0?"Aurora Veil ½":"Reflect ½");}
       else if(!physical&&(F.light>0||F.veil>0)){total=Math.max(1,Math.floor(total/2));notes.push(F.veil>0?"Aurora Veil ½":"Light Screen ½");}
       return total;
@@ -939,7 +939,7 @@
       total+=hiA-hiD;
       if(hiA>0){ex.notes.push(`${physical?"Attack":"Sp.Atk"} ${offV}: +${hiA} fixo`);ev.statPlus=hiA;}
       if(hiD>0){ex.notes.push(`${physical?"Defense":"Sp.Def"} ${defV}: −${hiD} fixo`);ev.statCut=hiD;}
-      total=Math.max(1,finalMods(b,atkSide,cat,physical,total,ex.notes,mult));
+      total=Math.max(1,finalMods(b,atkSide,cat,physical,total,ex.notes,mult,move));
       if(stab)ex.notes.unshift(`STAB +${stab} QD`);
       ev.stab=stab>0;ev.qd=qd;ev.count=count;ev.extra=extra;ev.level=level;ev.gap=gap;ev.offQ=offQ;ev.defQ=defQ;
       ev.expr=`${QD_SIDES[qd].map(x=>`${count}d${x}`).join("+")}${extra?` +${extra}d6`:""}${level?` +${level}`:""}`;
@@ -1303,6 +1303,7 @@
         else if(H.max===10)hits=ev.critKind==="natural"?10:Math.max(H.min,Math.ceil(H.max/2));
         else hits=H.min+Math.floor(rand()*(H.max-H.min+1));
         // Power que cresce a cada acerto (Triple Axel/Kick): usa a soma
+        if(k==="high noon burst"&&(aS.contT===b.turn||aS.contT===b.turn-1))hits=Math.min(7,hits+1);
         if(H.perHit){const per=H.perHit.slice(0,hits);power=Math.round(per.reduce((x,y)=>x+y,0)/hits);}
       }
       if(fx.hits&&hits>1&&hits<10&&A.abil.pinch===normT(move.type)&&A.abil.pinch==="Bug"&&aS.hp*3<=aS.maxHp)hits++;
@@ -1313,8 +1314,9 @@
           if(tS.fainted)break;
           const h={k:"hit",side:tSide,crit,hitNo:i+1,of:hits};
           aS.hitNo=i+1;
-          const pw=per?.[i]??(per?power:power);
-          let a=b.damage==="matrix"?matrixDamage(b,s,move,h,{crit,critKind:ev.critKind,power:per?per[i]:power,hits:1,follow:i>0}):damage(b,s,move,h,{crit,critKind:ev.critKind,power:per?per[i]:power});
+          const pw=per?.[i]??(per?power:power),mvI=k==="high noon burst"&&i%2?{...move,type:"Fire"}:move;if(mvI!==move)h.type="Fire";
+          let a=b.damage==="matrix"?matrixDamage(b,s,mvI,h,{crit,critKind:ev.critKind,power:per?per[i]:power,hits:1,follow:i>0}):damage(b,s,mvI,h,{crit,critKind:ev.critKind,power:per?per[i]:power});
+          if(h.immune&&k==="high noon burst"){h.amount=0;h.hp=tS.hp;events.push(h);continue;}
           if(h.immune){h.amount=0;h.hp=tS.hp;events.push(h);if(h.guard)wonderBack(b,s,tSide,events);
             const ab=abil(b,tSide);const mt=normT(move.type);
             if(ab.absorb?.[mt])heal(b,tSide,Math.ceil(tS.maxHp*ab.absorb[mt]/100),events,ab.name);
@@ -1500,7 +1502,7 @@
         if(M.foeStages&&!tS.fainted)M.foeStages.forEach(x=>addStage(b,tSide,x.stat,x.n,events,{src:move.name,fromFoe:true}));
         if(!canEject(b,s))return M.foeStages?true:fail("não tem quem entrar");
         if(M.shedTail){const cost=Math.ceil(aS.maxHp/2);if(aS.hp<=cost)return fail("não tem HP suficiente");hurt(b,s,cost,events,"Shed Tail");side.passSub=Math.floor(aS.maxHp/4);}
-        if(M.baton)aS.baton=true;
+        if(M.baton){aS.baton=true;aS.batonBio=aS.biorelay>=b.turn;}
         aS.eject=true;say(`${A.name} vai trocar de lugar${M.baton?" passando os estágios":""}!`);return true;
       }
       return false;
@@ -1709,6 +1711,7 @@
       {const m=activeMon(b,s),q=activeState(b,s);if(m.abil?.heroi&&!q.heroi&&!q.fainted&&q.hp>0&&RULES.HEROI.serve(m))q.heroiVem=true;}
       const side=b.sides[s];
       if(!side.needSwitch&&!activeState(b,s).fainted)for(const x of foesOf(b,s))if(upAt(b,x))X.roda(b,x,"inimSai",events,null,{em:s},s);
+      const bast=activeState(b,s).baton?(key(abil(b,s).name)==="current bloom"?1:0)+(activeState(b,s).batonBio?1:0):0;
       X.sai(b,s,events);
       const fromMs=activeState(b,s);
       const from=activeMon(b,s).name,tired=!fromMs.fainted&&fromMs.hp>0;
@@ -1723,6 +1726,7 @@
         if(side.passSub){ns.sub=side.passSub;side.passSub=0;events.push({k:"info",text:`${activeMon(b,s).name} recebeu o substituto!`});}}
       viraHeroi(b,s,events);
       onEnter(b,s,events,false);
+      if(bast&&!activeState(b,s).fainted)heal(b,s,Math.max(1,Math.floor(activeState(b,s).maxHp*bast/16)),events,"Baton Pass");
       // Terra Partida: quem trocou (sem ser por desmaio) paga 1/8 do HP Máximo
       {const D=b.domain;if(D?.switchHurt&&tired&&!domAlly(b,s)&&!activeState(b,s).fainted){events.push({k:"info",text:`O chão se abriu embaixo de ${activeMon(b,s).name}!`});hurt(b,s,Math.max(1,Math.floor(activeState(b,s).maxHp*D.switchHurt)),events,D.name);}}
     }
@@ -1833,6 +1837,7 @@
       const F=ctx.follow?.[opp(baseOf(s))];if(!b.dbl||!F||!upAt(b,F.s)||emArea(b,mv))return null;
       if(F.powder&&(typesOf(b,s).includes("Grass")||abil(b,s).immune.powder||itemOf(b,s)?.goggles))return null;
       if(/^(stalwart|propeller tail)$/.test(key(abil(b,s).name))||key(mv?.name)==="snipe shot")return null;
+      if(F.um){if(F.de&&F.de!==s)return null;F.de=s;}
       return F.s;
     }
     function targetsOf(b,s,move){
