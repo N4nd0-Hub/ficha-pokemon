@@ -239,7 +239,7 @@
     "trick":{swapItems:true},"switcheroo":{swapItems:true},"thief":{stealItem:true},"covet":{stealItem:true},
     "roar":{phaze:true},"whirlwind":{phaze:true},"dragon tail":{phaze:true},"circle throw":{phaze:true},
     "u-turn":{pivot:true},"volt switch":{pivot:true},"flip turn":{pivot:true},"teleport":{pivot:true},
-    "parting shot":{pivot:true,foeStages:[{stat:"atk",n:-1},{stat:"spa",n:-1}]},"baton pass":{pivot:true,baton:true},"shed tail":{pivot:true,shedTail:true},
+    "parting shot":{pivot:true,foeStages:[{stat:"atk",n:-1},{stat:"spa",n:-1}]},"sweet contempt":{pivot:true,foeStages:[{stat:"def",n:-1},{stat:"spd",n:-1}]},"baton pass":{pivot:true,baton:true},"shed tail":{pivot:true,shedTail:true},
     "sleep talk":{sleepTalk:true},"snore":{snore:true},"wish":{wish:true},
     // campo
     "trick room":{trickRoom:true},"tailwind":{tailwind:true},"reflect":{screen:"reflect"},"light screen":{screen:"light"},"aurora veil":{screen:"veil"},
@@ -292,9 +292,9 @@
   /* textos do GM: arena-leitor-v8.js lê o que os padrões daqui não alcançam */
   const LEITOR=()=>typeof module!=="undefined"&&module.exports?require("./arena-leitor-v8.js"):(typeof window!=="undefined"?window:globalThis).hhLeitor;
   const propria=k=>!!(SPECIAL[k]||OFFICIAL[k]||DOMAINS[k]||CONVERT[k]||FORCA[k]||CORRIGE[k]||/^(protosynthesis|quark drive|adaptability|technician|tough claws|mega launcher|contrary|simple)$/.test(k));
-  /* golpes dos times dos Líderes: a regra está em arena-efeitos-v8.js, o texto não é lido */
+  /* golpes próprios de Elysius: a regra está em arena-efeitos-v8.js, o texto não é lido */
   const DOS_LIDERES={"royal decree":{},"magical terrain":{},"tectonic ruin":{},biorelay:{},"high noon burst":{hits:{min:2,max:6}},"mossy barrier":{priority:2},
-    /* time do Sunny */ "echo resonance":{sound:true},"tectonic shell":{},"calm current":{},"aqua shuriken final form":{priority:1}};
+    /* time do Sunny */ "echo resonance":{sound:true},"tectonic shell":{},"calm current":{},"aqua shuriken final form":{priority:1},"sweet contempt":{}};
   function parseMove(move){
     const name=canon(move?.name);
     const minha=DOS_LIDERES[name],inteiro=minha?"":String(move?.desc||move?.description||""),lido=inteiro.trim()&&name&&move.name!=="§"?LEITOR()?.regrasDe("golpe",{name:move.name,type:move.type,category:move.category,power:move.power,text:inteiro}):null;
@@ -694,7 +694,7 @@
     const a=emptyAbility(name);
     const nm=key(name);
     let T=String(text||"");
-    if(/^(subterranean instinct|current bloom|thorn recoil|rooted harmony|skycurrent flow|steam veil|perfect forme)$/.test(nm))T=""; // regra inteira em arena-habilidades-v8.js
+    if(/^(subterranean instinct|current bloom|thorn recoil|rooted harmony|skycurrent flow|steam veil|perfect forme|sweet escape)$/.test(nm))T=""; // regra inteira em arena-habilidades-v8.js
     if(nm&&T.trim()&&!propria(nm)){const q=LEITOR()?.regrasDe("ability",{name,text:T});if(q){T=q.texto;if(q.regras.length){a.leitor=q.regras;const E=q.regras.flatMap(r=>r.q?[]:r.ef);if(E.some(e=>e.k==="furaAb"))a.breakImmune=true;if(E.some(e=>e.k==="imFlinch"))a.immune.flinch=true;if(E.some(e=>e.k==="semDreno"))a.immune.drain=true;}}}
     if(nm==="protosynthesis"||nm==="quark drive")return parseParadox(a,nm,T);
     // Domínios (exclusivos dos Pokémon Apex): o motor cuida de tudo, o texto não é lido

@@ -454,7 +454,10 @@
         const r=roda(b,s,"baixa",ev,null, {stat,n,src},b.quem&&baseOf(b.quem)!==baseOf(s)?b.quem:undefined);if(r===false)return false;
         const al=allyOf(b,s);if(al&&upAt(b,al)&&roda(b,al,"baixaAli",ev,null, {stat,n,src,em:s})===false)return false;return true;
       },
-      caiu(b,s,stat,n,src,ev){S(b,s).caiu=b.turn;roda(b,s,"caiu",ev,null, {stat,n,src});},
+      caiu(b,s,stat,n,src,ev){S(b,s).caiu=b.turn;
+        // Sweet Escape: baixou um atributo inimigo → guarda +1 para quem entrar depois (1 por rodada, até 2)
+        {const x=b.quem;if(x&&baseOf(x)!==baseOf(s)&&key(abil(b,x).name)==="sweet escape"){const v=S(b,x).hv=S(b,x).hv||{};if(v.doceT!==b.turn&&(v.doce||0)<2){v.doceT=b.turn;v.doce=(v.doce||0)+1;H(b,x,ev,null).say("deixou um presente para quem vier depois!");}}}
+        roda(b,s,"caiu",ev,null, {stat,n,src});},
       subiu(b,s,stat,n,src,ev,rounds){roda(b,s,"subi",ev,null,{stat,n});if(b.copiando)return;b.copiando=true;try{for(const x of foesOf(b,s))if(upAt(b,x))roda(b,x,"subiuInim",ev,null, {stat,n,src,rounds},s);}finally{b.copiando=false;}},
       /* depois do golpe */
       acertou(b,s,t,move,hit,n,ctx,ev,fainted){
@@ -496,7 +499,7 @@
       /* prioridade a mais */
       prio(b,s,mv){const c={move:mv,k:key(mv.name),tipo:normT(mv.type),status:String(mv.category||"").toLowerCase()==="status"};return roda(b,s,"prio",[],null,c)||0;},
       preso(b,s){
-        const q=S(b,s);if(typesOf(b,s).includes("Ghost")||/shed shell/i.test(itemOf(b,s)?.name||""))return false;
+        const q=S(b,s);if(key(abil(b,s).name)==="sweet escape"||typesOf(b,s).includes("Ghost")||/shed shell/i.test(itemOf(b,s)?.name||""))return false;
         if(q.preso&&upAt(b,q.preso.por)&&b.sides[q.preso.por].active===q.preso.idx)return true;if(q.aperto&&upAt(b,q.aperto.por)&&b.sides[q.aperto.por].active===q.aperto.idx)return true;
         if(q.raiz||q.semSaida||q.furia||b.campo?.tranca>0)return true;if(key(abil(b,s).name)==="run away"&&!(q.hb?.fuga))return false;
         return foesOf(b,s).some(x=>upAt(b,x)&&hab(b,x)?.prende?.(H(b,x,[],null,s),{s}));
