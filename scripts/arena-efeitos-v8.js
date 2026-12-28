@@ -278,10 +278,16 @@
       liga(c){CTX=c;},semTempo:b=>temNo(b,"semTempo"),
       tem(b,s,g){const v=hab(b,s)?.[g];return typeof v==="function"?v(H(b,s,[],null)):v||false;},
       miraInim:k=>MIRA.has(k),baga,
+      semContato:(b,s)=>key(abil(b,s).name)==="long reach"||!!hab(b,s)?.semContato,
+      /* limite de dano por golpe e golpe anulado, escritos no texto da Ability */
+      segura1(b,s,t,move,n,hit,ctx){const T=hab(b,t);if(!(n>0)||!T||!(T.teto||T.escudo)||abil(b,s).breakImmune||S(b,t).sub>0)return n;const h=H(b,t,[],ctx,s),c={move,k:key(move.name),tipo:normT(move.type),fis:String(move.category).toLowerCase()==="physical",mult:hit.mult,crit:!!hit.crit,hit};
+        if(T.escudo?.(h,c)){hit.notes=[...(hit.notes||[]),`${abil(b,t).name}: sem dano`];return 0;}
+        const f=T.teto?.(h)||0,mx=f?Math.max(1,Math.floor(S(b,t).maxHp*f)):0;if(mx&&n>mx){hit.notes=[...(hit.notes||[]),`${abil(b,t).name}: no máximo ${mx}`];return mx;}return n;},
       trava(b,s,stat,n,src,foe,ev){
         if(n<0&&foe&&api.baixa(b,s,stat,n,src,ev,b.sides[s].active)===false)return true;
         if(n<0&&!foe&&roda(b,s,"baixaPropria",ev,null,{stat,n,src})===false)return true;
         if(n>0&&roda(b,s,"sobe",ev,null,{stat,n,src})===false){ev.push({k:"info",text:`${Mo(b,s).name} não pode ter ${LAB[stat]} aumentada!`});return true;}
+        if(n>0&&foesOf(b,s).some(x=>upAt(b,x)&&hab(b,x)?.travaAum)){ev.push({k:"info",text:`${Mo(b,s).name} não consegue aumentar os atributos!`});return true;}
         if(n>0&&stat==="acc")for(const x of foesOf(b,s))if(upAt(b,x)&&roda(b,x,"sobeInim",ev,null,{stat,n,src})===false){H(b,x,ev,null).say("impediu o aumento de Accuracy!");return true;}
         return false;},
       semStatus(b,s,st){
@@ -299,7 +305,7 @@
       tombo(b,s,move,ev,ctx){const k=key(move.name),h=H(b,s,ev,ctx);if(!/^(jump kick|high jump kick|axe kick|supercell slam)$/.test(k)||h.a.fainted)return;h.info(`${h.A.name} errou e caiu com tudo!`);h.fere(1/2,s,move.name);},
       anula(b,s,t,move,ev,ctx){if(S(b,t).sub>0||abil(b,s).breakImmune||baseOf(s)===baseOf(t)&&false)return false;const m=E.typeMult(b,s,normT(move.type));if(m===0)return false;return roda(b,t,"zera",ev,ctx,{move,fis:String(move.category).toLowerCase()==="physical"},s)===true;},
       firme(b,t,ev,ctx){const T=hab(b,t)||{},h=H(b,t,ev,ctx);if(S(b,t).raiz){h.info(`${h.A.name} está enraizado e não saiu do lugar!`);return true;}if(!T.fixo&&!T.fixoSe?.(h))return false;if(T.resistiu)T.resistiu(h);else h.say("não saiu do lugar!");return true;},
-      marcaDano(b,s,t,move,n,hit,ev){const q=S(b,t),fis=String(move.category).toLowerCase()==="physical";q.levou=(q.levou||0)+1;if(fis&&move.fx?.contact!==false&&!itemOf(b,s)?.pads)q.contT=b.turn;q.ultDano={n,perdeu:hit.lost||n,fis:fis&&key(abil(b,s).name)!=="long reach"&&!itemOf(b,s)?.pads,de:s};q.ultStatus=q.status||"";if(q.charge?.name==="Bide")q.bide=(q.bide||0)+n;if(q.segurou){q.segurou=false;roda(b,t,"segurou",ev,null,{});}},
+      marcaDano(b,s,t,move,n,hit,ev){const q=S(b,t),fis=String(move.category).toLowerCase()==="physical";q.levou=(q.levou||0)+1;if(fis&&move.fx?.contact!==false&&!itemOf(b,s)?.pads)q.contT=b.turn;q.ultDano={n,perdeu:hit.lost||n,fis:fis&&!api.semContato(b,s)&&!itemOf(b,s)?.pads,de:s};q.ultStatus=q.status||"";if(q.charge?.name==="Bide")q.bide=(q.bide||0)+n;if(q.segurou){q.segurou=false;roda(b,t,"segurou",ev,null,{});}},
       metade:(b,s,t)=>!!CTX?.divide?.[t]||!abil(b,s).breakImmune&&!!hab(b,t)?.metade?.(H(b,t,[],null,s)),
       curaX:(b,s,n)=>{const x=hab(b,s)?.curaMais;return x&&b.quem===s?Math.floor(n*x):n;},
       semDano(b,s,src,ev){const k=key(abil(b,s).name);if(k!=="magic guard"&&!hab(b,s)?.semIndireto||CUSTO.test(String(src))||src==="Curse"&&!S(b,s).cursed)return false;roda(b,s,"evitou",ev,null,{});return true;},
@@ -367,7 +373,7 @@
         return "";
       },
       /* Magic Bounce e Magic Coat devolvem o golpe de status */
-      reflete(b,s,t,move,ctx){if(ctx.refletindo||baseOf(s)===baseOf(t))return "";if(ctx.espelho?.[t])return "Magic Coat";if(key(abil(b,t).name)==="magic bounce"&&!abil(b,s).breakImmune)return "Magic Bounce";return "";},
+      reflete(b,s,t,move,ctx){if(ctx.refletindo||baseOf(s)===baseOf(t))return "";if(ctx.espelho?.[t])return "Magic Coat";if(key(abil(b,t).name)==="magic bounce"&&!abil(b,s).breakImmune)return "Magic Bounce";if(!abil(b,s).breakImmune&&hab(b,t)?.refleteMv?.(H(b,t,[],null,s)))return abil(b,t).name;return "";},
       status(b,s,move,ev,ctx,E0){const k=key(move.name),f=ST[k];if(!f)return false;const h=H(b,s,ev,ctx);h.mv=E0;h.src=move.name;return f(h,{move,k})!==false;},
       temStatus:k=>!!ST[k],
       power(b,s,move,p,ev,ctx,mult){
@@ -386,7 +392,7 @@
       atributos(b,s,t,move,fis){
         const k=key(move.zBase?"":move.name),O=OUTRO[k]||{},un=key(abil(b,t).name)==="unaware"&&!abil(b,s).breakImmune,meu=key(abil(b,s).name)==="unaware";
         let de=O.de==="def"?"def":fis?"atk":"spa",em=O.em||(fis?"def":"spd");if(b.campo?.wonder>0)em=em==="def"?"spd":"def";
-        {const u=move.fx?.leitor?.flatMap(r=>r.ef).find(e=>e.k==="usaStat");if(u)de=u.st;else{const g=hab(b,s)?.usaStat?.(fis);if(g)de=g;}}
+        {const u=move.fx?.leitor?.flatMap(r=>r.ef).find(e=>e.k==="usaStat");if(u)de=u.st;else{const g=hab(b,s)?.usaStat?.(fis);if(g)de=g;}if(de==="maior"||de==="menor"||de==="sorte"){const L=["atk","def","spa","spd","spe"].sort((x,y)=>effStat(b,s,y)-effStat(b,s,x));de=de==="menor"?L[4]:L[0];}}
         const off=O.de==="alvo"?effStat(b,t,"atk",{semPos:false}):effStat(b,s,de,{semPos:un}),def=effStat(b,t,em,{semTudo:!!O.limpo||!!hab(b,s)?.semEst||!!move.fx?.leitor?.some(r=>r.ef.some(e=>e.k==="semEst")),semPos:meu||S(b,s).critAgora});
         return [Math.max(1,off),Math.max(1,def)];
       },
@@ -402,9 +408,10 @@
         if(tipo==="Ground"){if((k==="thousand arrows"||b.campo?.gravity>0||q.raiz||q.derrubado)&&ts.includes("Flying")&&m===0)m=sem("Flying");else if(q.ima>0&&!(b.campo?.gravity>0)&&k!=="thousand arrows")m=0;}
         if(q.alcatrao&&tipo==="Fire")m*=2;
         if(CTX?.divide?.[t]&&m>0)m=1;
-        const f=hab(b,t)?.efic;if(f&&!abil(b,s).breakImmune&&!me.perfura)m=f(H(b,t,[],null,s),{tipo,m,k,ts})??m;
+        const mvG=Mo(b,s).moves?.find(x=>key(x.name)===k)||null;
+        const f=hab(b,t)?.efic;if(f&&!abil(b,s).breakImmune&&!me.perfura)m=f(H(b,t,[],null,s),{tipo,m,k,ts,move:mvG})??m;
         if(k==="steam eruption"&&ab==="steam veil"&&b.weather?.kind==="rain"&&m>0&&m<1)m=1;
-        const g=hab(b,s)?.eficAtk;if(g)m=g(H(b,s,[],null,t),{tipo,m,k,ts})??m;
+        const g=hab(b,s)?.eficAtk;if(g)m=g(H(b,s,[],null,t),{tipo,m,k,ts,move:mvG})??m;if(mvG?.fx?.leitor)m=doGolpe(mvG,"eficAtk",H(b,s,[],null,t),{tipo,m,k,ts,move:mvG})??m;
         if(b.weather?.vento&&ts.includes("Flying")&&/Rock|Electric|Ice/.test(tipo)&&m>1)m/=2;
         return m;
       },
@@ -441,7 +448,7 @@
       certeiro:(b,s,t)=>S(b,s).mira>0||S(b,t).teleci>0||S(b,t).exposto||[s,t].some(x=>key(abil(b,x).name)==="no guard"),
       margem:(b,s,move,t)=>(key(move.name)==="high noon burst"?5:0)+(doGolpe(move,"margem",H(b,s,[],null,t),{move,k:key(move.name)})||0)+(roda(b,s,"margem",[],null, {move,k:key(move.name)},t)||0),
       /* chance do efeito secundário */
-      chanceSec(b,s,t,n,quem){if(n>=100||quem==="self"&&n>=100)return n;const ab=key(abil(b,s).name);if(ab==="serene grace")n=Math.min(60,Math.max(n,n+20));if(b.sides[baseOf(s)].lado?.arco>0)n=Math.min(100,n*2);const g=hab(b,t)?.menosSec;if(g&&quem!=="self"&&!abil(b,s).breakImmune)n=Math.max(0,n-g);return n;},
+      chanceSec(b,s,t,n,quem){if(n>=100||quem==="self"&&n>=100)return n;const ab=key(abil(b,s).name);if(ab==="serene grace")n=Math.min(60,Math.max(n,n+20));{const x=quem!=="self"&&hab(b,s)?.secX;if(x)n=Math.min(100,Math.round(n*x));}if(b.sides[baseOf(s)].lado?.arco>0)n=Math.min(100,n*2);const g=hab(b,t)?.menosSec;if(g&&quem!=="self"&&!abil(b,s).breakImmune)n=Math.max(0,n-g);return n;},
       semSec(b,s,t,move,ev){if(b.semSec===b.golpe&&b.golpe)return true;if(abil(b,s).breakImmune)return false;
         const T=hab(b,t);if(key(abil(b,t).name)==="shield dust"){const fx=move.fx||{};if(ev&&((fx.status||[]).some(x=>x.who!=="self")||(fx.stages||[]).some(x=>x.who==="foe")))roda(b,t,"barrouSec",ev,null,{});return true;}
         return !!T?.semSecDef?.(H(b,t,[],null,s),{mult:S(b,s).multAgora,som:isSound(move)});},
@@ -461,7 +468,7 @@
       subiu(b,s,stat,n,src,ev,rounds){roda(b,s,"subi",ev,null,{stat,n});if(b.copiando)return;b.copiando=true;try{for(const x of foesOf(b,s))if(upAt(b,x))roda(b,x,"subiuInim",ev,null, {stat,n,src,rounds},s);}finally{b.copiando=false;}},
       /* depois do golpe */
       acertou(b,s,t,move,hit,n,ctx,ev,fainted){
-        const h=H(b,s,ev,ctx,t),k=key(move.zBase?"":move.name),fis=String(move.category).toLowerCase()==="physical",ab=key(abil(b,s).name),it=itemOf(b,s),cont=fis&&!it?.pads&&!(it?.punch&&E.isPunch(move))&&ab!=="long reach";
+        const h=H(b,s,ev,ctx,t),k=key(move.zBase?"":move.name),fis=String(move.category).toLowerCase()==="physical",ab=key(abil(b,s).name),it=itemOf(b,s),cont=fis&&!it?.pads&&!(it?.punch&&E.isPunch(move))&&!api.semContato(b,s);
         h.src=move.name;const c={move,k,tipo:normT(move.type),fis,cont,n,hit,crit:!!hit.crit,mult:hit.mult,ko:fainted,som:isSound(move),de:s};
         if(n>0&&cont){const m=ctx.P?.[t]?.kind==="move"&&!ctx.acted?.has(t)&&Mo(b,t).moves[ctx.P[t].idx];if(m&&key(m.name)==="beak blast"&&!S(b,s).fainted){h.info(`O bico de ${h.T.name} está em brasa!`);h.cond(s,"brn",100,"Beak Blast");}}
         if(n>0&&HIT[k]&&!(fainted&&/^(throat chop|psychic noise|salt cure|syrup bomb|tri attack|dire claw|secret power|sappy seed|eerie spell|clear smog|core enforcer|smelling salts|wake-up slap|sparkling aria)$/.test(k)))HIT[k](h,c);
@@ -514,7 +521,7 @@
       sai(b,s,ev){const q=S(b,s);if(!q.fainted)roda(b,s,"sai",ev,null,{});desfaz(b,s);if(q.forma&&q.formaBase&&!HAB[key(Mo(b,s).ability||"")]?.guardaForma){const m=Mo(b,s),f=q.formaBase;b.teams[s][b.sides[s].active]={...m,stats:f.stats,types:f.types,origTypes:f.origTypes,name:f.name,img:f.img};q.forma="";}},
       /* tudo que some ao sair de campo */
       zera(q){for(const k of ["amor","preso","aperto","anel","musgo","casca","biorelay","contT","raiz","semSaida","semSom","semCura","salgado","xarope","raiva","exposto","tormento","selo","embargo","visto","mira","teleci","ima","foco","rancor","pesadelo","alcatrao","estoque","furia","carregado","transformado","emprestado","derrubado","antesFalha","ultK","hv","ht","semSecAgora","critAgora","multAgora","golpeK","perfura","furaX","hitNo","bide","segurou","comGas","pesou","firmeza","resid","corteX","corr","tc","farol","apito","mumia","abVolta"])if(k in q)q[k]=null;},
-      pesaItem(b,s){return b.campo?.magic>0||S(b,s).embargo>0||key(Mo(b,s).abil?.name||"")==="klutz";},
+      pesaItem(b,s){return b.campo?.magic>0||S(b,s).embargo>0||key(Mo(b,s).abil?.name||"")==="klutz"||foesOf(b,s).some(x=>upAt(b,x)&&hab(b,x)?.travaItem);},
       perdeuItem(b,s,ev,it){const q=S(b,s);if(baga(it))q.comeuBaga=true;roda(b,s,"item",ev,null, {it,baga:baga(it)});const al=allyOf(b,s);if(al&&upAt(b,al))roda(b,al,"itemAli",ev,null, {it,de:s});},
       semBaga(b,s){return foesOf(b,s).some(x=>upAt(b,x)&&/^(unnerve|as one.*)$/.test(key(abil(b,x).name)));},
       bloqueiaCura:(b,s)=>S(b,s).semCura>0||foesOf(b,s).some(x=>upAt(b,x)&&hab(b,x)?.travaCura),

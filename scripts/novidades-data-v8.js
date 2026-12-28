@@ -10,6 +10,7 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["melhor","Leitor do GM entende frases complexas","\"Torna todo dano em neutro\", \"não possui fraquezas\", \"a cada 3 turnos\", \"para cada aliado derrotado\" e muito mais agora valem na luta."],
       ["melhor","Tempos por tipo de produção","O tempo jogado fica em cima e cada produção no seu grupo: Plantações, Rancho, Coletas, Cozinha, Creche, Apricorn, Laboratório e Academia."],
       ["melhor","Menus do Chalé redesenhados","Cada lugar tem a sua placa, o seu ícone e a sua cor, com os itens em slots. Vale também para as janelas do Sítio."],
       ["melhor","Arte nova do Skordragon","A imagem do Skordragon foi trocada na Pokédex, na ficha e nas batalhas."],
