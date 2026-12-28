@@ -186,6 +186,7 @@ html body .combat-screen[data-arena="coliseum"]{--arena-scene:url("../assets/are
 html body .combat-screen[data-arena="quadra"]{--arena-scene:url("../assets/arenas/quadra.png?v=20261225g1");--arena-platform:url("../assets/arenas/quadra-platform.png?v=20261225g1")}
 html body .combat-screen[data-arena="arvore"]{--arena-scene:url("../assets/arenas/arvore.png?v=20261228a1");--arena-platform:url("../assets/arenas/arvore-platform.png?v=20261228a1")}
 html body .combat-screen[data-arena="concha"]{--arena-scene:url("../assets/arenas/concha.png?v=20261228a1");--arena-platform:url("../assets/arenas/concha-platform.png?v=20261228a1")}
+html body .combat-screen[data-arena="catedral"]{--arena-scene:url("../assets/arenas/catedral.png?v=20261228a1");--arena-platform:url("../assets/arenas/catedral-platform.png?v=20261228a1")}
 html body .combat-screen[data-arena="temple"]{--arena-scene:url("../assets/arenas/temple.png?v=20261214g2");--arena-platform:url("../assets/arenas/temple-platform.png?v=20261214g2")}
 html body .combat-screen[data-arena="city"]{--arena-scene:url("../assets/arenas/city.png?v=20261214g2");--arena-platform:url("../assets/arenas/city-platform.png?v=20261214g2")}
 html body .combat-screen[data-arena="mountain"]{--arena-scene:url("../assets/arenas/mountain.png?v=20261214g2");--arena-platform:url("../assets/arenas/mountain-platform.png?v=20261214g2")}

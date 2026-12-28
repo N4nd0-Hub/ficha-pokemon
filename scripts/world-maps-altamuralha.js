@@ -4,6 +4,7 @@
   const node=typeof module!=="undefined"&&typeof require==="function";
   const W=root.hhWorldBuilder||(node?require("./world-builder-v8.js"):null),{Builder}=W;
   const DEF=root.hhWorldDefs=root.hhWorldDefs||{};
+  const M=(root.hhWorldGround||require("./world-ground-v8.js")).MAT,say=s=>({t:"sign",say:s}),ROCHEDO=["O Rochedo Eterno, tirado inteiro da montanha. A pedra é morna.","As runas acendem quando alguém luta na areia."];
   const R="altamuralha",PINES=["pine0","pine1","pine2"],TREES=["tree0","tree1"],LOW=["bush0","bush1","rock0"];
 
   /* ===================== cidade ===================== */
@@ -26,7 +27,7 @@
     b.blob(41,77,14,6.5,"slab",.1,1);b.blob(41,47,9,5,"slab",.1,1);
 
     // ---- terraço de cima
-    b.house("salao",34,18,["alta-salao",19,28,"up",1]);
+    b.house("seb_catedral",34,18,["alta-salao",24,54,"up",1]).sign(38,21,["CATEDRAL DO ROCHEDO","Ginásio de Altamuralha","Líder: Sebastian · Tipo Rock"]);
     for(const x of [32,49])b.obj("bandeira",x,20).obj("bandeira",x,26);
     for(const [x,y] of [[33,24],[48,24],[33,29],[48,29],[24,29],[60,29]])b.obj("lampiao",x,y);
     // jardins da praça
@@ -58,7 +59,7 @@
     b.obj("banca0",30,80).obj("banca1",34,83).obj("banca2",47,80).obj("banca0",50,83).obj("banca1",53,80).obj("banca2",26,83);
     b.obj("carroca",56,84).obj("sacos",33,80).obj("barril",37,83).obj("caixa",46,83).obj("caixa",45,84).obj("feno",58,82).obj("feno",59,83);
     for(const [x,y] of [[36,66],[46,66],[36,72],[46,72],[36,86],[46,86],[24,75],[60,80],[12,80],[72,80]])b.obj("lampiao",x,y);
-    b.obj("setas",47,78).act(47,78,{t:"sign",say:["Norte: Grande Salão e Vale dos Ventos","Leste: Rio das Pedras · Oeste: Encostas Floridas","Sul: Trilhas da Muralha"]});
+    b.obj("setas",47,78).act(47,78,{t:"sign",say:["Norte: Catedral do Rochedo e Vale dos Ventos","Leste: Rio das Pedras · Oeste: Encostas Floridas","Sul: Trilhas da Muralha"]});
     // muralha e portão do sul
     b.row("muro",0,94,84,x=>x>=38&&x<=44).obj("portao",38,94);for(const x of [6,20,60,74])b.obj(x%4?"mtorre2":"mtorre",x,95);
     b.scatter(TREES,0,70,7,24,{dx:3,dy:2,p:.9,test:(x,y)=>y<74||y>80}).scatter(TREES,76,70,8,24,{dx:3,dy:2,p:.9,test:(x,y)=>y<74||y>80});
@@ -71,7 +72,7 @@
     b.warp(40,99,3,1,"alta-trilhas",39,1,"down").warp(83,76,1,3,"alta-rio",1,29,"right",{slide:"y"}).warp(0,76,1,3,"alta-encostas",74,29,"left",{slide:"y"}).warp(57,0,3,1,"alta-vale",35,82,"up");
     // gente
     b.npc("guarda",37,92,["Bem-vindo a Altamuralha!","Lá fora tem mato alto. Pokémon selvagem adora mato alto."],{face:"right"}).npc("guarda",45,92,["Da muralha dá para ver Helikon inteira, quando a neblina deixa."],{face:"left"});
-    b.npc("cavaleira",52,22,["Este é o Grande Salão. Pode entrar, só limpe as botas."],{face:"left"});
+    b.npc("cavaleira",52,22,["Esta é a Catedral do Rochedo. A arena do Sebastian fica lá dentro.","Dá para ouvir a plateia daqui, em dia de luta."],{face:"left"});
     b.npc("guarda",60,12,["O caminho do norte passa pelo Vale dos Ventos.","Depois do vale começa a neve. Eu não iria sem um bom motivo."],{face:"left"});
     b.npc("menino",44,81,["Aposto que eu corro mais rápido que você!","Segura o botão de correr para ver."],{walk:4}).npc("moca",35,77,["Você viu a neve no alto do pico? Mesmo no verão ela não derrete."],{walk:3});
     b.npc("senhora",51,79,["Fruta boa é a que amassa um pouquinho no dedo."],{face:"up"}).npc("vendedor",48,78,["Hoje a feira está cheia. Se quiser remédio e Poké Ball, é na loja do telhado azul."]);
@@ -225,11 +226,18 @@
   casa("alta-casa-e",["altamuralha",9,74],1,"menino",["Um dia eu vou subir até o pico mais alto!"],{walk:2});
   casa("alta-casa-f",["altamuralha",70,74],2,"cavaleira",["Folga hoje. Se perguntarem, você não me viu."]);
   casa("alta-casa-g",["alta-encostas",25,55],0,"senhora",["Chá de pétala. Cura gripe, saudade e soluço."]);
-  DEF["alta-salao"]=()=>{const b=inn("alta-salao","Grande Salão",40,30,{sx:19,dw:2,ret:["altamuralha",40,19],floor:"slab",biome:"salao"});b.fill(18,5,4,24,"carpet",1).fill(12,4,16,5,"carpet",1);
-    for(const y of [10,15,20,25])for(const x of [14,25])b.obj("pilar",x,y);for(const y of [12,17,22])for(const x of [12,27])b.obj("bandeira",x,y);
-    b.obj("golem",18,6).act(18,6,{t:"sign",say:["O Rochedo Eterno, talhado na própria montanha. A pedra é morna."]}).act(19,6,{t:"sign",say:["O Rochedo Eterno, talhado na própria montanha. A pedra é morna."]}).act(20,6,{t:"sign",say:["O Rochedo Eterno, talhado na própria montanha. A pedra é morna."]});
-    b.npc("anciao",20,9,["A montanha escolheu este lugar antes de nós.","Rocha e gente são parecidas: o que parece parado também está mudando."]).npc("cavaleira",16,8,["O salão fica aberto para qualquer treinador."],{face:"right"}).npc("guarda",23,8,["Não toque na estátua. Ela não gosta."],{face:"left"});
-    for(const x of [2,5,8,30,33,36])b.obj("estante",x,3);b.obj("mesa",4,8).obj("banqueta",3,8).obj("banqueta",6,8).obj("mesa",32,8).obj("banqueta",31,8).obj("banqueta",34,8).obj("armas",3,14).obj("armas",35,14).obj("bau",37,27).act(37,27,{t:"chest"});
-    for(const [x,y] of [[2,27],[37,20],[2,20],[16,27],[23,27]])b.obj("planta",x,y);for(const x of [10,15,23,28])b.obj("janela",x,2);b.obj("quadro0",13,2).obj("quadro0",26,2).npc("moca",8,20,["Vim só olhar o teto. A cúpula é ainda mais bonita por dentro."],{walk:3});return b.done();};
+  /* Catedral-arena: chão, paredes e arquibancada são uma imagem (scripts/build-catedral.py). As ovais daqui são as mesmas de lá.
+     Plateia, líder e regras: ginasio-v8.js */
+  DEF["alta-salao"]=()=>{const w=49,h=57,b=Builder("alta-salao",{name:"Catedral do Rochedo",region:R,w,h,biome:"salao",base:"slab",kind:"in",seed:341,spawn:[24,54]}),m=b.m;m.catedral=1;
+    const dentro=(x,y,cy,rx,ry)=>((x-588)/rx)**2+((y-cy)/ry)**2<1;
+    b.each(0,0,w,h,(i,tx,ty)=>{const x=tx*24+12,y=ty*24+12,ban=(dentro(x,y,636,496,368)||dentro(x,y,586,496,368))&&!dentro(x,y,640,292,194);if(ty<9||tx<1||tx>47||ty>55&&(tx<23||tx>25)||ban&&!(Math.abs(x-588)<40&&y>800)&&!(Math.abs(x-588)<97&&y<500))m.solid[i]=1;else if(dentro(x,y,640,292,194))m.mat[i]=M.sand;});
+    b.each(23,17,3,40,i=>{b.keep[i]=1;});b.obj("seb_altar",21,11).act(23,11,say(ROCHEDO)).act(24,11,say(ROCHEDO)).act(25,11,say(ROCHEDO));
+    for(const [x,y] of [[20,17],[28,17]])b.obj("seb_brasa",x,y);b.obj("seb_rocha2",15,22).obj("seb_rocha0",33,23).obj("seb_rocha1",32,24).obj("seb_rocha0",14,29).obj("seb_rocha2",32,31).obj("seb_rocha1",17,31).obj("seb_rocha1",35,28);
+    for(const y of [49,55])for(const x of [16,30])b.obj("seb_coluna",x,y);for(const [x,y] of [[2,14],[44,14],[2,38],[44,38]])b.obj("seb_coluna",x,y);
+    for(const y of [45,47,51,53])b.obj("seb_banco",11,y).obj("seb_banco",34,y).obj("seb_banco",6,y).obj("seb_banco",39,y);
+    for(const y of [44,51])b.obj("seb_brasa",21,y).obj("seb_brasa",27,y);b.obj("seb_estand",21,48).obj("seb_estand",27,48);for(const [x,y] of [[2,46],[46,46],[2,52],[46,52]])b.obj("seb_brasa",x,y);
+    b.obj("bau",45,54).act(45,54,{t:"chest"}).obj("armas",2,55);
+    b.npc("moca",24,19,["…"],{skin:"sebastian",gin:"sebastian"}).npc("enfermeira",21,54,["Trouxe curativo, chá e uma pilha de Hyper Potion. A arena daqui não perdoa."],{act:"heal",face:"right"}).npc("anciao",28,42,["A montanha escolheu este lugar antes de nós.","Rocha e gente são parecidas: o que parece parado também está mudando."],{face:"left"}).npc("cavaleira",20,42,["Aqui a areia é a mesma desde a primeira luta. Só trocam os vitrais, quando alguém exagera."],{face:"right"}).npc("moca",36,50,["Vim só olhar o teto e acabei comprando ingresso para a temporada inteira."],{face:"down"});
+    b.sign(27,54,["GINÁSIO DE ALTAMURALHA","Líder: Sebastian · Tipo Rock","Primeiro desafio: Pokémon até o Lv. 32.","Depois dele, o Implacável."]);b.warp(23,56,3,1,"altamuralha",40,19,"down",{same:1});return b.done();};
   if(typeof module!=="undefined")module.exports=DEF;
 })(typeof window!=="undefined"?window:globalThis);
