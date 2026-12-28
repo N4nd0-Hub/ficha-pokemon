@@ -343,5 +343,39 @@
     setTimeout(()=>t.remove(),TN/TFPS*1000+80);
   }
   heroi.prepara=preparaHeroi;
-  window.hhAttackFx={heroi,raikirin,cast,impact,dash,status,styleOf};
+  /* Sundella: folhas desenhadas em scripts/build-sundella-fx.py, duas camadas (atrás e na frente do Pokémon) */
+  const SUN={contempt:{},escape:{}},SC={g:{e:1,w:140,h:136},p:{e:.62,w:87,h:84}};
+  function preparaSundella(){for(const n in SUN)for(const k in SC)SUN[n][k]=SUN[n][k]||foto(`assets/fx/${n}-${k}.png?v=1`);}
+  function folha(field,s,nome,at,ini,fim,ms,delay=0){
+    const A=P(s,at),k=s.W<240||A.s<56?"p":"g",q=SC[k],im=SUN[nome][k],n=Math.abs(fim-ini)+1,x0=Math.round(A.x-q.w/2),y0=Math.round(A.y+A.s*.42-122*q.e+3*q.e);
+    const t=document.createElement("canvas");t.className="afx8 afx8-tras";t.setAttribute("aria-hidden","true");t.width=s.W;t.height=s.H;field.appendChild(t);const tc=t.getContext("2d");
+    add(s,ms,(c,p)=>{const i=ini+Math.sign(fim-ini||1)*Math.min(n-1,Math.floor(p*n));tc.clearRect(0,0,t.width,t.height);if(!im.naturalWidth)return;tc.drawImage(im,i*q.w,0,q.w,q.h,x0,y0,q.w,q.h);c.globalAlpha=1;c.drawImage(im,i*q.w,q.h,q.w,q.h,x0,y0,q.w,q.h);},delay);
+    setTimeout(()=>t.remove(),delay+ms+60);
+  }
+  /* a fita de creme corre em onda de quem usa até o alvo, em passos de 14 quadros por segundo */
+  function fitaCreme(s,A,B,dur){
+    const L=["#3d1030","#ffffff","#ffd6e6","#ff9fc4","#ff9fc4","#ffefb4","#f7cc62","#c8ecff","#7cc4f0","#e85a94","#3d1030"],dx=B.x-A.x,dy=B.y+B.s*.36-A.y,D=Math.hypot(dx,dy)||1,N=Math.ceil(D*1.8),F=Math.round(dur/70),al=Math.max(.6,Math.min(1.5,A.s/52));
+    add(s,dur,(c,p)=>{const f=Math.floor(p*F)/(F-1),g=Math.min(1,f*1.5),z=Math.max(0,f*1.5-.5);
+      for(let i=Math.floor(N*z);i<=N*g;i++){const t=i/N,pt=Math.min(1,(t-z)*7,(g-t)*9),h=Math.sin(t*9-f*7)*A.s*.13*Math.sin(t*Math.PI),x=A.x+dx*t,y=A.y+dy*t-Math.sin(t*Math.PI)*A.s*.42+h,k=Math.max(1,Math.round(L.length*al*pt*(.55+.45*Math.abs(Math.cos(t*9-f*7)))));
+        const e=t+.01,vx=dx*.01,vy=dy*.01-(Math.sin(e*Math.PI)-Math.sin(t*Math.PI))*A.s*.42+(Math.sin(e*9-f*7)*Math.sin(e*Math.PI)-Math.sin(t*9-f*7)*Math.sin(t*Math.PI))*A.s*.13,vl=Math.hypot(vx,vy)||1,sg=vx<0?-1:1;for(let j=0;j<k;j++)px(c,x-vy/vl*sg*(j-k/2),y+vx/vl*sg*(j-k/2),L[k<3?3:Math.min(L.length-1,Math.floor(j/(k-1)*(L.length-1)))],1,2,2);}
+      const u=g,x=A.x+dx*u,y=A.y+dy*u-Math.sin(u*Math.PI)*A.s*.42;if(g<1&&Math.random()<.8)part(s,{x:x+R(-4,4),y:y+R(-5,5),vx:R(-.4,.4),vy:-R(.1,.6),life:RI(14,26),c:["#ffffff","#ffefb4","#c8ecff","#ffd6e6"][RI(0,3)],kind:"dot",size:RI(1,2)});});
+  }
+  function contempt(field,o){
+    if(RM())return 300;preparaSundella();const s=get(field),A=P(s,o.from),B=P(s,o.to);
+    for(let i=0;i<9;i++){const a=i/9*6.28;part(s,{x:A.x+Math.cos(a)*A.s*.42,y:A.y+Math.sin(a)*A.s*.42,vx:-Math.cos(a)*A.s*.02,vy:-Math.sin(a)*A.s*.02,life:18,kind:"star"});}
+    fitaCreme(s,A,B,560);if(o.erra)return 760;
+    folha(field,s,"contempt",o.to,0,o.barra?7:29,o.barra?520:2070,470);if(o.barra)return 1000;
+    add(s,120,(c,p)=>{c.globalAlpha=.35*(1-p);c.fillStyle="#ffe6f2";c.fillRect(0,0,s.W,s.H);},470+16*69);
+    return 2300;
+  }
+  contempt.estouro=470+16*69;
+  /* Sweet Escape: "guarda" quando ela deixa o presente, "entrega" quando o próximo chega, "entra" na chegada dela */
+  function escape(field,o){
+    if(RM())return 0;preparaSundella();const s=get(field);
+    if(o.parte==="entra"){folha(field,s,"contempt",o.at,7,0,560);return 600;}
+    if(o.parte==="guarda"){folha(field,s,"escape",o.at,0,15,1120);return 1200;}
+    folha(field,s,"escape",o.at,16,39,1700);return 1500;
+  }
+  escape.prepara=preparaSundella;
+  window.hhAttackFx={contempt,escape,heroi,raikirin,cast,impact,dash,status,styleOf};
 })();
