@@ -412,6 +412,7 @@
       if(b.domain?.blockWeather?.includes(kind)){events.push({k:"info",text:`O ${b.domain.name} impede ${WX_PT[kind]||kind}!`});return false;}
       if(X.barraClima(b,s,kind,events))return false;
       if(s&&itemOf(b,s)?.weatherTurns)turns=Math.max(turns,itemOf(b,s).weatherTurns);
+      if(s&&/^(rain|sun)$/.test(kind)&&key(abil(b,s).name)==="steam veil")turns*=2;
       if(b.weather&&b.weather.kind===kind){b.weather.turns=Math.max(b.weather.turns,turns);}
       else b.weather={kind,turns,...(s?{por:s}:{})};
       events.push({k:"weather",kind,turns,src});
@@ -721,7 +722,7 @@
       const m=typeMult1(b,atkSide,mtype,true)*typeMult1(b,atkSide,t2,true);
       return !semLente&&abil(b,atkSide).tinted&&m>0&&m<1?Math.min(1,m*2):m;
     }
-    const stab2=(b,s,move)=>{const t=RULES.tipo2(move);return t?stabDice(b,s,t):0;};
+    const stab2=(b,s,move)=>{const t=RULES.tipo2(move,abil(b,s).name);return t?stabDice(b,s,t):0;};
     function typeMult1(b,atkSide,mtype,semLente=false){
       const defTypes=typesOf(b,other(atkSide));
       let mult=defTypes.length?rules.typeMultiplier(mtype,defTypes):1;
@@ -1053,7 +1054,7 @@
       if(!opt.follow&&!opt.asleepOK&&!opt.emprestado&&X.impedido(b,s,events,ctx,move)){aS.nextDouble=null;aS.furia=null;return;}
       if(opt.follow&&ctx.mvAtual?.s===s)move=ctx.mvAtual.move;else{X.registra(b,s,move,idx);move=X.anuncia(b,s,move,events,ctx);if(!move.fx)move={...move,fx};fx=move.fx;ctx.mvAtual={s,move};A=activeMon(b,s);if(aS.fainted)return;}
       aS.golpeK=k;b.golpeFis=String(move.category||"").toLowerCase()==="physical";
-      const ev={k:"move",side:s,mon:A.name,move:move.name,type:move.type,category:move.category};if(move.conv)ev.conv=move.conv;aS.tipo2=RULES.tipo2(move);
+      const ev={k:"move",side:s,mon:A.name,move:move.name,type:move.type,category:move.category};if(move.conv)ev.conv=move.conv;aS.tipo2=RULES.tipo2(move,A.abil.name);
       // Aegis Sovereign: o ataque leva todas as cargas; se errar, elas se perdem
       if(!opt.follow){aS.heroiUse=!!aS.heroiDado&&String(move.category||"").toLowerCase()!=="status";if(aS.heroiUse)aS.heroiDado=false;}
       if(!opt.follow){aS.aegisUse=0;if(A.abil.aegis&&aS.aegis?.length&&String(move.category||"").toLowerCase()!=="status"){aS.aegisUse=aS.aegis.reduce((x,y)=>x+y,0);aS.aegis=[];}}
@@ -1112,7 +1113,8 @@
       }
       const tS=activeState(b,tSide),T=activeMon(b,tSide);
       const affectsFoe=miraInim(move,M);
-      if(affectsFoe&&ctx.protected.has(tSide)&&M.breakProtect){ctx.protected.delete(tSide);events.push({k:"info",text:`${A.name} quebrou a proteção de ${T.name}!`});}
+      const shin=k==="aqua shuriken final form"&&aS.hv?.shin>0;
+      if(affectsFoe&&ctx.protected.has(tSide)&&(M.breakProtect||shin)){ctx.protected.delete(tSide);events.push({k:"info",text:`${A.name} quebrou a proteção de ${T.name}!`});}
       const fura=cat==="physical"&&!itemOf(b,s)?.pads&&X.tem(b,s,"atravessa")||0;
       const thru=cat==="physical"&&(b.domain?.kinPierceProtect&&domKin(b,s)&&!itemOf(b,s)?.pads||fura);
       aS.furaX=fura&&fura<1&&affectsFoe&&ctx.protected.has(tSide)?fura:0;
@@ -1378,7 +1380,7 @@
     /* Substitute: o boneco leva o dano no lugar (golpes de som atravessam) */
     function subAbsorb(b,s,move,amount,events){
       const tSide=other(s),tS=activeState(b,tSide),T=activeMon(b,tSide);
-      if(!(tS.sub>0)||isSound(move))return false;
+      if(!(tS.sub>0)||isSound(move)||key(move.name)==="aqua shuriken final form"&&activeState(b,s).hv?.shin>0)return false;
       const took=Math.min(tS.sub,amount);tS.sub-=took;
       events.push({k:"info",text:`O substituto de ${T.name} levou ${took} de dano${tS.sub<=0?" e quebrou!":"."}`});
       if(tS.sub<=0)tS.sub=0;

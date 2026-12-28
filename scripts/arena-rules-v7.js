@@ -292,11 +292,12 @@
   /* textos do GM: arena-leitor-v8.js lê o que os padrões daqui não alcançam */
   const LEITOR=()=>typeof module!=="undefined"&&module.exports?require("./arena-leitor-v8.js"):(typeof window!=="undefined"?window:globalThis).hhLeitor;
   const propria=k=>!!(SPECIAL[k]||OFFICIAL[k]||DOMAINS[k]||CONVERT[k]||FORCA[k]||CORRIGE[k]||/^(protosynthesis|quark drive|adaptability|technician|tough claws|mega launcher|contrary|simple)$/.test(k));
-  /* golpes do time da Sylvana: a regra está em arena-efeitos-v8.js, o texto não é lido */
-  const DA_SYLVANA={"royal decree":{},"magical terrain":{},"tectonic ruin":{},biorelay:{},"high noon burst":{hits:{min:2,max:6}},"mossy barrier":{priority:2}};
+  /* golpes dos times dos Líderes: a regra está em arena-efeitos-v8.js, o texto não é lido */
+  const DOS_LIDERES={"royal decree":{},"magical terrain":{},"tectonic ruin":{},biorelay:{},"high noon burst":{hits:{min:2,max:6}},"mossy barrier":{priority:2},
+    /* time do Sunny */ "echo resonance":{sound:true},"tectonic shell":{},"calm current":{},"aqua shuriken final form":{priority:1}};
   function parseMove(move){
     const name=canon(move?.name);
-    const minha=DA_SYLVANA[name],inteiro=minha?"":String(move?.desc||move?.description||""),lido=inteiro.trim()&&name&&move.name!=="§"?LEITOR()?.regrasDe("golpe",{name:move.name,type:move.type,category:move.category,power:move.power,text:inteiro}):null;
+    const minha=DOS_LIDERES[name],inteiro=minha?"":String(move?.desc||move?.description||""),lido=inteiro.trim()&&name&&move.name!=="§"?LEITOR()?.regrasDe("golpe",{name:move.name,type:move.type,category:move.category,power:move.power,text:inteiro}):null;
     const text=lido?lido.texto:inteiro;
     const cat=String(move?.category||"").toLowerCase();
     const fx={stages:[],status:[],flinch:0,drain:0,heal:0,recoil:0,weather:null,hits:null,critStage:0,selfCrit:0,
@@ -674,7 +675,8 @@
     dragonize:{kind:"dragonize",from:"Normal",to:"Dragon",pct:20,drop:{stat:"spd",n:-1,rounds:3}},"power conduit":{kind:"powerconduit",from:"Normal",to:"Electric",pct:0}};
   /* golpe de dois tipos ao mesmo tempo: a fraqueza conta os dois e cada tipo dá o próprio STAB */
   const DOIS_TIPOS={"sky gallop":["Electric","Flying"]};
-  const tipo2=move=>{const q=move&&!move.zBase&&DOIS_TIPOS[key(move.name)];return q?(q[0]===move.type?q[1]:q[1]===move.type?q[0]:""):"";};
+  /* com Skycurrent Flow, Water também conta como Flying e vice-versa */
+  const tipo2=(move,ab)=>{if(move&&!move.zBase&&key(ab)==="skycurrent flow"&&/^(Water|Flying)$/.test(move.type)&&String(move.category||"").toLowerCase()!=="status")return move.type==="Water"?"Flying":"Water";const q=move&&!move.zBase&&DOIS_TIPOS[key(move.name)];return q?(q[0]===move.type?q[1]:q[1]===move.type?q[0]:""):"";};
   /* golpes que escolhem o próprio tipo ficam de fora */
   const SELF_TYPE=/^(struggle|weather ball|terrain pulse|tera blast|tera starstorm|hidden power|judgment|multi-attack|techno blast|natural gift|revelation dance)$/;
   /* o golpe como ele sai com a Ability: usado pelo motor, pelo botão e pelo computador */
@@ -692,7 +694,7 @@
     const a=emptyAbility(name);
     const nm=key(name);
     let T=String(text||"");
-    if(/^(subterranean instinct|current bloom|thorn recoil|rooted harmony)$/.test(nm))T=""; // regra inteira em arena-habilidades-v8.js
+    if(/^(subterranean instinct|current bloom|thorn recoil|rooted harmony|skycurrent flow|steam veil|perfect forme)$/.test(nm))T=""; // regra inteira em arena-habilidades-v8.js
     if(nm&&T.trim()&&!propria(nm)){const q=LEITOR()?.regrasDe("ability",{name,text:T});if(q){T=q.texto;if(q.regras.length){a.leitor=q.regras;const E=q.regras.flatMap(r=>r.q?[]:r.ef);if(E.some(e=>e.k==="furaAb"))a.breakImmune=true;if(E.some(e=>e.k==="imFlinch"))a.immune.flinch=true;if(E.some(e=>e.k==="semDreno"))a.immune.drain=true;}}}
     if(nm==="protosynthesis"||nm==="quark drive")return parseParadox(a,nm,T);
     // Domínios (exclusivos dos Pokémon Apex): o motor cuida de tudo, o texto não é lido
