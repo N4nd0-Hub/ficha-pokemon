@@ -165,7 +165,7 @@
     /* ainda tem alguém no banco para entrar? */
     const canEject=(b,s)=>benchOf(b,s).length>0&&!activeState(b,s).fainted&&!cercado(b,s);
     /* Domínio da Selva: o lado inimigo do dono não troca enquanto ele durar (quem desmaia sai normalmente) */
-    const cercado=(b,s)=>!!(b.domain?.trap&&!domAlly(b,s))||activeState(b,s).tar?.trap>0;
+    const cercado=(b,s)=>key(abil(b,s).name)!=="sweet escape"&&(!!(b.domain?.trap&&!domAlly(b,s))||activeState(b,s).tar?.trap>0);
     const trapped=(b,s)=>cercado(b,s)||X.preso(b,s);
     /* item que um golpe do inimigo consegue tirar, e a Ability que não deixa (Sticky Mud, Sticky Hold) */
     const soltavel=(b,s)=>{const it=activeMon(b,s).item;return !activeState(b,s).itemGone&&RULES.tiravel(it)?it:null;};
@@ -475,8 +475,8 @@
         events.push({k:"info",text:`${mon.name} entrou no ${b.domain.name}!`});giveStatus(b,s,b.domain.status,events,b.domain.name);}
       // Domínio do Enxame: o inimigo que entra cai na teia e perde a próxima ação
       if(!start&&b.domain&&!domAlly(b,s)&&!ms.fainted){const Dw=b.domain;
-        if(Dw.webEntry&&!itemOf(b,s)?.boots&&!(side.hazards.web&&grounded(b,s))){events.push({k:"info",text:`${mon.name} caiu nas teias do ${Dw.name}!`});addStage(b,s,"spe",-1,events,{src:Dw.name,fromFoe:true});}
-        if(Dw.entryStun)ms.webbed=true;
+        if(Dw.webEntry&&!X.tem(b,s,"semTeia")&&!itemOf(b,s)?.boots&&!(side.hazards.web&&grounded(b,s))){events.push({k:"info",text:`${mon.name} caiu nas teias do ${Dw.name}!`});addStage(b,s,"spe",-1,events,{src:Dw.name,fromFoe:true});}
+        if(Dw.entryStun&&key(abil(b,s).name)!=="sweet escape")ms.webbed=true;
         for(const [q,n] of Dw.foeEntry||[])addStage(b,s,q,n,events,{src:Dw.name,fromFoe:true});}
       if(b.domain?.ward&&domAlly(b,s))wardCure(b,s,events);
       const shown=[];
@@ -1713,6 +1713,7 @@
       {const m=activeMon(b,s),q=activeState(b,s);if(m.abil?.heroi&&!q.heroi&&!q.fainted&&q.hp>0&&RULES.HEROI.serve(m))q.heroiVem=true;}
       const side=b.sides[s];
       if(!side.needSwitch&&!activeState(b,s).fainted)for(const x of foesOf(b,s))if(upAt(b,x))X.roda(b,x,"inimSai",events,null,{em:s},s);
+      const doce=key(abil(b,s).name)==="sweet escape"&&activeState(b,s).hv?.doce||0;
       const bast=activeState(b,s).baton?(key(abil(b,s).name)==="current bloom"?1:0)+(activeState(b,s).batonBio?1:0):0;
       X.sai(b,s,events);
       const fromMs=activeState(b,s);
@@ -1728,6 +1729,7 @@
         if(side.passSub){ns.sub=side.passSub;side.passSub=0;events.push({k:"info",text:`${activeMon(b,s).name} recebeu o substituto!`});}}
       viraHeroi(b,s,events);
       onEnter(b,s,events,false);
+      if(doce&&!activeState(b,s).fainted)for(const x of ["atk","spa"])addStage(b,s,x,doce,events,{src:"Sweet Escape",rounds:null});
       if(bast&&!activeState(b,s).fainted)heal(b,s,Math.max(1,Math.floor(activeState(b,s).maxHp*bast/16)),events,"Baton Pass");
       // Terra Partida: quem trocou (sem ser por desmaio) paga 1/8 do HP Máximo
       {const D=b.domain;if(D?.switchHurt&&tired&&!domAlly(b,s)&&!activeState(b,s).fainted){events.push({k:"info",text:`O chão se abriu embaixo de ${activeMon(b,s).name}!`});hurt(b,s,Math.max(1,Math.floor(activeState(b,s).maxHp*D.switchHurt)),events,D.name);}}
