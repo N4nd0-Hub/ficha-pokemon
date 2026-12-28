@@ -48,7 +48,8 @@
     if(m.img)return m.img;if(m.dex)return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${m.dex}.png`;return "";}
   function snap(p){let img="";try{img=displayPokemonImage(p)||"";}catch(e){}if(img.startsWith("data:"))img="";
     return {pid:String(p.id),name:String(p.name||"Pokémon").slice(0,40),dex:dexOf(p),lv:Number(p.level||1),type:p.type1||"",img};}
-  const art=(b,big)=>window.hhBadgeArt?`<img class="${big?"hbx-bigimg":"hbx-img"}" src="${window.hhBadgeArt.url(b.type||"Normal",!!b.earned)}" alt="" draggable="false">`:`<span class="hbx-fallback">★</span>`;
+  const VD=b=>!!window.hhBadgeArt?.desperta?.(b);
+  const art=(b,big)=>window.hhBadgeArt?`<img class="${big?"hbx-bigimg":"hbx-img"}${VD(b)?" vd":""}" src="${VD(b)?window.hhBadgeArt.verdadeira(b.type||"Normal"):window.hhBadgeArt.url(b.type||"Normal",!!b.earned)}" alt="" draggable="false">`:`<span class="hbx-fallback">★</span>`;
   const fmtDate=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||"");return m?`${m[3]}/${m[2]}/${m[1]}`:"";};
 
   /* ---------- montagem ---------- */
@@ -75,8 +76,8 @@
     const EA=window.hhEstojo,cols=colunas(root),art0=EA.monta({mat:c.mat,cor:c.color,veludo:c.velvet,cols,n:slots.length});root.dataset.cols=cols;
     let tray="";for(const [ix,sl] of slots.entries()){const b=sl.i!=null?badges[sl.i]:virt(sl.type);
       const p=pal(b.type);
-      tray+=`<button type="button" class="hbx-slot ${b.earned?"won":"locked"} ${sl.key===ui.sel?"sel":""} ${sl.extra?"extra":""}" data-hbx="sel" data-k="${E(sl.key)}" style="--tc:${p.main};--td:${p.dark};left:${art0.casas[ix][0]/art0.W*100}%;top:${art0.casas[ix][1]/art0.H*100}%" title="${E(b.name)} · ${E(typePt(b.type))}${b.earned?"":" (ainda não conquistada)"}">
-        <i class="hbx-hole"></i>${art(b)}${b.earned&&c.shine==="sim"?`<i class="hbx-spark s1"></i><i class="hbx-spark s2"></i>`:""}
+      tray+=`<button type="button" class="hbx-slot ${b.earned?"won":"locked"} ${VD(b)?"true":""} ${sl.key===ui.sel?"sel":""} ${sl.extra?"extra":""}" data-hbx="sel" data-k="${E(sl.key)}" style="--tc:${p.main};--td:${p.dark};left:${art0.casas[ix][0]/art0.W*100}%;top:${art0.casas[ix][1]/art0.H*100}%" title="${E(b.name)} · ${E(typePt(b.type))}${b.earned?"":" (ainda não conquistada)"}">
+        <i class="hbx-hole"></i>${art(b)}${b.earned&&c.shine==="sim"&&!VD(b)?`<i class="hbx-spark s1"></i><i class="hbx-spark s2"></i>`:""}
         <small>${E(b.name||"Insígnia")}</small>${b.team.length?`<em class="hbx-teamdot" title="Equipe registrada">${b.team.length}</em>`:""}</button>`;}
     root.dataset.mat=c.mat;root.dataset.open=c.open===false?"0":"1";root.dataset.shine=c.shine;
     root.style.setProperty("--case",c.color);root.style.setProperty("--velvet",c.velvet);
@@ -113,12 +114,13 @@
     const team=[0,1,2,3,4,5].map(k=>{const m=b.team[k];if(!m)return `<button type="button" class="hbx-mon add" data-hbx="pick" title="Escolher Pokémon">+</button>`;
       const im=monImg(m);return `<div class="hbx-mon ${m.mvp?"mvp":""}"><button type="button" class="hbx-mvp" data-hbx="mvp" data-k="${k}" title="${m.mvp?"MVP da batalha":"Marcar como MVP"}">★</button>${im?`<img src="${E(im)}" alt="" loading="lazy">`:"<span>◓</span>"}<b>${E(m.name)}</b><small>Lv.${Number(m.lv||1)}</small><button type="button" class="hbx-x" data-hbx="unmon" data-k="${k}" title="Tirar">×</button></div>`;}).join("");
     return `<div class="hbx-card" style="--tc:${p.main};--td:${p.dark}">
-      <div class="hbx-hero ${b.earned?"won":"locked"}" style="background-image:url(${window.hhEstojo.palco(b.earned?p.main:"#5a5468")})">
+      <div class="hbx-hero ${b.earned?"won":"locked"} ${VD(b)?"true":""}" style="background-image:url(${window.hhEstojo.palco(b.earned?p.main:"#5a5468")})">
         <div class="hbx-big ${b.earned?"won":""}" data-hbx="spin" title="Clique para girar · arraste para virar">${art(b,1)}<i class="hbx-glare"></i></div>
-        ${b.earned?(b.date?`<span class="hbx-ribbon">Conquistada em ${fmtDate(b.date)}</span>`:`<span class="hbx-ribbon">Conquistada</span>`):`<span class="hbx-lockmark">🔒 Ainda não conquistada</span>`}
+        ${VD(b)?`<span class="hbx-ribbon vd">Forma verdadeira</span>`:b.earned?(b.date?`<span class="hbx-ribbon">Conquistada em ${fmtDate(b.date)}</span>`:`<span class="hbx-ribbon">Conquistada</span>`):`<span class="hbx-lockmark">🔒 Ainda não conquistada</span>`}
       </div>
       <div class="hbx-nameblk"><input class="hbx-name" data-hbf="name" value="${E(b.name)}" maxlength="40" aria-label="Nome da insígnia"><span class="hbx-type">${E(typePt(b.type))}</span></div>
       <button type="button" class="hbx-won ${b.earned?"on":""}" data-hbx="earn">${b.earned?"✔ Conquistada · desmarcar":"🏅 Conquistar insígnia"}</button>
+      ${b.earned?`<button type="button" class="hbx-vd ${VD(b)?"on":""}" data-hbx="verdadeira" title="Prêmio de quem vence o Líder no modo Implacável">${VD(b)?"Voltar para a forma selada":"Despertar a forma verdadeira"}<small>${VD(b)?"Vitória no Implacável":"Venceu o Líder no Implacável"}</small></button>`:""}
       <div class="hbx-fields">
         <label><span>Ginásio</span><input data-hbf="gym" value="${E(b.gym||b.note)}" maxlength="60" placeholder="Ex.: Ginásio de Altamuralha"></label>
         <label><span>Líder</span><input data-hbf="leader" value="${E(b.leader)}" maxlength="40" placeholder="Quem você venceu"></label>
@@ -160,6 +162,7 @@
       case "velvet":c.velvet=v;save();break;
       case "shine":c.shine=v;save();break;
       case "earn":b=W();b.earned=!b.earned;if(b.earned&&!b.date)b.date=new Date().toISOString().slice(0,10);save();syncOthers();sfx(b.earned?"page":"cancel");if(b.earned)celebrate();break;
+      case "verdadeira":b=W();if(b.verdadeira)delete b.verdadeira;else{b.verdadeira=true;}save();syncOthers();sfx(b.verdadeira?"page":"cancel");if(b.verdadeira)cerimonia(b);break;
       case "spin":if(el.dataset.dragged)return;el.classList.remove("spin");void el.offsetWidth;el.classList.add("spin");sfx("select");return;
       case "pick":ui.pick=true;break;
       case "close":ui.pick=false;break;
@@ -194,6 +197,16 @@
       document.body.appendChild(ov);for(let i=0;i<40;i++){const c=document.createElement("i");c.className="hbx-cf";c.style.left=Math.random()*100+"vw";c.style.background=["#ffd23f","#fff","#9ff0b8","#9fd8ff",pal(b.type).main][i%5];c.style.animationDelay=Math.random()*.5+"s";c.style.setProperty("--r",(Math.random()*720-360)+"deg");ov.appendChild(c);}
       ov.addEventListener("click",()=>ov.remove());setTimeout(()=>ov.classList.add("out"),1900);setTimeout(()=>ov.remove(),2400);}
     celebrate2();}
+  /* a moeda de mármore é o selo: treme, racha e estoura, e a relíquia aparece */
+  function cerimonia(b){
+    if(reduce()||!window.hhBadgeArt?.verdadeira)return;const t=b.type||"Normal",sel=window.hhBadgeArt.url(t,true),ver=window.hhBadgeArt.verdadeira(t);new Image().src=ver;
+    document.querySelector(".hbx-desp")?.remove();const ov=document.createElement("div");ov.className="hbx-desp";ov.style.setProperty("--tc",pal(t).main);ov.style.setProperty("--td",pal(t).dark);
+    const C=[[0,0,50,0,38,42,0,34],[50,0,100,0,100,30,62,38,38,42],[0,34,38,42,46,66,0,78],[62,38,100,30,100,74,64,62],[38,42,62,38,64,62,46,66],[0,78,46,66,52,100,0,100],[46,66,64,62,100,74,100,100,52,100]],V=[[-120,-130],[110,-140],[-170,10],[170,0],[20,-190],[-110,140],[120,150]];
+    ov.innerHTML=`<div class="dp-luz"></div><div class="dp-moeda">${C.map((P,i)=>{const q=[];for(let k=0;k<P.length;k+=2)q.push(P[k]+"% "+P[k+1]+"%");return `<img src="${sel}" alt="" style="clip-path:polygon(${q.join(",")});--x:${V[i][0]}px;--y:${V[i][1]}px;--g:${(i%2?1:-1)*(80+i*20)}deg">`;}).join("")}<svg viewBox="0 0 48 44" shape-rendering="crispEdges" aria-hidden="true"><path d="M24 0V4H22V8H20V12H18V18H8V16H0M18 18H24V16H30V14H38V12H48M18 18V22H20V26H22V29H12V32H4V34H0M22 29H26V28H31V26H30V20H30V16M31 26H38V29H44V32H48M22 29V34H24V40H25V44"/></svg></div>
+      <img class="dp-rel" src="${ver}" alt=""><div class="dp-txt"><small>FORMA VERDADEIRA</small><b>${E(b.name||"Insígnia")}</b></div>`;
+    document.body.appendChild(ov);const R=setTimeout(()=>{const l=ov.querySelector(".dp-luz");for(let i=0;i<26;i++){const s=document.createElement("i"),a=i/26*6.283+Math.random()*.3,d=150+Math.random()*190;s.style.cssText=`--x:${Math.round(Math.cos(a)*d)}px;--y:${Math.round(Math.sin(a)*d)}px;--s:${[4,6,8][i%3]}px;--c:${["#fff",pal(t).main,"#ffe27a"][i%3]}`;l.appendChild(s);}try{sfx("level");}catch(e){}},1500);
+    const fim=()=>{clearTimeout(R);ov.classList.add("out");setTimeout(()=>ov.remove(),420);};ov.addEventListener("click",fim);setTimeout(fim,5200);
+  }
   function celebrate2(){requestAnimationFrame(()=>{const big=$("#hbxCase .hbx-big");if(!big)return;big.classList.add("spin");
     for(let i=0;i<14;i++){const s=document.createElement("i");s.className="hbx-conf";s.style.setProperty("--a",`${i*360/14}deg`);s.style.setProperty("--d",`${50+Math.random()*40}px`);s.style.background=["#ffd23f","#fff","#9ff0b8","#9fd8ff"][i%4];big.appendChild(s);setTimeout(()=>s.remove(),900);}});}
   function toastMsg(m){try{showToast(m);}catch(e){}}
@@ -205,5 +218,5 @@
     document.addEventListener("hh:render",schedule);
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&ui.pick){ui.pick=false;render(true);}});}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
-  window.hhBadgeCase={render:()=>render(true),get ui(){return ui;}};
+  window.hhBadgeCase={cerimonia,render:()=>render(true),get ui(){return ui;}};
 })();

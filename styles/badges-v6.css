@@ -119,3 +119,8 @@ html[data-hb-style="greek"] body .trainer-license-badge .trainer-badge-emblem.co
   html body .tc-badgecase .hb-tools,html body .tc-badgecase[data-hb-style="greek"] .hb-tools{position:relative;top:auto;right:auto;margin-top:6px;justify-content:space-between}
 }
 .hb-style{display:none!important} /* V8: só o estilo Elysiano */
+
+/* forma verdadeira: a relíquia passa do encaixe e já traz a própria animação */
+html body .hb-slot img.hb-badge.hb-true{width:124%;margin:-12%;animation:none!important;filter:none}
+.hb-slot:has(img.hb-true)::after{display:none}
+.hb-core img.hb-true{transform:scale(1.25)}

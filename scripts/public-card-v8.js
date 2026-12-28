@@ -27,7 +27,7 @@
     const o={n:cut(t.name,40),rg:see("region")?cut(t.region,40):"",id:String(id).padStart(5,"0"),st:Math.min(5,Math.floor(earned/2)+(team.length>=6?1:0)),ap:a,ph:await small(t.photo,240)};
     if(see("player"))o.pl=cut(t.player,40);if(see("age"))o.ag=cut(t.age,20);if(see("money"))o.mo=Number(t.money||0);if(see("count"))o.ct=state.pokemon.length;
     if(see("stats"))o.dx=[Object.keys(t.dex?.caught||{}).length,Object.keys(t.dex?.seen||{}).length,Number(state.arenaSurvivalBest||0)];
-    o.bn=[earned,bd.length];if(see("badges"))o.bd=[...bd].sort((p,q)=>(q.earned?1:0)-(p.earned?1:0)).slice(0,8).map(b=>[cut(b.name,40),cut(b.type,12),b.earned?1:0]);
+    o.bn=[earned,bd.length];if(see("badges"))o.bd=[...bd].sort((p,q)=>(q.earned?1:0)-(p.earned?1:0)).slice(0,8).map(b=>[cut(b.name,40),cut(b.type,12),b.earned?1:0,...(b.earned&&b.verdadeira?[1]:[])]);
     if(see("party")||a.partner)o.tm=(await Promise.all(team.map(async p=>[String(p.id).slice(0,40),cut(p.name,30),cut(p.type1,12),Number(p.level||1),await small(typeof displayPokemonImage==="function"?displayPokemonImage(p):p.imageUrl,96)]))).filter(q=>see("party")||q[0]===a.partner);
     if(JSON.stringify(o).length>150000){o.ph="";for(const q of o.tm||[])if(q[4].startsWith("data:"))q[4]="";}
     return o;
@@ -43,7 +43,7 @@
   function html(card){
     const o=clean(card),L=LK();if(!o||!L)return "";
     const team=(o.tm||[]).map(q=>({id:q[0],name:q[1],type1:q[2],level:q[3],img:q[4]})),hide={...o.ap.hide,...(o.pl==null?{player:1}:{}),...(o.ag==null?{age:1}:{}),...(o.mo==null?{money:1}:{}),...(o.ct==null?{count:1}:{}),...(o.dx?{}:{stats:1}),...(o.bd?{}:{badges:1}),...(o.tm?{}:{party:1})};
-    const ap={...o.ap,hide},seen=o.bd||[],t={name:o.n,player:o.pl||"",region:o.rg,age:o.ag||"",money:o.mo||0,photo:o.ph,cardAppearance:ap,dex:{caught:o.dx?.[0]||0,seen:o.dx?.[1]||0},badges:seen.map(b=>({name:b[0],type:b[1],earned:!!b[2]}))};
+    const ap={...o.ap,hide},seen=o.bd||[],t={name:o.n,player:o.pl||"",region:o.rg,age:o.ag||"",money:o.mo||0,photo:o.ph,cardAppearance:ap,dex:{caught:o.dx?.[0]||0,seen:o.dx?.[1]||0},badges:seen.map(b=>({name:b[0],type:b[1],earned:!!b[2],...(b[3]?{verdadeira:true}:{})}))};
     while(t.badges.length<Math.min(o.bn[1],99))t.badges.push({name:"",type:"",earned:t.badges.filter(b=>b.earned).length<o.bn[0]});
     const el=document.createElement("div");el.className="tc-card";L.apply(el,ap);
     el.innerHTML=`<div class="tc-face tc-front">${L.front(t,{team,img:p=>p.img,id:o.id,stars:o.st,count:o.ct||0,best:o.dx?.[2]||0})}</div>`;

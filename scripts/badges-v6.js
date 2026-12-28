@@ -243,6 +243,10 @@
     if(!cache.has(key))cache.set(key,"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(st==="greek"?drawGreek(t,earned):draw(t,earned)));
     return cache.get(key);
   }
+  /* forma verdadeira (Líder vencido no Implacável): relíquia animada de scripts/build-insignias.py */
+  const quieto=()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){return false;}};
+  const verdadeira=type=>`assets/insignias/${(TYPE[type]?type:"Normal").toLowerCase()}.${quieto()?"png":"webp"}?v=1`;
+  const desperta=b=>!!(b?.earned&&b.verdadeira);
   function setStyle(st){
     if(!STYLES[st]||st===style)return;
     style=st;try{localStorage.setItem("hh_badge_style",st);}catch(e){}
@@ -254,7 +258,8 @@
   const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[m]));
   function img(b,cls="hb-badge"){
     const t=b?.type||"Normal";
-    return `<img class="${cls}${b?.earned?" earned":""}" src="${url(t,!!b?.earned)}" alt="${esc(b?.name||"Insígnia")}" draggable="false">`;
+    const v=desperta(b);
+    return `<img class="${cls}${b?.earned?" earned":""}${v?" hb-true":""}" src="${v?verdadeira(t):url(t,!!b?.earned)}" alt="${esc(b?.name||"Insígnia")}" draggable="false">`;
   }
 
   /* cartão de outra pessoa (public-card-v8.js): mesma arte, com as insígnias dela */
@@ -293,7 +298,7 @@
     grid.querySelectorAll(".trainer-badge-card").forEach((card,i)=>{
       const b=badges[i];const core=card.querySelector(".trainer-badge-core");
       if(!b||!core)return;
-      const key=style+(b.type||"Normal")+(b.earned?"+":"-");
+      const key=style+(b.type||"Normal")+(b.earned?"+":"-")+(desperta(b)?"v":"");
       if(core.dataset.hb===key)return;
       core.dataset.hb=key;core.classList.add("hb-core");core.closest(".trainer-badge-emblem")?.classList.add("com-core");
       core.innerHTML=img(b,"hb-badge hb-mini");
@@ -319,5 +324,5 @@
   const schedule=()=>{if(!queued)queued=requestAnimationFrame(()=>{queued=0;run();});};
   if(page)new MutationObserver(schedule).observe(page,{childList:true,subtree:true});
   run();
-  window.hhBadgeArt={decora,url,img,draw,drawGreek,setStyle,STYLES,NAMES,TYPES:Object.keys(TYPE),get style(){return style;}};
+  window.hhBadgeArt={decora,url,verdadeira,desperta,img,draw,drawGreek,setStyle,STYLES,NAMES,TYPES:Object.keys(TYPE),get style(){return style;}};
 })();
