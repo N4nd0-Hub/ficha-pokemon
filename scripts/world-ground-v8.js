@@ -40,6 +40,7 @@
     altam:{},
     silva:{grass:["#9cd468","#74b852","#569c48","#3e7f42","#2a5f3a"],meadow:["#b4e078","#88c85c","#66aa4e","#4a8846","#33663c"],pave:["#d8ccc4","#bcaeac","#9c8e94","#7a6c78","#564a5c"],dirt:["#dcb884","#c49a64","#a87e4e","#866040","#5f4334"],cliff:["#b89a78","#96785c","#745a46","#564036","#3c2c2a","#261c20"],mason:["#e4d8dc","#c4b4c0","#a08ea0","#7c6a80","#584a60","#382e42"]},
     noturna:{grass:["#6cb47c","#4c9468","#387a5a","#2a604c","#1d463c"],dirt:["#a89c84","#8a7e6c","#6e6458","#544c48","#3c3638"],water:["#c4f4f0","#5cb8c4","#30849c","#235f7c","#18425c"],cliff:["#8c8c8c","#6c6e76","#525660","#3e424e","#2c303c","#1c2028"]},
+    concha:{rocktop:["#fcd4d8","#e8a8bc","#c480a4","#945c8c","#5c3a68"],sand:["#fffaff","#f0e4f8","#d8cdf0","#b0a4d8","#7c74ac"],slab:["#ffffff","#e4f0fc","#bcd0ec","#8ca0cc","#5c6a9c"],cliff:["#ffe4e0","#f4b8c4","#cc88ac","#98609c","#643c74","#382048"],water:["#5cb8e0","#3c8cc8","#2c6cac","#204c88","#163464"]},
     copa:{rocktop:["#5ea84e","#488e46","#35743e","#265a36","#17402c"],grass:["#bce87c","#90cc5c","#6cac4c","#4e8a44","#346a3a"],bridge:["#d8b07c","#b88c58","#966c42","#724e32","#4c3426"],cliff:["#7cb85a","#5a9a4c","#427c42","#30603a","#224830","#163024"]},
     praia:{sand:["#fffae0","#f8eaba","#ecd59a","#d2b47a","#a08258"],water:["#e4fcff","#8ce4f0","#48bce0","#2c94cc","#2070ac"],pave:["#f4ecd8","#e2d6bc","#c8b89a","#a4947c","#786a5e"],slab:["#f8f2e4","#e8dec8","#d0c2a8","#a89a84","#7c7064"],mason:["#fffaf0","#ece2cc","#ccbea4","#a49680","#786c60","#483f44"],cliff:["#f0d8a8","#d8b880","#b8965f","#927248","#684f38","#403026"]},
     marfrio:{sand:["#dcecfc","#b8d4f0","#90b0dc","#6c88bc","#4c6494"],cave:["#a0c0e4","#7898c8","#5874a8","#405684","#2c3c64"],rocktop:["#34507c","#283f68","#1e3052","#152340","#0d182e"],cliff:["#b4d4f0","#84a8d4","#5f80b0","#445f8c","#2e4268","#1a2844"],water:["#4c7cb4","#365c94","#264478","#1a305c","#101f42"],slab:["#d4e4f8","#acc4e4","#84a0c8","#607aa4","#445a80"]},
@@ -119,6 +120,8 @@
     X.cave=pebbles(mk((x,y,i)=>{const e=vc.d2[i]-vc.d1[i];if(e<1.2)return 3;if(e<2.4&&vc.dy[i]<0)return 0;const v=N1[i]*.5+N2[i]*.3+(vc.id[i]-.5)*.35+bay(x,y)*.1+.1;return v>.55?1:v>.3?1+(N3[i]>.6?1:0):2;}),44,25);
     const vr=voronoi(8,8,61,1);
     X.rocktop=mk((x,y,i)=>{const e=vr.d2[i]-vr.d1[i];if(e<1.2)return 4;const l=-(vr.dx[i]+vr.dy[i]);return l>8?0:l>-4?1+(N3[i]>.66?1:0):2+(l<-12?1:0);});
+    // concha por dentro: gomos largos e convexos, com linhas de crescimento
+    X.nacar=mk((x,y,i)=>{const q=((x+N4[i]*20+Math.sin(y*TAU/TS)*7)%32+32)%32,u=q/16-1,c=(((y+u*u*9+N1[i]*10)%24)+24)%24;if(q<1.6)return 4;const v=1.5+u*1.25+(N2[i]-.5)*.9+bay(x,y)*.55+(c<2?1:c<4?-.8:0);return Math.round(v);});
     { // copa vista de cima: tufos redondos, um por cima do outro, com folhas soltas
       const o=X.copa=new Uint8Array(TS*TS).fill(4),r=rng(63),L=[];for(let j=0;j<7;j++)for(let i=0;i<6;i++)L.push([(i+.5*(j%2)+.5+(r()-.5)*.5)*TS/6,(j+.5+(r()-.5)*.4)*TS/7,17+r()*8]);L.sort((a,b)=>a[1]-b[1]);
       const folha=(x,y,v)=>{const f=r()<.5?1:-1;put(o,x,y,Math.max(0,v-1));put(o,x+f,y,v);put(o,x+f,y+1,v);put(o,x+2*f,y+1,v);put(o,x+2*f,y+2,Math.min(4,v+1));};
@@ -240,7 +243,7 @@
         const am=A[k],info=INFO[am];
         const big=X.BIG[ti]*.5+X.BIG[((y*3%TS+TS)%TS)*TS+((x*3%TS+TS)%TS)]*.5+bay(x,y)*.12;
         const row=R.mat[am][info.hard?0:big>.60?2:big<.42?1:0];
-        const tex=am===MAT.rocktop&&m.biome==="copa"?X.copa:X[TEXOF[am]];col=row[tex[ti]];
+        const tex=am===MAT.rocktop&&m.biome==="copa"?X.copa:am===MAT.rocktop&&m.biome==="concha"?X.nacar:X[TEXOF[am]];col=row[tex[ti]];
         // bordas entre materiais
         const pr=info.pr,An=A[k-W],Aw=A[k-1],Ae=A[k+1],As=A[k+W];
         const same=l;let hi=-1;

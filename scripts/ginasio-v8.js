@@ -1,24 +1,31 @@
 /* ============================================================
-   V8 — Ginásios da Aventura. Por enquanto, Sylphora (Sylvana, tipo Grass).
-   Primeiro desafio: time fixo, até o Lv. 16. Depois de vencer, abre o modo
+   V8 — Ginásios da Aventura: Sylphora (Sylvana, Grass) e Nerona (Sunny, Water).
+   Primeiro desafio: time fixo, até o nível "ate" do líder. Depois de vencer, abre o modo
    Implacável: seis Pokémon do Lv. 65 ao 100, conforme a Equipe de quem desafia.
-   Mapa: syl-ginasio (world-maps-helikon.js). Batalha: arena-online-v7.js.
+   Mapas: syl-ginasio e ner-ginasio (world-maps-helikon.js). Batalha: arena-online-v7.js.
    explore-v7.js chama hhGinasio(ctx), como faz com o Coliseu.
    ============================================================ */
 (function(root){
   "use strict";
   /* time: [espécie, nível (1º desafio) ou diferença do nível-base (Implacável), Ability, item, estilo, golpes] */
-  const L={sylvana:{n:"Sylvana",t:"Líder do Ginásio de Sylphora",ty:"Grass",cena:"arvore",mapa:"syl-ginasio",
+  const L={sylvana:{n:"Sylvana",t:"Líder do Ginásio de Sylphora",ty:"Grass",cena:"arvore",mapa:"syl-ginasio",ate:16,pre:3200,a:"a",cor:["#2eae78","#1f8660","#f8b830","#1f6044"],
     um:[["cherubi",13,"Chlorophyll","","special","magical-leaf,leech-seed,tackle,growth"],["shroomish",14,"Effect Spore","","tank","mega-drain,headbutt,stun-spore,leech-seed"],["roselia",15,"Poison Point","","special","mega-drain,acid,magical-leaf,stun-spore"],["tropius",16,"Chlorophyll","Sitrus Berry","bruiser","razor-leaf,gust,stomp,growth"]],
     imp:[["whimsicott",-1,"Prankster","Focus Sash","speedy","moonblast,giga-drain,leech-seed,stun-spore"],["ferrothorn",-1,"Iron Barbs","Leftovers","tank","power-whip,gyro-ball,leech-seed,stealth-rock"],["breloom",0,"Technician","Life Orb","attacker","bullet-seed,mach-punch,rock-tomb,spore"],["rillaboom",0,"Grassy Surge","Miracle Seed","attacker","wood-hammer,knock-off,drain-punch,u-turn"],["venusaur",0,"Chlorophyll","Black Sludge","special","sludge-bomb,giga-drain,earth-power,sleep-powder"],["tsareena",2,"Queenly Majesty","Assault Vest","bruiser","trop-kick,high-jump-kick,play-rough,triple-axel"]],
     oi:["Chegou até aqui em cima? Então a Árvore gostou de você.","Eu sou a Sylvana. Cuido deste Ginásio e de tudo que cresce nele."],
     volta:["Olha só quem voltou! Da outra vez eu estava só regando.","Agora eu vou podar."],
     vence:["Ah! Você passou por mim como vento de primavera.","Gostei. Volte quando quiser me ver sem segurar nada."],venceI:["Nem a tempestade derrubou você… Que raízes!","Você venceu o meu Implacável. Pouca gente pode dizer isso."],
-    perde:["Raiz curta não segura árvore alta. Treine e suba de novo."],perdeI:["Eu avisei que ia podar. Descanse, cresça e volte."]}};
+    perde:["Raiz curta não segura árvore alta. Treine e suba de novo."],perdeI:["Eu avisei que ia podar. Descanse, cresça e volte."]},
+  sunny:{n:"Sunny",t:"Líder do Ginásio de Nerona",ty:"Water",cena:"concha",mapa:"ner-ginasio",ate:24,pre:4800,a:"o",cor:["#3cbcd0","#2488b0","#ffd04c","#1c5c80"],
+    um:[["luvdisc",20,"Swift Swim","","speedy","water-pulse,draining-kiss,quick-attack,charm"],["buizel",21,"Swift Swim","","attacker","aqua-jet,bite,quick-attack,swift"],["corsola",22,"Natural Cure","","tank","bubble-beam,ancient-power,recover,harden"],["corphish",23,"Shell Armor","","attacker","crabhammer,knock-off,double-hit,protect"],["azumarill",24,"Huge Power","Sitrus Berry","bruiser","aqua-tail,play-rough,rollout,aqua-ring"]],
+    imp:[["pelipper",-1,"Drizzle","Damp Rock","special","scald,hurricane,u-turn,roost"],["toxapex",-1,"Regenerator","Leftovers","tank","scald,toxic,recover,haze"],["kingdra",0,"Swift Swim","Life Orb","special","hydro-pump,draco-meteor,ice-beam,flash-cannon"],["gyarados",0,"Intimidate","Wacan Berry","attacker","waterfall,crunch,ice-fang,dragon-dance"],["swampert",0,"Torrent","Assault Vest","bruiser","liquidation,earthquake,ice-punch,flip-turn"],["azumarill",2,"Huge Power","Mystic Water","bruiser","aqua-jet,play-rough,liquidation,knock-off"]],
+    oi:["Opa! Desceu até aqui sem prender a respiração? Já gostei de você!","Eu sou o Sunny. O mar entrou nesta concha faz uns mil anos e nunca mais quis sair. Eu também não."],
+    volta:["Voltou! A água estava com saudade.","Da outra vez a gente brincou na beira. Quer ver como é lá no fundo?"],
+    vence:["Hahaha! Que onda foi essa?","Você nada bem. Volte quando quiser conhecer a minha maré cheia."],venceI:["Uau… A maré virou, e fui eu que fiquei na areia!","Você venceu o meu Implacável. Isso merece uma flor."],
+    perde:["Tomou caldo, hein? Acontece. Respira, seca o cabelo e tenta de novo!"],perdeI:["Maré cheia não perdoa. Descanse e volte, eu deixo a luz acesa."]}};
   /* nível-base do Implacável: fica entre a média e o mais forte da Equipe, de 65 a 100 */
   const base=niv=>{const n=niv.map(Number).filter(v=>v>0);if(!n.length)return 65;const m=n.reduce((a,b)=>a+b,0)/n.length;return Math.max(65,Math.min(100,Math.round((m+Math.max(...n))/2)+1));};
   const time=(k,modo,niv)=>{const b=base(niv);return L[k][modo].map(([sp,lv,ab,it,es,mv])=>({sp,ab,it,es,mv:mv.split(","),lv:modo==="um"?lv:Math.max(65,Math.min(100,b+lv))}));};
-  const premio=(modo,lv)=>modo==="um"?3200:lv*400;
+  const premio=(k,modo,lv)=>modo==="um"?L[k].pre:lv*400;
   root.hhGinasioData={L,base,time,premio};
   if(typeof module!=="undefined")module.exports=root.hhGinasioData;
   if(!root.document)return;
@@ -44,24 +51,35 @@
       if(!res.won){W().say(l.n,[...(I?l.perdeI:l.perde),"Seu time voltou inteiro. Tente de novo quando quiser."]);return;}
       const nova=!s[v.modo],F=[];s[v.modo]=s[v.modo]||Date.now();s["n"+v.modo]=Number(s["n"+v.modo]||0)+1;if(nova)s["eq"+v.modo]=c.team().map(p=>String(p.name||"").slice(0,24));
       F.push(...(I?l.venceI:l.vence));
-      if(nova||I&&s.dia!==dia()){const pay=premio(v.modo,Math.max(...foes.map(f=>f.level))),t=c.trainer(),got=[];t.money=Number(t.money||0)+pay;s.dia=dia();for(let i=0;i<(I?3:1);i++){const q=c.rollLoot("boss",[l.ty]);if(q.slug){c.giveItem(q.slug,q.n);got.push(`${c.itemName(q.slug)} ×${q.n}`);}}F.push(`Você ganhou ${br(pay)}${got.length?` e ${got.join(", ")}`:""}.`);}
+      if(nova||I&&s.dia!==dia()){const pay=premio(v.k,v.modo,Math.max(...foes.map(f=>f.level))),t=c.trainer(),got=[];t.money=Number(t.money||0)+pay;s.dia=dia();for(let i=0;i<(I?3:1);i++){const q=c.rollLoot("boss",[l.ty]);if(q.slug){c.giveItem(q.slug,q.n);got.push(`${c.itemName(q.slug)} ×${q.n}`);}}F.push(`Você ganhou ${br(pay)}${got.length?` e ${got.join(", ")}`:""}.`);}
       else F.push("O prêmio do Implacável é um por dia. Hoje valeu pela batalha.");
       if(nova&&!I)F.push("O modo Implacável foi liberado!");
-      c.log(`Você venceu a Líder ${l.n}${I?" no modo Implacável":""}.`,"good");save();c.renderAll();c.render();sfx("level");W().say(l.n,F);
+      c.log(`Você venceu ${l.a} Líder ${l.n}${I?" no modo Implacável":""}.`,"good");save();c.renderAll();c.render();sfx("level");W().say(l.n,F);
     }
     function modal(){
       const v=ui.gin;if(!v)return "";const l=L[v.k],s=st(v.k),b=base(niveis()),P=root.hhPainel,src=root.hhTreinador?.src(v.k,"frente")||"",oc=v.st==="chama";
       const cartao=(modo,nome,lv,n,extra,aberto)=>`<button type="button" class="gn8-m ${modo}${v.modo===modo?" on":""}" data-ex="gin-modo" data-v="${modo}" aria-pressed="${v.modo===modo}" ${aberto&&!oc?"":"disabled"}><b>${nome}</b><span><small>Nível</small><em>${lv}</em></span><span><small>Time</small><em class="bl">${"<i></i>".repeat(n)}</em></span><p>${extra}</p></button>`;
-      return `<div class="ex7-modal gn8" role="dialog" aria-label="Desafiar ${esc(l.n)}"><div class="gn8-c"><div class="gn8-f" aria-hidden="true"><i style="background-image:url('${esc(src)}')"></i></div>
+      return `<div class="ex7-modal gn8 gn8-${v.k}" style="--ga:${l.cor[0]};--gb:${l.cor[1]};--gc:${l.cor[2]};--gd:${l.cor[3]}" role="dialog" aria-label="Desafiar ${esc(l.n)}"><div class="gn8-c"><div class="gn8-f" aria-hidden="true"><i style="background-image:url('${esc(src)}')"></i></div>
         <div class="gn8-d"><header>${P?.gema(l.ty,44)||""}<div><h3>${esc(l.n)}</h3><small>${esc(l.t)}</small></div></header>
-          <div class="gn8-ms">${cartao("um","Desafio","até 16",L[v.k].um.length,s.um?`Vencido em ${data(s.um)}`:"Vença para liberar o Implacável",!s.um)}${cartao("imp","Implacável",s.um?`${Math.max(65,b-1)} a ${Math.min(100,b+2)}`:"65 a 100",L[v.k].imp.length,s.imp?`Vencido em ${data(s.imp)}`:s.um?"O nível acompanha a sua Equipe":"Bloqueado",!!s.um)}</div>
+          <div class="gn8-ms">${cartao("um","Desafio",`até ${l.ate}`,L[v.k].um.length,s.um?`Vencido em ${data(s.um)}`:"Vença para liberar o Implacável",!s.um)}${cartao("imp","Implacável",s.um?`${Math.max(65,b-1)} a ${Math.min(100,b+2)}`:"65 a 100",L[v.k].imp.length,s.imp?`Vencido em ${data(s.imp)}`:s.um?"O nível acompanha a sua Equipe":"Bloqueado",!!s.um)}</div>
           ${v.erro?`<p class="gn8-e">A PokéAPI não respondeu. Tente de novo.</p>`:!c.team().length?`<p class="gn8-e">Sua Equipe está vazia.</p>`:""}
           <div class="gn8-a"><button type="button" class="nao" data-ex="gin-sai">Agora não</button><button type="button" class="sim" data-ex="gin-luta" ${oc||!c.team().length?"disabled":""}>${oc?"Chamando o time…":"Batalhar"}</button></div></div></div></div>`;
     }
     function click(a,val){const v=ui.gin;if(!v)return;if(a==="gin-sai")mod(null);else if(a==="gin-modo"&&!v.st&&(val==="um"?!st(v.k).um:!!st(v.k).um)){v.modo=val;sfx("select");c.render();}else if(a==="gin-luta")luta(v);}
+    /* a vida dentro da concha: Pokémon e cardumes entram por uma boca, passeiam e saem pela outra.
+       [espécie, y do caminho, altura do vaivém, velocidade, atraso, para que lado (1 = direita), tamanho] */
+    const NADA=[[226,1010,46,34,0,1,1],[458,1050,40,34,58,1,.8],[370,1180,30,26,500,-1,1],[370,1204,30,26,522,-1,1],[223,1100,54,44,900,1,.8],[223,1122,54,44,926,1,.8],[223,1086,54,44,948,1,.8],[116,1240,22,17,1100,1,1],[230,960,34,21,300,-1,1],[131,1300,20,15,200,-1,1],[456,1160,60,30,1300,1,.9],[594,1330,26,19,760,1,1]],PARA=[[222,13,44],[222,44,55],[366,40,41],[120,17,53],[341,45,52],[90,10,48],[223,20,16]],bs={};
+    function peixe(q,x,y,rt,c,c2){const f=rt?1:-1;q.px(x,y,5,2,c);q.px(x+1,y-1,3,1,c2);q.px(x+(f>0?-2:5),y-1+(q.t*8+x&1),2,2,c);q.px(x+(f>0?4:0),y,1,1,"#142036");}
+    function mar(E,q,m){
+      const B=root.hhBicho,W_=m.w*24,vai=W_+260;if(!B)return;
+      for(const [i,[id,y0,am,v,at,dir,k]] of NADA.entries()){const d=(q.t*v+at)%vai,x=dir>0?d-130:W_+130-d,y=y0+Math.sin(d/90+i)*am;if(x<q.cam.x-90||x>q.cam.x+q.g.canvas.width+90||y<q.cam.y-20||y>q.cam.y+q.g.canvas.height+110)continue;
+        E.push({z:y+50,fn(){const im=B.arte(id);if(!im)return;const w=Math.round(im.width*k),h=Math.round(im.height*k),X=Math.round(x-w/2-q.cam.x),Y=Math.round(y-h-q.cam.y+Math.sin(q.t*2+i)*2),c=q.g;q.shadow(x,y+16,Math.min(16,w*.3));c.save();if(dir>0){c.translate(X+w,Y);c.scale(-1,1);c.drawImage(im,0,0,w,h);}else c.drawImage(im,X,Y,w,h);c.restore();}});}
+      for(const [i,[id,x,y]] of PARA.entries())E.push({z:y*24+23,fn(){const im=B.arte(id);if(im)q.bicho(bs[i]=bs[i]||{j:B.jeito?.(id),i},im,x*24,y*24,Math.sin(q.t*.4+i*2)>0,false);}});
+      E.push({z:1e6,fn(){for(let c=0;c<7;c++){const dir=c%2?1:-1,d=(q.t*(26+c*5)+c*311)%vai,X=dir>0?d-60:W_+60-d,Y=[250,520,930,1080,1190,1330,1640][c]+Math.sin(q.t*.5+c)*40,C=[["#ffd04c","#fff0a8"],["#ff8c74","#ffd0b8"],["#8ce4f4","#e4ffff"]][c%3];for(let n=0;n<9;n++)peixe(q,Math.round(X+n*37%46-n*3),Math.round(Y+n*29%30+Math.sin(q.t*3+n)*2),dir>0,C[0],C[1]);}}});
+    }
     /* pétalas caindo sobre a arena */
     const COR=["#f2606c","#ff9c90","#e4a8f0","#bc78d0","#ffe468","#94d858"];
-    function ents(E,q,m){if(m.id!=="syl-ginasio"||q.L)return;E.push({z:1e6,fn(){const w=m.w*24,h=m.h*24;for(let i=0;i<54;i++){const f=i*1.7,x=((i*173.3+q.t*(9+i%5*4)+Math.sin(q.t*1.3+f)*14)%w+w)%w,y=((i*291.7+q.t*(16+i%4*5))%h+h)%h,g=Math.sin(q.t*3+f)>0;q.px(Math.round(x),Math.round(y),g?3:2,g?2:3,COR[i%6]);q.px(Math.round(x),Math.round(y),1,1,"#fff4e8");}}});}
+    function ents(E,q,m){if(q.L)return;if(m.id==="ner-ginasio")return mar(E,q,m);if(m.id!=="syl-ginasio")return;E.push({z:1e6,fn(){const w=m.w*24,h=m.h*24;for(let i=0;i<54;i++){const f=i*1.7,x=((i*173.3+q.t*(9+i%5*4)+Math.sin(q.t*1.3+f)*14)%w+w)%w,y=((i*291.7+q.t*(16+i%4*5))%h+h)%h,g=Math.sin(q.t*3+f)>0;q.px(Math.round(x),Math.round(y),g?3:2,g?2:3,COR[i%6]);q.px(Math.round(x),Math.round(y),1,1,"#fff4e8");}}});}
     return {talk,modal,click,ents,name:n=>L[n.gin]?.n||"",get aberto(){return !!ui.gin;}};
   };
 })(typeof window!=="undefined"?window:globalThis);

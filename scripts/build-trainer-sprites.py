@@ -954,6 +954,70 @@ def sylvana(F, d, f, c, dy, bl):
         F.add(Lay(g).spans(4 + dy, [(13, 18), (12, 20), (18, 22)], g, 1, 1)); N = Lay(FOLHA); [flor_(N, x, y + dy) for x, y in ((21, 9), (25, 16), (21, 22))]; F.add(N, False)
 
 CH["sylvana"] = dict(fn=sylvana, skin="tan", eye="#4a3a3c", blush=hx("#e07c6c"), shirt=WHITE, sleeve=R_("#ffffff", "#f6eef0", "#d8c8d0", "#aa98a8", "#4a3c4c"), pants=SKIN["tan"], lower=SKIN["tan"], split=99, shoe=BLACK, sole="#1a1822")
+SOL = R_("#fff8d6", "#f8e0a0", "#dcb468", "#b08444", "#5a3a26"); MENTA = R_("#d0fff0", "#8ce8cc", "#58c8ac", "#389884", "#1c5450"); FORRO = R_("#fbe8b8", "#ecd096", "#d0ac70", "#a88450", "#5a3a26")
+ROSA = R_("#ffc8cc", "#fc8ca0", "#e0627e", "#b04464", "#5a1c34"); MANGA = R_("#ffd068", "#f4ac30", "#d08820", "#a06418", "#4e2c10"); LILAS = R_("#dcc8f8", "#b89ce0", "#9478c0", "#70589c", "#382850"); LIMA = R_("#c8f4a0", "#8cd46c", "#5cac4c", "#3c8040", "#184024"); CEU = R_("#d0e4ff", "#98bcf0", "#7094d0", "#4c6ca8", "#223458")
+MAR = R_("#4478b0", "#285888", "#1c4068", "#142e4e", "#0a1828"); LARANJA = R_("#ffb060", "#f08030", "#c85c20", "#984018", "#481a0c")
+def chinelo(F, x, y, k):   # sandalia de tiras: laranja num pe, verde no outro
+    r = LIMA if x in (17, 21, 13) else LARANJA; sk = SKIN["tan"]; a, b = (x - 1, x + 4) if k == "f" else (x - 3, x + 4)
+    L = Lay(r).spans(y, [(a + 1, b - 1)] * 3, r); L.flat(a, y + 3, b, y + 3, r[2]); L.dots([(a + 1 + q, y + 1) for q in range(b - a - 1)], sk[1]); L.dot(a + 2, y, "#fff4b0"); F.add(L)
+def sunny(F, d, f, c, dy, bl):
+    """Sunny: cabelo claro baguncado, viseira furta-cor, casacao de retalhos, camisa preta aberta, bermuda e sandalias trocadas"""
+    h = SOL; sk = SKIN["tan"]
+    def pontas(T, pts):
+        for x, y, n, lean in pts:
+            for i in range(n):
+                w = max(1, round((n - i) * 1.25))
+                for k in range(w): T.dot(int(round(x + lean * i)) + k, y + dy - i, h[0] if k == 0 else h[1] if k < w - 1 else h[2])
+    def retalhos(L, mapa):   # troca a cor da camada por faixas de tecido, mantendo luz e sombra
+        for (x, y), v in list(L.p.items()):
+            for (a, b, x0, x1, R, pad) in mapa:
+                if a <= y - dy <= b and x0 <= x <= x1 and v in FORRO: 
+                    n = R[FORRO.index(v)]
+                    if pad == "pinta" and (x * 2 + (y - dy)) % 4 == 0 and (y - dy) % 2 == 0: n = R[0]
+                    if pad == "listra" and (x + y - dy) % 4 == 0: n = hx("#fff0e4")
+                    if pad == "flor" and (x % 4, (y - dy) % 4) in ((1, 1), (2, 1), (1, 2)): n = hx("#ffe4dc")
+                    L.p[(x, y)] = n; break
+        return L
+    T_ = [(23, 27, 0, 15, ROSA, "listra"), (28, 31, 0, 15, ROSA, "flor"), (32, 35, 0, 15, LIMA, ""), (36, 38, 0, 15, ROSA, "flor"), (39, 42, 0, 15, LIMA, "listra"), (23, 26, 16, 31, MANGA, ""), (27, 30, 16, 31, CEU, "listra"), (31, 34, 16, 31, LIMA, ""), (35, 37, 16, 31, MANGA, "flor"), (38, 42, 16, 31, ROSA, "listra")]
+    if d == "d":
+        F.add(Lay(FORRO).spans(26 + dy, [(8, 23)] * 5 + [(7, 24)] * 4 + [(6, 25)] * 4 + [(5, 26)] * 2, FORRO, 1, 2))
+        legs_front(F, c, f); F.add(Lay(sk).dots([(12, 39), (13, 39)], "#fc8c8c").dots([(18, 38), (19, 38)], "#58b8a0").dots([(13, 41)], "#8cd43c").dots([(19, 41)], "#f050c0"), False)
+        torso_front(F, c, dy); F.add(Lay(sk).spans(22 + dy, [(13, 18), (13, 18), (14, 18), (14, 17), (15, 17), (15, 16), (16, 16)], sk), False)
+        F.add(Lay(BLACK).dots([(11, 26 + dy), (12, 28 + dy), (19, 27 + dy), (20, 29 + dy), (11, 30 + dy), (18, 30 + dy)], "#5c7ca8").dots([(14, 24 + dy), (17, 24 + dy), (16, 25 + dy)], "#eef0f8"), False)
+        F.add(Lay(FORRO).spans(32 + dy, [(12, 19)], FORRO)); F.add(Lay(FORRO).dots([(15, 33 + dy), (17, 33 + dy), (14, 34 + dy), (18, 34 + dy)], FORRO[0]), False)
+        A = Lay(FORRO).spans(23 + dy, [(8, 12), (8, 11), (8, 10), (7, 10), (7, 10), (7, 10), (7, 9), (6, 9), (6, 9), (5, 9), (5, 8), (5, 8), (4, 8), (4, 8), (3, 8), (3, 7), (3, 6)], FORRO, 1, 1)
+        B = Lay(FORRO).spans(23 + dy, [(19, 23), (20, 23), (21, 23), (21, 24), (21, 24), (21, 24), (22, 24), (22, 25), (22, 25), (22, 26), (23, 26), (23, 26), (23, 27), (23, 27), (23, 28), (24, 28), (25, 28)], FORRO, 1, 1)
+        F.add(retalhos(A, T_)); F.add(retalhos(B, T_)); arms_front(F, c, dy, f, None, True, 5)
+        for x0, R, k in ((5, MANGA, -1 if f == 1 else 1 if f == 2 else 0), (22, LILAS, 1 if f == 1 else -1 if f == 2 else 0)):
+            S = Lay(R).spans(24 + dy, [(x0 + 1, x0 + 4), (x0, x0 + 4), (x0 - 0, x0 + 4), (x0 - 1 if x0 < 10 else x0, x0 + 4 if x0 < 10 else x0 + 5), (x0 - 1 if x0 < 10 else x0, x0 + 4 if x0 < 10 else x0 + 5), (x0, x0 + 4)][:5 + (k > 0)], R); S.dots([(x0 + 1, 26 + dy), (x0 + 3, 27 + dy), (x0 + 1, 28 + dy)], "#fff0c0" if R is MANGA else "#f4ecff"); F.add(S)
+        F.add(Lay(ROSA).spans(21 + dy, [(8, 12), (7, 12), (8, 11)], ROSA).dots([(9, 22 + dy), (11, 21 + dy)], "#ffe4dc")); F.add(Lay(MANGA).spans(21 + dy, [(19, 23), (19, 24), (20, 23)], MANGA).dots([(21, 22 + dy)], "#ffe8b0"))
+        head_front(F, c, dy, bl, h[3])
+        if not bl: F.add(Lay(sk).dots([(14, 20 + dy), (17, 20 + dy)], sk[3]).dots([(15, 21 + dy), (16, 21 + dy)], "#ffffff"), False)
+        F.add(Lay(FOLHA).dot(24, 20 + dy, "#ffb43c"), False)
+        T = Lay(h).ell(15.5, 9 + dy, 10, 7, h, y1=10 + dy); T.box(6, 10 + dy, 7, 17 + dy, h, sh=1).box(24, 10 + dy, 25, 17 + dy, h, sh=1); pontas(T, [(6, 8, 4, -.5), (8, 4, 3, -.7), (13, 3, 3, .5), (18, 4, 4, .3), (21, 9, 4, 1)])
+        T.dots([(5, 17 + dy), (26, 17 + dy), (6, 18 + dy), (25, 18 + dy)], h[2]).streak([(12, 3 + dy), (9, 8 + dy)], h[2]).streak([(17, 3 + dy), (21, 8 + dy)], h[2]); F.add(T)
+        F.add(bang(Lay(h), [(8, 10 + dy, 4), (12, 11 + dy, 4), (21, 11 + dy, 3)], h)); F.add(bang(Lay(MENTA), [(16, 11 + dy, 5)], MENTA))
+        F.add(Lay(LARANJA).spans(7 + dy, [(6, 25), (6, 25)], [LARANJA[0], MANGA[1], LARANJA[1], LARANJA[2], LARANJA[4]]))
+        V = Lay(MENTA).spans(8 + dy, [(9, 24), (8, 25), (9, 25)], MENTA); [V.dot(x, y + dy, "#fc8cb0" if x > 21 else "#ffc0d8") for y in (8, 9, 10) for x in range(20, 26) if (x, y + dy) in V.p]; V.dots([(11, 9 + dy), (12, 9 + dy), (13, 8 + dy), (14, 8 + dy)], "#f4fffa"); F.add(V)
+    elif d == "u":
+        legs_front(F, c, f); arms_front(F, c, dy, f, None, True, 5)
+        K = Lay(FORRO).spans(23 + dy, [(10, 21), (8, 23), (8, 23), (8, 23), (8, 23), (7, 24), (7, 24), (7, 24), (6, 25), (6, 25), (5, 26), (5, 26), (4, 27), (4, 27), (3, 28), (3, 28), (4, 27)], FORRO, 1, 2); F.add(retalhos(K, T_)); F.add(Lay(FORRO).dots([(x, 39 + dy) for x in range(4, 28, 2)], "#b04464"), False)
+        for x0, R in ((5, MANGA), (22, LILAS)): F.add(Lay(R).spans(24 + dy, [(x0 + 1, x0 + 4), (x0, x0 + 4), (x0, x0 + 4), (x0 - (x0 < 10), x0 + 4 + (x0 > 10)), (x0 - (x0 < 10), x0 + 4 + (x0 > 10))], R).dots([(x0 + 1, 26 + dy), (x0 + 3, 27 + dy)], "#fff0c0" if R is MANGA else "#f4ecff"))
+        F.add(Lay(ROSA).spans(21 + dy, [(8, 23), (8, 23), (9, 22), (11, 20), (13, 18)], ROSA).dots([(x, 22 + dy) for x in range(10, 22, 3)], "#ffe4dc"))
+        T = Lay(h).ell(15.5, 12.6 + dy, 9.8, 9, h); pontas(T, [(6, 9, 4, -.5), (8, 5, 3, -.7), (13, 4, 3, .5), (18, 5, 4, .3), (21, 10, 4, 1)])
+        for x in (9, 13, 17, 21): T.streak([(x, 13 + dy), (x + 1, 21 + dy)], h[2]).streak([(x, 5 + dy), (x, 7 + dy)], h[0])
+        F.add(T); F.add(Lay(LARANJA).spans(9 + dy, [(6, 25), (6, 25)], [LARANJA[0], MANGA[1], LARANJA[1], LARANJA[2], LARANJA[4]]))
+    else:
+        F.add(Lay(FORRO).spans(27 + dy, [(13, 21)] * 4 + [(13, 22)] * 4 + [(14, 24)] * 4, FORRO, 1, 2)); legs_side(F, c, f); torso_side(F, c, dy); F.add(Lay(sk).dots([(11, 24 + dy), (12, 24 + dy), (11, 25 + dy), (12, 25 + dy), (11, 26 + dy)], sk[1]), False); F.add(Lay(FORRO).spans(32 + dy, [(11, 16), (11, 13), (10, 12)], FORRO))
+        K = Lay(FORRO).spans(23 + dy, [(13, 20), (14, 21), (14, 21), (14, 21), (14, 22), (15, 22), (15, 22), (15, 23), (15, 23), (15, 24), (16, 24), (16, 25), (17, 25), (17, 26), (18, 26), (19, 26)], FORRO, 1, 2); F.add(retalhos(K, [(a, b, 0, 31, R, q) for a, b, x0, x1, R, q in T_ if x0 == 16]))
+        arm_side(F, c, dy, f, None, 5); dx = {0: 0, 3: 0, 1: 2, 2: -2}.get(f, 0); F.add(Lay(MANGA).spans(24 + dy, [(14, 18), (13 + dx // 2, 19 + dx // 2), (13 + dx // 2, 19 + dx // 2), (13 + dx, 19 + dx), (13 + dx, 19 + dx), (14 + dx, 18 + dx)], MANGA).dots([(15, 25 + dy), (17 + dx // 2, 26 + dy), (15 + dx, 27 + dy), (17 + dx, 28 + dy)], "#fff0c0"))
+        F.add(Lay(ROSA).spans(21 + dy, [(11, 20), (11, 21), (13, 20)], ROSA).dots([(14, 22 + dy), (18, 22 + dy)], "#ffe4dc")); head_side(F, c, dy, bl, h[3])
+        if not bl: F.add(Lay(sk).dots([(9, 20 + dy), (10, 20 + dy)], "#ffffff"), False)
+        T = Lay(h).ell(16.5, 9.6 + dy, 9.4, 7.2, h, y1=10 + dy).spans(10 + dy, [(16, 25)] * 6 + [(17, 25), (18, 25), (19, 24), (20, 23)], h, 1, 3); pontas(T, [(8, 5, 3, -.7), (13, 3, 3, .4), (18, 4, 4, .4), (22, 9, 4, .9), (22, 15, 4, .8)]); T.streak([(19, 6 + dy), (22, 17 + dy)], h[2]); F.add(T)
+        F.add(bang(Lay(h), [(11, 10 + dy, 4)], h)); F.add(bang(Lay(MENTA), [(8, 10 + dy, 4)], MENTA)); F.add(Lay(LARANJA).spans(7 + dy, [(7, 25), (7, 25)], [LARANJA[0], MANGA[1], LARANJA[1], LARANJA[2], LARANJA[4]]))
+        V = Lay(MENTA).spans(8 + dy, [(4, 12), (3, 11), (3, 8)], MENTA); V.dots([(3, 9 + dy), (4, 9 + dy), (4, 10 + dy), (3, 10 + dy), (5, 10 + dy)], "#fc8cb0").dots([(7, 8 + dy), (8, 8 + dy)], "#f4fffa"); F.add(V)
+
+CH["sunny"] = dict(fn=sunny, skin="tan", eye="#2cc4cc", blush=hx("#e08c6c"), shirt=BLACK, sleeve=BLACK, pants=MAR, lower=SKIN["tan"], split=37, shoe=LARANJA, sole="#7c3414", boot=chinelo)
 ORDER = list(CH)
 
 def render(cid, d, f):
