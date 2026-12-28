@@ -1359,6 +1359,8 @@
         X.imune(b,s,tSide,move,events,ctx,hit);
         return;}
       amount=shellCut(b,tSide,move,plate(b,tSide,amount,hit),hit);
+      // Tyrant Stinger: o Toxic que já corre no alvo rola os dados do turno e soma no golpe
+      if(k==="tyrant stinger"&&tS.status==="tox"&&!(tS.sub>0)){const x=X.tomaStatus(b,tSide,sum(roll(Math.max(1,tS.tox),8))+Math.floor(Number(T.level||1)/5));if(x>0){amount+=x;hit.toxina=x;hit.notes=[...(hit.notes||[]),`Toxic +${x}`];}}
       if(opt.spread&&amount>0){amount=Math.max(1,Math.floor(amount*.75));hit.notes=[...(hit.notes||[]),"vários alvos ×0,75"];}
       if(fx.falseSwipe&&amount>=tS.hp)amount=Math.max(0,tS.hp-1);
       if(abil(b,tSide).sturdy&&tS.hp>=tS.maxHp&&amount>=tS.hp){amount=tS.hp-1;hit.notes=[...(hit.notes||[]),abil(b,tSide).name];tS.segurou=true;}
