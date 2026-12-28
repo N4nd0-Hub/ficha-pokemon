@@ -10,6 +10,8 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["melhor","Tempos por tipo de produção","O tempo jogado fica em cima e cada produção no seu grupo: Plantações, Rancho, Coletas, Cozinha, Creche, Apricorn, Laboratório e Academia."],
+      ["melhor","Menus do Chalé redesenhados","Cada lugar tem a sua placa, o seu ícone e a sua cor, com os itens em slots. Vale também para as janelas do Sítio."],
       ["melhor","Arte nova do Skordragon","A imagem do Skordragon foi trocada na Pokédex, na ficha e nas batalhas."],
       ["novo","Tyrant Stinger","Golpe exclusivo de Skordragon: Poison, físico, 100 de Power e 70% de Accuracy. Causa Toxic; se o alvo já tem Toxic, o dano dele soma no golpe."],
       ["certo","Wish voltou a curar","Em dupla, a cura vem no fim do turno seguinte e para quem fez o pedido. Se ele sair com U-turn, Volt Switch ou Baton Pass, cura quem entrar no lugar."],
