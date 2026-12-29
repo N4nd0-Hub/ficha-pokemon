@@ -8,7 +8,7 @@
      porque o servidor original recusa quem pede muitas imagens (erro 429).
    • Fontes do Google: guardadas depois do primeiro uso.
    Os dados das fichas ficam no save local do navegador, não aqui. */
-const CACHE="ficha-v7-20261229d1";
+const CACHE="ficha-v7-20261229e1";
 const ARTES="hh-artes-1",ARTE_URL=/^https:\/\/raw\.githubusercontent\.com\/PokeAPI\/sprites\/(?:master|main)\/(sprites\/.+)$/,ESPELHO="https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/";
 const CORE=["./","./index.html","./manifest.webmanifest","./assets/icons/icon-192.png"];
 

@@ -10,6 +10,10 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["novo","Roda das Natures","Toque em quem sobe e em quem desce, ou arraste de um para o outro. A prévia mostra o que muda antes de trocar, e há três sugestões para cada Pokémon."],
+      ["novo","Cinco jeitos de ver os status","Radar, Distribuição, Torres, Crescimento e Dados. Dá para ver de onde vem cada ponto, prever os próximos níveis e comparar com alguém da equipe."],
+      ["novo","Status depois de evoluir","Na aba Distribuição, toque na evolução para ver os novos valores com os seus pontos mantidos."],
+      ["certo","Tabela de Natures espremida","Ela encolhia quando o Pokémon ainda não tinha Nature."],
       ["certo","Sprites que não abriam","As imagens de Pokémon e itens voltaram no PC, no Chalé e na Exploração. Agora ficam guardadas no aparelho e abrem mais rápido."],
       ["novo","Arkadora, a cidade vizinha","Siga a estrada a oeste do Sítio, acima do celeiro. Tem praça, prefeitura, fazendas, lavouras, açude e pastos de Tauros, Miltank, Mareep e Ponyta."],
       ["novo","Cinco lojas em Arkadora","Armazém, Quitanda, Leiteria, Selaria e Antiquário vendem e compram coisas diferentes. O estoque renova todo dia."],
