@@ -31,6 +31,9 @@
       if(q.k==="revive"){
         const p=await window.hhLife.birth(q.w,{official:true,strict:true,note:"Revivido de um fóssil no Laboratório.",title:"De volta à vida!",text:"Acordou no Laboratório do Chalé, depois de milhões de anos."});if(!p)return null;
         q.log=`${myName()} reviveu um ${p.name}!`;let ok=false;try{ok=await drop();}catch(e){}if(ok!==true){state.pokemon=state.pokemon.filter(x=>x!==p);redo();return null;}return {t:`${p.name} voltou à vida!`,sub:"Está no seu PC, no Lv. 1.",art:face({name:p.name,img:pImg(p),types:[nt(p.type1)]})};}
+      if(q.k==="choca"){
+        const e=q.egg,from=e.from?.length?e.from.join(" e "):"",p=await window.hhLife.birth(e.species,{gm:e.gm,lucky:e.lucky,strict:!e.gm,note:`Nasceu de um ovo${from?` (pais: ${from})`:""}, na Chocadora do Chalé.`,title:"Nasceu!",text:`Saiu do ovo na Chocadora do Laboratório${from?`. Pais: ${from}`:""}.`});if(!p)return null;
+        q.log=`O ovo de ${myName()} chocou no Laboratório: ${p.name}!`;let ok=false;try{ok=await drop();}catch(x){}if(ok!==true){state.pokemon=state.pokemon.filter(x=>x!==p);redo();return null;}return {t:`Nasceu ${p.name}!`,sub:p.shiny?"É shiny! Está no seu PC, no Lv. 1.":"Está no seu PC, no Lv. 1.",art:face({name:p.name,img:pImg(p),types:[nt(p.type1)]})};}
       if(q.k==="clone"){
         const T=ensureTrainerData(),src=T.labClone?.id===q.mon&&T.labClone?.start===q.start?T.labClone.p:localMon(q);if(!src)return null;q.log=`O clone de ${q.name} (${myName()}) ficou pronto!`;if(await drop()!==true)return null;
         const p=B.clone(src,uid());state.pokemon.push(p);delete T.labClone;diary(p,"Nasceu em um tubo",`É um clone de ${src.name}, feito no Laboratório do Chalé.`);redo();return {t:`Clone de ${q.name}`,sub:"Está no seu PC.",art:face({name:p.name,img:pImg(p),types:[nt(p.type1)]})};}
@@ -59,11 +62,19 @@
       if(ok!==true){if(Object.keys(back).length)await ST().stock(back);toast("Não deu para começar. Tente de novo.");return false;}
       charge(cost*n);ui.lb={k:""};sfx("level");X.moved();return t;
     }
+    /* Chocadora: os ovos do treinador saem da Mochila e ficam na máquina */
+    const eggsOf=()=>{const T=ensureTrainerData();return T.eggs=Array.isArray(T.eggs)?T.eggs:[];},inside=()=>mineL(C.state).filter(q=>q.k==="choca");
+    async function putEgg(id){
+      const e=eggsOf().find(q=>q.id===id);if(!e||!pr(C.state,"labchoca")||putEgg.on)return;if(inside().length>=B.EGGS){toast(`Cabem ${B.EGGS} ovos seus de cada vez.`);return;}putEgg.on=1;
+      const t=now(),key=`${me()}:choca:${id}`,egg={id:e.id,species:e.species,gm:!!e.gm,need:Number(e.need||40),steps:Math.floor(Number(e.steps||0)),at:e.at||t,from:(e.from||[]).slice(0,2),...(e.lucky?{lucky:1}:{})};
+      try{const ok=await mutate(s=>{s.lab=s.lab&&typeof s.lab==="object"?s.lab:{};if(s.lab[key]||!pr(s,"labchoca")||Object.values(s.lab).filter(q=>q.by===me()&&q.k==="choca").length>=B.EGGS)return false;s.lab[key]={by:me(),byName:myName(),k:"choca",egg,d:`Ovo${egg.from[0]?` de ${egg.from[0]}`:""}`,start:t,end:t+B.eggH(egg)*H};say(s,`${myName()} pôs um ovo na Chocadora.`);});
+        if(ok!==true){toast("Não deu para começar. Tente de novo.");return;}ensureTrainerData().eggs=eggsOf().filter(q=>q.id!==id);redo();sfx("level");X.moved();}finally{putEgg.on=0;}}
     const pack=async p=>({mon:p.id,name:String(p.name||"Pokémon").slice(0,30),img:await smallArt(pImg(p))||"",types:[nt(p.type1),nt(p.type2)].filter(Boolean)});
     const free=()=>{const p=mon();if(!p)return null;if(!plain(p)){toast(`Volte ${p.name} à forma normal antes (sem Mega, Tera ou outra forma).`);return null;}return p;};
     async function go(v,w){
       const u=S(),[k,a]=v.split(":");
-      if(k==="candy"){const n=Math.max(1,Math.min(B.max,Number(a)||1));await start("candy",{n,d:`Rare Candy${n>1?` ×${n}`:""}`},B.pay.candy,B.mat.candy,n);}
+      if(k==="choca")await putEgg(v.slice(6));
+      else if(k==="candy"){const n=Math.max(1,Math.min(B.max,Number(a)||1));await start("candy",{n,d:`Rare Candy${n>1?` ×${n}`:""}`},B.pay.candy,B.mat.candy,n);}
       else if(k==="fossil")await start("fossil",{w:B.dig(Math.random),d:"escavar um fóssil"},B.pay.fossil,B.mat.fossil);
       else if(k==="revive"){const f=B.FOSSIL.find(q=>q.p===a);if(!f||f.i.some(q=>ownQ(q)<1)||using("revive"))return;const t=await start("revive",{w:f.p,d:`reviver um ${f.n}`,it:f.i},B.pay.revive,{});if(t){for(const q of f.i)spendItem(q,1);redo();}}
       else if(k==="clone"){const p=free();if(!p)return;if(p.clone){toast("Um clone não pode ser clonado.");return;}const o=await pack(p),t=await start("clone",{...o,d:`clonar ${o.name}`},B.pay.clone,B.mat.clone);if(t){ensureTrainerData().labClone={id:p.id,start:t,p:JSON.parse(JSON.stringify(p))};redo();}}
@@ -73,12 +84,12 @@
         await start("edit",{...await pack(p),...o},B.edit[u.e],{});}
       else if(k==="type"){const p=free();if(!p||!u.w||!u.slot)return;if(!confirm(`Trocar para sempre o tipo ${u.slot===1?"principal":"secundário"} de ${p.name} para ${u.w}?`))return;await start("type",{...await pack(p),slot:u.slot,w:u.w,d:`tipo ${u.slot===1?"principal":"secundário"} ${u.w}`},B.pay.type,B.mat.type);}
     }
-    async function stop(key){const q=C.state?.lab?.[key];if(!q||q.by!==me()||!confirm("Desligar a máquina? O dinheiro e os materiais não voltam."))return;
-      if(await mutate(s=>{if(!s.lab?.[key])return false;delete s.lab[key];})!==true)return;if(q.it){for(const i of q.it)give(i,1);toast("O fóssil voltou para a Mochila.");}if(q.k==="clone")delete ensureTrainerData().labClone;redo();sfx("cancel");X.moved();}
+    async function stop(key){const q=C.state?.lab?.[key];if(!q||q.by!==me()||!confirm(q.k==="choca"?"Tirar o ovo da Chocadora? Ele volta com o que já andou.":"Desligar a máquina? O dinheiro e os materiais não voltam."))return;
+      if(await mutate(s=>{if(!s.lab?.[key])return false;delete s.lab[key];})!==true)return;if(q.it){for(const i of q.it)give(i,1);toast("O fóssil voltou para a Mochila.");}if(q.k==="clone")delete ensureTrainerData().labClone;if(q.k==="choca")eggsOf().push(B.eggBack(q,now()));redo();sfx("cancel");X.moved();}
 
     /* ---------- tela ---------- */
-    const M=[["candy","Rare Candy","h_doceira"],["fossil","Fósseis","h_fossilmaq"],["clone","Clonar","h_clonador"],["edit","Alterar","h_editorgen"],["type","Tipagem","h_prisma"]];
-    const art=q=>q.mon?face(q):q.k==="candy"?item("rare-candy",40):q.k==="revive"?item(q.it?.[0]||"old-amber",40):ic("h_fossilmaq",40);
+    const M=[["choca","Ovos","h_chocadora"],["candy","Rare Candy","h_doceira"],["fossil","Fósseis","h_fossilmaq"],["clone","Clonar","h_clonador"],["edit","Alterar","h_editorgen"],["type","Tipagem","h_prisma"]];
+    const art=q=>q.k==="choca"?ic("ic_ovo",40):q.mon?face(q):q.k==="candy"?item("rare-candy",40):q.k==="revive"?item(q.it?.[0]||"old-amber",40):ic("h_fossilmaq",40);
     const title=q=>q.mon?`${q.name}: ${q.k==="clone"?"clone":q.d}`:q.k==="revive"?q.d.replace(/^reviver um/,"Revivendo"):q.k==="fossil"?"Fóssil surpresa":q.d;
     function run(q){const mine=q.by===me(),p=mine&&q.mon&&localMon(q),rdy=now()>=q.end,w=!rdy||!mine?"":q.k==="revive"?"Precisa de internet para acordar.":q.mon&&q.k!=="clone"?(!p?"Este Pokémon não está mais na sua ficha.":!plain(p)?`Volte ${p.name} à forma normal para receber.`:""):"";
       return `<article class="cm8-row ac8-run${mine?" mine":""}">${art(q)}<div><b>${esc(title(q))}</b><small>${esc(mine?B.n[q.k]:`${B.n[q.k]} · de ${q.byName||"alguém"}`)}</small>${bar(q.start,q.end)}<small>${timer_(q.end)}</small>${w?`<small class="warn">${esc(w)}</small>`:""}</div>${mine?`<span class="cm8-acts">${rdy?btn("Receber","lbget","",{cls:"gold"}):btn("Parar","lbstop",q.key,{cls:"mini"})}</span>`:""}</article>`;}
@@ -91,6 +102,8 @@
       const L=(state.pokemon||[]).filter(q=>k!=="clone"||!q.clone).sort((a,b)=>((a.storageGroup||"team")==="team"?0:1)-((b.storageGroup||"team")==="team"?0:1));return X.pickGrid(L.map(q=>({id:q.id,name:q.name,img:pImg(q),sub:`Nv. ${Number(q.level||1)}`})),"lbmon",null,"Nenhum Pokémon.");}
     function panel(){
       const u=S(),k=u.k,p=mon();
+      if(k==="choca"){if(!pr(C.state,"labchoca"))return `<div class="cm8-list">${X.prCard(C.state,"labchoca")}</div>`;const E=eggsOf(),f=B.EGGS-inside().length;
+        return sec(`Seus ovos (${pl(Math.max(0,f),"lugar livre","lugares livres")})`,E.length?`<div class="cm8-list">${E.map(e=>row(ic("ic_ovo",40),`Ovo${e.from?.length?` de ${esc(e.from[0])}`:""}`,`${Math.floor(e.steps||0)}/${e.need} passos · ${B.eggH(e)}h na Chocadora`,btn("Chocar","lbgo",`choca:${e.id}`,{cls:"gold",off:f<1}))).join("")}</div>`:"<p>Você não carrega nenhum ovo. Pegue um na creche.</p>");}
       if(k==="candy")return using("candy")?busy_("candy"):`<div class="lb8-row">${[1,2,3].map(n=>`<article class="cm8-row">${item("rare-candy",40)}<div><b>Rare Candy ×${n}</b><small>${B.h.candy*n}h · ${rs(B.pay.candy*n)}</small>${mats(B.mat.candy,n)}</div><span class="cm8-acts">${btn("Fazer","lbgo",`candy:${n}`,{cls:"gold",off:!afford(B.pay.candy,B.mat.candy,n)})}</span></article>`).join("")}</div>`;
       if(k==="fossil"){const own=B.FOSSIL.filter(f=>f.i.every(q=>ownQ(q)>0));
         return `${sec("Fazer um fóssil",using("fossil")?busy_("fossil"):`<p>Sai um fóssil sorteado, que vai para a sua Mochila.</p>${order(B.h.fossil,B.pay.fossil,B.mat.fossil,"Escavar","fossil")}`)}${sec("Reviver",using("revive")?busy_("revive"):own.length?`<div class="cm8-list">${own.map(f=>row(f.i.map(q=>item(q,36)).join(""),esc(f.n),`${esc(f.i.map(itemName).join(" + "))} · ${B.h.revive}h · ${rs(B.pay.revive)}`,btn("Reviver","lbgo",`revive:${f.p}`,{cls:"gold",off:money()<B.pay.revive}))).join("")}</div>`:"<p>Você não tem nenhum fóssil. Os fossilizados de Galar precisam de um par.</p>")}`;}
@@ -112,7 +125,7 @@
       const u=S(),mine=mineL(s),oth=all(s).filter(q=>q.by!==me()),ok=ui.lbOk&&now()-ui.lbOk.at<12e4?ui.lbOk.L:[];
       return `${ok.length?sec("Ficou pronto!",`<div class="cm8-list">${ok.map(q=>row(q.art,esc(q.t),esc(q.sub),"","good")).join("")}</div>`):""}
         ${mine.length?sec("Trabalhando para você",`<div class="cm8-list">${mine.map(run).join("")}</div>`):""}
-        ${sec("Máquinas",`<div class="ac8-kinds lb8-m">${M.map(([k,t,i])=>{const no=n<B.need[k];return `<button type="button" data-ch="lbkind" data-v="${k}" aria-pressed="${u.k===k}" ${no?"disabled":""}>${ic(no?"h_lona":i,44)}<span><b>${t}</b><small>${no?B.need[k]>3?"Nível 4, no Prestígio":`Nível ${B.need[k]}`:using(k)?"Trabalhando":"Livre"}</small></span></button>`;}).join("")}</div>`)}
+        ${sec("Máquinas",`<div class="ac8-kinds lb8-m">${M.map(([k,t,i])=>{const no=n<B.need[k],nc=k==="choca"&&!pr(s,"labchoca");return `<button type="button" data-ch="lbkind" data-v="${k}" aria-pressed="${u.k===k}" ${no?"disabled":""}>${ic(no||nc?"h_lona":i,44)}<span><b>${t}</b><small>${no?B.need[k]>3?"Nível 4, no Prestígio":`Nível ${B.need[k]}`:nc?"Por construir":k==="choca"?`${inside().length} de ${B.EGGS}`:using(k)?"Trabalhando":"Livre"}</small></span></button>`;}).join("")}</div>`)}
         ${u.k&&n>=B.need[u.k]?`<section class="lb8-panel">${panel()}</section>`:""}
         ${n<3?btn("Ver obras","tab","obras",{cls:"mini"}):n<4?btn("Ver o Prestígio","tab","prestigio",{cls:"mini"}):""}
         ${oth.length?sec("Dos colegas",`<div class="cm8-list">${oth.map(run).join("")}</div>`):""}`;

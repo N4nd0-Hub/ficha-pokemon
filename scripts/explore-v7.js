@@ -436,7 +436,7 @@
     ui.walk={from,to:i,revealed};
     sfx("select");
     // amizade, creche e ovos andam junto
-    try{for(const m of window.hhLife?.onStep(team(),cost)||[]){
+    try{for(const m of window.hhLife?.onStep(team(),cost,weatherNow())||[]){
       if(m.kind==="egg-ready")log("A creche mandou avisar: apareceu um ovo! Pegue na tela do mapa.","good");
       if(m.kind==="hatch")(ui.q=ui.q||[]).push({kind:"hatch",egg:m.egg});
     }}catch(err){console.error(err);}
@@ -1155,7 +1155,7 @@
       <aside class="ex7-side">
         <div class="ex7-panel"><h4>Equipe</h4>${ts.length?`<ul class="ex7-team">${ts.map(x=>`<li class="${x.fainted?"out":""}"><img src="${esc(pImg(x.p))}" alt="" width="34" height="34" loading="lazy"><span><b>${esc(x.p.name)}</b><small>Lv. ${Number(x.p.level||1)}</small><i class="ex7-hp"><i style="width:${Math.round(x.pct*100)}%" class="${x.pct<=.25?"low":x.pct<=.5?"mid":""}"></i></i></span></li>`).join("")}</ul>`:`<p class="ex7-empty">Ponha Pokémon na Equipe para batalhar.</p>`}</div>
         <div class="ex7-panel"><h4>Bolsa da expedição</h4>${e.found.length||e.caught.length?`<ul class="ex7-found">${e.caught.map(c=>`<li class="poke">${c.img?`<img src="${esc(c.img)}" alt="" width="26" height="26">`:""}<b>${esc(c.name)}</b><small>capturado</small></li>`).join("")}${e.found.map(f=>`<li>${f.slug?`<img src="${esc(itemSprite(f.slug))}" alt="" width="24" height="24" loading="lazy">`:"<i>₽</i>"}<b>${esc(f.name)}</b><small>${f.money?"":"×"+f.n}</small></li>`).join("")}</ul>`:`<p class="ex7-empty">Nada ainda. Explore!</p>`}</div>
-        ${window.hhLife?.eggs().length?`<div class="ex7-panel"><h4>Ovos</h4><ul class="lf7-eggs">${window.hhLife.eggs().map(g=>`<li><span class="lf7-egg" style="--p:${Math.round(100*Math.min(1,g.steps/g.need))}%"></span><span><b>Ovo${g.from?.length?` de ${esc(g.from[0])}`:""}</b><small>${g.steps}/${g.need} passos</small></span></li>`).join("")}</ul></div>`:""}
+        ${window.hhLife?.eggs().length?`<div class="ex7-panel"><h4>Ovos</h4><ul class="lf7-eggs">${window.hhLife.eggs().map(g=>`<li><span class="lf7-egg" style="--p:${Math.round(100*Math.min(1,g.steps/g.need))}%"></span><span><b>Ovo${g.from?.length?` de ${esc(g.from[0])}`:""}</b><small>${Math.floor(g.steps)}/${g.need} passos</small></span></li>`).join("")}</ul></div>`:""}
         <div class="ex7-panel ex7-logp"><h4>Diário</h4><ol class="ex7-log">${e.log.map(l=>`<li class="${esc(l.c)}">${esc(l.t)}</li>`).join("")}</ol></div>
       </aside>
       ${ui.ev?evModal():""}
@@ -1375,7 +1375,7 @@
     /* a cada passo: só o mato gasta Vida e tem encontro */
     onStep(m,x,y,tall,ice,surf){
       const e=exp();if(!e)return;e.steps++;keepPos();
-      if(window.hhLife?.passoVale(m,x,y)&&++eggN>=6){eggN=0;try{for(const q of window.hhLife?.onStep(team(),1)||[]){if(q.kind==="egg-ready")toast("A creche mandou avisar: apareceu um ovo!");if(q.kind==="hatch"){(ui.q=ui.q||[]).push({kind:"hatch",egg:q.egg});render();return "stop";}}}catch(err){console.error(err);}}
+      if(window.hhLife?.passoVale(m,x,y)&&++eggN>=6){eggN=0;try{for(const q of window.hhLife?.onStep(team(),1,weatherNow())||[]){if(q.kind==="egg-ready")toast("A creche mandou avisar: apareceu um ovo!");if(q.kind==="hatch"){(ui.q=ui.q||[]).push({kind:"hatch",egg:q.egg});render();return "stop";}}}catch(err){console.error(err);}}
       if(LIFE?.onStep(m,surf)==="stop")return "stop";
       if(!tall)return;since++;
       if(++lifeN>=(surf?8:4)){lifeN=0;setHp(hpNow()-(surf?1:costOf(tall)));paintHp();if(hpNow()<1){endExpedition("Você desmaiou de cansaço. Quando acordou, já estava no Centro Pokémon.");return "stop";}}

@@ -854,7 +854,7 @@
       ${sec("Diário",`<ol class="cm8-log">${s.log.map(l=>`<li>${esc(l.text)}<time>${when(l.at)}</time></li>`).join("")||"<li>Nada aconteceu ainda.</li>"}</ol>`)}`;
   }
   const AC=window.hhAcademia({C,ui,WK,esc,ic,item,btn,row,sec,bar,timer_,fmt,face,pl,rs,toast,sfx,say,mutate,me,myName,localMon,charge,money,pImg,smallArt,gate,pickGrid,fold,itemSprite,render:()=>render(),moved:()=>{ST()?.sync?.();}});
-  const LB=window.hhLaboratorio({C,ui,WK,esc,ic,item,btn,row,sec,bar,timer_,fmt,face,pl,rs,toast,sfx,say,mutate,me,myName,localMon,charge,money,pImg,smallArt,gate,pickGrid,fold,itemSprite,give,spendItem,ownQ,itemName,pr,ST,AC,moved:()=>{ST()?.sync?.();}});
+  const LB=window.hhLaboratorio({C,ui,WK,esc,ic,item,btn,row,sec,bar,timer_,fmt,face,pl,rs,toast,sfx,say,mutate,me,myName,localMon,charge,money,pImg,smallArt,gate,pickGrid,fold,itemSprite,give,spendItem,ownQ,itemName,pr,ST,AC,prCard:(s,k)=>prCard(s,k),moved:()=>{ST()?.sync?.();}});
   const VIEW={inicio:overview,campo:fieldTab,horta:gardenTab,apricorn:apricornTab,cozinha:kitchenTab,casa:homeTab,quartos:roomsTab,trabalho:jobsTab,academia:s=>AC.tab(s),lab:s=>LB.tab(s),creche:eggTab,obras:buildTab,prestigio:prestTab,mural:muralTab};
   /* ---- moldura ---- */
   function topBar(s){

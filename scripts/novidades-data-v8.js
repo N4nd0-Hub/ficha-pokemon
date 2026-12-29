@@ -10,6 +10,10 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["novo","Chocadora de Ovos","Máquina do Laboratório por ₽ 150.000, em vaquinha. Cada treinador choca até 3 ovos de uma vez sem andar: 1 hora a cada 10 passos que faltam."],
+      ["novo","Bolsa de Ovo","Na Loja, por ₽ 30.000. Com ela na Mochila, cada passo vale por dois para todos os seus ovos, em qualquer clima."],
+      ["regra","Ovos sentem o clima","Na chuva, na neve e na areia o ovo esfria e cada passo vale metade. Com a Bolsa de Ovo isso não acontece."],
+      ["melhor","Cercas que se ligam","Cantos, pontas e cruzamentos agora se encaixam, em todas as cercas e muretas do Sítio e no resto do mundo."],
       ["regra","Passos dos ovos","Ovos, creche e amizade só contam passos em lugares novos, ao ar livre ou em cavernas. Dentro de prédios e ir e voltar no mesmo lugar não conta."],
       ["novo","Categorias dos golpes","Contato, soco, corte, mordida, som, pulso, vento, dança, bola e pó aparecem em cada golpe e podem ser marcadas ao criar ou editar um."],
       ["regra","Contato de verdade","Earthquake, Rock Slide e outros golpes físicos que não encostam deixam de ativar Rough Skin e afins. Draining Kiss e Grass Knot agora encostam."],

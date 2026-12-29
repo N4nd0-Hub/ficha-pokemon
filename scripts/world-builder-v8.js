@@ -59,6 +59,8 @@
       col(name,x,y,c,skip=null){for(let j=y;j<y+c;j++)if(!skip||!skip(j))b.obj(name,x,j);return b;},
       decor(names,n2,test=null){for(let q=0;q<n2*6&&n2>0;q++){const x=b.R(1,w-2),y=b.R(1,h-2);if(!b.free(x,y)||m.tall[K(x,y)]||(test&&!test(x,y)))continue;m.objs.push({n:b.pick(names),x,y,ghost:1,flat:1});n2--;}return b;},
       done(){
+        // cercas de madeira se ligam: 1 cima, 2 direita, 4 baixo, 8 esquerda
+        {const CE=/^(f?)cercav?$/,F=new Set();for(const o of m.objs)if(CE.test(o.n))F.add(o.x+","+o.y);if(F.size){const q=(x,y)=>F.has(x+","+y);for(const o of m.objs){const c=CE.exec(o.n);if(c&&A["cerca_0"])o.n=c[1]+"cerca_"+(q(o.x,o.y-1)*1+q(o.x+1,o.y)*2+q(o.x,o.y+1)*4+q(o.x-1,o.y)*8);}}}
         // casas bloqueadas pelo relevo e pela água (wet = dá para surfar)
         each(0,0,w,h,(i,x,y)=>{if(m.mat[i]===M.water&&!m.solid[i]&&!m.stair[i]&&!G.faceAt(m,x,y))m.wet[i]=1;});
         each(0,0,w,h,(i,x,y)=>{if(m.mat[i]===M.water||m.mat[i]===M.void||m.mat[i]===M.lava||(m.biome==="copa"&&m.mat[i]===M.rocktop)||G.faceAt(m,x,y))m.solid[i]=1;if(m.solid[i])m.tall[i]=0;});

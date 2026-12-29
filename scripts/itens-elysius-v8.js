@@ -7,7 +7,9 @@
   "use strict";
   const ITENS=[
     {id:99010,apiName:"life-vest",name:"Life Vest",category:"evolution",categoryPt:"Evolução",cost:3000,flingPower:30,
-      description:"Evolução: segurando este item, Charcadet evolui para Vaporage ao subir de nível durante Rain.",automation:null,icon:"assets/items/life-vest.png?v=1"}
+      description:"Evolução: segurando este item, Charcadet evolui para Vaporage ao subir de nível durante Rain.",automation:null,icon:"assets/items/life-vest.png?v=1"},
+    {id:99011,apiName:"bolsa-de-ovo",name:"Bolsa de Ovo",category:"training",categoryPt:"Treinamento",cost:30000,flingPower:0,
+      description:"Bolsa quente para carregar ovos. Na Mochila, cada passo vale por dois para todos os seus ovos, e a chuva, a neve e a areia não atrapalham. Não gasta.",automation:null,icon:"assets/items/bolsa-de-ovo.png?v=1"}
   ];
   const norm=v=>{try{return normalizeItemSearch(v);}catch(e){return String(v||"").toLowerCase().replace(/[^a-z0-9]+/g,"-");}};
   const POR=new Map(ITENS.flatMap(i=>[[norm(i.apiName),i],[norm(i.name),i]]));
