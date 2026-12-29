@@ -73,6 +73,37 @@ def extras(F, c, d, f, dy, side):
         k = o("goggles"); L = Lay(k)
         if side: L.box(7, 14 + dy, 12, 19 + dy, k).box(13, 16 + dy, 24, 17 + dy, k); F.add(L); F.add(Lay(k).box(8, 15 + dy, 10, 18 + dy, GLASSR, base=False), False)
         else: L.box(8, 14 + dy, 23, 19 + dy, k); F.add(L); F.add(Lay(k).box(10, 15 + dy, 14, 18 + dy, GLASSR, base=False).box(17, 15 + dy, 21, 18 + dy, GLASSR, base=False), False)
+    if o("xad") and d != "z":   # camisa xadrez: listras cruzadas só onde a manga e o peito aparecem
+        k = o("xad"); src = c["shirt"]
+        for (x, y), col in list(F.g.items()):
+            if 23 <= y - dy <= 33 and col in src[:4]:
+                q = (x % 4 == 1) + ((y - dy) % 4 == 2)
+                if q: F.g[(x, y)] = k[2] if q == 2 else k[1]
+    if o("mac"):   # macacão: peito, alças e fivela
+        k = c["pants"]
+        if d == "d":
+            F.add(Lay(k).box(12, 27 + dy, 19, 33 + dy, k), False); F.add(Lay(k).dots([(11, 24 + dy), (11, 25 + dy), (12, 26 + dy), (12, 25 + dy), (20, 24 + dy), (20, 25 + dy), (19, 26 + dy), (19, 25 + dy)], k[2]), False)
+            F.add(Lay(k).dots([(x, 27 + dy) for x in range(12, 20)], k[0]).dots([(12, 27 + dy), (19, 27 + dy)], GOLDR[1]).dots([(x, 30 + dy) for x in range(14, 18)], k[3]).dots([(14, 31 + dy), (17, 31 + dy)], k[3]), False)
+        elif d == "u": F.add(Lay(k).box(11, 30 + dy, 20, 33 + dy, k), False); F.add(Lay(k).dots([(11 + i, 24 + dy + i) for i in range(6)] + [(12 + i, 24 + dy + i) for i in range(6)] + [(20 - i, 24 + dy + i) for i in range(6)] + [(19 - i, 24 + dy + i) for i in range(6)], k[2]), False)
+        else: F.add(Lay(k).box(11, 27 + dy, 13, 33 + dy, k), False); F.add(Lay(k).dots([(12, 24 + dy), (12, 25 + dy), (12, 26 + dy)], k[2]).dots([(12, 27 + dy)], GOLDR[1]), False)
+    if o("faixa"):   # faixa do prefeito, do ombro à cintura
+        k = o("faixa")
+        if d != "l": pts = [(10 + i, 24 + dy + i) for i in range(10)]; pts = pts if d == "d" else [(31 - x, y) for x, y in pts]; F.add(Lay(k).dots(pts + [(x + 1, y) for x, y in pts], k[1]).dots([(x, y + 1) for x, y in pts], k[2]), False)
+        else: F.add(Lay(k).dots([(12 + i, 25 + dy + i) for i in range(3)] + [(11 + i, 25 + dy + i) for i in range(3)], k[1]), False)
+        if d == "d": F.add(Lay(GOLDR).dots([(18, 32 + dy), (19, 32 + dy), (18, 33 + dy), (19, 33 + dy)], GOLDR[0]), False)
+    if o("bigode") and d != "u":
+        k = o("bigode"); F.add(Lay(k).dots([(12, 20 + dy), (13, 19 + dy), (14, 19 + dy), (15, 19 + dy), (16, 19 + dy), (17, 19 + dy), (18, 19 + dy), (19, 20 + dy), (13, 20 + dy), (14, 20 + dy), (17, 20 + dy), (18, 20 + dy)] if not side else [(7, 19 + dy), (8, 19 + dy), (9, 19 + dy), (10, 19 + dy), (11, 20 + dy), (8, 20 + dy), (9, 20 + dy)], k[1]).dots([(11, 20 + dy), (20, 20 + dy)] if not side else [(12, 20 + dy)], k[3]), False)
+    if o("tranca"):   # duas tranças com fita
+        k = c["hair"]; z = o("tranca")
+        for x, m in (((5, -1), (25, 1)) if not side else ((18, 1),)):
+            L = Lay(k)
+            for i in range(5): L.box(x - (i % 2), 19 + dy + i * 2, x + 2 - (i % 2), 20 + dy + i * 2, k, base=False)
+            F.add(L); F.add(Lay(z).box(x, 28 + dy, x + 1, 28 + dy, [z[1]] * 5).dots([(x - 1, 28 + dy), (x + 2, 28 + dy)], z[1])); F.add(Lay(k).box(x, 30 + dy, x + 1, 31 + dy, k))
+    if o("lenco"):   # lenço amarrado na cabeça
+        k = o("lenco"); L = Lay(k).ell(15.5, 9.4 + dy, 9.9, 8, k, y1=9 + dy)
+        if d == "u": L.spans(9 + dy, [(6, 25), (7, 24), (9, 22), (11, 20), (13, 18), (14, 17)], k)
+        elif side: L.spans(9 + dy, [(8, 25), (16, 25), (19, 25)], k)
+        F.add(L); F.add(Lay(k).dots([(x, y + dy) for x, y in ((10, 5), (14, 3), (18, 5), (13, 7), (21, 8), (9, 8), (17, 8))], WHITE[0]), False)
     if o("flor") and d != "u": F.add(Lay(o("flor")).ell(22 if not side else 18, 8 + dy, 2.6, 2.6, o("flor")).dot(22 if not side else 18, 8 + dy, "#ffe08a"))
 
 def npc(F, d, f, c, dy, bl):
@@ -161,7 +192,7 @@ def npc(F, d, f, c, dy, bl):
     extras(F, c, d, f, dy, side)
     hat = o("hat")
     if hat:
-        kind, k = hat
+        kind, k = hat[:2]
         if kind == "nurse": F.add(Lay(k).spans(2 + dy, [(10, 21), (9, 22), (9, 22), (9, 22), (10, 21)], k)); F.add(Lay(k).dots([(14, 3 + dy), (17, 3 + dy), (14, 4 + dy), (15, 4 + dy), (16, 4 + dy), (17, 4 + dy), (15, 5 + dy), (16, 5 + dy)], "#e0405a"), False) if d == "d" else None
         if kind == "helm": F.add(Lay(k).ell(15.5, 9.6 + dy, 10, 8.4, k, y1=10 + dy)); F.add(Lay(k).spans(10 + dy, [(4, 27)], k)); F.add(Lay(c["tab"]).spans(-1 + dy, [(14, 17), (14, 18), (14, 18)], c["tab"]))
         if kind == "grego":   # elmo com crista
@@ -171,6 +202,10 @@ def npc(F, d, f, c, dy, bl):
             else: F.add(Lay(c["tab"]).spans(-1 + dy, [(14, 17)] * 17, c["tab"]))
         if kind == "miner": F.add(Lay(k).ell(15.5, 9 + dy, 9.8, 7.6, k, y1=9 + dy)); F.add(Lay(k).spans(9 + dy, [(4, 27), (5, 26)], k)); F.add(Lay(BLOND).ell(15.5 if d == "d" else 8, 5 + dy, 2.6, 2.4, [hx("#ffffff"), hx("#fff6b8"), hx("#ffd84a"), hx("#d8a020"), hx("#5c3c10")])) if d != "u" else None
         if kind == "wide": F.add(Lay(k).ell(15.5, 7 + dy, 7.4, 7, k, y1=7 + dy)); F.add(Lay(k).spans(8 + dy, [(3, 28), (1, 30), (3, 28)], k))
+        if kind == "palha":   # chapéu de palha: aba curva, trama e fita
+            z = hat[2]; F.add(Lay(k).ell(15.5, 7.4 + dy, 7.6, 7, k, y1=7 + dy)); F.add(Lay(k).spans(7 + dy, [(5, 26), (1, 30), (0, 31), (2, 29)] if not side else [(5, 26), (1, 29), (0, 30), (2, 28)], k)); F.add(Lay(z).box(8, 6 + dy, 23, 7 + dy, z, base=False), False)
+            F.add(Lay(k).dots([(x, y + dy) for x, y in ((11, 3), (15, 2), (19, 3), (13, 4), (17, 4), (3, 9), (8, 9), (23, 9), (28, 9), (5, 8), (26, 8))], k[2]), False)
+        if kind == "cartola": z = hat[2]; F.add(Lay(k).box(9, 1 + dy, 22, 8 + dy, k)); F.add(Lay(k).spans(8 + dy, [(5, 26), (4, 27)], k)); F.add(Lay(z).box(9, 6 + dy, 22, 7 + dy, z, base=False), False)
         if kind == "cap": F.add(Lay(k).ell(15.5, 9 + dy, 9.8, 7.8, k, y1=8 + dy)); F.add(Lay(k).spans(9 + dy, [(6, 25), (7, 24)] if d == "d" else [(2, 16)] if side else [(6, 25)], k))
         if kind == "fur": F.add(Lay(k).ell(15.5, 8.6 + dy, 10, 8, k, y1=8 + dy)); F.add(Lay(FUR).box(5, 7 + dy, 26, 10 + dy, FUR)); [F.add(Lay(FUR).box(x, 11 + dy, x + 2, 17 + dy, FUR)) for x in ((5, 24) if d == "d" else (22,) if side else (5, 24))]
 def D(**k):
@@ -232,6 +267,39 @@ NPC = {
     "cc_rec": D(skin="light", eye="#4a86d8", blush=hx("#ffb0a8"), hair=NAVY, st="bun", shirt=RED_, sleeve=WHITE, tab=RED_, pants=BLACK, lower=BLACK, shoe=BLACK, belt=GOLDR),
     "cc_juri": D(skin="fair", eye="#6c84a8", hair=GREYH, beard=GREYH, shirt=PURP, sleeve=PURP, pants=GREY, lower=GREY, glass="#2a2834", scarf=GOLDR),
 }
+def small(F, d, f, c, dy, bl):
+    """criança: a mesma figura com tronco e pernas mais curtos, a cabeça do mesmo tamanho"""
+    npc(F, d, f, c, dy, bl); cut = [26, 28, 30, 32, 35, 37, 39]; g = {}
+    for (x, y), v in F.g.items():
+        q = y - dy
+        if q in cut: continue
+        g[(x, y + sum(1 for k in cut if k > q))] = v
+    F.g.clear(); F.g.update(g)
+JEANS = R("#94b4e4", "#5c84c4", "#40629c", "#2c4674", "#121e3a"); MOST = R("#ffe08c", "#e8b03c", "#b88028", "#84581c", "#38240c"); TERRA = R("#f0a87c", "#c87048", "#985034", "#6c3828", "#2c1610"); MUSGO = R("#b8c88c", "#7c9454", "#58703c", "#3c502c", "#1a2414"); VINHO = R("#d87c8c", "#a04058", "#782c44", "#541e32", "#240c18"); CEU = R("#d8f0ff", "#9cccf0", "#6ca0cc", "#4c749c", "#1c3048"); MEL = R("#ffe4b0", "#e8b468", "#bc8440", "#8a5c2c", "#3c2610"); LARJ = R("#ffc07c", "#f08c3c", "#c06428", "#8c441c", "#3c1c0c")
+FAZ = lambda **k: D(**{**dict(mac=1, shirt=RED_, sleeve=RED_, xad=VINHO, pants=JEANS, lower=JEANS), **k})
+NPC.update({
+    # ---- Arkadora: a cidade das fazendas, a oeste do Sítio
+    "ark_evander": D(skin="tan", eye="#4c7c3c", hair=GREYH, bigode=GREYH, shirt=MUSGO, sleeve=MUSGO, pants=LEATH, lower=LEATH, faixa=GOLDR, scarf=WHITE, shoe=BLACK, hat=("cartola", MUSGO, GOLDR)),
+    "ark_damon": D(skin="tan", eye="#5c4030", hair=BROWN, chin=BROWN, shirt=RED_, sleeve=RED_, xad=CREAM, pants=JEANS, lower=JEANS, belt=GOLDR, scarf=BLOND, hat=("palha", LEATH, RED_)),
+    "ark_callista": D(skin="deep", eye="#e0a03c", blush=hx("#c06850"), hair=DARKH, st="long", robe=TERRA, sleeve=CREAM, apron=MOST, lenco=MOST, shoe=LEATH),
+    "ark_irene": D(skin="light", eye="#4aa05c", blush=hx("#ffb0a8"), hair=REDH, st="long", robe=GREENR, sleeve=WHITE, apron=WHITE, hat=("palha", STRAW, GREENR), flor=PINKH),
+    "ark_orestes": D(skin="fair", eye="#6c84a8", hair=GREYH, st="bald", bigode=GREYH, shirt=WHITE, sleeve=WHITE, apron=VINHO, pants=GREY, lower=GREY, glass="#6a4a20", belt=GOLDR),
+    "ark_melina": D(skin="light", eye="#4a86d8", blush=hx("#ffb0b4"), hair=BLOND, st="bun", robe=CEU, sleeve=WHITE, apron=WHITE, scarf=CEU, shoe=LEATH),
+    "ark_corin": FAZ(skin="tan", eye="#4a86d8", hair=BLOND, hat=("palha", STRAW, RED_)),
+    "ark_silas": FAZ(skin="fair", eye="#6c84a8", hair=GREYH, beard=GREYH, bigb=1, shirt=MUSGO, sleeve=MUSGO, xad=CREAM, pants=BROWN, lower=BROWN, hat=("palha", STRAW, BROWN)),
+    "ark_dafne": FAZ(skin="light", eye="#4aa05c", blush=hx("#ffa898"), hair=REDH, tranca=MOST, shirt=MOST, sleeve=MOST, xad=WHITE, pants=JEANS, lower=JEANS),
+    "ark_thalia": D(skin="tan", eye="#8c64b4", hair=BROWN, st="bun", shirt=CREAM, sleeve=CREAM, robe=PURP, glass="#4c2c54", belt=LEATH, flor=GOLDR),
+    "ark_nikos": FAZ(skin="deep", eye="#e08a3c", hair=DARKH, beard=DARKH, shirt=CREAM, sleeve=SKIN["deep"], xad=None, pants=LEATH, lower=LEATH, band=RED_),
+    "ark_febe": D(skin="pale", eye="#7ab8f0", blush=hx("#ffc0d0"), hair=SUITB, st="long", robe=CEU, sleeve=WHITE, cloak=FUR, lenco=CEU),
+    "ark_linus": FAZ(skin="deep", eye="#7cbc3c", hair=BROWN, shirt=LARJ, sleeve=LARJ, xad=BLOND, pants=MUSGO, lower=MUSGO, hat=("cap", MUSGO)),
+    "ark_ione": FAZ(skin="tan", eye="#d85c8c", blush=hx("#e88070"), hair=DARKH, st="long", shirt=PINKH, sleeve=PINKH, xad=WHITE, pants=NAVY, lower=NAVY, hat=("palha", STRAW, PINKH)),
+    "ark_leo": FAZ(fn=small, skin="tan", eye="#4aa05c", hair=REDH, shirt=GREENR, sleeve=GREENR, xad=None),
+    "ark_mia": FAZ(fn=small, skin="light", eye="#4a86d8", blush=hx("#ffa898"), hair=BLOND, tranca=RED_, shirt=PINKH, sleeve=PINKH, xad=None, pants=RED_, lower=RED_),
+    "ark_theo": FAZ(fn=small, skin="deep", eye="#e0a03c", hair=DARKH, shirt=MOST, sleeve=MOST, xad=None, hat=("cap", RED_)),
+    "ark_zoe": D(fn=small, skin="deep", eye="#7cbc3c", blush=hx("#c06850"), hair=BROWN, tranca=AQUA, robe=LARJ, sleeve=WHITE, flor=WHITE),
+    "ark_niko": FAZ(fn=small, skin="fair", eye="#5c4030", hair=BROWN, shirt=AQUA, sleeve=AQUA, xad=WHITE, pants=BROWN, lower=BROWN, hat=("palha", STRAW, AQUA)),
+    "ark_kira": D(fn=small, skin="tan", eye="#c45cf0", blush=hx("#e88070"), hair=DARKH, st="bun", robe=PURPL, sleeve=PURPL, belt=GOLDR),
+})
 def render(cid, d, f):
     F = Fig(); c = NPC[cid]; c["fn"](F, d, f, c, 1 if f in (1, 2) else 0, f == 3); im = Image.new("RGBA", (W, H))
     for (x, y), col in F.g.items():

@@ -8,10 +8,10 @@
   "use strict";
   const G=window.hhWorldGround,A=window.hhWorldAtlas,BD=window.hhWorldBuilder,DEF=window.hhWorldDefs;
   if(!G||!A||!BD||!DEF)return;
-  const T=24,V="20261229b1",{canGo,canGoS,TALL_NAME,TALL_K,DIRS}=BD;
+  const T=24,V="20261229c1",{canGo,canGoS,TALL_NAME,TALL_K,DIRS}=BD;
   const atlas=new Image(),npcs=new Image(),npcw=new Image();let loaded=false;
   function load(){if(loaded)return;loaded=true;atlas.src="assets/world/atlas.png?v="+V;npcs.src="assets/world/npcs.png?v="+V;npcw.src="assets/world/npcs-walk.png?v="+V;TS()?.loadPoses?.();}
-  const NPC=["enfermeira","vendedor","ferreiro","guarda","senhora","menino","moca","minerador","anciao","encapuzado","viuva","caseiro","coveiro","crianca","cavaleira","campista","montanhista","pescador","nadadora","insetos","carateca","medium","dragoes","esquiadora","cientista","punk","motoqueiro","jardineira","corredor","veterano","dancarina","arqueologa","mergulhadora","balancam","balancaf","balancax","gr_ferro","gr_mar","gr_fogo","gr_mata","gr_raio","gr_oraculo","gr_sombra","gr_campeao","cc_apre","cc_rec","cc_juri"];
+  const NPC=["enfermeira","vendedor","ferreiro","guarda","senhora","menino","moca","minerador","anciao","encapuzado","viuva","caseiro","coveiro","crianca","cavaleira","campista","montanhista","pescador","nadadora","insetos","carateca","medium","dragoes","esquiadora","cientista","punk","motoqueiro","jardineira","corredor","veterano","dancarina","arqueologa","mergulhadora","balancam","balancaf","balancax","gr_ferro","gr_mar","gr_fogo","gr_mata","gr_raio","gr_oraculo","gr_sombra","gr_campeao","cc_apre","cc_rec","cc_juri","ark_evander","ark_damon","ark_callista","ark_irene","ark_orestes","ark_melina","ark_corin","ark_silas","ark_dafne","ark_thalia","ark_nikos","ark_febe","ark_linus","ark_ione","ark_leo","ark_mia","ark_theo","ark_zoe","ark_niko","ark_kira"];
   let H={};                                   // ganchos
   const lite=()=>document.documentElement.classList.contains("hh-lite")||!!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   const TS=()=>window.hhTrainerSprites,rnd=(a,b)=>a+Math.random()*(b-a),sfx=n=>{try{window.hhClassicSfx?.[n]?.();}catch(e){}};
@@ -601,7 +601,7 @@
   function call(html,btn,cb,ms=14000){const q=document.createElement("div");q.innerHTML=`<p>${html}</p>${btn?`<button type="button" data-y>${esc(btn)}</button>`:""}<button type="button" data-n aria-label="Fechar">✕</button>`;q.addEventListener("click",e=>{e.stopPropagation();if(e.target.closest("[data-y]"))cb?.();if(e.target.closest("button"))q.remove();});const box=$(".w8-calls");box.append(q);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>q.remove(),ms);}
 
   window.hhWorld={el,setup(h){H=h;},get hooks(){return H;},version:V,crop,drop,swing,at:(x,y,o)=>parts.push({x,y,...o}),lights(L){if(m)m.L=[...(m.L0||[]),...L];},has:r=>!!HOME[r]&&!!DEF[HOME[r]],home:HOME,center:{altamuralha:["alta-centro",6,7],frostrine:["frost-refugio",6,7],sylphora:["syl-centro",6,7],nerona:["ner-centro",6,7],aelora:["ael-centro",6,7],typhon:["typ-centro",6,7],lethe:["let-centro",6,7],neoastra:["neo-centro",6,7]},
-    people:()=>walkers,march,spawn,despawn:leave1,face(d){P.dir=d;go();},get id(){return me();},get talking(){return !dlg.hidden;},
+    people:()=>walkers,npcRow:id=>NPC.indexOf(id),march,spawn,despawn:leave1,face(d){P.dir=d;go();},get id(){return me();},get talking(){return !dlg.hidden;},
     /* arte do morador e das peças do mapa em forma de imagem, para as telas fora do mapa */
     npcs:()=>NPC,npcArt(id,dir="down"){const i=NPC.indexOf(id);if(i<0||!npcs.naturalWidth)return "";const c=document.createElement("canvas");c.width=32;c.height=48;c.getContext("2d").drawImage(npcs,({down:0,left:4,up:8})[dir]*32,i*48,32,48,0,0,32,48);return c.toDataURL();},
     art(n){const a=A[n];if(!a||!atlas.naturalWidth)return "";const c=document.createElement("canvas");c.width=a[2];c.height=a[3];c.getContext("2d").drawImage(atlas,a[0],a[1],a[2],a[3],0,0,a[2],a[3]);return c.toDataURL();},
