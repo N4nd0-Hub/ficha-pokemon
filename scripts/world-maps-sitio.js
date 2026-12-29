@@ -117,6 +117,7 @@
     b.warp(33,95,3,1,"sitio-sul",40,1,"down");
     // caminhos para as áreas novas: vale a oeste, bosque ao norte e pedreira a leste
     b.path([[16,52],[11,54],[0,54]],3,"dirt").warp(0,53,1,3,"sitio-oeste",82,29,"left",{slide:"y"}).sign(8,51,["Vale dos Ventos, a oeste."]);
+    b.path([[24,46],[20,44],[0,44]],3,"dirt").warp(0,43,1,3,"sitio-arkadora",110,59,"left",{slide:"y"}).sign(6,46,["Arkadora, a cidade das fazendas, a oeste."]);
     b.path([[48,6],[48,0]],3,"dirt").warp(47,0,3,1,"sitio-norte",41,70,"up").sign(51,4,["Bosque Encantado, ao norte. Ande devagar."]);
     b.path([[99,54],[111,54]],3,"dirt").warp(111,53,1,3,"sitio-leste",1,29,"right",{slide:"y"}).sign(105,51,["Pedreira Velha, a leste. Use a picareta."]);
     // mata em volta, que não se corta

@@ -10,6 +10,10 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["novo","Arkadora, a cidade vizinha","Siga a estrada a oeste do Sítio, acima do celeiro. Tem praça, prefeitura, fazendas, lavouras, açude e pastos de Tauros, Miltank, Mareep e Ponyta."],
+      ["novo","Cinco lojas em Arkadora","Armazém, Quitanda, Leiteria, Selaria e Antiquário vendem e compram coisas diferentes. O estoque renova todo dia."],
+      ["novo","Missões dos moradores","Fale com quem tem um sinal em cima da cabeça. São 16 missões, e o mural da praça traz três recados novos por dia."],
+      ["novo","Estima da cidade","Missões e recados aumentam a sua estima em Arkadora. Ela dá até 15% de desconto nas lojas."],
       ["novo","Chocadora de Ovos","Máquina do Laboratório por ₽ 150.000, em vaquinha. Cada treinador choca até 3 ovos de uma vez sem andar: 1 hora a cada 10 passos que faltam."],
       ["novo","Bolsa de Ovo","Na Loja, por ₽ 30.000. Com ela na Mochila, cada passo vale por dois para todos os seus ovos, em qualquer clima."],
       ["regra","Ovos sentem o clima","Na chuva, na neve e na areia o ovo esfria e cada passo vale metade. Com a Bolsa de Ovo isso não acontece."],
