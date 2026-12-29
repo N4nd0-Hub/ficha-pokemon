@@ -18,7 +18,39 @@
   const quem=()=>time().find(q=>String(q.id)===vs)||null;
 
   /* ---------- distribuição ---------- */
+  let ed=null,motivo="",historia=false;
+  const mudou=(r)=>K.filter(k=>Number(r.para[k]||0)!==Number(r.de[k]||0)).map(k=>{const d=Number(r.para[k]||0)-Number(r.de[k]||0);return `<span class="${d>0?"mais":"menos"}">${CU[k]} ${d>0?"+":"−"}${Math.abs(d)}</span>`;}).join("");
+  const igual=(a,b)=>K.every(k=>Number(a?.[k]||0)===Number(b?.[k]||0));
+  /* o que foi mudado à mão, do mais novo para o mais antigo */
+  function registro(p){const L=[...(p.redist||[])].sort((a,b)=>b.at-a.at);if(!L.length)return "";const hoje=Object.fromEntries(C.partes(p).map(q=>[q.k,q.inv])),ult=L.find(r=>!r.desfeita);
+    return `<details class="sv8-hist" ${historia?"open":""}><summary>Mudanças manuais <em>${L.length}</em></summary><ol>${L.map(r=>`<li class="${r.desfeita?"desf":""}"><div><b>${new Date(r.at).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})}</b><small>Lv. ${r.lv}${r.por?`, por ${E(r.por)}`:""}${r.desfeita?" · desfeita":""}</small></div><p>${mudou(r)}</p>${r.motivo?`<q>${E(r.motivo)}</q>`:""}${r===ult&&igual(r.para,hoje)?`<button type="button" data-desfaz="${E(r.id)}">Desfazer</button>`:""}</li>`).join("")}</ol></details>`;}
+  function grava(p,stats,bs){
+    window.hhGmPatch.setStats(p,stats);if(bs){p.progression=p.progression||{};p.progression.blockSpent=bs;}
+    try{renderAll();}catch(e){}try{saveState();window.hhFichaDepois?.();}catch(e){}}
+  function aplica(){
+    const p=cur(),r=ed&&C.redistribui(p,ed.g);if(!r)return;if(r.erro){sfx("cancel");try{showToast(r.erro);}catch(e){}return;}
+    const antes=JSON.parse(JSON.stringify(p.progression?.blockSpent||{})),reg={id:"rd"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now(),lv:Number(p.level)||1,de:r.de,para:r.para,motivo:motivo.trim().slice(0,140),por:String(state.trainer?.name||"").slice(0,40),antes};
+    p.redist=[...(Array.isArray(p.redist)?p.redist:[]),reg].slice(-40);
+    const txt=K.filter(k=>r.para[k]!==r.de[k]).map(k=>`${CU[k]} ${r.de[k]} → ${r.para[k]}`).join(", ");
+    try{window.hhLife?.addEntry(p,{kind:"moment",title:"Pontos redistribuídos à mão",text:`Lv. ${reg.lv}. ${txt}.${reg.motivo?` ${reg.motivo}`:""}`});}catch(e){}
+    ed=null;motivo="";historia=true;grava(p,r.stats,r.blockSpent);sfx("level");try{showToast("Pontos redistribuídos. A mudança ficou registrada.");}catch(e){}pinta();}
+  function desfaz(id){
+    const p=cur(),r=(p.redist||[]).find(q=>q.id===id),P=C.partes(p);if(!r||r.desfeita||p.gimmicks?.mega?.active||!igual(r.para,Object.fromEntries(P.map(q=>[q.k,q.inv])))){sfx("cancel");return;}
+    r.desfeita=Date.now();const bs=r.lv===Number(p.level)?r.antes:C.porBloco(Object.fromEntries(K.map(k=>[k,C.gasto(p,k,r.de[k])])),Number(p.level));
+    try{window.hhLife?.addEntry(p,{kind:"moment",title:"Redistribuição desfeita",text:`Os pontos voltaram ao que eram antes de ${new Date(r.at).toLocaleDateString("pt-BR")}.`});}catch(e){}
+    grava(p,Object.fromEntries(P.map(q=>[q.k,q.base+q.nature+Number(r.de[q.k]||0)])),bs);sfx("page");pinta();}
+  /* tela de mexer nos pontos */
+  function editor(p){
+    const M=C.mesaDe(p),g=ed.g,sobra=M.total-C.soma(g),P=C.partes(p),mx=Math.max(120,...P.map(q=>q.base+q.nature+C.rende(p,q.k,M.max[q.k])));
+    return `<div class="sv8-ed"><div class="sv8-livre${sobra?" tem":""}"><b>${sobra}</b><span>${sobra?`${sobra>1?"pontos livres":"ponto livre"} para colocar`:"Todos os pontos colocados"}</span></div>
+      <table class="sv8-tab ed"><tbody>${P.map(q=>{const k=q.k,v=g[k],mexeu=v!==M.g[k],ef=mexeu?C.rende(p,k,v):q.inv,t=q.base+q.nature+ef,d=t-q.total,b=(n,l,off)=>`<button type="button" data-pt="${k}:${n}" ${off?"disabled":""} aria-label="${l} em ${CU[k]}">${n>0?"+":"−"}${Math.abs(n)>1?Math.abs(n):""}</button>`;
+        return `<tr style="--c:${COR[k]}"><th>${ic(k,20)}<span>${CU[k]}</span></th><td class="barra"><i class="sv8-b"><i class="b" style="width:${100*q.base/mx}%"></i>${q.nature?`<i class="n" style="width:${100*q.nature/mx}%"></i>`:""}<i class="i" style="width:${100*Math.max(0,ef)/mx}%"></i></i>${p.natureMinus===k?`<small>3 pontos rendem 2</small>`:""}</td>
+        <td class="pts">${b(-5,"Tirar 5",v<1)}${b(-1,"Tirar 1",v<1)}<b>${v}<small>/${M.max[k]}</small></b>${b(1,"Pôr 1",!sobra||v>=M.max[k])}${b(5,"Pôr 5",!sobra||v>=M.max[k])}</td><td class="tot"><b>${t}</b>${d?` <em class="${d>0?"mais":"menos"}">${d>0?"+":"−"}${Math.abs(d)}</em>`:""} <u>Q${C.quality(t)}</u></td></tr>`;}).join("")}</tbody></table>
+      <label class="sv8-mot">Motivo <input type="text" maxlength="140" data-motivo value="${E(motivo)}" placeholder="Opcional, fica no registro"></label>
+      <div class="sv8-fim"><button type="button" data-ed="nao">Cancelar</button><button type="button" data-ed="zera">Tirar todos</button><button type="button" data-ed="volta">Voltar ao que era</button><button type="button" class="ok" data-ed="ok" ${sobra||K.every(k=>g[k]===M.g[k])?"disabled":""}>Aplicar</button></div>
+      <p class="sv8-av">Cada atributo recebe até +3 por nível e +20 por dezena. No Lv. ${Number(p.level)||1}, o limite é ${C.teto(p.level)}.</p></div>`;}
   function dist(p){
+    if(ed&&(ed.id!==p.id||ed.lv!==p.level))ed=null;if(ed)return editor(p);
     const L=C.partes(p),lv=Number(p.level)||1,inv=L.reduce((a,q)=>a+q.inv,0),deve=C.pontos(lv),op=window.hhEvolution?.optionsOf?.(p)||[];if(evo>=op.length)evo=-1;
     const o=evo>=0?op[evo]:null,d=o&&evoD.get(p.id+"|"+o.name);if(o&&d===undefined){evoD.set(p.id+"|"+o.name,null);window.hhEvolution.targetData(o).then(t=>evoD.set(p.id+"|"+o.name,t?.baseStats&&C.soma(t.baseStats)?t:false)).catch(()=>evoD.set(p.id+"|"+o.name,false)).then(()=>vista==="dist"&&pinta());}
     const nb=d?.baseStats,F=L.map(q=>{const b=nb?Number(nb[q.k]||0):q.base,t=b+q.nature+q.inv;return {...q,b0:q.base,base:b,t0:q.total,total:t,q:C.quality(t)};}),mx=Math.max(120,...F.map(q=>Math.max(q.total,q.t0))),tot=F.reduce((a,q)=>a+q.total,0),t0=F.reduce((a,q)=>a+q.t0,0),pos=Math.max(1,F.reduce((a,q)=>a+Math.max(0,q.inv),0));
@@ -29,7 +61,7 @@
       <div class="sv8-fita" aria-label="Para onde foram os pontos">${F.filter(q=>q.inv>0).map(q=>`<button type="button" data-foco="${q.k}" class="${foco===q.k?"on":""}" style="--c:${COR[q.k]};flex:${q.inv}" title="${CU[q.k]}: ${q.inv} pontos">${q.inv/pos>.09?`${ic(q.k,16,"#f4f6fb")}${q.inv/pos>.09&&(innerWidth>620||q.inv/pos>.2)?`<b>${Math.round(100*q.inv/pos)}%</b>`:""}`:""}</button>`).join("")||`<span>Nenhum ponto investido ainda</span>`}</div>
       <table class="sv8-tab"><thead><tr><th>Atributo</th><th class="barra"><span class="lg b">Base</span><span class="lg n">Nature</span><span class="lg i">Investido</span></th><th>Base</th><th>Nature</th><th>Investido</th><th>Total</th></tr></thead><tbody>${F.map(q=>`<tr data-foco="${q.k}" class="${foco===q.k?"on":""}" style="--c:${COR[q.k]}"><th>${ic(q.k,20)}<span>${CU[q.k]}</span></th>
         <td class="barra"><i class="sv8-b"><i class="b" style="width:${100*q.base/mx}%"></i>${q.nature?`<i class="n" style="width:${100*q.nature/mx}%"></i>`:""}${q.inv>0?`<i class="i" style="width:${100*q.inv/mx}%"></i>`:""}</i></td>
-        <td data-l="Base">${nb&&q.base!==q.b0?`<s>${q.b0}</s> <b>${q.base}</b>`:q.base}</td><td data-l="Nature">${q.nature?s(q.nature):"—"}${p.natureMinus===q.k?` <em class="menos" title="−1 nos níveis em que recebe pontos">▼</em>`:""}</td><td data-l="Investido">${s(q.inv)}</td><td data-l="Total"><b>${q.total}</b>${nb&&q.total!==q.t0?` <em class="${q.total>q.t0?"mais":"menos"}">${s(q.total-q.t0)}</em>`:""} <u>Q${q.q}</u></td></tr>`).join("")}</tbody></table>`;}
+        <td data-l="Base">${nb&&q.base!==q.b0?`<s>${q.b0}</s> <b>${q.base}</b>`:q.base}</td><td data-l="Nature">${q.nature?s(q.nature):"—"}${p.natureMinus===q.k?` <em class="menos" title="−1 nos níveis em que recebe pontos">▼</em>`:""}</td><td data-l="Investido">${s(q.inv)}</td><td data-l="Total"><b>${q.total}</b>${nb&&q.total!==q.t0?` <em class="${q.total>q.t0?"mais":"menos"}">${s(q.total-q.t0)}</em>`:""} <u>Q${q.q}</u></td></tr>`).join("")}</tbody></table>${evo<0&&F.some(q=>q.inv>0)?`<button type="button" class="sv8-mexer" data-ed="abre">Redistribuir pontos</button>`:""}${registro(p)}`;}
 
   /* ---------- torres: cada bloco vale 10 ---------- */
   function torres(p){
@@ -69,18 +101,22 @@
   function pinta(){
     const p=cur();root.dataset.vista=vista;root.querySelectorAll("[data-sv]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.sv===vista)));box.hidden=vista==="radar";if(vista==="radar"||!p)return;
     if(pid!==p.id){pid=p.id;evo=-1;nivel=0;vs="";foco="";}
-    const a=box.contains(document.activeElement)?document.activeElement:null,sel=a&&["vs","nivel","alvo","hoje"].find(k=>a.dataset[k]!==undefined),sk=a&&!sel&&["foco","evo","linha","q"].find(k=>a.dataset[k]!==undefined),sv=sk&&a.dataset[sk];
+    if(box.contains(document.activeElement)&&document.activeElement.matches("[data-motivo]")&&ed)return;const a=box.contains(document.activeElement)?document.activeElement:null,sel=a&&["vs","nivel","alvo","hoje"].find(k=>a.dataset[k]!==undefined),sk=a&&!sel&&["foco","evo","linha","q","pt","ed"].find(k=>a.dataset[k]!==undefined),sv=sk&&a.dataset[sk];
     box.className="sv8 v-"+vista;box.innerHTML=PINTA[vista](p);
     if(sel)box.querySelector(`[data-${sel}]`)?.focus({preventScroll:true});else if(sk)box.querySelector(`[data-${sk}="${CSS.escape(sv)}"]`)?.focus({preventScroll:true});}
   root.addEventListener("click",e=>{
     const t=e.target.closest("[data-sv]");if(t){vista=t.dataset.sv;try{localStorage.setItem("hh_stat_vista",vista);}catch(x){}sfx("select");pinta();if(vista==="radar")window.hhStatChart.render(false);return;}
-    if(!box.contains(e.target))return;const b=e.target.closest("[data-evo],[data-linha],[data-q],[data-hoje],[data-foco]");if(!b)return;const d=b.dataset;
-    if(d.evo!==undefined)evo=Number(d.evo);else if(d.linha){some.has(d.linha)?some.delete(d.linha):some.size<5&&some.add(d.linha);}else if(d.q!==undefined)alvo=Number(d.q);else if(d.hoje!==undefined)nivel=0;
+    if(!box.contains(e.target))return;const b=e.target.closest("[data-evo],[data-linha],[data-q],[data-hoje],[data-foco],[data-pt],[data-ed],[data-desfaz]");if(!b)return;const d=b.dataset;
+    if(d.ed){const p=cur();if(d.ed==="ok"){aplica();return;}if(d.ed==="abre"){if(p.gimmicks?.mega?.active){sfx("cancel");try{showToast("Desfaça a Mega Evolução antes de mexer nos pontos.");}catch(x){}return;}ed={id:p.id,lv:p.level,g:{...C.mesaDe(p).g}};motivo="";}else if(d.ed==="nao")ed=null;else if(d.ed==="zera")for(const k of K)ed.g[k]=0;else ed.g={...C.mesaDe(p).g};}
+    else if(d.pt){const [k,n]=d.pt.split(":"),M=C.mesaDe(cur()),livre=M.total-C.soma(ed.g);ed.g[k]=Math.max(0,Math.min(M.max[k],ed.g[k]+Math.min(Number(n),livre)));}
+    else if(d.desfaz){desfaz(d.desfaz);return;}
+    else if(d.evo!==undefined)evo=Number(d.evo);else if(d.linha){some.has(d.linha)?some.delete(d.linha):some.size<5&&some.add(d.linha);}else if(d.q!==undefined)alvo=Number(d.q);else if(d.hoje!==undefined)nivel=0;
     else if(d.foco){const k=d.foco;if(foco===k)foco="";else foco=k;document.querySelectorAll("#statEditor .stat-row").forEach(r=>r.classList.toggle("radar-linked",r.dataset.stat===foco));}
     sfx("select");pinta();});
   /* arrastar a barra não pode trocar o próprio controle: atualiza só o que está em volta */
   const troca=(el,html)=>{const n=document.createElement("div");n.innerHTML=html;const v=[...box.children],w=[...n.children];v.forEach((q,i)=>{if(!w[i])return;if(q.contains(el)){q.querySelector("b").textContent=w[i].querySelector("b").textContent;}else q.replaceWith(w[i]);});};
-  box.addEventListener("input",e=>{const d=e.target.dataset;if(d.nivel!==undefined){nivel=Number(e.target.value);troca(e.target,cresc(cur()));}else if(d.alvo!==undefined){alvo=Number(e.target.value);troca(e.target,dados(cur()));}});
+  box.addEventListener("toggle",e=>{if(e.target.matches(".sv8-hist"))historia=e.target.open;},true);
+  box.addEventListener("input",e=>{const d=e.target.dataset;if(d.motivo!==undefined){motivo=e.target.value;return;}if(d.nivel!==undefined){nivel=Number(e.target.value);troca(e.target,cresc(cur()));}else if(d.alvo!==undefined){alvo=Number(e.target.value);troca(e.target,dados(cur()));}});
   box.addEventListener("change",e=>{if(e.target.dataset.vs!==undefined){vs=e.target.value;pinta();}});
   /* tocar no gráfico também escolhe o nível */
   const noGraf=e=>{const s=e.target.closest(".sv8-graf");if(!s||e.type==="pointermove"&&!e.buttons)return;const r=s.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*GW;nivel=Math.max(1,Math.min(100,Math.round((x-GX)/(GW-GX-10)*99)+1));const i=box.querySelector("[data-nivel]");if(i){i.value=nivel;troca(i,cresc(cur()));}};

@@ -10,6 +10,7 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["novo","Redistribuir pontos","Na aba Status, em Distribuição, dá para mover os pontos de um atributo para outro. Cada mudança fica registrada ali e no Diário, com data, motivo e opção de desfazer."],
       ["melhor","Site mais rápido","Abrir o Chalé, trocar de aba, abrir a Mochila e mudar o tema ficou bem mais leve. A abertura baixa menos da metade das imagens."],
       ["certo","Imagem sumindo ao clicar","As imagens que já abriram ficam na memória e não são pedidas de novo a cada clique ou animação."],
       ["novo","Roda das Natures","Toque em quem sobe e em quem desce, ou arraste de um para o outro. A prévia mostra o que muda antes de trocar, e há três sugestões para cada Pokémon."],
