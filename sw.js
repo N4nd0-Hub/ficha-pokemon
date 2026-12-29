@@ -4,16 +4,19 @@
      então servem da cópia guardada. A cópia é conferida na rede até bater de novo
      depois de 1 hora; aí fica confirmada e não gasta mais internet.
    • Versão nova do site: só baixa o que mudou, o resto vem da cópia anterior.
+   • Sprites e artes da PokeAPI: guardados no aparelho e buscados num espelho,
+     porque o servidor original recusa quem pede muitas imagens (erro 429).
    • Fontes do Google: guardadas depois do primeiro uso.
    Os dados das fichas ficam no save local do navegador, não aqui. */
-const CACHE="ficha-v7-20261229c1";
+const CACHE="ficha-v7-20261229d1";
+const ARTES="hh-artes-1",ARTE_URL=/^https:\/\/raw\.githubusercontent\.com\/PokeAPI\/sprites\/(?:master|main)\/(sprites\/.+)$/,ESPELHO="https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/";
 const CORE=["./","./index.html","./manifest.webmanifest","./assets/icons/icon-192.png"];
 
 self.addEventListener("install",event=>{
   event.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()));
 });
 self.addEventListener("activate",event=>{
-  event.waitUntil(herda().catch(()=>{}).then(()=>caches.keys()).then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
+  event.waitUntil(herda().catch(()=>{}).then(()=>caches.keys()).then(keys=>Promise.all(keys.filter(k=>k!==CACHE&&k!==ARTES).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
 });
 
 /* leva para a versão nova os arquivos que o index novo ainda usa com o mesmo ?v= */
@@ -62,6 +65,29 @@ async function staleWhileRevalidate(request){
   return cached||update;
 }
 
+/* arte da PokeAPI: cópia do aparelho, depois o espelho, depois o servidor original */
+let postas=0,andando=0;const fila=[],juntas=new Map();
+const vez=()=>andando<8?(andando++,Promise.resolve()):new Promise(ok=>fila.push(ok)),sai=()=>{const f=fila.shift();if(f)f();else andando--;};
+async function arte(url){
+  const cache=await caches.open(ARTES).catch(()=>null),tem=await cache?.match(url).catch(()=>null);if(tem)return tem;
+  // a mesma imagem pedida várias vezes ao mesmo tempo sai uma vez só
+  if(!juntas.has(url))juntas.set(url,baixa(url,cache).finally(()=>juntas.delete(url)));
+  return (await juntas.get(url)).clone();
+}
+async function baixa(url,cache){
+  await vez();let r=null;
+  try{
+    const espelho=ESPELHO+ARTE_URL.exec(url)[1];
+    for(const [u,ms,espera] of [[espelho,9000,0],[url,9000,0],[espelho,9000,900],[url,12000,2500]]){
+      if(espera)await new Promise(ok=>setTimeout(ok,espera+Math.random()*600));const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+      try{const q=await fetch(u,{mode:"cors",credentials:"omit",signal:c.signal});r=q;if(q.ok||q.status===404)break;}catch(e){}finally{clearTimeout(t);}
+    }
+  }finally{sai();}
+  if(!r)return Response.error();
+  if(r.ok&&cache)cache.put(url,r.clone()).then(async()=>{if(++postas%60)return;const K=await cache.keys();for(const k of K.slice(0,Math.max(0,K.length-2500)))await cache.delete(k);}).catch(()=>{});
+  return r;
+}
+
 self.addEventListener("fetch",event=>{
   const request=event.request;
   if(request.method!=="GET")return;
@@ -70,5 +96,6 @@ self.addEventListener("fetch",event=>{
   if(url.searchParams.has("hhvc"))return;
   if(request.mode==="navigate"&&url.origin===location.origin){event.respondWith(networkFirst(request));return;}
   if(url.origin===location.origin){event.respondWith(url.searchParams.has("v")?comVersao(request):staleWhileRevalidate(request));return;}
+  if(ARTE_URL.test(request.url)){event.respondWith(arte(request.url));return;}
   if(url.hostname==="fonts.googleapis.com"||url.hostname==="fonts.gstatic.com"){event.respondWith(staleWhileRevalidate(request));return;}
 });
