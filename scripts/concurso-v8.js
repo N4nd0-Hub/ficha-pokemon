@@ -42,7 +42,7 @@
     /* ---------- tela ---------- */
     let box=null,ui=null,sheet=null,bg=null,carga=null,cv=null,g=null,raf=0;
     const im=(u,cors)=>new Promise((ok,no)=>{const i=new Image();if(cors)i.crossOrigin="anonymous";i.onload=()=>ok(i);i.onerror=no;i.src=u;});
-    const carrega=()=>carga=carga||Promise.all([im("assets/concurso/pecas.png?v="+V),im("assets/concurso/palco.png?v="+V)]).then(([a,b])=>{sheet=a;bg=b;}).catch(e=>{carga=null;throw e;});
+    const carrega=()=>carga=carga||Promise.all([im("assets/webp/concurso/pecas.webp?v="+V),im("assets/webp/concurso/palco.webp?v="+V)]).then(([a,b])=>{sheet=a;bg=b;}).catch(e=>{carga=null;throw e;});
     const TH={},th=(n,z=2,al="")=>{const a=AT[n];if(!a||!sheet)return "";if(!TH[n]){const q=document.createElement("canvas");q.width=a[2];q.height=a[3];q.getContext("2d").drawImage(sheet,a[0],a[1],a[2],a[3],0,0,a[2],a[3]);TH[n]=q.toDataURL();}return `<img src="${TH[n]}" width="${a[2]*z}" height="${a[3]*z}" alt="${al}">`;};
     const cat=(k,z=1.5)=>th("cat_"+k,z,CAT[k].n),fita=(k,n,z=1.5)=>th(`fita_${k}${n-1}`,z,`Fita ${CAT[k].n} ${RANK[n-1].n}`);
     function monta(){if(box)return;box=document.createElement("section");box.className="cc8";box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-label","Concurso Pokémon");box.addEventListener("click",clica);for(const t of ["keyup","pointerdown","wheel","touchstart"])box.addEventListener(t,e=>e.stopPropagation(),{passive:true});

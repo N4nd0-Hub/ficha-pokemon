@@ -5974,8 +5974,11 @@ function initializeUnifiedBagInventory(){
   });
 }
 
+/* conferir a bolsa inteira a cada item lido custava caro: uma vez por instante basta */
+let bagCheckedAt=-1e9,bagCheckedObj=null;
 function bagQuantity(slug){
-  initializeUnifiedBagInventory();
+  const now=performance.now();
+  if(bagCheckedObj!==state.combatBag||now-bagCheckedAt>120){initializeUnifiedBagInventory();bagCheckedObj=state.combatBag;bagCheckedAt=performance.now();}
   return Math.max(0,Math.floor(Number(state.combatBag?.[slug]||0)));
 }
 
@@ -7678,6 +7681,8 @@ function setEncyclopediaRulesMode(){
 
 renderEncyclopedia=function(){
   if(!document.getElementById("encyclopediaList"))return;
+  /* escondida não precisa: abrir a página sempre desenha (activateEncyclopedia) */
+  if(!document.getElementById("page4")?.classList.contains("active"))return;
 
   document.querySelectorAll("[data-ency-mode]").forEach(button=>{
     const active=button.dataset.encyMode===encyclopediaState.mode;
@@ -7904,7 +7909,13 @@ function syncMobileNavigation(pageId=currentVisiblePageId()){
   });
 }
 
+let sheetHeadFrame=0;
+/* medir na hora obrigava o navegador a montar a página duas vezes; no próximo quadro ela já está pronta */
 function scrollSheetHeadIntoView(){
+  if(document.hidden){scrollSheetHeadNow();return;}
+  cancelAnimationFrame(sheetHeadFrame);sheetHeadFrame=requestAnimationFrame(scrollSheetHeadNow);
+}
+function scrollSheetHeadNow(){
   const head=document.querySelector(".sheet-head");
   if(!head)return;
   /* O cabeçalho do site fica fixo no topo: desconta a altura dele para os
@@ -9375,9 +9386,16 @@ function readGeneralAbilityDragHeight(){
 }
 
 /* V6 — sem altura escolhida pelo jogador, a descrição cresce até caber o texto inteiro. */
+let abilityFitFrame=0,abilityFitKey="";
 function fitGeneralAbilityText(){
+  if(abilityFitFrame)return;
+  abilityFitFrame=requestAnimationFrame(()=>{abilityFitFrame=0;fitGeneralAbilityNow();});
+}
+function fitGeneralAbilityNow(){
   const textarea=document.getElementById("abilityText");
   if(!textarea||readGeneralAbilityDragHeight())return;
+  const width=textarea.offsetWidth;if(!width)return;
+  const key=width+"|"+textarea.value;if(key===abilityFitKey)return;abilityFitKey=key;
   textarea.style.setProperty("--ability-user-height","56px");
   const needed=Math.ceil(textarea.scrollHeight+2);
   const height=Math.max(56,Math.min(420,needed));
@@ -13004,12 +13022,12 @@ document.getElementById("imageInput").onchange=e=>{
 };
 
 document.getElementById("themeBtn").onclick=()=>{
+  document.getElementById("themeModal").classList.add("open");
   renderThemeOptions();
   renderFontThemeOptions();
   syncPokedexColorControls();
   syncSheetModeControls();
   setAppearanceModalTab(state.appearanceModalTab,{save:false});
-  document.getElementById("themeModal").classList.add("open");
 };
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.close).classList.remove("open"));
 document.getElementById("appearanceModalTabs")?.addEventListener("click",event=>{
@@ -13126,7 +13144,8 @@ applyTheme(state.theme||"hazel");
 applyPokedexColor(false);
 applySheetPokedexMode(false);
 setAppearanceModalTab(state.appearanceModalTab,{save:false});
-populatePokeApiItemCatalog();
+/* a lista de 2 mil itens só entra na página quando alguém vai procurar um */
+{const count=document.getElementById("pokeApiItemCount");if(count)count.textContent=String(POKEAPI_ITEM_CATALOG.length);let ready=false;const fill=event=>{if(ready||event.target?.getAttribute?.("list")!=="pokeApiItemSuggestions")return;ready=true;populatePokeApiItemCatalog();};document.addEventListener("focusin",fill);document.addEventListener("pointerover",fill,{passive:true});}
 initializeUnifiedBagInventory();
 initializeBagUi();
 initializeDrawerResize();

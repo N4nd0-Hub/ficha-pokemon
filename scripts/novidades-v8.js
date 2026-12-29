@@ -2,7 +2,7 @@
    Novidades — V8. O Pory conta o que mudou na aba Pokémon, uma novidade por
    vez. Lido (ou guardado), o cartão voa para a Enciclopédia, onde a aba
    Novidades guarda todos os patches. Textos: scripts/novidades-data-v8.js.
-   Visual: styles/novidades-v8.css. Animações: assets/pory/pory.png.
+   Visual: styles/novidades-v8.css. Animações: assets/webp/pory/pory.webp.
    ========================================================================= */
 (()=>{
   "use strict";
@@ -23,7 +23,7 @@
   /* ---------- o Pory num canvas ---------- */
   let folha=null;
   function pory(cv,nome){
-    if(!folha){folha=new Image();folha.src="assets/pory/pory.png?v=20261224bf1";}
+    if(!folha){folha=new Image();folha.src="assets/webp/pory/pory.webp?v=20261224bf1";}
     const g=cv.getContext("2d"),X=12,Y=12,q={n:"parado",t0:performance.now(),fila:null};let ult="",id=0;
     q.faz=(n,dep)=>{q.n=AN[n]?n:"parado";q.t0=performance.now();q.fila=dep||null;};q.faz(nome||"parado");
     const passo=t=>{if(!cv.isConnected&&q.viu){cancelAnimationFrame(id);return;}if(cv.isConnected)q.viu=true;id=requestAnimationFrame(passo);if(!folha.complete||!folha.naturalWidth||!cv.offsetWidth)return;

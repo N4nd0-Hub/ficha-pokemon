@@ -65,7 +65,7 @@
 
   /* ---------- arte: a cinza da folha vira a cor pedida ---------- */
   const im=new Image();let ready=false;im.onload=()=>{ready=true;key_="";refresh();try{document.dispatchEvent(new CustomEvent("hh:sitio-icons"));}catch(e){}};
-  const load=()=>{if(!im.src)im.src="assets/world/atlas.png?v="+W().version;};
+  const load=()=>{if(!im.src)im.src="assets/webp/world/atlas.webp?v="+W().version;};
   const TN=["#ececed","#c8c8c9","#9c9c9d","#707071","#4c4c4d","#2a2a2b"].map(h=>hx(h).join()),NIGHT={"140,200,240":"#1a2150","192,228,250":"#2c3a78","255,255,255":"#5a68a8","242,240,234":"#46548c","216,212,204":"#38467c"};
   const cut=new Map();
   function spr(n,color,night){

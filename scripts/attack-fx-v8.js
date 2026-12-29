@@ -326,7 +326,7 @@
      atrás do Pokémon; água, na frente; e brilhos, por cima da silhueta que gira dentro do tornado. */
   const TORN={g:{e:1,w:150,h:132},p:{e:.62,w:94,h:82}},TN=36,TFPS=14;
   const foto=(src)=>{const im=new Image();im.src=src;return im;};
-  function preparaHeroi(){for(const k in TORN)TORN[k].im=TORN[k].im||foto(`assets/fx/tornado-${k}.png?v=1`);}
+  function preparaHeroi(){for(const k in TORN)TORN[k].im=TORN[k].im||foto(`assets/webp/fx/tornado-${k}.webp?v=1`);}
   function sombraDe(im,alt){
     if(!im?.naturalWidth)return null;const k=alt/im.naturalHeight,c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.round(alt);
     const x=c.getContext("2d");x.drawImage(im,0,0,c.width,c.height);x.globalCompositeOperation="source-in";x.fillStyle="#0a1f4a";x.fillRect(0,0,c.width,c.height);return c;}
@@ -345,7 +345,7 @@
   heroi.prepara=preparaHeroi;
   /* Sundella: folhas desenhadas em scripts/build-sundella-fx.py, duas camadas (atrás e na frente do Pokémon) */
   const SUN={contempt:{},escape:{},ferrao:{},toxina:{}},SC={g:{e:1,w:140,h:136},m:{e:.8,w:112,h:109},p:{e:.62,w:87,h:84}},ALTO={ferrao:1,toxina:1};
-  function preparaSundella(){for(const n in SUN)for(const k in SC)if(k!=="m"||ALTO[n])SUN[n][k]=SUN[n][k]||foto(`assets/fx/${n}-${k}.png?v=1`);}
+  function preparaSundella(){for(const n in SUN)for(const k in SC)if(k!=="m"||ALTO[n])SUN[n][k]=SUN[n][k]||foto(`assets/webp/fx/${n}-${k}.webp?v=1`);}
   function folha(field,s,nome,at,ini,fim,ms,delay=0){
     const A=P(s,at),cabe=k=>A.y+A.s*.42-119*SC[k].e>=-3,k=s.W<240||A.s<56?"p":!ALTO[nome]||cabe("g")?"g":cabe("m")?"m":"p",q=SC[k],im=SUN[nome][k],n=Math.abs(fim-ini)+1,x0=Math.round(A.x-q.w/2),y0=Math.round(A.y+A.s*.42-122*q.e+3*q.e);
     const t=document.createElement("canvas");t.className="afx8 afx8-tras";t.setAttribute("aria-hidden","true");t.width=s.W;t.height=s.H;field.appendChild(t);const tc=t.getContext("2d");

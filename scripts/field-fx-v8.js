@@ -492,10 +492,16 @@
     if(st.flash>0){ctx.fillStyle=`rgba(255,255,255,${st.flash})`;ctx.fillRect(0,0,st.W,st.H);st.flash=Math.max(0,st.flash-.03);}
   }
   let last=0;
-  function loop(now){requestAnimationFrame(loop);if(document.hidden||!fields.size)return;if(now-last<(LITE()?110:RM()?66:31))return;last=now;fields.forEach(st=>frame(st,now));}
-  requestAnimationFrame(loop);
+  let vivo=false;
+  /* sem campo de batalha na tela, nada roda */
+  const acorda=()=>{if(!vivo&&fields.size){vivo=true;requestAnimationFrame(loop);}};
+  function loop(now){if(!fields.size){vivo=false;return;}requestAnimationFrame(loop);if(document.hidden)return;if(now-last<(LITE()?110:RM()?66:31))return;last=now;fields.forEach(st=>frame(st,now));}
   /* a batalha redesenha o campo: o cenário volta antes de a tela piscar com a arena de trás */
-  function scan(){document.querySelectorAll(".ar7-field").forEach(attach);if(MEM.key&&performance.now()-MEM.last<700)fields.forEach(st=>{if(st.field.isConnected&&(st.dc.parentNode!==st.field||!st.dc.width))frame(st,performance.now());});}
+  function scan(M){
+    // só olha o que acabou de entrar na página, não ela inteira
+    if(M?.length)for(const r of M){if(!r.addedNodes)continue;for(const n of r.addedNodes)if(n.nodeType===1){if(n.classList.contains("ar7-field"))attach(n);else if(n.firstElementChild)n.querySelectorAll(".ar7-field").forEach(attach);}}
+    else document.querySelectorAll(".ar7-field").forEach(attach);
+    acorda();if(MEM.key&&performance.now()-MEM.last<700)fields.forEach(st=>{if(st.field.isConnected&&(st.dc.parentNode!==st.field||!st.dc.width))frame(st,performance.now());});}
   new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true});
   scan();
   window.hhFieldFx={fields,icone};

@@ -18,7 +18,9 @@
         if(d.lamp)lit.push([X+d.lamp[0],Y+d.lamp[1],62,"255,196,110"]);for(const q of d.lit||[])lit.push([X+q[0],Y+q[1],34,"255,196,110"]);if(d.smoke)smoke.push([X+d.smoke[0],Y+d.smoke[1]]);}
       L.sort((p,q)=>p.z-q.z);}
   }
-  function size(){const r=cv.getBoundingClientRect(),d=Math.min(3,devicePixelRatio||1);if(!r.width)return false;Z=Math.max(2,Math.round(Math.min(r.width/640,r.height/(r.width<861?250:330))*d));const w=Math.ceil(r.width*d/Z),h=Math.ceil(r.height*d/Z);if(cv.width!==w||cv.height!==h){cv.width=lc.width=vw=w;cv.height=lc.height=vh=h;}k_=d/Z;return true;}
+  /* medir a cada quadro custava caro: só quando a tela muda de tamanho */
+  let rz=null;const RO=new ResizeObserver(()=>{rz=null;});addEventListener("resize",()=>{rz=null;});
+  function size(){const r=rz=rz||cv.getBoundingClientRect(),d=Math.min(3,devicePixelRatio||1);if(!r.width)return false;Z=Math.max(2,Math.round(Math.min(r.width/640,r.height/(r.width<861?250:330))*d));const w=Math.ceil(r.width*d/Z),h=Math.ceil(r.height*d/Z);if(cv.width!==w||cv.height!==h){cv.width=lc.width=vw=w;cv.height=lc.height=vh=h;}k_=d/Z;return true;}
   let k_=.5;
   const goal=()=>{const W=112*T,H=96*T,cx=to[0]*T+12,cy=to[1]*T,x=cx-(vw-pad.l*k_-pad.r*k_)/2-pad.l*k_,y=cy-(vh-pad.t*k_-pad.b*k_)/2-pad.t*k_;return {x:Math.max(0,Math.min(W-vw,x)),y:Math.max(0,Math.min(H-vh,y))};};
   function chunk(cx,cy,m){const k=cx+","+cy;let c=chunks.get(k);if(c)return c;const x=cx*CS,y=cy*CS,w=Math.min(CS,m.w*T-x),h=Math.min(CS,m.h*T-y);if(w<=0||h<=0||x<0||y<0)return null;c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(G.paint(m,x,y,w,h).buffer),w,h),0,0);chunks.set(k,c);if(chunks.size>70)chunks.delete(chunks.keys().next().value);return c;}
@@ -57,7 +59,7 @@
   }
   let dirty=false;const go=()=>{if(!raf&&cv?.isConnected)raf=requestAnimationFrame(loop);};
   window.hhSitioScene={
-    mount(c){if(cv===c){go();return;}cv=c;g=c.getContext("2d");if(!im){im=new Image();im.onload=()=>{dirty=true;go();};im.src="assets/world/atlas.png?v="+window.hhWorld.version;}sc=null;last=0;try{window.hhSitio.sync();}catch(e){}go();},
+    mount(c){if(cv===c){rz=null;go();return;}if(cv)RO.unobserve(cv);cv=c;rz=null;RO.observe(c);g=c.getContext("2d");if(!im){im=new Image();im.onload=()=>{dirty=true;go();};im.src="assets/webp/world/atlas.webp?v="+window.hhWorld.version;}sc=null;last=0;try{window.hhSitio.sync();}catch(e){}go();},
     focus(k){to=SPOT[k]||SPOT.inicio;dirty=true;go();},pad(p){pad={...pad,...p};dirty=true;go();},refresh(){sc=null;dirty=true;go();},_:{SPOT,get cam(){return cam;},frame(d=.03){t+=d;draw(d);}}
   };
 })();

@@ -82,9 +82,12 @@
     const r=rng(seed),pts=[];for(let j=0;j<gy;j++)for(let i=0;i<gx;i++)pts.push([(i+.5+(r()-.5)*jit+(j%2)*.5*sx)*TS/gx,(j+.5+(r()-.5)*jit)*TS/gy,r()]);
     const d1=new Float32Array(TS*TS),d2=new Float32Array(TS*TS),id=new Float32Array(TS*TS),dx1=new Float32Array(TS*TS),dy1=new Float32Array(TS*TS);
     const cw=TS/gx,ch=TS/gy;
-    for(let y=0;y<TS;y++)for(let x=0;x<TS;x++){let a=1e9,b=1e9,q=0,px=0,py=0;const ci=Math.floor(x/cw),cj=Math.floor(y/ch);
-      for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const p=pts[((cj+j+gy)%gy)*gx+((ci+i+gx)%gx)];let ddx=x-p[0],ddy=y-p[1];ddx-=Math.round(ddx/TS)*TS;ddy-=Math.round(ddy/TS)*TS;const d=Math.hypot(ddx,ddy*(cw/ch));if(d<a){b=a;a=d;q=p[2];px=ddx;py=ddy;}else if(d<b)b=d;}
-      const k=y*TS+x;d1[k]=a;d2[k]=b;id[k]=q;dx1[k]=px;dy1[k]=py;}
+    const el=cw/ch,mt=TS/2,cel=[];
+    // os 25 vizinhos mudam só de célula em célula; distância ao quadrado até o fim
+    for(let cj=0;cj<gy;cj++)for(let ci=0;ci<gx;ci++){const L=new Float64Array(75);let n=0;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const p=pts[((cj+j+gy)%gy)*gx+((ci+i+gx)%gx)];L[n++]=p[0];L[n++]=p[1];L[n++]=p[2];}cel.push(L);}
+    for(let y=0;y<TS;y++){const cj=Math.floor(y/ch);for(let x=0;x<TS;x++){let a=1e18,b=1e18,q=0,px=0,py=0;const L=cel[cj*gx+Math.floor(x/cw)];
+      for(let n=0;n<75;n+=3){let ddx=x-L[n],ddy=y-L[n+1];if(ddx>=mt)ddx-=TS;else if(ddx<-mt)ddx+=TS;if(ddy>=mt)ddy-=TS;else if(ddy<-mt)ddy+=TS;const e=ddy*el,d=ddx*ddx+e*e;if(d<a){b=a;a=d;q=L[n+2];px=ddx;py=ddy;}else if(d<b)b=d;}
+      const k=y*TS+x;d1[k]=Math.sqrt(a);d2[k]=Math.sqrt(b);id[k]=q;dx1[k]=px;dy1[k]=py;}}
     return {d1,d2,id,dx:dx1,dy:dy1};
   }
   /* ---------- texturas: índice da paleta (0 claro … 4 escuro) por pixel ---------- */

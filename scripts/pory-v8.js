@@ -29,9 +29,9 @@
   if(typeof document==="undefined")return;
 
   const VER="20261224bf1",AN=root.hhPoryAnim,CW=128,CH=128,FX=64,FY=114,MW=88,MH=84,KN=root.hhPoryCanto,cant=new Image(),old=new Image(),big=new Image(),mini=new Image();let loaded=false;
-  const load=()=>{if(loaded)return;loaded=true;cant.src="assets/pory/pory-canto.png?v="+VER;mini.src="assets/pory/pory-mini.png?v="+VER;};
+  const load=()=>{if(loaded)return;loaded=true;cant.src="assets/webp/pory/pory-canto.webp?v="+VER;mini.src="assets/webp/pory/pory-mini.webp?v="+VER;};
   /* a folha grande só baixa quando o fundo dela é usado */
-  const folha=sala=>{const im=sala?old:big;if(!im.src)im.src=`assets/pory/${sala?"pory-classico":"pory"}.png?v=${VER}`;return im;};let DONO=null;
+  const folha=sala=>{const im=sala?old:big;if(!im.src)im.src=`assets/webp/pory/${sala?"pory-classico":"pory"}.webp?v=${VER}`;return im;};let DONO=null;
   const lite=()=>document.documentElement.classList.contains("hh-lite")||!!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   const noise=(x,y)=>{const n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n);};
   const ease=q=>1-(1-q)**3;
@@ -43,7 +43,7 @@
   function solto(t,seed){const c=Math.floor(t/6),k=t-c*6,a=noise(c+seed,3);if(a<.5)return ["parado",t];const [n,v]=GRACA[Math.floor(noise(c*3+seed,7)*GRACA.length)];return k<dur(n)*v?[n,k]:["parado",t];}
 
   root.hhPory=Object.assign(function(c){
-    const W=()=>window.hhWorld,C=window.hhPcCore,{ui,esc,sfx}=c;if(!C)return null;load();
+    const W=()=>window.hhWorld,C=window.hhPcCore,{ui,esc,sfx}=c;if(!C)return null;
     const br=n=>"₽ "+Math.round(n).toLocaleString("pt-BR"),T=()=>c.trainer(),cash=()=>Number(T().money||0),byId=id=>state.pokemon.find(p=>String(p.id)===String(id)),dex=p=>c.dexOf(p);
     const hpOf=p=>{const h=c.exp()?.teamHp?.[p.id];return {pct:h?h.pct:1,fainted:h?!!h.fainted:false,max:Math.max(1,Number(p.maxHp||1))};};
     const changed=()=>{c.save();try{c.renderAll();}catch(e){}W()?.follow();};
@@ -67,7 +67,7 @@
         if(e<1&&!q.L){for(let i=0;i<3;i++){const r=((t*1.6+i/3)%1)*22;g.globalAlpha=(1-r/22)*.9;for(let a=0;a<20;a++){const A=a/20*6.283;px(cx+Math.cos(A)*r,by-4+Math.sin(A)*r*.36,2,1,"#7ce4f8");}}g.globalAlpha=.5*(1-e)+.15;px(cx-13,by-64,26,62,"#8fe6ff");g.globalAlpha=1;
           const yy=by-6-56*Math.min(1,e*1.25);px(cx-19,yy,38,1,"#ffffff");px(cx-15,yy+1,30,1,"#7ce4f8");for(let i=0;i<10;i++){const z=(t*1.3+i*.137)%1;px(cx-20+(i*17)%40,by-z*66,2,2,i%3?"#7ce4f8":"#fdca69");}}
         else shadow(cx,by-3,8);
-        if(mini.naturalWidth)assemble(g,mini,frameOf(an,ak)*MW,AN[an][0]*MH,MW,MH,Math.round(cx-MW/2-cam.x),Math.round(by-79-pop-cam.y),q.L?1:e);};
+        load();if(mini.naturalWidth)assemble(g,mini,frameOf(an,ak)*MW,AN[an][0]*MH,MW,MH,Math.round(cx-MW/2-cam.x),Math.round(by-79-pop-cam.y),q.L?1:e);};
       if(M&&M.map===m.id){const k=t-M.at;if(M.ph==="out"&&k>OUT)M=null;else E.push({z:(M.y+1)*S-.5,fn(){body(M.x,M.y,k,M.at,M.ph);}});}
       const s=m._pory===undefined?(m._pory=[...m.acts].find(([,a])=>a.t==="pory")?.[0]??null):m._pory;if(s!=null){const x=s%m.w,y=s/m.w|0;E.push({z:(y+1)*S+.3,fn(){body(x,y-.35,9,0,"on");}});}
     }
@@ -96,7 +96,7 @@
         const c0=lugar&&L.find(z=>z[0]===lugar.d&&z[1]===lugar.b),z=c0&&livre(c0)?c0:L.find(livre);return z?{d:z[0],b:z[1],k}:null;
       }
       function passo(){
-        if(DONO!==o){cx.hidden=true;return;}const w=W().el;if(!w?.isConnected||document.hidden)return;const t=now(),R=w.getBoundingClientRect(),L=lite();if(!R.width)return;if(cx.parentNode!==w)w.append(cx);
+        if(DONO!==o){cx.hidden=true;return;}load();const w=W().el;if(!w?.isConnected||document.hidden)return;const t=now(),R=w.getBoundingClientRect(),L=lite();if(!R.width)return;if(cx.parentNode!==w)w.append(cx);
         const quer=o.on&&!ui.pory&&!M&&!ui.fighting&&!c.blocked()&&!W().talking;
         if(quer&&t-visto>.6){visto=t;const z=escolhe(R);if(!z||(lugar&&(z.d!==lugar.d||z.b!==lugar.b))){if(fora<1)o.sai=1;else lugar=z;}else{lugar=z;o.sai=0;}}
         const alvo=quer&&lugar&&!o.sai?0:1;fora=L?alvo:Math.max(0,Math.min(1,fora+(alvo?.16:-.1)));if(fora>=1){o.sai=0;if(quer&&alvo)lugar=null;if(!cx.hidden){cx.hidden=true;toca("olha");}prox=t+sorte(5,9);return;}
