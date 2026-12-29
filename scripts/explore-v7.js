@@ -1375,7 +1375,7 @@
     /* a cada passo: só o mato gasta Vida e tem encontro */
     onStep(m,x,y,tall,ice,surf){
       const e=exp();if(!e)return;e.steps++;keepPos();
-      if(++eggN>=6){eggN=0;try{for(const q of window.hhLife?.onStep(team(),1)||[]){if(q.kind==="egg-ready")toast("A creche mandou avisar: apareceu um ovo!");if(q.kind==="hatch"){(ui.q=ui.q||[]).push({kind:"hatch",egg:q.egg});render();return "stop";}}}catch(err){console.error(err);}}
+      if(window.hhLife?.passoVale(m,x,y)&&++eggN>=6){eggN=0;try{for(const q of window.hhLife?.onStep(team(),1)||[]){if(q.kind==="egg-ready")toast("A creche mandou avisar: apareceu um ovo!");if(q.kind==="hatch"){(ui.q=ui.q||[]).push({kind:"hatch",egg:q.egg});render();return "stop";}}}catch(err){console.error(err);}}
       if(LIFE?.onStep(m,surf)==="stop")return "stop";
       if(!tall)return;since++;
       if(++lifeN>=(surf?8:4)){lifeN=0;setHp(hpNow()-(surf?1:costOf(tall)));paintHp();if(hpNow()<1){endExpedition("Você desmaiou de cansaço. Quando acordou, já estava no Centro Pokémon.");return "stop";}}
