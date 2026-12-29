@@ -10,6 +10,8 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["certo","Página da Mega Evolução","A cena, a pedra e as formas voltaram a ocupar a janela inteira."],
+      ["certo","Mural do Sítio de volta","O quadro de recados de madeira voltou para o Sítio. O desenho com espadas fica só no Coliseu."],
       ["certo","Canteiro travado pela Pá","Tirar uma planta com a Pá deixava o lugar sem poder arar de novo. Os canteiros que ficaram assim já voltaram a funcionar."],
       ["certo","Plantas dentro das casas","As plantas da Estufa apareciam dentro das casas de Arkadora. Agora ficam só na Estufa."],
       ["novo","Redistribuir pontos","Na aba Status, em Distribuição, dá para mover os pontos de um atributo para outro. Cada mudança fica registrada ali e no Diário, com data, motivo e opção de desfazer."],

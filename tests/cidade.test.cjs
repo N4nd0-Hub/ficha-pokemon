@@ -12,3 +12,5 @@ test("as plantas da Estufa só existem na Estufa",()=>{const s=require("fs").rea
   const px=new Function("OUT","lotOf","LK","return "+src)({sitio:"s","sitio-oeste":"w"},id=>/^sitio-estufa-(\d)$/.exec(id||"")?.[1],["a","b","c","d","f","h"]);
   assert.equal(px({id:"sitio-estufa"}),"e");assert.equal(px({id:"sitio-estufa-3"}),"d");assert.equal(px({id:"sitio-mina"}),"g");assert.equal(px({id:"sitio"}),"s");
   for(const id of ["sitio-arkadora","sitio-ark-casa-a","sitio-ark-estalagem","sitio-toca-1"])assert.equal(px({id}),"-",id);});
+
+test("cada peça do mundo tem um nome só: uma não toma o desenho da outra",()=>{const d=path.join(__dirname,"../scripts"),v={};for(const f of fs.readdirSync(d).filter(f=>/^world_builds\d*\.py$/.test(f)))for(const m of fs.readFileSync(path.join(d,f),"utf8").matchAll(/^put\("(\w+)"/gm)){assert.ok(!v[m[1]]||v[m[1]]===f,`${m[1]} em ${v[m[1]]} e ${f}`);v[m[1]]=f;}assert.equal(A.mural[2],57);assert.equal(A.col_mural[2],83);});
