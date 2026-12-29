@@ -359,6 +359,7 @@
       if(ev.crit)label(field,at,"Crítico!","crit");
       else if(ev.mult>=2)label(field,at,ev.mult>=4?"Extremamente efetivo!":"Super efetivo!","super");
       else if(ev.mult>0&&ev.mult<1)label(field,at,"Pouco efetivo","weak");
+      else if((ev.notes||[]).some(x=>/resistência ignorada/.test(x)))label(field,at,"Resistência ignorada","super");
       // o alvo pisca na cor do golpe
       monAnim(field,pos,[{filter:"none"},{filter:`brightness(2.2) drop-shadow(0 0 10px ${lk.glow})`},{filter:"none"},{filter:`brightness(1.8)`},{filter:"none"}],{duration:420});
       return ev.toxina?1600:big?1050:900;

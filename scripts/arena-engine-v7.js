@@ -781,6 +781,8 @@
       let qa=0,qp=0;const q=(n,label)=>{if(n>0)qa+=n;else qp-=n;notes.push(label);};
       // Tinted Lens: avisa quando ignorou uma resistência
       if(A.abil.tinted){const r=typeMult(b,atkSide,mtype,true);if(r>0&&r<1)notes.push(`${A.abil.name}: resistência ignorada`);}
+      // Aggressive Cuteness e Abilities escritas assim: a resistência inteira some, e o registro diz
+      else if(RULES.semResist(A.abil,{...move,type:mtype})&&typeMult(b,atkSide,mtype)===1){const T=typesOf(b,defSide),t2=aS.tipo2,r=T.length?rules.typeMultiplier(mtype,T)*(t2&&t2!==mtype?rules.typeMultiplier(t2,T):1):1;if(r>0&&r<1)notes.push(`${A.abil.name}: resistência ignorada`);}
       // clima
       const umb=itemOf(b,atkSide)?.umbrella||itemOf(b,defSide)?.umbrella;
       if(tempo(b)&&umb&&(tempo(b).kind==="rain"||tempo(b).kind==="sun"))notes.push("Utility Umbrella: sem clima");

@@ -401,8 +401,10 @@
         return {i,sc};
       }
       const cm=root.hhArenaRules?.convertMove?.(m,me.abil,rules.normalizeType(m.type))||m,mtype=rules.normalizeType(cm.type);
-      const mult=(F.types||[]).length?(T=>T.length?rules.typeMultiplier(mtype,T):1)((R=>R?R(b.domain?.kind,mtype,F.types.map(rules.normalizeType),String(b.domain?.side||"").slice(0,2)===String(side).slice(0,2)):F.types.map(rules.normalizeType))(root.hhArenaRules?.domainTypes)):1;
+      const cru=(F.types||[]).length?(T=>T.length?rules.typeMultiplier(mtype,T):1)((R=>R?R(b.domain?.kind,mtype,F.types.map(rules.normalizeType),String(b.domain?.side||"").slice(0,2)===String(side).slice(0,2)):F.types.map(rules.normalizeType))(root.hhArenaRules?.domainTypes)):1;
       const t2=root.hhArenaRules?.tipo2?.(m,me.ability)||"",m2=t2&&(F.types||[]).length?rules.typeMultiplier(t2,F.types.map(rules.normalizeType)):1;
+      // Tinted Lens e Aggressive Cuteness: quem escolhe o golpe sabe que a resistência não conta
+      const tot=cru*m2,mult=!(tot>0&&tot<1)?cru:root.hhArenaRules?.semResist?.(me.abil,{...m,type:mtype})?1/m2:me.abil?.tinted?Math.min(1,tot*2)/m2:cru;
       if(F.abil?.wonder&&mult*m2<=1&&!me.abil?.breakImmune&&!/^struggle$/i.test(m.name||""))return {i,sc:.5};
       const stab=(me.types||[]).map(rules.normalizeType).includes(mtype)?1.5:1;
       const s2=t2&&(me.types||[]).map(rules.normalizeType).includes(t2)?1.2:1;
