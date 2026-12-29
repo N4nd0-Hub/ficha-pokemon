@@ -465,6 +465,6 @@
   });
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modal?.classList.contains("open"))closePreview();});
 
-  window.hhEvolution={optionsOf,statusOf,readyOptions,openPreview,refresh,lineOf};
+  window.hhEvolution={optionsOf,targetData,statusOf,readyOptions,openPreview,refresh,lineOf};
   if(document.readyState!=="loading")setTimeout(()=>refresh(false),0);
 })();

@@ -2,8 +2,7 @@
    Pokémon (página principal) — camada interativa V8
    • Lateral: palco com inclinação e respiração, onda ao ouvir o grito,
      atalhos de HP (−10 −1 +1 +10 Curar) e ícones nos botões.
-   • Nature: tabela clicável (atributo que sobe × atributo que desce) e
-     ordem de prioridade com fichas que se arrastam/trocam.
+   • Nature: a roda de natures-v8.js; ordem de prioridade com fichas que se arrastam/trocam.
    • Vínculo: botão de carinho com corações.
    Tudo continua usando os campos originais (mesmos IDs e eventos).
    ========================================================================= */
@@ -53,30 +52,8 @@
   }
   function float(host,txt,color){const s=document.createElement("b");s.className="p8-float";s.textContent=txt;s.style.color=color;host.appendChild(s);setTimeout(()=>s.remove(),900);}
 
-  /* ---------------- Nature: tabela ---------------- */
-  function natureChart(){
-    const slot=$('.np-slot[data-slot="nature"]');const sel=$("#pokemonNature");if(!slot||!sel||typeof POKEMON_NATURES==="undefined")return;
-    let box=$(".p8-nat",slot);
-    if(!box){slot.insertAdjacentHTML("afterbegin",`<div class="p8-nat"></div>`);box=$(".p8-nat",slot);
-      box.addEventListener("click",e=>{const b=e.target.closest("[data-p8nat]");if(!b)return;const opt=[...sel.options].find(o=>o.value===b.dataset.p8nat||o.textContent.trim().toLowerCase().startsWith(b.dataset.p8nat.toLowerCase()));
-        if(!opt)return;if(sel.value!==opt.value){sel.value=opt.value;sel.dispatchEvent(new Event("change",{bubbles:true}));sel.dispatchEvent(new Event("input",{bubbles:true}));sfx("page");}natureChart();});
-      box.addEventListener("pointerover",e=>{const c=e.target.closest("[data-r]");box.querySelectorAll(".hl").forEach(x=>x.classList.remove("hl"));if(!c)return;
-        box.querySelectorAll(`[data-hr="${c.dataset.r}"],[data-hc="${c.dataset.c}"]`).forEach(x=>x.classList.add("hl"));});
-      box.addEventListener("pointerleave",()=>box.querySelectorAll(".hl").forEach(x=>x.classList.remove("hl")));
-      sel.addEventListener("change",()=>setTimeout(natureChart,0));}
-    const curName=(sel.options[sel.selectedIndex]?.textContent||"").split("·")[0].trim().toLowerCase();
-    const curN=POKEMON_NATURES.find(n=>n.name.toLowerCase()===curName)||POKEMON_NATURES.find(n=>sel.value&&n.name.toLowerCase()===String(sel.value).toLowerCase());
-    const at=(p,m)=>POKEMON_NATURES.find(n=>n.plus===p&&n.minus===m);
-    const neutral=POKEMON_NATURES.filter(n=>!n.plus);
-    let g=`<div class="p8-natgrid"><span class="corner"><i class="up">▲</i>sobe <i class="down">▼</i>desce</span>${STATS.map(s=>`<span class="ch" data-hc="${s}" style="--c:${SC[s]}">▼ ${SS[s]}</span>`).join("")}`;
-    for(const r of STATS){g+=`<span class="rh" data-hr="${r}" style="--c:${SC[r]}">▲ ${SS[r]}</span>`;
-      for(const c of STATS){const n=at(r,c);
-        if(r===c){g+=`<span class="cell diag" data-r="${r}" data-c="${c}"></span>`;continue;}
-        g+=n?`<button type="button" class="cell ${curN===n?"on":""}" data-r="${r}" data-c="${c}" data-p8nat="${E(n.name)}" title="${E(n.name)}: +${SL[r]} / −${SL[c]}">${E(n.name)}</button>`:`<span class="cell none" data-r="${r}" data-c="${c}"></span>`;}}
-    g+=`</div><div class="p8-neutral"><small>Neutras (não mudam nada):</small>${neutral.map(n=>`<button type="button" class="${curN===n?"on":""}" data-p8nat="${E(n.name)}">${E(n.name)}</button>`).join("")}</div>`;
-    const card=curN?`<div class="p8-natnow"><small>Nature atual</small><b>${E(curN.name)}</b>${curN.plus?`<span><em class="up" style="--c:${SC[curN.plus]}">▲ ${SL[curN.plus]}</em><em class="down" style="--c:${SC[curN.minus]}">▼ ${SL[curN.minus]}</em></span><p>Sempre que <b>${SL[curN.plus]}</b> recebe pontos, ganha +1 extra; <b>${SL[curN.minus]}</b> perde 1.</p>`:`<span><em>Neutra</em></span><p>Nenhum atributo ganha ou perde pontos extras.</p>`}</div>`:"";
-    box.innerHTML=card+g;
-  }
+  /* ---------------- Nature: a roda fica em natures-v8.js ---------------- */
+  const natureChart=()=>window.hhNatures?.pinta();
 
   /* ---------------- prioridade automática: fichas ---------------- */
   let pickIdx=-1;

@@ -67,32 +67,7 @@ html body #page1 .np-step>header{margin:-1px -1px 10px;padding:10px 14px!importa
 html body #page1 .np-num{box-shadow:0 2px 0 var(--cl-ink)}
 /* a tabela substitui o seletor e os dois cartões antigos (ficam escondidos, mas funcionando) */
 html body #page1 .np-nature .nature-grid{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.p8-nat{display:grid;grid-template-columns:minmax(200px,260px) minmax(0,1fr);gap:14px;align-items:start}
-.p8-natnow{display:grid;gap:8px;padding:14px;border:3px solid var(--cl-ink);border-radius:12px;background:var(--cl-paper,#fff);color:var(--cl-text);box-shadow:0 3px 0 var(--cl-ink)}
-.p8-natnow small{font:700 9px var(--cl-pixel);color:var(--cl-muted);letter-spacing:.08em}
-.p8-natnow>b{font:700 22px var(--cl-pixel);color:var(--cl-title,var(--cl-text))}
-.p8-natnow span{display:flex;flex-wrap:wrap;gap:5px}
-.p8-natnow em{font:800 12px system-ui;font-style:normal;padding:4px 9px;border:2px solid var(--cl-ink);border-radius:8px;background:var(--cl-card);color:var(--cl-text)}
-.p8-natnow em.up{background:color-mix(in srgb,var(--c) 45%,#fff);color:#1a2a1a}
-.p8-natnow em.down{background:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--c) 30%,#fff) 0 5px,color-mix(in srgb,var(--c) 18%,#fff) 5px 10px);color:#3a1a1a}
-.p8-natnow p{margin:0;font:600 12px/1.4 system-ui;color:var(--cl-muted)}
-.p8-natnow p b{color:var(--cl-text)}
-.p8-natgrid{display:grid;grid-template-columns:62px repeat(6,minmax(0,1fr));gap:3px;padding:8px;border:3px solid var(--cl-ink);border-radius:12px;background:var(--cl-card);box-shadow:0 3px 0 var(--cl-ink)}
-.p8-natgrid .corner{display:grid;align-content:center;font:700 8px var(--cl-pixel);color:var(--cl-muted);line-height:1.6}
-.p8-natgrid .corner i{font-style:normal}.p8-natgrid .corner .up{color:#2a9a44}.p8-natgrid .corner .down{color:#d03030}
-.p8-natgrid .ch,.p8-natgrid .rh{display:grid;place-items:center;padding:4px 2px;border:2px solid var(--cl-ink);border-radius:7px;background:color-mix(in srgb,var(--c) 55%,var(--cl-paper,#fff));color:#1d1f28;font:700 8.5px var(--cl-pixel);transition:transform .1s}
-.p8-natgrid .hl{transform:scale(1.08);box-shadow:0 0 0 2px #ffd23f}
-.p8-natgrid .cell{min-height:30px;border-radius:7px;font:700 9px var(--cl-pixel)}
-.p8-natgrid .cell.diag{background:repeating-linear-gradient(45deg,transparent 0 4px,color-mix(in srgb,var(--cl-ink) 10%,transparent) 4px 6px)}
-.p8-natgrid .cell.none{background:color-mix(in srgb,var(--cl-ink) 5%,transparent)}
-.p8-natgrid button.cell{border:2px solid color-mix(in srgb,var(--cl-ink) 30%,transparent);background:var(--cl-paper,#fff);color:var(--cl-text);cursor:pointer;padding:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:transform .12s,background .12s}
-.p8-natgrid button.cell:hover{transform:scale(1.08);border-color:var(--cl-ink);background:#fff8d0;color:#232633;z-index:1}
-.p8-natgrid button.cell.on{border-color:var(--cl-ink);background:linear-gradient(#fff3b8,#ffd23f);color:#3a2a08;box-shadow:0 0 0 2px var(--cl-ink),0 3px 0 var(--cl-ink);animation:p8Pick .5s}
 @keyframes p8Pick{40%{transform:scale(1.2)}}
-.p8-neutral{grid-column:2;display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:-6px}
-.p8-neutral small{font:700 9px var(--cl-pixel);color:var(--cl-muted)}
-.p8-neutral button{border:2px solid color-mix(in srgb,var(--cl-ink) 30%,transparent);border-radius:99px;padding:3px 10px;background:var(--cl-paper,#fff);color:var(--cl-text);font:700 9px var(--cl-pixel);cursor:pointer}
-.p8-neutral button.on{border-color:var(--cl-ink);background:linear-gradient(#fff3b8,#ffd23f);color:#3a2a08}
 
 /* modo de crescimento */
 html body #page1 .np-switch button{border-radius:12px!important;transition:transform .15s}
@@ -183,12 +158,11 @@ html body #page1 #sumScreen #lf7Diary .lf7-btn:not(.go){background:#fff!importan
 html body #page1 #sumScreen #lf7Diary .lf7-btn:hover{transform:translateY(-2px)}
 
 @media (max-width:900px){
-  .p8-nat{grid-template-columns:1fr}.p8-neutral{grid-column:1}
   .p8-prio ol{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}
   html body #page1 #sumScreen #generalHappinessStrip{grid-template-columns:1fr!important}
   html body #page1 #sumScreen [data-slot="item"] .it7-heldfx{margin-left:0}
 }
-@media (max-width:560px){.p8-natgrid{grid-template-columns:40px repeat(6,minmax(0,1fr));gap:2px;padding:5px}.p8-natgrid .cell{font-size:7px;min-height:26px}.p8-natgrid .ch,.p8-natgrid .rh{font-size:7px}}
+
 @media (prefers-reduced-motion:reduce){html body #page1 #sumScreen :is(#sumSprite,.p8-shadow,.general-happiness-symbol,#generalHeldItemPixelIcon,.lf7-book){animation:none!important}}
 html body #page1 #sumScreen #generalHeldItemPixelIcon .p8-itemimg{display:none}
 html body #page1 #sumScreen #generalHeldItemPixelIcon.p8-has{font-size:0!important;color:transparent}

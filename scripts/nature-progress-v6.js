@@ -30,7 +30,7 @@
   const wrap=document.createElement("div");
   wrap.className="np-wrap";
   wrap.innerHTML=`
-    <section class="np-step np-nature"><header><span class="np-num">1</span><div><b>Nature</b><small>Dá +1 ponto extra num atributo e −1 em outro sempre que ele recebe pontos.</small></div></header><div class="np-slot" data-slot="nature"></div></section>
+    <section class="np-step np-nature"><header><span class="np-num">1</span><div><b>Nature</b><small>Um atributo ganha +1 por nível, sempre. Outro perde 1 a cada nível em que recebe pontos.</small></div></header><div class="np-slot" data-slot="nature"></div></section>
     <section class="np-step np-mode"><header><span class="np-num">2</span><div><b>Como ele cresce</b><small>Escolha quem decide onde vão os 6 pontos de cada nível.</small></div></header>
       <div class="np-switch" role="radiogroup" aria-label="Modo de progressão">
         <button type="button" role="radio" data-np-mode="auto"><i>⚙</i><b>Automático <em>recomendado</em></b><small>Você só define a ordem de prioridade; os pontos são distribuídos sozinhos.</small></button>
