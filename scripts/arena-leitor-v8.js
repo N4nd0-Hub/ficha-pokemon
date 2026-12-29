@@ -564,10 +564,13 @@
   /* nome com regra pronta no motor: o texto não muda a luta */
   function pronta(tipo,nome){const R=RULES(),k=R.canon(nome);if(!String(nome||"").trim())return false;return tipo==="golpe"?oficial(nome)||/^(grease kick|mind partition|steadfast guard|aerial tag|sky gallop|royal command|aurora veil|royal decree|magical terrain|tectonic ruin|biorelay|high noon burst|mossy barrier|echo resonance|tectonic shell|calm current|aqua shuriken final form|sweet contempt|tyrant stinger)$/.test(k):!!(R.propria?.(k)||(node?require("./arena-habilidades-v8.js"):root.hhHabilidades)?.nomes?.().has(k));}
   const cache=new Map();
+  /* o Mestre escreve o nome da forma no lugar de "usuário": "os moves físicos de Mega Tinkaton…" */
+  const MEGA=/\b(?:([Dd])([eoa]) |([OoAa]) )?Mega (?!Punch|Kick|Drain|Horn|Launcher|Stone|Sol\b|Evol|Forma|Pokemon|Pokémon)[A-ZÀ-Ý][\wÀ-ÿ'-]*(?: [XYZ]\b)?/g;
+  const dono=t=>t.replace(MEGA,(m,d,v,o)=>d?d+"o usuário":o?"o usuário":"O usuário").replace(/ (?:por tipo |de tipo |do tipo |por tipagem )elementa(?:l|is)\b/gi," de tipo").replace(/\b(resist[êe]ncias?|imunidades?) elementa(?:l|is)\b/gi,"$1 de tipo");
   function ler(tipo,d){
     const ck=tipo+"\u0001"+[d.name,d.type,d.category,d.power,d.text??d.description??d.desc].join("\u0001");if(cache.has(ck))return cache.get(ck);
     const golpe=tipo==="golpe"?{st:/^status$/i.test(d.category||"")}:null,frases=[],regras=[],velhas=[];let ant=null;
-    for(const txt of frasesDe(LIMPO(d.text??d.description??d.desc))){
+    const orig=new Map();for(const cru of frasesDe(LIMPO(d.text??d.description??d.desc))){const txt=dono(cru);orig.set(txt,cru);
       const n=norm(txt);
       if(PASSA.test(n)||FORA.test(n)&&!/estagio|\bqd\b|em (?:batalha|combate),/.test(n)){frases.push({txt,ok:"fora",diz:[]});continue;}
       const mc=golpe&&RULES().fraseMarca?.(txt);if(mc){frases.push({txt,ok:"sim",diz:[mc.map(([k,v])=>(v?"Conta como ":"Não conta como ")+RULES().MARCAS.find(x=>x[0]===k)[1].toLowerCase()).join("; ")+"."]});ant=null;continue;}
@@ -588,6 +591,7 @@
       else if(v){velhas.push(txt);ant=null;frases.push({txt,ok:"sim",diz:v.map(x=>x[0].toUpperCase()+x.slice(1)+"."),velha:1});}
       else frases.push({txt,ok:CHEIRO.test(n)?"nao":"conto",diz:[],resto});
     }
+    for(const f of frases)f.txt=orig.get(f.txt)||f.txt;
     const limpas=regras.map(({sup,...r})=>r);
     const r={frases,regras:limpas,texto:velhas.join(" "),pronta:pronta(tipo,d.name),limite:LIMPO(d.text??d.description??d.desc).length>900};
     if(cache.size>400)cache.clear();cache.set(ck,r);return r;

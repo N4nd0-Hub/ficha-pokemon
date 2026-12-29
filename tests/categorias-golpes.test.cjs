@@ -50,3 +50,11 @@ test("leitor: dados de dano por extenso e gatilho de condição mudam a luta",()
   for(const t of ["Ao causar dano, aumenta em 2 dados de dano.","Ao causar dano com golpes físicos, aumenta em 2 dados de dano.","Aumenta o dano em 3 dados.","Quando recebe Burn, recebe +2 Estágios de Atk.","Quando recebe Poison ou Toxic, ganha +1 estágio de Speed.","Quando o alvo recebe Burn, ele perde 1 estágio de Attack.","Recebe 2 dados a menos de dano.","Cada vez que causa dano, aumenta em 1 dado de dano, acumulando até 3 vezes.","Golpes de soco e de corte aumentam em 1 dado de dano.","Golpes sem contato causam 1 dado a mais.","Quando está com HP abaixo da metade, aumenta em 2 dados de dano."]){
     const d={name:"Teste X",text:t},r=L.ler("ability",d);assert.equal(r.frases[0].ok,"sim",t);assert.ok(r.regras.length,t);for(const g of r.regras)assert.ok(P.testa("ability",d,{regra:g,estrito:1})?.ok,t+" "+JSON.stringify(g));}
 });
+test("Aggressive Cuteness: o texto da Mega é lido inteiro e a luta avisa que a resistência sumiu",()=>{
+  const T="Os moves físicos de Mega Tinkaton ignoram resistências por tipo Elemental. E ignora completamente efeitos de imunidade causado por habilidades.",r=L.ler("ability",{name:"Teste Y",text:T});
+  assert.deepEqual(r.frases.map(f=>f.ok),["sim","sim"]);assert.equal(r.frases[0].resto.length,0);assert.match(r.frases[0].txt,/Mega Tinkaton/);
+  for(const A of [{ability:"Aggressive Cuteness",abilityText:T},{ability:"Teste Y",abilityText:T}]){const h=luta(mv("Play Rough","Fairy"),{types:["Steel","Fire"]},A).hit,n=luta(mv("Play Rough","Fairy"),{},A).hit;assert.equal(h.mult,1);assert.equal(h.amount,n.amount);assert.ok(h.notes.some(x=>/resistência ignorada/.test(x)));assert.ok(!(n.notes||[]).some(x=>/ignorada/.test(x)));
+    const e=luta(mv("Moonblast","Fairy","Special"),{types:["Steel"]},A).hit;assert.equal(e.mult,.5);assert.ok(!(e.notes||[]).some(x=>/ignorada/.test(x)));}
+  assert.equal(L.ler("ability",{name:"Teste Z",text:"O Speed de Mega Tinkaton X aumenta em 1 Estágio ao entrar em campo."}).frases[0].ok,"sim");
+  assert.match(L.ler("ability",{name:"Teste W",text:"Mega Punch causa 20% a mais de dano."}).frases[0].txt,/Mega Punch/);
+});
