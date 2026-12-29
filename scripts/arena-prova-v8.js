@@ -26,7 +26,7 @@
   const ESPLA=mv("Splash","Normal","Status",0,{accuracy:null,alwaysHits:true});
   /* um golpe que passa no filtro da regra */
   function golpe(f={},pw=60,tp){
-    f=f||{};const t=f.tipos?.[0]||tp||"Normal",N=f.som?["Hyper Voice","Special"]:f.soco?["Mega Punch","Physical"]:f.mordida?["Bite","Physical"]:f.corte?["Slash","Physical"]:f.bola?["Shadow Ball","Special"]:f.pulso?["Water Pulse","Special"]:f.vento?["Gust","Special"]:f.danca?["Dragon Dance","Status"]:f.po?["Sleep Powder","Status"]:f.recuo?["Take Down","Physical"]:f.multi?["Double Slap","Physical"]:f.prio?["Quick Attack","Physical"]:["Golpe de teste","Physical"];
+    f=f||{};const t=f.tipos?.[0]||tp||"Normal",N=f.semContato?["Swift","Special"]:f.som?["Hyper Voice","Special"]:f.soco?["Mega Punch","Physical"]:f.mordida?["Bite","Physical"]:f.corte?["Slash","Physical"]:f.bola?["Shadow Ball","Special"]:f.pulso?["Water Pulse","Special"]:f.vento?["Gust","Special"]:f.danca?["Fiery Dance","Special"]:f.po?["Sleep Powder","Status"]:f.recuo?["Take Down","Physical"]:f.multi?["Double Slap","Physical"]:f.prio?["Quick Attack","Physical"]:["Golpe de teste","Physical"];
     const c=f.cat==="st"?"Status":f.cat==="fis"||f.contato?"Physical":f.cat==="esp"?"Special":N[1];
     if(c==="Status"&&N[0]==="Golpe de teste")return mv("Growl",t,"Status",0);return mv(N[0],t,c,c==="Status"?0:pw);
   }

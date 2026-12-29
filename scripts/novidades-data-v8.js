@@ -10,6 +10,11 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["novo","Categorias dos golpes","Contato, soco, corte, mordida, som, pulso, vento, dança, bola e pó aparecem em cada golpe e podem ser marcadas ao criar ou editar um."],
+      ["regra","Contato de verdade","Earthquake, Rock Slide e outros golpes físicos que não encostam deixam de ativar Rough Skin e afins. Draining Kiss e Grass Knot agora encostam."],
+      ["certo","Aggressive Cuteness","Passa por toda imunidade dada por Ability, inclusive de status, e o botão do golpe e os dados da ficha já mostram o dano sem a resistência."],
+      ["certo","Mold Breaker completo","Quem ignora Abilities agora também passa por Immunity, Limber, Clear Body, Inner Focus e Sturdy."],
+      ["melhor","Leitor entende trocas","\"Recebe Burn, mas recebe +2 Estágios de Atk\" e \"aumenta em 2 dados de dano\" valem na luta, com qualquer condição e atributo."],
       ["certo","Skordragon imune de verdade","Dragon Shell agora barra Poison, Toxic e Leech Seed. O Leech Seed também não pega mais em Venoskor."],
       ["melhor","Tyrant Stinger é Dragon","O golpe exclusivo do Skordragon mudou de Poison para Dragon e ganha STAB."],
       ["melhor","Leitor do GM entende frases complexas","\"Torna todo dano em neutro\", \"não possui fraquezas\", \"a cada 3 turnos\", \"para cada aliado derrotado\" e muito mais agora valem na luta."],

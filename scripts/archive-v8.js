@@ -39,7 +39,7 @@
     const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();show(VIEWS[(VIEWS.indexOf(view)+d+VIEWS.length)%VIEWS.length],true);});
 
   /* ---------- peças ---------- */
-  const facts=m=>[CAT[m.category]||"Físico",Number(m.power)||m.powerLabel?`Power ${m.powerLabel||Number(m.power)}`:"",m.accuracyLabel||(m.alwaysHits?"Não erra":Number(m.accuracy)?`Precisão ${Number(m.accuracy)}%`:""),Number(m.effectChance)>0?`Efeito ${Number(m.effectChance)}%`:""].filter(Boolean).map(esc).join(" · ");
+  const facts=m=>[CAT[m.category]||"Físico",Number(m.power)||m.powerLabel?`Power ${m.powerLabel||Number(m.power)}`:"",m.accuracyLabel||(m.alwaysHits?"Não erra":Number(m.accuracy)?`Precisão ${Number(m.accuracy)}%`:""),Number(m.effectChance)>0?`Efeito ${Number(m.effectChance)}%`:"",...(m.name&&window.hhMarcas?window.hhMarcas.nomes(m):[])].filter(Boolean).map(esc).join(" · ");
   const chip=t=>`<span class="ar8-type" style="--t:${color(t)}">${esc(type(t))}</span>`;
   const prog=t=>{const req=Math.max(1,Number(t.required||5)),got=Math.max(0,Math.min(req,Number(t.successes||0)));return {req,got,done:got>=req};};
   /* cada pino marca até ali; clicar no último aceso desmarca */

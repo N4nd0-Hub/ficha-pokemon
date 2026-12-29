@@ -18,7 +18,7 @@
   }
   const soma=(b,p)=>Object.fromEntries(K.map(k=>[k,Math.max(1,Number(b?.[k]||0)+Number(p[k]||0))]));
   const golpe=m=>({name:m.name,type:T(m.type)||"Normal",category:/^s/i.test(m.category||"")&&/status/i.test(m.category)?"Status":/special|especial/i.test(m.category||"")?"Special":/phys|f[ií]s/i.test(m.category||"")?"Physical":"Status",power:Number(m.power||0),
-    accuracy:m.alwaysHits||m.accuracy==null||m.accuracy===""?null:Number(m.accuracy),alwaysHits:!!m.alwaysHits,desc:String(m.text||m.description||m.desc||"").slice(0,900),...(Number(m.effectChance)>0?{effectChance:Number(m.effectChance)}:{}),...(m.mechanic?{mechanic:m.mechanic}:{}),...(Number(m.priority)?{priority:Number(m.priority)}:{})});
+    accuracy:m.alwaysHits||m.accuracy==null||m.accuracy===""?null:Number(m.accuracy),alwaysHits:!!m.alwaysHits,desc:String(m.text||m.description||m.desc||"").slice(0,900),...(Number(m.effectChance)>0?{effectChance:Number(m.effectChance)}:{}),...(m.tags?.length?{tags:m.tags.slice(0,12).map(x=>String(x).slice(0,40))}:{}),...(m.mechanic?{mechanic:m.mechanic}:{}),...(Number(m.priority)?{priority:Number(m.priority)}:{})});
   let ordem=0;
   async function monta(m){
     const level=Math.max(1,Math.min(100,Number(m.level)||50));

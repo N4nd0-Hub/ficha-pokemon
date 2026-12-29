@@ -176,25 +176,20 @@
       if(D.stick.spe&&by&&!activeState(b,by).fainted)addStage(b,by,"spe",-D.stick.spe,events,{src:D.name,fromFoe:true,rounds:3});
       return true;
     }
-    const SOUND=/^(boomburst|bug buzz|chatter|clanging scales|clangorous soul|clangorous soulblaze|confide|disarming voice|echoed voice|eerie spell|grass whistle|growl|heal bell|hyper voice|metal sound|noble roar|overdrive|parting shot|perish song|psychic noise|relic song|roar|round|screech|sing|snarl|snore|sparkling aria|supersonic|torch song|alluring voice|uproar)$/;
-    const PUNCH=/punch|^(hammer arm|ice hammer|meteor mash|sky uppercut|rage fist|headlong rush|double iron bash|plasma fists|surging strikes|wicked blow)$/;
     const grounded=(b,s)=>!!(b.domain?.groundAll&&!domAlly(b,s))||b.campo?.gravity>0||!!activeState(b,s).raiz||!!activeState(b,s).derrubado||!(activeState(b,s).ima>0)&&key(abil(b,s).name)!=="eelevate"&&!typesOf(b,s).includes("Flying")&&key(abil(b,s).name)!=="levitate"&&!itemOf(b,s)?.groundImmune;
-    const isSound=move=>!!move?.fx?.sound||SOUND.test(key(move?.name));
-    const isPunch=move=>PUNCH.test(key(move?.name));
-    const BITE=/bite|fang|crunch|jaw lock|fishious rend/;
-    const SLICE=/slash|cut|blade|sword|scissor|razor|cutter|ceaseless edge|kowtow cleave|population bomb|stone axe|tachyon|behemoth|aqua cutter|bitter blade|psyblade|mighty cleave/;
-    const PULSE=/pulse|aura sphere|dark pulse|terrain pulse|origin pulse/;
+    const marca=(move,k)=>RULES.marca(move,k),isSound=move=>!!move?.fx?.sound||marca(move,"som");
+    const isPunch=move=>marca(move,"soco"),contato=move=>marca(move,"contato");
     /* Condição escrita na ability (ver RULES.moveCond). who = quem tem a ability (HP cheio). */
     function condOk(c,b,atk,who,move,mtype,physical){
       if(!c)return true;
       if(c.types&&!c.types.includes(mtype))return false;
       if(c.cat&&c.cat!==(physical?"physical":"special"))return false;
-      if(c.contact&&!physical)return false;
+      if(c.contact&&!contato(move))return false;
       if(c.punch&&!isPunch(move))return false;
-      if(c.bite&&!BITE.test(key(move?.name)))return false;
+      if(c.bite&&!marca(move,"mordida"))return false;
       if(c.sound&&!isSound(move))return false;
-      if(c.slice&&!SLICE.test(key(move?.name)))return false;
-      if(c.pulse&&!PULSE.test(key(move?.name)))return false;
+      if(c.slice&&!marca(move,"corte"))return false;
+      if(c.pulse&&!marca(move,"pulso"))return false;
       if(c.recoil&&!(move?.fx?.recoil||move?.fx?.mech?.selfKO))return false;
       if(c.semi&&!move?.fx?.mech?.semi)return false;
       if(c.superEff&&typeMult(b,atk,mtype)<2)return false;
@@ -248,13 +243,13 @@
         else if(ak==="contrary"){n=-n;if(n0<0&&idx===side.active)X.roda(b,s,"virou",events,null,{});}else if(ak==="simple")n=Math.max(-6,Math.min(6,n*2));}
       if(n<0&&fromFoe&&idx===side.active&&itemOf(b,s)?.clearAmulet){heldSay(b,s,events,"impediu a redução");return 0;}
       if(n<0&&fromFoe){
-        if(mon.abil.immune.statDrop||(ms.swagger>0&&mon.abil.critMode?.immuneDrops?.includes(stat))){
+        if(!furado(b,s)&&mon.abil.immune.statDrop||(ms.swagger>0&&mon.abil.critMode?.immuneDrops?.includes(stat))){
           events.push({k:"stage",side:s,mon:mon.name,stat,n,applied:0,blocked:true,total:stageTotal(ms,stat),src:mon.abil.name});return 0;
         }
-        if(stat==="def"&&mon.abil.sandCore&&ms.used.sandCore){events.push({k:"stage",side:s,mon:mon.name,stat,n,applied:0,blocked:true,total:stageTotal(ms,stat),src:mon.abil.name});return 0;}
+        if(stat==="def"&&mon.abil.sandCore&&ms.used.sandCore&&!furado(b,s)){events.push({k:"stage",side:s,mon:mon.name,stat,n,applied:0,blocked:true,total:stageTotal(ms,stat),src:mon.abil.name});return 0;}
         if((b.domain?.guard?.includes(stat)&&domAlly(b,s))||(b.domain?.kinGuard?.includes(stat)&&domKin(b,s))){events.push({k:"stage",side:s,mon:mon.name,stat,n,applied:0,blocked:true,total:stageTotal(ms,stat),src:b.domain.name});return 0;}
         // imune só à queda de um atributo (Sire Pheromone) ou protegido por um aliado em campo (Queen Fragrancy)
-        const guard=idx===side.active&&mon.abil.immune.stats?.includes(stat)?mon:matesUp(b,s).map(x=>activeMon(b,x)).find(m=>m.abil.immune.teamStats?.includes(stat));
+        const guard=furado(b,s)?null:idx===side.active&&mon.abil.immune.stats?.includes(stat)?mon:matesUp(b,s).map(x=>activeMon(b,x)).find(m=>m.abil.immune.teamStats?.includes(stat));
         if(guard){events.push({k:"stage",side:s,mon:mon.name,stat,n,applied:0,blocked:true,total:stageTotal(ms,stat),src:guard.abil.name});return 0;}
       }
       if(idx===side.active&&X.trava(b,s,stat,n,src,fromFoe,events))return 0;
@@ -302,10 +297,12 @@
     }
 
     /* ---------- Status ---------- */
+    /* quem está atacando ignora Abilities (Mold Breaker, Aggressive Cuteness…): a imunidade que vem da Ability do alvo não segura */
+    const furado=(b,s)=>!!(b.quem&&baseOf(b.quem)!==baseOf(s)&&abil(b,b.quem).breakImmune);
     function canStatus(b,s,st){
       const ms=activeState(b,s),mon=activeMon(b,s),types=typesOf(b,s);
       if(ms.fainted)return "fainted";
-      if(mon.abil.immune.status.has(st)||X.semStatus(b,s,st))return "ability";
+      {const fu=furado(b,s);if(!fu&&mon.abil.immune.status.has(st)||X.semStatus(b,s,st,fu))return "ability";}
       if(b.domain?.ward&&domAlly(b,s))return "domain";
       if(b.terrain?.kind==="misty"&&grounded(b,s)&&(MAJOR.has(st)||st==="cnf"))return "terrain";
       if(b.terrain?.kind==="electric"&&st==="slp"&&grounded(b,s))return "terrain";
@@ -354,7 +351,6 @@
     /* clima que está valendo: Air Lock suspende os efeitos, mas a duração continua correndo */
     const tempo=b=>b.weather&&!X.semTempo(b)?b.weather:null;
     const sandOn=b=>tempo(b)?.kind==="sand"||!!b.domain?.sand;
-    const WIND=new Set(["gust","air cutter","air slash","bleakwind storm","blizzard","fairy wind","heat wave","hurricane","icy wind","petal blizzard","sandsear storm","springtide storm","twister","whirlwind","wildbolt storm","razor wind","aeroblast","ominous wind","silver wind"]);
     /* foto dos perigos no último evento: a tela tira ou põe o desenho na hora, sem esperar a rodada acabar */
     function marcaHz(b,events){const e=events[events.length-1];if(e)e.hz={p1:{...b.sides.p1.hazards},p2:{...b.sides.p2.hazards}};}
     /* Perigos: poePerigo coloca (Scorching Rocks põe todas as camadas e trava), tiraPerigos limpa só o que não está travado. */
@@ -840,7 +836,7 @@
       // item segurado do atacante
       let flat=0;const it=itemOf(b,atkSide);
       {const w=A.abil.deepBoost;if(w?.flat&&w.type===mtype&&(tempo(b)?.kind==="rain"&&!umb||b.deep||b.domain?.kind==="water")){flat+=w.flat;notes.push(`${A.abil.name} +${w.flat}`);}
-        const r=A.abil.reef;if(r&&r.type===mtype&&physical&&!it?.pads&&!(it?.punch&&isPunch(move))&&(aS.reef||stageTotal(aS,"def")>=r.min)){flat+=r.flat;aS.reef=true;notes.push(`${A.abil.name} +${r.flat}`);}}
+        const r=A.abil.reef;if(r&&r.type===mtype&&contato(move)&&!it?.pads&&!(it?.punch&&isPunch(move))&&(aS.reef||stageTotal(aS,"def")>=r.min)){flat+=r.flat;aS.reef=true;notes.push(`${A.abil.name} +${r.flat}`);}}
       if(it){
         if(it.typeQD&&it.typeQD.types.includes(mtype))q(it.typeQD.n,`${it.name} +${it.typeQD.n} QD`);
         if(it.allQD)q(it.allQD,`${it.name} +${it.allQD} QD`);
@@ -974,7 +970,7 @@
     const SHIELD_HIT={"king's shield":{stat:"atk",n:-1},"obstruct":{stat:"def",n:-2},"silk trap":{stat:"spe",n:-1},"spiky shield":{hurt:1/8},"baneful bunker":{st:"psn"},"burning bulwark":{st:"brn"}};
     function shieldContact(b,s,tSide,move,events,ctx){
       const sh=SHIELD_HIT[ctx.shield?.[tSide]];
-      if(!sh||String(move.category||"").toLowerCase()!=="physical"||X.semContato(b,s)||itemOf(b,s)?.pads||activeState(b,s).fainted)return;
+      if(!sh||!contato(move)||X.semContato(b,s)||itemOf(b,s)?.pads||activeState(b,s).fainted)return;
       const src=activeMon(b,tSide).moves.find(m=>key(m.name)===ctx.shield[tSide])?.name||"Escudo";
       if(sh.stat)addStage(b,s,sh.stat,sh.n,events,{src,fromFoe:true});
       if(sh.hurt)hurt(b,s,Math.max(1,Math.floor(activeState(b,s).maxHp*sh.hurt)),events,src);
@@ -1117,8 +1113,8 @@
       const affectsFoe=miraInim(move,M);
       const shin=k==="aqua shuriken final form"&&aS.hv?.shin>0;
       if(affectsFoe&&ctx.protected.has(tSide)&&(M.breakProtect||shin)){ctx.protected.delete(tSide);events.push({k:"info",text:`${A.name} quebrou a proteção de ${T.name}!`});}
-      const fura=cat==="physical"&&!itemOf(b,s)?.pads&&X.tem(b,s,"atravessa")||0;
-      const thru=cat==="physical"&&(b.domain?.kinPierceProtect&&domKin(b,s)&&!itemOf(b,s)?.pads||fura);
+      const fura=contato(move)&&!itemOf(b,s)?.pads&&X.tem(b,s,"atravessa")||0;
+      const thru=contato(move)&&(b.domain?.kinPierceProtect&&domKin(b,s)&&!itemOf(b,s)?.pads||fura);
       aS.furaX=fura&&fura<1&&affectsFoe&&ctx.protected.has(tSide)?fura:0;
       if(thru&&affectsFoe&&ctx.protected.has(tSide))events.push({k:"info",text:`${A.name} atravessou a proteção de ${T.name}!`});
       if(affectsFoe&&!thru&&ctx.protected.has(tSide)&&cat!=="status"){events.push({k:"blocked",side:tSide});shieldContact(b,s,tSide,move,events,ctx);X.tombo(b,s,move,events,ctx);return;}
@@ -1198,7 +1194,7 @@
       if(tS.fainted){ev.noTarget=true;return;}
       // precisão e crítico
       const r=d(100);
-      const acc=X.certeiro(b,s,tSide)||move.accuracy==null||move.alwaysHits||fx.neverMiss||weatherSure(b,move)||(b.domain?.windSure&&WIND.has(k))?null:accuracyFor(b,s,move,ctx);
+      const acc=X.certeiro(b,s,tSide)||move.accuracy==null||move.alwaysHits||fx.neverMiss||weatherSure(b,move)||(b.domain?.windSure&&marca(move,"vento"))?null:accuracyFor(b,s,move,ctx);
       aS.nextAcc=0;
       ev.roll=r;ev.acc=acc;
       const natural=r<=5;
@@ -1271,7 +1267,7 @@
           if(tl>al){fail("o alvo tem nível maior");return;}
           const r2=d(100),acc2=30+al-tl;ev.roll=r2;ev.acc=acc2;
           if(r2>acc2){ev.miss=true;return;}
-          amount=tS.hp;if(abil(b,tSide).sturdy){amount=0;fail(`${abil(b,tSide).name} impediu o nocaute`);return;}
+          amount=tS.hp;if(abil(b,tSide).sturdy&&!furado(b,tSide)){amount=0;fail(`${abil(b,tSide).name} impediu o nocaute`);return;}
           events.push({k:"info",text:"É um nocaute de um golpe!"});
         }
         else if(M.gambit)amount=aS.hp;
@@ -1328,7 +1324,7 @@
             X.imune(b,s,tSide,move,events,ctx,h);
             return;}
           void pw;a=X.segura1(b,s,tSide,move,shellCut(b,tSide,move,plate(b,tSide,a,h),h),h,ctx);
-          if(abil(b,tSide).sturdy&&tS.hp>=tS.maxHp&&a>=tS.hp){a=tS.hp-1;h.notes=[...(h.notes||[]),abil(b,tSide).name];tS.segurou=true;}
+          if(abil(b,tSide).sturdy&&!furado(b,tSide)&&tS.hp>=tS.maxHp&&a>=tS.hp){a=tS.hp-1;h.notes=[...(h.notes||[]),abil(b,tSide).name];tS.segurou=true;}
           const ti=itemOf(b,tSide);
           if(i===0&&ti?.resist&&ti.resist.type===normT(move.type)&&(!ti.resist.se||h.mult>=2)&&a>0){a=Math.max(1,Math.floor(a/2));h.notes=[...(h.notes||[]),`${ti.name} ½`];useUpItem(b,tSide,events,"diminuiu o dano pela metade");}
           if(ti&&!tS.itemGone&&ti.sash&&tS.hp>=tS.maxHp&&a>=tS.hp){a=tS.hp-1;useUpItem(b,tSide,events,"aguentou com 1 HP");}
@@ -1364,7 +1360,7 @@
       if(k==="tyrant stinger"&&tS.status==="tox"&&!(tS.sub>0)){const x=X.tomaStatus(b,tSide,sum(roll(Math.max(1,tS.tox),8))+Math.floor(Number(T.level||1)/5));if(x>0){amount+=x;hit.toxina=x;hit.notes=[...(hit.notes||[]),`Toxic +${x}`];}}
       if(opt.spread&&amount>0){amount=Math.max(1,Math.floor(amount*.75));hit.notes=[...(hit.notes||[]),"vários alvos ×0,75"];}
       if(fx.falseSwipe&&amount>=tS.hp)amount=Math.max(0,tS.hp-1);
-      if(abil(b,tSide).sturdy&&tS.hp>=tS.maxHp&&amount>=tS.hp){amount=tS.hp-1;hit.notes=[...(hit.notes||[]),abil(b,tSide).name];tS.segurou=true;}
+      if(abil(b,tSide).sturdy&&!furado(b,tSide)&&tS.hp>=tS.maxHp&&amount>=tS.hp){amount=tS.hp-1;hit.notes=[...(hit.notes||[]),abil(b,tSide).name];tS.segurou=true;}
       // itens do alvo antes do dano
       const tIt=itemOf(b,tSide);
       if(tIt?.resist&&tIt.resist.type===normT(move.type)&&(!tIt.resist.se||hit.mult>=2)&&amount>0){amount=Math.max(1,Math.floor(amount/2));hit.notes=[...(hit.notes||[]),`${tIt.name} ½`];useUpItem(b,tSide,events,"diminuiu o dano pela metade");}
@@ -1588,17 +1584,17 @@
       if(!aS.fainted||!fainted){applySecondary(b,s,move,events,{hit:true,fainted,follow:ctx.selfDone===s});ctx.selfDone=s;}
       if(!fainted){
         const fl=X.flinch(b,s,tSide,move,fx.flinch);
-        if(fl&&!itemOf(b,tSide)?.cloak&&!ctx.acted.has(tSide)&&!abil(b,tSide).immune.flinch&&!(b.domain?.kinFlinch&&domKin(b,tSide))&&chance(fl)){tS.flinch=true;flinched=true;}
+        if(fl&&!itemOf(b,tSide)?.cloak&&!ctx.acted.has(tSide)&&(furado(b,tSide)||!abil(b,tSide).immune.flinch)&&!(b.domain?.kinFlinch&&domKin(b,tSide))&&chance(fl)){tS.flinch=true;flinched=true;}
         lowHpCheck(b,tSide,events);
         const D=abil(b,tSide);
         if(D.plate&&physical&&amount>0&&!tS.used.plate){tS.used.plate=true;events.push({k:"ability",side:tSide,mon:T.name,name:D.name,text:"segurou o golpe, mas a couraça rachou!"});}
-        const H=D.hurtStage,aI=itemOf(b,s);if(H&&amount>0&&H.cat===cat&&!(H.contato&&(aI?.pads||aI?.punch&&isPunch(move)))&&!(H.cap&&stageTotal(tS,H.stat)>=H.cap)){events.push({k:"ability",side:tSide,mon:T.name,name:D.name});addStage(b,tSide,H.stat,H.n,events,{src:D.name,cap:H.cap||null});}
+        const H=D.hurtStage,aI=itemOf(b,s);if(H&&amount>0&&H.cat===cat&&!(H.contato&&(!contato(move)||aI?.pads||aI?.punch&&isPunch(move)))&&!(H.cap&&stageTotal(tS,H.stat)>=H.cap)){events.push({k:"ability",side:tSide,mon:T.name,name:D.name});addStage(b,tSide,H.stat,H.n,events,{src:D.name,cap:H.cap||null});}
       }
       // ability do atacante ao acertar
       for(const h of A.abil.onHit){
         const c=h.cond;
         if(c.cat&&c.cat!==cat)continue;
-        if(c.contact&&!physical)continue;
+        if(c.contact&&!contato(move))continue;
         if(c.types&&!c.types.includes(mtype))continue;
         if(c.crit&&!hit.crit)continue;
         if(c.flinch&&!flinched)continue;
@@ -1619,7 +1615,7 @@
       // ---- itens segurados depois do golpe
       const aIt=itemOf(b,s),dIt=itemOf(b,tSide);
       if(amount>0&&aIt?.drain&&!aS.fainted)heal(b,s,Math.max(1,Math.floor(amount*aIt.drain)),events,aIt.name);
-      if(amount>0&&aIt?.flinch&&!fx.flinch&&!fainted&&!dIt?.cloak&&!ctx.acted.has(tSide)&&!abil(b,tSide).immune.flinch&&!(b.domain?.kinFlinch&&domKin(b,tSide))&&chance(aIt.flinch))tS.flinch=true;
+      if(amount>0&&aIt?.flinch&&!fx.flinch&&!fainted&&!dIt?.cloak&&!ctx.acted.has(tSide)&&(furado(b,tSide)||!abil(b,tSide).immune.flinch)&&!(b.domain?.kinFlinch&&domKin(b,tSide))&&chance(aIt.flinch))tS.flinch=true;
       if(amount>0&&dIt&&!tS.fainted){
         if(dIt.groundImmune)useUpItem(b,tSide,events,"estourou");
         else if(dIt.weakPolicy&&hit.mult>=2){useUpItem(b,tSide,events,"ativou");addStage(b,tSide,"atk",dIt.weakPolicy,events,{src:dIt.name});addStage(b,tSide,"spa",dIt.weakPolicy,events,{src:dIt.name});}
@@ -1628,7 +1624,7 @@
         else if(dIt.hitRecoil&&dIt.hitRecoil.cat===cat&&!aS.fainted){useUpItem(b,tSide,events,"machucou o atacante");hurt(b,s,Math.max(1,Math.floor(aS.maxHp*dIt.hitRecoil.frac)),events,dIt.name);}
         itemPinch(b,tSide,events);
       }
-      const contact=physical&&!X.semContato(b,s)&&!aIt?.pads&&!(aIt?.punch&&isPunch(move));
+      const contact=contato(move)&&!X.semContato(b,s)&&!aIt?.pads&&!(aIt?.punch&&isPunch(move));
       if(amount>0&&contact&&dIt?.contactHurt&&!aS.fainted){heldSay(b,tSide,events,"machucou quem encostou");hurt(b,s,Math.max(1,Math.floor(aS.maxHp*dIt.contactHurt)),events,dIt.name);}
       if(amount>0&&contact&&spikes&&!aS.fainted){events.push({k:"info",text:`${A.name} se feriu nas defesas do ${spikes.n}!`});hurt(b,s,Math.max(1,Math.floor(aS.maxHp*spikes.f)),events,spikes.n);}
       if(amount>0&&aIt?.recoil&&!aS.fainted){heldSay(b,s,events,"cobrou o preço");hurt(b,s,Math.max(1,Math.floor(aS.maxHp*aIt.recoil)),events,aIt.name);}
@@ -2046,7 +2042,7 @@
 
     /* dano de um golpe sem passar pelo resto do turno (Future Sight, tombo do Jump Kick) */
     function dano(b,s,move){const h={},o={crit:false,critKind:"",power:Number(move.power)||60,hits:1};return Math.max(1,b.damage==="matrix"?matrixDamage(b,s,move,h,o):damage(b,s,move,h,o));}
-    X=EFX.monta({RULES,rules,rand,d,roll,sum,chance,normT,key,posOf,foesOf,allyOf,upAt,other,baseOf,opp,activeState,activeMon,typesOf,abil,itemOf,useUpItem,addStage,stageTotal,effStat,heal,hurt,giveStatus,canStatus,grounded,isSound,isPunch,checkFaint,benchOf,typeMult1,typeMult,setWeather,setTerrain,useMove,dano,part,soltavel,grudado,marcaHz,poePerigo,tiraPerigos,canEject,boss,BITE,emArea,movePriority,applySwitch,forceOut});
+    X=EFX.monta({RULES,rules,rand,d,roll,sum,chance,normT,key,posOf,foesOf,allyOf,upAt,other,baseOf,opp,activeState,activeMon,typesOf,abil,itemOf,useUpItem,addStage,stageTotal,effStat,heal,hurt,giveStatus,canStatus,grounded,isSound,isPunch,checkFaint,benchOf,typeMult1,typeMult,setWeather,setTerrain,useMove,dano,part,soltavel,grudado,marcaHz,poePerigo,tiraPerigos,canEject,boss,marca,emArea,movePriority,applySwitch,forceOut});
     const W=f=>(b,...a)=>{CB=b;return f(b,...a);};
     return {newBattle,reinforce:W(reinforce),aid:W(aid),allied:W(allied),rage:W(rage),submit:W(submit),resolve:W(resolve),recover:W(recover),walkover:W(walkover),canAct:W(canAct),movePriority,activeMon,activeState,view:W(view),stageTotal,effStat:W(effStat),previa:W((b,s,t,m)=>X.previa(b,s,t||other(s),m)),gimmickOptions:W(gimmickOptions),zMoveOk,zPower,zDice,
       posOf,foesOf,allyOf,benchOf:W(benchOf),targetsOf:W(targetsOf),baseOf,

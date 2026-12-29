@@ -105,6 +105,8 @@
   }
   /* Tinted Lens (ou Ability escrita com o mesmo efeito): uma resistência do alvo não conta */
   function ignoraResist(p){try{return !!window.hhArenaRules?.parseAbility(p?.abilityName||"",p?.abilityText||"").tinted;}catch(e){return hasAbility(p,"Tinted Lens");}}
+  /* Aggressive Cuteness (ou Ability escrita assim): nenhuma resistência do alvo conta para o golpe */
+  function semResist(p,m){try{const R=window.hhArenaRules;return !!R?.semResist?.(R.parseAbility(p?.abilityName||"",p?.abilityText||""),{...m,type:normType(m.type)});}catch(e){return false;}}
   /* Forge Belly / Kiln Shell: +1 dado em golpes especiais Fire e Steel (Forge Belly só acima de metade da Vida) */
   function forjaDados(p,m){
     try{const a=window.hhArenaRules?.parseAbility(p?.abilityName||"",p?.abilityText||"");if(!a?.shell||!isSpecial(m))return 0;
@@ -124,7 +126,7 @@
     const effectiveBP=z?zPower(m.power):effectivePower(p,m)*hits;
     const bpDice=z?Math.ceil(effectiveBP/20):powerDice(effectiveBP);
     let count=bpDice,qd=qdFromGap(gap);
-    const eff0=cfg.effectiveness,lente=eff0>0&&eff0<1&&ignoraResist(p),eff=lente?Math.min(1,eff0*2):eff0,index=QDS.indexOf(qd);
+    const eff0=cfg.effectiveness,inteira=eff0>0&&eff0<1&&semResist(p,m),lente=inteira||eff0>0&&eff0<1&&ignoraResist(p),eff=inteira?1:lente?Math.min(1,eff0*2):eff0,index=QDS.indexOf(qd);
     const steps=eff>=4?2:eff>=2?1:eff>0&&eff<=.25?-2:eff>0&&eff<1?-1:0;
     {let q=index+steps,o=0;if(q>7){o=q-7;q=7;}else if(q<0){o=q;q=0;}qd=QDS[q];count=Math.max(1,count+steps+o);}
     const levelBonus=Math.floor(Number(p.level||1)/5);
@@ -136,7 +138,7 @@
     const immune=eff===0,statPlus=highStat(offStat),statCut=highStat(defStat),fix=levelBonus+statPlus;
     const expression=immune?"Imune • 0 HP":`${baseExpression}${stab?` (inclui +${stab} STAB)`:""}${forja?` (inclui +${forja} de ${p.abilityName})`:""}${levelBonus?` + ${levelBonus} fixos`:""}${statPlus?` + ${statPlus} do atributo alto`:""}${statCut?` − ${statCut} da defesa alta do alvo`:""}`;
     const short=immune?"Imune":`${QD_DICE[qd].map(x=>`${count}d${x}`).join("+")}${fix?` +${fix}`:""}${statCut?` −${statCut}`:""}`;
-    return {baseQd:qdFromGap(gap),baseCount:bpDice,count,qd,sides:QD_DICE[qd],hits,effectiveBP,offKey,defKey,offStat,defStat,offQ,defQ,gap,effectiveness:eff,lente:lente?String(p.abilityName||"Tinted Lens"):"",stab,levelBonus,statPlus,statCut,immune,baseExpression,expression,short};
+    return {baseQd:qdFromGap(gap),baseCount:bpDice,count,qd,sides:QD_DICE[qd],hits,effectiveBP,offKey,defKey,offStat,defStat,offQ,defQ,gap,effectiveness:eff,lente:lente?String(p.abilityName||"Tinted Lens"):"",inteira,stab,levelBonus,statPlus,statCut,immune,baseExpression,expression,short};
   }
 
   /* Rola um perfil. critical: "none" | "natural". */
@@ -165,7 +167,7 @@
     const note=!st?"":st>0?`▲ ${e>=4?"×4":"×2"}: ${moved?`sobe ${moved} degrau${moved>1?"s":""}`:"já no topo (d20)"} e +${st+left} dado${st+left>1?"s":""}`:`▼ ${e<=.25?"×¼":"×½"}: ${moved?`desce ${moved} degrau${moved>1?"s":""}`:"já no piso (d4)"} e −${-st+left} dado${-st+left>1?"s":""}`;
     return `<div class="dm-ladder" aria-label="Escala de QD">
       ${QDS.map((q,i)=>`<span class="${i===fin?"is-final":i===base?"is-base":""}">${q}</span>`).join("")}
-    </div>${note||pr.lente?`<small class="dm-ladder-note">${[pr.lente?`${escapeHtml(pr.lente)}: ignora uma resistência`:"",note].filter(Boolean).join(" · ")}</small>`:""}`;
+    </div>${note||pr.lente?`<small class="dm-ladder-note">${[pr.lente?`${escapeHtml(pr.lente)}: ignora ${pr.inteira?"a resistência do alvo":"uma resistência"}`:"",note].filter(Boolean).join(" · ")}</small>`:""}`;
   }
 
   /* ---------- Explicação ---------- */
