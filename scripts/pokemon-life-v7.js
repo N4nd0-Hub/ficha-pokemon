@@ -38,6 +38,14 @@
   }
   /* explore chama: a cada passo, após batalha */
   let stepAcc=0;
+  /* só anda com ovos, creche e amizade quem explora: dentro de casa, ginásio e Centro não conta,
+     e pisar de novo num dos últimos 40 quadrados também não (ir e voltar no mesmo lugar) */
+  const pisei=[];
+  function passoVale(m,x,y){
+    if(!m||m.kind==="in"&&!m.area)return false;const k=m.id+":"+x+","+y,i=pisei.indexOf(k);
+    if(i>=0){pisei.splice(i,1);pisei.push(k);return false;}
+    pisei.push(k);if(pisei.length>40)pisei.shift();return true;
+  }
   function onStep(team,cost){
     stepAcc++;
     if(stepAcc%5===0)team.forEach(p=>addHappy(p,1,"walk"));
@@ -231,7 +239,7 @@
       :`<label class="lf7-slot empty"><span>＋</span><select data-life-pick="${i}"><option value="">Deixar um Pokémon do PC…</option>${pc.filter(p=>!d.ids.includes(p.id)).map(p=>`<option value="${esc(p.id)}">${esc(p.name)} · Lv. ${Number(p.level||1)}</option>`).join("")}</select></label>`;};
     return `<section class="lf7-day"><h3>🥚 Creche e ovos</h3>
       <div class="lf7-pair">${slot(0)}<i>${d.ok?"♥":"·"}</i>${slot(1)}</div>
-      <p class="lf7-why ${d.ok?"ok":""}">${d.ids.length<2?"Deixe dois Pokémon do PC. Se combinarem, aparece um ovo depois de alguns passos na exploração.":esc(d.why||"Conferindo…")}${d.ok&&!d.egg?` · ${d.steps||0}/25 passos`:""}</p>
+      <p class="lf7-why ${d.ok?"ok":""}">${d.ids.length<2?"Deixe dois Pokémon do PC. Se combinarem, aparece um ovo depois de alguns passos na exploração. Dentro de prédios e andando em círculos não conta.":esc(d.why||"Conferindo…")}${d.ok&&!d.egg?` · ${d.steps||0}/25 passos`:""}</p>
       ${d.egg?`<button type="button" class="ex7-btn primary" data-ex="life" data-v="egg">🥚 Pegar o ovo</button>`:""}
       ${E.length?`<ul class="lf7-eggs">${E.map(e=>`<li><span class="lf7-egg" style="--p:${Math.round(100*Math.min(1,e.steps/e.need))}%"></span><span><b>Ovo${e.from?.length?` de ${esc(e.from[0])}`:""}</b><small>${e.steps>=e.need*.8?"Está se mexendo!":e.steps>=e.need*.4?"Faz barulhinhos às vezes.":"Ainda vai demorar."} ${e.steps}/${e.need} passos</small></span></li>`).join("")}</ul>`:""}
     </section>`;
@@ -245,6 +253,6 @@
   /* ---------------- ligar ---------------- */
   function boot(){hookSave();try{watch();}catch(e){}renderCard();}
   ["hh:render","hh:pokemonchange"].forEach(ev=>document.addEventListener(ev,()=>{try{renderCard();}catch(e){}}));
-  window.hhLife={addHappy,addEntry,onStep,onBattle,daycareHtml,handle,hatch,birth,eggs,daycare,checkPair,BOND,openDiary};
+  window.hhLife={addHappy,addEntry,onStep,passoVale,onBattle,daycareHtml,handle,hatch,birth,eggs,daycare,checkPair,BOND,openDiary};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(boot,500));else setTimeout(boot,500);
 })();

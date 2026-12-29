@@ -10,6 +10,7 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["regra","Passos dos ovos","Ovos, creche e amizade só contam passos em lugares novos, ao ar livre ou em cavernas. Dentro de prédios e ir e voltar no mesmo lugar não conta."],
       ["novo","Categorias dos golpes","Contato, soco, corte, mordida, som, pulso, vento, dança, bola e pó aparecem em cada golpe e podem ser marcadas ao criar ou editar um."],
       ["regra","Contato de verdade","Earthquake, Rock Slide e outros golpes físicos que não encostam deixam de ativar Rough Skin e afins. Draining Kiss e Grass Knot agora encostam."],
       ["certo","Aggressive Cuteness","Passa por toda imunidade dada por Ability, inclusive de status, e o botão do golpe e os dados da ficha já mostram o dano sem a resistência."],
