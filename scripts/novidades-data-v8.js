@@ -10,6 +10,7 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["certo","Sprites que não abriam","As imagens de Pokémon e itens voltaram no PC, no Chalé e na Exploração. Agora ficam guardadas no aparelho e abrem mais rápido."],
       ["novo","Arkadora, a cidade vizinha","Siga a estrada a oeste do Sítio, acima do celeiro. Tem praça, prefeitura, fazendas, lavouras, açude e pastos de Tauros, Miltank, Mareep e Ponyta."],
       ["novo","Cinco lojas em Arkadora","Armazém, Quitanda, Leiteria, Selaria e Antiquário vendem e compram coisas diferentes. O estoque renova todo dia."],
       ["novo","Missões dos moradores","Fale com quem tem um sinal em cima da cabeça. São 16 missões, e o mural da praça traz três recados novos por dia."],
