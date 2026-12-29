@@ -139,11 +139,12 @@
     const set=(patch,o={})=>{const t=getT();t.cardAppearance={...cur(),...patch};changed(o.light);if(!o.keep){draw();drawStrip();}};
     const thumb=k=>`<svg viewBox="0 0 64 44" aria-hidden="true">${LAYOUTS[k].svg}</svg>`;
     const vars=a=>`--f:${a.front||DEF.front};--d:${a.border||DEF.border}${a.front?`;--r:${a.front}`:""}`;
+    let rolou=0;strip.addEventListener("scroll",e=>{if(e.target.classList?.contains("tcl-models"))rolou=e.target.scrollLeft;},true);
     function drawStrip(){
-      const a=read(cur()),had=strip.contains(document.activeElement),old=strip.querySelector(".tcl-models")?.scrollLeft||0;
+      const a=read(cur()),had=strip.contains(document.activeElement),old=rolou;
       strip.innerHTML=`<div class="tcl-models" role="radiogroup" aria-label="Modelo do cartão" style="${vars(a)}">${Object.entries(LAYOUTS).map(([k,l])=>`<button type="button" role="radio" aria-checked="${k===a.layout}" tabindex="${k===a.layout?0:-1}" data-l="${k}" title="${l.desc}">${thumb(k)}<b>${l.label}</b><small>${l.desc}</small></button>`).join("")}</div>`;
-      const m=strip.querySelector(".tcl-models"),on=m.querySelector('[aria-checked="true"]');m.scrollLeft=old;
-      if(on.offsetLeft<m.scrollLeft||on.offsetLeft+on.offsetWidth>m.scrollLeft+m.clientWidth)m.scrollLeft=on.offsetLeft-20;
+      const m=strip.querySelector(".tcl-models"),on=m.querySelector('[aria-checked="true"]');requestAnimationFrame(()=>{if(!m.isConnected)return;m.scrollLeft=old;
+      if(on.offsetLeft<m.scrollLeft||on.offsetLeft+on.offsetWidth>m.scrollLeft+m.clientWidth)m.scrollLeft=on.offsetLeft-20;});
       if(had)on.focus({preventScroll:true});
     }
     const chips=(name,list,v)=>`<div class="tcl-opts" role="group">${Object.entries(list).map(([k,l])=>`<button type="button" data-set="${name}" data-v="${k}" aria-pressed="${k===v}"${name==="pattern"?` class="pt" data-pattern="${k}"`:name==="finish"?` class="fi" data-finish="${k}"`:""}>${name==="pattern"||name==="finish"?"<i></i>":""}${l}</button>`).join("")}</div>`;

@@ -76,12 +76,13 @@
   /* ---------- o que está acontecendo ---------- */
   const quem=()=>{try{const n=ensureTrainerData().name||"";return root.hhTreinador?.who(root.hhExplore?.look?.(),n)||root.hhTreinador?.who("",n)||"";}catch(e){return "";}};
   const visivel=el=>!!el&&el.isConnected&&el.getClientRects().length>0;
+  const palco=document.getElementsByClassName("cc8");
   function cena(){
     const A=root.hhArena,W=root.hhWorld,ar=document.getElementById("hhArena"),c={};
     if(A?.luta&&ar&&!ar.hidden)c.luta=A.luta;
     else if(W?.cur&&visivel(W.el)){const m=W.cur;c.mapa={id:m.id,kind:m.kind,region:m.region,fundo:!!m.fundo};}
     if(c.luta&&W?.cur)c.mapa={id:W.cur.id};
-    c.outra=!!document.querySelector(".cc8.show")||!!root.hhQuarto?._?.tocando;
+    c.outra=[...palco].some(q=>q.classList.contains("show"))||!!root.hhQuarto?._?.tocando;
     return c;
   }
   function relogio(){

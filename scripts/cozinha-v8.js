@@ -36,7 +36,7 @@
   /* ---------- arte ---------- */
   let sheet=null,bg=null,wait=null;
   const img=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u;});
-  const load=()=>wait=wait||Promise.all([img("assets/cozinha/cozinha.png?v="+V),img("assets/cozinha/fundo.png?v="+V)]).then(([a,b])=>{sheet=a;bg=b;}).catch(e=>{wait=null;throw e;});
+  const load=()=>wait=wait||Promise.all([img("assets/webp/cozinha/cozinha.webp?v="+V),img("assets/webp/cozinha/fundo.webp?v="+V)]).then(([a,b])=>{sheet=a;bg=b;}).catch(e=>{wait=null;throw e;});
   let K=null,cv=null,g=null,VW=300,VH=180,VX=90,VY=78,TY=78;
   const X0=240;
   function A(n,x,y,o={}){const a=AT[n];if(!a||!sheet)return;x=Math.round(x);y=Math.round(y);

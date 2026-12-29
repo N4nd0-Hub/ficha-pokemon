@@ -542,6 +542,10 @@
   window.hhThemeSkin=skinOf;
 
   /* ---------- Aplicação ---------- */
+  /* trocar o tema mexe em vários lugares seguidos: a estampa é refeita uma vez, antes de a tela pintar */
+  let marcado=false;function depois(){if(marcado)return;marcado=true;queueMicrotask(()=>{marcado=false;decorate();});}
+  const fundos=new Map();
+  function fundo(){const k=[state.theme,root.dataset.clScheme,root.dataset.sheetMode,root.dataset.theme].join("|");if(!fundos.has(k))fundos.set(k,getComputedStyle(root).getPropertyValue("--bg"));return fundos.get(k);}
   function decorate(){
     const key=state.theme,theme=THEMES[key]||{};
     root.dataset.themeGroup=theme.group||"classic";
@@ -549,16 +553,16 @@
     const skin=skinOf(key,theme);
     if(skin)root.dataset.themeSkin=skin;else delete root.dataset.themeSkin;
     // os temas especiais têm fundo próprio em special-themes-v6.css
-    if(theme.motif&&!theme.special){root.style.setProperty("--cl-ball",motifUrl(theme.motif,{light:isLight(getComputedStyle(root).getPropertyValue("--bg"))}));root.dataset.motif=theme.motif;const fk=FX_OF[theme.motif]||"dust";root.dataset.fx=fk;root.style.setProperty("--cl-fx",fxUrl(fk));}
+    if(theme.motif&&!theme.special){root.style.setProperty("--cl-ball",motifUrl(theme.motif,{light:isLight(fundo())}));root.dataset.motif=theme.motif;const fk=FX_OF[theme.motif]||"dust";root.dataset.fx=fk;root.style.setProperty("--cl-fx",fxUrl(fk));}
     else{root.style.removeProperty("--cl-ball");root.style.removeProperty("--cl-fx");delete root.dataset.motif;delete root.dataset.fx;}
   }
   if(typeof window.applyTheme==="function"){
     const original=window.applyTheme;
-    window.applyTheme=function(){const r=original.apply(this,arguments);decorate();return r;};
+    window.applyTheme=function(){const r=original.apply(this,arguments);depois();return r;};
   }
   decorate();
   // o tom da estampa acompanha o fundo quando o modo claro/escuro muda
-  try{new MutationObserver(()=>decorate()).observe(root,{attributes:true,attributeFilter:["data-cl-scheme"]});}catch(e){}
+  try{new MutationObserver(depois).observe(root,{attributes:true,attributeFilter:["data-cl-scheme"]});}catch(e){}
 
   /* ---------- Seletor ---------- */
   const GROUPS=[["all","Todos"],["game","Jogos"],["hero","Protagonistas"],["classic","Clássicos"],["special","Especiais"]];
@@ -583,7 +587,7 @@
     </button>`;
   }
   function render(){
-    const grid=document.getElementById("themeGrid");if(!grid)return;
+    const grid=document.getElementById("themeGrid");if(!grid||!document.getElementById("themeModal")?.classList.contains("open"))return;
     const all=Object.entries(THEMES).map(([k,t])=>[k,{...t,group:t.special?"special":(t.group||"classic")}]);
     const q=norm(query);
     const match=([k,t])=>(filter==="all"||t.group===filter)&&(!q||norm(t.label+" "+(THEME_META[k]?.description||"")+" "+(REGION[t.gen]||"")+" "+GEN_LABEL(t.gen)).includes(q));

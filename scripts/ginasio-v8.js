@@ -87,7 +87,7 @@
     }
     /* a catedral: o fundo inteiro é uma imagem e a plateia é gente de verdade, de frente para a areia. Mesmas ovais de build-catedral.py */
     let FUNDO=null,GENTE=null;
-    const fundo=()=>{if(!FUNDO){FUNDO=new Image();FUNDO.src="assets/world/catedral.png?v=20261228b1";}return FUNDO;};
+    const fundo=()=>{if(!FUNDO){FUNDO=new Image();FUNDO.src="assets/webp/world/catedral.webp?v=20261228b1";}return FUNDO;};
     function gente(){
       if(GENTE)return GENTE;GENTE=[];const Q=[1,2,3,4,5,6,7,8,11,12,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,33,34,35],rd=i=>{const v=Math.sin(i*127.1+3.7)*43758.5;return v-Math.floor(v);},ESC=[-2.42,-.72,.72,2.42,0,Math.PI,-Math.PI];let n=0;
       for(let k=0;k<5;k++){const rx=326+(k+.6)*34,ry=218+(k+.6)*30,cy=636-10*k,N=Math.round(Math.PI*(rx+ry)/29);

@@ -10,7 +10,7 @@
   if(!G||!A||!BD||!DEF)return;
   const T=24,V="20261229c1",{canGo,canGoS,TALL_NAME,TALL_K,DIRS}=BD;
   const atlas=new Image(),npcs=new Image(),npcw=new Image();let loaded=false;
-  function load(){if(loaded)return;loaded=true;atlas.src="assets/world/atlas.png?v="+V;npcs.src="assets/world/npcs.png?v="+V;npcw.src="assets/world/npcs-walk.png?v="+V;TS()?.loadPoses?.();}
+  function load(){if(loaded)return;loaded=true;atlas.src="assets/webp/world/atlas.webp?v="+V;npcs.src="assets/webp/world/npcs.webp?v="+V;npcw.src="assets/webp/world/npcs-walk.webp?v="+V;TS()?.loadPoses?.();}
   const NPC=["enfermeira","vendedor","ferreiro","guarda","senhora","menino","moca","minerador","anciao","encapuzado","viuva","caseiro","coveiro","crianca","cavaleira","campista","montanhista","pescador","nadadora","insetos","carateca","medium","dragoes","esquiadora","cientista","punk","motoqueiro","jardineira","corredor","veterano","dancarina","arqueologa","mergulhadora","balancam","balancaf","balancax","gr_ferro","gr_mar","gr_fogo","gr_mata","gr_raio","gr_oraculo","gr_sombra","gr_campeao","cc_apre","cc_rec","cc_juri","ark_evander","ark_damon","ark_callista","ark_irene","ark_orestes","ark_melina","ark_corin","ark_silas","ark_dafne","ark_thalia","ark_nikos","ark_febe","ark_linus","ark_ione","ark_leo","ark_mia","ark_theo","ark_zoe","ark_niko","ark_kira"];
   let H={};                                   // ganchos
   const lite=()=>document.documentElement.classList.contains("hh-lite")||!!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;

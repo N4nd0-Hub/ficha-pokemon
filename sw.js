@@ -8,8 +8,8 @@
      porque o servidor original recusa quem pede muitas imagens (erro 429).
    • Fontes do Google: guardadas depois do primeiro uso.
    Os dados das fichas ficam no save local do navegador, não aqui. */
-const CACHE="ficha-v7-20261229e1";
-const ARTES="hh-artes-1",ARTE_URL=/^https:\/\/raw\.githubusercontent\.com\/PokeAPI\/sprites\/(?:master|main)\/(sprites\/.+)$/,ESPELHO="https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/";
+const CACHE="ficha-v7-20261229f1";
+const ARTES="hh-artes-1",ARTE_URL=/^https:\/\/raw\.githubusercontent\.com\/PokeAPI\/sprites\/(?:master|main)\/(sprites\/.+)$/,BANCO_URL=/^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/pokedex-public\/.+\.(?:png|jpe?g|webp|gif)(?:\?.*)?$/i,ESPELHO="https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/";
 const CORE=["./","./index.html","./manifest.webmanifest","./assets/icons/icon-192.png"];
 
 self.addEventListener("install",event=>{
@@ -77,13 +77,15 @@ async function arte(url){
 async function baixa(url,cache){
   await vez();let r=null;
   try{
-    const espelho=ESPELHO+ARTE_URL.exec(url)[1];
-    for(const [u,ms,espera] of [[espelho,9000,0],[url,9000,0],[espelho,9000,900],[url,12000,2500]]){
+    const m=ARTE_URL.exec(url),espelho=m?ESPELHO+m[1]:url;
+    for(const [u,ms,espera] of [[espelho,9000,0],...(m?[[url,9000,0]]:[]),[espelho,9000,900],[url,12000,2500]]){
       if(espera)await new Promise(ok=>setTimeout(ok,espera+Math.random()*600));const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
       try{const q=await fetch(u,{mode:"cors",credentials:"omit",signal:c.signal});r=q;if(q.ok||q.status===404)break;}catch(e){}finally{clearTimeout(t);}
     }
   }finally{sai();}
   if(!r)return Response.error();
+  /* validade longa: redesenhar a tela reaproveita a imagem que já está na memória */
+  if(r.ok){const h=limpa(new Headers(r.headers));h.set("cache-control","public, max-age=2592000, immutable");r=new Response(await r.blob(),{status:200,headers:h});}
   if(r.ok&&cache)cache.put(url,r.clone()).then(async()=>{if(++postas%60)return;const K=await cache.keys();for(const k of K.slice(0,Math.max(0,K.length-2500)))await cache.delete(k);}).catch(()=>{});
   return r;
 }
@@ -96,6 +98,6 @@ self.addEventListener("fetch",event=>{
   if(url.searchParams.has("hhvc"))return;
   if(request.mode==="navigate"&&url.origin===location.origin){event.respondWith(networkFirst(request));return;}
   if(url.origin===location.origin){event.respondWith(url.searchParams.has("v")?comVersao(request):staleWhileRevalidate(request));return;}
-  if(ARTE_URL.test(request.url)){event.respondWith(arte(request.url));return;}
+  if(ARTE_URL.test(request.url)||BANCO_URL.test(request.url)){event.respondWith(arte(request.url));return;}
   if(url.hostname==="fonts.googleapis.com"||url.hostname==="fonts.gstatic.com"){event.respondWith(staleWhileRevalidate(request));return;}
 });

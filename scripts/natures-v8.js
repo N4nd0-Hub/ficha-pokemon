@@ -44,10 +44,13 @@
     return K.map(k=>{const L=POKEMON_NATURES.filter(q=>q.plus===k).sort((a,c)=>K.indexOf(a.minus)-K.indexOf(c.minus));return L.length?`<div class="rn8-col" style="--c:${COR[k]}"><h5>${icone(k,20,"#f4f6fb")}▲ ${CU[k]}</h5>${L.map(b).join("")}</div>`:"";}).join("")+`<div class="rn8-col neutras" style="--c:#aab4c6"><h5>Neutras</h5>${POKEMON_NATURES.filter(q=>!q.plus).map(b).join("")}</div>`;}
   function pinta(){
     const slot=document.querySelector('.np-slot[data-slot="nature"]'),p=cur();if(!slot||!p||!sel())return;
+    // fora da tela espera a página abrir; igual ao que já está, não refaz
+    if(window.hhDefer?.("page1",pinta))return;
+    const chave=JSON.stringify([p.id,p.name,p.natureName,p.level,p.stats,p.baseStats,p.natureBonus,plus,prev?.name,(p.moves||[]).filter(m=>m?.active).map(m=>[m.power,m.category])]);if(box&&slot.contains(box)&&box.dataset.c===chave)return;
     if(!box||!slot.contains(box)){slot.querySelector(".p8-nat")?.remove();box=document.createElement("div");box.className="rn8";slot.prepend(box);liga();}
     if(pid!==p.id){pid=p.id;plus="";prev=null;}
     const z=prev||usa(),h=`<div class="rn8-cima"><div class="rn8-esq">${roda(z)}</div><div class="rn8-dir">${painel(z,p)}</div></div><details class="rn8-todas" ${aberta?"open":""}><summary>Todas as Natures <em>${POKEMON_NATURES.length}</em></summary><div class="rn8-lista">${lista(z)}</div></details>`;
-    if(box.dataset.h===h)return;const f=box.contains(document.activeElement)?document.activeElement:null,k=f&&["orb","ver","usar"].find(q=>f.dataset?.[q]!==undefined),v=k&&f.dataset[k],y=box.querySelector(".rn8-lista")?.scrollLeft;box.dataset.h=h;box.innerHTML=h;if(k)box.querySelector(`[data-${k}="${v}"]`)?.focus({preventScroll:true});if(y)box.querySelector(".rn8-lista").scrollLeft=y;}
+    box.dataset.c=chave;const f=box.contains(document.activeElement)?document.activeElement:null,k=f&&["orb","ver","usar"].find(q=>f.dataset?.[q]!==undefined),v=k&&f.dataset[k],y=box.querySelector(".rn8-lista")?.scrollLeft;box.innerHTML=h;if(k)box.querySelector(`[data-${k}="${v}"]`)?.focus({preventScroll:true});if(y)box.querySelector(".rn8-lista").scrollLeft=y;}
   let aberta=innerWidth>760;
   function liga(){
     box.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;

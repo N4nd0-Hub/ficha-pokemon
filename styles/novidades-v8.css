@@ -24,7 +24,7 @@
   .nv-tag{font-size:11px}.nv-txt header small{font-size:10px}.nv-txt footer .nv-bt{flex:1;min-width:0;font-size:12px}
 }
 /* aba da Enciclopédia */
-.en9-ic.nv{background-image:url(../assets/pory/pory-icone.png)}
+.en9-ic.nv{background-image:url(../assets/webp/pory/pory-icone.webp)}
 #page4[data-en9=novidades] .encyclopedia-console{grid-template-columns:minmax(0,1fr)}#page4[data-en9=novidades] :is(.en9-lado,.en9-barra){display:none!important}
 .nv-lista{display:flex;gap:4px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}#page4 .en9 .nv-lista .en9-bt{flex:0 0 auto;display:grid!important;gap:2px;justify-items:start;padding:3px 8px 5px!important;min-height:54px}.nv-lista b{font:400 15px/1 "Silkscreen",monospace}.nv-lista small{font:400 11px/1.1 "Silkscreen",monospace;opacity:.85}
 .nv-capa .nv-pory{flex:none;width:104px;height:104px;cursor:pointer;image-rendering:pixelated}

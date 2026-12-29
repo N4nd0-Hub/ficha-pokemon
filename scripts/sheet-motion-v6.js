@@ -24,6 +24,10 @@
   /* ---------- Troca de página ---------- */
   function animatePage(page){
     if(!page||reduceMotion())return;
+    if(document.hidden){return;}
+    requestAnimationFrame(()=>{if(page.classList.contains("active"))animateNow(page);});
+  }
+  function animateNow(page){
     // Só os blocos visíveis no topo da página entram em cascata; o resto aparece junto.
     const blocks=[...page.querySelectorAll(".panel, .page-intro, :scope > section")]
       .filter(block=>!block.parentElement.closest(".panel")&&block.offsetParent!==null);

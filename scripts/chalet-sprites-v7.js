@@ -95,10 +95,10 @@
   const POSE={run1:4,run2:5,up:6,rod:7,ride:8,swim1:9,swim2:10,sleep:11,wave1:12,wave2:13,run:14,   // run: 14 a 21, ciclo de 8 quadros
     floor:22,cross:23,hug:24,chair:25,clap1:26,clap2:27,cry:28,armsx:29,point:30,think:31,
     walk:32,idle:40,swim:44,wave:50,clap:54,weep:58,blink:60};   // sentar e gestos: trainer-rest.png
-  function loadPoses(){if(poses.src)return;poses.onload=()=>{posesOk=true;for(const [key,c] of cache){const [id,dir,fr]=key.split("|");if(fr>=4&&fr<14)paintSheet(c,id,dir,Number(fr));}};poses.src="assets/chalet/trainer-poses.png?v=20261228b1";
-    runs.onload=()=>{runsOk=true;for(const [key,c] of cache){const [id,dir,fr]=key.split("|");if(fr>=14&&fr<22)paintSheet(c,id,dir,Number(fr));}};runs.src="assets/chalet/trainer-run.png?v=20261228b1";
-    rests.onload=()=>{restsOk=true;for(const [key,c] of cache){const [id,dir,fr]=key.split("|");if(fr>=22)paintSheet(c,id,dir,Number(fr));}};rests.src="assets/chalet/trainer-rest.png?v=20261228b1";
-    flows.onload=()=>{flowOk=true;for(const key of [...cache.keys()])if(Number(key.split("|")[2])>=32)cache.delete(key);urls.clear();strips.clear();};flows.src="assets/chalet/trainer-flow.png?v=20261228b1";}
+  function loadPoses(){if(poses.src)return;poses.onload=()=>{posesOk=true;for(const [key,c] of cache){const [id,dir,fr]=key.split("|");if(fr>=4&&fr<14)paintSheet(c,id,dir,Number(fr));}};poses.src="assets/webp/chalet/trainer-poses.webp?v=20261228b1";
+    runs.onload=()=>{runsOk=true;for(const [key,c] of cache){const [id,dir,fr]=key.split("|");if(fr>=14&&fr<22)paintSheet(c,id,dir,Number(fr));}};runs.src="assets/webp/chalet/trainer-run.webp?v=20261228b1";
+    rests.onload=()=>{restsOk=true;for(const [key,c] of cache){const [id,dir,fr]=key.split("|");if(fr>=22)paintSheet(c,id,dir,Number(fr));}};rests.src="assets/webp/chalet/trainer-rest.webp?v=20261228b1";
+    flows.onload=()=>{flowOk=true;for(const key of [...cache.keys()])if(Number(key.split("|")[2])>=32)cache.delete(key);urls.clear();strips.clear();};flows.src="assets/webp/chalet/trainer-flow.webp?v=20261228b1";}
   /* enquanto a folha nova não chega, cada quadro dela cai no mais parecido das antigas */
   const OLD=f=>f<40?[1,1,0,0,2,2,0,0][f-32]:f<44?0:f<50?9+((f-44)/3|0):f<54?12+((f-50)/2|0):f<58?26+((f-54)%2):f<60?28:3;
   /* parado: respira devagar e pisca de vez em quando. t em segundos */
@@ -115,10 +115,10 @@
   sheet.onload=()=>{sheetOk=true;
     for(const [key,c] of cache){const [id,dir,fr]=key.split("|");paintSheet(c,id,dir,Number(fr));}
     urls.clear();strips.clear();try{dispatchEvent(new CustomEvent("hh:trainer-sprites"));}catch(e){}};
-  sheet.src="assets/chalet/trainers-v2.png?v=20261228b1";
+  sheet.src="assets/webp/chalet/trainers-v2.webp?v=20261228b1";
   /* de rodas: quadros de 48 × 60 (0 a 7 bicicleta, 8 a 15 patins). null enquanto a folha não chega */
   const whl=new Image(),wCache=new Map();
-  function wheels(id,dir="down",f=0){if(!whl.src)whl.src="assets/chalet/trainer-wheels.png?v=20261228b1";if(!whl.complete||!whl.naturalWidth)return null;const row=ORDER.indexOf(id);if(row<0)return null;
+  function wheels(id,dir="down",f=0){if(!whl.src)whl.src="assets/webp/chalet/trainer-wheels.webp?v=20261228b1";if(!whl.complete||!whl.naturalWidth)return null;const row=ORDER.indexOf(id);if(row<0)return null;
     const key=`${id}|${dir}|${f}`;let c=wCache.get(key);if(c)return c;c=document.createElement("canvas");c.width=48;c.height=60;const g=c.getContext("2d");if(dir==="right"){g.translate(48,0);g.scale(-1,1);}g.drawImage(whl,(({down:0,left:16,right:16,up:32})[dir]+f)*48,row*60,48,60,0,0,48,60);wCache.set(key,c);return c;}
   /* usando ferramenta: corpo e ferramenta juntos, 8 quadros de 72 × 76 (corpo em 20,24), um arquivo por personagem.
      t = ms de cada quadro; hit = quando o golpe acerta (ms). Desenho: scripts/build-trainer-tools.py */
@@ -127,7 +127,7 @@
   for(const k in FERR)FERR[k].dur=FERR[k].t.reduce((a,b)=>a+b,0);
   const FV="20261227b1",fIm=new Map();
   /* folha do personagem: null enquanto não chega (vale o gesto antigo) */
-  function ferr(id){let i=fIm.get(id);if(!i){if(!ORDER.includes(id))return null;i=new Image();i.onerror=()=>setTimeout(()=>fIm.delete(id),2e4);i.src=`assets/chalet/ferramentas/${id.replace(":","-")}.png?v=${FV}`;fIm.set(id,i);}return i.complete&&i.naturalWidth?i:null;}
+  function ferr(id){let i=fIm.get(id);if(!i){if(!ORDER.includes(id))return null;i=new Image();i.onerror=()=>setTimeout(()=>fIm.delete(id),2e4);i.src=`assets/webp/chalet/ferramentas/${id.replace(":","-")}.webp?v=${FV}`;fIm.set(id,i);}return i.complete&&i.naturalWidth?i:null;}
   /* desenha em g com o corpo (32 × 48) em x,y. ms desde o começo do golpe. false = não deu ou já acabou */
   function usa(g,id,k,dir,ms,x,y){
     const F=FERR[k],im=F&&ms<F.dur&&ferr(id);if(!im)return false;let f=0;for(let s=F.t[0];f<7&&ms>=s;)s+=F.t[++f];

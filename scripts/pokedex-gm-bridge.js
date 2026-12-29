@@ -646,7 +646,8 @@
   }
   function render() {
     var list=document.getElementById('hhGmDexList');
-    if(!list)return;
+    // fechada, a lista espera: abrir sempre desenha
+    if(!list||document.getElementById('hhGmDexModal').hidden)return;
     var sections=catalogSections(catalog);
     document.getElementById('hhGmDexSpeciesCount').textContent=sections.species.length;
     document.getElementById('hhGmDexFormsCount').textContent=sections.forms.length;

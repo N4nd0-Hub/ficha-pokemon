@@ -127,7 +127,7 @@
     const hint=a=>HN[a.k]||"Olhar";
 
     /* ---------- lojas: cada uma com a sua cara ---------- */
-    const rosto=sp=>{const i=W().npcRow?.(sp)??-1;return i<0?"":`<i class="ark-rosto" style="background-image:url(assets/world/npcs.png?v=${W().version||""});background-position:0 ${-i*96}px"></i>`;};
+    const rosto=sp=>{const i=W().npcRow?.(sp)??-1;return i<0?"":`<i class="ark-rosto" style="background-image:url(assets/webp/world/npcs.webp?v=${W().version||""});background-position:0 ${-i*96}px"></i>`;};
     const CARA={armazem:"ark_callista",quitanda:"ark_irene",leiteria:"ark_melina",selaria:"ferreiro",antiq:"ark_orestes"};
     let LJ={k:"",aba:"c",q:{},oi:""};
     function abre(k){LJ={k,aba:"c",q:{},oi:pick(D.LOJAS[k].oi)};sfx("page");loja();}

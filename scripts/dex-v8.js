@@ -76,9 +76,11 @@
     const pt=$("#encyPatch");if(pt)pt.textContent=(window.HH_PATCHES?.[0].id||"").split("/")[1]||"";const M=ui.nov?"novidades":ui.quiz?"quiz":ui.dom&&S.mode==="abilities"?"dominios":S.mode;page.querySelectorAll(".en9-abas button").forEach(q=>{const k=q.dataset.encyMode||q.dataset.en9||"rules",on=k===M;q.classList.toggle("active",on);q.setAttribute("aria-selected",String(on));});
   }
   /* ---------- índice ---------- */
+  /* ler a rolagem na hora de desenhar obrigava a montar a página inteira: ela fica anotada */
+  let rolou=0;$("#encyclopediaList")?.addEventListener("scroll",e=>{rolou=e.currentTarget.scrollTop;},{passive:true});
   const origList=window.renderEncyclopediaList;
   window.renderEncyclopediaList=function(){
-    filtros();const box=$("#encyclopediaList"),y=box?.scrollTop||0;const r=origList.apply(this,arguments);if(!box)return r;
+    if(!page.classList.contains("active"))return;filtros();const box=$("#encyclopediaList"),y=rolou;const r=origList.apply(this,arguments);if(!box)return r;
     try{
       if(S.mode!=="rules"){const mv=S.mode==="moves",map=mv?new Map(encyclopediaMoveEntries().map(x=>[x.encyKey,x])):null,F=new Set(favs());$("#encyclopediaIndexTitle").textContent=mv?"Moves":ui.dom?"Domínios":"Abilities";
         box.querySelectorAll(".encyclopedia-entry").forEach(b=>{const k=b.dataset.encyKey,c=b.querySelector(".encyclopedia-entry-code"),me=b.querySelector(".encyclopedia-entry-meta");
@@ -87,7 +89,7 @@
           if(F.has((mv?"m:":"a:")+k))b.classList.add("fav");});
         const n=$("#encyclopediaResultCount");n.textContent=n.textContent.toLowerCase();}
       else box.querySelectorAll(".encyclopedia-entry-meta").forEach(q=>q.textContent=q.textContent.replace(" • ",", "));
-      box.scrollTop=y;
+      if(y)box.scrollTop=y;
     }catch(e){console.error(e);}
     return r;
   };

@@ -20,9 +20,9 @@
 .ar10-card::after{content:"";position:absolute;inset:0;pointer-events:none;background:var(--cl-scan);opacity:.45}
 .ar10-card>*{position:relative;z-index:1}
 .ar10-explore{background:radial-gradient(circle at 85% 20%,rgba(255,255,255,.2),transparent 45%),linear-gradient(135deg,color-mix(in srgb,var(--c) 80%,#fff),color-mix(in srgb,var(--c) 55%,#0e1a10))}
-.ar10-chalet{background:linear-gradient(90deg,rgba(40,24,12,0) 0%,rgba(40,24,12,.25) 30%,rgba(40,24,12,.82) 62%,rgba(40,24,12,.92) 100%),url("../assets/chalet/chalet-farm.png") left center/auto 100% no-repeat,#5e3a1e;image-rendering:pixelated;grid-template-columns:42% minmax(0,1fr)!important}
+.ar10-chalet{background:linear-gradient(90deg,rgba(40,24,12,0) 0%,rgba(40,24,12,.25) 30%,rgba(40,24,12,.82) 62%,rgba(40,24,12,.92) 100%),url("../assets/webp/chalet/chalet-farm.webp") left center/auto 100% no-repeat,#5e3a1e;image-rendering:pixelated;grid-template-columns:42% minmax(0,1fr)!important}
 .ar10-chalet::after{opacity:.2}
-.ar10-chalet.locked{background:linear-gradient(90deg,rgba(30,26,22,.15) 0%,rgba(30,26,22,.45) 30%,rgba(30,26,22,.88) 62%,rgba(30,26,22,.95) 100%),url("../assets/chalet/chalet-farm.png") left center/auto 100% no-repeat,#3e3830}
+.ar10-chalet.locked{background:linear-gradient(90deg,rgba(30,26,22,.15) 0%,rgba(30,26,22,.45) 30%,rgba(30,26,22,.88) 62%,rgba(30,26,22,.95) 100%),url("../assets/webp/chalet/chalet-farm.webp") left center/auto 100% no-repeat,#3e3830}
 .ar10-chalet.locked::before{content:"";position:absolute;inset:0;z-index:0;backdrop-filter:grayscale(.6);-webkit-backdrop-filter:grayscale(.6);pointer-events:none}
 .ar10-chalet .ar10-cart{background:none;border:0;box-shadow:none;width:auto;height:100%;align-self:stretch}
 .ar10-cart{position:relative;width:96px;height:96px;display:grid;place-items:center;border-radius:14px;background:rgba(0,0,0,.25);border:3px solid rgba(0,0,0,.45);box-shadow:inset 0 2px 0 rgba(255,255,255,.2);overflow:hidden}
@@ -150,9 +150,9 @@ html body .topbar #hhArenaBtn .ar7-open-dot{top:-7px;right:-7px;border-color:#18
 .ar7 .ar7-top{margin-left:calc(50% - 50cqw)!important;margin-right:calc(50% - 50cqw)!important;padding-left:calc(50cqw - 50%)!important;padding-right:calc(50cqw - 50%)!important}
 /* card do Chalé v2: céu ao vivo + arte nova do Pixelwright */
 .ar10-chalet.v2{--sky1:#4aa0e8;--sky2:#bfe6ff;--dim:1;--glow:0;min-height:150px;grid-template-columns:48% minmax(0,1fr)!important;
-  background:linear-gradient(90deg,transparent 0%,transparent 34%,rgba(14,32,24,.9) 56%,rgba(14,32,24,.96) 100%),url("../assets/chalet/sitio-card.png?v=20261223ad1") 0 50%/auto 100% no-repeat,linear-gradient(180deg,var(--sky1),var(--sky2) 70%);image-rendering:pixelated}
+  background:linear-gradient(90deg,transparent 0%,transparent 34%,rgba(14,32,24,.9) 56%,rgba(14,32,24,.96) 100%),url("../assets/webp/chalet/sitio-card.webp?v=20261223ad1") 0 50%/auto 100% no-repeat,linear-gradient(180deg,var(--sky1),var(--sky2) 70%);image-rendering:pixelated}
 .ar10-chalet.v2::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:rgba(8,12,44,calc((1 - var(--dim))*.75));mix-blend-mode:multiply}
-.ar10-chalet.v2.locked{background:linear-gradient(90deg,transparent 0%,rgba(20,22,26,.2) 38%,rgba(20,22,26,.92) 56%,rgba(20,22,26,.95) 100%),url("../assets/chalet/sitio-card.png?v=20261223ad1") 0 50%/auto 100% no-repeat,linear-gradient(180deg,var(--sky1),var(--sky2) 70%)}
+.ar10-chalet.v2.locked{background:linear-gradient(90deg,transparent 0%,rgba(20,22,26,.2) 38%,rgba(20,22,26,.92) 56%,rgba(20,22,26,.95) 100%),url("../assets/webp/chalet/sitio-card.webp?v=20261223ad1") 0 50%/auto 100% no-repeat,linear-gradient(180deg,var(--sky1),var(--sky2) 70%)}
 .ar10-chalet.v2.locked::before{background:rgba(30,32,40,.35);backdrop-filter:grayscale(.75) blur(.4px);-webkit-backdrop-filter:grayscale(.75) blur(.4px);mix-blend-mode:normal;right:46%}
 .ar10-chalet.v2 .ar10-cart{position:relative;transition:transform .25s}
 .ar10-chalet.v2:hover .ar10-cart{transform:scale(1.03)}

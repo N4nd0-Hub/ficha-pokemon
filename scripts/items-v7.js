@@ -467,9 +467,10 @@
         <aside class="it7-detail" aria-live="polite"></aside>`}</div>
     </div>`;
     if(shelf){renderList();renderDetail();}
-    zipTo(tabX);
     if(ext)ext.after?.(box);
-    keep.forEach(([q,y])=>{const e=box.querySelector(q);if(e&&y)e.scrollTop=y;});
+    // medidas no próximo quadro (ainda antes de pintar): a tela é montada uma vez só
+    const mede=()=>{if(!ui.open)return;fit();zipTo(tabX);keep.forEach(([q,y])=>{const e=box.querySelector(q);if(e&&y)e.scrollTop=y;});};
+    cancelAnimationFrame(render.f);if(document.hidden||keep.some(q=>q[1]))mede();else render.f=requestAnimationFrame(mede);
     if(fk)box.querySelector(fk)?.focus({preventScroll:true});
   }
   /* cor da lona, guardada com o inventário do treinador */
@@ -492,7 +493,7 @@
     const shown=all.slice(0,ui.page*60);
     const sec=e=>ui.tab==="bag"&&pinned(e)?"pin":groupOf(e);
     let last="";
-    el.className="it7-list"+(list?" rows":"")+(bySec?" secs":"")+(pour&&!calm()?" pour":"");pour=false;fit();
+    el.className="it7-list"+(list?" rows":"")+(bySec?" secs":"")+(pour&&!calm()?" pour":"");pour=false;
     el.innerHTML=shown.length?shown.map((e,i)=>{
       const k=sec(e),n=Math.min(i,26);let h="";
       if(bySec&&k!==last){h=`${last?"</section>":""}<section class="it8-grp" style="--k:${shown.filter(x=>sec(x)===k).length}"><h3 class="it8-sec g-${k}">${k==="pin"?"Favoritos":esc(GROUPS.find(g=>g[0]===k)?.[1]||"Outros")}</h3>`;last=k;}
