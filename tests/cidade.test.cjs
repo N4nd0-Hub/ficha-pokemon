@@ -7,3 +7,8 @@ test("Arkadora: o que está perdido fica ao alcance e com arte",()=>{for(const q
 test("Arkadora: dá para chegar aos últimos degraus só com as missões e os recados",()=>{let e=0,n=1;const f=new Set();while(n){n=0;for(const q of D.MISSOES)if(!f.has(q.id)&&e>=q.e&&(!q.pede||f.has(q.pede))){f.add(q.id);e+=q.p.e;n++;}}assert.equal(f.size,D.MISSOES.length);assert.equal(D.nivel(e),D.NIVEL.length-1);});
 test("Arkadora: três recados por dia, iguais para todos",()=>{for(let d=20000;d<20060;d++){const L=D.diarias(d,SM.h2);assert.equal(L.length,3);assert.deepEqual(L,D.diarias(d,SM.h2));assert.equal(new Set(L.map(q=>q.k)).size,3);assert.equal(D.vitrine("antiq",d,SM.h2).length,5);}});
 test("cada morador do motor tem a sua linha na folha",()=>{const e=fs.readFileSync(path.join(__dirname,"../scripts/world-engine-v8.js"),"utf8"),ids=JSON.parse(/const NPC=(\[.*?\])/.exec(e)[1]);for(const f of ["npcs.png","npcs-walk.png"])assert.equal(fs.readFileSync(path.join(__dirname,"../assets/world",f)).readUInt32BE(20),ids.length*48,f);for(const x of Object.values(M))for(const n of x.npcs)assert.ok(ids.includes(n.id),n.id);});
+
+test("as plantas da Estufa só existem na Estufa",()=>{const s=require("fs").readFileSync(require("path").join(__dirname,"../scripts/sitio-v8.js"),"utf8"),src=/const px_=(m=>.*?),key=/.exec(s)[1];
+  const px=new Function("OUT","lotOf","LK","return "+src)({sitio:"s","sitio-oeste":"w"},id=>/^sitio-estufa-(\d)$/.exec(id||"")?.[1],["a","b","c","d","f","h"]);
+  assert.equal(px({id:"sitio-estufa"}),"e");assert.equal(px({id:"sitio-estufa-3"}),"d");assert.equal(px({id:"sitio-mina"}),"g");assert.equal(px({id:"sitio"}),"s");
+  for(const id of ["sitio-arkadora","sitio-ark-casa-a","sitio-ark-estalagem","sitio-toca-1"])assert.equal(px({id}),"-",id);});

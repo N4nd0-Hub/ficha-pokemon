@@ -50,7 +50,8 @@
   const S={cells:{},store:{},rev:-1,q:[],busy:false,loaded:false,err:""};
   const OUT={sitio:"s","sitio-oeste":"w","sitio-norte":"n","sitio-leste":"l","sitio-sul":"u"},OUTM=Object.fromEntries(Object.entries(OUT).map(([k,v])=>[v,k])),isOut=m=>!!OUT[m?.id],LK=SM.LK,lotOf=id=>/^sitio-estufa-(\d)$/.exec(id||"")?.[1],mapOf=k=>k[0]==="e"?{id:"sitio-estufa",wetAll:1}:LK.includes(k[0])?{id:"sitio-estufa-"+LK.indexOf(k[0]),wetAll:1}:{id:OUTM[k[0]]},inGlass=()=>/^sitio-estufa/.test(W().cur?.id||"");
   const PR=k=>A()?.pr?.(k)||0;
-  const px_=m=>OUT[m.id]||(lotOf(m.id)!=null?LK[lotOf(m.id)]:"")||(m.id==="sitio-mina"?"g":"e"),key=(x,y,m=CM||W().cur)=>`${px_(m)}:${x},${y}`,cell=(x,y)=>S.cells[key(x,y)];
+  /* cada mapa tem a sua gaveta; mapa sem plantação (Arkadora, casas, Toca) fica em "-", sempre vazia */
+  const px_=m=>OUT[m.id]||(lotOf(m.id)!=null?LK[lotOf(m.id)]:"")||({"sitio-mina":"g","sitio-estufa":"e"})[m.id]||"-",key=(x,y,m=CM||W().cur)=>`${px_(m)}:${x},${y}`,cell=(x,y)=>S.cells[key(x,y)];
   const gm=()=>!mesa()?.joined?.()&&!!mesa()?.isGm?.();
   /* o Mestre manda na horta mesmo quando está na mesa com uma ficha */
   const mestre=()=>!!mesa()?.isGm?.();
@@ -273,7 +274,7 @@
   const nine=(x,y,on)=>{const o=[[x,y]];if(on)for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)if(i||j)o.push([x+i,y+j]);return o;};
   const front=()=>{const p=W().pos,d=BD.DIRS[p.face];return [p.x+d[0],p.y+d[1]];};
   const inMap=(m,x,y)=>x>=0&&y>=0&&x<m.w&&y<m.h;
-  function canTill(x,y){const m=W().cur,k=y*m.w+x;if(!inMap(m,x,y)||m.solid[k]||m.keep[k]||m.warps.has(k)||m.stair[k]||cell(x,y)&&cell(x,y).t!=="x")return false;return isOut(m)?(m.mat[k]===6&&x>4&&y>4&&x<m.w-5&&y<m.h-5):m.mat[k]===3;}
+  function canTill(x,y){const m=W().cur,k=y*m.w+x;if(!inMap(m,x,y)||m.solid[k]||m.keep[k]||m.warps.has(k)||m.stair[k]||cell(x,y)&&cell(x,y).t!=="x")return false;return isOut(m)?(m.mat[k]===6&&x>4&&y>4&&x<m.w-5&&y<m.h-5):inGlass()&&m.mat[k]===3;}
   /* a peça que está na mão, já com giro, tamanho e cor */
   const texOf=k=>k==="o_pool"?"pt_o_agua0":"pt_"+k+(PS.TIPO[k]?.fr?"0":""),zOf=k=>BUILD[k]?.cov?ui.size:BUILD[k]?.sz?ui.sz[k]||1:0;
   const neu=()=>{const k=ui.build,b=BUILD[k],v={t:b.path?"p":"o",o:k};if(b.sz)v.z=zOf(k);if(b.cov&&ui.size)v.z=ui.size;if(b.r&&ui.rot[k])v.r=ui.rot[k];if(b.col&&hexOf(ui.cols[k])&&ui.cols[k]!==b.col)v.c=ui.cols[k];return v;};
