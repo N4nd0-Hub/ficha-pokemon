@@ -46,7 +46,10 @@
     if(i>=0){pisei.splice(i,1);pisei.push(k);return false;}
     pisei.push(k);if(pisei.length>40)pisei.shift();return true;
   }
-  function onStep(team,cost){
+  /* Bolsa de Ovo (Mochila): cada passo vale por dois e o tempo ruim não atrapalha. Sem ela, chuva, neve e areia esfriam o ovo: meio passo */
+  const temBolsa=()=>{try{return (window.hhItemsUI?.ownedQty?.("bolsa-de-ovo")||0)>0;}catch(e){return false;}};
+  const passoOvo=(bolsa,wx)=>bolsa?2:/^(rain|snow|sand)$/.test(wx||"")?.5:1;
+  function onStep(team,cost,wx){
     stepAcc++;
     if(stepAcc%5===0)team.forEach(p=>addHappy(p,1,"walk"));
     const msgs=[];
@@ -54,7 +57,7 @@
     const d=daycare();
     if(d.ids.length===2&&d.ok&&!d.egg){d.steps=(d.steps||0)+1;if(d.steps>=25){d.steps=0;d.egg=d.baby;msgs.push({kind:"egg-ready"});}}
     // ovos chocando
-    for(const e of eggs()){e.steps=(e.steps||0)+1;if(e.steps>=e.need&&!e.hatching){e.hatching=true;msgs.push({kind:"hatch",egg:e});}}
+    const v=passoOvo(eggs().length&&temBolsa(),wx);for(const e of eggs()){e.steps=(e.steps||0)+v;if(e.steps>=e.need&&!e.hatching){e.hatching=true;msgs.push({kind:"hatch",egg:e});}}
     return msgs;
   }
   function onBattle(team,teamHp,won){
@@ -228,7 +231,7 @@
   }
   async function hatch(egg){
     if(!eggs().includes(egg))return null;const from=egg.from?.length?egg.from.join(" e "):"";
-    const p=await birth(egg.species,{gm:egg.gm,lucky:egg.lucky,note:`Nasceu de um ovo${from?` (pais: ${from})`:""}.`,title:"Nasceu!",text:`Saiu do ovo depois de ${egg.steps} passos${from?`. Pais: ${from}`:""}.`});
+    const p=await birth(egg.species,{gm:egg.gm,lucky:egg.lucky,note:`Nasceu de um ovo${from?` (pais: ${from})`:""}.`,title:"Nasceu!",text:`Saiu do ovo depois de ${Math.floor(egg.steps)} passos${from?`. Pais: ${from}`:""}.`});
     if(!p){egg.hatching=false;return null;}
     T().eggs=eggs().filter(x=>x!==egg);save();return p;
   }
@@ -241,7 +244,7 @@
       <div class="lf7-pair">${slot(0)}<i>${d.ok?"♥":"·"}</i>${slot(1)}</div>
       <p class="lf7-why ${d.ok?"ok":""}">${d.ids.length<2?"Deixe dois Pokémon do PC. Se combinarem, aparece um ovo depois de alguns passos na exploração. Dentro de prédios e andando em círculos não conta.":esc(d.why||"Conferindo…")}${d.ok&&!d.egg?` · ${d.steps||0}/25 passos`:""}</p>
       ${d.egg?`<button type="button" class="ex7-btn primary" data-ex="life" data-v="egg">🥚 Pegar o ovo</button>`:""}
-      ${E.length?`<ul class="lf7-eggs">${E.map(e=>`<li><span class="lf7-egg" style="--p:${Math.round(100*Math.min(1,e.steps/e.need))}%"></span><span><b>Ovo${e.from?.length?` de ${esc(e.from[0])}`:""}</b><small>${e.steps>=e.need*.8?"Está se mexendo!":e.steps>=e.need*.4?"Faz barulhinhos às vezes.":"Ainda vai demorar."} ${e.steps}/${e.need} passos</small></span></li>`).join("")}</ul>`:""}
+      ${E.length?`<ul class="lf7-eggs">${E.map(e=>`<li><span class="lf7-egg" style="--p:${Math.round(100*Math.min(1,e.steps/e.need))}%"></span><span><b>Ovo${e.from?.length?` de ${esc(e.from[0])}`:""}</b><small>${e.steps>=e.need*.8?"Está se mexendo!":e.steps>=e.need*.4?"Faz barulhinhos às vezes.":"Ainda vai demorar."} ${Math.floor(e.steps)}/${e.need} passos</small></span></li>`).join("")}</ul><p class="lf7-why">${temBolsa()?"Bolsa de Ovo: cada passo vale por dois, em qualquer clima.":"Na chuva, na neve e na areia o ovo esfria: cada passo vale metade. A Bolsa de Ovo resolve."}</p>`:""}
     </section>`;
   }
   async function handle(v){
@@ -253,6 +256,6 @@
   /* ---------------- ligar ---------------- */
   function boot(){hookSave();try{watch();}catch(e){}renderCard();}
   ["hh:render","hh:pokemonchange"].forEach(ev=>document.addEventListener(ev,()=>{try{renderCard();}catch(e){}}));
-  window.hhLife={addHappy,addEntry,onStep,passoVale,onBattle,daycareHtml,handle,hatch,birth,eggs,daycare,checkPair,BOND,openDiary};
+  window.hhLife={addHappy,addEntry,onStep,passoVale,passoOvo,temBolsa,onBattle,daycareHtml,handle,hatch,birth,eggs,daycare,checkPair,BOND,openDiary};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(boot,500));else setTimeout(boot,500);
 })();
