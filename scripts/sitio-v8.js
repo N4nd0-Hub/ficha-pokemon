@@ -51,7 +51,7 @@
   const OUT={sitio:"s","sitio-oeste":"w","sitio-norte":"n","sitio-leste":"l","sitio-sul":"u"},OUTM=Object.fromEntries(Object.entries(OUT).map(([k,v])=>[v,k])),isOut=m=>!!OUT[m?.id],LK=SM.LK,lotOf=id=>/^sitio-estufa-(\d)$/.exec(id||"")?.[1],mapOf=k=>k[0]==="e"?{id:"sitio-estufa",wetAll:1}:LK.includes(k[0])?{id:"sitio-estufa-"+LK.indexOf(k[0]),wetAll:1}:{id:OUTM[k[0]]},inGlass=()=>/^sitio-estufa/.test(W().cur?.id||"");
   const PR=k=>A()?.pr?.(k)||0;
   /* cada mapa tem a sua gaveta; mapa sem plantação (Arkadora, casas, Toca) fica em "-", sempre vazia */
-  const px_=m=>OUT[m.id]||(lotOf(m.id)!=null?LK[lotOf(m.id)]:"")||({"sitio-mina":"g","sitio-estufa":"e"})[m.id]||"-",key=(x,y,m=CM||W().cur)=>`${px_(m)}:${x},${y}`,cell=(x,y)=>S.cells[key(x,y)];
+  const px_=m=>OUT[m.id]||(lotOf(m.id)!=null?LK[lotOf(m.id)]:"")||({"sitio-mina":"g","sitio-estufa":"e"})[m.id]||"-",key=(x,y,m=CM||W().cur)=>`${px_(m)}:${x},${y}`,cell=(x,y)=>{const v=S.cells[key(x,y)];return v?.t==="p"&&typeof v.o==="number"?undefined:v;};/* "p" com número é sobra de planta tirada com a Pá: conta como terra livre */
   const gm=()=>!mesa()?.joined?.()&&!!mesa()?.isGm?.();
   /* o Mestre manda na horta mesmo quando está na mesa com uma ficha */
   const mestre=()=>!!mesa()?.isGm?.();
@@ -435,7 +435,7 @@
   }
   /* quadrado limpo: sem isto, a pedra ou o tronco que existia ali antes voltaria. O dia evita mato novo hoje */
   const bare=()=>isOut(W().cur)?{t:"x",d:dayN()}:null;
-  function remove(x,y){const r=removable(x,y);if(!r)return;const [a,b,v]=r,c=v.t==="m"?BUILD[v.k]?.c||{pinha:1}:v.t==="o"||v.t==="p"?costOf(v):{};W().swing(ui.tool==="martelo"?"martelo":"pa",()=>{if(cell(a,b)!==v)return;noise(v.t==="o"?"wood":"dirt");dust(x,y,DUST.dirt);change({[key(a,b)]:v.t!=="p"&&v.u?{t:"p",o:v.u}:bare()},Object.keys(c).length?{...c}:null).then(ok=>{if(ok){let n=0;for(const q in c)pop(a,b,q,c[q],n++-.5);}hud();});});}
+  function remove(x,y){const r=removable(x,y);if(!r)return;const [a,b,v]=r,c=v.t==="m"?BUILD[v.k]?.c||{pinha:1}:v.t==="o"||v.t==="p"?costOf(v):{};W().swing(ui.tool==="martelo"?"martelo":"pa",()=>{if(cell(a,b)!==v)return;noise(v.t==="o"?"wood":"dirt");dust(x,y,DUST.dirt);change({[key(a,b)]:v.t==="o"&&v.u?{t:"p",o:v.u}:bare()},Object.keys(c).length?{...c}:null).then(ok=>{if(ok){let n=0;for(const q in c)pop(a,b,q,c[q],n++-.5);}hud();});});}
   /* ---------- Mestre: a Pá também demole plantação viva, num quadrado, em 3 × 3 ou no canteiro inteiro ---------- */
   const ehHorta=v=>v?.t==="c"||v?.t==="q",demoOn=()=>ui.tool==="pa"&&mestre()&&(isOut(W().cur)||inGlass());
   function demoAlvo(x,y){
