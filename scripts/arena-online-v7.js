@@ -67,8 +67,10 @@
   function qdPreview(v,mine,move,power,target,gim={}){
     try{
       const foe=target&&v.sides[target]?target:(baseOf(mine)==="p1"?"p2":"p1");
-      const A=B.teams[baseOf(mine)][v.sides[mine].active],D=B.teams[baseOf(foe)][v.sides[foe].active];
+      let A=B.teams[baseOf(mine)][v.sides[mine].active];const D=B.teams[baseOf(foe)][v.sides[foe].active];
       if(!A||!D||!power)return null;
+      // Mega marcada para este turno: a conta já usa os tipos, os atributos e a Ability dela
+      if(gim.mega)A={...A,types:gim.mega.types?.length?gim.mega.types:A.types,stats:{...A.stats,...gim.mega.stats},ability:gim.mega.ability||A.ability,abil:gim.mega.ability?window.hhArenaRules?.parseAbility?.(gim.mega.ability,gim.mega.abilityText||""):A.abil};
       const solta=/^knock[ -]off$/i.test(move.name||"")&&!gim.z&&!v.sides[foe].itemGone&&!!window.hhArenaRules?.tiravel(D.item);if(solta)power*=2;
       const pf=gim.z?0:window.hhArenaRules?.forcaPct?.(A.abil,move,normalizeTypeName(move.type))||0;if(pf)power=Math.round(power*(1+pf/100));
       const phys=String(move.category||"").toLowerCase()==="physical";
@@ -78,7 +80,7 @@
       const hs=window.hhArenaRules?.highStat||(()=>0);
       const oq=qualityOf(atk),dq=qualityOf(def),gap=oq-dq;
       const dk0=v.domain?.kind||"",dn=baseOf(v.domain?.side)===baseOf(mine),DT=(D.types||[]).map(normalizeTypeName).filter(Boolean),dt=window.hhArenaRules?.domainTypes?.(dk0,normalizeTypeName(move.type),DT,dn)||DT;
-      const t2=gim.z?"":window.hhArenaRules?.tipo2?.(move,A.abil?.name||A.ability)||"",cru=(DT.length&&!dt.length?1:defensiveMultiplier(normalizeTypeName(move.type),dt))*(t2&&DT.length?defensiveMultiplier(t2,DT):1),lente=!!A.abil?.tinted&&cru>0&&cru<1,mult=lente?Math.min(1,cru*2):cru;
+      const t2=gim.z?"":window.hhArenaRules?.tipo2?.(move,A.abil?.name||A.ability)||"",cru=(DT.length&&!dt.length?1:defensiveMultiplier(normalizeTypeName(move.type),dt))*(t2&&DT.length?defensiveMultiplier(t2,DT):1),inteira=cru>0&&cru<1&&!!window.hhArenaRules?.semResist?.(A.abil,{...move,type:normalizeTypeName(move.type)}),lente=inteira||!!A.abil?.tinted&&cru>0&&cru<1,mult=inteira?1:lente?Math.min(1,cru*2):cru;
       if(mult===0)return {label:"imune",title:"O alvo é imune a esse tipo"};
       if(D.abil?.wonder&&!A.abil?.breakImmune&&mult<=1&&!/^struggle$/i.test(move.name||""))return {label:"imune",title:`${D.abil.name}: só golpe super efetivo causa dano`};
       // vários acertos: 2–5 vira 3 fixos (5 no crítico natural), Power somado
@@ -95,7 +97,7 @@
       // Forge Belly / Kiln Shell: o dado a mais também aparece no botão
       if(A.abil?.shell&&!phys){const x=A.abil.dmgBoost.find(q=>q.cond.types.includes(mt)),h=v.sides[mine].team[v.sides[mine].active];if(x&&!(x.cond.overHalf&&h.hp*2<=h.maxHp))n+=x.dice;}
       const label=qd.split("+").map(x=>`${n}${x}`).join("+")+(hits>1?` ×${hits}`:"");
-      return {label,qd,mult,title:`QD ${qd}: Q${oq} do seu ${phys?"ATK":"SP.ATK"} contra Q${dq} da ${phys?"DEF":"SP.DEF"} do alvo · ${n} dado${n>1?"s":""} de Poder${solta?" (alvo com item: Power ×2)":""}${pf?` (${A.abil.name}: +${pf}% de Power)`:""}${ag?` · ${A.abil.name} +${ag} dados`:""}${mult>=4?" (×4: +2 dados e +2 degraus)":mult>1?" (×2: +1 dado e +1 degrau)":mult<=.25?" (×¼: −2 dados e −2 degraus)":mult<1?" (×½: −1 dado e −1 degrau)":""}${lente?` · ${A.abil.name}: ignora uma resistência`:""}${stab+st2?` · STAB +${stab+st2} dado${stab+st2>1?"s":""}`:""}${hs(atk)?` · atributo alto +${hs(atk)} fixo`:""}${hs(def)?` · defesa alta do alvo −${hs(def)} fixo`:""}${hits>1?` · ${hits} acertos, cada um rola o próprio dano (2–5 = 3 fixos, 5 no Crítico Natural)`:""}`};
+      return {label,qd,mult,title:`QD ${qd}: Q${oq} do seu ${phys?"ATK":"SP.ATK"} contra Q${dq} da ${phys?"DEF":"SP.DEF"} do alvo · ${n} dado${n>1?"s":""} de Poder${solta?" (alvo com item: Power ×2)":""}${pf?` (${A.abil.name}: +${pf}% de Power)`:""}${ag?` · ${A.abil.name} +${ag} dados`:""}${mult>=4?" (×4: +2 dados e +2 degraus)":mult>1?" (×2: +1 dado e +1 degrau)":mult<=.25?" (×¼: −2 dados e −2 degraus)":mult<1?" (×½: −1 dado e −1 degrau)":""}${lente?` · ${A.abil.name}: ignora ${inteira?"a resistência do alvo":"uma resistência"}`:""}${stab+st2?` · STAB +${stab+st2} dado${stab+st2>1?"s":""}`:""}${hs(atk)?` · atributo alto +${hs(atk)} fixo`:""}${hs(def)?` · defesa alta do alvo −${hs(def)} fixo`:""}${hits>1?` · ${hits} acertos, cada um rola o próprio dano (2–5 = 3 fixos, 5 no Crítico Natural)`:""}`};
     }catch(e){return null;}
   }
   let people={},chat=[],outgoing=null,incoming=null,myTeamCache=null;
@@ -367,7 +369,7 @@
       let gimmick=null;try{gimmick=await gimmicksOf(p0,{...p,megaNow});}catch(e){}
       const moves=(p.moves||[]).filter(m=>m.active&&!(typeof isMoveLevelLocked==="function"&&isMoveLevelLocked(m,p0))).slice(0,5)
         .map(m=>({name:m.name,type:normalizeTypeName(m.type)||"Normal",category:m.category||"Status",power:Number(m.power||0),
-          accuracy:m.alwaysHits||m.accuracy==null||m.accuracy===""?null:Number(m.accuracy),alwaysHits:!!m.alwaysHits,desc:String(m.description||"").slice(0,900),...(Number(m.effectChance)>0?{effectChance:Number(m.effectChance)}:{}),...(m.mechanic?{mechanic:m.mechanic}:{}),...(Number(m.priority)?{priority:Number(m.priority)}:{})}));
+          accuracy:m.alwaysHits||m.accuracy==null||m.accuracy===""?null:Number(m.accuracy),alwaysHits:!!m.alwaysHits,desc:String(m.description||"").slice(0,900),...(Number(m.effectChance)>0?{effectChance:Number(m.effectChance)}:{}),...(m.tags?.length?{tags:m.tags.slice(0,12).map(x=>String(x).slice(0,40))}:{}),...(m.mechanic?{mechanic:m.mechanic}:{}),...(Number(m.priority)?{priority:Number(m.priority)}:{})}));
       out.push({name:p.name||"Pokémon",level:Number(p.level||1),types:[normalizeTypeName(p.type1),normalizeTypeName(p.type2)].filter(Boolean),
         stats:{hp:Number(p.stats?.hp||0),atk:Number(p.stats?.atk||0),def:Number(p.stats?.def||0),spa:Number(p.stats?.spa||0),spd:Number(p.stats?.spd||0),spe:Number(p.stats?.spe||0)},
         maxHp:Math.max(1,Number(p.maxHp||p.stats?.hp||1)),ability:p.abilityName||"",abilityText:String(p.abilityText||"").slice(0,900),img:await compactImage(p===p0?displayPokemonImage(p,{form:false}):(p.imageUrl||displayPokemonImage(p0,{form:false}))),
@@ -2173,8 +2175,8 @@
         const golpes=mustSwitch||s.forced?[]:mon.moves.map((m0,i)=>{const m=zOn&&engine.zMoveOk(mon,m0,g.z)?m0:(window.hhArenaRules?.convertMove?.(m0,mon.abil,normT(m0.type))||m0),zOk=zOn&&engine.zMoveOk(mon,m,g.z),st=String(m.category).toLowerCase()==="status";
           const rb=isRevival(m),rbOff=rb&&(s.revivalUsed||!downOf(mine).length),cu=s.curas?.[i],preso=(s.lock!=null&&s.lock!==i)||(s.encore!=null&&s.encore!==i)||s.disable===i||(s.taunt>0&&st),semCura=cu===0&&s.lock==null&&s.encore==null,locked=preso||rbOff||semCura;
           const zp=zOk?engine.zPower(m.power):0;let pv=0;if(B.state&&!zOk&&!st)try{pv=engine.previa(B.state,B.cur,tgt||"",m).power;}catch(e){}
-          const pw=pv||Number(m.power)||0,q=pw?qdPreview(v,B.cur,m,zOk?zp:Math.round(pw*(1+(m.convPct||0)/100)),tgt||undefined,{z:zOk,tera:sel.gimmick==="tera"?g.tera:""}):null,sp=D?engine.spreadKind?.(m.name,m,v.domain):"";
-          return {i,nome:m.name,tipo:normT(m.type),cat:m.category||"Status",desc:m.desc,q,acc:m.accuracy,poder:zOk?zp:pw?Math.round(pw):0,z:zOk,cor:typeColor(m.type),esc:typeDark(m.type),conv:m.conv==="pixilate"?"Pixilate":"",stab:!!q&&/STAB/.test(q.title||""),
+          const pw=pv||Number(m.power)||0,q=pw?qdPreview(v,B.cur,m,zOk?zp:Math.round(pw*(1+(m.convPct||0)/100)),tgt||undefined,{z:zOk,tera:sel.gimmick==="tera"?g.tera:"",mega:sel.gimmick==="mega"?g.mega[sel.form||0]||null:null}):null,sp=D?engine.spreadKind?.(m.name,m,v.domain):"";
+          return {i,marcas:zOk?[]:window.hhMarcas?.nomes(m)||[],nome:m.name,tipo:normT(m.type),cat:m.category||"Status",desc:m.desc,q,acc:m.accuracy,poder:zOk?zp:pw?Math.round(pw):0,z:zOk,cor:typeColor(m.type),esc:typeDark(m.type),conv:m.conv==="pixilate"?"Pixilate":"",stab:!!q&&/STAB/.test(q.title||""),
             off:(zOn&&!zOk)||locked,porque:rbOff?(s.revivalUsed?"Revival Blessing já foi usado nesta batalha.":"Ninguém do time desmaiou."):semCura?"Os usos deste golpe de cura acabaram nesta batalha.":preso?"Bloqueado (Choice, Encore, Disable ou Taunt).":zOn&&!zOk?`Só golpes ${g.z} viram Z-Move.`:"",
             cura:cu!=null?[cu,window.hhArenaRules.curaUsos(m)]:null,selo:sp?sp==="all"?"TODOS":"2 ALVOS":""};});
         const P=window.hhPainel,junto=[],gasta=[],livre=!mustSwitch&&!s.forced;

@@ -265,6 +265,7 @@
           return (sc?`<span title="Na Arena: calculado na hora com o valor atual em batalha"><small>ESCALA</small><b>${esc(sc)}</b></span>`:"")+(lab?`<span title="${esc(tip)}"><small>MECÂNICA</small><b>${esc(lab)}</b></span>`:"")+(fx.priority?`<span><small>PRIORIDADE</small><b>${fx.priority>0?"+":""}${fx.priority}</b></span>`:"");}catch(e){return "";}})()}
         ${bonus&&!window.hhDamageMatrix?.enabled()?`<span><small>BÔNUS</small><b>${esc(bonus)}</b></span>`:""}
       </div>
+      ${window.hhMarcas?.selos({...m0,description:m0.description||""})||""}
       <p class="sum-dialog mv8-desc">${esc(desc||"Sem descrição registrada.")}${Number(m.effectChance)>0?` <em>(Efeito ${Number(m.effectChance)}%)</em>`:""}</p>
       ${m.conv?`<p class="mv8-note">✦ ${esc(m.convBy)}: ${esc(m.convFrom)} virou ${esc(m.type)}${m.convPower>0?`, Power ${Number(m.power)} → ${m.convPower}`:""}.</p>`:""}
       ${stab?`<p class="mv8-note">✦ Mesmo tipo do Pokémon: este golpe recebe o bônus de STAB.</p>`:""}`;

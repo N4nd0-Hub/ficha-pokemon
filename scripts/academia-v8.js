@@ -36,7 +36,7 @@
     /* já aprendeu por outro caminho (no Arquivo da ficha): a vaga fica livre */
     const gone=q=>{const p=localMon(q);return !!p&&(q.k==="abil"?knows(p,q.w):(p.moves||[]).some(m=>same(m.name,q.w)));};
     /* a ficha deste aparelho pode não ter o treino: o que o golpe faz vai junto com a vaga */
-    const pack=m=>({category:m.category||"Status",power:Number(m.power||0),powerLabel:m.powerLabel||"",accuracy:Number(m.accuracy||0),accuracyLabel:m.accuracyLabel||"",alwaysHits:!!m.alwaysHits,effectChance:Number(m.effectChance||0),description:String(m.description||"").slice(0,700),source:m.source||""});
+    const pack=m=>({category:m.category||"Status",power:Number(m.power||0),powerLabel:m.powerLabel||"",accuracy:Number(m.accuracy||0),accuracyLabel:m.accuracyLabel||"",alwaysHits:!!m.alwaysHits,effectChance:Number(m.effectChance||0),description:String(m.description||"").slice(0,700),source:m.source||"",...(m.tags?.length?{tags:m.tags.slice(0,12)}:{})});
     function give(p,q,n){if(q.k==="abil"){p.abilTrain=p.abilTrain&&typeof p.abilTrain==="object"?p.abilTrain:{};p.abilTrain[q.w]=q.got;return;}const t=entry(p,q);if(t)t.successes=Math.min(Number(t.required||5),Number(t.successes||0)+n);}
     function finish(p,q){
       if(q.k!=="abil"){p.trainingMoves=Array.isArray(p.trainingMoves)?p.trainingMoves:[];p.moves=Array.isArray(p.moves)?p.moves:[];const t=entry(p,q)||{id:q.tid,name:q.w,elementType:q.ty,...(q.m||{})};window.hhArchive.learn(p,t,1);}

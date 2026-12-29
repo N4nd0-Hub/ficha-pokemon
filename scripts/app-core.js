@@ -3470,6 +3470,8 @@ function applyMoveDataToForm(move,target){
     learnRule:move.learnRule||""
   };
   const text=(move.description||"")+moveLookupExtraText(move);
+  try{window.hhMarcas?.poe(target,move.tags);}catch(e){}
+  setTimeout(()=>window.hhMarcas?.atualiza?.(target),0);
   if(target==="training"){
     setVal("trainingMoveName",move.name);setVal("trainingElementType",move.type);
     setVal("trainingCategory",move.category);setVal("trainingPower",move.power);
@@ -10546,7 +10548,7 @@ function addTrainingMove(){
     effectChance,
     description,
     source:meta.source||"",
-    tags:[...(meta.tags||[])],
+    tags:window.hhMarcas?.ler("training",meta.tags||[])||[...(meta.tags||[])],
     learnableBy:[...(meta.learnableBy||[])],
     learnRule:meta.learnRule||"",
     trainingType:type,
@@ -10554,7 +10556,7 @@ function addTrainingMove(){
     required,
     active:false
   });
-  moveLookupMeta.training=null;
+  moveLookupMeta.training=null;window.hhMarcas?.poe("training",[]);
 
   document.getElementById("trainingMoveName").value="";
   document.getElementById("trainingElementType").value="";
@@ -11934,7 +11936,7 @@ function makeMoveCard(m,activeView){
               ?`<span class="tag future-level-tag combat-detail-tag">🔒 Requer Lv. ${Number(m.learnLevel||0)}</span>`
               :'<span class="tag available-level-tag combat-detail-tag">✓ Disponível</span>'
             :""}
-          ${(m.tags||[]).slice(0,3).map(tag=>`<span class="tag combat-detail-tag">${esc(tag)}</span>`).join("")}
+          ${[...(window.hhMarcas?.nomes(m)||[]),...(window.hhMarcas?.resto(m.tags)||m.tags||[])].slice(0,4).map(tag=>`<span class="tag combat-detail-tag">${esc(tag)}</span>`).join("")}
           ${Number(m.effectChance||0)>0?`<span class="tag effect-chance-tag">Efeito ${Number(m.effectChance||0)}%</span>`:""}
         </div>
         ${description?`<div class="move-description">${esc(description)}</div>`:""}
@@ -12019,6 +12021,7 @@ function openMoveEditModal(moveId){
   setVal("editMoveDescription",translateMoveEffectPt(m.description||""));
   setVal("editMoveMechanic",m.mechanic||"");
   setVal("editMovePriority",String(Number(m.priority||0)));
+  window.hhMarcas?.poe("edit",m.tags);
 
   document.getElementById("moveEditModal").classList.add("open");
 }
@@ -12049,6 +12052,7 @@ function saveMoveEdit(){
   m.description=document.getElementById("editMoveDescription").value.trim();
   {const mm=document.getElementById("editMoveMechanic")?.value||"";if(mm)m.mechanic=mm;else delete m.mechanic;
    const mp=Number(document.getElementById("editMovePriority")?.value||0);if(mp)m.priority=mp;else delete m.priority;}
+  if(window.hhMarcas)m.tags=window.hhMarcas.ler("edit",m.tags);
 
   document.getElementById("moveEditModal").classList.remove("open");
   renderMoves();
@@ -12074,7 +12078,7 @@ function addMove(){
     ...(document.getElementById("moveMechanic")?.value?{mechanic:document.getElementById("moveMechanic").value}:{}),
     ...(Number(document.getElementById("movePriority")?.value||0)?{priority:Number(document.getElementById("movePriority").value)}:{}),
     source:meta.source||"",
-    tags:[...(meta.tags||[])],
+    tags:window.hhMarcas?.ler("memory",meta.tags||[])||[...(meta.tags||[])],
     learnableBy:[...(meta.learnableBy||[])],
     learnRule:meta.learnRule||"",
     active:false
@@ -12084,6 +12088,7 @@ function addMove(){
   document.getElementById("moveEffectChance").value=0;
   document.getElementById("moveDescription").value="";
   {const mm=document.getElementById("moveMechanic");if(mm)mm.value="";const mp=document.getElementById("movePriority");if(mp)mp.value="0";}
+  window.hhMarcas?.poe("memory",[]);
   renderMoves();debouncedSave();
 }
 function openManualPokemonModal(){

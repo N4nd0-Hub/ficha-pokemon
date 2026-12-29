@@ -296,6 +296,42 @@
   const DOS_LIDERES={"royal decree":{},"magical terrain":{},"tectonic ruin":{},biorelay:{},"high noon burst":{hits:{min:2,max:6}},"mossy barrier":{priority:2},
     /* time do Sunny */ "echo resonance":{sound:true},"tectonic shell":{},"calm current":{},"aqua shuriken final form":{priority:1},"sweet contempt":{},
     /* Skordragon: o Toxic que o alvo já tem soma no dano (no motor) */ "tyrant stinger":{status:[{who:"foe",st:"tox",chance:100}]}};
+  /* ---------- categorias do golpe: contato, soco, corte… ----------
+     Vêm do registro oficial; num golpe da mesa, do nome. A lista "tags" do golpe manda em tudo: "Corte" liga, "Sem corte" desliga. */
+  const MARCAS=[["contato","Contato"],["soco","Soco"],["corte","Corte"],["mordida","Mordida"],["som","Som"],["pulso","Pulso"],["vento","Vento"],["danca","Dança"],["bola","Bola e bomba"],["po","Pó"]];
+  const MARCA_L={soco:"comet punch|mega punch|fire punch|ice punch|thunder punch|dizzy punch|mach punch|dynamic punch|focus punch|meteor mash|shadow punch|sky uppercut|hammer arm|drain punch|bullet punch|power up punch|ice hammer|plasma fists|double iron bash|wicked blow|surging strikes|jet punch|headlong rush|rage fist",
+    mordida:"bite|hyper fang|crunch|poison fang|thunder fang|ice fang|fire fang|psychic fangs|jaw lock|fishious rend",
+    corte:"aerial ace|air cutter|air slash|aqua cutter|behemoth blade|bitter blade|ceaseless edge|cross poison|cut|fury cutter|kowtow cleave|leaf blade|mighty cleave|night slash|population bomb|psyblade|psycho cut|razor leaf|razor shell|sacred sword|secret sword|slash|solar blade|stone axe|tachyon cutter|x scissor",
+    som:"growl|roar|sing|supersonic|screech|snore|perish song|heal bell|uproar|hyper voice|metal sound|grass whistle|howl|bug buzz|chatter|round|echoed voice|relic song|snarl|noble roar|disarming voice|parting shot|boomburst|confide|sparkling aria|clanging scales|clangorous soulblaze|clangorous soul|overdrive|eerie spell|torch song|alluring voice|psychic noise",
+    pulso:"water pulse|aura sphere|dark pulse|dragon pulse|heal pulse|origin pulse|terrain pulse",
+    vento:"air cutter|bleakwind storm|blizzard|fairy wind|gust|heat wave|hurricane|icy wind|petal blizzard|sandsear storm|sandstorm|springtide storm|tailwind|twister|whirlwind|wildbolt storm",
+    danca:"swords dance|petal dance|feather dance|teeter dance|dragon dance|lunar dance|quiver dance|fiery dance|revelation dance|clangorous soul|aqua step|victory dance",
+    bola:"egg bomb|barrage|sludge bomb|octazooka|zap cannon|shadow ball|mist ball|ice ball|weather ball|bullet seed|rock blast|gyro ball|aura sphere|seed bomb|focus blast|energy ball|mud bomb|rock wrecker|magnet bomb|electro ball|acid spray|searing shot|pollen puff|beak blast|pyro ball|syrup bomb",
+    po:"poison powder|stun spore|sleep powder|spore|cotton spore|rage powder|powder|magic powder"};
+  const MARCA_E={soco:"sucker punch",mordida:"super fang|bug bite",corte:"razor wind|swords dance|precipice blades|behemoth bash",som:"roar of time",pulso:"eerie impulse|aura wheel",vento:"razor wind|silver wind|leaf storm|magma storm|ominous wind|storm throw|diamond storm|splintered stormshards|max hailstorm|max wyrmwind|max mindstorm|tera starstorm",danca:"rain dance",bola:"spike cannon|hydro cannon|flash cannon|seed flare|fleur cannon|dynamax cannon|astral barrage|barb barrage|population bomb|armor cannon",po:"powder snow"};
+  const MARCA_RX={soco:/punch|\bfists?\b/,mordida:/\bbite\b|\bfangs?\b|crunch|\bjaws?\b|chomp/,corte:/slash|\bcut\b|blade|\bswords?\b|scissor|razor|cutter|cleave|\baxe\b|tachyon|behemoth/,som:/\bsound|\bsong\b|\bvoice\b|\bnoise\b|snarl|uproar|howl|\broar\b|scream|screech|boomburst|chatter/,pulso:/\bpulse\b|\baura\b/,vento:/\bgust\b|\bwind\b|storm\b|hurricane|heat wave|twister|blizzard|tornado/,danca:/\bdance\b/,bola:/\bballs?\b|\bbombs?\b|cannon|barrage|\bbullet seed\b/,po:/powder|spore/};
+  const plano=s=>key(s).replace(/['-]/g," ").replace(/\s+/g," ").trim(),conj=s=>new Set(s.split("|"));for(const o of [MARCA_L,MARCA_E])for(const k in o)o[k]=conj(o[k]);
+  const SEM_CONTATO=conj("pay day|poison sting|twineedle|pin missile|razor leaf|rock throw|earthquake|fissure|self destruct|egg bomb|bone club|spike cannon|barrage|sky attack|explosion|bonemerang|rock slide|bone rush|present|sacred fire|magnitude|beat up|secret power|rock tomb|sand tomb|bullet seed|icicle spear|rock blast|natural gift|feint|metal burst|fling|seed bomb|ice shard|psycho cut|rock wrecker|gunk shot|magnet bomb|stone edge|attack order|smack down|bulldoze|freeze shock|icicle crash|fusion bolt|petal blizzard|diamond storm|thousand arrows|thousand waves|lands wrath|precipice blades|hyperspace fury|spirit shackle|leafage|beak blast|shadow bone|sappy seed|dragon darts|drum beating|pyro ball|aura wheel|grav apple|meteor assault|scale shot|poltergeist|glacial lance|raging fury|mountain gale|barb barrage|triple arrows|last respects|order up|salt cure|flower trick|gigaton hammer|aqua cutter|blazing torque|wicked torque|noxious torque|combat torque|magical torque|ivy cudgel"),CONTATO_ESP=conj("petal dance|trump card|wring out|grass knot|draining kiss|infestation|electro drift");
+  const MARCA_P={contato:"contato(?: fisico)?|contact",soco:"soco|punho|punch",corte:"corte|cortantes?|laminas?|slicing",mordida:"mordida|bite|biting",som:"som|sonor[oa]|sound",pulso:"pulso|pulse|aura",vento:"vento|wind",danca:"danca|dance",bola:"bola e bomba|bola|bomba|ball|bomb|projetil|bola ou bomba",po:"po|powder"};
+  const marcaDe=t=>{const x=plano(String(t).split("/")[0]).replace(/^(?:tambem )?de /,""),n=/^(?:sem|nao faz|nao e de|nao e) /.exec(x),y=n?x.slice(n[0].length):x;for(const [k] of MARCAS)if(new RegExp("^(?:"+MARCA_P[k]+")$").test(y))return [k,!n];return null;};
+  /* "É um golpe de corte.", "Não faz contato.": a descrição também diz a categoria */
+  const fraseMarca=q=>{const t=String(q||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[.!]\s*$/,"").split(":")[0].trim(),so=/^[a-z ,]+$/.test(t)&&t.split(/,| e (?!bomba)/).map(marcaDe);if(so&&so.length&&so.every(Boolean))return so;
+    const m=/^(?:(?:este|esse|o) (?:golpe|move|ataque) )?(?:tambem )?(nao )?(?:e|faz|conta como|e considerado|considerado)(?: tambem)?(?: um| uma)?(?: (?:golpe|move|ataque))?(?: de| do tipo)? ([a-z ,]+?)$/.exec(t);if(!m)return null;const L=m[2].split(/,| e (?!bomba)/).map(marcaDe);return L.length&&L.every(Boolean)?L.map(([k,v])=>[k,v&&!m[1]]):null;};
+  const MC=new Map();
+  function marcas(move){
+    if(!move)return new Set();const cat=String(move.category||"").toLowerCase(),nome=plano(canon(move.zBase||move.name)),txt=String(move.desc||move.description||move.text||""),ck=[nome,cat,move.zBase?1:0,(move.tags||[]).join(","),txt].join("\u0001");
+    const g=MC.get(ck);if(g)return g;const o=new Set(),st=cat==="status",liga=(k,v)=>v?o.add(k):o.delete(k);
+    if(!st&&(cat==="physical"?!SEM_CONTATO.has(nome)||!!move.zBase:CONTATO_ESP.has(nome)&&!move.zBase))o.add("contato");
+    if(!move.zBase){
+      for(const k in MARCA_L)if(MARCA_L[k].has(nome)||MARCA_RX[k].test(nome)&&!MARCA_E[k].has(nome))o.add(k);
+      const t=txt.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+      if(/\bmove de som\b/.test(t))o.add("som");
+      for(const q of t.split(/[.;\n]+/))(fraseMarca(q)||[]).forEach(([k,v])=>liga(k,v));
+      for(const x of move.tags||[]){const m=marcaDe(x);if(m)liga(m[0],m[1]);}
+    }
+    if(MC.size>900)MC.clear();MC.set(ck,o);return o;
+  }
+  const marca=(move,k)=>marcas(move).has(k);
   function parseMove(move){
     const name=canon(move?.name);
     const minha=DOS_LIDERES[name],inteiro=minha?"":String(move?.desc||move?.description||""),lido=inteiro.trim()&&name&&move.name!=="§"?LEITOR()?.regrasDe("golpe",{name:move.name,type:move.type,category:move.category,power:move.power,text:inteiro}):null;
@@ -303,7 +339,7 @@
     const cat=String(move?.category||"").toLowerCase();
     const fx={stages:[],status:[],flinch:0,drain:0,heal:0,recoil:0,weather:null,hits:null,critStage:0,selfCrit:0,
       protect:PROTECT.has(name),firstTurnOnly:false,falseSwipe:false,counter:null,doubleIf:[],hazard:null,
-      powder:POWDER.has(name),sound:/\bmove de som\b|sound/i.test(text),contact:cat==="physical",priority:0,
+      powder:marca(move,"po"),sound:marca(move,"som")||/\bmove de som\b|sound/i.test(text),contact:marca(move,"contato"),priority:0,
       field:null,haze:false,rest:false,neverMiss:false,special:[]};
     const offChance=Math.min(100,Number(move?.effectChance)||0)||OFF_CHANCE[name]||0;
     // "tem chance de" sem número: chance da ficha ou a oficial, nunca 100%
@@ -474,7 +510,7 @@
     "swift swim":a=>a.weatherSpeed="rain","chlorophyll":a=>a.weatherSpeed="sun","sand rush":a=>a.weatherSpeed="sand","slush rush":a=>a.weatherSpeed="hail",
     "speed boost":a=>a.endTurn.stages.push({who:"self",stat:"spe",n:1}),
     "static":a=>a.onHurtContact.push({st:"par",chance:30}),"poison point":a=>a.onHurtContact.push({st:"psn",chance:30}),"flame body":a=>a.onHurtContact.push({st:"brn",chance:30}),
-    "wonder guard":a=>{a.wonder=true;},"twin strike":a=>{a.twin=true;},"unsealed soul":a=>{a.wonder=true;a.wonderHurt=a.wonderHurt||1/8;a.soulOnce=true;},"mold breaker":a=>{a.breakImmune=true;},"teravolt":a=>{a.breakImmune=true;},"turboblaze":a=>{a.breakImmune=true;},
+    "wonder guard":a=>{a.wonder=true;},"twin strike":a=>{a.twin=true;},"unsealed soul":a=>{a.wonder=true;a.wonderHurt=a.wonderHurt||1/8;a.soulOnce=true;},"mold breaker":a=>{a.breakImmune=true;},"aggressive cuteness":a=>{a.breakImmune=true;},"teravolt":a=>{a.breakImmune=true;},"turboblaze":a=>{a.breakImmune=true;},
     "levitate":a=>a.immune.types.add("Ground"),"flash fire":a=>{a.immune.types.add("Fire");},
     "water absorb":a=>{a.immune.types.add("Water");a.absorb.Water??=25;},"volt absorb":a=>{a.immune.types.add("Electric");a.absorb.Electric??=25;},
     "sap sipper":a=>{a.immune.types.add("Grass");},"lightning rod":a=>a.immune.types.add("Electric"),"storm drain":a=>a.immune.types.add("Water"),"motor drive":a=>a.immune.types.add("Electric"),
@@ -684,13 +720,13 @@
   function convertMove(move,abil,type){const c=abil?.convert;return c&&move&&!move.zBase&&(type||move.type)===c.from&&!SELF_TYPE.test(key(move.name))?{...move,type:c.to,conv:c.kind,convPct:c.pct}:move;}
   /* Abilities que só aumentam o Power de um grupo de golpes. Technician, Tough Claws e
      Mega Launcher já entram na conta da QD; aqui ficam as outras. Vale no motor, no botão e na ficha. */
-  const CORTE=/slash|\bcut\b|blade|sword|scissor|razor|cutter|ceaseless edge|kowtow cleave|population bomb|stone axe|tachyon|behemoth|psyblade|mighty cleave|aerial ace|cross poison|psycho cut/;
-  const MORDIDA=/\bbite\b|fang|crunch|jaw lock|fishious rend/;
-  const SOM=/sound|hyper voice|boomburst|bug buzz|\bsong\b|\bvoice\b|snarl|snore|uproar|round|chatter|overdrive|clang|relic song|torch song|psychic noise|eerie spell|howl|roar\b/;
-  const FORCA={sharpness:{pct:50,re:CORTE,drop:true},"strong jaw":{pct:50,re:MORDIDA,drop:true},"punk rock":{pct:30,re:SOM},"scorching rocks":{pct:50,type:"Rock"},
+  const FORCA={sharpness:{pct:50,m:"corte",drop:true},"strong jaw":{pct:50,m:"mordida",drop:true},"punk rock":{pct:30,m:"som"},"scorching rocks":{pct:50,type:"Rock"},
     steelworker:{pct:50,type:"Steel"},"dragon's maw":{pct:50,type:"Dragon"},transistor:{pct:50,type:"Electric"},"rocky payload":{pct:50,type:"Rock"},"fire mane":{pct:50,type:"Fire"},"water bubble":{pct:50,type:"Water"}};
-  const forca=(abil,move,type)=>{const q=FORCA[key(typeof abil==="string"?abil:abil?.name)];return q&&move&&!move.zBase&&(q.type?(type||move.type)===q.type:q.re.test(canon(move.name)))?q:null;};
+  const forca=(abil,move,type)=>{const q=FORCA[key(typeof abil==="string"?abil:abil?.name)];return q&&move&&!move.zBase&&(q.type?(type||move.type)===q.type:marca(move,q.m))?q:null;};
   const forcaPct=(abil,move,type)=>forca(abil,move,type)?.pct||0;
+  /* a Ability de quem ataca apaga a resistência do alvo a este golpe? (Aggressive Cuteness e Abilities escritas assim) */
+  const semResist=(a,move)=>{const cat=String(move?.category||"").toLowerCase();if(!a||!move||cat==="status")return false;if(key(a.name)==="aggressive cuteness")return cat==="physical";
+    return (a.leitor||[]).some(q=>q.ef?.some(e=>e.k==="semResist")&&!q.se&&(!q.f||Object.keys(q.f).every(k=>k==="cat"||k==="tipos"))&&(!q.f?.cat||q.f.cat===(cat==="physical"?"fis":"esp"))&&(!q.f?.tipos||q.f.tipos.includes(move.type)));};
   function parseAbility(name,text){
     const a=emptyAbility(name);
     const nm=key(name);
@@ -919,7 +955,7 @@
   const tiravel=it=>!!it?.name&&(!/(?:[a-z]ite(?: [xyz])?|ium z)$/i.test(String(it.name).trim())||/^eviolite$/i.test(String(it.name).trim()));
   /* usos por batalha dos golpes de cura: 100% da Vida = 1, a partir de 50% = 3, menos = 5. Roubo de vida e cura passiva não têm limite. */
   const curaUsos=m=>{const fx=m?.fx||parseMove(m);if(!fx||String(m?.category||"").toLowerCase()!=="status")return 0;const h=fx.heal||100*Math.max(0,...(fx.leitor||[]).filter(r=>!r.q||r.q==="usa").flatMap(r=>r.ef).map(e=>e.k==="cura"&&/^(eu|time)$/.test(e.w)?e.f||0:0));return fx.rest||h>=100?1:h>=50||fx.mech?.wish?3:h>0?5:0;};
-  const api={propria,HEROI,tipo2,curaUsos,forca,forcaPct,tiravel,highStat,convertMove,domainTypes,parseScale,parseEntryTurn,canon,moveCond,MECHANICS,parseMove,parseAbility,parseStages,statusKeys,weatherKey,STAT_LABEL,STATUS_LABEL,WEATHER_LABEL,TERRAIN_LABEL,TERRAIN_MOVES,key,SEMI_HIT,MECH};
+  const api={MARCAS,marcas,marca,marcaDe,fraseMarca,semResist,propria,HEROI,tipo2,curaUsos,forca,forcaPct,tiravel,highStat,convertMove,domainTypes,parseScale,parseEntryTurn,canon,moveCond,MECHANICS,parseMove,parseAbility,parseStages,statusKeys,weatherKey,STAT_LABEL,STATUS_LABEL,WEATHER_LABEL,TERRAIN_LABEL,TERRAIN_MOVES,key,SEMI_HIT,MECH};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;
   else root.hhArenaRules=api;
 })(typeof window!=="undefined"?window:globalThis);

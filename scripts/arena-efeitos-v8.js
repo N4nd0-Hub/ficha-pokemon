@@ -290,8 +290,8 @@
         if(n>0&&foesOf(b,s).some(x=>upAt(b,x)&&hab(b,x)?.travaAum)){ev.push({k:"info",text:`${Mo(b,s).name} não consegue aumentar os atributos!`});return true;}
         if(n>0&&stat==="acc")for(const x of foesOf(b,s))if(upAt(b,x)&&roda(b,x,"sobeInim",ev,null,{stat,n,src})===false){H(b,x,ev,null).say("impediu o aumento de Accuracy!");return true;}
         return false;},
-      semStatus(b,s,st){
-        if(st==="slp"&&posOf(b).some(x=>S(b,x).furia?.k==="uproar"&&upAt(b,x)))return true;
+      semStatus(b,s,st,fura){
+        if(st==="slp"&&posOf(b).some(x=>S(b,x).furia?.k==="uproar"&&upAt(b,x)))return true;if(fura)return false;
         const al=allyOf(b,s),n=al&&upAt(b,al)?key(abil(b,al).name):"";if(n&&hab(b,al)?.imStatusAli?.includes(st))return true;if(n==="sweet veil"&&st==="slp"||n==="pastel veil"&&/psn|tox/.test(st)||n==="aroma veil"&&st==="cnf"&&false)return true;
         return roda(b,s,"cond0",[],null,{st})===false;},
       barrouStatus(b,s,st,why,ev){if(why==="ability")roda(b,s,"barrouSt",ev,null,{st});
@@ -305,7 +305,7 @@
       tombo(b,s,move,ev,ctx){const k=key(move.name),h=H(b,s,ev,ctx);if(!/^(jump kick|high jump kick|axe kick|supercell slam)$/.test(k)||h.a.fainted)return;h.info(`${h.A.name} errou e caiu com tudo!`);h.fere(1/2,s,move.name);},
       anula(b,s,t,move,ev,ctx){if(S(b,t).sub>0||abil(b,s).breakImmune||baseOf(s)===baseOf(t)&&false)return false;const m=E.typeMult(b,s,normT(move.type));if(m===0)return false;return roda(b,t,"zera",ev,ctx,{move,fis:String(move.category).toLowerCase()==="physical"},s)===true;},
       firme(b,t,ev,ctx){const T=hab(b,t)||{},h=H(b,t,ev,ctx);if(S(b,t).raiz){h.info(`${h.A.name} está enraizado e não saiu do lugar!`);return true;}if(!T.fixo&&!T.fixoSe?.(h))return false;if(T.resistiu)T.resistiu(h);else h.say("não saiu do lugar!");return true;},
-      marcaDano(b,s,t,move,n,hit,ev){const q=S(b,t),fis=String(move.category).toLowerCase()==="physical";q.levou=(q.levou||0)+1;if(fis&&move.fx?.contact!==false&&!itemOf(b,s)?.pads)q.contT=b.turn;q.ultDano={n,perdeu:hit.lost||n,fis:fis&&!api.semContato(b,s)&&!itemOf(b,s)?.pads,de:s};q.ultStatus=q.status||"";if(q.charge?.name==="Bide")q.bide=(q.bide||0)+n;if(q.segurou){q.segurou=false;roda(b,t,"segurou",ev,null,{});}},
+      marcaDano(b,s,t,move,n,hit,ev){const q=S(b,t),fis=String(move.category).toLowerCase()==="physical";q.levou=(q.levou||0)+1;if(E.marca(move,"contato")&&!itemOf(b,s)?.pads)q.contT=b.turn;q.ultDano={n,perdeu:hit.lost||n,fis:fis&&!api.semContato(b,s)&&!itemOf(b,s)?.pads,de:s};q.ultStatus=q.status||"";if(q.charge?.name==="Bide")q.bide=(q.bide||0)+n;if(q.segurou){q.segurou=false;roda(b,t,"segurou",ev,null,{});}},
       metade:(b,s,t)=>!!CTX?.divide?.[t]||!abil(b,s).breakImmune&&!!hab(b,t)?.metade?.(H(b,t,[],null,s)),
       curaX:(b,s,n)=>{const x=hab(b,s)?.curaMais;return x&&b.quem===s?Math.floor(n*x):n;},
       semDano(b,s,src,ev){const k=key(abil(b,s).name);if(k!=="magic guard"&&!hab(b,s)?.semIndireto||CUSTO.test(String(src))||src==="Curse"&&!S(b,s).cursed)return false;roda(b,s,"evitou",ev,null,{});return true;},
@@ -458,6 +458,7 @@
       /* estágio prestes a cair por causa do inimigo; false = bloqueado, objeto = refletido */
       baixa(b,s,stat,n,src,ev,idx){
         if(idx!==b.sides[s].active)return true;if(lado(b,s).nevoa>0&&!/Sticky Web/.test(src)&&key(abil(b,b.quem||other(s)).name)!=="infiltrator"){ev.push({k:"info",text:`A Mist protegeu ${Mo(b,s).name}!`});return false;}
+        if(b.quem&&baseOf(b.quem)!==baseOf(s)&&abil(b,b.quem).breakImmune)return true;
         const r=roda(b,s,"baixa",ev,null, {stat,n,src},b.quem&&baseOf(b.quem)!==baseOf(s)?b.quem:undefined);if(r===false)return false;
         const al=allyOf(b,s);if(al&&upAt(b,al)&&roda(b,al,"baixaAli",ev,null, {stat,n,src,em:s})===false)return false;return true;
       },
@@ -468,7 +469,7 @@
       subiu(b,s,stat,n,src,ev,rounds){roda(b,s,"subi",ev,null,{stat,n});if(b.copiando)return;b.copiando=true;try{for(const x of foesOf(b,s))if(upAt(b,x))roda(b,x,"subiuInim",ev,null, {stat,n,src,rounds},s);}finally{b.copiando=false;}},
       /* depois do golpe */
       acertou(b,s,t,move,hit,n,ctx,ev,fainted){
-        const h=H(b,s,ev,ctx,t),k=key(move.zBase?"":move.name),fis=String(move.category).toLowerCase()==="physical",ab=key(abil(b,s).name),it=itemOf(b,s),cont=fis&&!it?.pads&&!(it?.punch&&E.isPunch(move))&&!api.semContato(b,s);
+        const h=H(b,s,ev,ctx,t),k=key(move.zBase?"":move.name),fis=String(move.category).toLowerCase()==="physical",ab=key(abil(b,s).name),it=itemOf(b,s),cont=E.marca(move,"contato")&&!it?.pads&&!(it?.punch&&E.isPunch(move))&&!api.semContato(b,s);
         h.src=move.name;const c={move,k,tipo:normT(move.type),fis,cont,n,hit,crit:!!hit.crit,mult:hit.mult,ko:fainted,som:isSound(move),de:s};
         if(n>0&&cont){const m=ctx.P?.[t]?.kind==="move"&&!ctx.acted?.has(t)&&Mo(b,t).moves[ctx.P[t].idx];if(m&&key(m.name)==="beak blast"&&!S(b,s).fainted){h.info(`O bico de ${h.T.name} está em brasa!`);h.cond(s,"brn",100,"Beak Blast");}}
         if(n>0&&HIT[k]&&!(fainted&&/^(throat chop|psychic noise|salt cure|syrup bomb|tri attack|dire claw|secret power|sappy seed|eerie spell|clear smog|core enforcer|smelling salts|wake-up slap|sparkling aria)$/.test(k)))HIT[k](h,c);
