@@ -10,7 +10,8 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
-      ["certo","Plantas dentro das casas","As plantas da Estufa apareciam dentro das casas de Arkadora e da Toca. Agora ficam só na Estufa."],
+      ["certo","Canteiro travado pela Pá","Tirar uma planta com a Pá deixava o lugar sem poder arar de novo. Os canteiros que ficaram assim já voltaram a funcionar."],
+      ["certo","Plantas dentro das casas","As plantas da Estufa apareciam dentro das casas de Arkadora. Agora ficam só na Estufa."],
       ["novo","Redistribuir pontos","Na aba Status, em Distribuição, dá para mover os pontos de um atributo para outro. Cada mudança fica registrada ali e no Diário, com data, motivo e opção de desfazer."],
       ["melhor","Site mais rápido","Abrir o Chalé, trocar de aba, abrir a Mochila e mudar o tema ficou bem mais leve. A abertura baixa menos da metade das imagens."],
       ["certo","Imagem sumindo ao clicar","As imagens que já abriram ficam na memória e não são pedidas de novo a cada clique ou animação."],
