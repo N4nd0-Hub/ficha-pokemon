@@ -1,0 +1,3 @@
+const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),R=path.join(__dirname,"..");
+test("estilo criado por script não usa a classe raiz de outra tela",()=>{const css={},rx=/(?:^|[}`])\s*\.([a-z]+\d)\{/gm;for(const f of fs.readdirSync(R+"/styles"))for(const m of fs.readFileSync(R+"/styles/"+f,"utf8").matchAll(rx))css[m[1]]=f;
+  for(const f of fs.readdirSync(R+"/scripts").filter(f=>f.endsWith(".js")))for(const m of fs.readFileSync(R+"/scripts/"+f,"utf8").matchAll(/textContent=`([^`]*)`/g))for(const q of m[1].matchAll(/(?:^|\})\s*\.([a-z]+\d)\{/g))assert.ok(!css[q[1]],`.${q[1]} em ${f} e ${css[q[1]]}`);});

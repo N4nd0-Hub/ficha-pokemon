@@ -104,7 +104,7 @@ def mural():   # mural dos desafios entre amigos: duas colunas, placa de bronze 
     c = C(86, 92); b = 86; c.box(4, b - 6, 80, b, MRB[2]); c.box(4, b - 7, 80, b - 7, MRB[0]); c.box(16, b - 62, 68, b - 7, BRZ[3]); c.box(18, b - 60, 66, b - 9, BRZ[1]); c.box(19, b - 59, 65, b - 10, BRZ[2]); fcol(c, 11, b - 70, b - 8, 5); fcol(c, 73, b - 70, b - 8, 5); c.poly([(2, b - 71), (42, b - 86), (82, b - 71)], MRB[1]); c.poly([(14, b - 73), (42, b - 82), (70, b - 73)], TIL[2]); c.box(2, b - 72, 82, b - 70, MRB[0])
     for a in (-1, 1): c.line(42 - a * 14, b - 22, 42 + a * 13, b - 50, "#eef2fa", 3); c.line(42 - a * 13, b - 22, 42 + a * 14, b - 50, "#98a4bc"); c.line(42 - a * 15, b - 28, 42 - a * 8, b - 21, GOLD[1], 2); c.line(42 - a * 14, b - 21, 42 - a * 18, b - 17, BRZ[4], 3)
     c.ell(42, b - 36, 6, 6, RED); c.box(36, b - 36, 48, b - 36, OUTW); c.ell(42, b - 36, 2.2, 2.2, ["#ffffff"] * 0 or P("#ffffff", "#ffffff", "#ffffff", "#d8dce8", "#a4acc0")); return c
-put("mural", mural(), 3, 1, sh=(38, 5), light="w")
+put("col_mural", mural(), 3, 1, sh=(38, 5), light="w")
 c = C(30, 98); pano(c, 3, 6, 22, 62, RED); c.box(1, 3, 27, 5, BRZ[1]); c.ring(OUTW); reg("panoR", c, 1, 1, 2, 98, wall=1); c = C(30, 98); pano(c, 3, 6, 22, 62, BLUE); c.box(1, 3, 27, 5, BRZ[1]); c.ring(OUTW); reg("panoB", c, 1, 1, 2, 98, wall=1)
 # ---- arquibancada (3×3 casas) com gente torcendo
 def bancada(s, w=72, gente=1):

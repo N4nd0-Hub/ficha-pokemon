@@ -69,7 +69,7 @@
     for(const y of [13,19,25]){b.obj("colunaG",2,y);b.obj("colunaG",33,y);}b.obj("pira",2,27).obj("pira",33,27).obj("anfora",1,18).obj("anfora",34,18).obj("anfora",12,28).obj("anfora",22,28).obj("vitoria",13,27).obj("vitoria",21,27);
     const M=[["gr_ferro",4,13],["gr_fogo",4,17],["gr_mata",4,21],["gr_sombra",4,25],["gr_mar",31,13],["gr_raio",31,17],["gr_oraculo",31,21]];for(const [id,x,y] of M)b.npc(id,x,y,["…"],{face:x<9?"right":"left",ar:id.slice(3)});
     b.npc("gr_campeao",17,11,["…"],{ar:"campeao"});b.npc("enfermeira",30,26,["Oi! Deixa que eu cuido dos seus Pokémon."],{act:"heal"});
-    b.obj("mural",7,27);for(let i=0;i<3;i++)b.act(7+i,27,{t:"mural"});b.npc("guarda",11,26,["O mural é para chamar um amigo para a arena.","Aqui dentro ninguém perde dinheiro. Só o orgulho."]);
+    b.obj("col_mural",7,27);for(let i=0;i<3;i++)b.act(7+i,27,{t:"mural"});b.npc("guarda",11,26,["O mural é para chamar um amigo para a arena.","Aqui dentro ninguém perde dinheiro. Só o orgulho."]);
     return b.done();};
 
   /* ===================== Rota do Dragão ===================== */
