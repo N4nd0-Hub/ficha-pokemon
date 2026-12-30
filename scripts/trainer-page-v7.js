@@ -83,7 +83,7 @@
           <span><small>Dinheiro</small><b>₽ ${Number(t.money||0).toLocaleString("pt-BR")}</b></span>
           <span><small>Insígnias</small><b>${earned}</b></span>
           <span><small>Equipe</small><b>${team}/6</b></span>
-          <span><small>Pokédex</small><b>${Object.keys(dex.caught||{}).length}</b></span>
+          <span><small>Pokédex</small><b>${(c=>c?c.c+c.ec:0)(window.hhPoryRegras?.conta(t))}</b></span>
           ${window.hhTempo?`<span title="Aventura: ${hhTempo.fmt("av")}. Chalé: ${hhTempo.fmt("ch")}."><small>Tempo de jogo</small><b data-tempo="all">${hhTempo.fmt("all")}</b></span>`:""}
         </div>
       </div>
