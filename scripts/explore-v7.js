@@ -1214,7 +1214,7 @@
     let body="";
     if(ph==="aim"||ph==="busy"){
       const dis=ph==="busy"?"disabled":"";
-      body=`<div class="cp8-dock"><div class="cp8-balls">${bl.length?bl.map(b=>{const bb=ballBonus(b,C);return `<button type="button" class="cp8-ball${b.id===K.ball?" on":""}" data-ex="pickball" data-v="${esc(b.id)}" ${dis} title="${esc((b.src==="inv"?"Inventário de Viagem · ":"Bolsa · ")+(bb.note||""))}"><img src="${esc(itemSprite(b.img))}" alt="" width="44" height="44"><em>${b.qty}</em><b>${esc(b.name)}</b><small>${bb.auto?"Certa":`${bb.bonus>=0?"+":""}${bb.bonus}`}</small></button>`;}).join(""):`<p>Sem Poké Balls na Bolsa nem no Inventário de Viagem.</p>`}</div>
+      body=`<div class="cp8-dock">${hhCatch.seta(-1)}<div class="cp8-balls">${bl.length?bl.map(b=>{const bb=ballBonus(b,C);return `<button type="button" class="cp8-ball${b.id===K.ball?" on":""}" data-ex="pickball" data-v="${esc(b.id)}" ${dis} title="${esc((b.src==="inv"?"Inventário de Viagem · ":"Bolsa · ")+(bb.note||""))}"><img src="${esc(itemSprite(b.img))}" alt="" width="44" height="44"><em>${b.qty}</em><b>${esc(b.name)}</b><small>${bb.auto?"Certa":`${bb.bonus>=0?"+":""}${bb.bonus}`}</small></button>`;}).join(""):`<p>Sem Poké Balls na Bolsa nem no Inventário de Viagem.</p>`}</div>${hhCatch.seta(1)}
           <div class="cp8-mode"><button type="button" class="${ui.capDice?"":"on"}" data-ex="capmode" data-v="" ${dis}>Minigame</button><button type="button" class="${ui.capDice?"on":""}" data-ex="capmode" data-v="1" ${dis}>Dado</button></div></div>
         <div class="cp8-ballrule"><span>Arremesso: Corpo ${td.body}${td.st?.throw?` +${td.st.throw} ${td.st.label}`:""}${td.skill?"":" −15 sem a perícia"} · crítico até ${td.crit} (+10 no NAC)</span></div>
         ${n?`<ul class="cp8-parts">${n.parts.map(([k,v])=>`<li class="${v>0?"pos":v<0?"neg":""}"><span>${esc(k)}</span><b>${typeof v==="number"?(v>=0?"+":"−")+Math.abs(v):"certa"}</b></li>`).join("")}</ul>`:""}
@@ -1447,7 +1447,7 @@
     root.innerHTML=`<div class="ex7-win${gm.on?" gm-on":""}${ui.view==="world"?" w8-win":""}">${ui.view==="world"?"":head()}${ui.view==="world"?worldView():ui.view==="area"?areaView():mapView()}${ui.camp?campModal():""}${ui.looks?looksModal():""}${ui.gm?gmModal():""}${ui.raid&&ui.view==="world"?LIFE.modal():""}${ui.col&&ui.view==="world"?COL.modal():""}${ui.gin&&ui.view==="world"?GIN.modal():""}${ui.intro?introModal():""}
       <button type="button" class="ex7-gmbtn" data-ex="gm" aria-label="Modo Mestre" title="Modo Mestre">♛</button></div>`;
     if(sameView)keepScroll.forEach(([c,t])=>{const el=c&&root.querySelector("."+c);if(el&&t)el.scrollTop=t;});
-    const slot=ui.cap&&root.querySelector("[data-capslot]");if(slot){slot.replaceWith(ui.cap.scene.el);const bx=root.querySelector(".cp8-balls");if(bx)bx.scrollLeft=ballsX;}
+    const slot=ui.cap&&root.querySelector("[data-capslot]");if(slot){slot.replaceWith(ui.cap.scene.el);const bx=root.querySelector(".cp8-balls");if(bx){bx.scrollLeft=ballsX;hhCatch.bolasVe(bx);}}
     const ws=root.querySelector("[data-worldslot]");if(ws&&W8()&&!window.hhSitio?.on)W8().mount(ws);
     const life=root.querySelector("[data-maplife]");if(life&&window.hhMapLife)window.hhMapLife.mount(life,life.dataset.maplife,known);
     afterRender();
