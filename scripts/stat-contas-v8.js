@@ -66,6 +66,14 @@
     if(soma(v)<M.total)return {erro:`Falta colocar ${M.total-soma(v)} ponto${M.total-soma(v)>1?"s":""}.`};if(KEYS.every(k=>v[k]===M.g[k]))return {erro:"Nada mudou."};
     const P=partes(p),de=Object.fromEntries(P.map(q=>[q.k,q.inv])),para=Object.fromEntries(P.map(q=>[q.k,v[q.k]===M.g[q.k]?q.inv:rende(p,q.k,v[q.k])])),stats=Object.fromEntries(P.map(q=>[q.k,Math.max(1,q.base+q.nature+para[q.k])]));
     return {de,para,stats,blockSpent:porBloco(v,Math.round(n(p.level)))};}
-  const api={rende,gasto,teto,mesaDe,porBloco,redistribui,KEYS,Q_AT,QDS,quality,qd,media,partes,pontos,soma,troca,curva,combina,bloco};
+  /* prévia de subir até um nível: para onde vão os pontos e onde a conta trava (à mão, quando um atributo enche a dezena) */
+  function sobe(p,alvo){
+    const lv=Math.max(1,Math.min(100,Math.round(n(p?.level)||1))),pr=p?.progression||{},gasto={},v=zero(),pts=zero();for(const b in pr.blockSpent||{})gasto[b]={...zero(),...pr.blockSpent[b]};
+    for(const k of KEYS)v[k]=n(p?.stats?.[k]);let l=lv,trava=null;alvo=Math.max(lv,Math.min(100,Math.round(n(alvo))));
+    while(l<alvo){const q=l+1,b=bloco(q),g={...zero(),...gasto[b]};
+      if(q>5&&pr.auto===false){const cabe=soma(Object.fromEntries(KEYS.map(k=>[k,Math.min(n(pr.preset?.[k]),3,20-g[k])])));if(cabe!==6){trava={l:q,b,falta:6-cabe,cheios:KEYS.filter(k=>n(pr.preset?.[k])>20-g[k])};break;}}
+      const A=plano(p,q,gasto);for(const k of KEYS){pts[k]+=A[k];v[k]+=Math.max(0,A[k]-(A[k]>0&&p.natureMinus===k?1:0))+(p.naturePlus===k?1:0);}l=q;}
+    const b=bloco(Math.min(100,l+1));return {de:lv,ate:l,v,pts,ganho:Object.fromEntries(KEYS.map(k=>[k,v[k]-n(p?.stats?.[k])])),trava,dezena:{b,g:{...zero(),...gasto[b]}}};}
+  const api={sobe,rende,gasto,teto,mesaDe,porBloco,redistribui,KEYS,Q_AT,QDS,quality,qd,media,partes,pontos,soma,troca,curva,combina,bloco};
   root.hhStatContas=api;if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:globalThis);
