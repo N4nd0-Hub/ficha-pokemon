@@ -436,9 +436,17 @@
     // texto fala de atributos mas não deu para ler (descrição em inglês do jogo): usa o oficial
     if(cat!=="status"&&!fx.stages.length&&SELF_STAT[name]&&(!text.trim()||/\bstats?\b|atributo|\b(?:raise|lower|boost)/i.test(text)))
       fx.stages=selfStages(name).map(x=>({...x,chance:offChance||100}));
+    /* o preço de Fleur Cannon, Close Combat, Overheat… é cobrado mesmo quando a descrição veio de um jeito que o leitor
+       não pega ("a Defense do usuário cai…", texto da Pokédex). Só não vale se o texto disser que ele deixou de existir */
+    const custo=cat==="status"?[]:selfStages(name).filter(x=>x.n<0);
+    const gratis=/\b(?:sem|n[ãa]o|nunca|deixa de|without|no longer|does ?n[o']t)\b[^.;]{0,40}(?:reduz|diminu|perd|ca(?:i|em)|baix|lower|drop|penalid)/i.test(text);
+    if(custo.length&&!gratis&&!fx.stages.some(x=>x.who==="self"&&x.n<0)){
+      const fala=/est[áa]gio|atributo|\bstats?\b|\bstages?\b/i.test(text)||STAT_RE.test(text);STAT_RE.lastIndex=0;
+      if(fala||!fx.stages.length&&!fx.status.length&&!fx.heal&&!fx.drain)for(const x of custo)if(!fx.stages.some(y=>y.stat===x.stat&&y.who==="self"))fx.stages.push({...x,chance:100});
+    }
     const kn=KNOWN[name];
     if(kn){
-      if(kn.stages&&!fx.stages.length&&!fx.nextDouble&&!fx.nextHalf)fx.stages=kn.stages.map(x=>({...x,chance:100}));
+      if(kn.stages&&!fx.stages.length&&!(gratis&&custo.length)&&!fx.nextDouble&&!fx.nextHalf)fx.stages=kn.stages.map(x=>({...x,chance:100}));
       if(kn.status&&!fx.status.length)fx.status=kn.status.slice();
       if(kn.selfCrit)fx.selfCrit=Math.max(fx.selfCrit,kn.selfCrit);
       if(kn.hazard)fx.hazard=kn.hazard;if(kn.haze)fx.haze=true;if(kn.rest)fx.rest=true;
