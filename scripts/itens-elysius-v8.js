@@ -12,16 +12,17 @@
       description:"Bolsa quente para carregar ovos. Na Mochila, cada passo vale por dois para todos os seus ovos, e a chuva, a neve e a areia não atrapalham. Não gasta.",automation:null,icon:"assets/items/bolsa-de-ovo.png?v=1"}
   ];
   const norm=v=>{try{return normalizeItemSearch(v);}catch(e){return String(v||"").toLowerCase().replace(/[^a-z0-9]+/g,"-");}};
-  const POR=new Map(ITENS.flatMap(i=>[[norm(i.apiName),i],[norm(i.name),i]]));
-  try{
-    ITENS.forEach(i=>{
-      if(!POKEAPI_ITEM_CATALOG.some(x=>x.apiName===i.apiName))POKEAPI_ITEM_CATALOG.push(i);
-      POKEAPI_ITEM_SEARCH.set(norm(i.apiName),i);POKEAPI_ITEM_SEARCH.set(norm(i.name),i);
+  const POR=new Map();
+  /* põe itens da mesa no catálogo; um item do Mestre (gm) que mudou é atualizado no lugar */
+  function registra(L){try{L.forEach(n=>{
+      const v=POKEAPI_ITEM_CATALOG.find(x=>x.apiName===n.apiName);if(v&&!v.gm&&n.gm)return;let i=n;
+      if(v){if(v.gm){for(const k of Object.keys(v))delete v[k];Object.assign(v,n);}i=v;}else POKEAPI_ITEM_CATALOG.push(n);
+      for(const k of [norm(i.apiName),norm(i.name)]){if(!i.gm||!POKEAPI_ITEM_SEARCH.has(k)||POKEAPI_ITEM_SEARCH.get(k).gm)POKEAPI_ITEM_SEARCH.set(k,i);POR.set(k,i);}
       POKEAPI_ITEM_BY_SLUG.set(i.apiName,i);
-    });
-  }catch(e){}
+    });}catch(e){}}
+  registra(ITENS);
   try{const orig=window.pokeApiItemSpriteUrl;if(typeof orig==="function")window.pokeApiItemSpriteUrl=function(x){const i=POR.get(norm(typeof x==="string"?x:(x?.apiName||x?.name||"")));return i?i.icon:orig.apply(this,arguments);};}catch(e){}
   // imagem montada direto do endereço da PokéAPI: troca pela nossa
   document.addEventListener("error",e=>{const t=e.target;if(t?.tagName!=="IMG"||t.dataset.ely)return;const m=/\/items\/([a-z0-9-]+)\.png/.exec(t.src||""),i=m&&POR.get(norm(m[1]));if(i){e.stopImmediatePropagation();t.dataset.ely="1";t.src=i.icon;}},true);
-  window.hhItensElysius=ITENS;
+  window.hhItensElysius=ITENS;window.hhRegistraItens=registra;
 })();

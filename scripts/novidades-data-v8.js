@@ -10,6 +10,9 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["novo","Evoluções com mais de um caminho","Um Pokémon do Mestre pode ter vários caminhos de evolução. O card Evolução confere nível, item, amizade, Move e o que ele está segurando."],
+      ["novo","Itens criados pelo Mestre","Itens novos podem aparecer na Mochila e na Loja, com ícone próprio. Alguns servem para evoluir, outros funcionam quando o Pokémon segura."],
+      ["certo","Pedras de evolução na Mochila","O card Evolução dizia que faltava a pedra mesmo com ela na Mochila. Agora ele encontra e gasta uma ao evoluir."],
       ["novo","Abilities que mudam de forma","Uma Ability escrita pelo Mestre já pode trocar a forma do Pokémon no meio da luta, com nome, arte e atributos novos. Ele volta ao normal quando sai de campo."],
       ["melhor","A Pokédex virou a Porydex","O próprio Pory é o aparelho agora: ele fica no topo da ficha, segue você com os olhos e cresce para virar a Porydex. Também dá para abrir na barra do Explorar."],
       ["melhor","Aba Guia","A aba que se chamava Pokédex agora é Guia. A Enciclopédia continua lá, igual."],
