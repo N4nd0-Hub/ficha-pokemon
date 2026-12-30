@@ -915,6 +915,8 @@
     if(ev.k==="domain")v.domain=ev.end?null:{kind:ev.kind,side:ev.side,owner:ev.mon,name:ev.name};
     if(ev.k==="field"&&sd){sd.field=sd.field||{};sd.field[ev.kind]=ev.end?0:ev.turns;}
     if(ev.k==="aid")for(const k of ["p1","p1b"])if(v.sides[k])v.sides[k].team=ev.team.map(t=>({...t}));
+    if(ev.sub&&v.sides[ev.sub.lado])Object.assign(v.sides[ev.sub.lado],{sub:ev.sub.hp,subMax:ev.sub.max});
+    if((ev.k==="switch"||ev.k==="faint")&&sd)sd.sub=0;
     if(ev.k==="switch"&&sd){sd.stg={};sd.cnf=false;sd.efs=[];}
     if(ev.k==="faint"&&t){t.fainted=true;t.status=null;sd.stg={};sd.cnf=false;}
     if(ev.k==="gimmick"&&sd){
@@ -1040,6 +1042,8 @@
     const pos=s=>posCls(s);
     const field=root.querySelector(".ar7-field");if(!field)return 0;
     let wait=0;
+    // Substitute: surge, apanha ou quebra
+    if(ev.sub&&window.hhSub)return window.hhSub.cena(field.querySelector(`.ar7-spot.${pos(ev.sub.lado)}`),ev.sub,pos(ev.sub.lado).replace("."," "),sfx);
     // Z-Move: cena própria, do Pokémon que ataca até o alvo
     if(ev.k==="move"&&ev.z&&!ev.miss&&window.hhZFx)try{
       const at=p=>field.querySelector(`.ar7-mon.${pos(p)} img`),foe=ev.target||(baseOf(ev.side)==="p1"?"p2":"p1"),z=window.hhZFx.play(field,{user:at(ev.side),target:at(foe),type:ev.type,title:ev.zTitle||window.hhZ?.title(null,ev.type)});
@@ -1078,6 +1082,7 @@
       sp.querySelectorAll(".ar7-balls i").forEach((b,i)=>b.classList.toggle("out",!!s.team[i]?.fainted));
       sp.querySelector(".ar7-mon")?.classList.toggle("fainted",!!st.fainted);
       const bd=sp.querySelector(".ar7-badges");if(bd)bd.innerHTML=hudBadges(s);
+      window.hhSub?.acerta(sp,st.fainted?{sub:0}:s,pos.replace("."," "));
     }
     field.dataset.weather=B.view.weather?.kind||"";field.dataset.fx=fxData();
     const ch=field.querySelector(".ar7-chips");if(ch)ch.innerHTML=fieldChips();
@@ -2051,7 +2056,6 @@
     if(s.aegis)h+=`<i class="ar7-stg up" title="Aegis Sovereign: dados a mais no próximo ataque">AEGIS +${s.aegis}</i>`;
     if(s.swagger)h+=`<i class="ar7-stg swag" title="Swagger Mode">SWAGGER</i>`;
     if(s.semi)h+=`<i class="ar7-stg semi" title="Invulnerável neste turno">${{fly:"🪽 NO AR",dig:"⛏ SUBTERRÂNEO",dive:"🌊 SUBMERSO",phantom:"👻 SUMIDO"}[s.semi]||"OCULTO"}</i>`;
-    if(s.sub)h+=`<i class="ar7-stg sub" title="Substituto com ${s.sub} HP">🧸 SUB ${s.sub}</i>`;
     if(s.eclipse)h+=`<i class="ar7-stg down" title="Errou no escuro: o próximo golpe Dark contra ele é crítico">EXPOSTO</i>`;
     if(s.forced==="web")h+=`<i class="ar7-stg down" title="Preso nas teias: perde a próxima ação">NA TEIA</i>`;
     if(s.forced==="recharge")h+=`<i class="ar7-stg down" title="Precisa recarregar">RECARGA</i>`;
@@ -2116,7 +2120,7 @@
         ${m.raid?`<small class="ar13-plate" title="Todo golpe causa menos dano neste chefe">🛡 Couraça ${Math.round(100*m.raid.dr)}% · ${st.hp.toLocaleString("pt-BR")} HP</small>`:""}
         <div class="ar7-badges">${hudBadges(s)}</div>
       </div>`}
-      <div class="ar7-mon ${cls}${st.fainted?" fainted":""}${B.intro==="entra"?" intro":""}${s.semi&&!st.fainted?` semi semi-${s.semi}`:""}" ${s.semi?`style="--semi:${esc(window.hhArenaFx?.look(s.semiType||m.moves?.[s.forcedIdx]?.type||"Normal")?.glow||"#fff")}"`:""}>${m.img?`<img src="${esc(hiImg(m.img))}" alt="${esc(m.name)}">`:`<i>${esc(m.name.slice(0,1))}</i>`}${teraOn&&m.img&&!st.fainted&&window.hhTera?window.hhTera.html(m.tera,hiImg(m.img),{flip:pos==="me",crest:m.gimmick?.crest,onReady:()=>{if(B)render(true);}}):""}</div>
+      <div class="ar7-mon ${cls}${st.fainted?" fainted":""}${B.intro==="entra"?" intro":""}${s.semi&&!st.fainted?` semi semi-${s.semi}`:""}" ${s.semi?`style="--semi:${esc(window.hhArenaFx?.look(s.semiType||m.moves?.[s.forcedIdx]?.type||"Normal")?.glow||"#fff")}"`:""}>${m.img?`<img src="${esc(hiImg(m.img))}" alt="${esc(m.name)}">`:`<i>${esc(m.name.slice(0,1))}</i>`}${teraOn&&m.img&&!st.fainted&&window.hhTera?window.hhTera.html(m.tera,hiImg(m.img),{flip:pos==="me",crest:m.gimmick?.crest,onReady:()=>{if(B)render(true);}}):""}</div>${st.fainted?"":window.hhSub?.html(s,cls)||""}
     </div>`;
   }
   const lastHp={};

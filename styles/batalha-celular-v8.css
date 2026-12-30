@@ -180,8 +180,8 @@
   .ar7-field:not(.dbl) .ar7-hud :is(.ar7-build,.ar9-hud-item,.ar13-plate){order:4;flex:0 1 auto;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 7px/1.2 var(--sk)!important;letter-spacing:-.2px}
   .ar7-field:not(.dbl) .ar7-badges{order:5;display:flex;flex-wrap:wrap;gap:2px}.ar7-field:not(.dbl) .ar7-badges:empty{display:none}
   .ar7-field:not(.dbl) .ar7-badges>*{padding:2px 4px!important;border-width:1px!important;border-radius:4px;font:400 7px/1 var(--sk)!important;letter-spacing:-.2px}
-  .ar7-field:not(.dbl) .ar7-mon.foe{right:5%;top:13%;width:38%;height:41%}
-  .ar7-field:not(.dbl) .ar7-mon.me{left:2%;bottom:5%;width:46%;height:52%}
+  .ar7-field:not(.dbl) :is(.ar7-mon,.ar7-sub).foe{right:5%;top:13%;width:38%;height:41%}
+  .ar7-field:not(.dbl) :is(.ar7-mon,.ar7-sub).me{left:2%;bottom:5%;width:46%;height:52%}
   .ar7-field:not(.dbl) .ar7-plat.foe{top:45%}
   .ar7-battle .ar7-scene-tag{display:none}
   .ar7-battle .ar7-chips{top:2.5%;right:2%;max-width:44%;gap:3px}.ar7-battle .ar7-chips .ar7-chip{padding:3px 5px!important;border-width:1px!important;border-radius:5px;font:400 7.5px/1.1 var(--sk)!important;letter-spacing:-.2px}
