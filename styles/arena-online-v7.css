@@ -946,7 +946,7 @@ html[data-theme-skin] .ar7{background:var(--sk-body,var(--bg,#121316))}
 .ab9-depth em{position:absolute;left:0;right:0;top:0;background:linear-gradient(180deg,#ffd45a,#e05a1a);transition:height .6s}
 
 .ab9-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px;align-items:start}
-.ab9-col{display:grid;gap:12px}
+.ab9-col{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
 .ab9-card{padding:10px;border-radius:12px;background:rgba(18,13,8,.55);border:2px solid var(--ab-line)}
 .ab9-card h4{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;margin:0 0 8px;font:700 11px var(--cl-pixel,monospace);letter-spacing:.05em;color:var(--ab-amber);text-transform:uppercase}
 .ab9-card h4 small{font:600 11px system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--ab-muted)}
@@ -1033,6 +1033,16 @@ html[data-theme-skin] .ar7{background:var(--sk-body,var(--bg,#121316))}
   .ab9-kind{grid-column:1/-1}
   .ab9-btn{flex:1}
   .ab9-btn.go{min-width:0}
+}
+/* o painel pode ser estreito numa tela larga: conta a largura dele, não a da janela */
+:has(>.ab9){container-type:inline-size}
+@container (max-width:760px){
+  .ab9-grid{grid-template-columns:minmax(0,1fr)}
+  .ab9-title b{font-size:20px}
+  .ab9-next-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ab9-kind{grid-column:1/-1}
+  .ab9-gain-txt b,.ab9-gain-txt small,.ab9-member-txt b{white-space:normal;overflow-wrap:anywhere}
+  .ab9-btn{flex:1}.ab9-btn.go{min-width:0}
 }
 .ab9-e{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",system-ui,sans-serif!important;font-style:normal;letter-spacing:0}
 .ar9-qd{font-style:normal;font-weight:900;padding:0 5px;border-radius:6px;background:rgba(0,0,0,.28);color:#fff}
