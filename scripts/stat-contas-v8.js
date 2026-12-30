@@ -13,7 +13,7 @@
   const bloco=l=>{const s=Math.floor((l-1)/10)*10+1;return `${s}-${s+9}`;},soma=o=>KEYS.reduce((a,k)=>a+n(o?.[k]),0);
   const nat=p=>{const o=zero(),b=p?.natureBonus;if(b?.stat&&KEYS.includes(b.stat))o[b.stat]=n(b.amount);return o;};
   /* de onde vem cada atributo: base da espécie, Nature e pontos investidos */
-  function partes(p){const N=nat(p);return KEYS.map(k=>{const base=n(p?.baseStats?.[k]),total=n(p?.stats?.[k]);return {k,base,nature:N[k],inv:total-base-N[k],total,q:quality(total)};});}
+  function partes(p){const N=nat(p);return KEYS.map(k=>{const base=n(p?.baseStats?.[k]),total=n(p?.stats?.[k]),vit=n(p?.vitaminas?.[k]);return {k,base,nature:N[k],vit,inv:total-base-N[k]-vit,total,q:quality(total)};});}
   const pontos=l=>Math.max(0,n(l)-5)*6;
   /* os atributos de hoje com outra Nature (a perda do outro só vale daqui para a frente) */
   function troca(p,z){const N=nat(p),lv=Math.max(1,Math.min(100,Math.round(n(p?.level)||1))),o={};for(const k of KEYS)o[k]=Math.max(1,n(p?.stats?.[k])-N[k]+(z?.plus===k?lv:0));return o;}
@@ -33,7 +33,7 @@
     const R=(p.redist||[]).filter(r=>r&&!r.desfeita&&r.de&&r.para&&n(r.lv)<=lv);for(const r of R)for(const k of KEYS)veio[k]+=n(r.para[k])-n(r.de[k]);
     const L=[],inv=zero();
     for(let l=1;l<=lv;l++){for(const r of R)if(n(r.lv)===l)for(const k of KEYS)inv[k]+=n(r.para[k])-n(r.de[k]);if(l>5)for(const k of KEYS){const h=H.get(l);if(h){const i=n(h.invested?.[k]);inv[k]+=i>0?i-(h.natureMinus===k?1:0):0;}else inv[k]+=(ini[k]-veio[k])/falta;}
-      L.push({l,est:l>5&&!H.has(l),v:Object.fromEntries(P.map(q=>[q.k,Math.max(0,Math.round(q.base+(falta||l<=5?inv[q.k]:inv[q.k]+ini[q.k]-veio[q.k])+(plus===q.k?l:0)))]))});}
+      L.push({l,est:l>5&&!H.has(l),v:Object.fromEntries(P.map(q=>[q.k,Math.max(0,Math.round(q.base+q.vit+(falta||l<=5?inv[q.k]:inv[q.k]+ini[q.k]-veio[q.k])+(plus===q.k?l:0)))]))});}
     L[lv-1]={l:lv,est:false,hoje:1,v:Object.fromEntries(P.map(q=>[q.k,q.total]))};
     const gasto={};for(const b in p.progression?.blockSpent||{})gasto[b]={...zero(),...p.progression.blockSpent[b]};
     const v={...L[lv-1].v};for(let l=lv+1;l<=100;l++){const A=plano(p,l,gasto);for(const k of KEYS)v[k]+=Math.max(0,A[k]-(A[k]>0&&minus===k?1:0))+(plus===k?1:0);L.push({l,fut:1,v:{...v}});}
@@ -64,7 +64,7 @@
     const M=mesaDe(p),v=Object.fromEntries(KEYS.map(k=>[k,Math.round(n(g?.[k]))]));if(p?.gimmicks?.mega?.active)return {erro:"Desfaça a Mega Evolução antes de mexer nos pontos."};
     if(KEYS.some(k=>v[k]<0||v[k]>M.max[k]))return {erro:"Um atributo passou do limite."};if(soma(v)>M.total)return {erro:"São mais pontos do que ele tem."};
     if(soma(v)<M.total)return {erro:`Falta colocar ${M.total-soma(v)} ponto${M.total-soma(v)>1?"s":""}.`};if(KEYS.every(k=>v[k]===M.g[k]))return {erro:"Nada mudou."};
-    const P=partes(p),de=Object.fromEntries(P.map(q=>[q.k,q.inv])),para=Object.fromEntries(P.map(q=>[q.k,v[q.k]===M.g[q.k]?q.inv:rende(p,q.k,v[q.k])])),stats=Object.fromEntries(P.map(q=>[q.k,Math.max(1,q.base+q.nature+para[q.k])]));
+    const P=partes(p),de=Object.fromEntries(P.map(q=>[q.k,q.inv])),para=Object.fromEntries(P.map(q=>[q.k,v[q.k]===M.g[q.k]?q.inv:rende(p,q.k,v[q.k])])),stats=Object.fromEntries(P.map(q=>[q.k,Math.max(1,q.base+q.nature+q.vit+para[q.k])]));
     return {de,para,stats,blockSpent:porBloco(v,Math.round(n(p.level)))};}
   /* prévia de subir até um nível: para onde vão os pontos e onde a conta trava (à mão, quando um atributo enche a dezena) */
   function sobe(p,alvo){

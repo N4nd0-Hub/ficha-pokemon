@@ -366,7 +366,7 @@
   const nodeUsed=id=>mine_().no.includes(id),nodeUse=id=>{mine_().no.push(id);try{saveState();}catch(e){}refresh();};
   const digSpot=m=>{const s=String(A()?.me?.()||"x");let q=0;for(const c of s)q=(q*31+c.charCodeAt(0))|0;return m.dig[Math.floor(h2(dayN(),q&4095,71)*m.dig.length)];};
   const okItem=k=>typeof POKEAPI_ITEM_BY_SLUG==="undefined"||POKEAPI_ITEM_BY_SLUG.has(k);
-  const NODE={pena:{t:"mao",L:["pretty-feather","sharp-beak","pretty-feather","silk-scarf","health-feather","swift-feather"],s:"leaf",v:"Colher"},mel:{t:"mao",st:["mel",2,3],s:"leaf",v:"Colher"},cogu:{t:"mao",L:["tiny-mushroom","tiny-mushroom","big-mushroom","tiny-mushroom","big-root","balm-mushroom"],s:"leaf",v:"Colher"},
+  const NODE={pena:{t:"mao",L:["pretty-wing","sharp-beak","pretty-wing","silk-scarf","health-wing","swift-wing"],s:"leaf",v:"Colher"},mel:{t:"mao",st:["mel",2,3],s:"leaf",v:"Colher"},cogu:{t:"mao",L:["tiny-mushroom","tiny-mushroom","big-mushroom","tiny-mushroom","big-root","balm-mushroom"],s:"leaf",v:"Colher"},
     veio:{t:"picareta",h:3,L:["hard-stone","stardust","everstone","smooth-rock","iron-ball","star-piece","fire-stone","thunder-stone"],st:["pedra",4,8],cr:.45,s:"stone",v:"Minerar"},gema:{t:"picareta",h:4,L:["star-piece","nugget","moon-stone","sun-stone","dusk-stone","dawn-stone","shiny-stone","rare-bone","ice-stone"],st:["cristal",1,2],s:"stone",v:"Minerar"},
     sal:{t:"mao",st:["sal",2,4],s:"dirt",v:"Juntar sal"},coco:{t:"machado",h:2,st:["coco",1,2],s:"wood",v:"Derrubar coco"},concha:{t:"mao",L:["pearl","pearl","heart-scale","shoal-shell","big-pearl","shell-bell","stardust"],s:"dirt",v:"Pegar"},garrafa:{t:"mao",s:"dirt",v:"Abrir"}};
   function useNode(m,i){
