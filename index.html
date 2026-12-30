@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="hh-build" content="20261230i1">
+<meta name="hh-build" content="20261230j1">
 <meta charset="UTF-8" />
   <script src="scripts/ver-ficha-inicio-v8.js?v=20261226a1"></script>
   <script src="scripts/simulador-inicio-v8.js?v=20261226w1"></script>
@@ -96,7 +96,7 @@
   <link rel="stylesheet" href="styles/gm-panel-v8.css?v=20261223f1">
 <link rel="stylesheet" href="styles/tm-gift-v7.css?v=20261222g1" />
 <link rel="stylesheet" href="styles/bag-v8.css?v=20261223c1" />
-<link rel="stylesheet" href="styles/archive-v8.css?v=20261222f1" />
+<link rel="stylesheet" href="styles/archive-v8.css?v=20261230j1" />
 <link rel="stylesheet" href="styles/stat-chart-v7.css?v=20261127q3" />
 <link rel="stylesheet" href="styles/mobile-polish-v6.css?v=20261125m" />
 <link rel="stylesheet" href="styles/pokedex-v7.css?v=20261222f1" />
@@ -108,7 +108,7 @@
 <link rel="stylesheet" href="styles/pokemon-v8-ui.css?v=20261229e1" />
 <link rel="stylesheet" href="styles/natures-v8.css?v=20261229e1" />
 <link rel="stylesheet" href="styles/crescimento-v8.css?v=20261230i1" />
-<link rel="stylesheet" href="styles/companheiro-v8.css?v=20261230i1" />
+<link rel="stylesheet" href="styles/companheiro-v8.css?v=20261230j1" />
 <link rel="stylesheet" href="styles/stat-vistas-v8.css?v=20261229g1" />
 <link rel="stylesheet" href="styles/moves-ability-v8.css?v=20261217e1" />
 <link rel="stylesheet" href="styles/sheet-v8-extra.css?v=20261222i1" />
@@ -1355,6 +1355,7 @@
           <button type="button" role="tab" data-ar8-tab="treino"><span class="ar8-ti" data-ico="dumbbell"></span><b>Treinos</b><em id="miscOverviewTraining">0</em></button>
           <button type="button" role="tab" data-ar8-tab="tms"><span class="ar8-ti ar8-disc-ico"></span><b>TMs</b><em id="ar8Tms">0</em></button>
           <button type="button" role="tab" data-ar8-tab="abil"><span class="ar8-ti" data-ico="star"></span><b>Abilities</b><em id="miscOverviewAbilities">0</em></button>
+          <button type="button" role="tab" data-ar8-tab="diario"><span class="ar8-ti" data-ico="leaf"></span><b>Diário</b><em id="ar8Diario" hidden></em></button>
           <button type="button" role="tab" data-ar8-tab="notas"><span class="ar8-ti" data-ico="mail"></span><b>Notas</b><em id="ar8NotesCount" hidden></em></button>
         </nav>
         <div class="ar8-folder">
@@ -1430,6 +1431,7 @@
               <div class="ability-memory-list ar8-abil" id="abilityMemoryList"></div>
             </section>
 
+            <section class="ar8-view" data-view="diario" role="tabpanel" aria-label="Diário"></section>
             <section class="ar8-view" data-view="notas" role="tabpanel" aria-label="Anotações">
               <header class="ar8-head"><div><h3>Anotações</h3><p id="ar8NotesInfo">Salva sozinho enquanto você escreve.</p></div></header>
               <div class="ar8-stamps" role="group" aria-label="Inserir título"><button type="button" data-stamp="Personalidade">Personalidade</button><button type="button" data-stamp="Histórico">Histórico</button><button type="button" data-stamp="Objetivos">Objetivos</button><button type="button" data-stamp="Evolução">Evolução</button><button type="button" data-stamp="Campanha">Campanha</button><button type="button" data-stamp="@data">Data de hoje</button></div>
@@ -2381,7 +2383,7 @@
   <script src="scripts/pokedex-device-v6.js?v=20261225l1" defer></script>
   <script src="scripts/encyclopedia-device-v6.js?v=20261225l1-archive" defer></script>
   <script src="scripts/pixel-icons-v8.js?v=20261224ar1" defer></script>
-  <script src="scripts/classic-ui-v6.js?v=20261230c1" defer></script>
+  <script src="scripts/classic-ui-v6.js?v=20261230j1" defer></script>
   <script src="scripts/pc-core-v8.js?v=20261223g1" defer></script>
   <script src="scripts/pc-box-v8.js?v=20261230d1" defer></script>
   <script src="scripts/summary-v6.js?v=20261229a1" defer></script>
@@ -2392,7 +2394,7 @@
   <script src="scripts/update-check-v7.js?v=20261126u1" defer></script>
   <script src="scripts/items-v7.js?v=20261230f1" defer></script>
   <script src="scripts/tm-gift-v7.js?v=20261230g1" defer></script>
-  <script src="scripts/archive-v8.js?v=20261229a1" defer></script>
+  <script src="scripts/archive-v8.js?v=20261230j1" defer></script>
   <script src="scripts/stat-chart-v7.js?v=20261127q3" defer></script>
   <script src="scripts/stat-contas-v8.js?v=20261230i1" defer></script>
   <script src="scripts/trainer-card-looks-v8.js?v=20261230d1" defer></script>
@@ -2488,7 +2490,7 @@
   <script src="scripts/natures-v8.js?v=20261229f1" defer></script>
   <script src="scripts/stat-vistas-v8.js?v=20261229g1" defer></script>
   <script src="scripts/crescimento-v8.js?v=20261230i1" defer></script>
-  <script src="scripts/companheiro-v8.js?v=20261230i1" defer></script>
+  <script src="scripts/companheiro-v8.js?v=20261230j1" defer></script>
   <script src="scripts/pokemon-v8-ui.js?v=20261230i1" defer></script>
   <script src="scripts/marcas-golpe-v8.js?v=20261229j1" defer></script>
   <script src="scripts/sheet-v8-extra.js?v=20261222i1" defer></script>
@@ -2542,7 +2544,7 @@
   <link rel="stylesheet" href="styles/musica-v8.css?v=20261227a3" />
   <script src="scripts/simulador-v8.js?v=20261230h1" defer></script>
   <link rel="stylesheet" href="styles/simulador-v8.css?v=20261226w1" />
-  <script src="scripts/novidades-data-v8.js?v=20261230i1" defer></script>
+  <script src="scripts/novidades-data-v8.js?v=20261230j1" defer></script>
   <script src="scripts/novidades-v8.js?v=20261229f1" defer></script>
 </body>
 </html>

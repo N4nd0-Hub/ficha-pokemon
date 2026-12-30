@@ -23,7 +23,7 @@
   const KIND={natural:"Natural",tm:"TM legal","tm-illegal":"TM ilegal",rare:"Ilegal, ovo ou TM raro"};
   const same=(a,b)=>String(a||"").trim().toLowerCase()===String(b||"").trim().toLowerCase();
   const plural=(n,a,b)=>`${n} ${n===1?a:b}`;
-  const VIEWS=["treino","tms","abil","notas"];
+  const VIEWS=["treino","tms","abil","diario","notas"];
   let view=(()=>{try{const v=localStorage.getItem("hh_ar8_view");return VIEWS.includes(v)?v:"treino";}catch(e){return "treino";}})();
   let openNew=null,asking=null,askT=0,again=0,pop=null;
 

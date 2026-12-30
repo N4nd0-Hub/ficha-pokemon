@@ -1,5 +1,5 @@
 /* ============================================================
-   V8 — Companheiro (aba Info): item segurado, vínculo e diário.
+   V8 — Companheiro: item segurado e vínculo na aba Info; diário na aba Arquivo.
    • Item: a prateleira mostra o que dá para segurar da Mochila; um toque entrega.
    • Vínculo: faça carinho no Pokémon; os corações enchem e mostram o que liberam.
    • Diário: um livro aberto, com a lista de um lado e a página de escrever do outro.
@@ -14,7 +14,7 @@
   const S1=slot("item"),S2=slot("happiness");if(!S1||!S2)return;
   for(const n of [...S1.children,...S2.children])if(n.id!=="lf7Diary")n.classList.add("cp8-velho");
   const nova=(s,id,cl)=>{const d=document.createElement("section");d.id=id;d.className="cp8 "+cl;s.prepend(d);return d;};
-  const I=nova(S1,"cpItem","cp8-item"),V=nova(S2,"cpLaco","cp8-laco"),D=document.createElement("section");D.id="cpDiario";D.className="cp8 cp8-diario";V.after(D);
+  const I=nova(S1,"cpItem","cp8-item"),V=nova(S2,"cpLaco","cp8-laco"),D=document.createElement("section");D.id="cpDiario";D.className="cp8 cp8-diario";(document.querySelector('#page3 [data-view="diario"]')||S2).append(D);
   const troca=(n,h)=>{if(n._h!==h){n._h=h;n.innerHTML=h;return true;}return false;};
   let pid=null;const outro=p=>{if(pid===p.id)return;pid=p.id;busca=null;sel=null;ed=null;rasc={kind:"moment",title:"",text:""};filtro="";};
 
@@ -94,7 +94,7 @@
     return o.map(x=>{if(!x.lv)return {...x,t:x.e.title||TIPO[x.kind]?.[0]||"",x:x.e.text||""};const a=Math.min(...x.lv),b=Math.max(...x.lv);return {...x,t:a===b?`Lv. ${b}`:`Do Lv. ${a} ao ${b}`,x:a===b?x.e.text:`${p.name} passou pelos níveis ${[...x.lv].sort((q,w)=>q-w).join(", ").replace(/, (\d+)$/," e $1")}.`};});
   }
   function diario(){
-    const p=cur();if(!p||!L()?.diary)return;outro(p);const T=junta(p),F=T.filter(x=>!filtro||x.kind===filtro),a=sel&&T.find(x=>x.id===sel);if(sel&&!a)sel=null;
+    const p=cur();if(!p||!L()?.diary)return;outro(p);const qt=document.getElementById("ar8Diario"),n=L().diary(p).length;if(qt){qt.textContent=n;qt.hidden=!n;}const T=junta(p),F=T.filter(x=>!filtro||x.kind===filtro),a=sel&&T.find(x=>x.id===sel);if(sel&&!a)sel=null;
     const selo=x=>x.lv?`<span class="cp8-selo lv">${Math.max(...x.lv)}</span>`:`<span class="cp8-selo k-${E(x.kind)}">${ico(/evoluiu/i.test(x.t)?"star":TIPO[x.kind]?.[1]||"star",24)}</span>`;
     const pag=a&&!ed?`<article class="cp8-ler"><header>${selo(a)}<div><time>${dia(a.at)}</time><h4>${E(a.t)}</h4></div></header><p>${E(a.x)||"Sem texto."}</p><div class="cp8-acts"><button type="button" class="cp8-b go" data-di="novo">Escrever</button>${a.ids.length===1?`<button type="button" class="cp8-b" data-di="edita">Editar</button><button type="button" class="cp8-lk" data-di="apaga">Apagar</button>`:""}</div></article>`
       :`<form class="cp8-esc"><h4>${ed?"Editar registro":`O que aconteceu com ${E(p.name)}?`}</h4><div class="cp8-tipos">${["moment","story","scar"].map(k=>`<button type="button" data-tipo="${k}" class="${rasc.kind===k?"on":""}" aria-pressed="${rasc.kind===k}">${ico(TIPO[k][1],20)}${TIPO[k][0]}</button>`).join("")}</div>

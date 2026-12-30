@@ -1,7 +1,7 @@
 /* V8 — Página 04 · Arquivo: a pasta do Pokémon (scripts/archive-v8.js) */
 .ar8{--i:var(--cl-ink,#181a24);--c:var(--cl-card,#fff);--p:var(--cl-paper,#f4f1e8);--x:var(--cl-text,#1f222c);--m:color-mix(in srgb,var(--x) 68%,var(--c));
   --fold:#e8c983;--fold2:#d3ab5c;--foldx:#3b2a0c;--go:#2a9a63;--gox:#fff;--tab:var(--go);--ui:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--x);font:500 14px/1.5 var(--ui)}
-.ar8[data-ar8-view="tms"]{--tab:#3f74d6}.ar8[data-ar8-view="abil"]{--tab:#8a5bd0}.ar8[data-ar8-view="notas"]{--tab:#d9862a}
+.ar8[data-ar8-view="tms"]{--tab:#3f74d6}.ar8[data-ar8-view="abil"]{--tab:#8a5bd0}.ar8[data-ar8-view="notas"]{--tab:#d9862a}.ar8[data-ar8-view="diario"]{--tab:#a8432f}
 .ar8.page.active{display:block}
 .ar8.page:not(.active){display:none!important}
 .ar8 :is(p,h3,h4,h5,dl,dd,ul,figure){margin:0;padding:0}
@@ -11,7 +11,7 @@
 /* ---------- divisórias ---------- */
 .ar8-tabs{display:flex;align-items:flex-end;gap:6px;padding:0 22px;position:relative;inset:auto!important;z-index:1}
 .ar8-tabs button{--tc:var(--go);display:flex;align-items:center;gap:9px;min-height:50px;margin-top:8px;padding:8px 18px 14px;border:3px solid var(--i);border-bottom:0;border-radius:14px 14px 0 0;background:color-mix(in srgb,var(--tc) 78%,#000);color:#fff;cursor:pointer;transition:margin .15s,background .15s}
-.ar8-tabs button[data-ar8-tab="tms"]{--tc:#3f74d6}.ar8-tabs button[data-ar8-tab="abil"]{--tc:#8a5bd0}.ar8-tabs button[data-ar8-tab="notas"]{--tc:#d9862a}
+.ar8-tabs button[data-ar8-tab="tms"]{--tc:#3f74d6}.ar8-tabs button[data-ar8-tab="abil"]{--tc:#8a5bd0}.ar8-tabs button[data-ar8-tab="notas"]{--tc:#d9862a}.ar8-tabs button[data-ar8-tab="diario"]{--tc:#a8432f}
 .ar8-tabs button:hover{margin-top:4px;background:var(--tc)}
 .ar8-tabs button[aria-selected="true"]{margin-top:0;padding-bottom:22px;background:var(--tc)}
 .ar8-tabs b{font:700 12px var(--cl-pixel,monospace)}
@@ -188,3 +188,6 @@ html[data-sheet-mode="pokedex"] .ar8 .ar8-id dl>div{border-color:rgba(160,220,24
 @media (prefers-reduced-motion:reduce){.ar8 *{transition:none!important;animation:none!important}}
 .ar8-view{align-content:start}
 @media (max-width:760px){html body .sheet #page3.ar8 .ar8-id figcaption{font-size:10px!important}.ar8-card .ar8-acts .ar8-btn{flex:1 1 auto;padding-inline:9px}}
+
+.ar8[data-ar8-view="diario"] .ar8-rules{display:none}
+@media (max-width:760px){html body #page3.ar8 .ar8-tabs button b{font:600 11px/1.2 var(--ui)!important;letter-spacing:-.2px!important;text-transform:none!important}}
