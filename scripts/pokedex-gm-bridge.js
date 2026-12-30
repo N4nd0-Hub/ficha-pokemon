@@ -587,7 +587,7 @@
       close();
     } catch(err) {notify('Falha ao importar: '+(err.message||err));console.error(err);}
   }
-  /* a tela é a Pokédex do Pory (porydex-v8.js), que ouve este aviso */
+  /* a tela é a Porydex (porydex-v8.js), que ouve este aviso */
   function render() {try{document.dispatchEvent(new CustomEvent('hh-gm-catalog'));}catch(e){}}
   function close() {window.hhPorydex?.close();}
   function open() {window.hhPorydex?.open('ext');refresh(true);}
@@ -606,7 +606,7 @@
     if(registry){
       var entry=document.createElement('button');
       entry.type='button';entry.className='btn';entry.id='hhGmDexRegistryBtn';
-      entry.textContent='◓ Pokédex e Extras';entry.title='Registro de Pokémon vistos e capturados';
+      entry.textContent='◓ Porydex';entry.title='Registro de Pokémon vistos e capturados';
       entry.style.cssText='margin:8px 0;max-width:100%;font-size:14px';
       entry.addEventListener('click',open);
       registry.appendChild(entry);

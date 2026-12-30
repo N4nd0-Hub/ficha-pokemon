@@ -86,7 +86,7 @@
     const mesaSub=s.joined?`<b>${esc(M.mesaName||"")}</b> · jogador ${esc(M.name||"")} · ficha enviada ${esc(ago(M.lastSync)||"…")}`:"Entre na mesa do Mestre com o código, ou crie a sua.";
     const mesaPill=s.joined?(s.mesaSt==="err"?["erro","bad"]:s.mesaSt==="ok"?["conectado","ok"]:["enviando…","wait"]):["fora","off"];
     const html=`<header><span class="hub7-logo">${ICO.cloud}</span><div><b>Central da ficha</b><small>${n} Pokémon · ${esc(state.trainer?.name||"Treinador(a)")}</small></div><button type="button" class="hub7-x" data-hub="close" aria-label="Fechar">✕</button></header>
-      <section><h4>Pokédex</h4>${tile("dex",pxIcon("ball"),"Pokédex do Pory",(()=>{const c=window.hhPorydex?.conta();return c?`${c.v+c.ev} vistos, ${c.c+c.ec} capturados. Prêmios e Pokémon extras.`:"Vistos, capturados, prêmios e extras.";})(),null)}</section>
+      <section><h4>Porydex</h4>${tile("dex",pxIcon("ball"),"Porydex",(()=>{const c=window.hhPorydex?.conta();return c?`${c.v+c.ev} vistos, ${c.c+c.ec} capturados. Prêmios e Pokémon extras.`:"Vistos, capturados, prêmios e extras.";})(),null)}</section>
       <section><h4>Jogar junto</h4>
         ${tile("mesa",ICO.mesa,"Mesa",mesaSub,mesaPill)}
         ${s.gm?tile("gm",ICO.gm,"Painel do Mestre",`Mesa ${esc(M.gmName||M.gmCode||"")}: times, combate, entregas e histórico.`,["mestre","gold"],"gm"):""}

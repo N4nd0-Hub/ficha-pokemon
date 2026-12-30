@@ -37,7 +37,7 @@
     <div class="pk-pop" data-part="pop"></div>
     <div class="pk-body"><div class="pk-l" data-part="team"></div><div class="pk-c"><div data-part="head"></div><div data-part="wall"></div><div data-part="strip"></div></div>
       <div class="pk-r"><div data-part="info"></div></div></div>
-    <footer class="pk-foot"><button type="button" class="pk-btn" data-pk="trade">${window.hhTradePc?.icon?.(20)||px("people",20)}PC de Troca</button><button type="button" class="pk-btn" data-pk="extras">${px("cards",20)}Pokédex</button></footer>
+    <footer class="pk-foot"><button type="button" class="pk-btn" data-pk="trade">${window.hhTradePc?.icon?.(20)||px("people",20)}PC de Troca</button><button type="button" class="pk-btn" data-pk="extras">${px("cards",20)}Porydex</button></footer>
     <div class="pk-bar" data-part="bar"></div>`;
   inner.appendChild(root);
   const part=n=>root.querySelector(`[data-part="${n}"]`),last={};

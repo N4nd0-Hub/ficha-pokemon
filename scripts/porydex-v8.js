@@ -1,5 +1,5 @@
 /* ============================================================
-   V8 — PORY.DEX: a Pokédex do jogador, apresentada pelo Pory.
+   V8 — Porydex: a Pokédex do jogador, apresentada pelo Pory.
    Registro (oficiais por região), Extras (criações do Pokédex GM, em linhas
    evolutivas) e Prêmios. O que o personagem ainda não viu fica escondido, a não
    ser com a senha dos Extras (criada aqui mesmo, no Modo Mestre) ou no Modo Mestre.
@@ -50,8 +50,8 @@
   async function define(m,v){if(!m)return "Digite a senha do Modo Mestre.";if(v!=null&&v.length<4)return "A senha nova precisa de 4 letras ou mais.";try{const r=await rpc("pokedex_set_lock",{p_mestre:m,p_pass:v});if(!r)return "Senha do Modo Mestre errada.";trava={tem:v!=null,rev:r};return "";}catch(e){return "Sem conexão para salvar.";}}
 
   /* ---------- tela ---------- */
-  const el=D.createElement("section");el.id="hhPorydex";el.className="pd8";el.hidden=true;el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Pokédex");
-  el.innerHTML=`<canvas class="pd8-pele" aria-hidden="true"></canvas><div class="pd8-casco"><header class="pd8-topo"><button type="button" class="pd8-cara" data-pd="cutuca" aria-label="Cutucar o Pory"></button><h2>Pokédex</h2><nav></nav><button type="button" class="pd8-x" data-pd="fecha" aria-label="Fechar">✕</button></header>
+  const el=D.createElement("section");el.id="hhPorydex";el.className="pd8";el.hidden=true;el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Porydex");
+  el.innerHTML=`<canvas class="pd8-pele" aria-hidden="true"></canvas><div class="pd8-casco"><header class="pd8-topo"><button type="button" class="pd8-cara" data-pd="cutuca" aria-label="Cutucar o Pory"></button><h2>Porydex</h2><nav></nav><button type="button" class="pd8-x" data-pd="fecha" aria-label="Fechar">✕</button></header>
     <div class="pd8-corpo"><aside class="pd8-pory"><p class="pd8-fala" aria-live="polite"></p><div class="pd8-placar"></div><div class="pd8-ult"></div><div class="pd8-tranca"></div></aside>
     <div class="pd8-meio"><div class="pd8-filtros"></div><div class="pd8-lista" tabindex="-1"></div></div><section class="pd8-ficha" aria-live="polite"></section></div><i class="pd8-queixo" aria-hidden="true"></i></div>`;
   D.body.append(el);const $=s=>el.querySelector(s);
@@ -173,7 +173,7 @@
     else if(a==="solta"){const s=ui.sel;ui.sel="";pinta();el.querySelector(`.pd8-lista [data-v="${CSS.escape(s)}"]`)?.focus({preventScroll:true});}
     else if(["st","tipo","cl","gen"].includes(a)){ui[a]=a==="gen"?+v:ui[a]===v&&a==="tipo"?"":v;if(a==="gen")ui.q="";sfx("select");pinta(true);el.querySelector(`.pd8-filtros [data-pd="${a}"][data-v="${v}"]`)?.focus({preventScroll:true});}
     else if(a==="forma"){ui.forma=v;sfx("select");ficha();}
-    else if(a==="cutuca"){sfx("select");const [q,h]=[["Ei! Isso faz cócegas!","feliz"],["Cuidado com os óculos!","careta"],["Bip, bip!","feliz"],["Eu sou todo Pokédex agora.","feliz"],["Tudo rodando…","tonto"]][Math.floor(Math.random()*5)];vg=22;fala(q,h);}
+    else if(a==="cutuca"){sfx("select");const [q,h]=[["Ei! Isso faz cócegas!","feliz"],["Cuidado com os óculos!","careta"],["Bip, bip!","feliz"],["Eu sou todo Porydex agora.","feliz"],["Tudo rodando…","tonto"]][Math.floor(Math.random()*5)];vg=22;fala(q,h);}
     else if(a==="pula"){b.classList.remove("pula");void b.offsetWidth;b.classList.add("pula");}
     else if(a==="som"){try{const s=new Audio(det.get(acha().k).som);s.volume=.35;s.play();}catch(x){}}
     else if(a==="pega")recebe([v]);
@@ -194,7 +194,7 @@
   },true);
 
   /* aviso curto de registro novo, sem atrapalhar a luta */
-  let av=null,ta=0;function aviso(n,q,p){if(!n||!el.hidden)return;if(!av){av=D.createElement("div");av.className="pd8-nota";av.setAttribute("role","status");D.body.append(av);}av.innerHTML=`<i></i><span><b>${esc(n)}</b><small>${q==="capturado"?"Capturado: registrado na Pokédex":"Novo na Pokédex"}${p?" · prêmio liberado":""}</small></span>`;av.classList.remove("vai");void av.offsetWidth;av.classList.add("vai");clearTimeout(ta);ta=setTimeout(()=>av.classList.remove("vai"),3400);}
+  let av=null,ta=0;function aviso(n,q,p){if(!n||!el.hidden)return;if(!av){av=D.createElement("div");av.className="pd8-nota";av.setAttribute("role","status");D.body.append(av);}av.innerHTML=`<i></i><span><b>${esc(n)}</b><small>${q==="capturado"?"Capturado: registrado na Porydex":"Novo na Porydex"}${p?" · prêmio liberado":""}</small></span>`;av.classList.remove("vai");void av.offsetWidth;av.classList.add("vai");clearTimeout(ta);ta=setTimeout(()=>av.classList.remove("vai"),3400);}
 
   window.hhPorydex={open:abre,close:fecha,viu,pegou,campo,chave,visto:k=>visto(k),vistoGm:s=>visto(R.chaveGm(s)),livre,conta:()=>R.conta(T()),pendentes:()=>R.premios(T()).flatMap(t=>t.L).filter(p=>p.pode).length,confere};
   setTimeout(carrega,2500);setInterval(()=>{if(!D.hidden)confere();},5000);
