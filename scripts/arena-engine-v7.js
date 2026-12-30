@@ -1154,8 +1154,13 @@
         const cU=curaResta(b,s,move);
         if(cU!=null){
           if(cU===0){fail("os usos nesta batalha acabaram");return;}
-          const par=/^(life dew|jungle healing|lunar blessing|heal pulse|floral healing)$/.test(k)?allyOf(b,s):null,cheio=x=>activeState(b,x).hp>=activeState(b,x).maxHp;
-          if(!M.wish&&cheio(s)&&!(par&&upAt(b,par)&&!cheio(par))&&!fx.stages.length&&!fx.status.length){fail("a Vida já está cheia");return;}
+          const par=/^(life dew|jungle healing|lunar blessing|heal pulse|floral healing)$/.test(k)||fx.leitor?.some(r=>r.ef.some(e=>e.k==="cura"&&/^(ali|time|um)$/.test(e.w||"")))?allyOf(b,s):null,cheio=x=>activeState(b,x).hp>=activeState(b,x).maxHp;
+          // golpe do Mestre que só cura o aliado
+          const lt=(fx.leitor||[]).flatMap(r=>r.ef),soAli=lt.length&&!fx.heal&&!M.wish&&!fx.stages.length&&!fx.status.length&&lt.every(e=>/^(cura|limpa)$/.test(e.k)&&e.w==="ali");
+          if(soAli&&!(allyOf(b,s)&&upAt(b,allyOf(b,s)))){fail("não há aliado em campo");return;}
+          const mais=lt.some(e=>e.k!=="cura"&&(e.k!=="limpa"||[s,allyOf(b,s)].some(x=>x&&upAt(b,x)&&activeState(b,x).status)));
+          if(soAli&&!mais&&cheio(allyOf(b,s))){fail("a Vida do aliado já está cheia");return;}
+          if(!M.wish&&!mais&&cheio(s)&&!(par&&upAt(b,par)&&!cheio(par))&&!fx.stages.length&&!fx.status.length){fail("a Vida já está cheia");return;}
           if(!(M.wish&&b.sides[s].wish))curaGasta(b,s,move);
           if(par&&upAt(b,par)&&k==="life dew")heal(b,par,Math.ceil(activeState(b,par).maxHp*fx.heal/100),events,move.name);
         }
@@ -1714,7 +1719,7 @@
       events.push({k:"ability",side:s,mon:mon.name,name:mon.abil.name},{k:"gimmick",kind:"form",heroi:true,side:s,idx,mon:mon.name,to:next.name,de:mon.img||"",img:next.img,types:next.types,ability:next.ability,stats,hp:ms.hp,maxHp:ms.maxHp});
       addStage(b,s,"spe",1,events,{src:mon.abil.name});
     }
-    function applySwitch(b,s,idx,events){
+    function applySwitch(b,s,idx,events,junto){
       {const m=activeMon(b,s),q=activeState(b,s);if(m.abil?.heroi&&!q.heroi&&!q.fainted&&q.hp>0&&RULES.HEROI.serve(m))q.heroiVem=true;}
       const side=b.sides[s];
       if(!side.needSwitch&&!activeState(b,s).fainted)for(const x of foesOf(b,s))if(upAt(b,x))X.roda(b,x,"inimSai",events,null,{em:s},s);
@@ -1733,7 +1738,7 @@
         if(pass){ns.stages=pass.stages;ns.persist=pass.persist;ns.sub=pass.sub;ns.subMax=pass.subMax;ns.crit=pass.crit;if(ns.sub>0)events.push({k:"info",text:`${activeMon(b,s).name} recebeu o substituto!`,sub:{lado:s,hp:ns.sub,max:ns.subMax||ns.sub,cena:"surge"}});}
         if(side.passSub){ns.sub=ns.subMax=side.passSub;side.passSub=0;events.push({k:"info",text:`${activeMon(b,s).name} recebeu o substituto!`,sub:{lado:s,hp:ns.sub,max:ns.sub,cena:"surge"}});}}
       viraHeroi(b,s,events);
-      onEnter(b,s,events,false);
+      if(junto)junto.push(s);else onEnter(b,s,events,false);
       if(side.wishOk){const n=side.wishOk;side.wishOk=0;if(!activeState(b,s).fainted){events.push({k:"info",text:"O desejo se realizou!"});heal(b,s,n,events,"Wish");}}
       if(doce&&!activeState(b,s).fainted)events.push({k:"info",side:s,doce,text:`${activeMon(b,s).name} recebeu o presente de ${from}!`});
       if(doce&&!activeState(b,s).fainted)for(const x of ["atk","spa"])addStage(b,s,x,doce,events,{src:"Sweet Escape",rounds:null});
@@ -1876,7 +1881,10 @@
         clearPending();b.events=events;return events;
       }
       if(b.phase==="switch"){
-        for(const s of POS)if(b.sides[s].needSwitch&&P[s]?.kind==="switch")applySwitch(b,s,P[s].idx,events);
+        // dois entrando ao mesmo tempo: primeiro todos em campo, depois as Abilities, na ordem de Speed (Hospitality acha o aliado)
+        const vem=POS.filter(s=>b.sides[s].needSwitch&&P[s]?.kind==="switch"),junto=vem.length>1?[]:null;
+        for(const s of vem)applySwitch(b,s,P[s].idx,events,junto);
+        if(junto)for(const s of junto.sort((x,y)=>effSpeed(b,y)-effSpeed(b,x)))if(!activeState(b,s).fainted)onEnter(b,s,events,false);
         clearPending();
         if(!finish(b,events))settle(b,events,false);
         floorClear(b);b.events=events;return events;
