@@ -535,7 +535,7 @@
         const types=(tf.types||[]).map(normT).filter(Boolean);
         const next={...base,name:tf.name||base.name,img:tf.img||base.img,types:types.length?types:base.types,origTypes:types.length?types:base.origTypes,stats:tf.stats?{...base.stats,...tf.stats}:base.stats,baseName:base.name};
         ms.formBase=base;ms.formOn=true;b.teams[s][idx]=next;
-        events.push({k:"gimmick",kind:"form",side:s,idx,mon:base.name,to:next.name,img:next.img,types:next.types,ability:next.ability,hp:ms.hp,maxHp:ms.maxHp});
+        events.push({k:"gimmick",kind:"form",side:s,idx,mon:base.name,to:next.name,img:next.img,types:next.types,ability:next.ability,hp:ms.hp,maxHp:ms.maxHp});X.roda(b,s,"mudouForma",events,null,{});
       }else if(!on&&ms.formOn){
         const back=ms.formBase;ms.formOn=false;ms.formBase=null;b.teams[s][idx]=back;
         events.push({k:"gimmick",kind:"unform",side:s,idx,mon:tf.name||back.name,to:back.name,img:back.img,types:back.types,ability:back.ability,hp:ms.hp,maxHp:ms.maxHp});

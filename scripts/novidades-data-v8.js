@@ -10,6 +10,7 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["novo","Abilities que mudam de forma","Uma Ability escrita pelo Mestre já pode trocar a forma do Pokémon no meio da luta, com nome, arte e atributos novos. Ele volta ao normal quando sai de campo."],
       ["melhor","A Pokédex virou a Porydex","O próprio Pory é o aparelho agora: ele fica no topo da ficha, segue você com os olhos e cresce para virar a Porydex. Também dá para abrir na barra do Explorar."],
       ["melhor","Aba Guia","A aba que se chamava Pokédex agora é Guia. A Enciclopédia continua lá, igual."],
       ["novo","Porydex","O Pory registra cada Pokémon que você vê e captura e dá prêmios por quantidade. Abra pela Central, pelo PC de Pokémon ou pelo Pory no Explorar."],

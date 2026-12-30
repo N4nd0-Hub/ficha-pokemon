@@ -349,6 +349,11 @@
     const T=f.trigger||{};
     return {name:f.name,img,types:(f.types||[]).map(normalizeTypeName).filter(Boolean),trigger:{weather:T.weather||[],items:T.items||[],ability:!!T.ability,hpBelow:T.hpBelow||null}};
   }
+  /* "ativa sua outra forma" no texto da Ability: a primeira forma da espécie no Pokédex GM que não seja Mega */
+  async function outraFormaDe(p0){
+    if(!/forma/i.test(p0.abilityText||""))return null;const api=p0.apiData||{},id=api.gmCatalogId||String(api.integratedSpeciesId||"").replace(/^gm-/,"").split(":")[0],s=id&&window.HH_GM_CATALOG_BRIDGE?.find?.("gm-"+id),f=window.hhOutraForma?.(s);if(!f)return null;
+    let img="";try{img=await compactImage(f.img);}catch(e){img=f.img;}return {...f,img};
+  }
   async function buildTeam(limit){
     const list=teamSource().slice(0,limit);
     const out=[];
@@ -373,7 +378,7 @@
       out.push({name:p.name||"Pokémon",level:Number(p.level||1),types:[normalizeTypeName(p.type1),normalizeTypeName(p.type2)].filter(Boolean),
         stats:{hp:Number(p.stats?.hp||0),atk:Number(p.stats?.atk||0),def:Number(p.stats?.def||0),spa:Number(p.stats?.spa||0),spd:Number(p.stats?.spd||0),spe:Number(p.stats?.spe||0)},
         maxHp:Math.max(1,Number(p.maxHp||p.stats?.hp||1)),ability:p.abilityName||"",abilityText:String(p.abilityText||"").slice(0,900),img:await compactImage(p===p0?displayPokemonImage(p,{form:false}):(p.imageUrl||displayPokemonImage(p0,{form:false}))),
-        trigForm:await trigFormOf(p0),
+        trigForm:await trigFormOf(p0),outraForma:await outraFormaDe(p),
         fid:String(p0.id),bond:Number(p0.happiness||0),gimmick,item:heldItemOf(p0),species:String(p0.apiData?.speciesName||p0.apiData?.pokemonName||""),dk:window.hhPorydex?.chave(p0)||"",
         moves:moves.length?moves:[{name:"Struggle",type:"Normal",category:"Physical",power:50,accuracy:null,desc:"Sem golpes ativos na ficha."}]});
     }
