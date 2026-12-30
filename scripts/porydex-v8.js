@@ -2,7 +2,7 @@
    V8 — PORY.DEX: a Pokédex do jogador, apresentada pelo Pory.
    Registro (oficiais por região), Extras (criações do Pokédex GM, em linhas
    evolutivas) e Prêmios. O que o personagem ainda não viu fica escondido, a não
-   ser com a senha dos Extras (Pokédex GM, tela Aparições) ou no Modo Mestre.
+   ser com a senha dos Extras (criada aqui mesmo, no Modo Mestre) ou no Modo Mestre.
    Contas e prêmios: porydex-regras-v8.js. Quem avisa que viu ou capturou:
    hhPorydex.viu(m), .pegou(p), .campo(luta, meu lado), chamados pelo Explorar e pela Arena.
    ============================================================ */
@@ -45,6 +45,9 @@
   const visto=k=>livre()||reg().v.includes(k),capt=k=>reg().c.includes(k);
   const leTrava=()=>rpc("pokedex_lock_info").then(x=>{trava=x;pinta();}).catch(()=>{});
   async function senha(v){v=v.trim();if(!v)return "Digite a senha.";if(await window.hhGm?.unlock?.(v))return "";try{const r=await rpc("pokedex_unlock",{p_pass:v});if(r>0){reg().livre=r;trava={tem:true,rev:r};guarda();return "";}return "Senha errada. Confira com o Mestre.";}catch(e){return "Sem conexão para conferir a senha.";}}
+
+  /* só no Modo Mestre: define (ou tira) a senha que o Mestre dá aos jogadores */
+  async function define(m,v){if(!m)return "Digite a senha do Modo Mestre.";if(v!=null&&v.length<4)return "A senha nova precisa de 4 letras ou mais.";try{const r=await rpc("pokedex_set_lock",{p_mestre:m,p_pass:v});if(!r)return "Senha do Modo Mestre errada.";trava={tem:v!=null,rev:r};return "";}catch(e){return "Sem conexão para salvar.";}}
 
   /* ---------- tela ---------- */
   const el=D.createElement("section");el.id="hhPorydex";el.className="pd8";el.hidden=true;el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Pokédex");
@@ -128,11 +131,11 @@
     return `<div class="pd8-l1"><input id="pd8Busca" type="search" placeholder="Nome ou número" aria-label="Buscar" value="${esc(ui.q)}" autocomplete="off"><div>${op("st",[["","Todos"],["v","Vistos"],["c","Capturados"],["n","Faltam"]])}</div></div>${ui.aba==="reg"?`<div class="pd8-l2">${op("gen",GENS.map((q,i)=>[i,q[0]]))}</div>`:`<div class="pd8-l2">${op("cl",[["","Tudo"],["fakemon","Fakemon"],["rework","Reworks"],["mega","Novas Megas"]])}</div>`}${tp}`;
   }
   function placar(){const n=R.conta(T()),E=extras().filter(e=>e.cl==="fakemon").length,b=(l,a,t,c)=>`<div style="--c:${c}"><span>${l}</span><b>${a}<small>/${t||"…"}</small></b><i><u style="width:${t?Math.min(100,a/t*100):0}%"></u></i></div>`;return b("Vistos",n.v,R.TOTAL,"#58c8e8")+b("Capturados",n.c,R.TOTAL,"#f04858")+b("Extras vistos",n.ev,E,"#c08cf8")+b("Extras capturados",n.ec,E,"#fcc83c");}
-  function tranca(){if(mestre())return `<p class="ok">Modo Mestre: tudo liberado</p>`;if(livre())return `<p class="ok">Liberado com senha</p><button type="button" class="pd8-b" data-pd="tranca">Trancar de novo</button>`;return ui.pede?`<form><input type="password" id="pd8Senha" placeholder="Senha" aria-label="Senha" autocomplete="off" maxlength="80"><button class="pd8-b ouro">Abrir</button></form><p class="msg" role="status"></p>`:`<button type="button" class="pd8-b" data-pd="pede"><i class="pd8-cad"></i>Liberar com senha</button>`;}
+  function tranca(){if(mestre())return `<p class="ok">Modo Mestre: tudo liberado</p>${ui.pede?`<form class="nova"><input type="password" id="pd8Mestre" placeholder="Senha do Modo Mestre" aria-label="Senha do Modo Mestre" autocomplete="off" maxlength="120"><input type="text" id="pd8Senha" placeholder="Senha para os jogadores" aria-label="Senha para os jogadores" autocomplete="off" maxlength="80"><button class="pd8-b ouro">Salvar</button>${trava?.tem?`<button type="button" class="pd8-b" data-pd="semSenha">Remover senha</button>`:""}</form><p class="msg" role="status"></p>`:`<button type="button" class="pd8-b" data-pd="pede"><i class="pd8-cad"></i>${trava?.tem?"Trocar a senha":"Criar senha"}</button>`}`;if(livre())return `<p class="ok">Liberado com senha</p><button type="button" class="pd8-b" data-pd="tranca">Trancar de novo</button>`;return ui.pede?`<form><input type="password" id="pd8Senha" placeholder="Senha" aria-label="Senha" autocomplete="off" maxlength="80"><button class="pd8-b ouro">Abrir</button></form><p class="msg" role="status"></p>`:`<button type="button" class="pd8-b" data-pd="pede"><i class="pd8-cad"></i>Revelar tudo com senha</button>`;}
   function pinta(tudo){
     if(el.hidden)return;const pode=R.premios(T()).some(t=>t.L.some(p=>p.pode));
     $("nav").innerHTML=ABAS.map(([k,n])=>`<button type="button" data-pd="aba" data-v="${k}" aria-pressed="${ui.aba===k}">${n}${k==="pre"&&pode?"<em></em>":""}</button>`).join("");
-    $(".pd8-placar").innerHTML=placar();if(tudo||!el.contains(D.activeElement)||D.activeElement.id!=="pd8Senha")$(".pd8-tranca").innerHTML=tranca();
+    $(".pd8-placar").innerHTML=placar();if(tudo||!el.contains(D.activeElement)||!D.activeElement.closest(".pd8-tranca form"))$(".pd8-tranca").innerHTML=tranca();
     if(tudo||D.activeElement?.id!=="pd8Busca")$(".pd8-filtros").innerHTML=filtros();
     const l=$(".pd8-lista"),y=l.scrollTop;l.innerHTML=ui.aba==="pre"?premiosHtml():listaHtml();l.scrollTop=tudo?0:y;el.dataset.aba=ui.aba;ficha();
   }
@@ -161,11 +164,13 @@
     else if(a==="som"){try{const s=new Audio(det.get(acha().k).som);s.volume=.35;s.play();}catch(x){}}
     else if(a==="pega")recebe([v]);
     else if(a==="tudo")recebe(R.premios(T()).flatMap(t=>t.L).filter(p=>p.pode).map(p=>p.id));
-    else if(a==="pede"){ui.pede=true;pinta(true);$("#pd8Senha")?.focus();}
+    else if(a==="pede"){ui.pede=true;pinta(true);$(".pd8-tranca input")?.focus();}
+    else if(a==="semSenha")salvaSenha(null);
     else if(a==="tranca"){reg().livre=0;ui.pede=false;guarda();pinta(true);}
     else if(a==="cria"||a==="aplica"||a==="mega"){const x=acha();if(!x?.s||!visto(x.k))return;fecha();if(a==="mega")B()._addMegas(x.s,false);else B()._apply(x.s,a==="aplica"?"current":"new",ui.forma||undefined);}
   });
-  el.addEventListener("submit",async e=>{e.preventDefault();const i=$("#pd8Senha"),b=e.target.querySelector("button");b.disabled=true;const m=await senha(i.value);b.disabled=false;if(m){$(".pd8-tranca .msg").textContent=m;sfx("error");i.select();fala("Hmm… essa não abre.","careta");return;}ui.pede=false;i.blur();sfx("level");pinta(true);fala("Acesso liberado! Agora dá para ver tudo.","feliz");});
+  async function salvaSenha(v){const M=$(".pd8-tranca .msg");M.textContent="Salvando…";const m=await define($("#pd8Mestre").value.trim(),v);if(m){M.textContent=m;sfx("error");return;}ui.pede=false;D.activeElement?.blur?.();sfx("level");pinta(true);fala(v==null?"Senha removida.":"Senha salva! Agora é só passar para os jogadores.","feliz");}
+  el.addEventListener("submit",async e=>{e.preventDefault();if(mestre())return salvaSenha($("#pd8Senha").value.trim());const i=$("#pd8Senha"),b=e.target.querySelector("button");b.disabled=true;const m=await senha(i.value);b.disabled=false;if(m){$(".pd8-tranca .msg").textContent=m;sfx("error");i.select();fala("Hmm… essa não abre.","careta");return;}ui.pede=false;i.blur();sfx("level");pinta(true);fala("Acesso liberado! Agora dá para ver tudo.","feliz");});
   let tb=0;el.addEventListener("input",e=>{if(e.target.id==="pd8Busca"){ui.q=e.target.value;clearTimeout(tb);tb=setTimeout(()=>{$(".pd8-lista").scrollTop=0;pinta();},130);}});
   D.addEventListener("keydown",e=>{
     if(el.hidden)return;if(e.key==="Escape"){e.stopPropagation();e.preventDefault();ui.sel&&matchMedia("(max-width:1000px)").matches?$("[data-pd=solta]")?.click():fecha();return;}
