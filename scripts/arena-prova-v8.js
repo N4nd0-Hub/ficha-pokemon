@@ -21,7 +21,7 @@
     case "status":return e.fail?`${e.mon} é imune a ${SN[e.st]}.`:`${e.mon} ficou com ${SN[e.st]}.`;case "statusEnd":return `${e.mon} se curou de ${SN[e.st]||e.st}.`;
     case "heal":return `${e.mon} recuperou ${e.amount} de HP.`;case "sdmg":return `${e.mon} perdeu ${e.amount} de HP (${SR[e.src]||e.src||"efeito"}).`;case "teamheal":return "O time recuperou HP.";
     case "weather":return e.end?`${WX[e.kind]||"O clima"} acabou.`:`Começou: ${WX[e.kind]}.`;case "terrain":return e.end?"O Terrain acabou.":`Terrain: ${({electric:"Electric",grassy:"Grassy",psychic:"Psychic",misty:"Misty"})[e.kind]} Terrain.`;case "hazard":return e.cleared?`${HZ[e.kind]} removidos.`:`${HZ[e.kind]} no campo.`;
-    case "faint":return `${e.mon} desmaiou.`;case "ability":return `Ability ${e.name}${e.text?`: ${e.text}`:" ativou."}`;case "info":return e.text;case "held":return `${e.mon}: ${e.item} ${e.text}.`;case "cant":return `${e.mon} ${CA[e.reason]||"não agiu"}.`;case "switch":return `${e.to} entrou no lugar de ${e.from}.`;case "blocked":return "Protect bloqueou o golpe.";case "gimmick":return `${e.mon} mudou: ${e.to||e.type}.`;}return "";}
+    case "faint":return `${e.mon} desmaiou.`;case "ability":return `Ability ${e.name}${e.text?`: ${e.text}`:" ativou."}`;case "info":return e.text;case "held":return `${e.mon}: ${e.item} ${e.text}.`;case "cant":return `${e.mon} ${CA[e.reason]||"não agiu"}.`;case "switch":return `${e.to} entrou no lugar de ${e.from}.`;case "blocked":return "Protect bloqueou o golpe.";case "gimmick":return e.kind==="form"?`${e.mon} mudou de forma${e.to&&e.to!==e.mon?": "+e.to:""}.`:`${e.mon} mudou: ${e.to||e.type}.`;}return "";}
   const mv=(name,type,category,power,x={})=>({name,type,category,power,accuracy:100,desc:"",...x});
   const ESPLA=mv("Splash","Normal","Status",0,{accuracy:null,alwaysHits:true});
   /* um golpe que passa no filtro da regra */
@@ -38,6 +38,7 @@
     // tipos que fazem o golpe ser super efetivo ou resistido
     const tAlvo=x=>alvoT||(f?.se?[contra(x)]:f?.nve?[LE.TIPOS.find(t=>{const m=mult(x,[t]);return m>0&&m<1;})||"Steel"]:f?.neutro||mult(x,["Normal"])>0?["Normal"]:[LE.TIPOS.find(t=>mult(x,[t])===1)||"Water"]);
     if(f?.se){const w=LE.TIPOS.find(t=>mult(t,eu)>=2);if(w&&!f.tipos)dele.type=w;}
+    if(!f?.tipos&&mult(dele.type,eu)===0)dele.type=LE.TIPOS.find(t=>mult(t,eu)===1)||dele.type;
     const O={pre,rand:f?.crit||E.some(e=>/^(crit|critCerto|semCrit|proxCrit)$/.test(e.k))?(E.some(e=>e.k==="crit")?.08:E.some(e=>/critCerto|proxCrit/.test(e.k))?.5:.02):r?.ch?.06:.5,lento:se.depois||0};
     const atk=(n,x={})=>add(n,{a:[meu],z:[ESPLA],tz:tAlvo(meu.type),...O,...x}),def=(n,x={})=>add(n,{a:[ESPLA],z:[dele],...O,...x});
     const itm={name:"Sitrus Berry",apiName:"sitrus-berry",automation:{trigger:"hp",kind:"healThresholdFraction",thresholdDen:2,num:1,den:4}};
@@ -53,6 +54,7 @@
       if(se.alvoRapido||se.alvoLento)atk(se.alvoRapido?"O rival é mais rápido":"O rival é mais lento",{vz:se.alvoRapido?200:20});if(se.alvoMaisHp||se.alvoMenosHp)atk(se.alvoMaisHp?"O rival tem mais HP":"O rival tem menos HP",{pre:S=>{pre(S);S.S(se.alvoMaisHp?"p1":"p2").hp=120;}});
       atk("Luta comum");atk("Três turnos",{t:3});atk("Rival atacando",{z:[golpe()],t:2});return L;
     }
+    if(q==="forma"||E.some(e=>/^(forma|passaAt)$/.test(e.k))){const w=LE.TIPOS.find(t=>mult(t,eu)>=2)||"Fighting";def("Levando golpe super efetivo",{z:[{...golpe({},60,w)}],t:2});def("Levando golpe super efetivo",{z:[{...golpe({cat:"esp"},60,w)}],t:2});}
     if(q==="ko")atk("Derrotando o rival",{pre:S=>{pre(S);S.S("p2").hp=1;},t:2});if(q==="hit"||q==="usa")atk("Atacando");if(q==="lev"||q==="absorve")def("Levando o golpe",{t:1});
     if(q==="morreu")def("Sendo derrotado",{pre:S=>{pre(S);S.S("p1").hp=1;}});if(q==="erro")atk("Errando o golpe",{rand:.97,prec:50});if(q==="esquiva")def("O rival erra",{rand:.97,prec:50});
     if(q==="vida")def("O HP cai no limite",{pre:S=>{const a=S.S("p1");a.hp=Math.floor(a.maxHp*(se.caiHp||.5))+4;}});if(q==="fim")add("Fim do turno",{a:[ESPLA],z:[ESPLA],...O,pre:S=>{pre(S);if(!se.hpMax&&!se.cheio)S.S("p1").hp=Math.min(S.S("p1").hp,150);}});

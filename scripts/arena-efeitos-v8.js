@@ -51,10 +51,10 @@
       const m=Mo(b,x),q=S(b,x);if((q.forma||"")===F.id||m.mega)return false;
       const base=q.formaBase||(q.formaBase={stats:{...m.stats},types:m.types,origTypes:m.origTypes,name:m.name,img:m.img||"",maxHp:q.maxHp});
       const st={...base.stats};if(F.st)for(const k in F.st)st[k]=Number(st[k]||0)+F.st[k];
-      const p={stats:st,types:F.tipos||base.types,origTypes:F.tipos||base.origTypes,name:F.id?(F.nome||base.name):base.name,img:F.img?ART+F.img+".png":base.img};
+      const p={stats:st,types:F.tipos||base.types,origTypes:F.tipos||base.origTypes,name:F.id?(F.nome||base.name):base.name,img:F.arte||(F.img?ART+F.img+".png":base.img)};
       if(F.st?.hp){const nm=base.maxHp+F.st.hp;if(nm>q.maxHp)q.hp+=nm-q.maxHp;q.maxHp=nm;}else if(!F.id&&q.maxHp!==base.maxHp){q.maxHp=base.maxHp;q.hp=Math.min(q.hp,q.maxHp);}
       b.teams[x][b.sides[x].active]={...m,...p};q.forma=F.id;
-      ev.push({k:"gimmick",kind:F.id?"form":"unform",side:x,idx:b.sides[x].active,mon:m.name,to:p.name,img:p.img,types:p.types,ability:m.ability,stats:st,hp:q.hp,maxHp:q.maxHp});return true;
+      ev.push({k:"gimmick",kind:F.id?"form":"unform",side:x,idx:b.sides[x].active,mon:m.name,to:p.name,img:p.img,types:p.types,ability:m.ability,stats:st,hp:q.hp,maxHp:q.maxHp});if(F.id)roda(b,x,"mudouForma",ev,null,{});return true;
     }
     const peso=(b,x)=>{const m=Mo(b,x),q=S(b,x),n=String(m.species||"").toLowerCase()||key(m.name).replace(/ /g,"-");let w=PESO[n]||PESO[key(m.name).replace(/ /g,"-")]||PESO[n+"-normal"]||60;const ab=key(abil(b,x).name);if(ab==="heavy metal")w*=2;if(ab==="light metal")w/=2;if(itemOf(b,x)&&/float stone/i.test(itemOf(b,x).name))w/=2;return Math.max(.1,w-(q.leve||0));};
     const baga=it=>!!it&&(/berry|berries|baga/i.test(it.name||"")||/-berry$/.test(it.apiName||""));
@@ -274,7 +274,7 @@
     const MIRA=new Set("attract|block|mean look|spider web|octolock|embargo|corrosive gas|soak|magic powder|trick-or-treat|forests curse|simple beam|worry seed|gastro acid|entrainment|skill swap|foresight|odor sleuth|miracle eye|telekinesis|spite|torment|heal block|nightmare|tar shot|guard split|power split|speed swap|guard swap|power swap|heart swap|topsy-turvy|psycho shift|venom drench|captivate|strength sap|spicy extract|powder|electrify|quash|purify".split("|").map(x=>key(x)));
     /* o que não é dano indireto para Magic Guard: custo que o próprio golpe cobra */
     const CUSTO=/^(cnf|evade|Substitute|Belly Drum|Shed Tail|Clangorous Soul|Fillet Away|Struggle|Pain Split)$/;
-    const api={HAB,
+    const api={HAB,forma,
       liga(c){CTX=c;},semTempo:b=>temNo(b,"semTempo"),
       tem(b,s,g){const v=hab(b,s)?.[g];return typeof v==="function"?v(H(b,s,[],null)):v||false;},
       miraInim:k=>MIRA.has(k),baga,
