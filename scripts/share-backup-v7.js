@@ -83,7 +83,7 @@
     text(c,"CARTÃO DE TREINADOR",170,58,{font:PIX,size:16,color:"#f4c64a"});
     text(c,t.name||"Treinador(a)",170,104,{font:TITLE,size:30,color:"#fff",max:620});
     const dex=t.dex||{},badges=(t.badges||[]).filter(b=>b&&b.earned).length;
-    const info=[`₽ ${Number(t.money||0).toLocaleString("pt-BR")}`,badges?`🏅 ${badges} insígnia${badges>1?"s":""}`:"",dex.caught?`📕 ${Object.keys(dex.caught||{}).length} capturados`:"",`◓ ${(state.pokemon||[]).length} Pokémon`].filter(Boolean).join("   ·   ");
+    const info=[`₽ ${Number(t.money||0).toLocaleString("pt-BR")}`,badges?`🏅 ${badges} insígnia${badges>1?"s":""}`:"",dex.c?.length?`📕 ${dex.c.length} capturados`:"",`◓ ${(state.pokemon||[]).length} Pokémon`].filter(Boolean).join("   ·   ");
     text(c,info,170,136,{size:19,color:"#cfc6f0",weight:600});
     // equipe 3×2
     const cw=362,ch=214,gx=34,gy=166,gap=16;

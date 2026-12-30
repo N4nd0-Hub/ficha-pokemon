@@ -105,7 +105,7 @@
       caps:CAPS,h:sheetHash(),
       bag,inv,
       badges:(t.badges||[]).filter(b=>b&&b.earned).map(b=>String(b.name||"Insígnia")),
-      dex:{seen:Object.keys(dex.seen||{}).length,caught:Object.keys(dex.caught||{}).length},
+      dex:(c=>({seen:c?c.v+c.ev:0,caught:c?c.c+c.ec:0}))(window.hhPoryRegras?.conta(t)),
       at:Date.now()
     };
   }

@@ -72,7 +72,7 @@
     };
     const slots=(force)=>Array.from({length:6},(_,i)=>mon(party[i],force));
     const fields=[["player","JOGADOR",esc(t.player||"—")],["region","ORIGEM",esc(t.region||"—")],["age","IDADE",esc(t.age||"—")],["money","DINHEIRO",`₽ ${Number(t.money||0).toLocaleString("pt-BR")}`],["count","POKÉMON",String(x.count??state.pokemon.length)]].filter(f=>show(f[0]));
-    const size=v=>typeof v==="number"?v:Object.keys(v||{}).length,seen=size(dex.seen),caught=size(dex.caught);
+    const size=v=>typeof v==="number"?v:Object.keys(v||{}).length,seen=dex.v?dex.v.length:size(dex.seen),caught=dex.c?dex.c.length:size(dex.caught);
     const nums=[["POKÉDEX",caught,"/"+seen],["INSÍGNIAS",earned,"/"+Math.max(8,(t.badges||[]).length)],["RECORDE",Number(x.best??state.arenaSurvivalBest??0)," andares"],["EQUIPE",party.length,"/6"]];
     const badges=[...(t.badges||[])].sort((p,q)=>(q.earned?1:0)-(p.earned?1:0)).slice(0,8);
     return {t,a,show,name,earned,count:x.count??state.pokemon.length,party,partner,slots,fields,nums,photoImg,idno:x.id,n:x.stars,region:String(t.region||"").trim(),
