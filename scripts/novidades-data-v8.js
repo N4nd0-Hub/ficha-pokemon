@@ -10,6 +10,7 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["certo","Escolher a Poké Ball na captura","A lista de Poké Balls voltou a rolar. Agora também tem setas, e no computador dá para usar a roda do mouse ou arrastar."],
       ["melhor","Subir de nível num painel só","Arraste a trilha até o nível que quer e veja antes quanto cada atributo ganha. A ordem dos pontos se arrasta ali mesmo, e dá para desfazer a última subida."],
       ["melhor","Item e vínculo","Os itens da Mochila ficam numa prateleira: um toque e o Pokémon segura. O carinho agora é feito no próprio Pokémon."],
       ["melhor","Diário no Arquivo","O diário virou um livro aberto, para ler e escrever na hora, e mudou para uma aba própria no Arquivo."],

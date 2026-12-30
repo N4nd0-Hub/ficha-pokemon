@@ -328,5 +328,28 @@
     };
     return api;
   }
-  root.hhCatch={...core,create,SCENES,ballSrc,sceneImg:id=>arena(okScene(id))};
+  /* ---------- trilho das Poké Balls (aba Batalha e Explorar) ----------
+     Setas quando não cabem todas, roda do mouse, e arrastar com o mouse. No toque a rolagem é a do navegador. */
+  const seta=d=>`<button type="button" class="cp8-seta" data-bolas="${d}" aria-label="${d<0?"Poké Balls anteriores":"Mais Poké Balls"}">${d<0?"◀":"▶"}</button>`;
+  function bolasVe(el,foco){
+    if(!el?.clientWidth)return;const d=el.parentElement,max=el.scrollWidth-el.clientWidth;
+    d.classList.toggle("rola",max>2);
+    if(foco){const on=el.querySelector(".cp8-ball.on");if(on){const x=on.offsetLeft-el.offsetLeft;if(x<el.scrollLeft||x+on.offsetWidth>el.scrollLeft+el.clientWidth)el.scrollLeft=x-(el.clientWidth-on.offsetWidth)/2;}}
+    const m=el.scrollWidth-el.clientWidth,a=d.querySelector('[data-bolas="-1"]'),b=d.querySelector('[data-bolas="1"]');if(a)a.disabled=el.scrollLeft<=1;if(b)b.disabled=el.scrollLeft>=m-1;
+  }
+  if(root.document){
+    const D=root.document,lista=e=>e.target.closest?.(".cp8-balls");let g=null,solta=0;
+    D.addEventListener("wheel",e=>{const el=lista(e);if(!el||el.scrollWidth-el.clientWidth<3||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;e.preventDefault();el.scrollLeft+=e.deltaY*(e.deltaMode===1?28:1);},{passive:false,capture:true});
+    D.addEventListener("scroll",e=>{if(e.target.classList?.contains("cp8-balls"))bolasVe(e.target);},true);
+    D.addEventListener("click",e=>{
+      if(solta&&lista(e)&&performance.now()-solta<300){e.preventDefault();e.stopPropagation();solta=0;return;}
+      const b=e.target.closest?.("[data-bolas]");if(!b)return;const el=b.parentElement.querySelector(".cp8-balls");el.scrollBy({left:Number(b.dataset.bolas)*Math.max(178,el.clientWidth*.75),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+    },true);
+    D.addEventListener("pointerdown",e=>{const el=lista(e);if(el&&e.pointerType==="mouse"&&!e.button)g={el,x:e.clientX,s:el.scrollLeft,on:false};});
+    D.addEventListener("pointermove",e=>{if(!g)return;const d=e.clientX-g.x;if(!g.on&&Math.abs(d)<6)return;g.on=true;g.el.scrollLeft=g.s-d;});
+    for(const n of ["pointerup","pointercancel"])D.addEventListener(n,()=>{if(g?.on)solta=performance.now();g=null;});
+    D.addEventListener("dragstart",e=>{if(lista(e))e.preventDefault();});
+    root.addEventListener("resize",()=>D.querySelectorAll(".cp8-balls").forEach(x=>bolasVe(x)));
+  }
+  root.hhCatch={...core,create,seta,bolasVe,SCENES,ballSrc,sceneImg:id=>arena(okScene(id))};
 })(typeof window!=="undefined"?window:globalThis);

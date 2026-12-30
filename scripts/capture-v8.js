@@ -170,12 +170,13 @@
   const panel=document.createElement("div");
   panel.className="bt-panel cp8";panel.dataset.btPanel="capture";panel.hidden=true;
   box.querySelector(".bt-panels")?.appendChild(panel);
+  let bolaVista="";
   const RAR_STARS={common:1,uncommon:2,rare:3,veryrare:4,legendary:5};
   const STEPS=[["1","Mire","Segure na cena. A mira firma em cerca de 1 segundo e treme se você demorar."],["2","Preveja","A bola leva meio segundo para chegar: solte onde ele vai estar."],["3","Aproveite","♪ distraído: alvo maior e ele quase para. ! em alerta: alvo menor."]];
   panel.innerHTML=`
     <div class="cp8-stage" id="cpStage"></div>
     <div class="cp8-dock">
-      <div class="cp8-balls" id="cpBalls" role="radiogroup" aria-label="Poké Ball"></div>
+      ${hhCatch.seta(-1)}<div class="cp8-balls" id="cpBalls" role="radiogroup" aria-label="Poké Ball"></div>${hhCatch.seta(1)}
       <div class="cp8-mode" role="radiogroup" aria-label="Modo do arremesso">
         <button type="button" data-cp-set="mode" data-v="minigame">Minigame</button>
         <button type="button" data-cp-set="mode" data-v="dice">Dado</button>
@@ -306,6 +307,7 @@
     $("cpBalls").innerHTML=(balls.length?balls.map(b=>{const bi=ballInfo(b.slug);
       return `<button type="button" class="cp8-ball${b.slug===S.ball?" on":""}" role="radio" aria-checked="${b.slug===S.ball}" data-cp-ball="${esc(b.slug)}" title="${esc(b.name+": "+bi.text)}"><img src="${esc(itemSprite(b.slug))}" alt="" width="44" height="44">${S.practice?"":`<em>${b.qty}</em>`}<b>${esc(b.name)}</b><small>${bi.auto?"Certa":signed(Number(bi.bonus||0))}</small></button>`;}).join(""):`<p>Nenhuma Poké Ball na Bolsa.</p>`)
       +`<button type="button" class="cp8-ball train${S.practice?" on":""}" data-cp-practice aria-pressed="${!!S.practice}" title="Treino: libera todas as Poké Balls e não gasta nenhuma">${ico("dumbbell",36)}<b>Treino</b><small>não gasta</small></button>`;
+    hhCatch.bolasVe($("cpBalls"),bolaVista!==S.ball&&!panel.hidden);if(!panel.hidden)bolaVista=S.ball;
     let extra="";
     if(info.cond)extra=`<label class="cp8-check"><input type="checkbox" id="cpCond"${S.cond?" checked":""}> A condição vale agora (+${info.cond})</label>`;
     if(info.context==="timer"||info.context==="quick")extra=`<span class="cp8-round">Rodada <span class="cp8-num"><button type="button" data-cp-step="round" data-d="-1" aria-label="Diminuir">−</button><input type="number" id="cpRound" min="1" max="99" value="${S.round}" aria-label="Rodada do combate"><button type="button" data-cp-step="round" data-d="1" aria-label="Aumentar">+</button></span></span>`;
