@@ -47,14 +47,18 @@
 .en8 .en8-b{position:relative;display:flex;align-items:center;gap:14px;min-width:0;min-height:68px;padding:8px 16px;border:0;border-radius:0;background:var(--c);color:#fff;text-align:left;box-shadow:var(--b),inset 0 4px 0 #fff4,inset 0 -4px 0 #0003,0 8px 0 var(--d);cursor:pointer}
 .en8-b.go{--c:#d83c40;--d:#7c1c2c}.en8-b.ba{--c:#3c68b8;--d:#1f3468}.en8-b.fu{--c:#544870;--d:#2c2344}
 .en8-b span{display:grid;gap:4px;min-width:0}.en8-b b{font-size:18px;line-height:1.05;text-shadow:2px 2px 0 #0008}.en8 .en8-b small{font-size:11.5px!important;font-weight:400!important;color:#ffffffd8!important;line-height:1.15;overflow-wrap:anywhere}
-.en8-b>u{flex:none;width:36px;height:36px;margin:0;background:center/contain no-repeat;image-rendering:pixelated}.en8-b>.p8-luta{background-image:var(--p8-luta)}.en8-b>.p8-foge{background-image:var(--p8-foge)}
+/* símbolos: assets/ui/encontro-botoes.png, 3 linhas x 12 quadros (build-encontro-icones.py) */
+.en8-i{flex:none;width:64px;height:64px;margin:-6px 0 -4px -6px;background:url(../assets/ui/encontro-botoes.png?v=1) 0 0/1200% 300% no-repeat;image-rendering:pixelated;animation:en8Ic 4.8s infinite}.en8-i.bola{background-position-y:50%;animation-delay:.5s}.en8-i.foge{background-position-y:100%;animation-delay:1s}
+@keyframes en8Ic{0%,60%{background-position-x:0;animation-timing-function:steps(12,jump-none)}84%,100%{background-position-x:100%}}
 .en8-b kbd{position:absolute;right:6px;top:7px;padding:1px 4px 2px;background:#0005;font-size:9px;line-height:1.1}@media (hover:none){.en8-b kbd{display:none}}
-@media (hover:hover){.en8 .en8-b:hover:not(:disabled){transform:translateY(-3px);filter:brightness(1.12)}.en8-b:hover:not(:disabled)>u{animation:mv8-pula .3s steps(2) infinite}}
+@media (hover:hover){.en8 .en8-b:hover:not(:disabled){transform:translateY(-3px);filter:brightness(1.12)}.en8-b:hover:not(:disabled)>.en8-i{animation:en8Vai .9s steps(12,jump-none) infinite}@keyframes en8Vai{from{background-position-x:0}to{background-position-x:100%}}}
 .en8 .en8-b:active:not(:disabled){transform:translateY(6px);box-shadow:var(--b),inset 0 4px 0 #0003}.en8 .en8-b:disabled{filter:grayscale(.9) brightness(.6);opacity:1}
 @media (max-width:1000px){.en8-pe{grid-template-columns:1fr}.en8-ac{justify-self:stretch;width:100%}.en8-foe{right:4%;bottom:46%}.en8-me{left:0;bottom:30%}}
 @media (max-width:860px) and (orientation:portrait){.en8{--u:1.35vw!important}.en8-foe{right:3%;bottom:51%;width:calc(var(--u)*46);height:calc(var(--u)*42)}.en8-mon{width:calc(var(--u)*38);height:calc(var(--u)*38)}.en8-me{left:-3%;bottom:31%;width:calc(var(--u)*46)}.en8-nome{max-width:92vw;min-width:0;padding:11px 38px 11px 18px}.en8-l1 small{font-size:13px}.en8-l2 span{font-size:12px}.en8-l2 em{font-size:11px}
   .en8-pe{padding:12px 14px max(16px,env(safe-area-inset-bottom));gap:12px}.en8-time>div{gap:8px}.en8-t{flex:1 1 0;width:auto;max-width:62px;min-width:0}.en8-t img{width:38px;height:36px}
-  .en8-ac{grid-template-columns:1fr 1fr!important;gap:14px 12px!important}.en8-b.go{grid-column:1/-1}.en8 .en8-b{min-height:56px;padding:6px 12px;gap:10px}.en8-b b{font-size:15px}.en8-b>u{width:28px;height:28px}}
+  .en8-ac{grid-template-columns:1fr 1fr!important;gap:14px 12px!important}.en8-b.go{grid-column:1/-1}.en8 .en8-b{min-height:56px;padding:6px 12px;gap:10px}.en8-b b{font-size:15px}.en8-i{width:48px;height:48px;margin:-4px 0 -2px -4px}}
 @media (max-height:480px){.en8-pe{grid-template-columns:auto 1fr;padding:8px 14px 12px}.en8-pe p{display:none}.en8 .en8-b{min-height:46px}.en8-fr{display:none}.en8-foe{bottom:40%}.en8-me{bottom:20%}}
 .ex7.still .en8 *{animation-delay:0s}
 @media (prefers-reduced-motion:reduce){.en8 *{animation:none!important}}.hh-lite .en8 *{animation:none!important}
+
+@media (prefers-reduced-motion:reduce){.en8 .en8-i{animation:none!important}}html.hh-lite .en8 .en8-i{animation:none!important}

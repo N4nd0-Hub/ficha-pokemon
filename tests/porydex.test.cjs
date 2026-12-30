@@ -1,0 +1,14 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('fs'),path=require('path'),R=require('../scripts/porydex-regras-v8.js');
+const L=JSON.parse(fs.readFileSync(path.join(__dirname,'../assets/pokemon-list.json'))),I=R.indice(L);
+const fk=(id,name,dex)=>({id:'gm-'+id,gmId:id,name,slug:R.nk(name),dex,classification:'fakemon'}),CAT=[fk('aaaaaaaa-1111','Kabuto',140),fk('bbbbbbbb-2222','Larvitar (Elysium Form)',246),{id:'gm-cc',gmId:'cc',name:'Greninja',dex:658,classification:'rework'}];
+const k=m=>R.chave(m,CAT,I);
+test('chave: selvagem, ficha, forma e fakemon não se confundem',()=>{
+  assert.equal(k({name:'Pikachu',dex:25}),'25');assert.equal(k({name:'Kabuto',dex:140}),'140');assert.equal(k({name:'Kabuto',dex:0,gmId:'gm-aaaaaaaa-1111'}),'gaaaaaaaa');
+  assert.equal(k({name:'Totó',dex:'0140',apiData:{gmCatalogId:'aaaaaaaa-1111',custom:true}}),'gaaaaaaaa');assert.equal(k({name:'Kabuto',dex:'140',apiData:{pokemonId:140,speciesName:'kabuto'}}),'140');
+  assert.equal(k({name:'Vulpix',dex:10103}),'37');assert.equal(k({name:'Larvitar (Elysium Form)',species:''}),'gbbbbbbbb');assert.equal(k({name:'Mr. Mime'}),'122');assert.equal(k({name:'Deoxys'}),'386');assert.equal(k({name:'Inventado',apiData:{source:'Manual',custom:true}}),'');assert.equal(k({dk:'g12345678',name:'x'}),'g12345678');
+  assert.equal(R.chaveGm(CAT[2]),'658');});
+test('registro: novidade só uma vez, capturar também é ver, dado estragado não quebra',()=>{const T={dex:{v:[1,'25','25'],c:'x'}};assert.deepEqual(R.registro(T).v,['25']);assert.equal(R.viu(T,'25'),false);assert.equal(R.viu(T,''),false);assert.equal(R.pegou(T,'g12345678'),true);assert.equal(R.pegou(T,'g12345678'),false);assert.deepEqual(R.conta(T),{v:1,c:0,ev:1,ec:1});});
+test('ficha feita à mão só vira captura depois de batalhar',()=>{const T={},p={name:'Pikachu',dex:25,dexManual:1};assert.equal(R.confere(T,[p],k),1);assert.deepEqual(R.conta(T),{v:1,c:0,ev:0,ec:0});delete p.dexManual;assert.equal(R.confere(T,[p],k),1);assert.equal(R.confere(T,[p],k),0);assert.equal(R.conta(T).c,1);});
+test('prêmio: só com a quantidade e uma vez só',()=>{const T={};for(let i=1;i<=9;i++)R.viu(T,String(i));assert.equal(R.pega(T,'v10'),null);R.viu(T,'10');assert.equal(R.pega(T,'v10').din,1000);assert.equal(R.pega(T,'v10'),null);assert.equal(R.pega(T,'nada'),null);});
+test('as trilhas sobem e os itens existem no catálogo do site',()=>{const s=fs.readFileSync(path.join(__dirname,'../scripts/app-core.js'),'utf8');for(const t of Object.values(R.TRILHAS)){t.p.reduce((a,x)=>{assert.ok(x[0]>a);return x[0];},0);for(const [,,it] of t.p)for(const [slug] of it)assert.ok(s.includes(`"apiName":"${slug}"`),slug);}});
+test('todo oficial tem chave pelo nome',()=>{const ruim=L.filter(x=>x[3]&&x[0]<=1025&&k({name:x[1]})!==String(x[2]));assert.deepEqual(ruim.map(x=>x[1]),['kabuto']);});

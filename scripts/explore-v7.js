@@ -550,7 +550,7 @@
     foe.terrain=t.k;if(fish)foe.fished=true;
     log(`${foe.shiny?"✨ ":""}${foe.special?"✦ ":""}Um ${foe.name} selvagem (Lv. ${foe.level}) ${fish?"mordeu a isca":"apareceu"}!`,"poke");
     if(!world)sfx("encounter");
-    ui.ev={kind:"poke",foe,round:1,tile:t.k};render();if(world)await reveal();
+    window.hhPorydex?.viu(foe);ui.ev={kind:"poke",foe,round:1,tile:t.k};render();if(world)await reveal();
   }
   async function bossEncounter(t){
     const e=exp(),r=region(),S=window.hhArenaSurvival;
@@ -565,7 +565,7 @@
     const help=world?Math.min(3,W8().near(14).length):0,mul=2-help*.25;
     foe.boss=true;foe.help=help;foe.mul=mul;foe.terrain=t.k;foe.maxHp=Math.round(foe.maxHp*mul);foe.stats={...foe.stats,hp:foe.maxHp};foe.rarity="veryrare";
     log(`👑 ${foe.name}, o chefe de ${area().name} (Lv. ${foe.level}), bloqueia o caminho!${help?` Com ${help===1?"um amigo":`${help} amigos`} por perto, ele perdeu parte da força.`:""}`,"poke");
-    ui.ev={kind:"poke",foe,round:1,tile:t.k};render();if(world)await reveal();
+    window.hhPorydex?.viu(foe);ui.ev={kind:"poke",foe,round:1,tile:t.k};render();if(world)await reveal();
   }
   function bossWon(foe,caught){
     const e=exp();if(!e?.boss||e.boss.done)return;
@@ -798,6 +798,7 @@
       p.notes=[p.notes,nota||`Capturado com ${ballName||itemName(ballSlug)} em ${area()?.name||"exploração"}, ${region().name} (nível ${foe.level}).`].filter(Boolean).join("\n");
       if(ballSlug==="luxury-ball")p.happiness=Math.max(Number(p.happiness||0),120);
       if(typeof syncLevelDependentData==="function")try{syncLevelDependentData(p);}catch(e){}
+      window.hhPorydex?.pegou(p);
       const prev=(state.pokemon||[]).find(x=>x.id===back);
       if(prev){state.currentId=prev.id;current=prev;}
       if(!wasOpen)app?.classList.remove("drawer-open");
@@ -1578,5 +1579,5 @@
   function refreshHub(){try{if(!document.getElementById("hhArena")?.hidden)document.dispatchEvent(new CustomEvent("hh:render"));}catch(e){}}
   /* Modo Mestre compartilhado com a Mochila (Baú do Mestre) */
   window.hhGm={isOn:()=>!!gm.on,async unlock(pwd){let h="";try{h=await sha("hh-gm:"+pwd);}catch(e){}if(h!==GM_HASH)return false;gm.on=true;gmSave();try{render();}catch(e){}return true;},lock(){gm.on=false;gmSave();}};
-  window.hhExplore={look:()=>myLook(),async presente(foe,nota){const L=new Set(state.pokemon.map(p=>p.id)),was=state.currentId,p=await register(foe,"premier-ball",null,"",nota);if(p)return p;state.pokemon=state.pokemon.filter(q=>L.has(q.id));state.currentId=was;const c=state.pokemon.find(q=>q.id===was);if(c)current=c;try{saveState();renderAll();}catch(e){}return null;},tireFish,fishVida,restore({vida=0,team:tm=false}={}){if(vida)setHp(hpNow()+Math.ceil(maxHp()*vida));if(tm&&X().exp)X().exp.teamHp={};paintHp();save();},fato:e=>LCTX.fato(e),open,close,accept,REGIONS,hpNow,maxHp,get state(){return X();}};
+  window.hhExplore={premio:(s,n)=>giveItem(s,n),look:()=>myLook(),async presente(foe,nota){const L=new Set(state.pokemon.map(p=>p.id)),was=state.currentId,p=await register(foe,"premier-ball",null,"",nota);if(p)return p;state.pokemon=state.pokemon.filter(q=>L.has(q.id));state.currentId=was;const c=state.pokemon.find(q=>q.id===was);if(c)current=c;try{saveState();renderAll();}catch(e){}return null;},tireFish,fishVida,restore({vida=0,team:tm=false}={}){if(vida)setHp(hpNow()+Math.ceil(maxHp()*vida));if(tm&&X().exp)X().exp.teamHp={};paintHp();save();},fato:e=>LCTX.fato(e),open,close,accept,REGIONS,hpNow,maxHp,get state(){return X();}};
 })();

@@ -12190,7 +12190,8 @@ function createBlankPokemon(){
       source:"Manual",
       custom:true,
       blank:true
-    }
+    },
+    dexManual:1 // a Pokédex só conta como capturado depois de batalhar; captura, ovo e entrega limpam
   };
 
   state.pokemon.push(p);

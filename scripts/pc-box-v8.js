@@ -37,7 +37,7 @@
     <div class="pk-pop" data-part="pop"></div>
     <div class="pk-body"><div class="pk-l" data-part="team"></div><div class="pk-c"><div data-part="head"></div><div data-part="wall"></div><div data-part="strip"></div></div>
       <div class="pk-r"><div data-part="info"></div></div></div>
-    <footer class="pk-foot"><button type="button" class="pk-btn" data-pk="trade">${window.hhTradePc?.icon?.(20)||px("people",20)}PC de Troca</button><button type="button" class="pk-btn" data-pk="extras">${px("cards",20)}Extras da campanha</button></footer>
+    <footer class="pk-foot"><button type="button" class="pk-btn" data-pk="trade">${window.hhTradePc?.icon?.(20)||px("people",20)}PC de Troca</button><button type="button" class="pk-btn" data-pk="extras">${px("cards",20)}Pokédex</button></footer>
     <div class="pk-bar" data-part="bar"></div>`;
   inner.appendChild(root);
   const part=n=>root.querySelector(`[data-part="${n}"]`),last={};
@@ -186,7 +186,7 @@
     const a=b.dataset.pk,v=b.dataset.v,p=b.dataset.id&&byId(b.dataset.id);
     if(a==="new"){if(ui.big)setBig(false);document.getElementById("drawerNewBtn")?.click();return;}
     if(a==="trade"){if(ui.big)setBig(false);window.hhTradePc?.open?window.hhTradePc.open():document.getElementById("importBtn")?.click();return;}
-    if(a==="extras"){if(ui.big)setBig(false);document.getElementById("hhGmDexTopBtn")?.click();return;}
+    if(a==="extras"){if(ui.big)setBig(false);window.hhPorydex?.open("reg");return;}
     if(a==="big"){setBig(!ui.big);sfx("page");return;}
     if(a==="nav")return turn(Number(v));
     if(a==="box"){const i=Number(b.dataset.b);if(ui.carry)return void drop(ui.carry,{b:i});const d=i<ui.box?-1:1,same=i===ui.box;if(filtering())clear();go(i);sfx("page");render();if(!same)slide(d);return;}
