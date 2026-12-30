@@ -138,3 +138,5 @@ html[data-cl-scheme="dark"] .cp8 :is(.pos b,.cp8-hpmarks small){color:#6fe39a}ht
   .ex7-cap .cp8-parts{grid-template-columns:1fr 1fr}
 }
 @media (prefers-reduced-motion:reduce){.cx-banner,.cx-rolls span,.cp8-after{animation:none}}
+
+.cp8-frutas{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:0 4px;font-size:14px;color:#23262e}.cp8-frutas button{display:flex;align-items:center;gap:6px;min-height:42px;padding:3px 11px 3px 6px;border:3px solid #181a24;border-radius:11px;background:#fff;color:#1d1f29;font-size:13px;font-weight:700}.cp8-frutas button:hover:not(:disabled){background:#ffcf33}.cp8-frutas img{image-rendering:pixelated}

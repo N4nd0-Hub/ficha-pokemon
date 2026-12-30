@@ -1595,7 +1595,7 @@
         gains.push({ri,m:{name:m.name,img:m.img},n:0,total:Number(p?.currentPpg||0),why:passed?`nível bem acima · passou 1 PPg pelo Exp. Share`:"nível bem acima do rival"});return;
       }
       if(!p)return;
-      const before=Math.max(0,Number(p.currentPpg||0)),after=Math.min(15,before+info.ppg);
+      const before=Math.max(0,Number(p.currentPpg||0)),after=Math.min(15,before+info.ppg+(window.hhItensUso?.sorte(p,info.ppg)||0));
       p.currentPpg=after;RUN.ppg[m.fid]=(RUN.ppg[m.fid]||0)+(after-before);
       gains.push({ri,m:{name:m.name,img:m.img},n:after-before,total:after,max:after>=15});
       // Exp. Share: quem segura (na Equipe) recebe metade do que a luta vale, mesmo se a reserva de quem lutou já está cheia
@@ -1839,7 +1839,8 @@
   }
 
   /* ---------- Mochila (itens reais da Bolsa da ficha) ---------- */
-  const ITEM_KINDS=new Set(["healFlat","healFraction","healFull","fullRestore","reviveFraction","reviveFull","cureCondition","cureAll","stage"]);
+  const ITEM_KINDS=new Set(["healFlat","healFraction","healFull","fullRestore","reviveFraction","reviveFull","cureCondition","cureAll","stage","usos","nevoa","crit","stageAll","zera","amor"]);
+  const EM_CAMPO=/^(stage|crit|stageAll|zera)$/,deArena=s=>window.hhItensUso?.arena(s)||null;
   function bagList({between=false}={}){
     const out=[];
     try{
@@ -1847,7 +1848,7 @@
       for(const [slug,q] of Object.entries(state.combatBag||{})){
         const qty=Math.floor(Number(q||0));if(qty<=0)continue;
         const item=BAG_CONSUMABLE_BY_SLUG.get(slug);if(!item)continue;
-        const spec=bagItemUseSpec(item);if(!spec||!ITEM_KINDS.has(spec.kind))continue;
+        const spec=deArena(slug)||bagItemUseSpec(item);if(!spec||!ITEM_KINDS.has(spec.kind))continue;
         if(between&&!/^(heal|full|revive)/.test(spec.kind))continue;
         out.push({slug,name:item.name,qty,spec,desc:String(item.description||"").slice(0,140),revive:/^revive/.test(spec.kind),src:"Bolsa"});
       }
@@ -1856,8 +1857,9 @@
     try{
       const items=ensureTrainerData().inventory?.items||[];
       for(const i of items){
-        if(!(Number(i.qty)>0)||!(i.usable||i.category==="consumables"))continue;
-        const spec=invItemSpec(i);if(!spec||!ITEM_KINDS.has(spec.kind))continue;
+        let of=null;try{of=officialItemByQuery(i.name);}catch(e){}const ar=of&&String(of.name).toLowerCase()===String(i.name).toLowerCase()?deArena(of.apiName):null;
+        if(!(Number(i.qty)>0)||!(ar||i.usable||i.category==="consumables"))continue;
+        const spec=ar||invItemSpec(i);if(!spec||!ITEM_KINDS.has(spec.kind))continue;
         if(between&&!/^(heal|full|revive)/.test(spec.kind))continue;
         let hit=null;try{hit=officialItemByQuery(i.name);}catch(e){}
         out.push({slug:"inv:"+i.id,name:i.name,qty:Number(i.qty),spec,desc:String(i.desc||"").slice(0,140),revive:/^revive/.test(spec.kind),src:"Inventário",
@@ -2275,8 +2277,8 @@
     else if(a==="bag-use"){
       const it=bagList().find(x=>x.slug===b.dataset.slug);if(!it)return;
       const idx=Number(b.dataset.idx);
-      if(it.spec.kind==="stage"&&!posList(mySide()).some(p=>B.view.sides[p]?.active===idx)){toast("Itens de estágio só no Pokémon em campo.");return;}
-      if(!spendItem(it.slug))return;
+      if(EM_CAMPO.test(it.spec.kind)&&!posList(mySide()).some(p=>B.view.sides[p]?.active===idx)){toast("Esse item só funciona no Pokémon em campo.");return;}
+      if(!it.spec.reusa&&!spendItem(it.slug))return;
       B.bagOpen=false;B.bagItem="";
       act({kind:"item",target:idx,slug:it.slug,name:it.name,effect:it.spec});
     }

@@ -224,6 +224,7 @@
   const sabe=(p,m)=>(p.moves||[]).some(x=>nk(x.name)===nk(m));
   function statusOf(p,o){
     const lv=Number(p.level||1);
+    if(o.level&&nk(p.heldItem)===nk("Everstone"))return {ready:false,kind:"special",label:"O Everstone impede a evolução",soft:true};
     if(o.level&&lv<o.level){
       const prevLv=Math.max(1,o.level-10);
       return {ready:false,kind:"level",label:`Falta${o.level-lv>1?"m":""} ${o.level-lv} ${o.level-lv>1?"níveis":"nível"}`,pct:Math.max(4,Math.min(100,Math.round(100*(lv-prevLv)/(o.level-prevLv))))};
@@ -234,6 +235,7 @@
     if(o.item&&!bagHas(o.item))return {ready:false,kind:"item",label:`Precisa de ${itemNome(o)} na Mochila`,soft:true};
     if(o.mestre)return {ready:false,kind:"special",label:`Só ${o.mestre}: evolua quando acontecer`,soft:true};
     if(o.item)return {ready:true,kind:"item",label:`${itemNome(o)} na Mochila ✓`};
+    if(o.trade&&bagHas("linking-cord")&&(!o.held||nk(p.heldItem)===nk(o.held)))return {ready:true,kind:"item",label:"Linking Cord na Mochila ✓"};
     if(o.trade)return {ready:false,kind:"trade",label:"Evolui por troca: evolua quando o Mestre liberar",soft:true};
     if(o.held&&nk(p.heldItem)!==nk(o.held))return {ready:false,kind:"held",label:`Precisa segurar ${o.held}`,soft:true};
     if(o.held&&!o.gm)return {ready:false,kind:"special",label:`${o.held} segurado ✓ · evolua quando a condição acontecer`,soft:true};
@@ -448,7 +450,7 @@
     if(!changed||q.id!==snap.id){toast("Não foi possível evoluir agora. Confira a internet e tente de novo.");if(btn){btn.disabled=false;btn.textContent="🧬 Evoluir!";}return;}
     if(nick)q.name=fromName;
     window.hhLab?.keep(q);
-    if(o.item&&bagHas(o.item))gasta(o.item);
+    if(o.item&&bagHas(o.item))gasta(o.item);else if(o.trade&&bagHas("linking-cord"))gasta("linking-cord");
     q.evolutionHistory=[...(q.evolutionHistory||[]),{at:Date.now(),fromName,toName:o.name,snap,...(early?{story:true,level:Number(q.level||1)}:{})}].slice(-1);
     q.evoAlerted=[];
     try{renderAll();}catch(e){}

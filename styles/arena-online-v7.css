@@ -846,7 +846,7 @@ html[data-theme-skin] .ar7{background:var(--sk-body,var(--bg,#121316))}
 .ar9-item{display:grid;grid-template-columns:30px 1fr;grid-template-rows:auto auto;column-gap:6px;align-items:center;text-align:left;padding:5px 8px;border-radius:10px;cursor:pointer;
   background:var(--cl-paper2,#f3f3f3);border:2px solid var(--cl-line,#ccc);color:var(--cl-text,#222)}
 .ar9-item img{grid-row:1/3;image-rendering:pixelated;object-fit:contain}
-.ar9-item b{font-size:12px;line-height:1.1}
+.ar9-item b{font-size:12px;line-height:1.1;min-width:0;overflow-wrap:anywhere}
 .ar9-item small{font-weight:800;font-size:11px;color:#b45309}
 .ar9-item.on{border-color:#e39a12;background:color-mix(in srgb,#ffd23f 28%,var(--cl-paper2,#f3f3f3));box-shadow:0 0 0 2px #ffd23f}
 

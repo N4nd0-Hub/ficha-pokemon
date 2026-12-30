@@ -9,9 +9,11 @@
   "use strict";
   const n=v=>Math.max(0,Math.round(Number(v)||0)),POR=15,TOTAL=30,PPG=15,KEYS=["hp","atk","def","spa","spd","spe"],NOME={hp:"Vida",atk:"Ataque",def:"Defesa",spa:"Ataque Especial",spd:"Defesa Especial",spe:"Velocidade"};
   const VIT={"hp-up":"hp",protein:"atk",iron:"def",calcium:"spa",zinc:"spd",carbos:"spe"},PENA={"health-wing":"hp","muscle-wing":"atk","resist-wing":"def","genius-wing":"spa","clever-wing":"spd","swift-wing":"spe"},CANDY={"exp-candy-xs":1,"exp-candy-s":2,"exp-candy-m":3,"exp-candy-l":5,"exp-candy-xl":8};
+  /* doces e mochis dos jogos novos, com o mesmo teto */
+  const DOCE={};for(const [a,m,k] of [["health","health","hp"],["mighty","muscle","atk"],["tough","resist","def"],["smart","genius","spa"],["courage","clever","spd"],["quick","swift","spe"]]){DOCE[a+"-candy"]=[k,1];DOCE[a+"-candy-l"]=[k,3];DOCE[a+"-candy-xl"]=[k,5];DOCE[m+"-mochi"]=[k,3];}
   /* os nomes novos dos jogos (health-feather) valem o mesmo item */
   const slugDe=s=>{s=String(s||"");const w=s.replace(/-feather$/,"-wing");return PENA[w]||w==="pretty-wing"?w:s;};
-  const spec=s=>{s=slugDe(s);return VIT[s]?{kind:"vitamina",stat:VIT[s],amount:5}:PENA[s]?{kind:"vitamina",stat:PENA[s],amount:1}:CANDY[s]?{kind:"ppg",amount:CANDY[s]}:null;};
+  const spec=s=>{s=slugDe(s);return VIT[s]?{kind:"vitamina",stat:VIT[s],amount:5}:PENA[s]?{kind:"vitamina",stat:PENA[s],amount:1}:DOCE[s]?{kind:"vitamina",stat:DOCE[s][0],amount:DOCE[s][1]}:CANDY[s]?{kind:"ppg",amount:CANDY[s]}:null;};
   const texto=s=>{const q=spec(s);return !q?"":q.kind==="ppg"?`Dá ${q.amount} PPg ao Pokémon.`:`Aumenta ${NOME[q.stat]} em ${q.amount}, para sempre. Vitaminas e Penas somam até ${POR} por atributo e ${TOTAL} por Pokémon.`;};
   const tem=(p,k)=>Math.min(POR,n(p?.vitaminas?.[k])),soma=p=>KEYS.reduce((a,k)=>a+tem(p,k),0);
   const pts=v=>`${v} ponto${v===1?"":"s"}`;
@@ -38,5 +40,5 @@
   if(typeof module==="object"&&module.exports)module.exports=api;
   root.hhVitaminas=api;
   /* o catálogo passa a dizer o que cada um faz */
-  if(root.document)for(const M of [typeof BAG_CONSUMABLE_BY_SLUG!=="undefined"?BAG_CONSUMABLE_BY_SLUG:null,typeof POKEAPI_ITEM_BY_SLUG!=="undefined"?POKEAPI_ITEM_BY_SLUG:null])if(M)for(const s of [VIT,PENA,CANDY].flatMap(Object.keys)){const i=M.get(s);if(i)i.description=texto(s);}
+  if(root.document)for(const M of [typeof BAG_CONSUMABLE_BY_SLUG!=="undefined"?BAG_CONSUMABLE_BY_SLUG:null,typeof POKEAPI_ITEM_BY_SLUG!=="undefined"?POKEAPI_ITEM_BY_SLUG:null])if(M)for(const s of [VIT,PENA,DOCE,CANDY].flatMap(Object.keys)){const i=M.get(s);if(i)i.description=texto(s);}
 })(typeof window!=="undefined"?window:globalThis);

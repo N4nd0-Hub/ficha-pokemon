@@ -60,7 +60,7 @@
     function after(k,foes,res){
       const m=M[k];c.render();
       if(!res.won){W().say(m.n,[m.lose,"Seu time voltou inteiro da arena. Tente de novo quando quiser."]);return;}
-      const s=st(),first=!s.med[k],pay=prize(k,Math.max(...foes.map(f=>f.level))),t=c.trainer(),got=[];t.money=Number(t.money||0)+pay;s.day[k]=day();s.med[k]=s.med[k]||Date.now();s.wins=Number(s.wins||0)+1;
+      const s=st(),first=!s.med[k],pay=prize(k,Math.max(...foes.map(f=>f.level)))*(window.hhItensUso?.dinheiro(1,c.team())||1),t=c.trainer(),got=[];t.money=Number(t.money||0)+pay;s.day[k]=day();s.med[k]=s.med[k]||Date.now();s.wins=Number(s.wins||0)+1;
       for(let i=0;i<(k==="campeao"?3:1);i++){const l=c.rollLoot("boss",m.ty);if(l.slug){c.giveItem(l.slug,l.n);got.push(`${c.itemName(l.slug)} ×${l.n}`);}}
       c.log(`Você venceu ${m.n} no Coliseu: ${br(pay)}.`,"good");save();c.renderAll();c.render();sfx("level");
       const L=[m.win,`Você ganhou ${br(pay)}${got.length?` e ${got.join(", ")}`:""}.`],r=left().length;

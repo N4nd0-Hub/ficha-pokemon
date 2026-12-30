@@ -10,6 +10,12 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["novo","Mais de 200 itens agora funcionam","Mints trocam a Nature, Tera Shards mudam o Tera Type, Ability Capsule e Patch trocam a Ability, e as pedras evoluem direto pela Mochila."],
+      ["novo","Repel, Lure, Honey e Escape Rope","Funcionam na Aventura. As flautas e o Cleanse Tag também mexem nos encontros, e um Poké Doll ou o Smoke Ball poupam Vida na fuga."],
+      ["novo","Frutas na captura","Razz Berry aumenta o NAC, Nanab Berry faz fugir menos e Pinap Berry rende itens a mais."],
+      ["novo","Itens de batalha","Ether, Elixir, Guard Spec., Dire Hit, Max Mushrooms e as flautas entram na Mochila da Arena. As Seeds, Grip Claw e outros itens segurados fazem efeito."],
+      ["novo","Vender tesouros","Nugget, Pearl, Star Piece e outros têm o botão Vender na Mochila."],
+      ["novo","Adubo no Sítio","Cada saco vale para 12 plantas: mudas adiantadas, terra molhada por mais tempo ou mais frutas na colheita."],
       ["novo","Descartar itens da Bolsa","Abra o item e toque em Descartar, ou use Descartar vários para limpar a Bolsa de uma vez. Dá para devolver em Saídas."],
       ["novo","Vitaminas e Penas funcionam","Vitamina dá 5 pontos no atributo e Pena dá 1, para sempre. Somadas, vão até 15 por atributo e 30 por Pokémon."],
       ["novo","Exp. Candy dá PPg","XS dá 1, S dá 2, M dá 3, L dá 5 e XL dá 8. Só dá para usar quando cabe na reserva de 15."],

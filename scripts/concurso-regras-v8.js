@@ -26,7 +26,7 @@
   function ganho(id,mais,menos){const o={},b=D.F[id],p=PRATO[id];if(!b&&!p)return null;KS.forEach((k,i)=>{let v=p?p[k]||0:b[i]?Math.round(b[i]*.4)+1:0;if(!v)return;v*=CAT[k].st===mais?1.25:CAT[k].st===menos?.75:1;o[k]=Math.max(1,Math.round(v));});return o;}
   function come(c,id,mais,menos){const g=ganho(id,mais,menos),o={...zero(),...c};if(!g||o.brilho>=100)return null;for(const k in g)o[k]=Math.min(100,o[k]+g[k]);o.brilho=Math.min(100,o.brilho+(PRATO[id]?3:4));return o;}
   /* Entrada: até 45. roupa = 0..5 */
-  const entrada=(c,k,roupa=0)=>{const i=KS.indexOf(k),a=(c[KS[(i+1)%5]]+c[KS[(i+4)%5]])/2;return Math.round(c[k]*.28+a*.07+c.brilho*.05+Math.min(5,roupa));};
+  const entrada=(c,k,roupa=0)=>{const i=KS.indexOf(k),a=(c[KS[(i+1)%5]]+c[KS[(i+4)%5]])/2;return Math.round(c[k]*.28+a*.07+c.brilho*.05+Math.min(9,roupa));};
   const novo=(k,L)=>({k,r:0,pl:0,ord:L.map((_,i)=>i),P:L.map(q=>({c:{...zero(),...q.c},ent:entrada(q.c,k,q.roupa),h:0,est:0,cansa:0,prot:0,ult:"",pre:"",pub:0}))});
   /* uma rodada. J[i] = {g: golpe, q: 0 errou · 1 bom · 2 perfeito} */
   function rodada(s,J){
