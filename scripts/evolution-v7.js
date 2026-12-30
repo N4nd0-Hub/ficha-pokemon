@@ -57,7 +57,7 @@
       const e=t.evolution||{},lv=lvOf(e),req=String(e.requirements||"").trim();
       const textReq=req&&!/^(?:n[ií]vel|lv\.?|level)\s*\d+$/i.test(req)?req:"";
       const o=intOption(t,lv,textReq||(lv?`Lv. ${lv}`:"Evolução registrada"));
-      if(textReq&&lv==null){o.special=textReq;o.held=heldOf(textReq);}o.gmExtra=true;return o;
+      if(textReq&&lv==null){o.special=textReq;o.held=heldOf(textReq);}o.gmExtra=true;return comoGm(o,e);
     });
   }
   function baseOptionsOf(p){
@@ -154,8 +154,17 @@
       const textReq=req&&!/^(?:n[ií]vel|lv\.?|level)\s*\d+$/i.test(req)?req:"";
       const o=intOption(t,level,textReq||(level?`Lv. ${level}`:"Evolução registrada"));
       if(textReq&&level==null){o.special=textReq;o.held=heldOf(textReq);}
-      return o;
+      return comoGm(o,tev);
     });
+  }
+  /* Jeito de evoluir separado em partes (Pokédex GM, árvore de evolução): evolution.como.
+     O que a ficha sabe conferir vira condição; o resto (horário, clima, lugar…) é com o Mestre. */
+  const HORA={dia:"de dia",noite:"de noite",amanhecer:"ao amanhecer",entardecer:"ao entardecer"};
+  function comoGm(o,e){
+    const c=e?.como;if(!c||!c.t)return o;
+    const mestre=[c.t==="outro"&&c.texto,HORA[c.hora],c.clima&&"durante "+c.clima,c.lugar&&"em "+c.lugar,c.sexo&&(c.sexo==="femea"?"se for fêmea":"se for macho")].filter(Boolean).join(", ");
+    return Object.assign(o,{gm:true,special:"",detail:String(e.requirements||o.detail||""),level:c.t==="item"||c.t==="troca"?null:Number(c.nivel)||null,
+      item:c.t==="item"?String(c.item||""):"",itemNome:c.itemNome||"",trade:c.t==="troca",held:String(c.segurando||""),happiness:Number(c.amizade)||null,move:String(c.golpe||""),mestre});
   }
   const gmIdOf=s=>String(s?.gmId||String(s?.id||"").replace(/^gm-/,""));
   const nk=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
@@ -207,7 +216,12 @@
   /* ---------- Pronto para evoluir? ---------- */
   /* "…segurando um Life Vest" → item que o Pokémon precisa estar segurando */
   function heldOf(t){return (/segurando\s+(?:uma?\s+|o\s+|a\s+)?([A-Z][\w'’-]*(?:\s+[A-Z][\w'’-]*)*)/.exec(String(t||""))||[])[1]||"";}
-  function bagHas(slug){try{return slug&&bagQuantity(slug)>0;}catch(e){return false;}}
+  /* na Bolsa de consumíveis ou no Inventário (as pedras de evolução ficam no Inventário) */
+  function bagHas(slug){try{return !!slug&&(bagQuantity(slug)>0||(window.hhItemsUI?.ownedQty?.(slug)||0)>0);}catch(e){return false;}}
+  function gasta(slug){try{if(bagQuantity(slug)>0)return setBagQuantity(slug,bagQuantity(slug)-1,{render:false,save:false});
+    const n=String(POKEAPI_ITEM_BY_SLUG.get(slug)?.name||"").toLowerCase(),i=ensureTrainerData().inventory.items.find(x=>String(x.name).toLowerCase()===n&&Number(x.qty)>0);if(i)window.hhItemsUI.removeEntry({src:"inv",invId:i.id,name:i.name,apiName:slug},1,"usado","evolução");}catch(e){}}
+  const itemNome=o=>o.itemNome||pretty(o.item);
+  const sabe=(p,m)=>(p.moves||[]).some(x=>nk(x.name)===nk(m));
   function statusOf(p,o){
     const lv=Number(p.level||1);
     if(o.level&&lv<o.level){
@@ -215,11 +229,14 @@
       return {ready:false,kind:"level",label:`Falta${o.level-lv>1?"m":""} ${o.level-lv} ${o.level-lv>1?"níveis":"nível"}`,pct:Math.max(4,Math.min(100,Math.round(100*(lv-prevLv)/(o.level-prevLv))))};
     }
     if(o.happiness&&Number(p.happiness||0)<o.happiness)return {ready:false,kind:"happy",label:`Felicidade ${Number(p.happiness||0)}/${o.happiness}`,pct:Math.round(100*Number(p.happiness||0)/o.happiness),soft:true};
-    if(o.item&&!bagHas(o.item))return {ready:false,kind:"item",label:`Precisa de ${pretty(o.item)} na Bolsa`,soft:true};
-    if(o.item)return {ready:true,kind:"item",label:`${pretty(o.item)} na Bolsa ✓`};
+    if(o.move&&!sabe(p,o.move))return {ready:false,kind:"move",label:`Precisa saber ${o.move}`,soft:true};
+    if(o.gm&&o.held&&nk(p.heldItem)!==nk(o.held))return {ready:false,kind:"held",label:`Precisa segurar ${o.held}`,soft:true};
+    if(o.item&&!bagHas(o.item))return {ready:false,kind:"item",label:`Precisa de ${itemNome(o)} na Mochila`,soft:true};
+    if(o.mestre)return {ready:false,kind:"special",label:`Só ${o.mestre}: evolua quando acontecer`,soft:true};
+    if(o.item)return {ready:true,kind:"item",label:`${itemNome(o)} na Mochila ✓`};
     if(o.trade)return {ready:false,kind:"trade",label:"Evolui por troca: evolua quando o Mestre liberar",soft:true};
     if(o.held&&nk(p.heldItem)!==nk(o.held))return {ready:false,kind:"held",label:`Precisa segurar ${o.held}`,soft:true};
-    if(o.held)return {ready:false,kind:"special",label:`${o.held} segurado ✓ · evolua quando a condição acontecer`,soft:true};
+    if(o.held&&!o.gm)return {ready:false,kind:"special",label:`${o.held} segurado ✓ · evolua quando a condição acontecer`,soft:true};
     if(o.special)return {ready:false,kind:"special",label:"Condição especial: evolua quando o Mestre liberar",soft:true};
     return {ready:true,kind:"level",label:o.level?"Nível alcançado!":"Pronto para evoluir"};
   }
@@ -381,7 +398,7 @@
       return `<tr><th>${l}</th><td>${ob} ➜ <b>${nb}</b></td><td>+${inv(k)}</td><td><b>${tot}</b> <small class="${d>0?"up":d<0?"down":""}">${d>0?"+":""}${d||""}</small></td></tr>`;}).join(""):"";
     const nick=isNick(p);
     const early=!st.ready&&st.kind==="level";
-    const itemNote=o.item?(bagHas(o.item)?`Gasta 1 ${esc(pretty(o.item))} da Bolsa.`:`Você não tem ${esc(pretty(o.item))} na Bolsa: evolui mesmo assim se o Mestre liberou.`):"";
+    const itemNote=o.item?(bagHas(o.item)?`Gasta 1 ${esc(itemNome(o))} da Mochila.`:`Você não tem ${esc(itemNome(o))} na Mochila: evolui mesmo assim se o Mestre liberou.`):"";
     modal.innerHTML=box(`
       <div class="evo7-stage"><span>${img?`<img src="${esc(img)}" alt="">`:""}<b>${esc(p.name)}</b><small>${[p.type1,p.type2].filter(Boolean).map(x=>typeBadge(norm(x))).join(" ")}</small></span>
         <i>➜</i><span class="next">${o.img?`<img src="${esc(o.img)}" alt="">`:""}<b>${esc(nick?`${p.name} (${o.name})`:o.name)}</b><small>${t?t.types.map(typeBadge).join(" "):""}</small></span></div>
@@ -431,7 +448,7 @@
     if(!changed||q.id!==snap.id){toast("Não foi possível evoluir agora. Confira a internet e tente de novo.");if(btn){btn.disabled=false;btn.textContent="🧬 Evoluir!";}return;}
     if(nick)q.name=fromName;
     window.hhLab?.keep(q);
-    if(o.item&&bagHas(o.item)){try{setBagQuantity(o.item,bagQuantity(o.item)-1,{render:false,save:false});}catch(e){}}
+    if(o.item&&bagHas(o.item))gasta(o.item);
     q.evolutionHistory=[...(q.evolutionHistory||[]),{at:Date.now(),fromName,toName:o.name,snap,...(early?{story:true,level:Number(q.level||1)}:{})}].slice(-1);
     q.evoAlerted=[];
     try{renderAll();}catch(e){}

@@ -340,7 +340,7 @@
     try{const key=normalizeItemSearch(name);rec=(p.itemMemory||[]).find(r=>normalizeItemSearch(r.name)===key||normalizeItemSearch(r.apiName)===key)||null;}catch(e){}
     let off=null;try{off=officialItemByQuery(name);}catch(e){}
     const full=off?.apiName&&typeof POKEAPI_ITEM_BY_SLUG!=="undefined"?POKEAPI_ITEM_BY_SLUG.get(off.apiName):null;
-    return {name:rec?.name||full?.name||name,apiName:rec?.apiName||full?.apiName||"",description:String(full?.description||rec?.description||"").slice(0,600),automation:full?.automation||rec?.automation||null};
+    return {name:rec?.name||full?.name||name,apiName:rec?.apiName||full?.apiName||"",description:String(full?.description||rec?.description||"").slice(0,600),automation:full?.automation||rec?.automation||null,...(full?.fx?{fx:full.fx}:{})};
   }
   // forma por gatilho (Pokédex GM): a Arena troca sozinha quando o gatilho acontece
   async function trigFormOf(p0){
