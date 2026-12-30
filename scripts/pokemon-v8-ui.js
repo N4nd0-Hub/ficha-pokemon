@@ -2,8 +2,8 @@
    Pokémon (página principal) — camada interativa V8
    • Lateral: palco com inclinação e respiração, onda ao ouvir o grito,
      atalhos de HP (−10 −1 +1 +10 Curar) e ícones nos botões.
-   • Nature: a roda de natures-v8.js; ordem de prioridade com fichas que se arrastam/trocam.
-   • Vínculo: botão de carinho com corações.
+   • Nature: a roda fica em natures-v8.js; o crescimento, em crescimento-v8.js.
+   • Item, vínculo e diário ficam em companheiro-v8.js.
    Tudo continua usando os campos originais (mesmos IDs e eventos).
    ========================================================================= */
 (()=>{
@@ -55,39 +55,6 @@
   /* ---------------- Nature: a roda fica em natures-v8.js ---------------- */
   const natureChart=()=>window.hhNatures?.pinta();
 
-  /* ---------------- prioridade automática: fichas ---------------- */
-  let pickIdx=-1;
-  function priorityChips(){
-    const slot=$('.np-slot[data-slot="auto"]'),grid=$("#priorityGrid");if(!slot||!grid)return;
-    let box=$(".p8-prio",slot);
-    if(!box){grid.insertAdjacentHTML("beforebegin",`<div class="p8-prio" aria-label="Ordem de prioridade"></div>`);box=$(".p8-prio",slot);
-      new MutationObserver(()=>priorityChips()).observe(grid,{childList:true});
-      box.addEventListener("click",e=>{const b=e.target.closest("[data-pi]");if(!b)return;const i=Number(b.dataset.pi);
-        if(e.target.closest("[data-mv]")){swap(i,i+Number(e.target.closest("[data-mv]").dataset.mv));return;}
-        if(pickIdx<0){pickIdx=i;sfx("select");priorityChips();return;}if(pickIdx===i){pickIdx=-1;priorityChips();return;}swap(pickIdx,i);});
-      let drag=-1;
-      box.addEventListener("dragstart",e=>{const b=e.target.closest("[data-pi]");if(!b)return;drag=Number(b.dataset.pi);e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",String(drag));}catch(x){}b.classList.add("drag");});
-      box.addEventListener("dragover",e=>{if(drag<0)return;e.preventDefault();box.querySelectorAll(".over").forEach(x=>x.classList.remove("over"));e.target.closest("[data-pi]")?.classList.add("over");});
-      box.addEventListener("drop",e=>{e.preventDefault();const b=e.target.closest("[data-pi]");if(b&&drag>=0)swap(drag,Number(b.dataset.pi));drag=-1;});
-      box.addEventListener("dragend",()=>{drag=-1;box.querySelectorAll(".drag,.over").forEach(x=>x.classList.remove("drag","over"));});}
-    const sels=[...grid.querySelectorAll("select")];if(!sels.length){box.innerHTML="";return;}
-    const order=sels.map(s=>s.value);
-    box.innerHTML=`<p class="p8-prtip">Arraste uma ficha sobre outra (ou toque em duas) para trocar a ordem. A 1ª recebe os pontos primeiro.</p><ol>${order.map((k,i)=>`<li><button type="button" draggable="true" class="p8-chip ${pickIdx===i?"pick":""}" data-pi="${i}" style="--c:${SC[k]||"#aaa"}">
-      <span class="n">${i+1}º</span><b>${SL[k]||k}</b><span class="mv">${i>0?`<i data-mv="-1" title="Subir">◀</i>`:""}${i<order.length-1?`<i data-mv="1" title="Descer">▶</i>`:""}</span></button></li>`).join("")}</ol>`;
-  }
-  function swap(a,b){pickIdx=-1;const grid=$("#priorityGrid");const ss=grid?[...grid.querySelectorAll("select")]:[];
-    if(b<0||b>=ss.length||a===b||!ss[a]){priorityChips();return;}ss[a].value=ss[b].value;ss[a].dispatchEvent(new Event("change",{bubbles:true}));sfx("page");}
-
-  /* ---------------- Vínculo: carinho ---------------- */
-  function bond(){
-    const strip=$("#generalHappinessStrip");if(!strip||$(".p8-pet",strip))return;
-    const head=$(".general-happiness-label",strip);if(!head)return;
-    head.insertAdjacentHTML("beforeend",`<button type="button" class="p8-pet" title="Fazer carinho (+1 de felicidade)">${ico("heart",14)} Carinho</button>`);
-    $(".p8-pet",strip).addEventListener("click",e=>{const plus=strip.querySelector('[data-hv-step="1"]');if(plus)plus.click();else{const h=$("#happiness");if(h)poke("happiness",Math.min(255,Number(h.value||0)+1));}
-      const sym=$(".general-happiness-symbol",strip);sym?.classList.remove("p8-pop");void sym?.offsetWidth;sym?.classList.add("p8-pop");
-      for(let i=0;i<5;i++){const h=document.createElement("i");h.className="p8-heart";h.style.setProperty("--x",`${(Math.random()*60-30).toFixed(0)}px`);h.style.animationDelay=`${i*70}ms`;h.textContent="♥";e.currentTarget.appendChild(h);setTimeout(()=>h.remove(),1200);}});
-  }
-
   /* ---------------- Item: sprite oficial quando não há ícone próprio ---------------- */
   function itemIcon(){
     const box=$("#generalHeldItemPixelIcon"),inp=$("#heldItem");if(!box||!inp)return;
@@ -101,7 +68,7 @@
     if(!img){img=document.createElement("img");img.className="p8-itemimg";img.alt="";box.appendChild(img);}
     img.dataset.src=src;box.classList.remove("p8-has");img.onload=()=>box.classList.add("p8-has");img.onerror=()=>{box.classList.remove("p8-has");img.remove();};img.src=src;
   }
-  function all(){try{itemIcon();}catch(e){}try{sidebar();}catch(e){}try{natureChart();}catch(e){}try{priorityChips();}catch(e){}try{bond();}catch(e){}}
+  function all(){try{itemIcon();}catch(e){}try{sidebar();}catch(e){}try{natureChart();}catch(e){}}
   function boot(){all();
     const name=$("#sumName");if(name)new MutationObserver(()=>{natureChart();}).observe(name,{childList:true,characterData:true,subtree:true});
     document.addEventListener("hh:render",()=>setTimeout(all,0));

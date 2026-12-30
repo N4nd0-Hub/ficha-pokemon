@@ -10,6 +10,8 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["melhor","Subir de nível num painel só","Arraste a trilha até o nível que quer e veja antes quanto cada atributo ganha. A ordem dos pontos se arrasta ali mesmo, e dá para desfazer a última subida."],
+      ["melhor","Item, vínculo e diário","Os itens da Mochila ficam numa prateleira: um toque e o Pokémon segura. O carinho é feito nele mesmo, e o diário virou um livro para ler e escrever na hora."],
       ["certo","Tela do Abismo arrumada","Os blocos de PPg, time e Mochila não ficam mais um por cima do outro quando o painel é estreito."],
       ["novo","Um fóssil diferente","O Muzzle Fossil está na Loja de Altamuralha e às vezes na vitrine do Antiquário. Também pode sair na Escavação. Leve ao Laboratório para reviver."],
       ["novo","Evoluções com mais de um caminho","Um Pokémon do Mestre pode ter vários caminhos de evolução. O card Evolução confere nível, item, amizade, Move e o que ele está segurando."],

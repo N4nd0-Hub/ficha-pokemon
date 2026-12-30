@@ -96,30 +96,8 @@
     Object.keys(orig).forEach(k=>{w[k]=orig[k];});w.__life=true;window.saveState=w;try{saveState=w;}catch(e){}
   }
 
-  /* card "Diário" na página 01: faixa larga logo depois da Felicidade (o laço e o diário andam juntos) */
-  let card=null;
-  const anchor=()=>document.getElementById("generalHappinessStrip")||document.getElementById("evo7Card")||document.querySelector("#sumScreen .sum-hpbox");
-  function ensureCard(){
-    const ref=anchor();if(!ref)return null;
-    if(!card){card=document.createElement("section");card.className="lf7-card";card.id="lf7Diary";card.setAttribute("aria-label","Diário do Pokémon");}
-    if(card.previousElementSibling!==ref)ref.insertAdjacentElement("afterend",card);
-    card.classList.toggle("wide",ref.id==="generalHappinessStrip");card.classList.toggle("panel",ref.id==="generalHappinessStrip");
-    return card;
-  }
-  function renderCard(){
-    const p=cur(),c=ensureCard();if(!p||!c)return;
-    const d=diary(p),scars=d.filter(x=>x.kind==="scar"),last=[...d].filter(x=>x.kind!=="scar").sort((a,b)=>b.at-a.at).slice(0,4);
-    const h=Number(p.happiness||0),next=BOND.find(b=>h<b.min),cur_=[...BOND].reverse().find(b=>h>=b.min);
-    const html=`<div class="lf7-side"><span class="lf7-book" aria-hidden="true"><i></i></span><div><small>HISTÓRIA DO POKÉMON</small><b>Diário</b><em>${d.length} registro${d.length===1?"":"s"}</em></div></div>
-      <div class="lf7-main">
-        ${scars.length?`<div class="lf7-scars">${scars.map(s=>`<button type="button" data-lf="edit" data-v="${esc(s.id)}" title="${esc(s.text)}">🩹 ${esc(s.title||"Marca")}</button>`).join("")}</div>`:""}
-        ${last.length?`<ol class="lf7-tl">${last.map(e=>`<li class="k-${esc(e.kind)}"><button type="button" data-lf="edit" data-v="${esc(e.id)}" title="Clique para editar"><span class="lf7-dot">${KINDS[e.kind]?.ico||"•"}</span><span class="lf7-txt"><time>${fmtDate(e.at)}</time><b>${esc(e.title||KINDS[e.kind]?.label||"")}</b>${e.text?`<em>${esc(e.text)}</em>`:""}</span><span class="lf7-pen" aria-hidden="true">✎</span></button></li>`).join("")}</ol>`
-          :`<p class="lf7-empty">Nada escrito ainda. Marque cicatrizes, histórias e momentos importantes.</p>`}
-      </div>
-      <div class="lf7-foot"><span class="lf7-bond" title="Felicidade ${h}/255">♥ ${h}${cur_?` · ${esc(cur_.label)}`:""}${next?`<small>${esc(next.label)} em ${next.min-h}</small>`:"<small>laço máximo</small>"}</span>
-        <button type="button" class="lf7-btn" data-lf="new">✎ Escrever</button><button type="button" class="lf7-btn go" data-lf="open">Abrir diário</button></div>`;
-    if(c._html!==html){c._html=html;c.innerHTML=html;}
-  }
+  /* o diário da página 01 é desenhado em companheiro-v8.js */
+  function renderCard(){window.hhCompanheiro?.diario();}
   /* janela do diário */
   let modal=null,editing=null;
   function openDiary(editId){
@@ -160,7 +138,6 @@
     else if(a==="cancel"){editing=null;drawModal();}
     else if(a==="del"&&p){if(confirm("Apagar este registro do diário?")){p.diary=diary(p).filter(x=>x.id!==v);save();drawModal();renderCard();}}
   }
-  document.addEventListener("click",e=>{const b=e.target.closest("#lf7Diary [data-lf]");if(b)act(b.dataset.lf,b.dataset.v);});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modal&&!modal.hidden)closeDiary();});
 
   /* ---------------- Creche e ovos ---------------- */
@@ -256,6 +233,6 @@
   /* ---------------- ligar ---------------- */
   function boot(){hookSave();try{watch();}catch(e){}renderCard();}
   ["hh:render","hh:pokemonchange"].forEach(ev=>document.addEventListener(ev,()=>{try{renderCard();}catch(e){}}));
-  window.hhLife={addHappy,addEntry,onStep,passoVale,passoOvo,temBolsa,onBattle,daycareHtml,handle,hatch,birth,eggs,daycare,checkPair,BOND,openDiary};
+  window.hhLife={addHappy,addEntry,onStep,passoVale,passoOvo,temBolsa,onBattle,daycareHtml,handle,hatch,birth,eggs,daycare,checkPair,BOND,openDiary,diary,KINDS,fmtDate,save};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(boot,500));else setTimeout(boot,500);
 })();
