@@ -52,6 +52,11 @@
     const r=m.getBoundingClientRect();
     return {x:r.left-f.left+r.width/2,y:r.top-f.top+r.height*.58,s:Math.min(r.width,r.height)};
   }
+  /* com um Substitute na frente, o golpe vai nele */
+  function mira(field,pos){
+    const b=field.querySelector(`.ar7-sub.${pos}:not(.quebra) .sb8-b`),c=center(field,pos);if(!b)return c;
+    const f=field.getBoundingClientRect(),r=b.getBoundingClientRect();return {...c,x:r.left-f.left+r.width/2,y:r.top-f.top+r.height*.5};
+  }
   function el(l,cls,css){
     const e=document.createElement("i");e.className="ar7-p "+cls;
     for(const [k,v] of Object.entries(css||{})){if(k.startsWith("--"))e.style.setProperty(k,v);else e.style[k]=v;}
@@ -273,7 +278,7 @@
     const P=s=>ctx.pos(s),other=p=>String(p).startsWith("me")?"foe":"me";
     if(ev.k==="move"){
       const pos=P(ev.side),tpos=ev.target?P(ev.target):other(pos);
-      const from=center(field,pos),to=center(field,tpos);
+      const from=center(field,pos),to=mira(field,tpos);
       const cv=ev.conv||(/^sky gallop$/i.test(ev.move||"")?"skygallop":""),lk=cv==="pixilate"?PIXI:cv==="aerilate"?AERO:look(ev.type),cat=String(ev.category||"").toLowerCase();
       lastMove={lk,cat,side:ev.side,type:norm(ev.type),move:ev.move||"",conv:cv};
       const AFX=window.hhAttackFx;

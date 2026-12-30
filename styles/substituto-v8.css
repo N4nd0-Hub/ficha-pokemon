@@ -1,0 +1,19 @@
+/* Substitute em campo (scripts/substituto-v8.js). Quadros de 100 × 72 em 10 colunas e 6 linhas */
+.ar7-sub{--h:72px;position:absolute;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;container-type:size;pointer-events:none}
+.sb8-b{--h:max(72px,round(down,92cqh,72px));flex:none;height:var(--h);width:calc(var(--h)*100/72);background:url(../assets/webp/fx/substitute.webp?v=1) 0 var(--y,0)/1000% 600% no-repeat;image-rendering:pixelated;animation:sb8-8 1.12s steps(8) infinite}
+@media (max-width:760px){.sb8-b{--h:max(72px,round(down,96cqh,24px))}}
+.ar7-sub.me .sb8-b{scale:-1 1}.ar7-sub.foe{translate:-24% 8%}.ar7-sub.me{translate:20% 2%}
+.ar7-sub.g1{--y:20%}.ar7-sub.g2{--y:40%}
+.ar7-sub.surge .sb8-b{--y:60%;animation:sb8-10 1s steps(10) both}.ar7-sub.bate .sb8-b{--y:80%;animation:sb8-6 .54s steps(6) both}.ar7-sub.quebra .sb8-b{--y:100%;animation:sb8-10 1.05s steps(10) both}
+@keyframes sb8-8{to{background-position-x:88.8889%}}@keyframes sb8-6{to{background-position-x:66.6667%}}@keyframes sb8-10{to{background-position-x:111.1111%}}
+/* barra de vida do boneco, em cima da cabeça dele */
+.sb8-hp{position:relative;z-index:2;display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:3px 8px;flex:none;width:132px;margin-bottom:4px;padding:4px 6px 5px;border:2px solid #24150e;background:#3a2617;box-shadow:inset 0 0 0 2px #6b4a2a,0 3px 0 rgba(0,0,0,.35);color:#fff0c4;font:400 10px/1 var(--cl-pixel,monospace);white-space:nowrap}
+.sb8-hp b,.sb8-hp small{font:inherit;color:inherit}.sb8-hp i{order:3;grid-column:1/-1;box-sizing:border-box;height:12px;border:2px solid #150c07;background:linear-gradient(var(--c2,#e0a030) 50%,var(--c1,#b97a18) 0) 0 0/var(--w,100%) 100% no-repeat #150c07;transition:background-size .35s steps(7)}
+.sb8-hp.mid{--c2:#f08a3a;--c1:#c25d18}.sb8-hp.low{--c2:#ee5a48;--c1:#b32d22}
+.ar7-sub.surge .sb8-hp{animation:sb8-som .9s steps(1) both}@keyframes sb8-som{0%{opacity:0}82%{opacity:1}}.ar7-sub.quebra .sb8-hp{animation:sb8-vai .8s steps(1) both}@keyframes sb8-vai{70%{opacity:0}100%{opacity:0}}
+.sb8-dano.sb8-dano{position:absolute;z-index:3;left:50%;top:26%;translate:-50% 0;width:auto;height:auto;font:400 22px/1 var(--cl-pixel,monospace);color:#ffd36a;-webkit-text-stroke:0;text-shadow:2px 0 #24150e,-2px 0 #24150e,0 2px #24150e,0 -2px #24150e,2px 2px #24150e,-2px 2px #24150e;animation:sb8-sobe .9s steps(9) both}@keyframes sb8-sobe{to{transform:translateY(-34px);opacity:.2}}
+/* o Pokémon fica atrás dele */
+.ar7-mon{transition:translate .35s steps(6),scale .35s steps(6)}.ar7-spot:has(>.ar7-sub:not(.quebra)) .ar7-mon.foe{translate:18% -5%;scale:.86}.ar7-spot:has(>.ar7-sub:not(.quebra)) .ar7-mon.me{translate:-14% -4%;scale:.88}
+.ar7-field.dbl .ar7-sub.foe{translate:-14% 8%}.ar7-field.dbl .ar7-sub.me{translate:12% 4%}.ar7-field.dbl .sb8-hp{width:112px;padding:3px 4px 4px;font-size:9px}@media (max-width:760px){.ar7-field.dbl .sb8-hp{width:72px}}
+@media (max-width:760px){.sb8-hp{width:88px;padding:3px 4px 4px;gap:2px 5px;font-size:9px}.sb8-hp b,.ar7-field.dbl .sb8-hp b{font-size:0}.sb8-hp b::after{content:"SUB";font-size:9px}.ar7-field:not(.dbl) .ar7-sub.foe{translate:-15% 8%}.ar7-field:not(.dbl) .ar7-sub.foe .sb8-hp{translate:14px 0}.sb8-hp i{height:10px}.sb8-dano.sb8-dano{font-size:17px}}
+@media (prefers-reduced-motion:reduce){.sb8-b{animation-iteration-count:1!important}.ar7-sub:not(.surge,.bate,.quebra) .sb8-b{animation:none!important}}

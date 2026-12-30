@@ -544,7 +544,7 @@
     function resetVolatile(ms){
       ms.stages=[];ms.cnf=0;ms.crit=0;ms.flinch=false;ms.eject=false;ms.nextAcc=0;ms.nextFirst=false;ms.fury=0;ms.swagger=0;ms.protectStreak=0;ms.abilStages=[];ms.nextDouble=null;ms.nextHalf=false;ms.evadeStreak=0;ms.lock=null;ms.metro={k:"",n:0};
       ms.webbed=false;ms.eclipse=false;ms.boosterOn=false;ms.protoOn=false;ms.protoGuardTurn=0;
-      ms.semi=null;ms.charge=null;ms.recharge=false;ms.sub=0;ms.destiny=false;ms.perish=0;ms.cursed=false;ms.seeded=null;ms.taunt=0;ms.encore=null;ms.disable=null;ms.yawn=0;ms.tar=null;ms.aegis=[];ms.aegisUse=0;ms.aegisT="";ms.reef=false;ms.defiant=false;ms.lastIdx=-1;ms.baton=false;
+      ms.semi=null;ms.charge=null;ms.recharge=false;ms.sub=0;ms.subMax=0;ms.destiny=false;ms.perish=0;ms.cursed=false;ms.seeded=null;ms.taunt=0;ms.encore=null;ms.disable=null;ms.yawn=0;ms.tar=null;ms.aegis=[];ms.aegisUse=0;ms.aegisT="";ms.reef=false;ms.defiant=false;ms.lastIdx=-1;ms.baton=false;
       if(ms.status==="tox")ms.tox=1;
       X.zera(ms);
     }
@@ -1384,8 +1384,8 @@
       const tSide=other(s),tS=activeState(b,tSide),T=activeMon(b,tSide);
       if(!(tS.sub>0)||isSound(move)||key(move.name)==="aqua shuriken final form"&&activeState(b,s).hv?.shin>0)return false;
       const took=Math.min(tS.sub,amount);tS.sub-=took;
-      events.push({k:"info",text:`O substituto de ${T.name} levou ${took} de dano${tS.sub<=0?" e quebrou!":"."}`});
       if(tS.sub<=0)tS.sub=0;
+      events.push({k:"info",text:`O substituto de ${T.name} levou ${took} de dano${tS.sub<=0?" e quebrou!":"."}`,sub:{lado:tSide,hp:tS.sub,max:tS.subMax||took,dano:took,cena:tS.sub?"bate":"quebra"}});
       return true;
     }
     /* Abyssal Reef: depois do golpe Dark reforçado, os estágios de Defense são gastos */
@@ -1449,7 +1449,7 @@
       if(M.substitute){
         if(aS.sub>0)return fail("já tem um substituto");
         const cost=Math.floor(aS.maxHp*part(b,s)/4);if(aS.hp<=cost)return fail("não tem HP para o substituto");
-        hurt(b,s,cost,events,"Substitute",true);aS.sub=cost;say(`${A.name} criou um substituto (${cost} HP)!`);return true;
+        hurt(b,s,cost,events,"Substitute",true);aS.sub=aS.subMax=cost;events.push({k:"info",text:`${A.name} criou um substituto (${cost} HP)!`,sub:{lado:s,hp:cost,max:cost,cena:"surge"}});return true;
       }
       if(M.curse){
         if(typesOf(b,s).includes("Ghost")){
@@ -1723,15 +1723,15 @@
       X.sai(b,s,events);
       const fromMs=activeState(b,s);
       const from=activeMon(b,s).name,tired=!fromMs.fainted&&fromMs.hp>0;
-      const pass=fromMs.baton?{stages:fromMs.stages.map(x=>({...x})),persist:{...fromMs.persist},sub:fromMs.sub,crit:fromMs.crit}:null;
+      const pass=fromMs.baton?{stages:fromMs.stages.map(x=>({...x})),persist:{...fromMs.persist},sub:fromMs.sub,subMax:fromMs.subMax,crit:fromMs.crit}:null;
       if(fromMs.formOn&&fromMs.formBase){b.teams[s][side.active]=fromMs.formBase;fromMs.formOn=false;fromMs.formBase=null;}
       resetVolatile(fromMs);
       if(b.domain&&b.domain.side===s&&b.domain.idx===side.active)endDomain(b,events,"saiu de campo");
       side.active=idx;side.needSwitch=false;
       events.push({k:"switch",side:s,from,to:activeMon(b,s).name,hp:activeState(b,s).hp});
       {const ns=activeState(b,s);
-        if(pass){ns.stages=pass.stages;ns.persist=pass.persist;ns.sub=pass.sub;ns.crit=pass.crit;}
-        if(side.passSub){ns.sub=side.passSub;side.passSub=0;events.push({k:"info",text:`${activeMon(b,s).name} recebeu o substituto!`});}}
+        if(pass){ns.stages=pass.stages;ns.persist=pass.persist;ns.sub=pass.sub;ns.subMax=pass.subMax;ns.crit=pass.crit;if(ns.sub>0)events.push({k:"info",text:`${activeMon(b,s).name} recebeu o substituto!`,sub:{lado:s,hp:ns.sub,max:ns.subMax||ns.sub,cena:"surge"}});}
+        if(side.passSub){ns.sub=ns.subMax=side.passSub;side.passSub=0;events.push({k:"info",text:`${activeMon(b,s).name} recebeu o substituto!`,sub:{lado:s,hp:ns.sub,max:ns.sub,cena:"surge"}});}}
       viraHeroi(b,s,events);
       onEnter(b,s,events,false);
       if(side.wishOk){const n=side.wishOk;side.wishOk=0;if(!activeState(b,s).fainted){events.push({k:"info",text:"O desejo se realizou!"});heal(b,s,n,events,"Wish");}}
@@ -2041,7 +2041,7 @@
       const side=b.sides[s],ms=activeState(b,s);
       const stg={};STAT_KEYS.forEach(k=>{const v=stageTotal(ms,k);if(v)stg[k]=v;});
       return {stg,heroi:!!ms.heroiDado,cnf:ms.cnf>0,crit:ms.crit||0,swagger:ms.swagger>0,field:{...side.field},hazards:{...side.hazards},gim:{...side.gim},items:side.items,evadeStreak:ms.evadeStreak||0,lock:itemOf(b,s)?.choiceLock||X.tem(b,s,"trava")?ms.lock:null,itemGone:!!ms.itemGone,
-        semi:ms.semi||null,curas:(activeMon(b,s).moves||[]).map(m=>curaResta(b,s,m)),aegis:abil(b,s).aegis?(ms.aegis||[]).reduce((x,y)=>x+y,0):0,trapped:trapped(b,s),tar:ms.tar?{...ms.tar}:null,eclipse:!!(ms.eclipse&&b.domain?.missCrit),efs:X.selos(b,s),...(s==="p1"?{campo:X.doCampo(b)}:{}),forced:ms.webbed&&b.domain?.entryStun&&!domAlly(b,s)?"web":ms.recharge?"recharge":ms.charge?ms.charge.name:ms.furia?activeMon(b,s).moves[ms.furia.idx]?.name||null:null,forcedIdx:ms.charge?ms.charge.idx:ms.furia?ms.furia.idx:null,sub:ms.sub||0,perish:ms.perish>0?ms.perish:0,
+        semi:ms.semi||null,curas:(activeMon(b,s).moves||[]).map(m=>curaResta(b,s,m)),aegis:abil(b,s).aegis?(ms.aegis||[]).reduce((x,y)=>x+y,0):0,trapped:trapped(b,s),tar:ms.tar?{...ms.tar}:null,eclipse:!!(ms.eclipse&&b.domain?.missCrit),efs:X.selos(b,s),...(s==="p1"?{campo:X.doCampo(b)}:{}),forced:ms.webbed&&b.domain?.entryStun&&!domAlly(b,s)?"web":ms.recharge?"recharge":ms.charge?ms.charge.name:ms.furia?activeMon(b,s).moves[ms.furia.idx]?.name||null:null,forcedIdx:ms.charge?ms.charge.idx:ms.furia?ms.furia.idx:null,sub:ms.sub||0,subMax:ms.subMax||0,perish:ms.perish>0?ms.perish:0,
         cursed:!!ms.cursed,seeded:!!ms.seeded,taunt:ms.taunt||0,encore:ms.encore?ms.encore.idx:null,disable:ms.disable?ms.disable.idx:null,yawn:ms.yawn||0,trick:b.trickRoom||0,domain:b.domain?{kind:b.domain.kind,side:b.domain.side,owner:b.domain.owner,name:b.domain.name}:null,revivalUsed:!!b.revivalUsed?.[String(s).replace(/b$/,"")]};
     }
 
