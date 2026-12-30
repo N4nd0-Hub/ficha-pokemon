@@ -1,0 +1,12 @@
+/* Outrage, Thrash, Petal Dance e Raging Fury: a Confusion é de quem usou, só no fim, com qualquer descrição. */
+const test=require("node:test"),assert=require("node:assert/strict");
+const R=require("../scripts/arena-rules-v7.js"),{create}=require("../scripts/arena-engine-v7.js");
+const mv=(name,desc,type="Dragon",power=60)=>({name,type,category:power?"Physical":"Status",power,accuracy:null,alwaysHits:true,desc});
+const luta=(m,x={})=>{const e=create({statDice:()=>({dice:1,fixed:0}),powerToDice:()=>"2d6",typeMultiplier:()=>1,normalizeType:t=>t,rand:()=>.3}),mon=(n,L)=>({name:n,types:["Normal"],level:50,stats:{hp:9000,atk:100,def:100,spa:100,spd:100,spe:n==="A"?90:50},maxHp:9000,moves:L});
+  const b=e.newBattle({id:"t",format:6,damage:"matrix",p1:{id:"A",name:"A",team:[mon("A",[m,mv("Splash","","Normal",0)])]},p2:{id:"B",name:"B",team:[mon("B",[mv("Splash","","Normal",0)])]}});Object.assign(b.sides.p2.team[0],x);
+  return {b,e,turno(){e.submit(b,"p1",{kind:"move",idx:0});e.submit(b,"p2",{kind:"move",idx:0});e.resolve(b);return [b.sides.p1.team[0].cnf||0,b.sides.p2.team[0].cnf||0];}};};
+const TXT=["","Ataca a cada turno por 2 a 3 turnos e depois deixa o usuário em Confusion.","Hits every turno for 2-3 turnos, then confuses o usuário.","The user rampages and attacks for two to three turns. The user then becomes confused.","Causa dano por 2 a 3 turnos e causa Confusion após terminar.","O usuário fica confuso depois."];
+test("quem fica confuso é quem usou, e só no fim",()=>{for(const n of ["Outrage","Thrash","Petal Dance","Raging Fury"])for(const d of TXT){const L=luta(mv(n,d));const a=L.turno();assert.deepEqual(a,[0,0],n+" turno 1: "+d);let eu=0;for(let i=0;i<2;i++){const r=L.turno();assert.equal(r[1],0,n+" no alvo: "+d);eu=eu||r[0];}assert.ok(eu>0,n+" no fim: "+d);}});
+test("rework que confunde o alvo continua valendo",()=>{assert.equal(R.parseMove(mv("Outrage","Ataca e confunde o alvo.")).status[0]?.who,"foe");assert.equal(R.parseMove(mv("Teste","Causa Confusion no usuário.")).status[0].who,"self");assert.equal(R.parseMove(mv("Teste","30% de chance de confundir o alvo.")).status[0].who,"foe");});
+test("golpes que só citam o Status não o causam no alvo",()=>{for(const [n,d] of [["Beak Blast","Causa Burn em qualquer Pokémon que fizer contato com o usuário antes do ataque."],["Uproar","Nesse tempo, nenhum Pokémon pode cair em Sleep."],["Dream Eater","Só funciona em Pokémon em Sleep."]])assert.deepEqual(R.parseMove(mv(n,d)).status,[],n);});
+module.exports={luta,mv};

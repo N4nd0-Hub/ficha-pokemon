@@ -189,6 +189,9 @@
     return it?{name:it.name,apiName:it.apiName,description:it.description,automation:it.automation||null}:null;
   }
   async function makeFoe(info,avoid,pool){
+    // fakemons do Pokédex GM (fakemon-solto-v8.js); chefes e Guardiões continuam oficiais
+    const K=root.hhFakemonSolto,fk=!info.boss&&K&&await K.encontro({local:"semfim",types:info.region?[REGIONS[info.region].type]:null,level:info.level,bstCap:info.bstCap,bonus:info.bonus});
+    if(fk&&!avoid.has(fk.gmId)){avoid.add(fk.gmId);if(info.elite)fk.item=foeItem(fk.types,Object.keys(BUILDS).find(k=>BUILDS[k].label===fk.build));return fk;}
     const p=await randomSpecies(info,avoid,pool);avoid.add(p.id);
     const base={};p.stats.forEach(s=>{base[STAT_KEY[s.stat.name]]=s.base_stat;});
     const build=pick(Object.keys(BUILDS));
@@ -253,6 +256,7 @@
   // chance de aceitar quando sorteado (os especiais quase nunca passam)
   const RAR_W={common:1,uncommon:.55,rare:.2,veryrare:.07,special:.006};
   async function makeWild({types,level,bstCap=530,bonus=0,prefer=""}){
+    const fk=await root.hhFakemonSolto?.encontro({local:"explorar",types:types||["Normal"],level,bstCap,bonus});if(fk)return fk;
     const lists=await Promise.all((types||["Normal"]).map(t=>typePool(t).catch(()=>[])));
     let pool=[];const seen=new Set();
     lists.forEach((l,i)=>l.forEach(x=>{if(seen.has(x.id)||NO_WILD.has(x.id)||(SPECIAL_OF.has(x.id)&&!SPECIAL_BASE.has(x.id))||/-(gmax|mega|totem|cap|cosplay|rock-star|belle|pop-star|phd|libre)/.test(x.name))return;seen.add(x.id);pool.push({...x,w:prefer&&types[i]===prefer?2:1});}));

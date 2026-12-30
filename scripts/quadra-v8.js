@@ -49,7 +49,7 @@
       if(vivo()){toast("Espere a batalha da quadra acabar.");return false;}
       const D=B.DIF[b.d],lv=B.nivel(bot,media);ui.busy=true;W().stop();toast(`${bot} está escolhendo o time…`);
       const um=async q=>{for(let i=0;i<2;i++)try{return await S.makeSpecies(q.sp,lv,D.bonus,q.mv,{build:q.es,ability:q.ab,abilityText:A.abil(q.ab),item:q.it?A.item(q.it):null});}catch(e){}return null;};
-      let foes=[];try{foes=(await Promise.all(B.time(bot,f).map(um)));}catch(e){}
+      let foes=[];try{foes=(await Promise.all(B.time(bot,f).map(um)));if(foes.every(Boolean)&&window.hhFakemonSolto)foes=await window.hhFakemonSolto.noTime(foes,{d:b.d,level:lv,bonus:D.bonus,fixos:dp?2:0});}catch(e){}
       if(!foes.length||foes.some(q=>!q)){ui.busy=false;toast("O time do bot não chegou. Confira a internet e tente de novo.");return false;}
       const did="c"+Math.random().toString(36).slice(2,9).padEnd(4,"0");await fecha();ui.busy=false;duel.sai();
       const ok=await A.wild({foe:foes[0],foes,trainer:bot,scene:"quadra",teamHp:{},art:[W().npcArt?.(b.px)].filter(Boolean),max:n,dbl:dp,ia:D.ia,semPpg:1,vivo:did,weather:"",
