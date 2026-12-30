@@ -30,7 +30,7 @@
   /* ---------------- Amizade ---------------- */
   const BOND=[{min:200,label:"Laço forte",perk:"Aguenta um golpe fatal com 1 HP (1× por batalha)"},{min:220,label:"Amizade de verdade",perk:"Libera evoluções por amizade"},{min:255,label:"Melhores amigos",perk:"Felicidade no máximo"}];
   function addHappy(p,n,why){
-    if(!p||!n)return 0;
+    if(!p||!n)return 0;if(n>0&&window.hhItensUso?.segura(p,/^soothe bell$/i))n*=2;
     const b=clamp(Number(p.happiness||0),0,255),a=clamp(b+n,0,255);
     p.happiness=a;
     for(const t of BOND)if(b<t.min&&a>=t.min)addEntry(p,{kind:"auto",title:`${t.label}!`,text:`${p.name} chegou a ${t.min} de Felicidade: ${t.perk.toLowerCase()}.`});

@@ -570,7 +570,7 @@
   function bossWon(foe,caught){
     const e=exp();if(!e?.boss||e.boss.done)return;
     e.boss.done=true;const x=X();if(e.world&&x.world)delete(x.world.woke||{})[bossKey(e)];x.bosses=x.bosses||{};x.bosses[bossKey(e)]={at:Date.now(),name:foe.name,caught:!!caught};
-    const money=foe.level*120;const tr=trainer();tr.money=Number(tr.money||0)+money;
+    const money=window.hhItensUso?.dinheiro(foe.level*120,team())??foe.level*120;const tr=trainer();tr.money=Number(tr.money||0)+money;
     const loot=[rollLoot("boss"),rollLoot("boss"),rollLoot("boss")].filter(l=>l.slug);if(e.world)W8().near(14).forEach(o=>W8().tell("boss",{m:W8().cur.id,b:foe.name,l:foe.level},o.id));loot.forEach(l=>giveItem(l.slug,l.n));
     team().forEach(p=>{const h=e.teamHp[p.id];if(!h?.fainted)window.hhLife?.addHappy(p,5);});
     team().forEach(p=>window.hhLife?.addEntry(p,{kind:"moment",title:`Venceu o chefe ${foe.name}`,text:`Em ${area().name}, ${region().name}.`}));
@@ -581,8 +581,8 @@
   const RAR={common:{label:"Comum",mod:30,stars:1},uncommon:{label:"Incomum",mod:15,stars:2},rare:{label:"Raro",mod:0,stars:3},veryrare:{label:"Muito Raro",mod:-20,stars:4},legendary:{label:"Lendário",mod:-50,stars:5}};
   function flee(){
     const ev=ui.ev;if(!ev?.foe)return;
-    setHp(hpNow()-1);
-    log(`Você fugiu de ${ev.foe.name}. −1 Vida.`,"none");
+    const ajuda=window.hhItensUso?.foge();if(!ajuda)setHp(hpNow()-1);
+    log(`Você fugiu de ${ev.foe.name}. ${ajuda?`${ajuda} ajudou: nenhuma Vida gasta.`:"−1 Vida."}`,"none");
     ui.ev=null;save();render();
     if(hpNow()<=0)endExpedition("Você desmaiou de cansaço e foi levado de volta para a cidade.");
   }
@@ -615,7 +615,7 @@
     if(res.outcome==="caught"){save();render();return;}
     if(res.outcome==="catch"){log(`${foe.name} desmaiou!${g?` (${g})`:""}`,"good");openCapture({foe,info:{...(res.foe||{}),pct:0,fainted:true},inBattle:false});save();return;}
     if(res.outcome==="leave"){log(`Você venceu ${foe.name} e deixou ele ir.${g?` (${g})`:""}`,"good");ui.ev=null;save();render();return;}
-    if(res.outcome==="fled"){log(`Você fugiu da batalha contra ${foe.name}.`,"none");ui.ev=null;setHp(hpNow()-1);save();render();return;}
+    if(res.outcome==="fled"){log(`Você fugiu da batalha contra ${foe.name}.`,"none");ui.ev=null;if(!window.hhItensUso?.foge())setHp(hpNow()-1);save();render();return;}
     // derrota: carregar o time de volta custa Vida
     const n=8;setHp(hpNow()-n);
     log(`Seu time foi derrotado por ${foe.name}. Você carregou todos de volta: −${n} Vida.`,"bad");
@@ -690,7 +690,7 @@
     const st=STATUS_CAP[C.info.status];
     const diff=C.foe.level-C.myLevel;
     const parts=[["Base",30],[`Vida ${pct}%`,lifeMod(pct)],[e?.name||"Poké Ball",bb.bonus],[`Nível (${diff>=0?"+":""}${diff})`,levelMod(diff)],[`Raridade · ${rar.label}`,rar.mod]];
-    if(st)parts.push([st.label,st.mod]);
+    if(st)parts.push([st.label,st.mod]);if(ui.cap?.C===C&&ui.cap.fruta?.k==="razz")parts.push([ui.cap.fruta.n,ui.cap.fruta.v]);
     if(crit)parts.push(["Arremesso crítico",10]);if(FD("captura"))parts.push(["Moqueca",10]);
     const raw=parts.reduce((s,[,v])=>s+v,0);
     return {auto:false,value:clamp(raw,5,95),raw,parts};
@@ -726,14 +726,14 @@
           log(`◓ ${name} foi capturado com ${p.ballName}!${c.auto?"":` (${c.roll} ≤ ${c.nac})`}`,"good");
           await register(foe,p.rule,C.info,p.ballName);
           const e=exp();if(e)e.caught.push({name,level:foe.level,img:foe.sprite||foe.img});
-          if(foe.boss&&!C.inBattle)bossWon(foe,true);
+          if(foe.boss&&!C.inBattle)bossWon(foe,true);if(K.fruta?.k==="pinap")gain("wild",K.fruta.v,{types:foe.types||[],text:"A Pinap Berry rendeu",quiet:true});
           save();
           if(C.inBattle)C.cb?.("caught");
           render();return;
         }
         log(p.hit?`${name} escapou da ${p.ballName} (${c.roll} > ${c.nac}).`:`${p.ballName}: arremesso ${p.roll} > ${p.target}, errou ${name}.`,"bad");
         save();
-        if(!C.inBattle&&!C.info.fainted&&Math.random()<.25){K.fled=true;K.phase="fail";log(`${name} fugiu!`,"bad");K.scene.flee();}
+        if(!C.inBattle&&!C.info.fainted&&Math.random()<(K.fruta?.k==="nanab"?K.fruta.v:.25)){K.fled=true;K.phase="fail";log(`${name} fugiu!`,"bad");K.scene.flee();}
         else if(C.inBattle||!balls().length)K.phase="fail";
         else{K.phase="aim";C.turn=(C.turn||1)+1;if(!ballById(K.ball))K.ball=balls()[0].id;}
         try{renderAll();}catch(e){}
@@ -1186,7 +1186,7 @@
       const ts=teamState(),lid=ts.find(x=>!x.fainted&&String(x.p.id)===String(ui.lider))||ts.find(x=>!x.fainted),b0=balls()[0];let cn=null;if(b0)try{const q=nac({foe:f,info:{pct:1,fainted:false,status:"",turn:ev.round||1},myLevel:Number(lid?.p.level||1),turn:ev.round||1},b0.id,false);cn=q.value;}catch(e){}
       return window.hhEncontro.html({foe:f,cena:sc,look:myLook(),lider:String(lid?.p.id??""),vivo:alive,capturado:(state.pokemon||[]).some(p=>norm(p.name)===norm(f.name)),raro:rar.label,raroN:rar.stars,
         especial:f.special?({inicial:"Inicial",pseudo:"Pseudo-lendário",fossil:"Fóssil",especial:"Especial"}[f.special]||"Especial"):"",
-        bola:hasBall?{n:balls().reduce((a,b)=>a+b.qty,0),nac:cn}:null,time:ts.map(x=>({id:String(x.p.id),nome:x.p.name,img:pImg(x.p),lv:Number(x.p.level||1),pct:x.pct,fora:x.fainted})),
+        fuga:window.hhItensUso?.fuga()||"",bola:hasBall?{n:balls().reduce((a,b)=>a+b.qty,0),nac:cn}:null,time:ts.map(x=>({id:String(x.p.id),nome:x.p.name,img:pImg(x.p),lv:Number(x.p.level||1),pct:x.pct,fora:x.fainted})),
         frase:f.boss?`${f.name} bloqueia o caminho!${f.help?" O grupo cansou o chefe.":""}`:f.fished?`Um ${f.name} mordeu a isca!`:`Um ${f.name} selvagem apareceu!`});
     }
     else if(ev.kind==="poke"){
@@ -1195,7 +1195,7 @@
         <div class="ex7-acts">
           <button type="button" class="ex7-btn primary" data-ex="battle" ${alive?"":"disabled"}>⚔ Batalhar</button>
           <button type="button" class="ex7-btn" data-ex="ball" ${hasBall?"":"disabled"} title="${hasBall?"Lançar sem batalhar (o Pokémon está com a Vida cheia)":"Sem Poké Balls na Bolsa nem no Inventário"}">◓ Poké Ball</button>
-          <button type="button" class="ex7-btn ghost" data-ex="flee">🏃 Fugir <small>−1 Vida</small></button></div>
+          <button type="button" class="ex7-btn ghost" data-ex="flee">🏃 Fugir <small>${esc(window.hhItensUso?.fuga()||"−1 Vida")}</small></button></div>
         ${alive?"":`<small class="ex7-warn">Todo o time está desmaiado.</small>`}${hasBall?"":`<small class="ex7-warn">Sem Poké Balls na Bolsa nem no Inventário de Viagem.</small>`}`;
     }
     else if(ev.kind==="item")inner=`<span class="ex7-big ex7-pop"><img src="${esc(itemSprite(ev.slug))}" alt="" width="64" height="64"></span><b>Você achou ${esc(ev.name)} ×${ev.n}!</b><p>${ev.bag?"Foi para a Bolsa.":"Foi para o Inventário de Viagem."}</p><button type="button" class="ex7-btn primary" data-ex="ok">Continuar</button>`;
@@ -1205,6 +1205,7 @@
     else if(ev.kind==="capture")return captureModal();
     return `<div class="ex7-modal" role="dialog"><div class="ex7-card">${inner}</div></div>`;
   }
+  const foe_=C=>C.foe.name;
   function captureModal(){
     const K=ui.cap,C=K.C,td=throwData(C),bl=balls(),be=ballById(K.ball),ph=K.phase,fainted=C.info.fainted,rar=RAR[C.foe.rarity]||RAR.common;
     const n=be?nac(C,K.ball,false):null,ST={slp:"sleep",frz:"freeze",par:"paralysis",psn:"poison",tox:"poison",brn:"burn"};
@@ -1216,6 +1217,7 @@
       const dis=ph==="busy"?"disabled":"";
       body=`<div class="cp8-dock">${hhCatch.seta(-1)}<div class="cp8-balls">${bl.length?bl.map(b=>{const bb=ballBonus(b,C);return `<button type="button" class="cp8-ball${b.id===K.ball?" on":""}" data-ex="pickball" data-v="${esc(b.id)}" ${dis} title="${esc((b.src==="inv"?"Inventário de Viagem · ":"Bolsa · ")+(bb.note||""))}"><img src="${esc(itemSprite(b.img))}" alt="" width="44" height="44"><em>${b.qty}</em><b>${esc(b.name)}</b><small>${bb.auto?"Certa":`${bb.bonus>=0?"+":""}${bb.bonus}`}</small></button>`;}).join(""):`<p>Sem Poké Balls na Bolsa nem no Inventário de Viagem.</p>`}</div>${hhCatch.seta(1)}
           <div class="cp8-mode"><button type="button" class="${ui.capDice?"":"on"}" data-ex="capmode" data-v="" ${dis}>Minigame</button><button type="button" class="${ui.capDice?"on":""}" data-ex="capmode" data-v="1" ${dis}>Dado</button></div></div>
+        ${(L=>L.length?`<div class="cp8-frutas"><span>${K.fruta?`${esc(foe_(C))} comeu ${esc(K.fruta.n)}`:"Dar uma fruta"}</span>${K.fruta?"":L.map(f=>`<button type="button" data-ex="fruta" data-v="${f.s}" ${dis} title="${esc(CATALOG()?.get(f.s)?.description||"")}"><img src="${esc(itemSprite(f.s))}" alt="" width="28" height="28">${esc(f.n)} <em>×${f.q}</em></button>`).join("")}</div>`:"")(K.fruta?[1]:window.hhItensUso?.frutas()||[])}
         <div class="cp8-ballrule"><span>Arremesso: Corpo ${td.body}${td.st?.throw?` +${td.st.throw} ${td.st.label}`:""}${td.skill?"":" −15 sem a perícia"} · crítico até ${td.crit} (+10 no NAC)</span></div>
         ${n?`<ul class="cp8-parts">${n.parts.map(([k,v])=>`<li class="${v>0?"pos":v<0?"neg":""}"><span>${esc(k)}</span><b>${typeof v==="number"?(v>=0?"+":"−")+Math.abs(v):"certa"}</b></li>`).join("")}</ul>`:""}
         <div class="ex7-acts">${ui.capDice?`<button type="button" class="ex7-btn primary" data-ex="dice" ${be?dis:"disabled"}>Rolar arremesso</button>`:""}<button type="button" class="ex7-btn ghost" data-ex="capback" ${dis}>${C.inBattle?"← Voltar à batalha":fainted?"Deixar ir":"← Voltar"}</button></div>
@@ -1376,13 +1378,13 @@
     takeItem(m,i){wst().items[`${m.id}:${i}`]=Date.now();const p=m.items[i];foundItem({k:p[2]||m.fundo?"water":"path"},Math.random()<.12);},
     /* a cada passo: só o mato gasta Vida e tem encontro */
     onStep(m,x,y,tall,ice,surf){
-      const e=exp();if(!e)return;e.steps++;keepPos();
+      const e=exp();if(!e)return;e.steps++;keepPos();window.hhItensUso?.passo();
       if(window.hhLife?.passoVale(m,x,y)&&++eggN>=6){eggN=0;try{for(const q of window.hhLife?.onStep(team(),1,weatherNow())||[]){if(q.kind==="egg-ready")toast("A creche mandou avisar: apareceu um ovo!");if(q.kind==="hatch"){(ui.q=ui.q||[]).push({kind:"hatch",egg:q.egg});render();return "stop";}}}catch(err){console.error(err);}}
       if(LIFE?.onStep(m,surf)==="stop")return "stop";
       if(!tall)return;since++;
       if(++lifeN>=(surf?8:4)){lifeN=0;setHp(hpNow()-(surf?1:costOf(tall)));paintHp();if(hpNow()<1){endExpedition("Você desmaiou de cansaço. Quando acordou, já estava no Centro Pokémon.");return "stop";}}
       const C=cond(),h=(C.w.hazard||0)+(C.t.hazard||0);
-      if(since>3&&Math.random()<(surf?.05:.11)){since=0;W8().stop();encounter({k:tall});W8().alert(.9);return "stop";}
+      const IU=window.hhItensUso;if(IU?.mel()||since>3&&Math.random()<(IU?IU.chance(surf?.05:.11,IU.efeitos(),team()[0]):surf?.05:.11)){since=0;W8().stop();encounter({k:tall});W8().alert(.9);return "stop";}
       if(!surf&&since>2&&Math.random()<.006+h*.0008){W8().stop();hazard({k:tall});return "stop";}
     },
     canStep(m,to){if(!m.tall[to.y*m.w+to.x])return true;if(hpNow()>=1)return true;if(!HOOKS.tired||Date.now()-HOOKS.tired>4000){HOOKS.tired=Date.now();toast(`Você está exausto. Descanse antes de entrar no mato (cheia em ${fmtTime(fullIn())}).`);}return false;},
@@ -1535,6 +1537,7 @@
     else if(a==="step")step(Number(v));
     else if(a==="ok"){ui.ev=null;render();}
     else if(a==="flee")flee();
+    else if(a==="fruta"){const K=ui.cap,f=window.hhItensUso?.frutas().find(q=>q.s===v);if(!K||K.fruta||K.phase!=="aim"||!f||!hhItensUso.gasta(f.s,1,"na captura"))return;K.fruta=f;log(`${K.C.foe.name} comeu ${f.n}.`,"good");save();sfx("heal");render();}
     else if(a==="lider"){ui.lider=b.dataset.v;sfx("select");render();root.querySelector(`.en8-t[data-v="${CSS.escape(ui.lider)}"]`)?.focus({preventScroll:true});}
     else if(a==="battle")battle();
     else if(a==="ball"){const ev=ui.ev;openCapture({foe:ev.foe,info:{pct:1,fainted:false,status:"",turn:ev.round||1},inBattle:false});}
@@ -1580,5 +1583,7 @@
   function refreshHub(){try{if(!document.getElementById("hhArena")?.hidden)document.dispatchEvent(new CustomEvent("hh:render"));}catch(e){}}
   /* Modo Mestre compartilhado com a Mochila (Baú do Mestre) */
   window.hhGm={isOn:()=>!!gm.on,async unlock(pwd){let h="";try{h=await sha("hh-gm:"+pwd);}catch(e){}if(h!==GM_HASH)return false;gm.on=true;gmSave();try{render();}catch(e){}return true;},lock(){gm.on=false;gmSave();}};
-  window.hhExplore={premio:(s,n)=>giveItem(s,n),look:()=>myLook(),async presente(foe,nota){const L=new Set(state.pokemon.map(p=>p.id)),was=state.currentId,p=await register(foe,"premier-ball",null,"",nota);if(p)return p;state.pokemon=state.pokemon.filter(q=>L.has(q.id));state.currentId=was;const c=state.pokemon.find(q=>q.id===was);if(c)current=c;try{saveState();renderAll();}catch(e){}return null;},tireFish,fishVida,restore({vida=0,team:tm=false}={}){if(vida)setHp(hpNow()+Math.ceil(maxHp()*vida));if(tm&&X().exp)X().exp.teamHp={};paintHp();save();},fato:e=>LCTX.fato(e),open,close,accept,REGIONS,hpNow,maxHp,get state(){return X();}};
+  /* Escape Rope */
+  function corda(){if(root.hidden||!exp()?.world||!W8()?.cur||window.hhSitio?.on)return "Use na Aventura, andando pelo mapa.";if(ui.ev||ui.cap||ui.busy||ui.fighting)return "Resolva o encontro antes.";const c=W8().center[X().region];if(!c)return "Esta região não tem cidade para voltar.";W8().stop();W8().enter(c[0],c[1],c[2],"up");log("A Escape Rope trouxe você de volta para a cidade.","info");save();return true;}
+  window.hhExplore={corda,premio:(s,n)=>giveItem(s,n),look:()=>myLook(),async presente(foe,nota){const L=new Set(state.pokemon.map(p=>p.id)),was=state.currentId,p=await register(foe,"premier-ball",null,"",nota);if(p)return p;state.pokemon=state.pokemon.filter(q=>L.has(q.id));state.currentId=was;const c=state.pokemon.find(q=>q.id===was);if(c)current=c;try{saveState();renderAll();}catch(e){}return null;},tireFish,fishVida,restore({vida=0,team:tm=false}={}){if(vida)setHp(hpNow()+Math.ceil(maxHp()*vida));if(tm&&X().exp)X().exp.teamHp={};paintHp();save();},fato:e=>LCTX.fato(e),open,close,accept,REGIONS,hpNow,maxHp,get state(){return X();}};
 })();

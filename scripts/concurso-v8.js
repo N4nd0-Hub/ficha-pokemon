@@ -34,9 +34,9 @@
     const imgDe=p=>{let u="";try{u=displayPokemonImage(p)||p.imageUrl||"";}catch(e){}return u;};
     /* o que vai pela rede: nada de imagem embutida */
     function meu(){const p=ui.p,u=imgDe(p),id=dexOf(p),L=golpes(p).filter(g=>ui.G.includes(g.n)).slice(0,4);while(L.length<1)L.push(R.golpe({name:"Struggle",type:"Normal",power:50}));
-      return {id:"eu",n:c.myName(),art:window.hhRoupa?.dress(c.myLook())||c.myLook(),pn:String(p.name||"").slice(0,24),dex:id<1300?id:0,sh:p.shiny?1:0,img:/^https:\/\/.{8,240}$/.test(u)&&!/PokeAPI\/sprites/.test(u)?u:"",mimg:u,c:R.cond(p),roupa:roupaPts(ui.k),G:L.map(({n,t,k,e,v,s})=>({n,t,k,e,v,s}))};}
+      return {id:"eu",n:c.myName(),art:window.hhRoupa?.dress(c.myLook())||c.myLook(),pn:String(p.name||"").slice(0,24),dex:id<1300?id:0,sh:p.shiny?1:0,img:/^https:\/\/.{8,240}$/.test(u)&&!/PokeAPI\/sprites/.test(u)?u:"",mimg:u,c:R.cond(p),roupa:roupaPts(ui.k)+(Object.values(window.hhItensUso?.LENCO||{}).some(([k,l],i)=>k===ui.k&&["red scarf","blue scarf","pink scarf","green scarf","yellow scarf"][i]===String(p.heldItem||"").trim().toLowerCase())?4:0),G:L.map(({n,t,k,e,v,s})=>({n,t,k,e,v,s}))};}
     const txt=(v,n)=>String(v??"").slice(0,n),num=(v,a,b)=>Math.max(a,Math.min(b,Math.round(Number(v)||0)));
-    function limpa(q,id){if(!q||!Array.isArray(q.G))return null;const o={id:txt(id||q.id,60),n:txt(q.n,18)||"Amigo",art:txt(q.art,24),npc:q.npc?1:0,pn:txt(q.pn,24)||"Pokémon",dex:num(q.dex,0,1300),sh:q.sh?1:0,img:/^https:\/\/[^"'<>\s]{8,240}$/.test(q.img||"")?q.img:"",c:R.cond({concurso:{cond:q.c}}),roupa:num(q.roupa,0,5),G:[]};
+    function limpa(q,id){if(!q||!Array.isArray(q.G))return null;const o={id:txt(id||q.id,60),n:txt(q.n,18)||"Amigo",art:txt(q.art,24),npc:q.npc?1:0,pn:txt(q.pn,24)||"Pokémon",dex:num(q.dex,0,1300),sh:q.sh?1:0,img:/^https:\/\/[^"'<>\s]{8,240}$/.test(q.img||"")?q.img:"",c:R.cond({concurso:{cond:q.c}}),roupa:num(q.roupa,0,9),G:[]};
       for(const g of q.G.slice(0,4)){if(!CAT[g?.k]||!PAPEL[g?.e])continue;o.G.push({n:txt(g.n,30),t:R.TIPO[g.t]?g.t:"Normal",k:g.k,e:g.e,v:PAPEL[g.e].v,s:g.s?1:0});}return o.G.length?o:null;}
 
     /* ---------- tela ---------- */

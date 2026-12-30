@@ -43,7 +43,7 @@
     }
     function desfaz(b,x){const q=S(b,x),m=Mo(b,x);if(!q.tmp)return;if(!!m.mega===!!q.tmpMega)b.teams[x][b.sides[x].active]={...m,...q.tmp};else if(q.tmp.moves)b.teams[x][b.sides[x].active]={...m,moves:q.tmp.moves};q.tmp=null;q.tmpMega=null;}
     const FIXA=/^(zero to hero|stance change|multitype|rks system|schooling|disguise|comatose|power construct|shields down|battle bond|ice face|gulp missile|zen mode|as one.*|tera shift|tera shell|teraform zero|embody aspect.*|commander|hunger switch|poison puppeteer|wonder guard|neutralizing gas|forecast|imposter|illusion|protosynthesis|quark drive|unsealed soul)$/;
-    const fixaAb=m=>FIXA.test(key(m.ability||m.abil?.name||""))||!!m.abil?.domain;
+    const fixaAb=m=>/ability shield/i.test(m.item?.name||"")||FIXA.test(key(m.ability||m.abil?.name||""))||!!m.abil?.domain;
     function daAb(b,x,nome,txt,ev){muda(b,x,{ability:nome,abilityText:txt||"",abil:RULES.parseAbility(nome,txt||"")},ev);}
     /* Formas alternativas: soma a diferença dos Base Stats e troca tipo e arte */
     const ART="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/";
@@ -219,7 +219,7 @@
       "chilly reception":h=>{E.setWeather(h.b,"snow",5,h.ev,"Chilly Reception",h.s);if(E.canEject(h.b,h.s)){h.a.eject=true;h.info(`${h.A.name} vai trocar de lugar!`);}return true;},
       "take heart":h=>{h.limpa(h.s);h.eu("spa",1);h.eu("spd",1);return true;},"jungle healing":h=>{for(const x of [h.s,h.ali()])if(x){h.cura(1/4,x);h.limpa(x);}return true;},"lunar blessing":h=>{for(const x of [h.s,h.ali()])if(x){h.cura(1/4,x);h.limpa(x);}return true;},
       purify:h=>{if(!h.d.status)return h.fail("o alvo não tem status");h.limpa(h.t);h.cura(1/2,h.s);return true;},"floral healing":h=>{const x=alvoAli(h);h.cura(h.b.terrain?.kind==="grassy"?2/3:1/2,x);return true;},"heal pulse":h=>{h.cura(key(nomeAb(h.b,h.s))==="mega launcher"?3/4:1/2,alvoAli(h));return true;},
-      attract:h=>{if(h.d.amor)return h.fail("o alvo já está apaixonado");if(h.A.gender&&h.A.gender===h.T.gender)return h.fail("não funciona no mesmo gênero");if(/^(oblivious|aroma veil)$/.test(key(nomeAb(h.b,h.t))))return h.fail(`${nomeAb(h.b,h.t)} protegeu o alvo`);h.d.amor=h.s;return h.info(`${h.T.name} se apaixonou por ${h.A.name}!`);},
+      attract:h=>{if(h.d.amor)return h.fail("o alvo já está apaixonado");if(h.A.gender&&h.A.gender===h.T.gender)return h.fail("não funciona no mesmo gênero");if(/^(oblivious|aroma veil)$/.test(key(nomeAb(h.b,h.t))))return h.fail(`${nomeAb(h.b,h.t)} protegeu o alvo`);h.d.amor=h.s;h.info(`${h.T.name} se apaixonou por ${h.A.name}!`);if(/destiny knot/i.test(itemOf(h.b,h.t)?.name||"")&&!h.a.amor){h.a.amor=h.t;h.info(`O Destiny Knot de ${h.T.name} fez ${h.A.name} se apaixonar também!`);}return true;},
       block:h=>prende(h,h.t)||h.fail("não funcionou"),"mean look":h=>prende(h,h.t)||h.fail("não funcionou"),"spider web":h=>prende(h,h.t)||h.fail("não funcionou"),octolock:h=>prende(h,h.t,{polvo:true})||h.fail("não funcionou"),"no retreat":h=>{if(h.a.semSaida)return h.fail("só funciona uma vez");h.a.semSaida=true;for(const k of POS)h.eu(k,1);return h.info(`${h.A.name} não vai recuar!`);},
       bestow:h=>{const it=itemOf(h.b,h.s);if(!it||h.T.item&&!h.d.itemGone)return h.fail("não dá para entregar o item");h.T.item={...it};h.d.itemGone=false;h.a.itemGone=true;return h.info(`${h.A.name} deu o ${it.name} a ${h.T.name}!`);},
       "corrosive gas":h=>{const it=E.soltavel(h.b,h.t);if(!it)return h.fail("o alvo não tem item");if(E.grudado(h.b,h.t,h.s,h.ev))return true;h.d.itemGone=true;return h.info(`O ${it.name} de ${h.T.name} derreteu!`);},embargo:h=>{if(h.d.embargo>0)return h.fail("já está ativo");h.d.embargo=5;return h.info(`${h.T.name} não pode usar o item por 5 turnos!`);},
@@ -473,7 +473,7 @@
         h.src=move.name;const c={move,k,tipo:normT(move.type),fis,cont,n,hit,crit:!!hit.crit,mult:hit.mult,ko:fainted,som:isSound(move),de:s};
         if(n>0&&cont){const m=ctx.P?.[t]?.kind==="move"&&!ctx.acted?.has(t)&&Mo(b,t).moves[ctx.P[t].idx];if(m&&key(m.name)==="beak blast"&&!S(b,s).fainted){h.info(`O bico de ${h.T.name} está em brasa!`);h.cond(s,"brn",100,"Beak Blast");}}
         if(n>0&&HIT[k]&&!(fainted&&/^(throat chop|psychic noise|salt cure|syrup bomb|tri attack|dire claw|secret power|sappy seed|eerie spell|clear smog|core enforcer|smelling salts|wake-up slap|sparkling aria)$/.test(k)))HIT[k](h,c);
-        if(n>0&&!fainted){if(PRENDE[k]&&!S(b,t).aperto){S(b,t).aperto={n:1+d(4),por:s,idx:b.sides[s].active,nome:move.name};h.info(`${h.T.name} ${PRENDE[k]}!`);}if(SEGURA.has(k)){prende(h,t);if(k==="jaw lock"&&!S(b,s).fainted)prende(H(b,t,ev,ctx,s),s);}
+        if(n>0&&!fainted){if(PRENDE[k]&&!S(b,t).aperto){S(b,t).aperto={n:/grip claw/i.test(itemOf(b,s)?.name||"")?7:1+d(4),x2:/binding band/i.test(itemOf(b,s)?.name||"")?2:1,por:s,idx:b.sides[s].active,nome:move.name};h.info(`${h.T.name} ${PRENDE[k]}!`);}if(SEGURA.has(k)){prende(h,t);if(k==="jaw lock"&&!S(b,s).fainted)prende(H(b,t,ev,ctx,s),s);}
           if(S(b,t).raiva){h.info(`A raiva de ${h.T.name} cresce!`);addStage(b,t,"atk",1,ev,{src:"Rage"});}}
         h.src="";if(n>0&&ctx.divide?.[t]&&!S(b,s).fainted){h.info("A parede mental dividiu o dano!");hurt(b,s,n,ev,"Mind Partition");}
         if(n>0&&!move.zBase&&move.fx?.weather&&!LE?.oficial(move.name))E.setWeather(b,move.fx.weather.kind,move.fx.weather.turns,ev,move.name,s);
@@ -512,7 +512,7 @@
         if(q.raiz||q.semSaida||q.furia||b.campo?.tranca>0)return true;if(key(abil(b,s).name)==="run away"&&!(q.hb?.fuga))return false;
         return foesOf(b,s).some(x=>upAt(b,x)&&hab(b,x)?.prende?.(H(b,x,[],null,s),{s}));
       },
-      entra(b,s,ev,start,mega){
+      entra(b,s,ev,start,mega){if(!mega)api.sementes(b,s,ev);
         const q=S(b,s),sd=b.sides[baseOf(s)];if(q.fainted)return;b.quem=null;
         if(sd.guardiao&&!mega){sd.guardiao=false;H(b,s,ev,null).info(`${Mo(b,s).name} herdou a guarda de Harvest Guardian!`);addStage(b,s,"def",1,ev,{src:"Harvest Guardian"});addStage(b,s,"spd",1,ev,{src:"Harvest Guardian"});}
         if(q.status&&api.semStatus(b,s,q.status)||q.status&&abil(b,s).immune.status.has(q.status)){const h=H(b,s,ev,null);h.say();h.limpa();}
@@ -530,7 +530,7 @@
       fim(b,s,ev){
         const q=S(b,s),m=Mo(b,s),h=H(b,s,ev,{});b.quem=null;
         if(q.anel)h.cura(1/16,s,"Aqua Ring");if(q.casca>0)q.casca--;if(q.musgo>0){q.musgo--;h.cura(1/16,s,"Mossy Barrier");}if(q.raiz)h.cura(1/16,s,"Ingrain");
-        if(q.aperto){if(!upAt(b,q.aperto.por)||b.sides[q.aperto.por].active!==q.aperto.idx)q.aperto=null;else{hurt(b,s,Math.max(1,Math.floor(q.maxHp*E.part(b,s)/16)),ev,q.aperto.nome,true);q.aperto.n--;if(q.aperto.n<=0){q.aperto=null;h.info(`${m.name} se soltou!`);}}if(q.fainted)return;}
+        if(q.aperto){if(!upAt(b,q.aperto.por)||b.sides[q.aperto.por].active!==q.aperto.idx)q.aperto=null;else{hurt(b,s,Math.max(1,Math.floor(q.maxHp*E.part(b,s)*(q.aperto.x2||1)/16)),ev,q.aperto.nome,true);q.aperto.n--;if(q.aperto.n<=0){q.aperto=null;h.info(`${m.name} se soltou!`);}}if(q.fainted)return;}
         if(q.preso?.polvo&&api.preso(b,s)){h.st(s,"def",-1,{src:"Octolock"});h.st(s,"spd",-1,{src:"Octolock"});}
         if(q.salgado){hurt(b,s,Math.max(1,Math.floor(q.maxHp*E.part(b,s)/(typesOf(b,s).some(t=>t==="Water"||t==="Steel")?4:8))),ev,"Salt Cure",true);if(q.fainted)return;}
         if(q.xarope>0){q.xarope--;h.st(s,"spe",-1,{src:"Syrup Bomb"});}
@@ -552,7 +552,9 @@
         const m=E.rules.typeMultiplier(normT(move.type),typesOf(b,t))||1,n=E.dano(b,s,move);L.futuro.push({n:3,nome:move.name,tipo:normT(move.type),dano:Math.max(1,Math.round(n/(m>1?1.5:m<1?.6:1)))});ev.push({k:"info",text:`${Mo(b,s).name} previu um ataque: ${move.name} chega em 2 turnos!`});},
       alguemMorreu(b,s,ev){for(const x of posOf(b))if(x!==s&&upAt(b,x))roda(b,x,baseOf(x)===baseOf(s)?"aliMorreu":"inimMorreu",ev,{}, {quem:s},s);for(const x of posOf(b))if(x!==s&&upAt(b,x))roda(b,x,"alguemMorreu",ev,null, {quem:s});roda(b,s,"morreu",ev,null, {});},
       mudouClima(b,ev){for(const x of posOf(b))if(upAt(b,x))roda(b,x,"clima",ev,null, {});},
-      mudouTerreno(b,ev){for(const x of posOf(b))if(upAt(b,x))roda(b,x,"terreno",ev,null, {});},
+      /* Seeds e Room Service: gastos quando o Terrain ou o Trick Room está valendo */
+      sementes(b,x,ev){const it=itemOf(b,x);if(!it)return;const n=String(it.name).toLowerCase(),m=/^(electric|psychic|misty|grassy) seed$/.exec(n);if(m&&b.terrain?.kind===m[1]){useUpItem(b,x,ev,"reagiu ao Terrain");addStage(b,x,/electric|grassy/.test(m[1])?"def":"spd",1,ev,{src:it.name});}else if(n==="room service"&&b.trickRoom>0){useUpItem(b,x,ev,"reagiu ao Trick Room");addStage(b,x,"spe",-1,ev,{src:it.name});}},
+      mudouTerreno(b,ev){for(const x of posOf(b))if(upAt(b,x)){roda(b,x,"terreno",ev,null, {});api.sementes(b,x,ev);}},
       vida:(b,s,ev,ctx,de)=>vida(b,s,ev,ctx,de),
       drenou(b,s,t,n,ev){return roda(b,t,"drenado",ev,null, {n},s)===true;},
       recuo:(b,s,n,ko)=>{const T=hab(b,s)||{};if(ko&&T.semRecuoKO)return 0;return T.recuo?T.recuo(n):n;},

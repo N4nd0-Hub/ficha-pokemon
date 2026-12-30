@@ -59,7 +59,7 @@
       if(!res.won){W().say(l.n,[...(I?l.perdeI:l.perde),"Seu time voltou inteiro. Tente de novo quando quiser."]);return;}
       const nova=!s[v.modo],F=[];s[v.modo]=s[v.modo]||Date.now();s["n"+v.modo]=Number(s["n"+v.modo]||0)+1;if(nova)s["eq"+v.modo]=c.team().map(p=>String(p.name||"").slice(0,24));
       F.push(...(I?l.venceI:l.vence));
-      if(nova||I&&s.dia!==dia()){const pay=premio(v.k,v.modo,Math.max(...foes.map(f=>f.level))),t=c.trainer(),got=[];t.money=Number(t.money||0)+pay;s.dia=dia();for(let i=0;i<(I?3:1);i++){const q=c.rollLoot("boss",[l.ty]);if(q.slug){c.giveItem(q.slug,q.n);got.push(`${c.itemName(q.slug)} ×${q.n}`);}}F.push(`Você ganhou ${br(pay)}${got.length?` e ${got.join(", ")}`:""}.`);}
+      if(nova||I&&s.dia!==dia()){const pay=premio(v.k,v.modo,Math.max(...foes.map(f=>f.level)))*(window.hhItensUso?.dinheiro(1,c.team())||1),t=c.trainer(),got=[];t.money=Number(t.money||0)+pay;s.dia=dia();for(let i=0;i<(I?3:1);i++){const q=c.rollLoot("boss",[l.ty]);if(q.slug){c.giveItem(q.slug,q.n);got.push(`${c.itemName(q.slug)} ×${q.n}`);}}F.push(`Você ganhou ${br(pay)}${got.length?` e ${got.join(", ")}`:""}.`);}
       else F.push("O prêmio do Implacável é um por dia. Hoje valeu pela batalha.");
       if(nova&&!I)F.push("O modo Implacável foi liberado!");
       c.log(`Você venceu ${l.a} Líder ${l.n}${I?" no modo Implacável":""}.`,"good");save();c.renderAll();c.render();sfx("level");W().say(l.n,F);

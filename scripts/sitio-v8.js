@@ -350,7 +350,7 @@
   function give(slug,n,x,y,rare){A().give(slug,n);if(rare)W().got(itemImg(slug),[`Você achou ${A().itemName(slug)}!`]);else{pop(x,y,"",n,.5,itemImg(slug));sfx("coin");}}
   function water(x,y){
     if(ui.water<1){setTool("regador");W().say("",["O regador está vazio. Encha no poço, no rio ou no lago."]);return;}
-    W().swing("regador",()=>{noise("water");const p=W().pos,[dx,dy]=BD.DIRS[p.face],c={};const Q=PR("regador")?nine(x,y,1):Array.from({length:S.cells["o:poco"]?3:1},(_,i)=>[x+dx*i,y+dy*i]);for(const [i,[a,b]] of Q.entries()){if(ui.water<1)break;const v=cell(a,b);if(!isSoil(v)||(i&&wetNow(v,a,b)))continue;c[key(a,b)]=v.t==="c"?{...v,g:Math.round(grown(v,a,b)),u:now(),w:now()+WET}:{t:"q",w:now()+WET};ui.water--;dust(a,b,DUST.water,6,20);}
+    W().swing("regador",()=>{noise("water");const p=W().pos,[dx,dy]=BD.DIRS[p.face],c={};const Q=PR("regador")?nine(x,y,1):Array.from({length:S.cells["o:poco"]?3:1},(_,i)=>[x+dx*i,y+dy*i]);for(const [i,[a,b]] of Q.entries()){if(ui.water<1)break;const v=cell(a,b);if(!isSoil(v)||(i&&wetNow(v,a,b)))continue;const mo=WET*(window.hhItensUso?.usaAdubo("agua")?.agua||1);c[key(a,b)]=v.t==="c"?{...v,g:Math.round(grown(v,a,b)),u:now(),w:now()+mo}:{t:"q",w:now()+mo};ui.water--;dust(a,b,DUST.water,6,20);}
       keepW();if(Object.keys(c).length){change(c);tally("regar",Object.keys(c).length);}hud();});
   }
   const keepW=()=>{try{localStorage.setItem("hh-sitio-agua",ui.water);}catch(e){}};
@@ -359,7 +359,7 @@
     const c=crop(ui.seed);if(!c||ui.tool!=="sementes"){setTool("sementes");ui.did="";return;}
     if(planted()>=cap()){W().say("",[`O campo já tem ${cap()} plantas. Colha algumas, ou reforme o chalé e o celeiro para caber mais.`]);return;}
     if(money()<c.cost){W().say("",[`Faltam sementes: ${c.name} custa ₽ ${c.cost}.`]);return;}
-    W().swing("sementes",()=>{const v=cell(x,y);if(v?.t!=="q")return;noise("dirt");trainer().money=money()-c.cost;hud();change({[key(x,y)]:{t:"c",c:ui.seed,g:0,u:now(),w:v.w||0,b:A().myName().slice(0,18)}}).then(ok=>{if(!ok)trainer().money=money()+c.cost;else tally("plantar");save();hud();});});
+    W().swing("sementes",()=>{const v=cell(x,y);if(v?.t!=="q")return;noise("dirt");trainer().money=money()-c.cost;hud();change({[key(x,y)]:{t:"c",c:ui.seed,g:Math.round(durOf({c:ui.seed})*(window.hhItensUso?.usaAdubo("comeca")?.comeca||0)),u:now(),w:v.w||0,b:A().myName().slice(0,18)}}).then(ok=>{if(!ok)trainer().money=money()+c.cost;else tally("plantar");save();hud();});});
   }
   /* ---------- achados do dia: cada treinador pega os seus ---------- */
   const mine_=()=>{const t=trainer(),d=today();if(t.sitioDia?.d!==d)t.sitioDia={d,no:[],n:{},ok:[]};return t.sitioDia;};
@@ -420,9 +420,9 @@
   async function stock(i,eat){const K=Object.keys(i).filter(k=>i[k]);let ok=true;for(let n=0;n<K.length;n+=8){const o={};for(const k of K.slice(n,n+8))o[k]=i[k];if(!await change({},o,1))ok=false;else if(eat)for(const k in o)delete i[k];}return ok;}
   function harvest(x,y){W().swing("mao",()=>{for(const [a,b] of nine(x,y,PR("luvas"))){const v=cell(a,b);if(v?.t==="c"&&grown(v,a,b)>=durOf(v))harvest1(a,b,v);}});}
   function harvest1(x,y,v){
-    const c=crop(v.c);(f=>f())(()=>{noise("leaf");dust(x,y,DUST.leaf,10,50);change({[key(x,y)]:{t:"q",w:v.w||0}}).then(ok=>{if(!ok)return;tally("colher");if(!c){sfx("coin");return;}const pk=perks(),{n,stolen}=WK.yieldOf(c.y,{late:lateOf(v,x,y),scare:scare(),banana:pk.banana,guard:pk.guard});if(stolen)W().say("",["Algum bicho beliscou esta planta: sobrou só uma fruta. Um espantalho no campo espanta os ladrões."]);
-      if(c.store){change({},{[c.store]:n}).then(q=>{if(q)pop(x,y,c.store,n);hud();});sfx("coin");return;}
-      if(c.custom){try{window.hhTrainerInventory?.add({name:c.name,icon:c.icon||"🌱",category:"other",desc:c.desc||"Colhido no Sítio do Chalé.",price:Math.round(Number(c.cost||0)/2)},n);}catch(e){}save();pop(x,y,"sementes",n);sfx("coin");}else give(v.c,n,x,y);});});
+    const c=crop(v.c);(f=>f())(()=>{noise("leaf");dust(x,y,DUST.leaf,10,50);change({[key(x,y)]:{t:"q",w:v.w||0}}).then(ok=>{if(!ok)return;tally("colher");if(!c){sfx("coin");return;}const pk=perks(),{n,stolen}=WK.yieldOf(c.y,{late:lateOf(v,x,y),scare:scare(),banana:pk.banana,guard:pk.guard}),ad=window.hhItensUso?.usaAdubo("mais")||window.hhItensUso?.usaAdubo("outra"),nn=n+(ad?.mais||0);if(ad?.outra&&Math.random()<ad.outra){const L=["oran-berry","pecha-berry","cheri-berry","sitrus-berry","lum-berry","leppa-berry"].filter(q=>q!==v.c),q=L[Math.floor(Math.random()*L.length)];setTimeout(()=>give(q,1,x,y),400);}if(stolen)W().say("",["Algum bicho beliscou esta planta: sobrou só uma fruta. Um espantalho no campo espanta os ladrões."]);
+      if(c.store){change({},{[c.store]:nn}).then(q=>{if(q)pop(x,y,c.store,nn);hud();});sfx("coin");return;}
+      if(c.custom){try{window.hhTrainerInventory?.add({name:c.name,icon:c.icon||"🌱",category:"other",desc:c.desc||"Colhido no Sítio do Chalé.",price:Math.round(Number(c.cost||0)/2)},n);}catch(e){}save();pop(x,y,"sementes",n);sfx("coin");}else give(v.c,nn,x,y);});});
   }
   function till(x,y){W().swing("enxada",()=>{const c={};for(const [a,b] of nine(x,y,PR("equip")))if(canTill(a,b)){c[key(a,b)]={t:"q"};dust(a,b,DUST.dirt,6);}if(!Object.keys(c).length)return;noise("dirt");change(c);});}
   function pay(c){for(const k in c)if((S.store[k]||0)<c[k]){W().say("",[`Falta ${MN[k].toLowerCase()}: precisa de ${c[k]} e o celeiro tem ${S.store[k]||0}.`]);return null;}const i={};for(const k in c)i[k]=-c[k];return i;}

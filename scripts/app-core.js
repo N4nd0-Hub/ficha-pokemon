@@ -6068,6 +6068,7 @@ function bagItemUseSpec(item){
   if(slug==="full-restore")return {kind:"fullRestore"};
   if(slug==="max-potion")return {kind:"healFull"};
   if(slug==="revive")return {kind:"reviveFraction",num:1,den:2};
+  if(slug==="max-honey")return {kind:"reviveFull"};
   if(slug==="max-revive"||slug==="revival-herb")return {kind:"reviveFull"};
   if(slug==="sacred-ash")return {kind:"revivePartyFull"};
 
@@ -6128,7 +6129,7 @@ function bagItemUseSpec(item){
 function bagItemActionLabel(item){
   const spec=bagItemUseSpec(item);
   if(spec?.kind==="capture")return "CAPTURAR";
-  if(spec)return "USAR";
+  if(spec||window.hhItensUso?.spec(item.apiName,item))return "USAR";
   return "INFO";
 }
 
@@ -6144,6 +6145,7 @@ function useBagItem(slug){
 
   const spec=bagItemUseSpec(item);
 
+  if(!spec&&window.hhItensUso?.spec(slug,item)){hhItensUso.daBolsa(item);return;}
   if(!spec){
     showToast(`${item.name}: ${item.description||"efeito manual."}`);
     return;

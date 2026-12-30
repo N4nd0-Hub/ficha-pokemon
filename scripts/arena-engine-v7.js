@@ -689,6 +689,13 @@
       else if(e.kind==="cureAll")cure(null);
       else if(e.kind==="ball"){ev.ball=true;events.push(ev);return;}
       else if(e.kind==="stage"&&isActive){const st=e.stat==="accuracy"?"acc":e.stat==="evasion"?"eva":e.stat;events.push(ev);addStage(b,s,st,Number(e.amount||1),events,{src:a.name});return;}
+      /* itens-uso-v8.js: Ether e parentes, Guard Spec., Dire Hit, Max Mushrooms, Reset Urge e Red Flute */
+      else if(e.kind==="usos"){const c=ms.curas||{},k=Object.keys(c).filter(x=>c[x]>0);if(!k.length)ev.fail=true;else{for(const x of k)c[x]=Math.max(0,c[x]-Number(e.amount||1));ev.cured=true;}}
+      else if(e.kind==="nevoa"){const L=X.lado(b,s);if(L.nevoa>0)ev.fail=true;else{L.nevoa=5;events.push(ev,{k:"info",text:`Uma névoa protege os atributos do time de ${mon.name} por 5 rodadas!`});return;}}
+      else if(e.kind==="crit"&&isActive){ms.crit=(ms.crit||0)+Number(e.amount||1);events.push(ev,{k:"info",text:`${mon.name} se concentrou: crítico aumentado!`});return;}
+      else if(e.kind==="stageAll"&&isActive){events.push(ev);for(const x of ["atk","def","spa","spd","spe"])addStage(b,s,x,Number(e.amount||1),events,{src:a.name});return;}
+      else if(e.kind==="zera"&&isActive){events.push(ev);for(const x of ["atk","def","spa","spd","spe","acc","eva"]){const q=stageTotal(ms,x);if(q)addStage(b,s,x,-q,events,{src:a.name});}return;}
+      else if(e.kind==="amor"){if(!ms.amor)ev.fail=true;else{ms.amor=null;ev.cured=true;}}
       else{ev.fail=true;}
       ev.hp=ms.hp;ev.maxHp=ms.maxHp;ev.status=ms.status||null;ev.cnf=ms.cnf>0;
       events.push(ev);
@@ -1478,7 +1485,7 @@
       if(M.disable){const li=tS.lastIdx;if(li<0||tS.disable)return fail("o alvo não tem golpe para bloquear");tS.disable={idx:li,n:4};say(`${T.moves[li]?.name} de ${T.name} foi bloqueado por 4 turnos!`);return true;}
       if(M.leechSeed){if(typesOf(b,tSide).includes("Grass"))return fail("Pokémon Grass são imunes");if(abil(b,tSide).immune.seed)return fail(`${T.name} é imune (${abil(b,tSide).name})`);if(tS.seeded)return fail("o alvo já tem sementes");tS.seeded=s;say(`${T.name} foi semeado!`);return true;}
       if(M.yawn){if(tS.status||tS.yawn)return fail("não funcionou");tS.yawn=2;say(`${T.name} ficou com sono…`);return true;}
-      if(M.trickRoom){b.trickRoom=b.trickRoom>0?0:5;say(b.trickRoom?"As dimensões se distorceram: os mais lentos agem primeiro por 5 turnos!":"As dimensões voltaram ao normal.");return true;}
+      if(M.trickRoom){b.trickRoom=b.trickRoom>0?0:5;say(b.trickRoom?"As dimensões se distorceram: os mais lentos agem primeiro por 5 turnos!":"As dimensões voltaram ao normal.");for(const x of posOf(b))if(upAt(b,x))X.sementes(b,x,events);return true;}
       if(M.tailwind){if(side.field.tailwind>0)return fail("o vento já está soprando");side.field.tailwind=4;say(`Um vento a favor soprou para o time de ${A.name}! (4 turnos)`);for(const x of [s,allyOf(b,s)])if(x&&upAt(b,x))X.roda(b,x,"ventoAFavor",events,ctx,{});return true;}
       if(M.screen){
         if(M.screen==="veil"&&!(b.weather&&(b.weather.kind==="hail"||b.weather.kind==="snow")))return fail("só funciona com granizo/neve");

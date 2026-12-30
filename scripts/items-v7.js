@@ -64,7 +64,7 @@
     if(/^(mega-stones|z-crystals)$/.test(c)||window.hhZ?.info(it))return "power";
     if(/balls$/.test(c)||/-ball$/.test(slug)||it.invCat==="balls")return "ball";
     if(/-berry$/.test(slug)||/berr(y|ies)/i.test(it.name||""))return "berry";
-    if(/^(healing|revival|pp-recovery)$/.test(c)||/(Cura|Restaura|Recupera)\s+\d+\s*HP|Reviv|Cura totalmente/i.test(d)&&!/^Segurad/.test(d))return "heal";
+    if(/^(healing|revival|pp-recovery)$/.test(c)||/(Cura|Restaura|Recupera)\s+\d+\s*HP|Reviv|Cura totalmente/i.test(d)&&!/^(Segurad|Fóssil)/.test(d))return "heal";
     if(c==="status-cures"||/^Cura (?:Poison|Burn|Sleep|Freeze|Paralysis|todos)/i.test(d))return "status";
     if(/^(stat-boosts|miracle-shooter|flutes)$/.test(c)||/^Na batalha/i.test(d))return "battle";
     if(/^Segurad/.test(d)||/^(held-items|choice|type-enhancement|plates|jewels|type-protection|bad-held-items|species-specific|scarves|memories|in-a-pinch)$/.test(c)||it.invCat==="held")return "held";
@@ -224,6 +224,9 @@
   /* itens de atributo e doces mexem na tela da ficha: só no Pokémon aberto */
   const REMOTE=/^(heal|full|cure|revive|vitamina|ppg)/;
   const usableIn=e=>{const s=(e?.src==="bag"||e?.src==="inv")&&groupOf(e)!=="ball"?specOf(e):null;return s&&s.kind!=="capture"?s:null;};
+  /* usos fora da cura: Natures, Tera, Ability, evolução, Repel, adubo… (itens-uso-v8.js) */
+  const IU=()=>window.hhItensUso,itemCat=e=>CAT().get(e?.apiName||e?.slug),usoDe=e=>(e?.src==="bag"||e?.src==="inv")&&!e.fx&&IU()?.spec(e.apiName||e.slug,itemCat(e))||null,naLuta=e=>!!IU()?.arena(e?.apiName||e?.slug);
+  const comoEsta=(x,q)=>q.kind==="nature"?x.natureName||"Sem Nature":q.kind==="tera"?`Tera ${x.gimmicks?.tera?.choice||x.type1||"—"}`:q.kind==="ability"?x.abilityName||"—":q.kind==="corta"?hhVitaminas.resumo(x,q):/^(cortaTudo|tampa|tampaOuro)$/.test(q.kind)?`${hhVitaminas.soma(x)}/${hhVitaminas.TOTAL}`:"";
   const HARD=["Paralisado","Dormindo","Envenenado","Queimado","Confuso","Congelado","Toxic","Deep Burn"];
   /* este Pokémon precisa deste item agora? */
   function needs(p,spec){
@@ -272,7 +275,7 @@
     return inv().items.filter(i=>String(i.name).toLowerCase()===String(item.name).toLowerCase()).reduce((a,i)=>a+Number(i.qty||0),0);
   }
   /* Saídas: o que saiu da Mochila (usado, perdido, dado…) fica registrado e pode voltar */
-  const REASONS=[["descartado","Descartei","✕"],["usado","Usei","✓"],["perdido","Perdi","✕"],["dado","Dei / troquei","🤝"],["outro","Outro motivo","•"]];
+  const REASONS=[["descartado","Descartei","✕"],["vendido","Vendi","₽"],["usado","Usei","✓"],["perdido","Perdi","✕"],["dado","Dei / troquei","🤝"],["outro","Outro motivo","•"]];
   const RLAB=Object.fromEntries(REASONS.map(r=>[r[0],r]));
   function log(){const I=inv();if(!Array.isArray(I.log))I.log=[];return I.log;}
   function removeEntry(entry,n,reason,note=""){
@@ -288,7 +291,7 @@
     return took;
   }
   /* o efeito ficou no Pokémon (Vitamina, Pena, doces): o item não volta */
-  const gastou=x=>x.reason==="usado"&&/^em /.test(x.note||"")&&(x.api==="rare-candy"||!!window.hhVitaminas?.spec(x.api));
+  const gastou=x=>x.reason==="vendido"||x.reason==="usado"&&(/^em /.test(x.note||"")&&(x.api==="rare-candy"||!!window.hhVitaminas?.spec(x.api))||!!x.note&&!!IU()?.spec(x.api,CAT().get(x.api))||x.note==="troca");
   function restore(id){
     const L=log();const e=L.find(x=>x.id===id);if(!e||gastou(e))return;
     if(e.src==="bag"&&e.api)setBagQuantity(e.api,bagQuantity(e.api)+e.qty,{render:false,save:false});
@@ -317,7 +320,7 @@
      servem para vender) e materiais de jogos que a ficha não usa. */
   const ALT={id:"altamuralha",name:"Loja de Altamuralha",mult:1.25};
   const ALT_BLOCK_CAT=/^(plot-advancement|unused|event-items|data-cards|dynamax-crystals|tm-materials|picnic|sandwich-ingredients|curry-ingredients|all-mail|miracle-shooter|gameplay|loot|species-candies)$/;
-  const ALT_BLOCK=new Set(["master-ball","cherish-ball","laorigin-ball","lastrange-ball","rare-candy","ability-patch","dynamax-candy","gold-bottle-cap","bottle-cap","max-mushrooms","wishing-piece","armorite-ore","dynite-ore","galarica-twig","pass-orb","blank-plate","sacred-ash"]);
+  const ALT_BLOCK=new Set(["pp-up","pp-max","master-ball","cherish-ball","laorigin-ball","lastrange-ball","rare-candy","ability-patch","dynamax-candy","gold-bottle-cap","bottle-cap","max-mushrooms","wishing-piece","armorite-ore","dynite-ore","galarica-twig","pass-orb","blank-plate","sacred-ash"]);
   const BALL_PRICE={"safari-ball":600,"park-ball":600,"lapoke-ball":200,"lagreat-ball":600,"laultra-ball":800,"laheavy-ball":400,"laleaden-ball":800,"lagigaton-ball":1200,"lafeather-ball":300,"lawing-ball":600,"lajet-ball":1000,"dream-ball":1500,"beast-ball":3000,"premier-ball":200};
   function basePrice(it){
     const slug=String(it.apiName||""),c=String(it.category||""),cost=Number(it.cost||0),d=String(it.description||"");
@@ -340,13 +343,15 @@
     if(c==="species-specific"&&!cost)return 15000;
     if(c==="nature-mints")return 8000;
     if(/-wing$/.test(slug))return Math.max(cost,2000);// cinco Penas custam o mesmo que uma Vitamina
+    if(slug==="ability-capsule")return 60000;
+    if(/-mochi$/.test(slug))return slug==="fresh-start-mochi"?4000:6000;
     if(c==="vitamins")return Math.max(cost,1000);
     if(c==="choice")return Math.max(cost,5000);
     if(/^(held-items|bad-held-items)$/.test(c))return Math.max(cost,4000);
     if(/^(type-enhancement|plates|memories)$/.test(c))return Math.max(cost,2000);
     if(c==="jewels")return Math.max(cost,1500);
     if(c==="all-machines")return Math.min(cost||3000,10000);
-    if(c==="evolution")return cost||3000;
+    if(c==="evolution")return Math.max(cost||3000,2000);
     if(c==="flutes"||c==="collectibles"||c==="spelunking")return Math.max(cost,500);
     if(c==="training")return cost||3000;
     return Math.max(cost,100);
@@ -424,7 +429,7 @@
   function listData(){
     if(ui.tab==="bag")return owned();
     if(ui.tab==="shop")return shopItems().map(it=>({id:"shop:"+it.apiName,src:"shop",name:it.name,description:it.description,automation:it.automation,category:it.category,apiName:it.apiName,cost:altPrice(it),img:sprite(it.apiName),item:it}));
-    if(ui.tab==="dex")return [...CAT().values()].filter(it=>!escondido(it)).map(it=>({id:"dex:"+it.apiName,src:"dex",name:it.name,description:it.description,automation:it.automation,category:it.category,apiName:it.apiName,cost:altPrice(it),img:sprite(it.apiName),item:it}));
+    if(ui.tab==="dex")return [...CAT().values()].filter(it=>!escondido(it)&&(PREF.colecao||!IU()?.semUso(it)||low(ui.q)===low(it.name))).map(it=>({id:"dex:"+it.apiName,src:"dex",name:it.name,description:it.description,automation:it.automation,category:it.category,apiName:it.apiName,cost:altPrice(it),img:sprite(it.apiName),item:it}));
     return [];
   }
   function filtered(){
@@ -466,9 +471,10 @@
         <nav class="it7-pockets" aria-label="Bolsos">${GROUPS.map(([k,l])=>{const n=count(k);return `<button type="button" class="${ui.group===k?"on":""}${n?"":" empty"}" data-it="group" data-v="${k}" aria-pressed="${ui.group===k}"><i class="zip" aria-hidden="true"></i>${ico(GROUP_ICO[k])}<span>${l}</span><em>${n}</em></button>`;}).join("")}</nav>
         <div class="it7-listcol">
           <div class="it7-tools">${ui.tab==="shop"?`<div class="it7-city">${ico("mart")}<div><b>Loja de Altamuralha</b><small>A Grande Cidade na montanha, lar do Rochedo Eterno. ${shopItems().length} itens à venda.</small></div></div>`:""}
-            <div class="it8-bar"><label class="it7-search"><span aria-hidden="true">⌕</span><input class="it7-q" data-it="q" type="search" placeholder="Buscar por nome ou efeito" value="${esc(ui.q)}" aria-label="Buscar item"></label>
+            ${ui.tab==="bag"?valendo():""}<div class="it8-bar"><label class="it7-search"><span aria-hidden="true">⌕</span><input class="it7-q" data-it="q" type="search" placeholder="Buscar por nome ou efeito" value="${esc(ui.q)}" aria-label="Buscar item"></label>
               <select class="it8-sort" data-it="sort" aria-label="Ordenar">${SORTS.filter(x=>x[0]!=="qty"||ui.tab==="bag").map(([k,l])=>`<option value="${k}"${(PREF.sort||"cat")===k?" selected":""}>${l}</option>`).join("")}</select>
               <button type="button" class="it8-view" data-it="view" aria-pressed="${PREF.view==="list"}" title="${PREF.view==="list"?"Ver em espaços":"Ver em lista com o efeito"}" aria-label="${PREF.view==="list"?"Ver em espaços":"Ver em lista"}"><i class="${PREF.view==="list"?"g":"l"}"></i></button>
+              ${ui.tab==="dex"?`<button type="button" class="it7-btn" data-it="colecao" aria-pressed="${!!PREF.colecao}">${PREF.colecao?"Só os que têm uso":"Mostrar também os de coleção"}</button>`:""}
               ${ui.tab==="bag"?`<button type="button" class="it7-btn" data-it="lixo" aria-pressed="${!!ui.lixo}">${ui.lixo?"Cancelar":"Descartar vários"}</button>${ui.lixo?"":`<button type="button" class="it7-btn go" data-it="create">Criar item</button>`}`:""}</div>${ui.lixo?`<div class="it8-lixo"><p aria-live="polite"></p><button type="button" class="it7-btn r-descartado" data-it="lixook">Descartar</button></div>`:""}</div>
           <div class="it7-list" role="list"></div>
         </div>
@@ -481,6 +487,8 @@
     cancelAnimationFrame(render.f);if(document.hidden||keep.some(q=>q[1]))mede();else render.f=requestAnimationFrame(mede);
     if(fk)box.querySelector(fk)?.focus({preventScroll:true});
   }
+  /* o que está valendo agora: Repel, Lure, flauta, Honey e adubo */
+  function valendo(){const e=IU()?.efeitos();if(!e)return "";const nm=s=>CAT().get(s)?.name||s,L=[];if(e.repel>0)L.push(`Repel: ${e.repel} passos`);if(e.lure>0)L.push(`Lure: ${e.lure} passos`);if(e.flauta)L.push(`${nm(e.flauta+"-flute")} tocando`);if(e.mel)L.push("Honey no ar");if(e.adubo?.n>0)L.push(`${nm(e.adubo.k)}: ${e.adubo.n} plantas`);return L.length?`<div class="it8-vale"><b>Valendo agora</b>${L.map(t=>`<span>${esc(t)}</span>`).join("")}</div>`:"";}
   function barra(){const d=box?.querySelector(".it8-lixo");if(!d||!ui.lixo)return;const L=[...ui.lixo].map(findEntry).filter(Boolean),q=L.reduce((s,e)=>s+Number(e.qty||0),0);d.firstElementChild.textContent=L.length?`${L.length} ${L.length===1?"tipo marcado":"tipos marcados"}, ${q} no total.`:"Toque nos itens que vai jogar fora. Vai a quantidade toda.";d.lastElementChild.disabled=!L.length;}
   /* cor da lona, guardada com o inventário do treinador */
   const DYES=[["red","Vermelha","#c63a3f"],["blue","Azul","#3b70bf"],["green","Verde","#3b8a5a"],["purple","Roxa","#7650bd"],["sand","Areia","#cb963e"],["night","Noite","#3b4162"]];
@@ -533,16 +541,16 @@
   const teamNow=()=>(state.pokemon||[]).filter(x=>(x.storageGroup||"team")==="team").slice(0,6);
   const pic=x=>{try{return displayPokemonImage(x)||"";}catch(e){return "";}};
   /* o que dá para fazer com o item: usar, segurar ou os dois */
-  function modes(e){const m=[];if(e&&usableIn(e))m.push("use");if(e&&(e.src==="bag"||e.src==="inv")&&canHold(e))m.push("hold");return m;}
+  function modes(e){const m=[];if(e&&(usableIn(e)||usoDe(e)?.alvo==="mon"))m.push("use");if(e&&(e.src==="bag"||e.src==="inv")&&canHold(e))m.push("hold");return m;}
   function teamPanel(e){
-    const team=teamNow(),m=modes(e),mode=m.includes(ui.mode)?ui.mode:m[0],spec=mode==="use"?usableIn(e):null;
+    const team=teamNow(),m=modes(e),mode=m.includes(ui.mode)?ui.mode:m[0],spec=mode==="use"?usableIn(e):null,uso=mode==="use"?usoDe(e):null;
     if(!team.length)return "";
-    const cap=!e?"Arraste um item até um Pokémon, ou toque no item primeiro.":!m.length?(groupOf(e)==="ball"?"Poké Balls são lançadas, não usadas na Equipe.":"Este item não age direto em um Pokémon."):mode==="use"?`Em quem usar ${e.name}?`:window.hhZ?.info(e)?`Em quem encaixar ${e.name}? O item segurado continua livre.`:`Quem vai segurar ${e.name}?`;
+    const cap=!e?"Arraste um item até um Pokémon, ou toque no item primeiro.":!m.length?(groupOf(e)==="ball"?"Poké Balls são lançadas, não usadas na Equipe.":naLuta(e)?"É usado durante a batalha, pela Mochila da Arena.":"Este item não age direto em um Pokémon."):mode==="use"?`Em quem usar ${e.name}?`:window.hhZ?.info(e)?`Em quem encaixar ${e.name}? O item segurado continua livre.`:`Quem vai segurar ${e.name}?`;
     return `<section class="it8-team${e&&m.length?" live":""}" aria-label="Equipe"><header><b>Equipe</b>${m.length>1?`<div class="it8-mode" role="group" aria-label="O que fazer">${[["use","Usar"],["hold","Segurar"]].map(([k,l])=>`<button type="button" data-it="mode" data-v="${k}" aria-pressed="${mode===k}">${l}</button>`).join("")}</div>`:""}</header><p>${esc(cap)}</p>
       <div>${team.map(x=>{const hp=Math.max(0,Number(x.currentHp??x.maxHp??0)),mx=Math.max(1,Number(x.maxHp||1)),pc=Math.round(100*Math.min(hp,mx)/mx),im=pic(x),held=String(x.heldItem||"").trim(),rec=held?recordOf(x,held):null,need=spec&&needs(x,spec),c=(x.conditions||[]).filter(y=>HARD.includes(y));
         return `<button type="button" class="it8-mon${need?" need":""}${hp<=0?" ko":""}" data-it="target" data-p="${esc(String(x.id))}" ${e&&!m.length?"disabled":""} title="${esc(x.name)}${held?` · segura ${esc(held)}`:""}">
           <span class="it8-pic">${im?`<img src="${esc(im)}" alt="" draggable="false">`:ico("ball")}${held?`<i class="it8-held">${face({img:rec?.apiName?sprite(rec.apiName):"",icon:rec?.icon||"px:gem"},22)}</i>`:""}</span>
-          <b>${esc(x.name)}</b><span class="it7-slot-hp ${pc<=25?"low":pc<=50?"mid":""}"><i style="width:${pc}%"></i></span><small>${/^(vitamina|ppg)$/.test(spec?.kind)?esc(hhVitaminas.resumo(x,spec)):mode==="hold"&&held?esc(held):c.length?esc(c[0]):hp<=0?"Nocauteado":`${hp}/${mx} HP`}</small></button>`;}).join("")}</div></section>`;
+          <b>${esc(x.name)}</b><span class="it7-slot-hp ${pc<=25?"low":pc<=50?"mid":""}"><i style="width:${pc}%"></i></span><small>${uso&&comoEsta(x,uso)?esc(comoEsta(x,uso)):/^(vitamina|ppg)$/.test(spec?.kind)?esc(hhVitaminas.resumo(x,spec)):mode==="hold"&&held?esc(held):c.length?esc(c[0]):hp<=0?"Nocauteado":`${hp}/${mx} HP`}</small></button>`;}).join("")}</div></section>`;
   }
   /* Úteis agora: para cada Pokémon que precisa, o menor item que resolve */
   function hints(){
@@ -576,14 +584,15 @@
       ${r.tags.length?`<div class="it7-tags">${tagChips(r,10)}</div>`:""}
       <p class="it7-desc">${esc(e.description||"Sem descrição.")}</p>
       ${r.usableInBattle&&r.held?`<p class="it7-note">Funciona sozinho na Arena quando o Pokémon segura o item.</p>`:""}
-      ${mine&&!e.tm?teamPanel(e):""}
+      ${mine&&!e.tm&&usoDe(e)?.alvo!=="eu"?teamPanel(e):""}
       ${e.src==="inv"&&e.custom&&!e.tm?fxEditor(e.fx||R.KNOWN.find(k=>k.rx.test(e.name))?.fx,`data-name="${esc(e.name)}"`):""}
       <div class="it7-acts">
         ${e.tm?`<button type="button" class="it7-btn go" data-it="tab" data-v="tm">Ensinar este TM</button>`:""}
+        ${usoDe(e)?.alvo==="eu"?`<button type="button" class="it7-btn go" data-it="usaeu">${usoDe(e).kind==="troca"?"Trocar":usoDe(e).kind==="flauta"&&IU().efeitos().flauta===usoDe(e).f?"Parar de tocar":"Usar"}</button>`:""}
         ${e.src==="bag"&&g==="ball"?`<button type="button" class="it7-btn go" data-it="throw">Lançar ${esc(e.name)}</button>`:""}
-        ${mine&&e.qty>0?`<div class="it8-fora"><div class="it8-forar"><div class="it7-step"><button type="button" data-it="outq" data-d="-1" aria-label="Menos">−</button><input type="number" min="1" max="${e.qty}" value="${Math.min(ui.outQ||1,e.qty)}" data-it="outn" aria-label="Quantidade"><button type="button" data-it="outq" data-d="1" aria-label="Mais">＋</button></div>${e.qty>1?`<button type="button" class="it7-link" data-it="outall">Todos (${e.qty})</button>`:""}<button type="button" class="it7-btn r-descartado" data-it="out" data-v="descartado">Descartar</button></div>
+        ${mine&&e.qty>0?`<div class="it8-fora"><div class="it8-forar"><div class="it7-step"><button type="button" data-it="outq" data-d="-1" aria-label="Menos">−</button><input type="number" min="1" max="${e.qty}" value="${Math.min(ui.outQ||1,e.qty)}" data-it="outn" aria-label="Quantidade"><button type="button" data-it="outq" data-d="1" aria-label="Mais">＋</button></div>${e.qty>1?`<button type="button" class="it7-link" data-it="outall">Todos (${e.qty})</button>`:""}${IU()?.preco(itemCat(e))?`<button type="button" class="it7-btn go" data-it="vende">Vender por ${fmtMoney(IU().preco(itemCat(e)))} cada</button>`:""}<button type="button" class="it7-btn r-descartado" data-it="out" data-v="descartado">Descartar</button></div>
         <details class="it7-out"${ui.outOpen?" open":""}><summary>Saiu de outro jeito</summary>
-          <div class="it7-out-why">${REASONS.slice(1).map(([k,l,i])=>`<button type="button" class="it7-btn r-${k}" data-it="out" data-v="${k}">${i} ${l}</button>`).join("")}</div>
+          <div class="it7-out-why">${REASONS.slice(2).map(([k,l,i])=>`<button type="button" class="it7-btn r-${k}" data-it="out" data-v="${k}">${i} ${l}</button>`).join("")}</div>
           <input class="it7-out-note" data-it="outnote" maxlength="80" placeholder="Anotação (opcional): onde, com quem…">
         </details></div>`:""}
         ${e.src==="shop"?`<div class="it8-buy"><div class="it7-step"><button type="button" data-it="buyq" data-d="-1" aria-label="Menos">−</button><input type="number" min="1" max="99" value="${n}" data-it="buyn" aria-label="Quantidade"><button type="button" data-it="buyq" data-d="1" aria-label="Mais">＋</button></div><button type="button" class="it7-btn go" data-it="buy" data-n="${n}" ${can<n?"disabled":""}>Comprar por ${fmtMoney(e.cost*n)}</button></div><p class="it7-note${can<n?" off":""}">${can<n?`Faltam ${fmtMoney(e.cost*n-money())}.`:`Sobram ${fmtMoney(money()-e.cost*n)} na carteira.`}</p>`:""}
@@ -607,7 +616,9 @@
   }
   let busy=false;
   async function act(e,p,mode,from){
-    if(!e||!p||busy)return;busy=true;
+    if(!e||!p||busy)return;
+    if(mode!=="hold"&&usoDe(e)?.alvo==="mon"){busy=true;try{await fly(from||box.querySelector(".it7-pedestal"),monEl(p),face(e,56));const r=await IU().usar(e,p);if(!ui.open)return;if(!findEntry(ui.sel))ui.sel=null;render();if(r)burst(p,r.curto||"",r.falhou?"no":"");if(r&&!r.falhou)sfx("level");}finally{busy=false;}return;}
+    busy=true;
     try{
       await fly(from||box.querySelector(".it7-pedestal")||box.querySelector(".it8-slot.on"),monEl(p),face(e,56));
       if(mode==="hold"){giveTo(p,e);if(!findEntry(ui.sel))ui.sel=null;render();burst(p,"Segurando!");return;}
@@ -746,6 +757,9 @@
     else if(a==="buy"){const e2=findEntry(ui.sel);if(!e2?.item)return;const m0=money();buy(e2.item,Number(b.dataset.n||1));const paid=money()<m0;if(paid)fly(box.querySelector(".it7-pedestal"),box.querySelector(".it7-logo"),face(e2,56));ui.buyN=1;render();if(paid)box.querySelector(".it7-wallet")?.classList.add("spent");}
     else if(a==="guardaGm"){addOfficial(b.dataset.id,1);save();try{renderAll();}catch(err){}sfx("level");toast("Item guardado na Mochila.");render();}
     else if(a==="toShop"){ui.tab="shop";ui.sel="shop:"+b.dataset.id;ui.group="all";render();}
+    else if(a==="usaeu"){const e2=findEntry(ui.sel);if(!e2||busy)return;busy=true;IU().usar(e2).then(r=>{busy=false;if(r&&!r.falhou)sfx("level");if(!ui.open)return;if(!findEntry(ui.sel))ui.sel=null;render();});}
+    else if(a==="vende"){const e2=findEntry(ui.sel),q=Math.max(1,Math.min(Number(e2?.qty||0),Number(box.querySelector("[data-it=outn]")?.value||1))),v=e2&&IU().vende(e2,q);if(!v)return;ui.outQ=1;sfx("coin");toast(`${e2.name} ×${q} vendido por ${fmtMoney(v)}.`);if(!findEntry(ui.sel))ui.sel=null;render();}
+    else if(a==="colecao"){setPref({colecao:!PREF.colecao});ui.page=1;render();sfx("select");}
     else if(a==="outall"){const n=box.querySelector("[data-it=outn]");n.value=n.max;ui.outQ=Number(n.max);}
     else if(a==="lixo"){ui.lixo=ui.lixo?null:new Set();if(ui.lixo){ui.sel=null;ui.create=false;}sfx("select");render();}
     else if(a==="marca"){const id=b.dataset.id;ui.lixo.has(id)?ui.lixo.delete(id):ui.lixo.add(id);sfx("select");b.classList.toggle("lixo",ui.lixo.has(id));b.setAttribute("aria-pressed",String(ui.lixo.has(id)));barra();}
