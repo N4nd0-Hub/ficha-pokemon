@@ -17,9 +17,6 @@
   var originalMegaModal = null;
   var originalLoadMegas = null;
   var lastError = '';
-  var previousFocus = null;
-  var previousOverflow = null;
-  var activeSection = 'species';
   var repositoryLibrary = null;
 
   async function repositoryRows(force) {
@@ -590,175 +587,13 @@
       close();
     } catch(err) {notify('Falha ao importar: '+(err.message||err));console.error(err);}
   }
-  function matchesFilters(s, form) {
-    var input=document.getElementById('hhGmDexSearch');
-    var filter=document.getElementById('hhGmDexFilter');
-    var q=key(input && input.value);
-    if (filter && filter.value!=='all' && s.classification!==filter.value)return false;
-    if (!q)return true;
-    return [s.name,s.slug,s.dex,s.classification].concat(form?[form.name,form.slug,form.formType].concat(form.types):[])
-      .some(function(x){return key(x).includes(q);});
-  }
-  function renderSpecies(s) {
-    var bst=Object.values(s.baseStats).reduce(function(a,b){return a+Number(b||0);},0);
-    var image=art(s.image.dataUrl);
-    var category={fakemon:'Fakemon',rework:'Rework',official:'Oficial'}[s.classification] || s.classification;
-    var previous=s.evolution && (s.evolution.previous || s.evolution.evolvesFrom);
-    var previousName=typeof previous==='string' ? previous.trim() : previous && previous.name;
-    // Mostra o nome atual da pré-evolução quando o ID dela está no catálogo.
-    var previousEntry=s.evolution && s.evolution.previousId
-      && catalog.find(function(x){return String(x.gmId)===String(s.evolution.previousId);});
-    if(previousEntry)previousName=previousEntry.name;
-    var stage=previousName ? 'Evolução' : 'Forma base';
-    return '<article class="hh-gm-entry" data-species-id="'+esc(s.gmId)+'">'
-      +'<div class="hh-gm-art"><span class="hh-gm-stage">'+stage+'</span>'
-      +(image?'<img loading="lazy" src="'+esc(image)+'" alt="'+esc(s.name)+'">':'<div class="hh-gm-placeholder" aria-hidden="true">◓</div>')+'</div>'
-      +'<div class="hh-gm-details"><div class="hh-gm-entry-top"><strong>'+esc(s.name)+'</strong>'
-      +'<span>'+esc(category)+' · BST '+bst+' · '+dexLabel(s)+'</span></div>'
-      +(s.types.length?'<div class="hh-gm-types">'+s.types.map(function(type){return '<span class="hh-gm-type">'+esc(type)+'</span>';}).join('')+'</div>':'')
-      +(previousName?'<div class="hh-gm-sub">Evolui de '+esc(previousName)+'</div>':'')
-      +(s.ability.name?'<div class="hh-gm-sub">Ability: '+esc(s.ability.name)+'</div>':'')
-      +'<div class="hh-gm-buttons">'
-      +'<button type="button" data-gm-create="'+esc(s.gmId)+'">＋ Nova ficha</button>'
-      +'<button type="button" data-gm-apply="'+esc(s.gmId)+'">Aplicar à atual</button>'
-      +'</div>'
-      +'</div></article>';
-  }
-  function renderForm(entry) {
-    var s=entry.species,f=entry.form;
-    var bst=Object.values(f.baseStats).reduce(function(a,b){return a+Number(b||0);},0);
-    var image=art(f.image.dataUrl || s.image.dataUrl);
-    var label={mega:'Mega',alternate:'Forma alternativa',regional:'Forma regional',shiny:'Shiny',primal:'Primal',gigantamax:'Gigantamax',trigger:'Forma por gatilho',other:'Outra forma'}[f.formType] || f.formType;
-    return '<article class="hh-gm-entry" data-species-id="'+esc(s.gmId)+'" data-form-id="'+esc(f.id)+'">'
-      +'<div class="hh-gm-art"><span class="hh-gm-stage">'+esc(label)+'</span>'
-      +(image?'<img loading="lazy" src="'+esc(image)+'" alt="'+esc(f.name)+'">':'<div class="hh-gm-placeholder" aria-hidden="true">◓</div>')+'</div>'
-      +'<div class="hh-gm-details"><div class="hh-gm-entry-top"><strong>'+esc(f.name)+'</strong>'
-      +'<span>'+dexLabel(s)+' · '+esc(s.name)+' · BST '+bst+'</span></div>'
-      +'<div class="hh-gm-types">'+f.types.map(function(t){return '<span class="hh-gm-type">'+esc(t)+'</span>';}).join('')+'</div>'
-      +(f.ability.name?'<div class="hh-gm-sub">Ability: '+esc(f.ability.name)+'</div>':'')
-      +(f.formType==='mega'?'<div class="hh-gm-sub">Disponível em Gimmicks na ficha de '+esc(s.name)+'.</div>':'')
-      +(f.formType==='trigger'?'<div class="hh-gm-sub">Muda sozinho na Arena'+(f.trigger&&f.trigger.text?' ('+esc(f.trigger.text)+')':'')+'. Vem junto ao criar a ficha de '+esc(s.name)+'.</div>':'')
-      +'<div class="hh-gm-buttons">'
-      +(f.formType==='trigger'?'':f.formType==='mega'
-        ? (currentMatch(s)?'<button type="button" data-gm-mega="'+esc(s.gmId)+'">Registrar Mega</button>':'')
-        : '<button type="button" data-gm-form="'+esc(s.gmId)+'" data-form-id="'+esc(f.id)+'">＋ Nova ficha</button>')
-      +'</div></div></article>';
-  }
-  function render() {
-    var list=document.getElementById('hhGmDexList');
-    // fechada, a lista espera: abrir sempre desenha
-    if(!list||document.getElementById('hhGmDexModal').hidden)return;
-    var sections=catalogSections(catalog);
-    document.getElementById('hhGmDexSpeciesCount').textContent=sections.species.length;
-    document.getElementById('hhGmDexFormsCount').textContent=sections.forms.length;
-    document.querySelectorAll('[data-gm-section]').forEach(function(button){
-      button.setAttribute('aria-pressed',String(button.getAttribute('data-gm-section')===activeSection));
-    });
-    var lines=evolutionLines(sections.species);
-    var shown=activeSection==='forms'
-      ? sections.forms.filter(function(entry){return matchesFilters(entry.species,entry.form);})
-      : sections.species.filter(function(s){return matchesFilters(s);});
-    var visibleLines=lines.filter(function(line){return line.members.some(function(s){return matchesFilters(s);});});
-    var count=document.getElementById('hhGmDexCount');
-    if(count)count.textContent=activeSection==='forms'
-      ? shown.length+' forma(s)'
-      : shown.length+' Pokémon · '+visibleLines.length+' linha(s)';
-    if(!shown.length) {
-      var available=activeSection==='forms'?sections.forms.length:sections.species.length;
-      list.innerHTML='<div class="hh-gm-empty">'+(available
-        ? 'Nenhum registro corresponde à busca.'
-        : online ? (activeSection==='forms'?'Nenhuma Mega ou forma extra disponível ainda.':'Nenhuma espécie extra disponível ainda.')
-          : 'Conecte-se à internet para carregar os Pokémon extras.')+'</div>';
-      return;
-    }
-    if(activeSection==='forms') {
-      list.innerHTML='<div class="hh-gm-line-cards">'+shown.map(renderForm).join('')+'</div>';
-      return;
-    }
-    list.innerHTML=lines.map(function(line){
-      var members=line.members.filter(function(s){return matchesFilters(s);});
-      if(!members.length)return '';
-      var title=line.members[0].name;
-      return '<section class="hh-gm-line" aria-label="Linha de '+esc(title)+'">'
-        +'<header class="hh-gm-line-heading"><span class="hh-gm-line-number">'+dexLabel(line.first)+'</span>'
-        +'<div><small>'+(line.members.length>1?'Linha evolutiva':'Registro')+'</small><h3>'+esc(title)+'</h3></div></header>'
-        +'<div class="hh-gm-line-cards">'+members.map(renderSpecies).join('')+'</div></section>';
-    }).join('');
-  }
-  function close() {
-    var modal=document.getElementById('hhGmDexModal');
-    if(!modal || modal.hidden)return;
-    modal.hidden=true;
-    if(previousOverflow!==null)document.body.style.overflow=previousOverflow;
-    previousOverflow=null;
-    if(previousFocus && previousFocus.isConnected)previousFocus.focus();
-  }
-  function open() {
-    var modal=document.getElementById('hhGmDexModal');
-    if(!modal)return;
-    if(modal.hidden){
-      previousFocus=document.activeElement;
-      previousOverflow=document.body.style.overflow;
-      document.body.style.overflow='hidden';
-    }
-    modal.hidden=false;
-    render();
-    refresh(true);
-    document.getElementById('hhGmDexSearch')?.focus();
-  }
+  /* a tela é a Pokédex do Pory (porydex-v8.js), que ouve este aviso */
+  function render() {try{document.dispatchEvent(new CustomEvent('hh-gm-catalog'));}catch(e){}}
+  function close() {window.hhPorydex?.close();}
+  function open() {window.hhPorydex?.open('ext');refresh(true);}
   function mount() {
     if(mounted)return;
     mounted=true;
-    var overlay=document.createElement('div');
-    overlay.id='hhGmDexModal';overlay.hidden=true;overlay.setAttribute('role','dialog');
-    overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','hhGmDexTitle');
-    overlay.innerHTML='<div class="hh-gm-panel">'
-      +'<div class="hh-gm-header"><div class="hh-gm-lens" aria-hidden="true"></div><div class="hh-gm-heading">'
-      +'<div class="hh-gm-leds" aria-hidden="true"><i></i><i></i><i></i></div>'
-      +'<h2 id="hhGmDexTitle">Pokédex</h2><small>Heaven &amp; Hell · Pokémon extras</small></div>'
-      +'<button type="button" class="hh-gm-close" id="hhGmDexClose" aria-label="Fechar Pokédex">×</button></div>'
-      +'<div class="hh-gm-screen-frame"><div class="hh-gm-screen">'
-      +'<div class="hh-gm-screen-top"><span>Banco de Pokémon</span><span id="hhGmDexCount">Carregando...</span></div>'
-      +'<nav class="hh-gm-sections" aria-label="Seções da Pokédex">'
-      +'<button type="button" data-gm-section="species" aria-pressed="true" aria-controls="hhGmDexList">Espécies <span id="hhGmDexSpeciesCount">0</span></button>'
-      +'<button type="button" data-gm-section="forms" aria-pressed="false" aria-controls="hhGmDexList">Megas e formas <span id="hhGmDexFormsCount">0</span></button></nav>'
-      +'<div class="hh-gm-tools"><input id="hhGmDexSearch" placeholder="Buscar nome, Dex ou forma..." aria-label="Buscar Pokémon">'
-      +'<select id="hhGmDexFilter" aria-label="Filtrar catálogo"><option value="all">Todas as espécies</option><option value="fakemon">Fakemon</option><option value="rework">Reworks</option><option value="official">Oficiais</option></select>'
-      +'<button type="button" id="hhGmDexRefresh">↻ Atualizar</button></div>'
-      +'<div id="hhGmDexStatus" role="status">Carregando Pokémon extras...</div>'
-      +'<div id="hhGmDexList"></div></div></div>'
-      +'<div class="hh-gm-footer"><span>Linhas evolutivas · ordem do número da Pokédex</span></div></div>';
-    document.body.appendChild(overlay);
-    overlay.addEventListener('click',function(e){
-      if(e.target===overlay)close();
-      var btn=e.target.closest('button');
-      if(!btn)return;
-      if(btn.hasAttribute('data-gm-section')) {
-        activeSection=btn.getAttribute('data-gm-section');
-        render();document.getElementById('hhGmDexList').scrollTop=0;return;
-      }
-      var id=btn.getAttribute('data-gm-create') || btn.getAttribute('data-gm-apply')
-        || btn.getAttribute('data-gm-form') || btn.getAttribute('data-gm-mega');
-      if(!id)return;
-      var species=catalog.find(function(s){return s.gmId===id;});
-      if(!species)return;
-      if(btn.hasAttribute('data-gm-mega'))addMegas(species,false);
-      else applySpecies(species,btn.hasAttribute('data-gm-apply')?'current':'new',btn.getAttribute('data-form-id'));
-    });
-    document.getElementById('hhGmDexClose').addEventListener('click',close);
-    document.getElementById('hhGmDexSearch').addEventListener('input',render);
-    document.getElementById('hhGmDexFilter').addEventListener('change',render);
-    document.getElementById('hhGmDexRefresh').addEventListener('click',function(){refresh(true);});
-    document.addEventListener('keydown',function(e){
-      if(overlay.hidden)return;
-      if(e.key==='Escape'){close();e.stopPropagation();}
-      if(e.key==='Tab'){
-        var focusable=Array.from(overlay.querySelectorAll('button,input,select,[tabindex="0"]')).filter(function(el){return !el.disabled && el.getClientRects().length;});
-        var first=focusable[0],last=focusable[focusable.length-1];
-        if(e.shiftKey && document.activeElement===first){e.preventDefault();last?.focus();}
-        else if(!e.shiftKey && document.activeElement===last){e.preventDefault();first?.focus();}
-      }
-    });
     var top=document.getElementById('mobileToolsPanel');
     if(top){
       var button=document.createElement('button');
@@ -771,7 +606,7 @@
     if(registry){
       var entry=document.createElement('button');
       entry.type='button';entry.className='btn';entry.id='hhGmDexRegistryBtn';
-      entry.textContent='◓ Pokémon extras';entry.title='Buscar Pokémon publicados pela sua campanha';
+      entry.textContent='◓ Pokédex e Extras';entry.title='Registro de Pokémon vistos e capturados';
       entry.style.cssText='margin:8px 0;max-width:100%;font-size:14px';
       entry.addEventListener('click',open);
       registry.appendChild(entry);
@@ -795,7 +630,7 @@
     find:findRemote,registerMegas:addMegas,getStatus:function(){
       return {online:online,count:catalog.length,savedAt:cache.savedAt,lastError:lastError,
         independentMegas:Array.isArray(cache.customMegas)?cache.customMegas.length:0};
-    },_evolutionLines:evolutionLines,_catalogSections:catalogSections,_adaptSpecies:adaptSpecies,_adaptForm:adaptForm,_adaptIndependentMega:adaptIndependentMega,_build:build
+    },_apply:applySpecies,_addMegas:addMegas,_matches:matches,_evolutionLines:evolutionLines,_catalogSections:catalogSections,_adaptSpecies:adaptSpecies,_adaptForm:adaptForm,_adaptIndependentMega:adaptIndependentMega,_build:build
   };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
   else start();

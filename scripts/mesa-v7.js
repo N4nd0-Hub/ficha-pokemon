@@ -355,7 +355,7 @@
     try{await searchPokemonFromApi(gm?gm.id:name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""),gm?{}:{official:true});}catch(e){}
     if(!fresh.name||/^novo/i.test(fresh.name))fresh.name=name;
     fresh.storageGroup=p.group==="box"||teamCount>=6?"box":"team";
-    if(p.shiny)fresh.shiny=true;
+    if(p.shiny)fresh.shiny=true;window.hhPorydex?.pegou(fresh);
     const lv=clamp(Number(p.level)||5,1,100);
     if(lv>1&&current===fresh){const el=document.getElementById("level");if(el){el.value=String(lv);el.dispatchEvent(new Event("change",{bubbles:true}));}else fresh.level=lv;}
     if(p.nick)fresh.name=String(p.nick).slice(0,40);

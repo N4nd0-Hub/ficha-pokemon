@@ -146,7 +146,7 @@
   let foeImg="",foeKey="",list=null,lookTimer=0;
   const key=t=>String(t||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
   async function loadList(){if(!list){try{list=await fetch("assets/pokemon-list.json?v=1").then(r=>r.json());}catch(e){list=[];}
-    $("cpNames").innerHTML=[...gmList().map(x=>x.name),...list.filter(x=>x[0]<10000).map(x=>x[1].replace(/(^|-)(\w)/g,(m,a,b)=>(a?" ":"")+b.toUpperCase()))].map(n=>`<option value="${esc(n)}">`).join("");}
+    $("cpNames").innerHTML=[...gmList().filter(x=>window.hhPorydex?.vistoGm(x)!==false).map(x=>x.name),...list.filter(x=>x[0]<10000).map(x=>x[1].replace(/(^|-)(\w)/g,(m,a,b)=>(a?" ":"")+b.toUpperCase()))].map(n=>`<option value="${esc(n)}">`).join("");}
     return list;}
   const gmList=()=>{try{return window.HH_GM_CATALOG_BRIDGE?.getCatalog().filter(x=>!x.megaOnly)||[];}catch(e){return [];}};
   async function findImg(){
@@ -338,7 +338,7 @@
       }
       const p=current;
       if(!real){p.name=c.name||"Pokémon capturado";if(c.img&&!p.imageUrl)p.imageUrl=c.img;}
-      p.storageGroup="box";
+      p.storageGroup="box";window.hhPorydex?.pegou(p);
       p.level=c.level;
       p.notes=[p.notes,`Capturado com ${c.ballName} (nível ${c.level}).`].filter(Boolean).join("\n");
       if(c.ball==="luxury-ball")p.happiness=Math.max(Number(p.happiness||0),120);

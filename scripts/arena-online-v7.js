@@ -374,7 +374,7 @@
         stats:{hp:Number(p.stats?.hp||0),atk:Number(p.stats?.atk||0),def:Number(p.stats?.def||0),spa:Number(p.stats?.spa||0),spd:Number(p.stats?.spd||0),spe:Number(p.stats?.spe||0)},
         maxHp:Math.max(1,Number(p.maxHp||p.stats?.hp||1)),ability:p.abilityName||"",abilityText:String(p.abilityText||"").slice(0,900),img:await compactImage(p===p0?displayPokemonImage(p,{form:false}):(p.imageUrl||displayPokemonImage(p0,{form:false}))),
         trigForm:await trigFormOf(p0),
-        fid:String(p0.id),bond:Number(p0.happiness||0),gimmick,item:heldItemOf(p0),species:String(p0.apiData?.speciesName||p0.apiData?.pokemonName||""),
+        fid:String(p0.id),bond:Number(p0.happiness||0),gimmick,item:heldItemOf(p0),species:String(p0.apiData?.speciesName||p0.apiData?.pokemonName||""),dk:window.hhPorydex?.chave(p0)||"",
         moves:moves.length?moves:[{name:"Struggle",type:"Normal",category:"Physical",power:50,accuracy:null,desc:"Sem golpes ativos na ficha."}]});
     }
     return out;
@@ -789,7 +789,7 @@
   function applyState(s,initial){
     if(!B)return;
     const events=s.events||[];
-    if(initial||!B.view){const nova=!B.view;B.view=JSON.parse(JSON.stringify(s));B.view.events=[];if(events.length)pushLog(events);if(nova)abreCena(s);render(nova);
+    if(initial||!B.view){const nova=!B.view;B.view=JSON.parse(JSON.stringify(s));B.view.events=[];naDex(s);if(events.length)pushLog(events);if(nova)abreCena(s);render(nova);
       // Domínio invocado logo na entrada: a abertura toca depois do "VS"
       if(/sundella|skordragon|tyrant stinger/i.test(JSON.stringify(Object.values(B.teams||{}).map(t=>(t||[]).map(m=>[m?.name,...(m?.moves||[]).map(x=>x?.name)])))))window.hhAttackFx?.escape?.prepara?.();
       depoisDaCena(()=>{const f=root.querySelector(".ar7-field");if(B&&f)for(const k of posList("p1").concat(posList("p2")))if(upPos(k)&&/^(raikirin|sundella)/i.test(monName(k)))try{window.hhArenaFx?.play(f,{k:"switch",side:k,to:monName(k)},{pos:posCls});}catch(e){}});
@@ -851,7 +851,7 @@
         await new Promise(r=>setTimeout(r,ms));
       }
       if(B!==bt)return;
-      B.view=JSON.parse(JSON.stringify(s));B.view.events=[];B.chosen=false;B.done=new Set();B.picked={};
+      B.view=JSON.parse(JSON.stringify(s));B.view.events=[];naDex(s);B.chosen=false;B.done=new Set();B.picked={};
       if(B.view.phase==="end"){sfx(B.view.winner===B.role?"page":"select");buzz([30,40,30]);}
       if(!B.queue.length)B.playing=false;
       const prevTurn=B.shownTurn||1;
@@ -1133,6 +1133,8 @@
   function hpPct(m){return Math.max(0,Math.min(100,Math.round(100*m.hp/Math.max(1,m.maxHp))));}
   function hpClass(p){return p>50?"":p>20?"mid":"low";}
 
+  /* a Pokédex registra quem está em campo; o simulador não conta */
+  function naDex(s){try{if(!RUN?.wild?.sim)window.hhPorydex?.campo({...s,teams:s.teams||B.teams||B.state?.teams},B.role==="spec"?"":B.role||"p1");}catch(e){console.warn("Pokédex:",e);}}
   function render(force){
     if(root.hidden)return;
     if(!force&&(B?.playing||B?.intro)&&root.querySelector(".ar7-field")){patch();return;}

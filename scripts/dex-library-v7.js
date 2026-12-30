@@ -32,7 +32,8 @@
   const CLASS_LABEL={fakemon:"Fakemon",rework:"Rework",official:"Oficial"};
   function gmRows(){
     let cat=[];try{cat=window.HH_GM_CATALOG_BRIDGE?.getCatalog()||[];}catch(e){}
-    return cat.filter(s=>!s.megaOnly).map(s=>({id:s.id,name:s.name,dex:0,gmDex:s.dex,def:true,fakemon:true,gm:true,types:(s.types||[]).filter(Boolean),gen:0,
+    // fakemon que o personagem ainda não viu não aparece aqui (porydex-v8.js)
+    return cat.filter(s=>!s.megaOnly&&window.hhPorydex?.vistoGm(s)!==false).map(s=>({id:s.id,name:s.name,dex:0,gmDex:s.dex,def:true,fakemon:true,gm:true,types:(s.types||[]).filter(Boolean),gen:0,
       img:s.image?.dataUrl||"",species:s,label:CLASS_LABEL[s.classification]||"Pokédex GM"}));
   }
   const filt={q:"",gen:0,type:"",forms:false,fakemon:false};
@@ -200,7 +201,7 @@
   const root=document.createElement("section");
   root.id="hhDexLib";root.className="ar7 dx7";root.hidden=true;root.setAttribute("aria-label","Pokédex: adicionar Pokémon");
   document.body.appendChild(root);
-  function open(){root.hidden=false;document.body.classList.add("ar7-open");sfx("page");render();loadList();setTimeout(()=>root.querySelector("#dx7Search")?.focus(),60);}
+  function open(){if(apiRows)list=[...apiRows,...gmRows()];root.hidden=false;document.body.classList.add("ar7-open");sfx("page");render();loadList();setTimeout(()=>root.querySelector("#dx7Search")?.focus(),60);}
   function close(){root.hidden=true;document.body.classList.remove("ar7-open");sel=null;detail=null;}
   window.hhDexLibrary={open,close};
 

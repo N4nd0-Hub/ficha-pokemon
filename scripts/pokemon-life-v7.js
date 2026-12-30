@@ -219,7 +219,7 @@
       else{try{await searchPokemonFromApi(species,{official:true});ok=true;}catch(e){}}
       if(strict&&(!ok||!p.apiData?.pokemonId&&!p.type1)){state.pokemon=mons().filter(x=>x!==p);home();try{renderAll();}catch(e){}save();return null;}
       if(!ok||!p.name)p.name=pretty(species);
-      p.storageGroup="box";p.level=1;p.happiness=120;if(Math.random()<(lucky?1/32:1/64))p.shiny=true;
+      window.hhPorydex?.pegou(p);p.storageGroup="box";p.level=1;p.happiness=120;if(Math.random()<(lucky?1/32:1/64))p.shiny=true;
       try{syncLevelDependentData(p);}catch(e){}
       p.currentHp=Number(p.maxHp||p.currentHp||1);
       p.notes=[p.notes,note].filter(Boolean).join("\n");

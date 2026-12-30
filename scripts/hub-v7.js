@@ -86,6 +86,7 @@
     const mesaSub=s.joined?`<b>${esc(M.mesaName||"")}</b> · jogador ${esc(M.name||"")} · ficha enviada ${esc(ago(M.lastSync)||"…")}`:"Entre na mesa do Mestre com o código, ou crie a sua.";
     const mesaPill=s.joined?(s.mesaSt==="err"?["erro","bad"]:s.mesaSt==="ok"?["conectado","ok"]:["enviando…","wait"]):["fora","off"];
     const html=`<header><span class="hub7-logo">${ICO.cloud}</span><div><b>Central da ficha</b><small>${n} Pokémon · ${esc(state.trainer?.name||"Treinador(a)")}</small></div><button type="button" class="hub7-x" data-hub="close" aria-label="Fechar">✕</button></header>
+      <section><h4>Pokédex</h4>${tile("dex",pxIcon("ball"),"Pokédex do Pory",(()=>{const c=window.hhPorydex?.conta();return c?`${c.v+c.ev} vistos, ${c.c+c.ec} capturados. Prêmios e Pokémon extras.`:"Vistos, capturados, prêmios e extras.";})(),null)}</section>
       <section><h4>Jogar junto</h4>
         ${tile("mesa",ICO.mesa,"Mesa",mesaSub,mesaPill)}
         ${s.gm?tile("gm",ICO.gm,"Painel do Mestre",`Mesa ${esc(M.gmName||M.gmCode||"")}: times, combate, entregas e histórico.`,["mestre","gold"],"gm"):""}
@@ -103,7 +104,7 @@
       ${window.hhLite?`<section><h4>Desempenho</h4>
         ${tile("lite",'<span style="font-size:22px">🪶</span>',"Modo Leve",window.hhLite.on?"Animações e efeitos pesados desligados neste aparelho.":"A ficha está travando? Desliga animações e efeitos pesados.",window.hhLite.on?["ligado","ok"]:["desligado","off"])}
       </section>`:""}
-      <p class="hub7-foot">PC de Troca e Pokémon extras ficam no <b>PC de Pokémon</b>, na barra lateral.</p>`;
+      <p class="hub7-foot">O PC de Troca fica no <b>PC de Pokémon</b>, na barra lateral.</p>`;
     // só mexe no que mudou: nada de redesenhar (e piscar) a janela a cada atualização
     if(html===lastHtml)return;lastHtml=html;
     let card=root.querySelector(".hub7-card");
@@ -115,6 +116,7 @@
     if(k==="close")return close();
     if(k==="lite"){window.hhLite?.toggle();render();}
     else if(k==="mesa"){close();window.hhMesa?.open();}
+    else if(k==="dex"){close();window.hhPorydex?.open("reg");}
     else if(k==="gm"){close();window.hhGmPanel?.open();}
     else if(k==="backup"){close();window.hhBackup?.open("backup");}
     else if(k==="share"){close();window.hhBackup?.open("share");}
