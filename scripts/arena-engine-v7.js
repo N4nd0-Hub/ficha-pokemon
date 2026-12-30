@@ -1409,6 +1409,9 @@
       if(M.recharge&&!aS.fainted)aS.recharge=true;
       if(M.halfCost&&!aS.fainted)hurt(b,s,Math.max(1,Math.ceil(aS.maxHp/2)),events,move.name);
       if(M.pivot&&!aS.fainted&&canEject(b,s)){aS.eject=true;}
+      // o boneco protege o alvo, não quem atacou: Fleur Cannon e companhia continuam baixando os atributos do usuário
+      if(!aS.fainted)applySecondary(b,s,move,events,{hit:true,fainted:true,boneco:true});
+      if(M.selfStages&&!aS.fainted)M.selfStages.forEach(x=>addStage(b,s,x.stat,x.n,events,{src:move.name}));
       deixaPerigo(b,s,M,events);
     }
     /* Roar, Whirlwind, Dragon Tail: o alvo é trocado por um aleatório */
@@ -1686,7 +1689,7 @@
       for(const st of fx.stages){
         if(cloak&&st.who==="foe")continue;
         // com o alvo derrotado só valem os efeitos em quem usou; em área, uma vez por golpe
-        if(o.fainted&&st.who==="foe"||st.onKO&&!o.fainted||o.follow&&st.who!=="foe")continue;
+        if(o.fainted&&st.who==="foe"||st.onKO&&(!o.fainted||o.boneco)||o.follow&&st.who!=="foe")continue;
         if(!happens(X.chanceSec(b,s,tSide,st.chance??100,st.who)))continue;
         if(st.who==="foe"&&(st.chance??100)<100)secou=true;
         if(st.who==="foe"){if(!activeState(b,tSide).fainted)addStage(b,tSide,st.stat,st.n,events,{src:move.name,fromFoe:true,cap:st.cap});}
