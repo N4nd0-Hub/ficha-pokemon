@@ -202,7 +202,7 @@
     if(!items.length)return `<p class="cb-empty">Mochila vazia.</p>`;
     const total=items.reduce((s,[,q])=>s+Number(q),0);
     const pick=items.find(([s])=>s===bagPick);
-    return `<div class="cb-bag">${items.map(([slug,q])=>`<button type="button" class="cb-item${slug===bagPick?" on":""}" data-cb-item="${esc(slug)}" title="${esc(itemName(slug))}"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${encodeURIComponent(slug)}.png" alt="${esc(itemName(slug))}" loading="lazy" onerror="this.style.visibility='hidden'"><b>×${Number(q)}</b></button>`).join("")}</div>
+    return `<div class="cb-bag">${items.map(([slug,q])=>`<button type="button" class="cb-item${slug===bagPick?" on":""}" data-cb-item="${esc(slug)}" title="${esc(itemName(slug))}"><img src="${esc(window.hhItemIcone?.(slug)||`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${encodeURIComponent(slug)}.png`)}" alt="${esc(itemName(slug))}" loading="lazy" onerror="this.style.visibility='hidden'"><b>×${Number(q)}</b></button>`).join("")}</div>
       <p class="cb-bag-info">${pick?`<b>${esc(itemName(pick[0]))}</b> · ${Number(pick[1])} na mochila`:`${items.length} tipos · ${total} itens. Toque num item para ver o nome.`}</p>`;
   }
   function notes(t){

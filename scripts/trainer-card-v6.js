@@ -73,7 +73,7 @@
     const total=ATTRS.reduce((s,a)=>s+Number(t.attributes?.[a.key]||0),0);
     const bag=Object.entries(state.combatBag||{}).filter(([,q])=>Number(q)>0).slice(0,12);
     const itemName=slug=>(typeof BAG_CONSUMABLE_BY_SLUG!=="undefined"&&BAG_CONSUMABLE_BY_SLUG.get(slug)?.name)||slug.replace(/-/g," ");
-    const bagHtml=bag.length?`<div class="tc-bag">${bag.map(([slug,q])=>`<span title="${esc(itemName(slug))}"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${encodeURIComponent(slug)}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><b>×${Number(q)}</b></span>`).join("")}</div>`:'<p class="tc-none">Mochila vazia.</p>';
+    const bagHtml=bag.length?`<div class="tc-bag">${bag.map(([slug,q])=>`<span title="${esc(itemName(slug))}"><img src="${esc(window.hhItemIcone?.(slug)||`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${encodeURIComponent(slug)}.png`)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><b>×${Number(q)}</b></span>`).join("")}</div>`:'<p class="tc-none">Mochila vazia.</p>';
     const notes=String(t.notes||"").trim();
     return `
       <header class="tc-head back"><b>FICHA DO TREINADOR</b><span class="tc-idno">TOTAL ${total}</span></header>
