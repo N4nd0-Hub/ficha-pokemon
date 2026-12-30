@@ -26,7 +26,7 @@
   const d100=()=>Math.floor(Math.random()*100)+1;
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const signed=n=>`${n>=0?"+":"−"}${Math.abs(n)}`;
-  const itemSprite=slug=>`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${encodeURIComponent(slug)}.png`;
+  const itemSprite=slug=>window.hhItemIcone?.(slug)||`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${encodeURIComponent(slug)}.png`;
 
   /* ---------- Tabelas das regras ---------- */
   const RARITY=[

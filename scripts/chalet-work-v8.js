@@ -154,7 +154,7 @@
     h:{candy:6,fossil:3,revive:8,clone:24,edit:6,type:24},pay:{candy:6000,fossil:5000,revive:2000,clone:25000,type:50000},edit:{nature:5000,pts:10000,abil:15000,shiny:30000},
     mat:{candy:{mel:3},fossil:{pedra:40},clone:{cristal:2,ovo:1},type:{cristal:3}},
     FOSSIL:[["helix-fossil","omanyte"],["dome-fossil","kabuto"],["old-amber","aerodactyl"],["root-fossil","lileep"],["claw-fossil","anorith"],["skull-fossil","cranidos"],["armor-fossil","shieldon"],["cover-fossil","tirtouga"],["plume-fossil","archen"],["jaw-fossil","tyrunt"],["sail-fossil","amaura"],
-      ["fossilized-bird fossilized-drake","dracozolt"],["fossilized-bird fossilized-dino","arctozolt"],["fossilized-fish fossilized-drake","dracovish"],["fossilized-fish fossilized-dino","arctovish"]].map(([i,p])=>({i:i.split(" "),p,n:p[0].toUpperCase()+p.slice(1)})),
+      ["fossilized-bird fossilized-drake","dracozolt"],["fossilized-bird fossilized-dino","arctozolt"],["fossilized-fish fossilized-drake","dracovish"],["fossilized-fish fossilized-dino","arctovish"],["muzzle-fossil","pistolodactyl",1]].map(([i,p,gm])=>({i:i.split(" "),p,n:p[0].toUpperCase()+p.slice(1),...(gm?{gm:true}:{})})),
     /* ovo na Chocadora: 1 hora a cada 10 passos que faltam. Tirar antes devolve o ovo com o que já andou */
     EGGS:3,eggH(e){return Math.max(1,Math.ceil((Number(e.need||40)-Number(e.steps||0))/10));},
     eggBack(q,t){const e={...q.egg},k=Math.max(0,Math.min(1,(t-q.start)/(q.end-q.start)));e.steps=Math.min(e.need-1,Math.floor(e.steps+(e.need-e.steps)*k));return e;},

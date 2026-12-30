@@ -29,7 +29,7 @@
       const drop=()=>mutate(s=>{if(!s.lab?.[q.key]||s.lab[q.key].start!==q.start)return false;delete s.lab[q.key];say(s,q.log);});
       if(q.k==="candy"||q.k==="fossil"){const sl=q.k==="candy"?"rare-candy":q.w,n=q.n||1;q.log=`${myName()} fez ${itemName(sl)}${n>1?` ×${n}`:""} no Laboratório.`;if(await drop()!==true)return null;give(sl,n);redo();return {t:`${itemName(sl)} ×${n}`,sub:"Está na sua Mochila.",art:item(sl,40)};}
       if(q.k==="revive"){
-        const p=await window.hhLife.birth(q.w,{official:true,strict:true,note:"Revivido de um fóssil no Laboratório.",title:"De volta à vida!",text:"Acordou no Laboratório do Chalé, depois de milhões de anos."});if(!p)return null;
+        const p=await window.hhLife.birth(q.w,{gm:!!B.FOSSIL.find(f=>f.p===q.w)?.gm,official:true,strict:true,note:"Revivido de um fóssil no Laboratório.",title:"De volta à vida!",text:"Acordou no Laboratório do Chalé, depois de milhões de anos."});if(!p)return null;
         q.log=`${myName()} reviveu um ${p.name}!`;let ok=false;try{ok=await drop();}catch(e){}if(ok!==true){state.pokemon=state.pokemon.filter(x=>x!==p);redo();return null;}return {t:`${p.name} voltou à vida!`,sub:"Está no seu PC, no Lv. 1.",art:face({name:p.name,img:pImg(p),types:[nt(p.type1)]})};}
       if(q.k==="choca"){
         const e=q.egg,from=e.from?.length?e.from.join(" e "):"",p=await window.hhLife.birth(e.species,{gm:e.gm,lucky:e.lucky,strict:!e.gm,note:`Nasceu de um ovo${from?` (pais: ${from})`:""}, na Chocadora do Chalé.`,title:"Nasceu!",text:`Saiu do ovo na Chocadora do Laboratório${from?`. Pais: ${from}`:""}.`});if(!p)return null;

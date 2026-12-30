@@ -32,7 +32,7 @@
   const gmCred=()=>({p_code:mesa().state.gmCode,p_gm:mesa().state.gm});
   const me=()=>gmMode()?`gm:${mesa().state.gmCode}`:(mesa()?.state?.player||"");
   const myName=()=>gmMode()?"Mestre":(mesa()?.state?.name||T().name||"Treinador");
-  const itemSprite=s=>`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${s}.png`;
+  const itemSprite=s=>window.hhItemIcone?.(s)||`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${s}.png`;
   const itemName=s=>(typeof POKEAPI_ITEM_BY_SLUG!=="undefined"&&POKEAPI_ITEM_BY_SLUG.get(s)?.name)||s.split("-").map(w=>w[0].toUpperCase()+w.slice(1)).join(" ");
   const fmt=ms=>{if(ms<=0)return "pronto";const m=Math.ceil(ms/6e4);return m>=60?`${Math.floor(m/60)}h${String(m%60).padStart(2,"0")}`:`${m} min`;};
   const TYPE_COLOR={Normal:"#a8a77a",Fire:"#ee8130",Water:"#6390f0",Electric:"#f7d02c",Grass:"#7ac74c",Ice:"#96d9d6",Fighting:"#c22e28",Poison:"#a33ea1",Ground:"#e2bf65",Flying:"#a98ff3",Psychic:"#f95587",Bug:"#a6b91a",Rock:"#b6a136",Ghost:"#735797",Dragon:"#6f35fc",Dark:"#705746",Steel:"#b7b7ce",Fairy:"#d685ad"};
