@@ -39,7 +39,7 @@
     ["par",/paralys\w*|paralis\w*|paraliz\w*/i],
     ["slp",/\bsleep\b|\basleep\b|dormir|dormindo|adormec\w*|\bsono\b/i],
     ["frz",/\bfreeze\b|\bfrozen\b|congel\w*/i],
-    ["cnf",/confus\w*|confuso|confusa/i]
+    ["cnf",/confus\w*|confund\w*/i]
   ];
   const STATUS_LABEL={psn:"Envenenado",tox:"Toxic",brn:"Queimado",dbrn:"Deep Burn",par:"Paralisado",slp:"Dormindo",frz:"Congelado",cnf:"Confuso"};
   function statusKeys(s){const out=[];for(const [k,re] of STATUS)if(re.test(s)&&!out.includes(k))out.push(k);
@@ -177,6 +177,7 @@
 
   /* Efeitos oficiais que o texto da ficha às vezes não diz (dados da PokéAPI). Só entram se o texto não deu outro número. */
   const RECUO={"brave bird":33,"double-edge":33,"flare blitz":33,"head charge":25,"head smash":50,"light of ruin":50,"submission":25,"take down":25,"volt tackle":33,"wild charge":25,"wood hammer":33,"wave crash":33};
+  const FURIA_CNF=new Set(["outrage","thrash","petal dance","raging fury"]);
   const DA_STATUS={"bounce":["par",30],"buzzy buzz":["par",100],"freeze-dry":["frz",10],"sizzly slide":["brn",100],"splishy splash":["par",30],"toxic thread":["psn",100],"combat torque":["par",30],"blazing torque":["brn",30],"noxious torque":["psn",30],"magical torque":["cnf",30],"wildbolt storm":["par",20],"sandsear storm":["brn",20],"malignant chain":["tox",50],"axe kick":["cnf",30]};
   const DA_FLINCH={"double iron bash":30,"floaty fall":30,"wicked torque":0,"triple arrows":30};
   const DA_ESTAGIO={"hyperspace fury":[["self","def",-1]],"shift gear":[["self","atk",1],["self","spe",2]],"sweet scent":[["foe","eva",-2]],"zippy zap":[["self","eva",1]],"springtide storm":[["foe","atk",-1,30]],"bleakwind storm":[["foe","spe",-1,30]],"toxic thread":[["foe","spe",-1]]};
@@ -414,7 +415,7 @@
       const sts=statusKeys(s);
       if(sts.length&&!cond&&!/imune|immune|remove|cura |cures?|se o alvo estiver|if the target is|usu[áa]rio estiver|alvo com|enquanto/i.test(s)){
         const ch=chance(s);
-        const self=/o usu[áa]rio (?:fica|adormece|dorme)|user (?:falls asleep|becomes)/i.test(s);
+        const self=/usu[áa]rio (?:then |depois |ent[ãa]o |tamb[ée]m |will )*(?:fica|adormece|dorme|becomes?)|user (?:then |also |will )*(?:falls? asleep|becomes?)|(?:deixa|deixando|confunde|confundindo|confus(?:es?|ing)) (?:then )?(?:o|the) (?:pr[óo]prio )?(?:usu[áa]rio|user)|(?:causa|inflig|aplica)[^.]*\b(?:no|ao) (?:pr[óo]prio )?usu[áa]rio/i.test(s);
         sts.forEach(st=>{if(!(st==="psn"&&/toxic/i.test(name)))fx.status.push({who:self?"self":"foe",st,chance:ch});});
       }
       // estágios
@@ -460,6 +461,10 @@
       if(!fx.critStage&&CRIT_ALTO.has(name))fx.critStage=1;
       if(!fx.flinch&&DA_FLINCH[name])fx.flinch=DA_FLINCH[name];
     }
+    // Outrage e companhia: a Confusion é de quem usa e só vem no fim da fúria, que o motor conta. No alvo, só com texto que diga isso
+    if(FURIA_CNF.has(name)&&!/(?:confunde|confuses?|deixa|confus[ãa]o (?:no|ao)|confusion (?:no|ao|on))\s*(?:o |the )?(?:alvo|target|advers[áa]rio|oponente|inimigo)/i.test(text))fx.status=fx.status.filter(x=>x.st!=="cnf");
+    // o texto cita o Status, mas o golpe não o causa no alvo: Beak Blast queima só quem encosta (no motor), Dream Eater e Uproar só falam de Sleep
+    if(/^(?:beak blast|dream eater|uproar|safeguard)$/.test(name)&&!/chance de/i.test(text))fx.status=[];
     {const q=DA_STATUS[name];if(q&&!fx.status.some(x=>x.who==="foe"))fx.status.push({who:"foe",st:q[0],chance:q[1]});}
     for(const [who,stat,n,ch] of DA_ESTAGIO[name]||[])if(!fx.stages.some(x=>x.stat===stat))fx.stages.push({who,stat,n,cap:null,chance:ch||100});
     // o motor sorteia o status destes (Tri Attack: Burn, Freeze ou Paralysis)

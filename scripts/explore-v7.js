@@ -786,11 +786,12 @@
       createBlankPokemon();
       const p=current;
       let real=false;
-      if(foe.apiName&&typeof searchPokemonFromApi==="function"){
+      if(foe.gmId&&window.HH_GM_CATALOG_BRIDGE?.find(foe.gmId)&&typeof searchPokemonFromApi==="function"){await searchPokemonFromApi(foe.gmId);real=true;}
+      else if(foe.apiName&&typeof searchPokemonFromApi==="function"){
         real=await fetch(`https://pokeapi.co/api/v2/pokemon/${encodeURIComponent(foe.apiName)}`).then(r=>r.ok).catch(()=>false);
         if(real)await searchPokemonFromApi(foe.apiName,{official:true});
       }
-      if(!real)p.name=foe.name;
+      if(!real){p.name=foe.name;if(foe.gmId&&foe.img&&!p.imageUrl)p.imageUrl=foe.img;}
       p.storageGroup="box";
       const nat=randomizeGrowth(p,foe.level);
       if(foe.shiny)p.shiny=true;
