@@ -10,6 +10,7 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["certo","Tela do Abismo arrumada","Os blocos de PPg, time e Mochila não ficam mais um por cima do outro quando o painel é estreito."],
       ["novo","Um fóssil diferente","O Muzzle Fossil está na Loja de Altamuralha e às vezes na vitrine do Antiquário. Também pode sair na Escavação. Leve ao Laboratório para reviver."],
       ["novo","Evoluções com mais de um caminho","Um Pokémon do Mestre pode ter vários caminhos de evolução. O card Evolução confere nível, item, amizade, Move e o que ele está segurando."],
       ["novo","Itens criados pelo Mestre","Itens novos podem aparecer na Mochila e na Loja, com ícone próprio. Alguns servem para evoluir, outros funcionam quando o Pokémon segura."],
