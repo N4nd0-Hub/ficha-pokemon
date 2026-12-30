@@ -48,8 +48,8 @@
   const HELP_TYPES=["Grass","Water","Ground"];
   const FORAGE={Water:["pearl","heart-scale","mystic-water","big-pearl"],Rock:["hard-stone","everstone","star-piece","smooth-rock"],Ground:["soft-sand","hard-stone","everstone"],
     Grass:["tiny-mushroom","big-root","miracle-seed","leaf-stone"],Bug:["silver-powder","tiny-mushroom","shed-shell"],Fire:["charcoal","fire-stone","heat-rock"],
-    Electric:["magnet","thunder-stone","cell-battery"],Ice:["never-melt-ice","ice-stone","icy-rock"],Flying:["sharp-beak","pretty-feather"],
-    Psychic:["twisted-spoon","moon-stone","star-piece"],Fairy:["moon-stone","pretty-feather","star-piece"],Ghost:["spell-tag","dusk-stone"],Dark:["black-glasses","dusk-stone"],
+    Electric:["magnet","thunder-stone","cell-battery"],Ice:["never-melt-ice","ice-stone","icy-rock"],Flying:["sharp-beak","pretty-wing"],
+    Psychic:["twisted-spoon","moon-stone","star-piece"],Fairy:["moon-stone","pretty-wing","star-piece"],Ghost:["spell-tag","dusk-stone"],Dark:["black-glasses","dusk-stone"],
     Poison:["poison-barb","black-sludge"],Steel:["metal-coat","iron-ball"],Dragon:["dragon-scale","dragon-fang"],Fighting:["black-belt","potion"],Normal:["potion","poke-ball","super-potion","oran-berry"]};
   const FORAGE_OPTS=[[2,1],[4,2],[8,4]],TRAIN_OPTS=[[3,1,1],[8,2,3]];
   const EGG_H=3;

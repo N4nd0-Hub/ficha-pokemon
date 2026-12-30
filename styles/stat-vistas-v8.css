@@ -54,3 +54,4 @@ html body .sv8-tab.ed .pts button{min-width:38px;min-height:38px;margin:0 2px;pa
 }
 @media (prefers-reduced-motion:reduce){.sv8 *{animation:none!important}}
 .hh-lite .sv8 *{animation:none!important}
+.sv8 .v{--f8:#ff9ad0}

@@ -2926,6 +2926,7 @@ function applyIntegratedCustomSpecies(species,options={}){
     current.stats=clone(newBase);
     current.maxHp=Math.max(1,Number(newBase.hp||1));
     current.currentHp=current.maxHp;
+    delete current.vitaminas;
     current.natureBonus={stat:"",amount:0};syncNatureBonus(current);
   }
 
@@ -3877,6 +3878,7 @@ async function searchPokemonFromApi(queryOverride=null,opts={}){
       current.stats={...resolvedStats};
       current.maxHp=Number(resolvedStats.hp||1);
       current.natureBonus={stat:"",amount:0};
+      delete current.vitaminas;
       current.currentHp=Number(resolvedStats.hp||1);
     }
 
@@ -6096,6 +6098,7 @@ function bagItemUseSpec(item){
   }
 
   if(slug==="rare-candy")return {kind:"rareCandy"};
+  const vit=window.hhVitaminas?.spec(slug);if(vit)return vit;
 
   const held=item.automation;
   if(held){
@@ -6289,6 +6292,14 @@ function useBagItem(slug){
     const applied=applyItemStage(current,stat,spec.amount,item.name);
     used=!!applied;
     message=`${item.name}: ${combatStageSigned(applied)} ${combatStageDefinition(stat).label}.`;
+  }
+
+  // Vitaminas, Penas e Exp. Candy (vitaminas-v8.js)
+  if(spec.kind==="vitamina"||spec.kind==="ppg"){
+    const r=window.hhVitaminas.usa(current,spec);
+    if(r.erro){showToast(r.erro);return;}
+    if(spec.kind==="vitamina")try{window.hhLife?.addHappy(current,spec.amount>1?2:1);}catch(e){}
+    used=true;message=`${item.name}: ${r.ok}`;
   }
 
   if(spec.kind==="rareCandy"){

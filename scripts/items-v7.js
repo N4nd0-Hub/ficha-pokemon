@@ -220,9 +220,9 @@
     const c=window.hhZ?.info(p?.gimmicks?.zMove?.crystal);if(!c)return;
     addHeldBack(c.name,p);window.hhZ.set(p,null);try{renderAll();}catch(e){}save();sfx("select");toast(`${c.name} voltou para a Mochila.`);
   }
-  const specOf=e=>{try{const it=BAG_CONSUMABLE_BY_SLUG.get(e.src==="bag"?e.slug:e.apiName);return it?bagItemUseSpec(it):null;}catch(err){return null;}};
+  const specOf=e=>{try{const it=BAG_CONSUMABLE_BY_SLUG.get(e.src==="bag"?e.slug:window.hhVitaminas?.slugDe(e.apiName)||e.apiName);return it?bagItemUseSpec(it):null;}catch(err){return null;}};
   /* itens de atributo e doces mexem na tela da ficha: só no Pokémon aberto */
-  const REMOTE=/^(heal|full|cure|revive)/;
+  const REMOTE=/^(heal|full|cure|revive|vitamina|ppg)/;
   const usableIn=e=>{const s=(e?.src==="bag"||e?.src==="inv")&&groupOf(e)!=="ball"?specOf(e):null;return s&&s.kind!=="capture"?s:null;};
   const HARD=["Paralisado","Dormindo","Envenenado","Queimado","Confuso","Congelado","Toxic","Deep Burn"];
   /* este Pokémon precisa deste item agora? */
@@ -238,7 +238,7 @@
   }
   function useOn(entry,p=cur()){
     const now=cur();if(!p||!entry)return false;
-    let slug=entry.src==="bag"?entry.slug:entry.apiName;
+    let slug=entry.src==="bag"?entry.slug:window.hhVitaminas?.slugDe(entry.apiName)||entry.apiName;
     if(!slug||typeof BAG_CONSUMABLE_BY_SLUG==="undefined"||!BAG_CONSUMABLE_BY_SLUG.has(slug)){toast("Esse item não tem uso automático: aplique o efeito com o Mestre.");return false;}
     if(p!==now&&!REMOTE.test(specOf(entry)?.kind||"")){toast(`Para usar ${entry.name} em ${p.name}, abra a ficha dele primeiro.`);return false;}
     // item do inventário do treinador: passa 1 unidade para a Bolsa e usa por lá
@@ -272,7 +272,7 @@
     return inv().items.filter(i=>String(i.name).toLowerCase()===String(item.name).toLowerCase()).reduce((a,i)=>a+Number(i.qty||0),0);
   }
   /* Saídas: o que saiu da Mochila (usado, perdido, dado…) fica registrado e pode voltar */
-  const REASONS=[["usado","Usei","✓"],["perdido","Perdi","✕"],["dado","Dei / troquei","🤝"],["outro","Outro motivo","•"]];
+  const REASONS=[["descartado","Descartei","✕"],["usado","Usei","✓"],["perdido","Perdi","✕"],["dado","Dei / troquei","🤝"],["outro","Outro motivo","•"]];
   const RLAB=Object.fromEntries(REASONS.map(r=>[r[0],r]));
   function log(){const I=inv();if(!Array.isArray(I.log))I.log=[];return I.log;}
   function removeEntry(entry,n,reason,note=""){
@@ -287,8 +287,10 @@
     if(L.length>80)L.length=80;
     return took;
   }
+  /* o efeito ficou no Pokémon (Vitamina, Pena, doces): o item não volta */
+  const gastou=x=>x.reason==="usado"&&/^em /.test(x.note||"")&&(x.api==="rare-candy"||!!window.hhVitaminas?.spec(x.api));
   function restore(id){
-    const L=log();const e=L.find(x=>x.id===id);if(!e)return;
+    const L=log();const e=L.find(x=>x.id===id);if(!e||gastou(e))return;
     if(e.src==="bag"&&e.api)setBagQuantity(e.api,bagQuantity(e.api)+e.qty,{render:false,save:false});
     else{const I=inv();const ex=I.items.find(i=>String(i.name).toLowerCase()===String(e.name).toLowerCase());
       if(ex)ex.qty=Number(ex.qty||0)+e.qty;
@@ -337,6 +339,7 @@
     if(slug==="legend-plate")return 20000;
     if(c==="species-specific"&&!cost)return 15000;
     if(c==="nature-mints")return 8000;
+    if(/-wing$/.test(slug))return Math.max(cost,2000);// cinco Penas custam o mesmo que uma Vitamina
     if(c==="vitamins")return Math.max(cost,1000);
     if(c==="choice")return Math.max(cost,5000);
     if(/^(held-items|bad-held-items)$/.test(c))return Math.max(cost,4000);
@@ -466,18 +469,19 @@
             <div class="it8-bar"><label class="it7-search"><span aria-hidden="true">⌕</span><input class="it7-q" data-it="q" type="search" placeholder="Buscar por nome ou efeito" value="${esc(ui.q)}" aria-label="Buscar item"></label>
               <select class="it8-sort" data-it="sort" aria-label="Ordenar">${SORTS.filter(x=>x[0]!=="qty"||ui.tab==="bag").map(([k,l])=>`<option value="${k}"${(PREF.sort||"cat")===k?" selected":""}>${l}</option>`).join("")}</select>
               <button type="button" class="it8-view" data-it="view" aria-pressed="${PREF.view==="list"}" title="${PREF.view==="list"?"Ver em espaços":"Ver em lista com o efeito"}" aria-label="${PREF.view==="list"?"Ver em espaços":"Ver em lista"}"><i class="${PREF.view==="list"?"g":"l"}"></i></button>
-              ${ui.tab==="bag"?`<button type="button" class="it7-btn go" data-it="create">Criar item</button>`:""}</div></div>
+              ${ui.tab==="bag"?`<button type="button" class="it7-btn" data-it="lixo" aria-pressed="${!!ui.lixo}">${ui.lixo?"Cancelar":"Descartar vários"}</button>${ui.lixo?"":`<button type="button" class="it7-btn go" data-it="create">Criar item</button>`}`:""}</div>${ui.lixo?`<div class="it8-lixo"><p aria-live="polite"></p><button type="button" class="it7-btn r-descartado" data-it="lixook">Descartar</button></div>`:""}</div>
           <div class="it7-list" role="list"></div>
         </div>
         <aside class="it7-detail" aria-live="polite"></aside>`}</div>
     </div>`;
-    if(shelf){renderList();renderDetail();}
+    if(shelf){renderList();renderDetail();}barra();
     if(ext)ext.after?.(box);
     // medidas no próximo quadro (ainda antes de pintar): a tela é montada uma vez só
     const mede=()=>{if(!ui.open)return;fit();zipTo(tabX);keep.forEach(([q,y])=>{const e=box.querySelector(q);if(e&&y)e.scrollTop=y;});};
     cancelAnimationFrame(render.f);if(document.hidden||keep.some(q=>q[1]))mede();else render.f=requestAnimationFrame(mede);
     if(fk)box.querySelector(fk)?.focus({preventScroll:true});
   }
+  function barra(){const d=box?.querySelector(".it8-lixo");if(!d||!ui.lixo)return;const L=[...ui.lixo].map(findEntry).filter(Boolean),q=L.reduce((s,e)=>s+Number(e.qty||0),0);d.firstElementChild.textContent=L.length?`${L.length} ${L.length===1?"tipo marcado":"tipos marcados"}, ${q} no total.`:"Toque nos itens que vai jogar fora. Vai a quantidade toda.";d.lastElementChild.disabled=!L.length;}
   /* cor da lona, guardada com o inventário do treinador */
   const DYES=[["red","Vermelha","#c63a3f"],["blue","Azul","#3b70bf"],["green","Verde","#3b8a5a"],["purple","Roxa","#7650bd"],["sand","Areia","#cb963e"],["night","Noite","#3b4162"]];
   const dye=()=>{const k=inv().bagColor;return DYES.some(d=>d[0]===k)?k:"red";};
@@ -503,7 +507,7 @@
       const k=sec(e),n=Math.min(i,26);let h="";
       if(bySec&&k!==last){h=`${last?"</section>":""}<section class="it8-grp" style="--k:${shown.filter(x=>sec(x)===k).length}"><h3 class="it8-sec g-${k}">${k==="pin"?"Favoritos":esc(GROUPS.find(g=>g[0]===k)?.[1]||"Outros")}</h3>`;last=k;}
       const r=list?read(e):null,tag=e.src==="shop"?fmtMoney(e.cost):e.qty?`×${e.qty}`:"";
-      return `${h}<button type="button" class="it8-slot g-${groupOf(e)}${ui.sel===e.id?" on":""}" style="--n:${n}" data-it="sel" data-id="${esc(e.id)}" ${ui.sel===e.id?'aria-current="true"':""} title="${esc(e.name)}">
+      return `${h}<button type="button" class="it8-slot g-${groupOf(e)}${ui.sel===e.id?" on":""}${ui.lixo?.has(e.id)?" lixo":""}" style="--n:${n}" data-it="${ui.lixo&&ui.tab==="bag"?"marca":"sel"}" data-id="${esc(e.id)}" ${ui.sel===e.id?'aria-current="true"':""} title="${esc(e.name)}">
         <span class="it8-face">${face(e,48)}</span><span class="it8-name">${esc(e.name)}${r?`<small>${r.tags[0]?`${esc(r.tags[0].icon)} ${esc(r.tags[0].label)}`:esc(String(e.description||"").slice(0,90))}</small>`:""}</span>${tag?`<em>${tag}</em>`:""}${ui.tab==="bag"&&pinned(e)?`<i class="it8-star" aria-label="Favorito">★</i>`:""}</button>`;}).join("")+(last?"</section>":"")+(all.length>shown.length?`<button type="button" class="it7-more" data-it="more">Mostrar mais (${all.length-shown.length})</button>`:"")
       :`<p class="it7-empty">${ico(GROUP_ICO[ui.group]||"bag","it7-px big")}<span>${ui.q?`Nada encontrado para “${esc(ui.q)}”.`:ui.tab==="bag"?"Este bolso está vazio. Compre itens na Loja.":"Nenhum item encontrado."}</span></p>`;
   }
@@ -538,7 +542,7 @@
       <div>${team.map(x=>{const hp=Math.max(0,Number(x.currentHp??x.maxHp??0)),mx=Math.max(1,Number(x.maxHp||1)),pc=Math.round(100*Math.min(hp,mx)/mx),im=pic(x),held=String(x.heldItem||"").trim(),rec=held?recordOf(x,held):null,need=spec&&needs(x,spec),c=(x.conditions||[]).filter(y=>HARD.includes(y));
         return `<button type="button" class="it8-mon${need?" need":""}${hp<=0?" ko":""}" data-it="target" data-p="${esc(String(x.id))}" ${e&&!m.length?"disabled":""} title="${esc(x.name)}${held?` · segura ${esc(held)}`:""}">
           <span class="it8-pic">${im?`<img src="${esc(im)}" alt="" draggable="false">`:ico("ball")}${held?`<i class="it8-held">${face({img:rec?.apiName?sprite(rec.apiName):"",icon:rec?.icon||"px:gem"},22)}</i>`:""}</span>
-          <b>${esc(x.name)}</b><span class="it7-slot-hp ${pc<=25?"low":pc<=50?"mid":""}"><i style="width:${pc}%"></i></span><small>${mode==="hold"&&held?esc(held):c.length?esc(c[0]):hp<=0?"Nocauteado":`${hp}/${mx} HP`}</small></button>`;}).join("")}</div></section>`;
+          <b>${esc(x.name)}</b><span class="it7-slot-hp ${pc<=25?"low":pc<=50?"mid":""}"><i style="width:${pc}%"></i></span><small>${/^(vitamina|ppg)$/.test(spec?.kind)?esc(hhVitaminas.resumo(x,spec)):mode==="hold"&&held?esc(held):c.length?esc(c[0]):hp<=0?"Nocauteado":`${hp}/${mx} HP`}</small></button>`;}).join("")}</div></section>`;
   }
   /* Úteis agora: para cada Pokémon que precisa, o menor item que resolve */
   function hints(){
@@ -577,11 +581,11 @@
       <div class="it7-acts">
         ${e.tm?`<button type="button" class="it7-btn go" data-it="tab" data-v="tm">Ensinar este TM</button>`:""}
         ${e.src==="bag"&&g==="ball"?`<button type="button" class="it7-btn go" data-it="throw">Lançar ${esc(e.name)}</button>`:""}
-        ${mine&&e.qty>0?`<details class="it7-out"${ui.outOpen?" open":""}><summary>Tirar da Mochila <small>usado fora da ficha, perdido, dado</small></summary>
-          <div class="it7-out-row"><div class="it7-step"><button type="button" data-it="outq" data-d="-1" aria-label="Menos">−</button><input type="number" min="1" max="${e.qty}" value="${Math.min(ui.outQ||1,e.qty)}" data-it="outn" aria-label="Quantidade"><button type="button" data-it="outq" data-d="1" aria-label="Mais">＋</button></div><small>de ${e.qty}</small></div>
-          <div class="it7-out-why">${REASONS.map(([k,l,i])=>`<button type="button" class="it7-btn r-${k}" data-it="out" data-v="${k}">${i} ${l}</button>`).join("")}</div>
+        ${mine&&e.qty>0?`<div class="it8-fora"><div class="it8-forar"><div class="it7-step"><button type="button" data-it="outq" data-d="-1" aria-label="Menos">−</button><input type="number" min="1" max="${e.qty}" value="${Math.min(ui.outQ||1,e.qty)}" data-it="outn" aria-label="Quantidade"><button type="button" data-it="outq" data-d="1" aria-label="Mais">＋</button></div>${e.qty>1?`<button type="button" class="it7-link" data-it="outall">Todos (${e.qty})</button>`:""}<button type="button" class="it7-btn r-descartado" data-it="out" data-v="descartado">Descartar</button></div>
+        <details class="it7-out"${ui.outOpen?" open":""}><summary>Saiu de outro jeito</summary>
+          <div class="it7-out-why">${REASONS.slice(1).map(([k,l,i])=>`<button type="button" class="it7-btn r-${k}" data-it="out" data-v="${k}">${i} ${l}</button>`).join("")}</div>
           <input class="it7-out-note" data-it="outnote" maxlength="80" placeholder="Anotação (opcional): onde, com quem…">
-        </details>`:""}
+        </details></div>`:""}
         ${e.src==="shop"?`<div class="it8-buy"><div class="it7-step"><button type="button" data-it="buyq" data-d="-1" aria-label="Menos">−</button><input type="number" min="1" max="99" value="${n}" data-it="buyn" aria-label="Quantidade"><button type="button" data-it="buyq" data-d="1" aria-label="Mais">＋</button></div><button type="button" class="it7-btn go" data-it="buy" data-n="${n}" ${can<n?"disabled":""}>Comprar por ${fmtMoney(e.cost*n)}</button></div><p class="it7-note${can<n?" off":""}">${can<n?`Faltam ${fmtMoney(e.cost*n-money())}.`:`Sobram ${fmtMoney(money()-e.cost*n)} na carteira.`}</p>`:""}
         ${e.src==="dex"?(e.cost?`<button type="button" class="it7-btn" data-it="toShop" data-id="${esc(e.apiName)}">Ver na Loja por ${fmtMoney(e.cost)}</button>`:e.item?.gm?`<button type="button" class="it7-btn go" data-it="guardaGm" data-id="${esc(e.apiName)}">Guardar 1 na Mochila</button><p class="it7-note off">Item do Mestre: não está à venda.</p>`:`<p class="it7-note off">Não é vendido em Altamuralha.</p>`):""}
       </div>`;
@@ -607,10 +611,10 @@
     try{
       await fly(from||box.querySelector(".it7-pedestal")||box.querySelector(".it8-slot.on"),monEl(p),face(e,56));
       if(mode==="hold"){giveTo(p,e);if(!findEntry(ui.sel))ui.sel=null;render();burst(p,"Segurando!");return;}
-      const h0=Number(p.currentHp||0),c0=(p.conditions||[]).length,l0=Number(p.level||1),ok=useOn(e,p);
+      const h0=Number(p.currentHp||0),c0=(p.conditions||[]).length,l0=Number(p.level||1),sp=specOf(e),ok=useOn(e,p);
       if(!findEntry(ui.sel))ui.sel=null;render();
-      const dh=Number(p.currentHp||0)-h0,dc=c0-(p.conditions||[]).length;
-      burst(p,!ok?"":dh>0?`+${dh} HP`:dc>0?"Curado!":Number(p.level||1)>l0?"Subiu de nível!":"Usado!",ok?"":"no");if(ok)sfx("select");
+      const dh=Number(p.currentHp||0)-h0,dc=c0-(p.conditions||[]).length,vt=/^(vitamina|ppg)$/.test(sp?.kind)?`+${sp.amount} ${sp.kind==="ppg"?"PPg":hhVitaminas.NOME[sp.stat]}`:"";
+      burst(p,!ok?"":vt||(dh>0?`+${dh} HP`:dc>0?"Curado!":Number(p.level||1)>l0?"Subiu de nível!":"Usado!"),ok?"":"no");if(ok)sfx("select");
     }finally{busy=false;}
   }
   /* quando dá para usar e segurar, pergunta ali mesmo */
@@ -670,13 +674,13 @@
       return same(d,n)?"Hoje":same(d,y)?"Ontem":d.toLocaleDateString("pt-BR",{day:"2-digit",month:"short"});};
     let last="";
     return `<div class="it7-outv">
-      <div class="it7-outhead"><b>Saídas da Mochila</b><small>Tudo o que foi usado, perdido ou dado fica aqui. Errou? Toque em <b>Devolver</b>.</small></div>
+      <div class="it7-outhead"><b>Saídas da Mochila</b><small>Tudo o que foi descartado, usado, perdido ou dado fica aqui. Errou? Toque em <b>Devolver</b>.</small></div>
       <nav class="it7-outf">${[["all","Tudo"],...REASONS.map(r=>[r[0],r[1]])].map(([k,l])=>`<button type="button" class="${f===k?"on":""}" data-it="outf" data-v="${k}">${l}<em>${k==="all"?L.length:L.filter(x=>x.reason===k).length}</em></button>`).join("")}</nav>
       ${list.length?`<ul class="it7-outlist">${list.map(x=>{const d=day(x.at);const h=d!==last?`<li class="it7-outday">${esc(d)}</li>`:"";last=d;const r=RLAB[x.reason]||RLAB.outro;
         return `${h}<li class="it7-outitem r-${esc(x.reason)}"><span class="it7-face">${face({...(x.snap?artOf(x.snap,x.api?{apiName:x.api}:null):{img:x.api?sprite(x.api):""}),name:x.name,icon:x.snap?.icon||"px:box",src:x.src})}</span>
           <span class="it7-info"><b>${esc(x.name)} <em>×${x.qty}</em></b><small><i class="it7-why">${r[2]} ${esc(r[1])}</i>${x.note?` · ${esc(x.note)}`:""} · ${new Date(x.at).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}</small></span>
-          <button type="button" class="it7-btn" data-it="restore" data-id="${esc(x.id)}">↶ Devolver</button></li>`;}).join("")}</ul>`
-        :`<p class="it7-empty">${ico("box","it7-px big")}<span>Nada saiu da Mochila${f!=="all"?" com esse motivo":""} ainda. Para tirar um item, abra a <b>Bolsa</b>, escolha o item e use <b>Tirar da Mochila</b>.</span></p>`}
+          ${gastou(x)?"":`<button type="button" class="it7-btn" data-it="restore" data-id="${esc(x.id)}">↶ Devolver</button>`}</li>`;}).join("")}</ul>`
+        :`<p class="it7-empty">${ico("box","it7-px big")}<span>Nada saiu da Mochila${f!=="all"?" com esse motivo":""} ainda. Para tirar um item, abra a <b>Bolsa</b>, escolha o item e use <b>Descartar</b>.</span></p>`}
       ${L.length?`<button type="button" class="it7-link it7-outclear" data-it="outclear">Limpar o registro</button>`:""}
     </div>`;
   }
@@ -719,6 +723,7 @@
     const a=b.dataset.it;
     const ext=(window.hhItemsTabs||[]).find(t=>t.key===ui.tab);
     if(ext?.onClick?.(a,b,e)===true)return;
+    if(a!=="marca"&&/^(close|tab)$/.test(a))ui.lixo=null;
     if(a==="close")close();
     else if(a==="tab"){ui.dye=false;ui.tab=b.dataset.v;ui.sel=null;ui.create=false;ui.page=1;if(ui.tab!=="bag")ui.group=ui.group==="held"&&ui.tab==="shop"?"held":"all";ui.q="";pour=true;sfx("select");render();}
     else if(a==="group"){ui.group=b.dataset.v;ui.page=1;box.querySelectorAll(".it7-pockets button").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",String(x===b));});pour=true;renderList();const l=box.querySelector(".it7-list");if(l)l.scrollTop=0;sfx("select");}
@@ -741,6 +746,10 @@
     else if(a==="buy"){const e2=findEntry(ui.sel);if(!e2?.item)return;const m0=money();buy(e2.item,Number(b.dataset.n||1));const paid=money()<m0;if(paid)fly(box.querySelector(".it7-pedestal"),box.querySelector(".it7-logo"),face(e2,56));ui.buyN=1;render();if(paid)box.querySelector(".it7-wallet")?.classList.add("spent");}
     else if(a==="guardaGm"){addOfficial(b.dataset.id,1);save();try{renderAll();}catch(err){}sfx("level");toast("Item guardado na Mochila.");render();}
     else if(a==="toShop"){ui.tab="shop";ui.sel="shop:"+b.dataset.id;ui.group="all";render();}
+    else if(a==="outall"){const n=box.querySelector("[data-it=outn]");n.value=n.max;ui.outQ=Number(n.max);}
+    else if(a==="lixo"){ui.lixo=ui.lixo?null:new Set();if(ui.lixo){ui.sel=null;ui.create=false;}sfx("select");render();}
+    else if(a==="marca"){const id=b.dataset.id;ui.lixo.has(id)?ui.lixo.delete(id):ui.lixo.add(id);sfx("select");b.classList.toggle("lixo",ui.lixo.has(id));b.setAttribute("aria-pressed",String(ui.lixo.has(id)));barra();}
+    else if(a==="lixook"){let t=0,q=0;for(const id of [...ui.lixo]){const e2=findEntry(id);if(!e2)continue;const k=removeEntry(e2,e2.qty,"descartado");if(k){t++;q+=k;}}ui.lixo=null;ui.sel=null;try{renderAll();}catch(err){}save();sfx("cancel");if(t)toast(`${q} ${q===1?"item descartado":"itens descartados"}. Dá para devolver em Saídas.`);render();}
     else if(a==="outq"){const n=box.querySelector("[data-it=outn]");if(n){n.value=Math.max(1,Math.min(Number(n.max||1),Number(n.value||1)+Number(b.dataset.d)));ui.outQ=Number(n.value);}}
     else if(a==="out"){const e2=findEntry(ui.sel);if(!e2)return;const n=Math.max(1,Number(box.querySelector("[data-it=outn]")?.value||1));const note=box.querySelector("[data-it=outnote]")?.value||"";
       const took=removeEntry(e2,n,b.dataset.v,note);if(!took)return;ui.outQ=1;ui.outOpen=false;
