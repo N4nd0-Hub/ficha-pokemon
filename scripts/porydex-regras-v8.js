@@ -30,10 +30,10 @@
   const conta=T=>{const d=registro(T),g=k=>k[0]==="g",n=L=>L.filter(k=>!g(k)).length;return {v:n(d.v),c:n(d.c),ev:d.v.length-n(d.v),ec:d.c.length-n(d.c)};};
   /* prêmios: [quantos, dinheiro, [[item, quantidade]…]] */
   const TRILHAS={
-    v:{n:"Vistos",p:[[10,1000,[["poke-ball",10]]],[25,2000,[["great-ball",10]]],[50,3000,[["dusk-ball",10]]],[100,5000,[["ultra-ball",15]]],[200,8000,[["rare-candy",3]]],[300,10000,[["ability-capsule",1]]],[450,15000,[["rare-candy",5]]],[650,20000,[["max-revive",5]]],[850,30000,[["lucky-egg",1]]],[1025,100000,[["master-ball",1]]]]},
-    c:{n:"Capturados",p:[[5,1500,[["great-ball",5]]],[10,2500,[["quick-ball",5]]],[20,4000,[["rare-candy",1]]],[35,6000,[["ultra-ball",10]]],[50,8000,[["soothe-bell",1]]],[75,10000,[["rare-candy",3]]],[100,15000,[["master-ball",1]]],[150,20000,[["ability-capsule",2]]],[200,30000,[["lucky-egg",1]]],[300,50000,[["master-ball",1]]],[500,100000,[["master-ball",2]]]]},
-    ev:{n:"Extras vistos",p:[[5,2000,[["luxury-ball",5]]],[15,5000,[["rare-candy",2]]],[30,8000,[["ultra-ball",15]]],[50,15000,[["master-ball",1]]],[75,25000,[["rare-candy",5]]]]},
-    ec:{n:"Extras capturados",p:[[3,3000,[["luxury-ball",10]]],[8,6000,[["rare-candy",3]]],[15,10000,[["ability-capsule",1]]],[25,20000,[["master-ball",1]]],[40,40000,[["master-ball",2]]]]}
+    v:{n:"Vistos",p:[[10,1000,[["poke-ball",10]]],[25,2000,[["great-ball",10]]],[50,3000,[["dusk-ball",10]]],[100,5000,[["ultra-ball",15]]],[200,8000,[["rare-candy",3]]],[300,10000,[["ability-capsule",1]]],[450,15000,[["rare-candy",5]]],[650,20000,[["max-revive",5]]],[850,30000,[["lucky-egg",1]]],[1025,100000,[["rare-candy",15]]]]},
+    c:{n:"Capturados",p:[[5,1500,[["great-ball",5]]],[10,2500,[["quick-ball",5]]],[20,4000,[["rare-candy",1]]],[35,6000,[["ultra-ball",10]]],[50,8000,[["soothe-bell",1]]],[75,10000,[["rare-candy",3]]],[100,15000,[["rare-candy",5]]],[150,20000,[["ability-capsule",2]]],[200,30000,[["lucky-egg",1]]],[300,50000,[["rare-candy",8]]],[500,100000,[["ability-capsule",3]]]]},
+    ev:{n:"Extras vistos",p:[[5,2000,[["luxury-ball",5]]],[15,5000,[["rare-candy",2]]],[30,8000,[["ultra-ball",15]]],[50,15000,[["ability-capsule",1]]],[75,25000,[["rare-candy",5]]]]},
+    ec:{n:"Extras capturados",p:[[3,3000,[["luxury-ball",10]]],[8,6000,[["rare-candy",3]]],[15,10000,[["ability-capsule",1]]],[25,20000,[["ability-capsule",2]]],[40,40000,[["rare-candy",10]]]]}
   };
   function premios(T){const d=registro(T),n=conta(T);return Object.entries(TRILHAS).map(([k,t])=>({k,n:t.n,tem:n[k],L:t.p.map(([q,din,it])=>({id:k+q,q,din,it,pego:d.r.includes(k+q),pode:n[k]>=q&&!d.r.includes(k+q)}))}));}
   /* marca como pego e devolve o prêmio; null se não pode */
