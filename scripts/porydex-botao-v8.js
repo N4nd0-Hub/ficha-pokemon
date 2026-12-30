@@ -1,5 +1,5 @@
 /* ============================================================
-   V8 — O botão da Pokédex: um Pory-aparelho no topo da ficha (no celular, numa
+   V8 — O botão da Porydex: um Pory-aparelho no topo da ficha (no celular, numa
    faixa embaixo da barra), que segue o mouse com os olhos e mostra o placar.
    Clicado, ele sai do lugar, cresce e vira a tela (porydex-v8.js faz a abertura).
    ============================================================ */
@@ -7,7 +7,7 @@
   "use strict";
   const D=document,P=()=>window.hhPorydex,C=window.hhPoryCorpo;if(!P()||!C)return;
   const calmo=()=>D.documentElement.classList.contains("hh-lite")||!!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-  const bt=D.createElement("button");bt.type="button";bt.id="hhDexBtn";bt.className="pdb8";bt.innerHTML=`<canvas aria-hidden="true"></canvas><span><b>Pokédex</b><small></small></span><em hidden></em>`;
+  const bt=D.createElement("button");bt.type="button";bt.id="hhDexBtn";bt.className="pdb8";bt.innerHTML=`<canvas aria-hidden="true"></canvas><span><b>Porydex</b><small></small></span><em hidden></em>`;
   const cv=bt.firstElementChild,g=cv.getContext("2d"),tx=bt.querySelector("small"),em=bt.querySelector("em"),memo={k:""};let quer=0,ut=0,ult="",rato=null,desde=0;
   const mq=matchMedia("(max-width:900px)");
   function lugar(){const top=D.querySelector(".topbar");if(!top)return;
@@ -18,7 +18,7 @@
     const m=c==="faixa"?0:Math.round(ini-bt.getBoundingClientRect().left+(parseFloat(bt.style.marginLeft)||0));if(m!==(parseFloat(bt.style.marginLeft)||0))bt.style.marginLeft=m?m+"px":"";}
   window.addEventListener("resize",()=>lugar());
   mq.addEventListener?.("change",()=>setTimeout(lugar,40));
-  function placar(){const c=P().conta(),n=P().pendentes(),v=c.v+c.ev,k=c.c+c.ec,s=`${v} ${v===1?"visto":"vistos"} · ${k} ${k===1?"capturado":"capturados"}`;if(tx.textContent!==s)tx.textContent=s;em.hidden=!n;if(n)em.textContent=n;bt.setAttribute("aria-label",`Abrir a Pokédex: ${s}${n?`, ${n} ${n>1?"prêmios":"prêmio"} para pegar`:""}`);}
+  function placar(){const c=P().conta(),n=P().pendentes(),v=c.v+c.ev,k=c.c+c.ec,s=`${v} ${v===1?"visto":"vistos"} · ${k} ${k===1?"capturado":"capturados"}`;if(tx.textContent!==s)tx.textContent=s;em.hidden=!n;if(n)em.textContent=n;bt.setAttribute("aria-label",`Abrir a Porydex: ${s}${n?`, ${n} ${n>1?"prêmios":"prêmio"} para pegar`:""}`);}
   window.addEventListener("pointermove",e=>{if(e.pointerType!=="touch")rato=[e.clientX,e.clientY,performance.now()];},{passive:true});
   function quadro(n){
     requestAnimationFrame(quadro);if(D.hidden||!bt.isConnected||n-ut<66||D.body.matches(".ar7-open,.ex7-open,.pd8-on"))return;const B=bt.getBoundingClientRect(),w=Math.floor(B.width/2),h=Math.floor(bt.clientHeight/2);if(!w||B.bottom<0||B.top>innerHeight)return;ut=n;const t=n/1000,L=calmo();

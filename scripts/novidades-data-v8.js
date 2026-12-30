@@ -10,10 +10,10 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
-      ["melhor","A Pokédex virou o Pory","O próprio Pory é o aparelho agora: ele fica no topo da ficha, segue você com os olhos e cresce para virar a Pokédex. Também dá para abrir na barra do Explorar."],
+      ["melhor","A Pokédex virou a Porydex","O próprio Pory é o aparelho agora: ele fica no topo da ficha, segue você com os olhos e cresce para virar a Porydex. Também dá para abrir na barra do Explorar."],
       ["melhor","Aba Guia","A aba que se chamava Pokédex agora é Guia. A Enciclopédia continua lá, igual."],
-      ["novo","Pokédex do Pory","O Pory registra cada Pokémon que você vê e captura e dá prêmios por quantidade. Abra pela Central, pelo PC de Pokémon ou pelo Pory no Explorar."],
-      ["melhor","Pokémon extras de cara nova","Os extras agora ficam na Pokédex, em linhas evolutivas. Quem você ainda não viu aparece como ????? até ser encontrado ou liberado com a senha do Mestre."],
+      ["novo","Porydex","O Pory registra cada Pokémon que você vê e captura e dá prêmios por quantidade. Abra pela Central, pelo PC de Pokémon ou pelo Pory no Explorar."],
+      ["melhor","Pokémon extras de cara nova","Os extras agora ficam na Porydex, em linhas evolutivas. Quem você ainda não viu aparece como ????? até ser encontrado ou liberado com a senha do Mestre."],
       ["melhor","Botões do encontro","Batalhar, Poké Ball e Fugir ganharam símbolos novos, maiores e animados."],
       ["novo","Fakemons soltos por aí","Fakemons do Pokédex GM agora aparecem no Explorar, onde dá para capturar, no Desafio Sem Fim e nos times de alguns bots. As evoluções finais continuam guardadas."],
       ["certo","Outrage confunde quem usou","Outrage, Thrash, Petal Dance e Raging Fury não confundem mais o alvo: a Confusion vem em quem usou, no fim da fúria. Beak Blast só queima quem encosta."],
