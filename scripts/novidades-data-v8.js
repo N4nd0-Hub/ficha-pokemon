@@ -10,6 +10,7 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["novo","Formas que mudam sozinhas","Pokémon criados pelo Mestre podem virar outra forma durante a batalha, com tipos, atributos, arte e Ability próprios, quando o gatilho da forma acontece."],
       ["regra","Anular a Ability desfaz o Domínio","Gastro Acid, Core Enforcer e golpes do Mestre que anulam a Ability agora derrubam o Domínio do alvo. Ele volta quando o dono entra em campo de novo."],
       ["certo","Killdrill com Pin Missile","Cada acerto agora sobe o Drill Pressure e já fortalece o acerto seguinte. Com 3 cargas, só um acerto descarrega tudo."],
       ["certo","Troca no meio da rodada","U-turn, Volt Switch, Baton Pass, Emergency Exit, Eject Button e parecidos trocam na hora. Quem entra já recebe o que ainda falta acontecer na rodada."],

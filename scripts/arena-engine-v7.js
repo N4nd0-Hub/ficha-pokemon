@@ -635,7 +635,11 @@
       if(newMax>ms.maxHp){ms.hp+=newMax-ms.maxHp;ms.maxHp=newMax;}
       b.teams[s][idx]=next;side.gim.mega=idx;
       events.push({k:"gimmick",kind:"mega",side:s,idx,mon:from,to:next.name,img:next.img,types:next.types,ability:next.ability,hp:ms.hp,maxHp:ms.maxHp});
-      const A=next.abil;
+      abEntrou(b,s,events);
+    }
+    /* a Ability que chega com a Mega ou com a forma nova também "entra em campo" */
+    function abEntrou(b,s,events){
+      const side=b.sides[s],ms=activeState(b,s),next=activeMon(b,s),A=next.abil;
       ms.twinReady=!!A.twin;
       let said=false;const say=()=>{if(!said){said=true;events.push({k:"ability",side:s,mon:next.name,name:A.name});}};
       if(A.onEnter.weather){say();setWeather(b,A.onEnter.weather.kind,A.onEnter.weather.turns,events,A.name);}
@@ -2120,7 +2124,7 @@
 
     /* dano de um golpe sem passar pelo resto do turno (Future Sight, tombo do Jump Kick) */
     function dano(b,s,move){const h={},o={crit:false,critKind:"",power:Number(move.power)||60,hits:1};return Math.max(1,b.damage==="matrix"?matrixDamage(b,s,move,h,o):damage(b,s,move,h,o));}
-    X=EFX.monta({RULES,rules,rand,d,roll,sum,chance,normT,key,posOf,foesOf,allyOf,upAt,other,baseOf,opp,activeState,activeMon,typesOf,abil,itemOf,useUpItem,addStage,stageTotal,effStat,heal,hurt,giveStatus,canStatus,grounded,isSound,isPunch,checkFaint,benchOf,typeMult1,typeMult,setWeather,setTerrain,useMove,dano,part,soltavel,grudado,marcaHz,poePerigo,tiraPerigos,invokeDomain,endDomain,canEject,boss,marca,emArea,movePriority,applySwitch,forceOut});
+    X=EFX.monta({RULES,rules,rand,d,roll,sum,chance,normT,key,posOf,foesOf,allyOf,upAt,other,baseOf,opp,activeState,activeMon,typesOf,abil,itemOf,useUpItem,addStage,stageTotal,effStat,heal,hurt,giveStatus,canStatus,grounded,isSound,isPunch,checkFaint,benchOf,typeMult1,typeMult,setWeather,setTerrain,useMove,dano,part,soltavel,grudado,marcaHz,poePerigo,tiraPerigos,invokeDomain,endDomain,abEntrou,canEject,boss,marca,emArea,movePriority,applySwitch,forceOut});
     const W=f=>(b,...a)=>{CB=b;return f(b,...a);};
     return {newBattle,reinforce:W(reinforce),aid:W(aid),allied:W(allied),rage:W(rage),submit:W(submit),resolve:W(resolve),recover:W(recover),walkover:W(walkover),canAct:W(canAct),movePriority,activeMon,activeState,view:W(view),stageTotal,effStat:W(effStat),previa:W((b,s,t,m)=>X.previa(b,s,t||other(s),m)),gimmickOptions:W(gimmickOptions),zMoveOk,zPower,zDice,
       posOf,foesOf,allyOf,benchOf:W(benchOf),targetsOf:W(targetsOf),baseOf,

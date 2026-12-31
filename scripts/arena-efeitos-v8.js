@@ -23,7 +23,12 @@
     const LE=node?require("./arena-leitor-v8.js"):root.hhLeitor,feitas=new WeakMap();
     const dyn=(L,golpe)=>{let r=feitas.get(L);if(!r){r=LE?LE.compila(L,E,()=>api,golpe):{};feitas.set(L,r);}return r;};
     /* regra da Ability: a escrita à mão ou a que o leitor montou do texto */
-    const hab=(b,x)=>{const a=abil(b,x);return HAB[key(a.name)]||(a.leitor?.length?dyn(a.leitor):undefined);};
+    const habAb=(b,x)=>{const a=abil(b,x);return HAB[key(a.name)]||(a.leitor?.length?dyn(a.leitor):undefined);};
+    /* gatilhos das formas (Pokédex GM): rodam junto com a Ability, mesmo que ela mude ou seja anulada */
+    const juntas=new WeakMap(),VAZIA={};
+    const formasDe=F=>{let r=juntas.get(F);if(!r){const L=LE?.gatilhosDeForma?.(F)||[];r={H:L.length?LE.compila(L,E,()=>api):null,m:new WeakMap()};juntas.set(F,r);}return r;};
+    const hab=(b,x)=>{const a=habAb(b,x),F=Mo(b,x).formas;if(!F?.length)return a;const r=formasDe(F);if(!r.H)return a;let u=r.m.get(a||VAZIA);
+      if(!u){u={...a};for(const g in r.H){const f=r.H[g],o=a?.[g];if(typeof f==="function")u[g]=(h,c)=>{const v=o?.(h,c);if(!(g==="entra"&&h.b.formando))f(h,c||{});return v;};}r.m.set(a||VAZIA,u);}return u;};
     /* o mesmo para golpes criados pelo GM */
     const doGolpe=(m,g,h,c)=>{const L=m?.fx?.leitor;if(!L?.length||m.zBase)return undefined;const f=dyn(L,{st:String(m.category||"").toLowerCase()==="status"})[g];if(!f)return undefined;h.src=h.nome=m.name;return f(h,{...c,doGolpe:true});};
     let CTX=null;
@@ -58,14 +63,30 @@
     /* Formas alternativas: soma a diferença dos Base Stats e troca tipo e arte */
     const ART="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/";
     function forma(b,x,F,ev){
-      const m=Mo(b,x),q=S(b,x);if((q.forma||"")===F.id||m.mega)return false;
-      const base=q.formaBase||(q.formaBase={stats:{...m.stats},types:m.types,origTypes:m.origTypes,name:m.name,img:m.img||"",maxHp:q.maxHp});
+      const m=Mo(b,x),q=S(b,x);if((q.forma||"")===F.id||m.mega||b.formando>2)return false;
+      const base=q.formaBase||(q.formaBase={stats:{...m.stats},types:m.types,origTypes:m.origTypes,name:m.name,img:m.img||"",maxHp:q.maxHp,ability:m.ability,abilityText:m.abilityText,abil:m.abil});
       const st={...base.stats};if(F.st)for(const k in F.st)st[k]=Number(st[k]||0)+F.st[k];
       const p={stats:st,types:F.tipos||base.types,origTypes:F.tipos||base.origTypes,name:F.id?(F.nome||base.name):base.name,img:F.arte||(F.img?ART+F.img+".png":base.img)};
       if(F.st?.hp){const nm=base.maxHp+F.st.hp;if(nm>q.maxHp)q.hp+=nm-q.maxHp;q.maxHp=nm;}else if(!F.id&&q.maxHp!==base.maxHp){q.maxHp=base.maxHp;q.hp=Math.min(q.hp,q.maxHp);}
+      if(m.tera)p.types=m.types;// Terastalizado continua do Tera Type
+      const ab=novaAb(b,x,F);if(ab)Object.assign(p,ab);
       b.teams[x][b.sides[x].active]={...m,...p};q.forma=F.id;
-      ev.push({k:"gimmick",kind:F.id?"form":"unform",side:x,idx:b.sides[x].active,mon:m.name,to:p.name,img:p.img,types:p.types,ability:m.ability,stats:st,hp:q.hp,maxHp:q.maxHp});if(F.id)roda(b,x,"mudouForma",ev,null,{});return true;
+      ev.push({k:"gimmick",kind:F.id?"form":"unform",side:x,idx:b.sides[x].active,mon:m.name,to:p.name,img:p.img,types:p.types,ability:p.ability||m.ability,stats:st,hp:q.hp,maxHp:q.maxHp});if(F.id)roda(b,x,"mudouForma",ev,null,{});
+      if(ab){const D=b.domain;if(m.abil?.domain&&D&&D.side===x&&D.idx===b.sides[x].active)E.endDomain(b,ev,"mudou de forma");
+        if(F.id){b.formando=(b.formando||0)+1;try{E.abEntrou(b,x,ev);}finally{b.formando--;}}else if(ab.abil.domain)E.invokeDomain(b,x,ab.abil.domain,ev);}
+      return true;
     }
+    /* a Ability da forma. Se um golpe anulou ou trocou a dele, essa mudança fica */
+    function novaAb(b,x,F){
+      const m=Mo(b,x),q=S(b,x),o=q.formaBase;if("ability" in (q.tmp||{})){if(!F.id&&q.formaAb){Object.assign(q.tmp,{ability:o.ability,abilityText:o.abilityText,abil:o.abil});if(q.abOff)q.abOff.antes={ability:o.ability,abilityText:o.abilityText,abil:o.abil};q.formaAb=false;}return null;}
+      if(F.id&&F.ability){if(key(F.ability)===key(m.ability||""))return null;q.formaAb=true;return {ability:F.ability,abilityText:F.abilityText||"",abil:RULES.parseAbility(F.ability,F.abilityText||"")};}
+      if(q.formaAb){q.formaAb=false;return {ability:o.ability,abilityText:o.abilityText,abil:o.abil};}
+      return null;
+    }
+    const formaGm=i=>"gm"+i;
+    /* forma do Pokédex GM pelo número dela na lista do Pokémon */
+    function formaDoGm(b,x,i,ev){const F=Mo(b,x).formas?.[i];return !!F&&forma(b,x,{id:formaGm(i),nome:F.name||"",tipos:F.types?.length?F.types:null,arte:F.img||"",st:F.st||null,ability:F.ability||"",abilityText:F.abilityText||""},ev);}
+    const formaFica=(b,x)=>{const i=/^gm(\d+)$/.exec(S(b,x).forma||"")?.[1];return i!=null&&!!LE?.lerForma?.(Mo(b,x).formas?.[i]?.regras).fica;};
     const peso=(b,x)=>{const m=Mo(b,x),q=S(b,x),n=String(m.species||"").toLowerCase()||key(m.name).replace(/ /g,"-");let w=PESO[n]||PESO[key(m.name).replace(/ /g,"-")]||PESO[n+"-normal"]||60;const ab=key(abil(b,x).name);if(ab==="heavy metal")w*=2;if(ab==="light metal")w/=2;if(itemOf(b,x)&&/float stone/i.test(itemOf(b,x).name))w/=2;return Math.max(.1,w-(q.leve||0));};
     const baga=it=>!!it&&(/berry|berries|baga/i.test(it.name||"")||/-berry$/.test(it.apiName||""));
 
@@ -284,7 +305,7 @@
     const MIRA=new Set("attract|block|mean look|spider web|octolock|embargo|corrosive gas|soak|magic powder|trick-or-treat|forests curse|simple beam|worry seed|gastro acid|entrainment|skill swap|foresight|odor sleuth|miracle eye|telekinesis|spite|torment|heal block|nightmare|tar shot|guard split|power split|speed swap|guard swap|power swap|heart swap|topsy-turvy|psycho shift|venom drench|captivate|strength sap|spicy extract|powder|electrify|quash|purify".split("|").map(x=>key(x)));
     /* o que não é dano indireto para Magic Guard: custo que o próprio golpe cobra */
     const CUSTO=/^(cnf|evade|Substitute|Belly Drum|Shed Tail|Clangorous Soul|Fillet Away|Struggle|Pain Split)$/;
-    const api={HAB,forma,
+    const api={HAB,forma,formaDoGm,
       liga(c){CTX=c;},semTempo:b=>temNo(b,"semTempo"),
       /* mexer nos estágios, no HP, no item e na Ability dos dois (textos do GM) */
       mexe(h,x){
@@ -543,7 +564,7 @@
         roda(b,s,"entra",ev,null,{start});api.estados(b,ev,s);
         if(!start&&!mega)for(const x of posOf(b))if(x!==s&&upAt(b,x)&&!S(b,s).fainted)roda(b,x,baseOf(x)===baseOf(s)?"entrouAli":"entrouInim",ev,{}, {em:s},s);
       },
-      sai(b,s,ev){const q=S(b,s);if(!q.fainted)roda(b,s,"sai",ev,null,{});desfaz(b,s);if(q.forma&&q.formaBase&&!HAB[key(Mo(b,s).ability||"")]?.guardaForma){const m=Mo(b,s),f=q.formaBase;b.teams[s][b.sides[s].active]={...m,stats:f.stats,types:f.types,origTypes:f.origTypes,name:f.name,img:f.img};q.forma="";}},
+      sai(b,s,ev){const q=S(b,s);if(!q.fainted)roda(b,s,"sai",ev,null,{});desfaz(b,s);if(q.forma&&q.formaBase&&!HAB[key(Mo(b,s).ability||"")]?.guardaForma&&!formaFica(b,s)){const m=Mo(b,s),f=q.formaBase;b.teams[s][b.sides[s].active]={...m,stats:f.stats,types:m.tera?m.types:f.types,origTypes:f.origTypes,name:f.name,img:f.img,...(q.formaAb?{ability:f.ability,abilityText:f.abilityText,abil:f.abil}:{})};q.forma="";q.formaAb=false;if(q.maxHp!==f.maxHp){q.maxHp=f.maxHp;q.hp=Math.min(q.hp,q.maxHp);}q.formaBase=null;}},
       /* tudo que some ao sair de campo */
       zera(q){for(const k of ["amor","preso","aperto","anel","musgo","casca","biorelay","contT","raiz","semSaida","semSom","semCura","salgado","xarope","raiva","exposto","tormento","selo","embargo","visto","mira","teleci","ima","foco","rancor","pesadelo","alcatrao","estoque","furia","carregado","transformado","emprestado","derrubado","antesFalha","ultK","hv","ht","semSecAgora","critAgora","multAgora","golpeK","perfura","furaX","hitNo","bide","segurou","comGas","pesou","firmeza","resid","corteX","corr","tc","farol","apito","mumia","abVolta"])if(k in q)q[k]=null;},
       pesaItem(b,s){return b.campo?.magic>0||S(b,s).embargo>0||key(Mo(b,s).abil?.name||"")==="klutz"||foesOf(b,s).some(x=>upAt(b,x)&&hab(b,x)?.travaItem);},

@@ -350,8 +350,11 @@
     return {name:f.name,img,types:(f.types||[]).map(normalizeTypeName).filter(Boolean),trigger:{weather:T.weather||[],items:T.items||[],ability:!!T.ability,hpBelow:T.hpBelow||null}};
   }
   /* "ativa sua outra forma" no texto da Ability: a primeira forma da espécie no Pokédex GM que não seja Mega */
+  const especieGm=p0=>{const api=p0.apiData||{},id=api.gmCatalogId||String(api.integratedSpeciesId||"").replace(/^gm-/,"").split(":")[0];return id&&window.HH_GM_CATALOG_BRIDGE?.find?.("gm-"+id);};
+  /* formas com gatilho próprio, escrito pelo Mestre nas regras da forma. Quem já é uma forma na ficha não tem outra */
+  async function formasDe(p0){if(p0.apiData?.gmCatalogFormId)return [];const L=window.hhFormasGm?.(especieGm(p0))||[];return Promise.all(L.map(async f=>{let img=f.img;try{img=await compactImage(f.img);}catch(e){}return {...f,types:f.types.map(normalizeTypeName).filter(Boolean),img};}));}
   async function outraFormaDe(p0){
-    if(!/forma/i.test(p0.abilityText||""))return null;const api=p0.apiData||{},id=api.gmCatalogId||String(api.integratedSpeciesId||"").replace(/^gm-/,"").split(":")[0],s=id&&window.HH_GM_CATALOG_BRIDGE?.find?.("gm-"+id),f=window.hhOutraForma?.(s);if(!f)return null;
+    if(!/forma/i.test(p0.abilityText||""))return null;const s=especieGm(p0),f=window.hhOutraForma?.(s);if(!f)return null;
     let img="";try{img=await compactImage(f.img);}catch(e){img=f.img;}return {...f,img};
   }
   async function buildTeam(limit){
@@ -378,7 +381,7 @@
       out.push({name:p.name||"Pokémon",level:Number(p.level||1),types:[normalizeTypeName(p.type1),normalizeTypeName(p.type2)].filter(Boolean),
         stats:{hp:Number(p.stats?.hp||0),atk:Number(p.stats?.atk||0),def:Number(p.stats?.def||0),spa:Number(p.stats?.spa||0),spd:Number(p.stats?.spd||0),spe:Number(p.stats?.spe||0)},
         maxHp:Math.max(1,Number(p.maxHp||p.stats?.hp||1)),ability:p.abilityName||"",abilityText:String(p.abilityText||"").slice(0,900),img:await compactImage(p===p0?displayPokemonImage(p,{form:false}):(p.imageUrl||displayPokemonImage(p0,{form:false}))),
-        trigForm:await trigFormOf(p0),outraForma:await outraFormaDe(p),
+        trigForm:await trigFormOf(p0),outraForma:await outraFormaDe(p),formas:await formasDe(p0),
         fid:String(p0.id),bond:Number(p0.happiness||0),natMinus:String(p0.natureMinus||""),gimmick,item:heldItemOf(p0),species:String(p0.apiData?.speciesName||p0.apiData?.pokemonName||""),dk:window.hhPorydex?.chave(p0)||"",
         moves:moves.length?moves:[{name:"Struggle",type:"Normal",category:"Physical",power:50,accuracy:null,desc:"Sem golpes ativos na ficha."}]});
     }

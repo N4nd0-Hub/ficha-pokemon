@@ -28,7 +28,7 @@
     const p=distribui(m,level),stats=soma(m.baseStats,p),types=(m.types||[]).map(T).filter(Boolean);
     const megas=(m.megas||[]).map(f=>{const st=soma(f.baseStats,p);return {name:f.name,types:(f.types||[]).map(T).filter(Boolean),stats:st,maxHp:st.hp,ability:f.ability||"",abilityText:String(f.abilityText||"").slice(0,900),img:f.img||m.img||""};});
     const moves=(m.moves||[]).filter(x=>x?.name).slice(0,5).map(golpe);
-    return {name:m.name||"Fakemon",level,types:types.length?types:["Normal"],stats,maxHp:stats.hp,ability:m.ability||"",abilityText:String(m.abilityText||(m.ability?A().abil(m.ability):"")||"").slice(0,900),img:m.img||"",fid:"s"+(++ordem),bond:0,trigForm:null,...(m.outraForma?{outraForma:{...m.outraForma,types:(m.outraForma.types||[]).map(T).filter(Boolean)}}:{}),
+    return {name:m.name||"Fakemon",level,types:types.length?types:["Normal"],stats,maxHp:stats.hp,ability:m.ability||"",abilityText:String(m.abilityText||(m.ability?A().abil(m.ability):"")||"").slice(0,900),img:m.img||"",fid:"s"+(++ordem),bond:0,trigForm:null,...(m.formas?.length?{formas:m.formas.map(f=>({...f,types:(f.types||[]).map(T).filter(Boolean)}))}:{}),...(m.outraForma?{outraForma:{...m.outraForma,types:(m.outraForma.types||[]).map(T).filter(Boolean)}}:{}),
       gimmick:{megaForms:megas,teraType:T(m.tera)||types[0]||"Normal",crest:null},item:m.item?A().item(m.item)||{name:m.item,apiName:"",description:"",automation:null}:null,species:m.species||"",moves:moves.length?moves:[{name:"Struggle",type:"Normal",category:"Physical",power:50,accuracy:null,desc:""}]};
   }
   const times=async o=>Promise.all([Promise.all(o.eu.map(monta)),Promise.all(o.foe.map(monta))]);

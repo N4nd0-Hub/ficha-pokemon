@@ -51,11 +51,15 @@
   }
   /* a "outra forma" de uma espécie do GM: a primeira que não é Mega, com a diferença de Base Stats */
   function outraForma(s){const f=(s?.forms||[]).find(x=>!/mega|primal|shiny|gigantamax/.test(x.formType||x.kind||""));if(!f)return null;const st={};for(const k in f.baseStats||{}){const d=Number(f.baseStats[k]||0)-Number(s.baseStats?.[k]||0);if(d)st[k]=d;}return {name:f.name,types:[...(f.types||[])],img:f.image?.dataUrl||"",...(Object.keys(st).length?{st}:{})};}
-  root.hhOutraForma=outraForma;
+  /* formas com gatilho escrito nas regras ("Quando o HP cai para metade ou menos, vira esta forma."), prontas para a luta */
+  const TEM_G=/\b(?:n?esta|n?essa) forma\b|\bforma normal\b|\b(?:time|equipe|aliados)\b.*derrotad/i;
+  function formasGm(s){const LE=typeof module!=="undefined"&&module.exports?require("./arena-leitor-v8.js"):root.hhLeitor;if(!LE?.lerForma)return [];
+    return (s?.forms||[]).filter(f=>!/mega|primal|shiny|gigantamax/.test(f.formType||f.kind||"")).map(f=>{const regras=[].concat(f.specialRules||[]).join(" ").slice(0,900);if(!TEM_G.test(regras)||!LE.lerForma(regras).regras.length)return null;const u=outraForma({baseStats:s.baseStats,forms:[f]}),a=f.ability||{};return {...u,ability:a.name||"",abilityText:String(a.description||"").slice(0,900),regras};}).filter(Boolean);}
+  root.hhOutraForma=outraForma;root.hhFormasGm=formasGm;
   /* dados no formato de makeCustom (arena-survival-v7.js) */
   function dados(a,level,rnd=Math.random){const s=a.s,H=(s.abilities||[]).filter(x=>x.name),h=H[Math.floor(rnd()*H.length)]||{name:"",description:""},b=s.baseStats,fis=b.atk>=b.spa,E=b.hp+b.def+b.spd>b.atk+b.spa+b.spe+40?"tank":b.spe>=95?"speedy":fis?b.spe<60?"bruiser":"attacker":"special";
     return {name:s.name,types:[...s.types],base:{...b},ability:h.name,abilityText:String(h.description||"").slice(0,900),img:s.image?.dataUrl||"",build:E,nature:"",um:golpes(s,level,rnd)};}
-  async function monta(a,level,bonus=0,opt=null){const f=await root.hhArenaSurvival.makeCustom(dados(a,level),level,bonus,null,opt);const of=/forma/i.test(f.abilityText||"")?outraForma(a.s):null;return {...f,...(of?{outraForma:of}:{}),gmId:"gm-"+a.id,rarity:RAR[a.raridade].r,special:""};}
+  async function monta(a,level,bonus=0,opt=null){const f=await root.hhArenaSurvival.makeCustom(dados(a,level),level,bonus,null,opt);const of=/forma/i.test(f.abilityText||"")?outraForma(a.s):null,fs=formasGm(a.s);return {...f,...(of?{outraForma:of}:{}),...(fs.length?{formas:fs}:{}),gmId:"gm-"+a.id,rarity:RAR[a.raridade].r,special:""};}
 
   /* ---------- no site: catálogo + ajustes do Mestre ---------- */
   const API="https://eoteckuikfmhfmkbbndc.supabase.co/rest/v1/",PUB="sb_publishable_a7zlErG9omVgrP_W9MK-4w_yjvP3Qd8",GUARDA="hh-fakemon-solto";let conf=null,lido=0,indo=null;
@@ -74,6 +78,6 @@
     try{const [ch,min]=BOT[d]||BOT[1];if(rnd()>=ch)return foes;const L=(await pool({local:"bots",level})).filter(x=>x.a.bst>=min&&foes.some((f,i)=>i>=fixos&&f.types.some(t=>x.a.s.types.includes(t))));const a=sorteia(L,rnd,true);if(!a)return foes;
       const I=foes.map((f,i)=>i).filter(i=>i>=fixos&&foes[i].types.some(t=>a.s.types.includes(t))),i=I[Math.floor(rnd()*I.length)],n=[...foes];n[i]=await monta(a,level,bonus,foes[i].item?{item:foes[i].item}:null);return n;}catch(e){console.warn("Fakemon solto:",e);return foes;}
   }
-  const api={RAR,LOCAIS,TETO,limpa,avalia,lista,sorteia,golpes,dados,outraForma,encontro,noTime,carrega,bst};root.hhFakemonSolto=api;if(typeof module!=="undefined"&&module.exports)module.exports=api;
+  const api={RAR,LOCAIS,TETO,limpa,avalia,lista,sorteia,golpes,dados,outraForma,formasGm,encontro,noTime,carrega,bst};root.hhFakemonSolto=api;if(typeof module!=="undefined"&&module.exports)module.exports=api;
   if(root.document&&!root.POKEDEX_GM_MOVES)root.setTimeout(carrega,6000);
 })(typeof window!=="undefined"?window:globalThis);
