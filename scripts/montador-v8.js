@@ -125,6 +125,21 @@
   const G={ability:ABILITY,golpe:GOLPE};
   const inicial=e=>{const v={};for(const [k,c] of Object.entries(e.p))v[k]=CAMPOS[c].v;return v;};
   const texto=(tipo,e,v,o)=>e.ef?(tipo==="golpe"?fraseG:frase)(e,v,o):e.t(v);
-  const api={GRUPOS:G,CAMPOS,QUANDO,SE,LIM,SEG,inicial,texto,aceitaChance};
+ /* Formas: quando o Pokémon vira a forma e quando volta. A frase vai nas regras da forma, e a batalha lê (lerForma, no leitor) */
+  const FORMA=(()=>{
+    const enq=[["Durante {clima4}","Sob clima…"],["Durante {terr}","Sob Terrain…"],["Enquanto estiver com metade do HP ou menos","Metade do HP ou menos"],["Enquanto estiver com 1/4 ou menos do HP","1/4 do HP ou menos"],["Enquanto estiver com mais da metade do HP","Mais da metade do HP"],["Enquanto estiver com o HP cheio","HP cheio"],["Enquanto for o último Pokémon de pé","Último de pé no time"],["Enquanto tiver um aliado em campo","Com aliado em campo"],["Enquanto estiver com um status","Com algum status"],["Enquanto estiver segurando {item}","Segurando o item…"],["Enquanto estiver sem item","Sem item"]];
+    const L=enq.map(([v,n])=>({v,n,g:"Enquanto durar",enq:1}));
+    L.push(...[["No {turno}º turno em campo","Turno em campo…","Entrada e turno"],["Antes de usar um golpe de dano","Antes de usar golpe de dano","Quando ataca"],["Antes de usar um golpe de status","Antes de usar golpe de status","Quando ataca"],["Quando usa o golpe {golpe}","Usa o golpe…","Quando ataca"],["Antes de usar o golpe {golpe}","Antes de usar o golpe…","Quando ataca"]].map(([v,n,g])=>({v,n,g})));
+    for(const q of QUANDO)if(q.g!=="Enquanto durar"&&!/^(Ao sair de campo|Quando é derrotado|Quando alguém é derrotado)$/.test(q.v))L.push({v:q.v,n:q.n,g:q.g});
+    const ord=[...new Set(L.map(x=>x.g))];L.sort((a,b)=>ord.indexOf(a.g)-ord.indexOf(b.g));
+    const CAMPO={tipo:{n:"Tipo",v:"Fire",op:CAMPOS.tipo.op},clima4:{n:"Clima",v:"Sunny Day",op:["Sunny Day","Rain Dance","Sandstorm","Hail","Snow"].map(x=>({v:x,n:x}))},terr:{n:"Terrain",v:"Electric Terrain",op:["Electric Terrain","Grassy Terrain","Psychic Terrain","Misty Terrain"].map(x=>({v:x,n:x}))},turno:{n:"Turno",v:"2",op:["2","3","4","5"].map(x=>({v:x,n:x+"º"}))},golpe:{n:"Golpe",v:"",livre:1},item:{n:"Item",v:"",livre:1}};
+    for(const x of L)x.campo=/\{(\w+)\}/.exec(x.v)?.[1]||"";
+    const MODO=[{v:"vira",n:"Vira esta forma"},{v:"alterna",n:"Alterna entre as duas"},{v:"volta",n:"Volta ao normal"}],FICA="Continua nesta forma mesmo saindo de campo.";
+    /* o={q,modo,x: valor do campo,ch,lim} */
+    function frase(o){const q=L.find(x=>x.v===o.q)||L[0],x=String(o.x||CAMPO[q.campo]?.v||"").trim();if(q.campo&&!x)return "";const s=q.campo?q.v.replace(`{${q.campo}}`,x):q.v;if(q.enq)return s+", fica nesta forma.";
+      const ch=Number(o.ch)||0,f={vira:["vira esta forma","virar esta forma"],volta:["volta à forma normal","voltar à forma normal"],alterna:["alterna entre a forma normal e esta","alternar entre a forma normal e esta"]}[o.modo]||["vira esta forma","virar esta forma"];return `${s}, ${ch?`tem ${ch}% de chance de ${f[1]}`:f[0]}${o.lim?`, ${o.lim}`:""}.`;}
+    return {L,CAMPO,MODO,FICA,frase};
+  })();
+  const api={FORMA,GRUPOS:G,CAMPOS,QUANDO,SE,LIM,SEG,inicial,texto,aceitaChance};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.hhMontador=api;
 })(typeof window!=="undefined"?window:globalThis);
