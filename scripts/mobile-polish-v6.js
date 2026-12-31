@@ -49,8 +49,8 @@
       }).join("")+`<button type="button" class="mp-mon mp-more" data-mp-drawer aria-label="Abrir time e PC"><span class="mp-pic"><i>☰</i></span><b>PC</b><small>${state.pokemon.length}</small></button>`;
       // Mostra o Pokémon atual sem rolar a página (só a fileira, e só se estiver fora da vista).
       const on=bar.querySelector(".mp-mon.on");
-      if(on){
-        const left=on.offsetLeft-bar.offsetLeft,right=left+on.offsetWidth;
+      if(on&&bar._foi!==on.dataset.mpId&&matchMedia("(max-width:1100px)").matches){
+        bar._foi=on.dataset.mpId;const left=on.offsetLeft-bar.offsetLeft,right=left+on.offsetWidth;
         if(left<bar.scrollLeft||right>bar.scrollLeft+bar.clientWidth)bar.scrollLeft=Math.max(0,left-(bar.clientWidth-on.offsetWidth)/2);
       }
     }

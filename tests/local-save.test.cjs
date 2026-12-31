@@ -142,3 +142,14 @@ test('uma aba com a versão antiga continua recuperável sem sobrescrever o novo
   const stored=await raw(x.indexedDB,tx=>{const r=tx.objectStore('heads').get('current');return ()=>r.result;});assert(stored.json.includes('Nova versão'));
   const b=x.engine();assert.equal((await b.boot(fixture())).state.pokemon[0].name,'Nova versão');
 });
+
+test('Salvar por partes grava o mesmo texto que a gravação inteira, com e sem artes repetidas',async()=>{
+  const fonte=require('node:fs').readFileSync(require('node:path').join(__dirname,'../scripts/local-save-v5.js'),'utf8');
+  const ini=fonte.indexOf('function encode('),fim=fonte.indexOf('function makeRecord');
+  const mk=new Function('valid','problem','imageId','ASSET','knownAssets','digest','let partes=new Map();'+fonte.slice(ini,fim)+';return encode;');
+  const id=v=>'image-'+v.length+v.slice(-3),enc=mk(()=>true,Error,id,'__hhSaveImage',new Set(),s=>s.length);
+  const A='data:image/png;base64,AAA',B='data:image/webp;base64,BBBB',s={x:undefined,pokemon:[{id:'a',imageUrl:A,h:[{snap:{imageUrl:B}}]},{id:'b',imageUrl:A},{id:'c',n:'é "x"'}],trainer:{photo:B,f:null},f(){}};
+  const velho=v=>JSON.stringify(v,(_,i)=>typeof i==='string'&&/^data:image\//i.test(i)?{__hhSaveImage:id(i)}:i);
+  for(let i=0;i<3;i++){s.pokemon[1].hp=i;const e=enc(s.pokemon.length?s:s);require('node:assert').equal(e.json,velho(s));require('node:assert').deepEqual([...e.assets.keys()].sort(),[id(A),id(B)].sort());}
+  s.trainer.photo='';s.pokemon[0].h=[];require('node:assert').deepEqual([...enc(s).assets.keys()],[id(A)]);
+});

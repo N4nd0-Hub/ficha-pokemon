@@ -74,7 +74,9 @@
     imgCache.set(k,out);return out;
   }
   async function cloudSheet(){
-    const s=JSON.parse(JSON.stringify(state));
+    return encolhe(JSON.parse(JSON.stringify(state)));
+  }
+  async function encolhe(s){
     for(const list of [s.pokemon||[],s.speciesBank||[]])
       for(const p of list){if(p&&typeof p.imageUrl==="string")p.imageUrl=await shrink(p.imageUrl);
         if(p?.gimmicks?.mega?.snapshot?.imageUrl)p.gimmicks.mega.snapshot.imageUrl=await shrink(p.gimmicks.mega.snapshot.imageUrl);
@@ -138,17 +140,28 @@
   }
 
   /* ---------- envio ---------- */
-  function markDirty(){if(!joined())return;dirty=true;paintBtn();clearTimeout(pushTimer);pushTimer=setTimeout(push,6000);}
+  function markDirty(){if(!joined())return;dirty=true;paintBtn();clearTimeout(pushTimer);pushTimer=setTimeout(push,Math.max(6000,ultimo+12000-Date.now()));}
+  /* base: o que a nuvem já tem, em partes, e a versão que ela respondeu */
+  let base=null,ultimo=0,falhas=0;
   async function push(force=false){
     if(!joined()||pushing||(!dirty&&!force))return;
     pushing=true;dirty=false;paintBtn();
     try{
       const sum=summary(),events=diff(M.lastSum,sum);
-      const sheet=await cloudSheet();
-      await prpc("hh_player_push",{p_sheet:sheet,p_summary:sum,p_events:events});
+      const FP=window.hhFichaParcial,agora=FP.corta(state),m=FP.muda(base,agora);let resp=null;
+      if(m?.nada)resp=await prpc("hh_player_push",{p_sheet:null,p_summary:sum,p_events:events});
+      else if(m){
+        const mons=Object.values(m.mons);await encolhe({pokemon:mons,speciesBank:m.top.speciesBank});
+        resp=await prpc("hh_player_patch",{p_rev:base.rev,p_top:m.top,p_del:m.del,p_mons:m.mons,p_order:m.ordem,p_summary:sum,p_events:events});
+        if(resp?.full)resp=null;
+      }
+      if(!resp){base=null;resp=await prpc("hh_player_push",{p_sheet:agora.ok?await encolhe(FP.junta(agora)):await cloudSheet(),p_summary:sum,p_events:events});}
+      base=resp?.rev!=null?{...agora,rev:resp.rev}:null;falhas=0;
       M.lastSum=sum;M.lastSync=lastSync=Date.now();syncErr="";store(M);
-    }catch(e){syncErr=e.message||"Falha ao enviar";dirty=true;if(/inválida/i.test(syncErr))syncErr="Você foi removido da mesa ou o código pessoal mudou. Entre de novo pela aba Outro aparelho.";}
-    pushing=false;paintBtn();if(ui.open)render();
+    }catch(e){syncErr=e.message||"Falha ao enviar";dirty=true;if(/inválida/i.test(syncErr))syncErr="Você foi removido da mesa ou o código pessoal mudou. Entre de novo pela aba Outro aparelho.";
+      /* tenta de novo sozinho, cada vez com mais espaço */
+      falhas++;clearTimeout(pushTimer);pushTimer=setTimeout(push,Math.min(300000,15000*2**(falhas-1)));}
+    ultimo=Date.now();pushing=false;paintBtn();if(ui.open)render();
   }
 
   /* ---------- entregas do Mestre ---------- */
