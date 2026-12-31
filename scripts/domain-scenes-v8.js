@@ -444,15 +444,17 @@
     // selo do dono, girando
     if(dono){for(let k=0;k<2;k++)aro(g,luz,x,y,rx*(k?.5:.94),ry*(k?.48:.9),1.6,(k?-1:1)*t*.5,k?3:4);const n=8;for(let i=0;i<n;i++){const a=i/n*T2+t*.5,b=a+T2*3/8;fio(g,luz,x+cos(a)*rx*.7,y+sin(a)*ry*.68,x+cos(b)*rx*.7,y+sin(b)*ry*.68);}const u=t*.7%1;al(g,1-u);aro(g,luz,x,y,rx*(.95+u*.5),ry*(.95+u*.5),1);al(g,1);}}
 
+  /* junta os quadradinhos e entrega de uma vez (pixel-tela-v8.js) */
+  const tela=g=>window.hhTela?window.hhTela(g):g;
   const cache=new Map();
-  function fundo(kind,W,H){const k=kind+W+"x"+H;let c=cache.get(k);if(!c){c=document.createElement("canvas");c.width=W;c.height=H;D[kind].fixo(c.getContext("2d"),W,H,rnd(kind.length*97+kind.charCodeAt(0)));if(cache.size>5)cache.delete(cache.keys().next().value);cache.set(k,c);}return c;}
+  function fundo(kind,W,H){const k=kind+W+"x"+H;let c=cache.get(k);if(!c){c=document.createElement("canvas");c.width=W;c.height=H;const x=tela(c.getContext("2d"));D[kind].fixo(x,W,H,rnd(kind.length*97+kind.charCodeAt(0)));x.solta?.();if(cache.size>5)cache.delete(cache.keys().next().value);cache.set(k,c);}return c;}
   window.hhDominioCena={
     tem:k=>!!D[k],tipos:Object.keys(D),
     /* a: quanto do mundo já abriu, de 0 a 1 */
-    atras(g,kind,W,H,t,side,geo,a){const d=D[kind];g.clearRect(0,0,W,H);if(!d||a<=0)return;const p=geo[side].plat,cx=p.x+p.w/2,cy=p.y+p.h*.4;g.save();
+    atras(g,kind,W,H,t,side,geo,a){g=tela(g);const d=D[kind];g.clearRect(0,0,W,H);if(!d||a<=0)return;const p=geo[side].plat,cx=p.x+p.w/2,cy=p.y+p.h*.4;g.save();
       if(a<1){const R=a*hypot(W,H)*1.05,b=4;g.beginPath();for(let y=0;y<H;y+=b){const dy=(y-cy)*1.25,w=sqrt(max(0,R*R-dy*dy));if(!w)continue;const j=sin(y*1.9+t*30)*R*.05+((y*7)%3)*b;g.rect(round((cx-w-j)/b)*b,y,round((w*2+j*2)/b)*b,b);}g.clip();}
       g.drawImage(fundo(kind,W,H),0,0);d.vivo(g,W,H,t,geo);g.globalAlpha=1;for(const s of ["foe","me"])plataforma(g,geo[s].plat,d.plat,t,s===side,d.ini);g.restore();g.globalAlpha=1;
       if(a<1){const R=a*hypot(W,H)*1.05;for(let i=0;i<110;i++){const k=i/110*T2,j=((i*37)%9)-4;q(g,i%3?d.ini:"#ffffff",cx+cos(k)*(R+j),cy+sin(k)*(R+j)*.8,2+i%3,2);}}},
-    frente(g,kind,W,H,t,side,geo,a){const d=D[kind];if(!d||a<.75)return;g.save();if(a<1){const s=(1-a)*4;g.translate(0,round(H*.35*s));}d.frente(g,W,H,t,side,geo);g.restore();g.globalAlpha=1;}
+    frente(g,kind,W,H,t,side,geo,a){g=tela(g);const d=D[kind];if(!d||a<.75)return;g.save();if(a<1){const s=(1-a)*4;g.translate(0,round(H*.35*s));}d.frente(g,W,H,t,side,geo);g.restore();g.globalAlpha=1;}
   };
 })();

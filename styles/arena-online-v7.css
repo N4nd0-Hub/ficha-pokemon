@@ -1193,3 +1193,13 @@ html[data-theme-skin] .ar7{background:var(--sk-body,var(--bg,#121316))}
 }
 .ar11-prize .ar11-skip{min-height:44px;margin:10px auto 2px}
 .ar7-moves .ar9-spread{align-self:flex-start;justify-self:start;width:auto;margin:2px 0 1px;font-size:9px}
+
+/* Na luta, o fundo da página fica parado: deslizar um desenho do tamanho da tela travava PC sem placa de vídeo.
+   Nuvens e balanço andam em passos, como o resto da pixel art. */
+.ar7.em-luta::before{animation:none}
+.ar7-field[data-scene] .ar7-fx::before,.ar7-field[data-scene] .ar7-fx::after{animation-timing-function:steps(240)}
+/* Com a Aventura, o mapa ou o Sítio cobrindo a tela, a ficha atrás para: ninguém vê e pesava em cada quadro */
+body:is(.ar7-open,.ex7-open,.st8-open)::before,body:is(.ar7-open,.ex7-open,.st8-open)::after{display:none!important}
+body:is(.ar7-open,.ex7-open,.st8-open)>:is(.topbar,.app,.cl-cursor,.mobile-bottom-nav),
+body:is(.ar7-open,.ex7-open,.st8-open)>:is(.topbar,.app,.cl-cursor,.mobile-bottom-nav) :is(*,*::before,*::after){animation-play-state:paused!important}
+body:is(.ar7-open,.ex7-open,.st8-open)>.cl-cursor{display:none!important}

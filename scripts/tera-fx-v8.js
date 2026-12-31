@@ -145,7 +145,7 @@
     // a cena e a crista usam o mesmo tamanho de pixel
     const cw=cr?.width||fit.width*.36,ps=Math.max(2,Math.min(4,Math.round(cw/42)||2));
     const cv=document.createElement("canvas");cv.className="tera8-cv";cv.setAttribute("aria-hidden","true");cv.width=Math.ceil(sr.width/ps);cv.height=Math.ceil(sr.height/ps);
-    const c=cv.getContext("2d");c.imageSmoothingEnabled=false;stage.appendChild(cv);
+    const c=window.hhTela?window.hhTela(cv.getContext("2d")):cv.getContext("2d");c.imageSmoothingEnabled=false;stage.appendChild(cv);
     const W=cv.width,H=cv.height,b={x:(fit.left-sr.left)/ps,y:(fit.top-sr.top)/ps,w:fit.width/ps,h:fit.height/ps},cx=b.x+b.w/2,foot=b.y+b.h*.96,mid=b.y+b.h*.52;
     const k={x:cr?(cr.left-sr.left)/ps:cx-21,y:cr?(cr.top-sr.top)/ps:b.y-20,s:cw/ps};
     const [gx,gy]=cell(type),RX=b.w*.52;
