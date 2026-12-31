@@ -12,22 +12,22 @@
   const D=document,esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),sfx=n=>{try{window.hhClassicSfx?.[n]?.();}catch(e){}},diz=t=>{try{showToast(t);}catch(e){}};
   const ART=id=>`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`,ITEM=s=>`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${s}.png`,API="https://pokeapi.co/api/v2/";
   const B=()=>window.HH_GM_CATALOG_BRIDGE,cat=()=>{try{return B()?.getCatalog()||[];}catch(e){return [];}},T=()=>state.trainer=state.trainer||{},reg=()=>R.registro(T()),gema=(t,s)=>window.hhPainel?.gema(t,s)||"",br=n=>"₽ "+Number(n).toLocaleString("pt-BR");
-  const T18=["Normal","Fire","Water","Electric","Grass","Ice","Fighting","Poison","Ground","Flying","Psychic","Bug","Rock","Ghost","Dragon","Dark","Steel","Fairy"],GENS=[["Kanto",1,151],["Johto",152,251],["Hoenn",252,386],["Sinnoh",387,493],["Unova",494,649],["Kalos",650,721],["Alola",722,809],["Galar",810,905],["Paldea",906,1025],["Elysius",0,0]];
+  const T18=["Normal","Fire","Water","Electric","Grass","Ice","Fighting","Poison","Ground","Flying","Psychic","Bug","Rock","Ghost","Dragon","Dark","Steel","Fairy"],GENS=[["Kanto",1,151],["Johto",152,251],["Hoenn",252,386],["Sinnoh",387,493],["Unova",494,649],["Kalos",650,721],["Alola",722,809],["Galar",810,905],["Hisui",0,0],["Paldea",906,1025],["Outras formas",0,0],["Elysius",0,0]],FM=window.hhFormas;
   const ST=[["hp","HP"],["atk","Attack"],["def","Defense"],["spa","Sp. Atk"],["spd","Sp. Def"],["spe","Speed"]],SAPI={hp:"hp",attack:"atk",defense:"def","special-attack":"spa","special-defense":"spd",speed:"spe"},nome=n=>String(n||"").split("-").map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(" ");
   const COR={Normal:"#a8a77a",Fire:"#ee8130",Water:"#6390f0",Electric:"#e8c020",Grass:"#62b444",Ice:"#6cc0c4",Fighting:"#d0403a",Poison:"#a33ea1",Ground:"#c89a4c",Flying:"#8f7cf0",Psychic:"#f95587",Bug:"#90a01a",Rock:"#a08a34",Ghost:"#7d60a8",Dragon:"#6f35fc",Dark:"#7c604e",Steel:"#8a8ab0",Fairy:"#d6709c"};
   const lite=()=>D.documentElement.classList.contains("hh-lite")||!!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
 
   /* ---------- registro ---------- */
-  let L=[],I={id:{},nome:{}},tem=new Map(),lista=null;
-  function carrega(){return lista=lista||fetch("assets/pokemon-list.json?v=1").then(r=>r.json()).then(x=>{L=x.filter(q=>q[3]&&q[0]<=R.TOTAL).map(q=>({k:String(q[2]),num:q[2],nome:nome(q[1]),tipos:(String(q[4]).match(/\d\d/g)||[]).map(n=>T18[+n]),img:ART(q[0])}));tem=new Map(L.map(q=>[q.k,q]));I=R.indice(x);confere();pinta();}).catch(()=>{lista=null;});}
-  const chave=m=>R.chave(m,cat(),I);
+  let L=[],LF=[],I={id:{},nome:{}},tem=new Map(),lista=null;
+  function carrega(){return lista=lista||fetch("assets/pokemon-list.json?v=1").then(r=>r.json()).then(x=>{L=x.filter(q=>q[3]&&q[0]<=R.TOTAL).map(q=>({k:String(q[2]),num:q[2],nome:nome(q[1]),tipos:(String(q[4]).match(/\d\d/g)||[]).map(n=>T18[+n]),img:ART(q[0])}));LF=(FM?.LISTA||[]).map(q=>({k:"f"+q.id,num:q.dex,nome:nome(q.api),tipos:q.tipos,img:ART(q.id),rg:q.rg}));tem=new Map([...L,...LF].map(q=>[q.k,q]));I=R.indice(x);confere();pinta();}).catch(()=>{lista=null;});}
+  const chave=m=>R.chave(m,cat(),I),chaveF=m=>R.chaveForma(m),duas=(m,f)=>{let n="";for(const k of [chave(m),chaveF(m)])if(k&&f(T(),k))n=k;return n;};
   let salva=0;const guarda=()=>{try{D.dispatchEvent(new Event("hh-dex-muda"));}catch(e){}clearTimeout(salva);salva=setTimeout(()=>{try{saveState();}catch(e){}},400);};
   const rot=k=>k[0]==="g"?cat().find(s=>R.chaveGm(s)===k)?.name||"":tem.get(k)?.nome||"";
   function novidade(k,pegou){guarda();const n=R.premios(T()).some(t=>t.L.some(p=>p.pode&&p.q===t.tem));aviso(rot(k),pegou?"capturado":"visto",n);pinta();}
   const FILA=[];
   const pronto=f=>{if(L.length)return f();FILA.length<60&&FILA.push(f);carrega().then(()=>FILA.splice(0).forEach(q=>q()));};
-  function viu(m){if(!m)return;pronto(()=>{const k=chave(m);if(R.viu(T(),k))novidade(k);});}
-  function pegou(p){if(!p)return;delete p.dexManual;pronto(()=>{const k=chave(p);if(R.pegou(T(),k))novidade(k,1);});}
+  function viu(m){if(!m)return;pronto(()=>{const k=duas(m,R.viu);if(k)novidade(k);});}
+  function pegou(p){if(!p)return;delete p.dexManual;pronto(()=>{const k=duas(p,R.pegou);if(k)novidade(k,1);});}
   /* quem está em campo na Arena; os meus deixam de ser "feito à mão" */
   let ultimo="";
   function campo(s,meu=""){
@@ -36,7 +36,7 @@
     for(const [l,m] of q){if(meu&&l.startsWith(meu)){const p=(state.pokemon||[]).find(z=>String(z.id)===String(m.fid));if(p?.dexManual)pegou(p);}else viu(m);}
   }
   let sinal="";
-  function confere(){if(!L.length||typeof state==="undefined")return;const M=state.pokemon||[],s=(T().name||"")+M.map(p=>p.id+p.name+(p.apiData?.pokemonId||p.apiData?.gmCatalogId||"")+(p.dexManual||"")).join()+cat().length;if(s===sinal)return;sinal=s;if(R.confere(T(),M,chave)){guarda();pinta();}}
+  function confere(){if(!L.length||typeof state==="undefined")return;const M=state.pokemon||[],s=(T().name||"")+M.map(p=>p.id+p.name+(p.apiData?.pokemonId||p.apiData?.gmCatalogId||"")+(p.dexManual||"")).join()+cat().length;if(s===sinal)return;sinal=s;if(R.confere(T(),M,chave)+R.confere(T(),M,chaveF)){guarda();pinta();}}
 
   /* ---------- tranca ---------- */
   const URLB="https://eoteckuikfmhfmkbbndc.supabase.co/rest/v1/rpc/",PUB="sb_publishable_a7zlErG9omVgrP_W9MK-4w_yjvP3Qd8";let trava=null;
@@ -87,7 +87,7 @@
   const N=n=>n?"Nº "+String(n).padStart(4,"0"):"Nº ----";
   function carta(e){const v=visto(e.k),c=capt(e.k),id=e.uid||e.k;return `<button type="button" class="pd8-c${v?"":" pd8-nv"}${c?" ok":""}${ui.sel===id?" on":""}" data-pd="abre" data-v="${esc(id)}" style="--t:${v?COR[e.tipos[0]]||"#5c7488":"#33485a"}" aria-label="${v?esc(e.nome):"Ainda não visto, "+N(e.num)}"><small>${N(e.num)}</small>${v?`<img src="${esc(e.img)}" alt="" loading="lazy" decoding="async">`:`<i class="pd8-q"></i>`}<b>${v?esc(e.nome):"?????"}</b><span>${v?e.tipos.map(t=>gema(t,18)).join(""):""}</span>${c?`<i class="pd8-bola" title="Capturado"></i>`:""}</button>`;}
   function listaHtml(){
-    if(ui.aba==="reg"){if(!L.length)return `<p class="pd8-nada">Abrindo o registro…</p>`;const [,a,b]=GENS[ui.gen],fk=()=>extras().filter(e=>e.cl==="fakemon").sort((x,y)=>(x.num||9e9)-(y.num||9e9)||x.nome.localeCompare(y.nome)),E=ELY()?fk().filter(passa):[...L,...ui.q?fk():[]].filter(e=>(ui.q||ui.tipo&&ui.gen<0||e.num>=a&&e.num<=b)&&passa(e)).slice(0,220);return E.length?`<div class="pd8-g">${E.map(carta).join("")}</div>`:`<p class="pd8-nada">Nenhum Pokémon aqui.</p>`;}
+    if(ui.aba==="reg"){if(!L.length)return `<p class="pd8-nada">Abrindo o registro…</p>`;const [,a,b]=GENS[ui.gen],fk=()=>extras().filter(e=>e.cl==="fakemon").sort((x,y)=>(x.num||9e9)-(y.num||9e9)||x.nome.localeCompare(y.nome)),rg=GENS[ui.gen][0],E=ELY()?fk().filter(passa):(ui.q?[...L,...LF,...fk()]:[...L.filter(e=>e.num>=a&&e.num<=b),...LF.filter(e=>e.rg===rg)]).filter(passa).slice(0,220);return E.length?`<div class="pd8-g">${E.map(carta).join("")}</div>`:`<p class="pd8-nada">Nenhum Pokémon aqui.</p>`;}
     const E=extras(),M=new Map(E.map(e=>[e.uid,e]));if(!E.length)return `<p class="pd8-nada">Buscando os Extras…</p>`;
     const linhas=(B()._evolutionLines(E.filter(e=>!e.s.megaOnly).map(e=>e.s))||[]).map(l=>l.members.map(s=>M.get(s.gmId))),so=E.filter(e=>e.s.megaOnly).map(e=>[e]);
     const H=[...linhas,...so].filter(l=>l.some(passa)).map(l=>`<section class="pd8-linha${l.length>1?"":" so"}" style="--n:${l.length}">${l.map(e=>(passa(e)?carta(e):carta(e).replace('class="pd8-c','class="pd8-c ap'))).join('<i class="pd8-seta"></i>')}</section>`).join("");
@@ -98,7 +98,7 @@
 
   /* ---------- ficha do escolhido ---------- */
   const acha=()=>ui.sel?ui.aba==="ext"?extras().find(e=>e.uid===ui.sel):tem.get(ui.sel)||extras().find(e=>e.uid===ui.sel):null;
-  async function busca(e){if(e.s||det.has(e.k))return;det.set(e.k,null);try{const j=await fetch(API+"pokemon/"+e.k).then(r=>r.ok?r.json():Promise.reject());const b={};j.stats.forEach(s=>b[SAPI[s.stat.name]]=s.base_stat);det.set(e.k,{b,hab:j.abilities.map(a=>({name:nome(a.ability.name),h:a.is_hidden,description:window.hhArena?.abil?.(nome(a.ability.name))||""})),alt:j.height/10,peso:j.weight/10,som:j.cries?.latest||""});}catch(x){det.delete(e.k);det.set(e.k,{erro:1});setTimeout(()=>det.get(e.k)?.erro&&det.delete(e.k),4000);}if(acha()?.k===e.k)ficha();}
+  async function busca(e){if(e.s||det.has(e.k))return;det.set(e.k,null);try{const j=await fetch(API+"pokemon/"+e.k.replace(/^f/,"")).then(r=>r.ok?r.json():Promise.reject());const b={};j.stats.forEach(s=>b[SAPI[s.stat.name]]=s.base_stat);det.set(e.k,{b,hab:j.abilities.map(a=>({name:nome(a.ability.name),h:a.is_hidden,description:window.hhArena?.abil?.(nome(a.ability.name))||""})),alt:j.height/10,peso:j.weight/10,som:j.cries?.latest||""});}catch(x){det.delete(e.k);det.set(e.k,{erro:1});setTimeout(()=>det.get(e.k)?.erro&&det.delete(e.k),4000);}if(acha()?.k===e.k)ficha();}
   function dadosDe(e){
     if(!e.s){const d=det.get(e.k);return d&&!d.erro?{...d,tipos:e.tipos,img:e.img,nome:e.nome}:{tipos:e.tipos,img:e.img,nome:e.nome,espera:!d,erro:d?.erro};}
     const s=e.s,F=s.forms.find(f=>f.id===ui.forma)||(s.megaOnly&&abreForma(e)?s.forms[0]:null);
@@ -114,11 +114,13 @@
     const fx=(n,q)=>q.length?`<div class="pd8-fr"><small>${n}</small>${q.map(([t,m])=>`<span title="${t} ×${m}">${gema(t,24)}${m===4||m===.25?`<em>×${m===4?4:"¼"}</em>`:""}</span>`).join("")}</div>`:"";
     const fm=e.s?.forms||[],mov=e.s?[...e.s.moves].sort((a,b)=>(a.learnLevel??999)-(b.learnLevel??999)):[],lin=e.s&&!e.s.megaOnly?(B()._evolutionLines(cat().filter(s=>!s.megaOnly)).find(l=>l.members.some(s=>s.gmId===e.uid))?.members||[]):[],X=new Map(extras().map(x=>[x.uid,x]));
     const mg=d.F?.formType==="mega",at=typeof current!=="undefined"&&current;
+    const irmas=e.s?[]:[tem.get(String(e.num)),...LF.filter(q=>q.num===e.num)].filter(Boolean);
     const novo=e.k+ui.forma;f.innerHTML=`<button type="button" class="pd8-volta" data-pd="solta">◀ Voltar</button>
       <div class="pd8-palco${scan!==novo&&!lite()?" le":""}" style="--t:${COR[d.tipos[0]]||"#5c7488"}"><img src="${esc(d.img)}" alt="${esc(d.nome)}" data-pd="pula"><i class="pd8-scan"></i>${c?`<i class="pd8-bola pd8-gr" title="Capturado"></i>`:""}${d.som?`<button type="button" class="pd8-som" data-pd="som" aria-label="Ouvir o grito"></button>`:""}</div>
       <h3>${esc(d.nome)}</h3><p class="pd8-num">${N(e.num)}<em class="${c?"c":"v"}">${c?"Capturado":reg().v.includes(e.k)?"Visto":"Liberado"}</em>${e.cl?`<em>${{fakemon:"Fakemon",rework:"Rework",mega:"Mega"}[e.cl]}</em>`:""}</p>
       <div class="pd8-tp">${d.tipos.map(t=>`<span>${gema(t,22)}${t}</span>`).join("")}</div>
       ${fm.length?`<div class="pd8-fm" role="group" aria-label="Formas">${e.s.megaOnly?"":`<button type="button" class="pd8-b${d.F?"":" on"}" data-pd="forma" data-v="">Normal</button>`}${fm.map(q=>abreForma(e)?`<button type="button" class="pd8-b${d.F?.id===q.id?" on":""}" data-pd="forma" data-v="${esc(q.id)}">${esc(q.name)}</button>`:`<button type="button" class="pd8-b" disabled title="Capture para ver">${q.formType==="mega"?"Mega ?":"Forma ?"}</button>`).join("")}</div>`:""}
+      ${irmas.length>1?`<div class="pd8-fm" role="group" aria-label="Formas">${irmas.map(q=>visto(q.k)?`<button type="button" class="pd8-b${q.k===e.k?" on":""}" data-pd="abre" data-v="${q.k}">${esc(q.k===String(q.num)?"Normal":q.nome.slice((tem.get(String(q.num))?.nome.split(" ")[0]||"").length).trim())}</button>`:`<button type="button" class="pd8-b" disabled title="Encontre para ver">Forma ?</button>`).join("")}</div>`:""}
       ${d.espera?`<p class="pd8-aviso">Lendo os dados…</p>`:d.erro?`<p class="pd8-aviso">Sem conexão com a PokéAPI.</p>`:""}
       ${d.b?`<div class="pd8-st"><canvas aria-hidden="true"></canvas><ul>${ST.map(([k,l])=>{const n=Number(d.b[k]||0),z=d.base?n-Number(d.base[k]||0):0;return `<li><span>${l}</span><b>${n}</b>${z?`<em class="${z>0?"up":"dn"}">${z>0?"+":""}${z}</em>`:""}<i><u style="width:${Math.min(100,n/1.8)}%;--c:${n>=110?"#58d078":n>=80?"#b4d84c":n>=55?"#fcc83c":"#f07848"}"></u></i></li>`;}).join("")}<li class="t"><span>BST</span><b>${tot}</b></li></ul></div>`:""}
       ${fx("Fraco contra",fr.filter(q=>q[1]>1).sort((a,b)=>b[1]-a[1]))}${fx("Resiste a",fr.filter(q=>q[1]<1&&q[1]>0))}${fx("Imune a",fr.filter(q=>q[1]===0))}
@@ -141,7 +143,7 @@
     if(ui.aba==="pre")return "";
     return `<div class="pd8-l1"><input id="pd8Busca" type="search" placeholder="Nome ou número" aria-label="Buscar" value="${esc(ui.q)}" autocomplete="off"><div>${op("st",[["","Todos"],["v","Vistos"],["c","Capturados"],["n","Faltam"]])}</div></div>${ui.aba==="reg"?`<div class="pd8-l2">${op("gen",GENS.map((q,i)=>[i,q[0]]))}</div>`:`<div class="pd8-l2">${op("cl",[["fakemon","Fakemons"],["rework","Reworks"],["mega","Novas Megas"],["","Tudo"]])}</div>`}${tp}`;
   }
-  function placar(){const n=R.conta(T()),E=extras().filter(e=>e.cl==="fakemon").length,b=(l,a,t,c)=>`<div style="--c:${c}"><span>${l}</span><b>${a}<small>/${t||"…"}</small></b><i><u style="width:${t?Math.min(100,a/t*100):0}%"></u></i></div>`;return b("Vistos",n.v,R.TOTAL,"#58c8e8")+b("Capturados",n.c,R.TOTAL,"#f04858")+b("Extras vistos",n.ev,E,"#c08cf8")+b("Extras capturados",n.ec,E,"#fcc83c");}
+  function placar(){const n=R.conta(T()),E=extras().filter(e=>e.cl==="fakemon").length,b=(l,a,t,c)=>`<div style="--c:${c}"><span>${l}</span><b>${a}<small>/${t||"…"}</small></b><i><u style="width:${t?Math.min(100,a/t*100):0}%"></u></i></div>`;return b("Vistos",n.v,R.TOTAL,"#58c8e8")+b("Capturados",n.c,R.TOTAL,"#f04858")+b("Formas capturadas",n.fc,LF.length,"#7cd884")+b("Extras vistos",n.ev,E,"#c08cf8")+b("Extras capturados",n.ec,E,"#fcc83c");}
   const ultimos=()=>{const X=extras();return reg().v.slice(-8).reverse().map(k=>k[0]==="g"?X.find(e=>e.k===k):tem.get(k)).filter(Boolean);};
   function tranca(){if(mestre())return `<p class="ok">Modo Mestre: tudo liberado</p>${ui.pede?`<form class="nova"><input type="password" id="pd8Mestre" placeholder="Senha do Modo Mestre" aria-label="Senha do Modo Mestre" autocomplete="off" maxlength="120"><input type="text" id="pd8Senha" placeholder="Senha para os jogadores" aria-label="Senha para os jogadores" autocomplete="off" maxlength="80"><button class="pd8-b ouro">Salvar</button>${trava?.tem?`<button type="button" class="pd8-b" data-pd="semSenha">Remover senha</button>`:""}</form><p class="msg" role="status"></p>`:`<button type="button" class="pd8-b" data-pd="pede"><i class="pd8-cad"></i>${trava?.tem?"Trocar a senha":"Criar senha"}</button>`}`;if(livre())return `<p class="ok">Liberado com senha</p><button type="button" class="pd8-b" data-pd="tranca">Trancar de novo</button>`;return ui.pede?`<form><input type="password" id="pd8Senha" placeholder="Senha" aria-label="Senha" autocomplete="off" maxlength="80"><button class="pd8-b ouro">Abrir</button></form><p class="msg" role="status"></p>`:`<button type="button" class="pd8-b" data-pd="pede"><i class="pd8-cad"></i>Revelar com senha</button>`;}
   function pinta(tudo){
@@ -169,7 +171,7 @@
     if(a==="fecha")fecha();
     else if(a==="aba"){ui.aba=v;ui.sel=ui.forma=ui.q=ui.tipo=ui.st="";sfx("page");pinta(true);fala({reg:"Escolha uma região e um Pokémon.",ext:"Estes só existem por aqui!",pre:"Quanto mais Pokémon, melhor o prêmio!"}[v],v==="pre"?"feliz":"fala");$(`nav [data-v=${v}]`)?.focus();}
     else if(a==="abre"){ui.sel=v;ui.forma="";sfx("select");for(const c of el.querySelectorAll(".pd8-lista .pd8-c"))c.classList.toggle("on",c.dataset.v===v);ficha();const x=acha();if(x)comenta(x);}
-    else if(a==="vai"){const x=tem.get(v)||extras().find(e=>e.uid===v);if(!x)return;ui.aba="reg";ui.q=ui.tipo=ui.st="";ui.gen=x.uid?GENS.length-1:Math.max(0,GENS.findIndex(q=>x.num>=q[1]&&x.num<=q[2]));ui.sel=v;ui.forma="";sfx("select");pinta(true);el.querySelector(".pd8-lista .pd8-c.on")?.scrollIntoView({block:"center"});comenta(x);}
+    else if(a==="vai"){const x=tem.get(v)||extras().find(e=>e.uid===v);if(!x)return;ui.aba="reg";ui.q=ui.tipo=ui.st="";ui.gen=x.uid?GENS.length-1:x.rg?GENS.findIndex(q=>q[0]===x.rg):Math.max(0,GENS.findIndex(q=>x.num>=q[1]&&x.num<=q[2]));ui.sel=v;ui.forma="";sfx("select");pinta(true);el.querySelector(".pd8-lista .pd8-c.on")?.scrollIntoView({block:"center"});comenta(x);}
     else if(a==="solta"){const s=ui.sel;ui.sel="";pinta();el.querySelector(`.pd8-lista [data-v="${CSS.escape(s)}"]`)?.focus({preventScroll:true});}
     else if(["st","tipo","cl","gen"].includes(a)){ui[a]=a==="gen"?+v:ui[a]===v&&a==="tipo"?"":v;if(a==="gen")ui.q="";sfx("select");pinta(true);el.querySelector(`.pd8-filtros [data-pd="${a}"][data-v="${v}"]`)?.focus({preventScroll:true});}
     else if(a==="forma"){ui.forma=v;sfx("select");ficha();}
@@ -196,7 +198,7 @@
   /* aviso curto de registro novo, sem atrapalhar a luta */
   let av=null,ta=0;function aviso(n,q,p){if(!n||!el.hidden)return;if(!av){av=D.createElement("div");av.className="pd8-nota";av.setAttribute("role","status");D.body.append(av);}av.innerHTML=`<i></i><span><b>${esc(n)}</b><small>${q==="capturado"?"Capturado: registrado na Porydex":"Novo na Porydex"}${p?" · prêmio liberado":""}</small></span>`;av.classList.remove("vai");void av.offsetWidth;av.classList.add("vai");clearTimeout(ta);ta=setTimeout(()=>av.classList.remove("vai"),3400);}
 
-  window.hhPorydex={tem:m=>{try{return reg().c.includes(chave(m));}catch(e){return false;}},open:abre,close:fecha,viu,pegou,campo,chave,visto:k=>visto(k),vistoGm:s=>visto(R.chaveGm(s)),livre,conta:()=>R.conta(T()),pendentes:()=>R.premios(T()).flatMap(t=>t.L).filter(p=>p.pode).length,confere};
+  window.hhPorydex={tem:m=>{try{return reg().c.includes(chaveF(m)||chave(m));}catch(e){return false;}},open:abre,close:fecha,viu,pegou,campo,chave:m=>chaveF(m)||chave(m),visto:k=>visto(k),vistoGm:s=>visto(R.chaveGm(s)),livre,conta:()=>R.conta(T()),pendentes:()=>R.premios(T()).flatMap(t=>t.L).filter(p=>p.pode).length,confere};
   setTimeout(carrega,2500);setInterval(()=>{if(!D.hidden)confere();},5000);
   D.addEventListener("hh-gm-catalog",()=>{confere();pinta();});
 })();

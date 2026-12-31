@@ -28,14 +28,14 @@
   const save=()=>{try{saveState();}catch(e){try{debouncedSave();}catch(_){}}};
 
   /* ---------- Descobrir as próximas formas ---------- */
-  const LS="hh_evo_cache_v3";
+  const LS="hh_evo_cache_v4";
   let disk={};try{disk=JSON.parse(localStorage.getItem(LS)||"{}")||{};}catch(e){disk={};}
   const mem=new Map(),pending=new Map(),lines=new Map();
   const findInt=v=>{try{return v?findIntegratedCustomSpecies(v):null;}catch(e){return null;}};
   function keyOf(p){
     const a=p?.apiData||{};
     if(a.integratedSpeciesId&&findInt(a.integratedSpeciesId))return "int:"+a.integratedSpeciesId;
-    if(a.source==="PokeAPI"||/PokéAPI/.test(a.source||"")&&a.pokemonId||a.pokemonId&&a.speciesName)return "api:"+String(a.speciesName||a.pokemonName||p.dex||p.name||"").toLowerCase();
+    if(a.source==="PokeAPI"||/PokéAPI/.test(a.source||"")&&a.pokemonId||a.pokemonId&&a.speciesName)return "api:"+String((window.hhFormas?.por.has(a.pokemonName)&&a.pokemonName)||a.speciesName||a.pokemonName||p.dex||p.name||"").toLowerCase();
     const sp=findInt(a.speciesName)||findInt(p.name);
     if(sp)return "int:"+sp.id;
     try{const loc=findLocalSpecies(p.name);if(loc?.nextEvolution?.name)return "loc:"+String(p.name).toLowerCase();}catch(e){}
@@ -78,8 +78,8 @@
     return null;
   }
   async function officialOptions(ref){
-    const slug=String(ref).trim().toLowerCase().replace(/\s+/g,"-");
-    const sp=await (await fetch(`https://pokeapi.co/api/v2/pokemon-species/${encodeURIComponent(slug)}/`)).json();
+    const slug=String(ref).trim().toLowerCase().replace(/\s+/g,"-"),FM=window.hhFormas,forma=FM?.por.get(slug);
+    const sp=await (await fetch(`https://pokeapi.co/api/v2/pokemon-species/${encodeURIComponent(forma?forma.dex:slug)}/`)).json();
     if(!sp.evolution_chain?.url)return [];
     const chain=await (await fetch(sp.evolution_chain.url)).json();
     const find=(n)=>{if(!n)return null;if(n.species?.name===sp.name)return n;for(const c of n.evolves_to||[]){const f=find(c);if(f)return f;}return null;};
@@ -89,14 +89,18 @@
     const stepLv=c=>{const ds=c.evolution_details||[];const d=ds.find(x=>x.min_level)||{};return d.min_level||(ds.some(x=>x.min_happiness)?30:null);};
     const finalLv=n=>{let best=null;for(const c of n.evolves_to||[]){const v=(c.evolves_to||[]).length?finalLv(c):stepLv(c);if(v!=null&&(best==null||v>best))best=v;}return best;};
     const line={hasPrev:node!==chain.chain,isFinal:!(node.evolves_to||[]).length,finalLevel:finalLv(node)};
-    const list=(node.evolves_to||[]).map(c=>{
-      const id=Number(String(c.species?.url||"").match(/\/(\d+)\/?$/)?.[1]||0);
-      const ds=c.evolution_details||[];
-      const d=ds.find(x=>x.trigger?.name==="level-up"&&x.min_level)||ds[0]||{};
+    const list=(node.evolves_to||[]).flatMap(c=>{
+      const id0=Number(String(c.species?.url||"").match(/\/(\d+)\/?$/)?.[1]||0);
+      const monta=(ds,f)=>{const d=ds.find(x=>x.trigger?.name==="level-up"&&x.min_level)||ds[0]||{},id=f?.id||id0;
       let detail="";try{detail=formatEvolutionDetails([d]);}catch(e){}
-      return {source:"official",name:pretty(c.species?.name||""),apiName:c.species?.name||"",speciesId:id,img:id?ART(id):"",
-        level:d.min_level||null,happiness:d.min_happiness||null,item:d.item?.name||d.held_item?.name||"",trade:d.trigger?.name==="trade",detail};
+      return {source:"official",name:pretty(f?.id?f.api:c.species?.name||""),apiName:f?.id?f.api:c.species?.name||"",speciesId:id,img:id?ART(id):"",
+        level:d.min_level||null,happiness:d.min_happiness||null,item:d.item?.name||d.held_item?.name||"",trade:d.trigger?.name==="trade",detail};};
+      const alvo=c.species?.name||"";
+      // a PokéAPI diz de qual forma vem e em qual forma chega (Vulpix Alola → Ninetales Alola; Pikachu → Raichu ou Raichu Alola)
+      if(!FM||FORM_SPLIT[alvo])return [monta(c.evolution_details||[])];
+      return FM.passos(slug,alvo,c.evolution_details||[]).map(f=>monta(f.det,f));
     }).filter(o=>o.apiName);
+    if(forma&&!list.length)line.isFinal=true;
     return {list:splitForms(list),line};
   }
   /* Evoluções que viram formas diferentes da mesma espécie (a PokéAPI lista

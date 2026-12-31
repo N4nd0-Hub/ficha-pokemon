@@ -145,7 +145,7 @@
   let foeImg="",foeKey="",list=null,lookTimer=0;
   const key=t=>String(t||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
   async function loadList(){if(!list){try{list=await fetch("assets/pokemon-list.json?v=1").then(r=>r.json());}catch(e){list=[];}
-    $("cpNames").innerHTML=[...gmList().filter(x=>window.hhPorydex?.vistoGm(x)!==false).map(x=>x.name),...list.filter(x=>x[0]<10000).map(x=>x[1].replace(/(^|-)(\w)/g,(m,a,b)=>(a?" ":"")+b.toUpperCase()))].map(n=>`<option value="${esc(n)}">`).join("");}
+    $("cpNames").innerHTML=[...gmList().filter(x=>window.hhPorydex?.vistoGm(x)!==false).map(x=>x.name),...list.filter(x=>x[0]<10000||window.hhFormas?.por.has(x[1])).map(x=>x[1].replace(/(^|-)(\w)/g,(m,a,b)=>(a?" ":"")+b.toUpperCase()))].map(n=>`<option value="${esc(n)}">`).join("");}
     return list;}
   const gmList=()=>{try{return window.HH_GM_CATALOG_BRIDGE?.getCatalog().filter(x=>!x.megaOnly)||[];}catch(e){return [];}};
   async function findImg(){

@@ -189,7 +189,7 @@
   }
   function snap(p,img){
     return {key:`${me()}:${p.id}`,owner:me(),ownerName:myName(),mon:p.id,name:String(p.name||"Pokémon").slice(0,30),img:img||"",
-      types:[nT(p.type1),nT(p.type2)].filter(Boolean),level:Number(p.level||1),sp:String(p.apiData?.speciesName||p.apiData?.pokemonName||p.name||"").toLowerCase().replace(/\s+/g,"-"),
+      types:[nT(p.type1),nT(p.type2)].filter(Boolean),level:Number(p.level||1),sp:String((window.hhFormas?.por.has(p.apiData?.pokemonName)&&p.apiData.pokemonName)||p.apiData?.speciesName||p.apiData?.pokemonName||p.name||"").toLowerCase().replace(/\s+/g,"-"),
       official:!!(p.apiData?.pokemonId||/pok[eé]api/i.test(p.apiData?.source||"")),at:Date.now(),happyAt:Date.now(),job:null,ab:WK.abilOf(p),hp:Number(p.happiness||0)};
   }
   const localMon=r=>(state.pokemon||[]).find(p=>p.id===r.mon);
@@ -503,7 +503,7 @@
     const pr=(async()=>{let r=await fetch(`https://pokeapi.co/api/v2/pokemon-species/${encodeURIComponent(name)}`);
       if(!r.ok){const pk=await fetch(`https://pokeapi.co/api/v2/pokemon/${encodeURIComponent(name)}`).then(x=>x.ok?x.json():null);if(!pk)throw new Error("espécie desconhecida");r=await fetch(pk.species.url);}
       const sp=await r.json();let base=sp.name;try{base=(await fetch(sp.evolution_chain.url).then(x=>x.json())).chain.species.name;}catch(e){}
-      return {name:sp.name,groups:(sp.egg_groups||[]).map(g=>g.name),hatch:Number(sp.hatch_counter||20),base};})();
+      return {name:sp.name,groups:(sp.egg_groups||[]).map(g=>g.name),hatch:Number(sp.hatch_counter||20),base:window.hhFormas?.filhote(name,base)||base};})();
     spCache.set(name,pr);pr.catch(()=>spCache.delete(name));return pr;
   }
   async function pairInfo(a,b){
