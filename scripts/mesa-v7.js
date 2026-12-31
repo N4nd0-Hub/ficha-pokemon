@@ -235,6 +235,7 @@
       if(p.verdadeira){setTimeout(()=>{try{window.hhBadgeCase?.cerimonia?.(b);window.hhBadgeCase?.render?.();}catch(e){}},900);return `Forma verdadeira: ${b.name}`;}
       return `Insígnia ${p.name||""}`;}
     if(g.kind==="quest"){t.quests=t.quests||[];if(!t.quests.some(q=>q.id===p.id))t.quests.push({...p,at:Date.now(),done:false});try{document.dispatchEvent(new CustomEvent("hh:quest",{detail:p}));}catch(e){}return `Nova missão: ${p.title||""}`;}
+    if(g.kind==="note"&&p.frost){try{return window.hhExplore?.frost?.(p.frost)||"Frostrine";}catch(e){return "Frostrine";}}
     if(g.kind==="note")return p.text||"recado";
     if(g.kind==="patch")return applyPatch(p);
     if(g.kind==="mon")return giveMon(p);

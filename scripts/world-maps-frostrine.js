@@ -1,6 +1,6 @@
 /* Mundo — região de Frostrine: terra gelada e morta. Vila sob o castelo que dizem
-   ser assombrado por uma bruxa. Os boatos se contradizem de propósito: nada aqui
-   confirma quem ela é. */
+   ser assombrado por uma bruxa. A vila virou ruína: não há cura, loja nem abrigo.
+   Os boatos se contradizem de propósito: nada aqui confirma quem ela é. */
 (function(root){
   "use strict";
   const node=typeof module!=="undefined"&&typeof require==="function";
@@ -8,75 +8,94 @@
   if(node&&!root.hhWorldInn)require("./world-maps-altamuralha.js");
   const DEF=root.hhWorldDefs,inn=root.hhWorldInn,R="frostrine",PINES=["spine0","spine1","spine2"],DARK=["dpine0","dpine1"],DEAD=["dead0","dead1","dead2"],GRAVES=["lapide0","lapide1","lapide2","lapide3"];
 
-  /* ===================== a vila e o castelo ===================== */
+  /* ---------- áreas ampliadas: mesmo desenho, uma vez e meia por lado (2,25 vezes a área) ----------
+     As posições e os raios crescem; caminhos, objetos e gente ficam do tamanho de sempre. */
+  const FS=1.5;
+  function Maior(id,o){
+    const s=v=>Math.round(v*FS),b=Builder(id,{...o,w:s(o.w),h:s(o.h),spawn:o.spawn.map(s),items:Math.round(o.items*2)}),e={m:b.m,r:b.r,w:b.w,h:b.h,keep:b.keep,pick:b.pick,R:b.R,K:b.K,s},v=(a,c)=>s(a+c)-s(a),P=pts=>pts.map(q=>q.map(s));
+    const W=(k,f)=>{e[k]=(...a)=>{f(...a);return e;};};
+    W("level",(x,y,a,c,l,st)=>b.level(s(x),s(y),v(x,a),v(y,c),l,st??null));W("fill",(x,y,a,c,m,k)=>b.fill(s(x),s(y),v(x,a),v(y,c),m,k));W("each",(x,y,a,c,f)=>b.each(s(x),s(y),v(x,a),v(y,c),f));
+    W("path",(p,wd,m,k=1)=>b.path(P(p),wd+1,m,k));W("blob",(x,y,rx,ry,m,ro,k)=>b.blob(x*FS,y*FS,rx*FS,ry*FS,m,ro,k));W("hill",(x,y,rx,ry,l,ro)=>b.hill(x*FS,y*FS,rx*FS,ry*FS,l,ro));W("tall",(k,x,y,rx,ry)=>b.tall(k,x*FS,y*FS,rx*FS,ry*FS));
+    W("stairs",(x,y,a,k,lv)=>b.stairs(s(x),s(y),a+1,k,lv));W("climb",(x,y,a,k)=>b.climb(s(x),s(y),a,k));W("ledge",(x,y,a,n)=>b.ledge(s(x),s(y),v(x,a),n));
+    W("obj",(n,x,y,ex)=>b.obj(n,s(x),s(y),ex));W("act",(x,y,a)=>b.act(s(x),s(y),a));W("sign",(x,y,t,n)=>b.sign(s(x),s(y),t,n));W("npc",(i,x,y,t,ex)=>b.npc(i,s(x),s(y),t,ex));W("house",(n,x,y,to,l,m)=>b.house(n,s(x),s(y),to,l?l+1:0,m));
+    W("warp",(x,y,a,c,to,tx,ty,f,ex)=>b.warp(x===o.w-1?b.w-1:s(x),y===o.h-1?b.h-1:s(y),a>1?a+1:1,c>1?c+1:1,to,tx,ty,f,ex));W("dive",(x,y,to,tx,ty)=>b.dive(s(x),s(y),to,tx,ty));
+    W("scatter",(n,x,y,a,c,q={})=>b.scatter(n,s(x),s(y),v(x,a),v(y,c),{...q,test:q.test?(i,j)=>q.test(i/FS,j/FS):null}));W("decor",(n,q,t)=>b.decor(n,q*2,t));
+    /* a barreira de névoa: guarda a boca por onde se entra */
+    W("barra",()=>{});
+    e.m.boss=null;e.done=()=>{const c=o.chefe;if(e.m.boss)e.m.boss=e.m.boss.map(s);return coleta(b);};return e;
+  }
+  /* galhos secos (e panos, nas ruínas) espalhados por onde dá para andar */
+  function coleta(b,pano=0){
+    const m=b.done(),r=(root.hhWorldGround||require("./world-ground-v8.js")).rng(m.w*31+m.h),L=[];for(let y=3;y<m.h-3;y++)for(let x=3;x<m.w-3;x++){const i=y*m.w+x;if(m.reach[i]&&!m.solid[i]&&!m.warps.has(i)&&!m.acts.has(i)&&!m.stair[i]&&!m.ledge[i]&&m.mat[i]!==MAT.ice&&!m.npcs.some(n=>n.x===x&&n.y===y)&&!m.items.some(q=>q[0]===x&&q[1]===y))L.push([x,y]);}
+    const tira=(n,d,ja)=>{const o=[];for(let q=0;q<n*60&&o.length<n&&L.length;q++){const p=L[Math.floor(r()*L.length)];if([...o,...ja].every(z=>Math.abs(z[0]-p[0])+Math.abs(z[1]-p[1])>=d))o.push(p);}return o;};
+    m.lenha=tira(Math.round(m.w*m.h/520),9,[]);m.pano=pano?tira(pano,10,m.lenha):[];return m;
+  }
+
+  /* ===================== as ruínas e o castelo ===================== */
+  const RUI=["ruina0","ruina1","ruina2","ruina4","ruina5"],BAI=["ruina3","ruina6","ruina7"];
   DEF.frostrine=()=>{
-    const b=Builder("frostrine",{name:"Frostrine",region:R,w:88,h:104,biome:"frost",base:"snow",icy:1,mood:"haunt",seed:71,spawn:[43,98],items:6});
-    // o castelo fica num rochedo; o cemitério e a vila abaixo dele
-    b.level(0,0,88,44,1).level(10,0,68,30,2).level(0,0,88,5,3);
-    b.level(18,24,52,6,2,1);b.fill(18,20,52,10,"slab");
-    b.stairs(40,30,7).stairs(40,44,7).stairs(14,44,2,2);
-    b.fill(40,32,7,12,"pave",1).fill(40,46,7,48,"pave",1).fill(39,94,9,10,"frost",1).blob(43,24,18,5,"slab",.1,1);
-    b.path([[0,72],[26,72],[43,70]],3,"frost").path([[43,70],[62,74],[87,74]],3,"frost").path([[22,72],[22,58],[40,56]],2,"frost").path([[46,56],[66,56],[66,74]],2,"frost").path([[15,46],[15,56],[22,60]],2,"frost").path([[24,74],[24,86],[40,88]],2,"frost").path([[47,88],[64,88],[64,76]],2,"frost");
-    b.blob(43,68,12,6,"pave",.15,1);
-    b.house("castelo",33,21,["frost-castelo",27,58,"up",1]);
-    b.obj("anjo",36,28).obj("anjo",49,28).obj("fbandeira",31,26).obj("fbandeira",54,26).obj("fbandeira",38,34).obj("fbandeira",48,34);
-    for(const [x,y] of [[24,26],[63,26],[38,40],[48,40],[38,50],[48,50],[38,62],[48,62],[34,72],[52,72],[38,82],[48,82],[38,92],[48,92]])b.obj("flampiao",x,y);
-    b.obj("congelado0",30,28).obj("congelado1",57,28).obj("congelado2",38,46).act(30,28,{t:"say",say:["Ele levantou os braços antes de o gelo chegar."]}).act(57,28,{t:"say",say:["Os olhos parecem acompanhar você."]}).act(38,46,{t:"say",say:["O gelo é fino como vidro. Do outro lado, alguém aponta para o castelo."]});
-    b.obj("ice2",12,28).obj("ice2",73,28).obj("ice1",21,22).obj("ice1",66,22).obj("ice2",24,16).obj("ice2",61,16);
-    // cemitério no platô do oeste
-    b.fill(3,33,30,10,"frost");b.row("grade",3,32,30).row("grade",3,43,30,x=>x===14||x===15||x===16).col("grade",33,33,10,y=>y===37||y===38||y===39);b.path([[34,38],[40,38]],2,"frost").path([[15,43],[15,38],[32,38]],2,null);
-    for(let y=35;y<=42;y+=3)for(let x=5;x<=31;x+=3)if(b.r()<.82&&!(x>=13&&x<=17))b.obj(b.pick(GRAVES),x,y);
-    b.obj("mausoleu",6,38,{});b.act(7,38,{t:"say",say:["O nome da família foi raspado da pedra.","De dentro vem um sopro frio."]});b.obj("anjo",22,36).obj("dead1",11,41).obj("dead0",27,41).obj("ossos",19,40).obj("corvo0",24,37,{ghost:1,crow:1}).obj("corvo0",9,34,{ghost:1,crow:1});
-    // capela
-    b.house("capela",55,42,["frost-capela",7,12,"up"],2,"frost");b.path([[57,43],[46,41]],2,"frost");b.obj("dead2",52,42).obj("lapide1",61,42).obj("lapide2",63,42).obj("lapide0",65,41).obj("corvo0",62,41,{ghost:1,crow:1});
-    b.sign(51,38,["CAPELA DO INVERNO","Alguém riscou por baixo: \u201cEla não reza. Ela escuta.\u201d"],"fplaca");
-    // vila
-    b.house("refugio",28,64,["frost-refugio",6,9,"up"],3,"frost");b.house("floja",52,65,["frost-loja",5,8,"up"],3,"frost");
-    b.house("fcasa0",16,54,"Pregada por fora. As tábuas estão arranhadas por dentro.");b.house("fcasa3",6,63,"O telhado cedeu. Não há ninguém aqui faz tempo.",0);b.house("fcasa1",25,55,["frost-casa-a",5,8,"up"]);
-    b.house("fcasa2",52,54,["frost-casa-b",5,8,"up"],2,"frost");b.house("fcasa1",62,53,"Uma vela azul acesa na janela. Ninguém abre.",3,"frost");b.house("fcasa0",70,54,"Está congelada. Nem a maçaneta gira.",0);b.house("fcasa3",74,68,"Só restou metade da casa.",0);
-    b.house("fcasa0",10,86,"Tem uma mesa posta para quatro. A comida virou gelo.",0);b.house("fcasa1",18,84,"Trancada.",0);b.house("fcasa3",28,84,"Neve até o teto.",0);b.house("fcasa0",52,85,"Você bate. Lá de dentro, alguém bate de volta.",3,"frost");b.house("fcasa2",66,86,["frost-casa-c",5,8,"up"],0);b.house("fcasa1",75,85,"Trancada.",0);
-    b.obj("ffonte",41,70).obj("fpoco",20,66).act(20,66,{t:"say",say:["Você joga uma pedrinha no poço.","…","Ela nunca chega ao fundo."]}).act(21,66,{t:"say",say:["O balde está cheio de cabelo branco. Ou é gelo?"]});
-    b.obj("fcarroca",35,78).obj("fcarroca",56,78).obj("fbarril",33,65).obj("fcaixa",34,65).obj("fcaixa",50,65).obj("fbarril",57,65).obj("boneco",12,60).act(12,60,{t:"say",say:["Um boneco de neve. O cachecol é de criança."]});
-    b.obj("congelado1",36,66).obj("congelado0",30,76).obj("congelado2",58,70).act(36,66,{t:"say",say:["Ela estava rezando."]}).act(30,76,{t:"say",say:["Ele tentou correr."]}).act(58,70,{t:"say",say:["Está sorrindo. É o pior de todos."]});
-    b.obj("ossos",10,76).obj("ossos",70,78).obj("ossos",33,90).obj("corvo0",35,77,{ghost:1,crow:1}).obj("corvo0",59,79,{ghost:1,crow:1}).obj("corvo0",41,58,{ghost:1,crow:1}).obj("corvo0",20,79,{ghost:1,crow:1});
-    // muro caído e portão
-    b.row("fmuro",0,95,88,x=>(x>=40&&x<=46)||(x>12&&x<18)||(x>27&&x<31)||(x>60&&x<65)||(x>76&&x<79)).obj("fportao",40,95);b.obj("ftorre",10,96).obj("ftorre",31,96).obj("ftorre",58,96).obj("ftorre",80,96).obj("srock1",14,95).obj("srock0",28,95).obj("srock1",62,95).obj("srock0",77,95);
-    b.scatter(DEAD,4,46,80,48,{dx:5,dy:4,p:.30}).scatter(["ice0","srock0","srock1","sbush","fstal"],3,46,82,48,{dx:4,dy:4,p:.26}).scatter(["ice1"],3,46,82,48,{dx:9,dy:7,p:.35});
-    b.scatter([...PINES,...DARK],0,0,88,6,{dx:2,dy:1,p:.7}).scatter([...PINES,...DARK],0,6,10,26,{dx:2,dy:2,p:.72}).scatter([...PINES,...DARK],78,6,10,40,{dx:2,dy:2,p:.72}).scatter(DARK,0,46,4,50,{dx:2,dy:2,p:.7,test:(x,y)=>y<70||y>75}).scatter(DARK,84,46,4,50,{dx:2,dy:2,p:.7,test:(x,y)=>y<72||y>77}).scatter([...PINES,...DEAD],0,97,88,7,{dx:2,dy:2,p:.6}).scatter(DEAD,68,31,10,12,{dx:4,dy:4,p:.6});
-    b.sign(37,98,["FROSTRINE","Volte antes de anoitecer. Se já anoiteceu, não corra."],"fplaca").sign(49,56,"Norte: Castelo. A placa foi virada ao contrário.","fplaca").sign(5,71,"Oeste: Floresta Gélida","fplaca").sign(82,73,"Leste: Lago Congelado","fplaca");
-    // Passo do norte, para Aelora
-    b.fill(82,31,3,13,"frost",1).path([[80,42],[70,42],[60,44]],2,"frost");b.each(82,0,3,31,i=>{b.m.solid[i]=0;b.keep[i]=1;});b.level(81,0,5,44,1);b.fill(82,0,3,44,"frost",1);b.each(80,30,8,14,i=>{b.m.lvl[i]=1;});b.path([[83,40],[70,40]],2,"frost");
-    b.warp(82,0,3,1,"ael-escarpas",37,84,"up",{need:"aelora",same:1});
-    b.warp(42,103,3,1,"frost-encostas",38,1,"down").warp(0,71,1,3,"frost-floresta",76,36,"left",{slide:"y"}).warp(87,73,1,3,"frost-lago",1,34,"right",{slide:"y"});
-    b.npc("coveiro",18,38,["Enterro quem o frio devolve.","Faz três invernos que cavo o mesmo túmulo. De manhã ele está fechado de novo."],{walk:2}).npc("viuva",59,37,["Dizem que ela amaldiçoou o castelo.","Dizem também que foi o castelo que amaldiçoou ela."],{face:"left"}).npc("encapuzado",36,58,["Não olhe para a janela redonda.","…Você olhou."],{face:"up"}).npc("caseiro",31,68,["O fogo do Refúgio nunca apagou. É a única coisa que ela respeita."],{walk:2}).npc("viuva",70,75,["Meu marido foi buscar lenha no dia da nevasca.","Está ali, perto da fonte. Eu tiro a neve dele todo dia."]).npc("encapuzado",85,36,["O passo para o alto. Lá em cima o céu é outro."],{face:"left"}).npc("crianca",26,28,["Você também veio ouvir ela cantar?"],{ghost:1,night:1,face:"right"});
-    b.m.falls=[];return b.done();
+    const b=Builder("frostrine",{name:"Ruínas de Frostrine",region:R,w:132,h:156,biome:"frost",base:"snow",icy:1,mood:"haunt",seed:71,spawn:[65,150],items:14,
+      urb:{casas:RUI,baixas:BAI,rua:["pave","slab","frost"],lote:["snow"],calcada:"",area:[8,74,116,68],p:.55,enfeites:["escombro0","escombro1","sbush","fstal","srock0","ossos"],largos:["escombro2"],semmural:1,
+        fala:["A porta está presa pelo gelo.","Ninguém. Só o vento, do lado de dentro.","O telhado cedeu. A neve chega à janela.","Tem uma mesa posta para quatro. A comida virou gelo.","Você bate. Lá de dentro, alguém bate de volta.","As tábuas estão arranhadas por dentro."]}});
+    // três degraus: o castelo no alto, a esplanada e a cidade morta embaixo
+    b.level(0,0,132,66,1).level(0,0,132,42,2).level(16,58,100,8,1,1);
+    b.fill(26,46,80,20,"slab").blob(66,56,46,9,"slab",.12,1);b.each(0,44,132,22,i=>{b.m.lvl[i]=1;});
+    b.house("castelao",46,50,["frost-castelo",40,76,"up",1]);b.fill(62,51,9,15,"pave",1);
+    b.stairs(62,66,9).stairs(24,66,4).stairs(104,66,4);
+    b.obj("torrenegra",22,54);b.act(24,54,{t:"say",say:["A porta de ferro não tem fechadura.","Do outro lado, passos. Eles sobem, e nunca descem."]}).act(25,54,{t:"say",say:["A porta de ferro não tem fechadura."]});
+    // ruas
+    b.fill(62,68,9,82,"pave",1).fill(61,148,11,8,"frost",1).blob(66,104,20,9,"pave",.15,1);
+    b.path([[0,109],[40,109],[66,106]],4,"pave").path([[66,106],[96,112],[131,113]],4,"pave").path([[26,68],[26,86],[62,90]],3,"pave").path([[106,68],[106,88],[70,90]],3,"pave").path([[30,109],[30,132],[62,136]],3,"pave").path([[70,136],[100,136],[100,113]],3,"pave").path([[14,109],[14,86],[26,86]],3,"pave").path([[118,113],[118,90],[106,88]],3,"pave").path([[46,90],[46,109]],3,"pave").path([[86,90],[86,110]],3,"pave");
+    // esplanada: estátuas, bandeiras rasgadas e quem não fugiu a tempo
+    for(const x of [58,74])b.obj("anjo",x,60).obj("fbandeira",x,65);for(const [x,y] of [[60,54],[72,54],[60,63],[72,63],[40,58],[92,58],[60,74],[72,74],[60,86],[72,86],[60,98],[72,98],[60,116],[72,116],[60,128],[72,128],[60,142],[72,142]])b.obj("flampiao",x,y);
+    b.obj("iceberg2",92,56).obj("iceberg1",102,60).obj("iceberg1",34,60).obj("iceberg0",50,60).obj("cristalao1",80,60).obj("cristalao0",88,64).obj("cristalao1",42,64);
+    const gelo=(k,x,y,t)=>b.obj("congelado"+k,x,y).act(x,y,{t:"say",say:[t]});gelo(0,55,56,"Ele levantou os braços antes de o gelo chegar.");gelo(1,77,57,"Os olhos parecem acompanhar você.");gelo(2,60,80,"O gelo é fino como vidro. Do outro lado, alguém aponta para o castelo.");gelo(1,56,103,"Ela estava rezando.");gelo(0,76,108,"Ele tentou correr.");gelo(2,80,101,"Está sorrindo. É o pior de todos.");
+    // cemitério a oeste da esplanada
+    b.fill(4,48,16,16,"frost");for(let y=50;y<=62;y+=3)for(let x=5;x<=17;x+=3)if(b.r()<.8)b.obj(b.pick(GRAVES),x,y);b.obj("dead1",19,52).obj("dead0",3,60).obj("corvo0",12,56,{ghost:1,crow:1}).obj("corvo0",8,49,{ghost:1,crow:1});
+    // capela e três casas em que ainda dá para entrar
+    b.house("capela",106,60,["frost-capela",7,12,"up"],2,"frost");b.sign(103,62,["CAPELA DO INVERNO","Alguém riscou por baixo: “Ela não reza. Ela escuta.”"],"fplaca");
+    b.house("ruina1",36,107,["frost-casa-a",5,8,"up"]).house("ruina0",90,109,["frost-casa-b",5,8,"up"]).house("ruina4",52,133,["frost-casa-c",5,8,"up"]);
+    b.obj("ffonte",64,104).obj("fpoco",49,112).act(49,112,{t:"say",say:["Você joga uma pedrinha no poço.","…","Ela nunca chega ao fundo."]}).act(50,112,{t:"say",say:["O balde está cheio de cabelo branco. Ou é gelo?"]});
+    b.obj("fcarroca",58,120).obj("fcarroca",74,96).obj("fbarril",60,121).obj("fcaixa",77,97).obj("boneco",82,114).act(82,114,{t:"say",say:["Um boneco de neve. O cachecol é de criança."]}).obj("ossos",58,112).obj("ossos",75,124).obj("corvo0",58,95,{ghost:1,crow:1}).obj("corvo0",74,119,{ghost:1,crow:1}).obj("corvo0",68,138,{ghost:1,crow:1});
+    // muro caído e o portão do sul
+    b.row("fmuro",0,147,132,x=>(x>=61&&x<=70)||(x*7%23<6)).obj("fportao",62,147);for(const x of [16,40,86,112])b.obj("ftorre",x,148);for(const x of [22,34,48,80,98,120])if(!b.m.solid[b.K(x,146)])b.obj(x%4?"escombro2":"srock1",x,146);
+    // passo do norte, para Aelora
+    b.fill(124,0,4,66,"frost",1);b.each(122,0,8,44,i=>{b.m.lvl[i]=1;});b.path([[125,58],[104,58]],3,"frost");
+    b.warp(124,0,4,1,"ael-escarpas",37,84,"up",{need:"aelora",same:1,vala:1});
+    b.warp(63,155,7,1,"frost-encostas",58,2,"down",{same:1}).warp(0,108,1,4,"frost-floresta",117,56,"left",{same:1}).warp(131,112,1,4,"frost-lago",2,53,"right",{same:1});
+    b.sign(60,151,["FROSTRINE","Volte antes de anoitecer. Se já anoiteceu, não corra."],"fplaca").sign(59,71,"Norte: Castelo. A placa foi virada ao contrário.","fplaca").sign(8,107,"Oeste: Floresta Gélida","fplaca").sign(122,111,"Leste: Lago Congelado","fplaca");
+    // a mata morta aperta a cidade
+    const T5=[...PINES,...DARK];b.scatter(T5,0,0,132,44,{dx:2,dy:2,p:.66,test:(x,y)=>x<44||x>88||y<8}).scatter(["pico1","pico0","iceberg1"],2,10,118,32,{dx:9,dy:8,p:.5}).scatter(T5,0,68,8,84,{dx:2,dy:2,p:.7}).scatter(T5,125,68,7,84,{dx:2,dy:2,p:.7}).scatter([...PINES,...DEAD],0,149,132,7,{dx:2,dy:2,p:.6});
+    b.scatter(["iceberg0","cristalao0","srock1","cristalao1"],10,70,112,74,{dx:11,dy:9,p:.28}).scatter(DEAD,8,68,116,76,{dx:6,dy:5,p:.3});
+    b.npc("coveiro",21,58,["Enterro quem o frio devolve.","Aqui ninguém cura ninguém. Quem quer viver acende uma fogueira."],{walk:1}).npc("viuva",107,63,["Dizem que ela amaldiçoou o castelo.","Dizem também que foi o castelo que amaldiçoou ela."],{face:"left"}).npc("encapuzado",68,72,["Quatro guardam a porta do trono.","As salas trocam de lugar. Não confie no caminho de ontem."],{face:"up"}).npc("crianca",55,64,["Você também veio ouvir ela cantar?"],{ghost:1,night:1,face:"right"});
+    return coleta(b,14);
   };
 
   /* ===================== Encostas Nevadas ===================== */
   DEF["frost-encostas"]=()=>{
-    const b=Builder("frost-encostas",{name:"Encostas Nevadas",region:R,area:"encostas",w:76,h:88,biome:"frost",base:"snow",icy:1,mood:"storm",seed:83,spawn:[38,84],items:9});
+    const b=Maior("frost-encostas",{name:"Encostas Nevadas",region:R,area:"encostas",w:76,h:88,biome:"frost",base:"snow",icy:1,mood:"storm",seed:83,spawn:[38,84],items:9});
     b.level(0,0,5,88,2).level(71,0,5,88,2).level(0,0,76,22,2).level(5,22,66,22,1);b.level(0,82,33,6,2).level(43,82,33,6,2);b.level(0,0,30,6,3).level(48,0,28,6,3);
     b.hill(18,64,11,8,1).hill(58,62,10,8,1).hill(56,34,9,5,2).hill(18,33,9,5,2);
     b.path([[38,87],[38,74],[30,66],[34,54],[38,50],[38,44],[46,36],[40,28],[38,22],[38,0]],3,"frost").path([[32,54],[8,52],[8,72],[24,76],[36,76]],2,"frost").path([[38,48],[62,50],[68,62],[62,76],[40,76]],2,"frost");
     b.climb(64,69,2,1);
     b.stairs(37,44,4,2).stairs(37,22,4,2);
-    const cut=(x,y,a=2)=>{let q=y;while(!(b.m.lvl[b.K(x,q-1)]>b.m.lvl[b.K(x,q)]))q++;const hi=b.m.lvl[b.K(x,q-1)],lo=b.m.lvl[b.K(x,q)];b.each(x-1,q-2,a+2,2,i=>b.m.lvl[i]=hi);b.each(x-1,q,a+2,3,i=>b.m.lvl[i]=lo);b.stairs(x,q,a,2);};
+    const cut=(x,y)=>b.climb(x,y,2);
     cut(17,64);cut(57,62);cut(55,34);cut(17,33);
     b.blob(24,48,6,2.4,"ice",.4).blob(52,56,5,3,"ice",.4).blob(30,14,7,4,"ice",.4).blob(54,78,6,2.4,"ice",.4);
     b.tall("ts",18,62,7,4).tall("ts",58,60,6,4).tall("ts",26,30,5,4).tall("ts",48,68,5,4).tall("ts",50,46,5,2).tall("ts",20,16,6,3).tall("ts",54,14,7,4).tall("ts",30,60,4,3).tall("ts",62,70,4,3).tall("ts",56,33,5,3);
     b.ledge(44,54,5,"fdegrau").ledge(12,58,5,"fdegrau").ledge(24,40,6,"fdegrau");
-    b.m.boss=[58,12];b.obj("fdolmen",56,10);b.obj("ninho",17,31).act(17,31,{t:"nest"}).obj("bau",60,58).act(60,58,{t:"chest"}).obj("fonteviva",12,62).act(12,62,{t:"spring"}).act(13,62,{t:"spring"});
+    b.m.boss=[58,12];b.obj("fdolmen",56,10);b.obj("ninho",17,31).act(17,31,{t:"nest"}).obj("bau",60,58).act(60,58,{t:"chest"});
     b.obj("congelado0",43,66).act(43,66,{t:"say",say:["Um viajante. A mochila ainda está nas costas."]}).obj("fcarroca",28,72).obj("ossos",31,73).obj("fbarril",30,72).obj("corvo0",29,71,{ghost:1,crow:1}).obj("congelado2",34,26).act(34,26,{t:"say",say:["A mão dele aponta para o sul. Para longe daqui."]}).obj("fbandeira",35,20).obj("fbandeira",41,20).obj("flampiao",35,48).obj("flampiao",42,48).obj("flampiao",35,26).obj("flampiao",42,26);
-    b.scatter([...PINES,...DARK],0,0,76,88,{dx:2,dy:2,p:.7,test:(x,y)=>x<6||x>69||y<8||y>80}).scatter([...PINES,"dead1","srock1","srock2"],6,8,64,72,{dx:4,dy:3,p:.34}).scatter(["ice0","srock0","sbush","fstal"],6,8,64,72,{dx:4,dy:3,p:.22}).scatter(["ice1","ice2"],6,8,64,72,{dx:11,dy:9,p:.4});
+    b.scatter([...PINES,...DARK],0,0,76,88,{dx:2,dy:2,p:.7,test:(x,y)=>x<6||x>69||y<8||y>80}).scatter([...PINES,"dead1","srock1","srock2"],6,8,64,72,{dx:4,dy:3,p:.34}).scatter(["ice0","srock0","sbush","fstal"],6,8,64,72,{dx:4,dy:3,p:.22}).scatter(["pico0","pico1"],6,8,64,72,{dx:10,dy:8,p:.5}).scatter(["iceberg0","cristalao1","cristalao0"],6,8,64,72,{dx:9,dy:8,p:.42});
     b.sign(41,80,["Sul: Vale dos Ventos","Norte: Frostrine","Alguém apagou o resto com gelo."],"fplaca").sign(41,12,["FROSTRINE ADIANTE"],"fplaca");
-    b.warp(37,87,3,1,"alta-vale",35,1,"down").warp(37,0,3,1,"frostrine",42,102,"up");
+    b.barra("sul");b.warp(37,87,3,1,"alta-vale",35,1,"down",{same:1,vala:1}).warp(37,0,3,1,"frostrine",64,153,"up",{same:1});
     b.npc("encapuzado",42,78,["Não chame o vento pelo nome. Ele vem."]).npc("caseiro",32,46,["Se a neve começar a subir em vez de cair, volte."],{walk:2});
     return b.done();
   };
 
   /* ===================== Floresta Gélida ===================== */
   DEF["frost-floresta"]=()=>{
-    const b=Builder("frost-floresta",{name:"Floresta Gélida",region:R,area:"floresta",w:80,h:72,biome:"frost",base:"snow",icy:1,mood:"dark",seed:97,spawn:[76,37],items:9});
+    const b=Maior("frost-floresta",{name:"Floresta Gélida",region:R,area:"floresta",w:80,h:72,biome:"frost",base:"snow",icy:1,mood:"dark",seed:97,spawn:[76,37],items:9});
     b.level(0,0,80,5,1).level(0,66,80,6,1);
     b.path([[79,37],[62,37],[56,28],[44,26],[40,36],[28,38],[22,28],[10,26]],3,"frost").path([[56,40],[54,52],[40,56],[24,54],[12,46],[12,28]],2,"frost").path([[44,26],[46,14],[62,12],[70,20]],2,"frost").path([[22,28],[24,14],[34,10]],2,"frost").path([[54,52],[68,56],[72,48]],2,"frost");
     b.blob(33,46,6,3.5,"ice",.4).blob(66,28,5,3,"ice",.4).blob(14,14,6,4,"ice",.4).blob(10,56,5,3,"water",.4);
@@ -84,77 +103,99 @@
     b.ledge(60,46,5,"fdegrau").ledge(18,48,5,"fdegrau").ledge(48,22,5,"fdegrau");
     // clareira das lápides, no fundo da mata
     b.blob(8,26,6,5,"frost",.4,1);b.m.boss=[7,25];b.obj("fdolmen",6,22);for(const [x,y] of [[3,24],[11,23],[3,29],[12,29]])b.obj(b.pick(GRAVES),x,y);
-    b.obj("ninho",70,53).act(70,53,{t:"nest"}).obj("bau",34,8).act(34,8,{t:"chest"}).obj("fonteviva",30,56).act(30,56,{t:"spring"}).act(31,56,{t:"spring"});
-    b.house("fcasa3",58,54,"Uma cabana de lenhador. O machado ainda está fincado na porta.",0);b.obj("ossos",56,56).obj("congelado1",47,30).act(47,30,{t:"say",say:["Um lenhador. Ele se escondeu atrás dos braços."]}).obj("congelado0",20,42).act(20,42,{t:"say",say:["Tem marcas de dedos no gelo. Do lado de fora."]}).obj("anjo",36,54).obj("lapide1",39,54).obj("lapide3",34,54).obj("boneco",44,40).act(44,40,{t:"say",say:["Quem faria um boneco de neve aqui?","Ele não estava virado para o outro lado?"]});
+    b.obj("ninho",70,53).act(70,53,{t:"nest"}).obj("bau",34,8).act(34,8,{t:"chest"});
+    b.house("ruina7",58,54,"Uma cabana de lenhador. O machado ainda está fincado na porta.",0);b.obj("ossos",56,56).obj("congelado1",47,30).act(47,30,{t:"say",say:["Um lenhador. Ele se escondeu atrás dos braços."]}).obj("congelado0",20,42).act(20,42,{t:"say",say:["Tem marcas de dedos no gelo. Do lado de fora."]}).obj("anjo",36,54).obj("lapide1",39,54).obj("lapide3",34,54).obj("boneco",44,40).act(44,40,{t:"say",say:["Quem faria um boneco de neve aqui?","Ele não estava virado para o outro lado?"]});
     for(const [x,y] of [[60,34],[43,29],[27,35],[24,24],[52,48],[14,43]])b.obj("flampiao",x,y);for(const [x,y] of [[37,53],[57,55],[12,22],[25,36]])b.obj("corvo0",x,y,{ghost:1,crow:1});
-    b.scatter([...DARK,...DARK,"dead0","dead2"],0,0,80,72,{dx:2,dy:2,p:.62}).scatter(["spine0","spine2","dead1"],0,0,80,72,{dx:3,dy:3,p:.3}).scatter(["ice0","srock0","sbush"],2,6,76,60,{dx:4,dy:4,p:.2});
+    b.scatter([...DARK,"geada0","geada1","geada2","dead0"],0,0,80,72,{dx:2,dy:2,p:.6}).scatter(["spine0","spine2","geada3","geada0","geada1"],0,0,80,72,{dx:3,dy:3,p:.42}).scatter(["srock2","srock1"],3,6,74,60,{dx:7,dy:6,p:.4}).scatter(["ice0","srock0","sbush"],2,6,76,60,{dx:4,dy:4,p:.2});
     b.sign(74,35,["Oeste: Floresta Gélida","Conte as árvores. Se o número mudar, saia."],"fplaca");
-    b.warp(79,36,1,3,"frostrine",1,71,"right",{slide:"y"});
+    b.warp(79,36,1,3,"frostrine",1,109,"right",{same:1});
     b.npc("coveiro",37,58,["Estes aqui não couberam lá no platô."]).npc("crianca",16,24,["Shhh. As árvores estão dormindo."],{ghost:1,face:"down"}).npc("encapuzado",62,40,["Eu ouvi alguém chamar meu nome lá dentro. Era a minha própria voz."],{face:"left"});
     return b.done();
   };
 
   /* ===================== Lago Congelado ===================== */
   DEF["frost-lago"]=()=>{
-    const b=Builder("frost-lago",{name:"Lago Congelado",region:R,area:"lago",w:84,h:70,biome:"frost",base:"snow",icy:1,mood:"mist",seed:109,spawn:[2,35],items:9});
+    const b=Maior("frost-lago",{name:"Lago Congelado",region:R,area:"lago",w:84,h:70,biome:"frost",base:"snow",icy:1,mood:"mist",seed:109,spawn:[2,35],items:9});
     b.level(0,0,84,6,1).level(78,0,6,70,1).level(0,64,84,6,1);
     b.blob(44,35,31,22,"ice",.25);
     b.path([[0,35],[14,35]],3,"frost").path([[8,35],[10,18],[26,10],[44,10],[62,12],[73,20],[75,36],[72,50],[58,59],[36,60],[16,54],[9,38]],2,"frost");
     // ilhas de neve: param quem escorrega
     for(const [x,y,rx,ry] of [[26,30,3.5,2.6],[38,22,4,2.6],[52,28,3.4,2.6],[60,40,4,3],[44,42,5,3.6],[30,48,3.6,2.6],[50,52,3.4,2.2],[64,26,2.6,2]])b.blob(x,y,rx,ry,"snow",.35);
-    b.blob(20,42,3,2,"water",.4).blob(56,46,2.6,1.8,"water",.4).blob(34,34,2.6,1.6,"water",.4).dive(33,33,"frost-fundo",31,8);
+    b.blob(20,42,3,2,"water",.4).blob(56,46,2.6,1.8,"water",.4).blob(34,34,2.6,1.6,"water",.4).dive(33,33,"frost-fundo",46,8);
     b.tall("ts",16,22,4,4).tall("ts",30,12,6,2.4).tall("ts",56,10,6,2.4).tall("ts",73,29,3,5).tall("ts",70,52,5,4).tall("ts",46,60,6,2.4).tall("ts",22,57,6,2.4).tall("ts",10,46,4,4).tall("ts",44,41,3.4,2).tall("ts",60,40,2.6,2);
-    b.m.boss=[44,43];b.obj("ice2",40,40).obj("ice1",48,41).obj("ninho",60,38).act(60,38,{t:"nest"}).obj("bau",52,27).act(52,27,{t:"chest"}).obj("fonteviva",72,34).act(72,34,{t:"spring"}).act(73,34,{t:"spring"});
+    b.m.boss=[44,43];b.obj("iceberg2",38,39).obj("iceberg0",48,41).obj("ninho",60,38).act(60,38,{t:"nest"}).obj("bau",52,27).act(52,27,{t:"chest"});
     b.obj("fcarroca",38,21).obj("congelado0",30,47).act(30,47,{t:"say",say:["Ele patinava. Dá para ver pelo sorriso."]}).obj("congelado2",27,29).act(27,29,{t:"say",say:["Debaixo do gelo, uma sombra enorme passa bem devagar."]}).obj("ossos",50,51).obj("fbarril",13,33).obj("fcaixa",12,33);
-    b.house("fcasa2",3,31,"Cabana de pesca. As varas estão todas partidas.",2,"frost");
+    b.house("ruina4",3,31,"Cabana de pesca. As varas estão todas partidas.",2,"frost");
     for(const [x,y] of [[12,33],[12,38],[46,8],[74,46]])if(!b.m.solid[b.K(x,y)])b.obj("flampiao",x,y);
-    b.scatter([...PINES,...DARK],0,0,84,70,{dx:2,dy:2,p:.72,test:(x,y)=>y<7||y>63||x>77||(x<4&&(y<30||y>40))}).scatter([...PINES,"dead0","srock1","srock2"],4,7,74,56,{dx:4,dy:3,p:.34,test:(x,y)=>b.m.mat[b.K(x,y)]===MAT.snow&&((x-44)/33)**2+((y-35)/24)**2>1}).scatter(["ice0","ice1"],14,14,60,42,{dx:6,dy:5,p:.32}).scatter(["ice0","sbush","srock0"],4,7,74,56,{dx:4,dy:4,p:.2,test:(x,y)=>b.m.mat[b.K(x,y)]===MAT.snow});
+    b.scatter([...PINES,...DARK],0,0,84,70,{dx:2,dy:2,p:.72,test:(x,y)=>y<7||y>63||x>77||(x<4&&(y<30||y>40))}).scatter([...PINES,"dead0","srock1","srock2"],4,7,74,56,{dx:4,dy:3,p:.34,test:(x,y)=>b.m.mat[b.K(x,y)]===MAT.snow&&((x-44)/33)**2+((y-35)/24)**2>1}).scatter(["iceberg1","iceberg0","iceberg2","cristalao1"],13,13,62,44,{dx:7,dy:7,p:.42}).scatter(["cristalao0","ice0"],14,14,60,42,{dx:6,dy:5,p:.3}).scatter(["ice0","sbush","srock0"],4,7,74,56,{dx:4,dy:4,p:.2,test:(x,y)=>b.m.mat[b.K(x,y)]===MAT.snow});
     b.sign(11,40,["Lago Congelado","No gelo você escorrega até bater em alguma coisa. Pense antes de pisar."],"fplaca");
-    b.warp(0,34,1,3,"frostrine",86,73,"left",{slide:"y"});
+    b.warp(0,34,1,3,"frostrine",130,113,"left",{same:1});
     b.npc("caseiro",10,33,["Abro um buraco no gelo todo dia. Todo dia ele amanhece fechado.","Do lado de baixo, tem marca de unha."]).npc("menino",18,32,["Escorregar é a única coisa divertida deste lugar!"]).npc("viuva",38,59,["Toda noite uma mulher atravessa o lago. Ela não escorrega. Ela não deixa pegada."]);
     return b.done();
   };
 
-  /* ===================== interiores de Frostrine ===================== */
-  DEF["frost-refugio"]=()=>{const b=root.hhWorldCentro("frost-refugio","Refúgio",["frostrine",31,65],0,"enfermeira",["Entre, entre! Fecha a porta, o frio também quer entrar.","Deixa eu cuidar dos seus Pokémon."]);b.m.region=R;return b.npc("caseiro",10,9,["Aqui dentro a gente não fala dela depois do pôr do sol."]).done();};
-  DEF["frost-loja"]=()=>root.hhWorldLoja("frost-loja","Armazém",["frostrine",55,66],1,"encapuzado",["Tudo aqui sobrou de alguém.","Vai comprar?"]).done();
-  const cf={region:R,biome:"casafria",mat:"fcapacho",floor:"wood"};
-  DEF["frost-casa-a"]=()=>{const b=inn("frost-casa-a","Casa",11,10,{sx:5,ret:["frostrine",27,56],...cf});b.obj("flareira",1,3).obj("festante",8,3).obj("fmesa",4,6).obj("fbanqueta",3,6).obj("fbanqueta",6,6).obj("fcama",9,6).obj("fjanela",5,2).obj("quadro2",7,2).npc("viuva",7,7,["Cubra os espelhos antes de dormir.","Ela usa os espelhos."]);return b.done();};
-  DEF["frost-casa-b"]=()=>{const b=inn("frost-casa-b","Casa",11,10,{sx:5,ret:["frostrine",53,55],...cf});b.obj("lareira",7,3).obj("fmesa",3,6).obj("fbanqueta",5,6).obj("fcama",1,4).obj("fcama",2,4).obj("festante",4,3).obj("fjanela",6,2).npc("caseiro",7,6,["Meu avô jurava que ela já foi gente boa.","Que curava os doentes da vila, antes daquele inverno."]).npc("menino",3,8,["De noite eu ouço alguém arranhando a janela. O vô diz que é galho.","A gente não tem árvore."]);return b.done();};
-  DEF["frost-casa-c"]=()=>{const b=inn("frost-casa-c","Casa vazia",11,10,{sx:5,ret:["frostrine",67,87],...cf});b.obj("flareira",4,3).obj("fmesa",4,6).obj("fbanqueta",3,6).obj("fbanqueta",6,6).obj("fcama",9,4).obj("fcama",1,4).obj("quadro2",8,2).obj("congelado1",8,7).act(8,7,{t:"say",say:["Ela segurava uma vela. A chama também congelou."]}).act(4,6,{t:"say",say:["Um diário aberto.","\u201cDia 40. A neve entrou pela fechadura. Ela sabe os nossos nomes.\u201d"]}).act(5,6,{t:"say",say:["A última página está em branco, e molhada."]}).obj("bau",1,8).act(1,8,{t:"chest"});return b.done();};
-  DEF["frost-capela"]=()=>{const b=inn("frost-capela","Capela do Inverno",15,14,{sx:7,ret:["frostrine",57,43],region:R,biome:"castelo",mat:"fcapacho",floor:"slab",mood:"castle"});b.fill(7,4,1,9,"carpet",1);for(const y of [7,9,11])b.obj("fmesa",3,y).obj("fmesa",10,y);b.obj("anjo",7,5).obj("candelabro",5,5).obj("candelabro",9,5).obj("vitral",3,2).obj("vitral",11,2).obj("candelabro",1,12).obj("candelabro",13,12).npc("viuva",5,8,["Rezo para que ela durma."],{face:"up"});b.act(7,5,{t:"say",say:["O anjo chora gelo. Está fresco."]}).act(8,5,{t:"say",say:["O anjo chora gelo. Está fresco."]});return b.done();};
+  /* ===================== por dentro das ruínas ===================== */
+  const cf={region:R,biome:"casafria",mat:"fcapacho",floor:"wood",mood:"castle"},neva=(b,L)=>{for(const [x,y,rx,ry] of L)b.blob(x,y,rx,ry,"snow",.6);return b;};
+  DEF["frost-casa-a"]=()=>{const b=inn("frost-casa-a","Casa em ruínas",11,10,{sx:5,ret:["frostrine",37,108],...cf});neva(b,[[8,4,2.6,1.8],[2,7,1.6,1.4]]);b.obj("festante",1,3).obj("fmesa",4,6).obj("fbanqueta",3,6).obj("fjanela",5,2).obj("quadro2",7,2).obj("escombro1",9,5).act(4,6,{t:"say",say:["Xícaras de chá, congeladas pela metade."]});return coleta(b,1);};
+  DEF["frost-casa-b"]=()=>{const b=inn("frost-casa-b","Casa em ruínas",11,10,{sx:5,ret:["frostrine",92,110],...cf});neva(b,[[4,5,2.4,1.6],[9,8,1.6,1]]);b.obj("fcama",1,4).obj("fcama",2,4).obj("festante",4,3).obj("fjanela",6,2).obj("escombro0",8,6).obj("escombro2",7,4).obj("congelado1",9,5).act(9,5,{t:"say",say:["Um homem velho, com um menino no colo. Os dois olham para a porta."]}).act(2,4,{t:"say",say:["O colchão foi virado. Alguém já passou por aqui."]});return coleta(b,1);};
+  DEF["frost-casa-c"]=()=>{const b=inn("frost-casa-c","Casa em ruínas",11,10,{sx:5,ret:["frostrine",55,134],...cf});neva(b,[[6,5,2,1.4]]);b.obj("fmesa",4,6).obj("fbanqueta",3,6).obj("fbanqueta",6,6).obj("fcama",9,4).obj("fcama",1,4).obj("quadro2",8,2).obj("congelado1",8,7).act(8,7,{t:"say",say:["Ela segurava uma vela. A chama também congelou."]}).act(4,6,{t:"say",say:["Um diário aberto.","“Dia 40. A neve entrou pela fechadura. Ela sabe os nossos nomes.”"]}).act(5,6,{t:"say",say:["A última página está em branco, e molhada."]}).obj("bau",1,8).act(1,8,{t:"chest"});return coleta(b,1);};
+  DEF["frost-capela"]=()=>{const b=inn("frost-capela","Capela do Inverno",15,14,{sx:7,ret:["frostrine",108,61],region:R,biome:"castelo",mat:"fcapacho",floor:"slab",mood:"castle"});b.fill(7,4,1,9,"carpet",1);for(const y of [7,9,11])b.obj("fmesa",3,y).obj("fmesa",10,y);b.obj("anjo",7,5).obj("candelabro",5,5).obj("candelabro",9,5).obj("vitral",3,2).obj("vitral",11,2).obj("candelabro",1,12).obj("candelabro",13,12).npc("viuva",5,8,["Rezo para que ela durma."],{face:"up"});b.act(7,5,{t:"say",say:["O anjo chora gelo. Está fresco."]}).act(8,5,{t:"say",say:["O anjo chora gelo. Está fresco."]});return coleta(b,1);};
 
-  /* O castelo: saguão, salão de baile, biblioteca, quartos, cripta e a sala do trono */
+  /* ===================== o castelo: um labirinto que muda =====================
+     5 × 5 salas. As passagens saem de um sorteio com semente (root.hhFrostSemente): a mesma para todo o grupo, nova
+     de tempos em tempos. A entrada e o vestíbulo do trono têm lugar certo; as quatro salas dos guardiões ficam longe. */
+  const NX=5,NY=5,CW=16,CH=15,GUARDA=[["aegislash-shield","Sala de Armas"],["chandelure","Salão de Baile"],["dusknoir","Cripta"],["avalugg","Jardim de Gelo"]];
+  function labirinto(sem){
+    const G2=root.hhWorldGround||require("./world-ground-v8.js"),r=G2.rng(sem*7919+17),N=NX*NY,ini=(NY-1)*NX+2,topo=2,por=Array.from({length:N},()=>new Set()),viz=i=>{const x=i%NX,y=i/NX|0,o=[];if(x)o.push(i-1);if(x<NX-1)o.push(i+1);if(y)o.push(i-NX);if(y<NY-1)o.push(i+NX);return o;};
+    const v=new Set([ini]),P=[ini];while(P.length){const a=P[P.length-1],L=viz(a).filter(q=>!v.has(q)&&(a!==topo));if(!L.length){P.pop();continue;}const c=L[Math.floor(r()*L.length)];por[a].add(c);por[c].add(a);v.add(c);P.push(c);}
+    if(v.size<N)for(let i=0;i<N;i++)if(!v.has(i)){const c=viz(i).find(q=>v.has(q)&&q!==topo);por[i].add(c);por[c].add(i);v.add(i);}
+    for(let k=0;k<3;k++){const a=Math.floor(r()*N),L=viz(a).filter(q=>!por[a].has(q)&&q!==topo);if(a!==topo&&L.length){const c=L[Math.floor(r()*L.length)];por[a].add(c);por[c].add(a);}}
+    const D=Array(N).fill(-1);D[ini]=0;const F=[ini];while(F.length){const a=F.shift();for(const c of por[a])if(D[c]<0){D[c]=D[a]+1;F.push(c);}}
+    const L=[...Array(N).keys()].filter(i=>i!==ini&&i!==topo).map(i=>({i,p:(por[i].size===1?6:0)+D[i]+r()*2})).sort((a,c)=>c.p-a.p),g=[];for(const q of L){if(g.length<4&&g.every(z=>Math.abs(z%NX-q.i%NX)+Math.abs((z/NX|0)-(q.i/NX|0))>1))g.push(q.i);}for(const q of L)if(g.length<4&&!g.includes(q.i))g.push(q.i);
+    const T=["jantar","biblioteca","quarto","galeria","arsenal","espelhos","musica","adega","quarto","biblioteca","galeria","estufa","jantar","vazia","espelhos","adega","musica","vazia","arsenal"];for(let i=T.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[T[i],T[j]]=[T[j],T[i]];}
+    const tipo={};let k=0;for(let i=0;i<N;i++)tipo[i]=i===ini?"entrada":i===topo?"vestibulo":g.includes(i)?"guarda":T[k++%T.length];
+    return {por,tipo,g,ini,topo,D};
+  }
   DEF["frost-castelo"]=()=>{
-    const b=Builder("frost-castelo",{name:"Castelo de Frostrine",region:R,area:"castelo",w:56,h:62,biome:"castelo",base:"void",kind:"in",mood:"castle",seed:131,spawn:[27,58],items:7});
-    b.level(0,0,56,62,1,2);
-    const sala=(x,y,a,c,mat="slab")=>{b.each(x,y,a,c,i=>{b.m.lvl[i]=0;});b.fill(x,y,a,c,mat);};
-    sala(18,42,20,19);sala(2,42,14,17);sala(40,42,14,17);sala(16,42,2,0);
-    b.each(16,52,2,4,i=>{b.m.lvl[i]=0;b.m.mat[i]=MAT.slab;});b.each(38,52,2,4,i=>{b.m.lvl[i]=0;b.m.mat[i]=MAT.slab;});
-    sala(25,34,6,8);sala(12,22,32,14);sala(2,22,8,14);sala(46,22,8,14);b.each(10,30,2,4,i=>{b.m.lvl[i]=0;b.m.mat[i]=MAT.slab;});b.each(44,30,2,4,i=>{b.m.lvl[i]=0;b.m.mat[i]=MAT.slab;});
-    sala(25,18,6,4);sala(14,2,28,16);
-    b.fill(26,2,4,59,"carpet",1);b.fill(20,48,16,2,"carpet").fill(16,26,24,6,"carpet");
-    b.fill(3,45,12,13,"wood").fill(41,45,12,13,"wood").fill(3,25,6,10,"wood");
-    // saguão
-    for(const y of [47,53,58])b.obj("fpilar",21,y).obj("fpilar",34,y);for(const y of [47,55])b.obj("armadura",24,y).obj("armadura",31,y);for(const [x,y] of [[19,45],[36,45],[19,59],[36,59],[24,51],[31,51]])b.obj("candelabro",x,y);
-    b.obj("quadro1",22,42).act(22,43,{t:"say",say:["O retrato de uma mulher coroada. O nome foi raspado da moldura."]}).obj("quadro2",33,42).act(33,43,{t:"say",say:["O espelho está rachado. Por um instante, há alguém atrás de você."]}).obj("congelado0",19,51).obj("congelado2",36,51).act(19,51,{t:"say",say:["Um guarda do castelo. Ainda segura a chave de uma porta que não existe."]}).act(36,51,{t:"say",say:["Uma criada. Ela olhava para a escada."]});
-    // sala de jantar (oeste)
-    b.obj("fmesa",6,50).obj("fmesa",8,50).obj("fmesa",10,50);for(const x of [6,8,10])b.obj("fbanqueta",x,52).obj("fbanqueta",x,48);b.obj("flareira",7,45).obj("candelabro",3,46).obj("candelabro",14,46).obj("festante",11,45).obj("congelado1",12,55).act(8,50,{t:"say",say:["A mesa está posta para um banquete. O vinho congelou dentro das taças."]}).act(12,55,{t:"say",say:["O mordomo. Alguém limpa a neve dos ombros dele."]}).obj("bau",4,57).act(4,57,{t:"chest"});
-    // biblioteca (leste)
-    for(const x of [41,43,45,47,49,51])b.obj("festante",x,45);for(const y of [49,53])b.obj("festante",42,y).obj("festante",45,y).obj("festante",49,y);b.obj("fmesa",47,57).obj("candelabro",52,57).act(47,57,{t:"say",say:["Um livro aberto na mesma página há muitos anos.","\u201cO gelo não mata. O gelo guarda.\u201d"]}).act(48,57,{t:"say",say:["As anotações na margem são de duas letras diferentes. Uma delas parece de criança."]});b.act(45,45,{t:"say",say:["Livros sobre dragões, ervas e canções de ninar."]});
-    // salão de baile
-    b.obj("piano",14,26).act(14,26,{t:"say",say:["Uma tecla afunda sozinha. A nota demora a sumir."]}).act(15,26,{t:"say",say:["Uma tecla afunda sozinha. A nota demora a sumir."]});for(const [x,y] of [[13,33],[42,33],[13,25],[42,25]])b.obj("candelabro",x,y);for(const x of [17,22,33,38])b.obj("fpilar",x,25).obj("fpilar",x,34);
-    b.obj("congelado0",20,29).obj("congelado1",21,29).obj("congelado2",35,31).obj("congelado0",36,31).act(20,29,{t:"say",say:["Um casal. Pararam no meio da dança."]}).act(21,29,{t:"say",say:["Um casal. Pararam no meio da dança."]}).act(35,31,{t:"say",say:["A música acabou antes que eles percebessem o frio."]});for(const x of [15,20,35,40])b.obj("vitral",x,22);
-    // quarto e cripta
-    b.obj("fcama",3,27).obj("festante",7,25).obj("quadro1",5,22).obj("boneco",8,33).obj("candelabro",3,34).act(3,27,{t:"say",say:["Uma cama pequena. Os lençóis estão mornos."]}).act(8,33,{t:"say",say:["Um boneco de neve no quarto. Nunca derreteu."]});b.npc("crianca",5,31,["Ela canta para eu dormir.","Você não vai contar para ninguém que me viu, vai?"],{ghost:1});
-    for(const [x,y] of [[47,27],[50,27],[52,27],[47,32],[50,32],[52,32]])b.obj("esquife",x,y).act(x,y,{t:"say",say:["Um esquife de gelo. "+["Está vazio.","Alguém dorme lá dentro.","A tampa foi aberta por dentro.","O rosto parece em paz.","O seu reflexo pisca depois de você.","Está vazio, e do seu tamanho."][(x+y)%6]]});b.obj("bau",48,34).act(48,34,{t:"chest"});
-    // sala do trono
-    b.obj("trono",26,8).act(27,8,{t:"throne"}).act(28,8,{t:"throne"}).act(26,8,{t:"throne"}).act(29,8,{t:"throne"});for(const y of [8,12,16])b.obj("fpilar",18,y).obj("fpilar",37,y);for(const [x,y] of [[23,9],[32,9],[23,14],[32,14]])b.obj("candelabro",x,y);for(const x of [16,20,34,38])b.obj("vitral",x,2);b.obj("ice2",14,8).obj("ice1",39,8).obj("ice1",15,15).obj("ice2",39,16).obj("armadura",21,13).obj("armadura",34,13);
-    // névoa fria: onde os Pokémon aparecem
-    b.tall("mist",15,30,3,3).tall("mist",40,29,3,3).tall("mist",24,31,4,3).tall("mist",33,28,3,3).tall("mist",50,30,4,3).tall("mist",47,51,6,1).tall("mist",47,55,6,2).tall("mist",5,54,3,3).tall("mist",12,51,3,3).tall("mist",18,13,3,3).tall("mist",37,13,3,3).tall("mist",22,56,3,2).tall("mist",33,56,3,2);
-    b.obj("fcapacho",27,59).obj("fcapacho",28,59);b.each(27,61,2,1,i=>{b.m.lvl[i]=0;b.m.mat[i]=MAT.carpet;});b.warp(27,61,2,1,"frostrine",42,22,"down");
-    b.m.ghosts=[[27,43,"up",56],[27,24,"up",38],[27,10,"down",19]];
-    return b.done();
+    const sem=root.hhFrostSemente||1,Z=labirinto(sem),w=NX*CW,h=NY*CH+4,b=Builder("frost-castelo",{name:"Castelo de Frostrine",region:R,area:"castelo",w,h,biome:"castelo",base:"void",kind:"in",mood:"castle",seed:131+sem%997,spawn:[40,h-3],items:10}),m=b.m,r=b.r,say=(x,y,t)=>b.act(x,y,{t:"say",say:[].concat(t)});
+    b.level(0,0,w,h,1,2);m.semfio=1;m.muda=1;m.salas=[];
+    const abre=(x,y,a,c,mat="slab")=>{b.each(x,y,a,c,i=>{m.lvl[i]=0;});b.fill(x,y,a,c,mat);},vao=(x,y,a,c)=>b.each(x,y,a,c,i=>{m.lvl[i]=0;m.mat[i]=MAT.slab;b.keep[i]=1;});
+    for(let i=0;i<NX*NY;i++){const X=(i%NX)*CW,Y=(i/NX|0)*CH;abre(X+1,Y+1,CW-2,CH-2);}
+    // passagens: de cima para baixo, 2 casas de largura; de lado, 4 linhas (2 são a parede de cima)
+    for(let i=0;i<NX*NY;i++){const X=(i%NX)*CW,Y=(i/NX|0)*CH;for(const c of Z.por[i]){if(c===i+1)vao(X+CW-1,Y+6,2,5);if(c===i+NX)vao(X+7,Y+CH-1,2,4);}}
+    const livre=(x,y)=>!m.solid[b.K(x,y)]&&!b.keep[b.K(x,y)],poe=(n,x,y,t)=>{if(!livre(x,y))return;b.obj(n,x,y);if(t)say(x,y,t);};
+    const cand=(X,Y)=>{for(const [x,y] of [[X+2,Y+4],[X+13,Y+4],[X+2,Y+12],[X+13,Y+12]])poe("candelabro",x,y);};
+    for(let i=0;i<NX*NY;i++){
+      const X=(i%NX)*CW,Y=(i/NX|0)*CH,k=Z.tipo[i];b.each(X+6,Y+3,4,CH-4,q=>{if(Z.por[i].has(i-NX)||Z.por[i].has(i+NX)||k==="entrada"||k==="vestibulo")b.keep[q]=1;});b.each(X+1,Y+8,CW-2,3,q=>{if(Z.por[i].has(i-1)||Z.por[i].has(i+1))b.keep[q]=1;});
+      for(const x of [3,12])b.obj("frvitral",X+x,Y+1);const L=(n,q,t)=>q.forEach(([x,y],j)=>poe(n,X+x,Y+y,t?.[j]));
+      m.salas.push({i,x:X,y:Y,k});
+      if(k==="entrada"){for(const y of [5,12])L("fpilar",[[3,y],[12,y]]);L("armadura",[[4,4],[11,4]]);L("congelado0",[[2,8]],["Um guarda do castelo. Ainda segura a chave de uma porta que não existe."]);L("congelado2",[[13,8]],["Uma criada. Ela olhava para a escada."]);cand(X,Y);}
+      else if(k==="vestibulo"){b.obj("frporta",X+6,Y+3);for(let q=0;q<4;q++){const c=b.K(X+6+q,Y+3);if(q===1||q===2){m.solid[c]=0;m.warps.set(c,{to:"frost-trono",x:9+q,y:19,face:"up",door:1,trono:1});b.keep[b.K(X+6+q,Y+4)]=1;}}L("fpilar",[[3,6],[12,6],[3,12],[12,12]]);cand(X,Y);L("cristalao1",[[2,9]]);L("cristalao0",[[11,9]]);m.porta=[X+6,Y+3];}
+      else if(k==="guarda"){const g=Z.g.indexOf(i),n=GUARDA[g];const gx=X+7,gy=Y+6;m.guardas=m.guardas||[];m.guardas.push([gx,gy,g,n[0],n[1]]);b.each(gx-1,gy-1,4,4,q=>b.keep[q]=1);for(const q of [0,1])b.act(gx+q,gy,{t:"guarda",g});for(const q of [0,1])m.solid[b.K(gx+q,gy)]=1;
+        L(["armadura","candelabro","esquife","cristalao0"][g],g===2?[[2,5],[4,5],[11,5],[13,5],[2,12],[12,12]]:g===3?[[2,5],[12,5],[2,12],[12,12]]:[[2,4],[4,4],[11,4],[13,4],[2,12],[13,12]]);if(g===3)b.blob(X+7.5,Y+8,6,4,"snow",.4);else b.fill(X+4,Y+5,8,7,"carpet");}
+      else if(k==="jantar"){L("fmesa",[[3,6],[5,6],[10,6],[12,6]],["A mesa está posta para um banquete. O vinho congelou dentro das taças."]);L("fbanqueta",[[3,8],[5,8],[10,8],[12,8]]);L("congelado1",[[13,12]],["O mordomo. Alguém limpa a neve dos ombros dele."]);cand(X,Y);}
+      else if(k==="biblioteca"){L("festante",[[1,4],[3,4],[11,4],[13,4],[2,12],[4,12],[10,12],[12,12]],["Livros sobre dragões, ervas e canções de ninar."]);L("fmesa",[[11,7]],[["Um livro aberto na mesma página há muitos anos.","“O gelo não mata. O gelo guarda.”"]]);}
+      else if(k==="quarto"){L("fcama",[[2,5],[3,5],[12,5]],["Uma cama pequena. Os lençóis estão mornos."]);L("festante",[[4,4]]);L("boneco",[[13,12]],["Um boneco de neve no quarto. Nunca derreteu."]);L("candelabro",[[10,4],[2,12]]);}
+      else if(k==="galeria"){L("anjo",[[2,6],[12,6],[2,12],[12,12]]);b.obj("quadro1",X+5,Y+1);b.obj("quadro2",X+10,Y+1);say(X+5,Y+2,"O retrato de uma mulher coroada. O nome foi raspado da moldura.");say(X+10,Y+2,"O espelho está rachado. Por um instante, há alguém atrás de você.");}
+      else if(k==="arsenal"){L("armadura",[[2,4],[4,4],[11,4],[13,4],[2,12],[13,12]],["A armadura vira a cabeça quando você passa. Bem devagar."]);L("fbarril",[[3,12],[12,12]]);}
+      else if(k==="espelhos"){for(const x of [2,5,10,13])b.obj("quadro2",X+x,Y+1);L("fpilar",[[4,6],[11,6],[4,12],[11,12]]);m.espelho=m.espelho||[];m.espelho.push([X+7,Y+9]);}
+      else if(k==="musica"){L("piano",[[3,6]],["Uma tecla afunda sozinha. A nota demora a sumir."]);L("congelado0",[[11,6]],["Um casal. Pararam no meio da dança."]);L("congelado1",[[12,6]],["Um casal. Pararam no meio da dança."]);cand(X,Y);}
+      else if(k==="adega"){L("fbarril",[[1,4],[2,4],[3,4],[12,4],[13,4],[2,12],[13,12]]);L("fcaixa",[[4,4],[11,4],[3,12]]);L("bau",[[12,12]]);if(!m.acts.has(b.K(X+12,Y+12))&&m.solid[b.K(X+12,Y+12)])b.act(X+12,Y+12,{t:"chest"});}
+      else if(k==="estufa"){b.blob(X+7.5,Y+8,6,4,"snow",.5);L("geada2",[[2,6],[11,12]]);L("geada0",[[12,6],[2,12]]);L("cristalao0",[[4,12]]);}
+      else {L("escombro2",[[2,6],[11,12]]);L("escombro0",[[12,5],[4,12]]);L("ossos",[[13,11]]);}
+      if(!["entrada","vestibulo","guarda"].includes(k)){b.tall("mist",X+4,Y+9+r()*2,3,2.6).tall("mist",X+11,Y+7+r()*3,3,2.6);}
+    }
+    // saída
+    vao(39,h-5,4,5);b.fill(39,h-5,3,5,"carpet",1);b.obj("fcapacho",39,h-2).obj("fcapacho",40,h-2);b.warp(39,h-1,2,1,"frostrine",65,51,"down");
+    m.ghosts=[];return coleta(b,3);
   };
+  /* a sala do trono: só abre depois dos quatro guardiões */
+  DEF["frost-trono"]=()=>{
+    const Z=labirinto(root.hhFrostSemente||1),b=Builder("frost-trono",{name:"Sala do Trono",region:R,w:22,h:22,biome:"castelo",base:"void",kind:"in",mood:"castle",seed:137,spawn:[10,19],items:0}),m=b.m;b.level(0,0,22,22,1,2);b.each(1,1,20,20,i=>{m.lvl[i]=0;});b.fill(1,1,20,20,"slab").fill(8,1,6,20,"carpet",1);m.semfio=1;
+    b.obj("frtrono",8,5);for(const x of [2,5,16,19])b.obj("frvitral",x,1);for(const y of [7,12,17])b.obj("fpilar",4,y).obj("fpilar",17,y);for(const [x,y] of [[7,8],[14,8],[7,14],[14,14]])b.obj("candelabro",x,y);b.obj("iceberg0",1,6).obj("iceberg0",18,6).obj("cristalao1",1,12).obj("cristalao1",18,12).obj("armadura",6,18).obj("armadura",15,18).obj("congelado0",2,17).obj("congelado2",19,17);
+    b.npc("rainha",10,7,["…"],{nm:"A Rainha sem Nome",gin:"nevasca",face:"down",look:["down"]});
+    b.obj("fcapacho",10,20).obj("fcapacho",11,20);const X=(Z.topo%NX)*CW;b.each(10,21,2,1,i=>{m.lvl[i]=0;m.mat[i]=MAT.carpet;});b.warp(10,21,2,1,"frost-castelo",X+7,4,"down");return b.done();
+  };
+  root.hhFrostMapa={labirinto,GUARDA,NX,NY,CW,CH};
   if(typeof module!=="undefined")module.exports=DEF;
 })(typeof window!=="undefined"?window:globalThis);

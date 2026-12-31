@@ -27,7 +27,7 @@
       if(!window.hhArena?.wild){c.toast("A Arena ainda está carregando.");return false;}
       ui.busy=true;await c.cover(cv);ui.busy=false;ui.fighting=true;document.body.classList.add("ex7-battle");c.root.hidden=true;document.body.classList.remove("ex7-open");
       const back=()=>{ui.fighting=false;document.body.classList.remove("ex7-battle");c.root.hidden=false;document.body.classList.add("ex7-open");};
-      const ok=await window.hhArena.wild({scene:c.scene(),area:c.area()?.name||"",teamHp:c.exp().teamHp,weather:c.cond().w.battle||"",boost:window.hhFood?.boost(),...opt,onEnd:res=>{back();const e=c.exp();if(e&&!opt.keep)Object.assign(e.teamHp,res.teamHp||{});try{window.hhLife?.onBattle(c.team(),e.teamHp,!!res.won);}catch(err){}onEnd(res);}});
+      const ok=await window.hhArena.wild({scene:/^frost-(castelo|trono)$/.test(W().cur?.id||"")?"night":c.scene(),area:c.area()?.name||"",teamHp:c.exp().teamHp,weather:c.cond().w.battle||"",boost:window.hhFood?.boost(),...opt,onEnd:res=>{back();const e=c.exp();if(e&&!opt.keep)Object.assign(e.teamHp,res.teamHp||{});try{window.hhLife?.onBattle(c.team(),e.teamHp,!!res.won);}catch(err){}onEnd(res);}});
       if(!ok)back();await c.reveal();return ok;
     }
     const gains=res=>(res.gains||[]).map(x=>`${x.m.name} +${x.n} PPg`).join(", ");
@@ -162,8 +162,8 @@
     }
     function raidEnd(K,res){
       RD=null;clearInterval(beatT);const f=K.foe,foe={...f,maxHp:f.base,stats:{...f.stats,hp:f.base},raid:undefined},won=!!res.won;grace=5;
-      if(!won){c.setHp(c.hpNow()-5);const msg=res.outcome==="timeout"?`O tempo acabou e ${f.name} foi embora.`:`${f.name} foi forte demais desta vez.`;c.log(msg,"bad");refresh();c.render();if(!fall(`${msg} O time foi curado no Centro Pokémon.`))W().say("",[msg,"Dá para tentar de novo enquanto a toca estiver brilhando."]);return;}
-      st().raids={[K.key]:1,...Object.fromEntries(Object.entries(st().raids).slice(-20))};const n=Math.round(f.level*K.stars*30*(window.hhFood?.has("ouro")?1.5:1))*(window.hhItensUso?.dinheiro(1,c.team())||1);money(n);const O=[];for(let i=0;i<K.stars-1;i++){const l=c.rollLoot("boss",f.types);if(l.slug){c.giveItem(l.slug,l.n);O.push({...l,name:c.itemName(l.slug)});}}
+      if(!won){c.setHp(c.hpNow()-5);const msg=res.outcome==="timeout"?`O tempo acabou e ${f.name} foi embora.`:`${f.name} foi forte demais desta vez.`;c.log(msg,"bad");refresh();c.render();if(!fall(`${msg} O time foi curado no Centro Pokémon.`))W().say("",[msg,K.fixa?"Ele continua de guarda. Cure o time com itens e volte.":"Dá para tentar de novo enquanto a toca estiver brilhando."]);return;}
+      c.fato?.({k:"raid",key:K.key});st().raids={[K.key]:1,...Object.fromEntries(Object.entries(st().raids).slice(-20))};const n=Math.round(f.level*K.stars*30*(window.hhFood?.has("ouro")?1.5:1))*(window.hhItensUso?.dinheiro(1,c.team())||1);money(n);const O=[];for(let i=0;i<K.stars-1;i++){const l=c.rollLoot("boss",f.types);if(l.slug){c.giveItem(l.slug,l.n);O.push({...l,name:c.itemName(l.slug)});}}
       c.team().forEach(p=>{if(!c.exp().teamHp[p.id]?.fainted)window.hhLife?.addHappy(p,3);});c.log(`Raid vencida: ${f.name}! ${br(n)}${O.length?` e ${O.map(l=>`${l.name} ×${l.n}`).join(", ")}`:""}.`,"good");ui.drop={L:[...O,{money:n,name:br(n)}],text:"A raid deu"};refresh();lights(W().cur);
       if(res.outcome==="catch")c.openCapture({foe,info:{...(res.foe||{}),pct:0,fainted:true},inBattle:false});else c.render();
     }
@@ -171,7 +171,7 @@
     const ARTES={},okImg=u=>/^#[a-z0-9]{1,9}$/.test(String(u||""))?ARTES[u]||"":/^https:\/\/(raw\.githubusercontent\.com\/PokeAPI|eoteckuikfmhfmkbbndc\.supabase\.co|play\.pokemonshowdown\.com|n4nd0-hub\.github\.io)\/[^\s"'<>()]{1,260}$/.test(String(u||""))?String(u):"";
     /* mensagens do grupo */
     function peer(p,o){
-      const op=p.op;if(op==="inv"){const m=W().maps().includes(p.m)&&W().map(p.m);if(!m?.den||!c.known(m.region)||RD||!/^[a-z-]{3,20}$/.test(p.sp||""))return;const r={key:String(p.key).slice(0,60),map:m.id,sp:p.sp,stars:clamp(p.stars|0,3,5),end:Date.now()+clamp(p.left|0,6e4,L.SLOT)};if(st().raids[r.key])return;sfx("level");W().call(`<b>${esc(o.name)}</b> chamou você para uma raid ${"★".repeat(r.stars)} em ${esc(m.name)}`,"Ir",()=>join(m,r),40000);return;}
+      const op=p.op;if(op==="inv"){const m=W().maps().includes(p.m)&&W().map(p.m);const fx=/^frost-g[0-3]$/.test(String(p.key));if(!m||!m.den&&!(fx&&c.region().id==="frostrine")||!c.known(m.region)||RD||!/^[a-z-]{3,20}$/.test(p.sp||""))return;const r={key:String(p.key).slice(0,60),map:m.id,sp:p.sp,stars:clamp(p.stars|0,3,5),end:Date.now()+clamp(p.left|0,6e4,L.SLOT)};if(st().raids[r.key])return;sfx("level");W().call(`<b>${esc(o.name)}</b> chamou você para uma raid ${"★".repeat(r.stars)} em ${esc(m.name)}`,"Ir",()=>join(m,r),40000);return;}
       if(!RD||p.key!==RD.key)return;const q=RD.mem[o.id];
       if(op==="hi"&&RD.phase==="lobby"){const nw=!q;if(nw&&Object.keys(RD.mem).length>=8)return;RD.mem[o.id]={name:String(o.name).slice(0,18),look:c.okLook(p.lk)||"ranger",lv:clamp(p.lv|0,1,100),at:Number(p.at)||Date.now(),seen:Date.now(),d:0,st:"f"};if(nw){hi();sfx("select");c.render();}}
       else if(op==="bye"&&q){if(RD.phase==="lobby")delete RD.mem[o.id];else q.st="o";c.render();}
@@ -181,14 +181,14 @@
       else if(op==="win"&&RD.phase==="fight")RD.won=true;
     }
     async function join(m,r){
-      if(ui.fighting||ui.busy||RD)return;const k=c.mayGo({map:m.id});if(k!==true){c.toast(k);return;}forced[m.id]=r;
-      if(W().cur?.id!==m.id||Math.abs(W().pos.x-m.den[0])+Math.abs(W().pos.y-m.den[1])>6){ui.busy=true;W().stop();await window.hhEncFx?.cover("tech");if(m.region!==c.X().region)c.goRegion(m.region);const at=[1,0,2].find(i=>!(W().peers||[]).some(o=>o.map===m.id&&o.x===m.den[0]+i&&o.y===m.den[1]+1))??1;await W().enter(m.id,m.den[0]+at,m.den[1]+1,"up",{now:1});ui.busy=false;await c.reveal();}
+      if(ui.fighting||ui.busy||RD)return;const k=c.mayGo({map:m.id});if(k!==true){c.toast(k);return;}if(!/^frost-g/.test(r.key))forced[m.id]=r;const den=m.den||(m.guardas||[]).find(q=>"frost-g"+q[2]===r.key);if(!den)return;
+      if(W().cur?.id!==m.id||Math.abs(W().pos.x-den[0])+Math.abs(W().pos.y-den[1])>6){ui.busy=true;W().stop();await window.hhEncFx?.cover("tech");if(m.region!==c.X().region)c.goRegion(m.region);const at=[1,0,2].find(i=>!(W().peers||[]).some(o=>o.map===m.id&&o.x===den[0]+i&&o.y===den[1]+1))??1;await W().enter(m.id,den[0]+at,den[1]+1,"up",{now:1});ui.busy=false;await c.reveal();}
       openRaid(m,r);
     }
     function invite(){if(!RD)return;const m=W().cur;W().tell("raid",{op:"inv",key:RD.key,m:m.id,sp:RD.sp,stars:RD.stars,left:RD.end-Date.now()});c.toast("Chamado enviado para o grupo.");}
     function modal(){
       if(!RD||RD.phase==="fight")return "";const d=RD.info,M=mem(),host=M[0]?.id===myId(),inn=M.some(q=>q.id===myId()),slots=Array.from({length:4},(_,i)=>M[i]),mates=(W().peers||[]).length;
-      return `<div class="ex7-modal" role="dialog" aria-label="Raid"><div class="ex7-card w8-raid"><header><b>${esc(d?.name||"…")}</b><em>${"★".repeat(RD.stars)}</em><span>${(d?.types||[]).map(c.chip).join("")}</span><time>${c.fmtTime(RD.end-Date.now())}</time></header>
+      return `<div class="ex7-modal" role="dialog" aria-label="Raid"><div class="ex7-card w8-raid"><header><b>${esc(d?.name||"…")}</b><em>${"★".repeat(RD.stars)}</em><span>${(d?.types||[]).map(c.chip).join("")}</span>${RD.fixa?"":`<time>${c.fmtTime(RD.end-Date.now())}</time>`}</header>
         <div class="w8-raidart">${d?.img?`<img src="${esc(d.img)}" alt="">`:""}</div>
         <ul>${slots.map(q=>q?`<li><img src="${c.TS().url(q.look)}" alt=""><b>${esc(q.id===myId()?"Você":q.name)}</b><small>Lv. ${q.lv}</small></li>`:`<li class="off"><i>+</i></li>`).join("")}</ul>
         <div class="ex7-acts"><button type="button" class="ex7-btn ghost" data-ex="raid-out">Sair</button>${mates?`<button type="button" class="ex7-btn" data-ex="raid-inv">Chamar grupo</button>`:""}<button type="button" class="ex7-btn primary" data-ex="raid-go" ${host&&RD.phase==="lobby"?"":"disabled"}>${RD.phase==="load"?"Entrando…":host?M.length>1?`Começar com ${M.length}`:"Começar sozinho":inn?`${esc(M[0]?.name||"")} começa`:"Grupo cheio"}</button></div></div></div>`;

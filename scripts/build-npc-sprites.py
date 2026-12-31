@@ -193,6 +193,9 @@ def npc(F, d, f, c, dy, bl):
     hat = o("hat")
     if hat:
         kind, k = hat[:2]
+        if kind == "coroa":   # pontas de gelo saindo do capuz
+            for x, h in ((9, 3), (12, 5), (15, 7), (18, 5), (21, 3)): F.add(Lay(k).box(x, 8 - h + dy, x + 1, 8 + dy, k))
+            F.add(Lay(k).box(8, 8 + dy, 23, 9 + dy, k))
         if kind == "nurse": F.add(Lay(k).spans(2 + dy, [(10, 21), (9, 22), (9, 22), (9, 22), (10, 21)], k)); F.add(Lay(k).dots([(14, 3 + dy), (17, 3 + dy), (14, 4 + dy), (15, 4 + dy), (16, 4 + dy), (17, 4 + dy), (15, 5 + dy), (16, 5 + dy)], "#e0405a"), False) if d == "d" else None
         if kind == "helm": F.add(Lay(k).ell(15.5, 9.6 + dy, 10, 8.4, k, y1=10 + dy)); F.add(Lay(k).spans(10 + dy, [(4, 27)], k)); F.add(Lay(c["tab"]).spans(-1 + dy, [(14, 17), (14, 18), (14, 18)], c["tab"]))
         if kind == "grego":   # elmo com crista
@@ -300,6 +303,9 @@ NPC.update({
     "ark_niko": FAZ(fn=small, skin="fair", eye="#5c4030", hair=BROWN, shirt=AQUA, sleeve=AQUA, xad=WHITE, pants=BROWN, lower=BROWN, hat=("palha", STRAW, AQUA)),
     "ark_kira": D(fn=small, skin="tan", eye="#c45cf0", blush=hx("#e88070"), hair=DARKH, st="bun", robe=PURPL, sleeve=PURPL, belt=GOLDR),
 })
+GELOR = R("#ffffff", "#d0ecff", "#94c4ec", "#5c8cc4", "#1c3464"); SOMB = R("#4c5c90", "#2c3a68", "#202b50", "#161e3a", "#0a0e20")
+SKIN["sombra"] = R("#3c4c80", "#2a3866", "#202b54", "#182044", "#0a0e20")
+NPC["rainha"] = D(skin="sombra", eye="#a8f0ff", hair=GREYH, robe=GELOR, sleeve=SOMB, cloak=SOMB, st="hood", belt=GREYH, shoe=GELOR, hat=("coroa", R("#ffffff", "#b8f4ff", "#64d0f4", "#3490cc", "#143c74")))
 def render(cid, d, f):
     F = Fig(); c = NPC[cid]; c["fn"](F, d, f, c, 1 if f in (1, 2) else 0, f == 3); im = Image.new("RGBA", (W, H))
     for (x, y), col in F.g.items():

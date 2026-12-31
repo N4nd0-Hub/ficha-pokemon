@@ -8,10 +8,10 @@
   "use strict";
   const G=window.hhWorldGround,A=window.hhWorldAtlas,BD=window.hhWorldBuilder,DEF=window.hhWorldDefs;
   if(!G||!A||!BD||!DEF)return;
-  const T=24,V="20261231o2",{canGo,canGoS,TALL_NAME,TALL_K,DIRS}=BD;
+  const T=24,V="20261231p1",{canGo,canGoS,TALL_NAME,TALL_K,DIRS}=BD;
   const atlas=new Image(),npcs=new Image(),npcw=new Image();let loaded=false;
   function load(){if(loaded)return;loaded=true;atlas.src="assets/webp/world/atlas.webp?v="+V;npcs.src="assets/webp/world/npcs.webp?v="+V;npcw.src="assets/webp/world/npcs-walk.webp?v="+V;TS()?.loadPoses?.();}
-  const NPC=["enfermeira","vendedor","ferreiro","guarda","senhora","menino","moca","minerador","anciao","encapuzado","viuva","caseiro","coveiro","crianca","cavaleira","campista","montanhista","pescador","nadadora","insetos","carateca","medium","dragoes","esquiadora","cientista","punk","motoqueiro","jardineira","corredor","veterano","dancarina","arqueologa","mergulhadora","balancam","balancaf","balancax","gr_ferro","gr_mar","gr_fogo","gr_mata","gr_raio","gr_oraculo","gr_sombra","gr_campeao","cc_apre","cc_rec","cc_juri","ark_evander","ark_damon","ark_callista","ark_irene","ark_orestes","ark_melina","ark_corin","ark_silas","ark_dafne","ark_thalia","ark_nikos","ark_febe","ark_linus","ark_ione","ark_leo","ark_mia","ark_theo","ark_zoe","ark_niko","ark_kira"];
+  const NPC=["enfermeira","vendedor","ferreiro","guarda","senhora","menino","moca","minerador","anciao","encapuzado","viuva","caseiro","coveiro","crianca","cavaleira","campista","montanhista","pescador","nadadora","insetos","carateca","medium","dragoes","esquiadora","cientista","punk","motoqueiro","jardineira","corredor","veterano","dancarina","arqueologa","mergulhadora","balancam","balancaf","balancax","gr_ferro","gr_mar","gr_fogo","gr_mata","gr_raio","gr_oraculo","gr_sombra","gr_campeao","cc_apre","cc_rec","cc_juri","ark_evander","ark_damon","ark_callista","ark_irene","ark_orestes","ark_melina","ark_corin","ark_silas","ark_dafne","ark_thalia","ark_nikos","ark_febe","ark_linus","ark_ione","ark_leo","ark_mia","ark_theo","ark_zoe","ark_niko","ark_kira","rainha"];
   let H={};                                   // ganchos
   const lite=()=>document.documentElement.classList.contains("hh-lite")||!!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   const TS=()=>window.hhTrainerSprites,rnd=(a,b)=>a+Math.random()*(b-a),sfx=n=>{try{window.hhClassicSfx?.[n]?.();}catch(e){}};
@@ -58,7 +58,7 @@
   function drop(id){delete maps[id];}
   const walker=(n,i)=>({...n,i,sx:n.x,sy:n.y,px:n.x*T,py:n.y*T,dir:n.face,mv:null,wait:rnd(1,4),step:0});
   function build(id){
-    const nw=!maps[id];m=getMap(id);if(nw&&m.region==="chale")m.vn="~"+(++vn);buckets=Array.from({length:m.h+2},()=>[]);
+    const nw=!maps[id];m=getMap(id);if(nw&&(m.region==="chale"||m.muda))m.vn="~"+(++vn);buckets=Array.from({length:m.h+2},()=>[]);
     for(const o of m.objs){const a=A[o.n];if(!a)continue;const d=a[8]||{},flat=o.flat||d.flat;if(o.crow)continue;
       const e={a,d,x:o.x*T-a[4],y:(o.y+1)*T-a[5]+(o.dy||0),z:flat?-1:(o.y+1)*T-(d.wall?T:0),o};buckets[Math.max(0,Math.min(m.h+1,o.y+1))].push(e);
       if(d.mill)e.mill=[o.x*T+d.mill[0],(o.y+1)*T+d.mill[1]];}
@@ -147,6 +147,7 @@
   }
   function rustle(x,y){if(lite())return;const c=m.biome==="frost"||m.biome==="castelo"?["#e4f2fc","#a4bfd8"]:m.kind==="cave"?["#80788e","#5c5a80"]:["#b8ea72","#74c44e","#4a9e44"];for(let i=0;i<5;i++)parts.push({x:x*T+12+rnd(-9,9),y:y*T+18,vx:rnd(-26,26),vy:rnd(-46,-18),g:130,l:0,life:.5,c:c[i%c.length],s:i%2+1});m.rs=[x,y,t];}
   async function warp(w){
+    if(H.barra?.(m,w)){back(w);return;}
     if(w.to[0]==="#"){if(w.need&&!H.known?.(w.need)){back(w);H.locked?.(w.need);return;}back(w);H.leave?.(w.to.slice(1));return;}
     if(w.surf){busy=true;await window.hhEncFx?.cover("water");await enter(w.to,w.x,w.y,"down",{now:1});await window.hhEncFx?.reveal();return;}
     const to=getMap(w.to);if(to.region!==m.region&&!H.known?.(to.region)){back(w);H.locked?.(to.region);return;}
@@ -600,7 +601,7 @@
   cv.addEventListener("pointerdown",()=>{if(AP)andar(false);});
   function call(html,btn,cb,ms=14000){const q=document.createElement("div");q.innerHTML=`<p>${html}</p>${btn?`<button type="button" data-y>${esc(btn)}</button>`:""}<button type="button" data-n aria-label="Fechar">✕</button>`;q.addEventListener("click",e=>{e.stopPropagation();if(e.target.closest("[data-y]"))cb?.();if(e.target.closest("button"))q.remove();});const box=$(".w8-calls");box.append(q);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>q.remove(),ms);}
 
-  window.hhWorld={el,setup(h){H=h;},get hooks(){return H;},version:V,crop,drop,swing,at:(x,y,o)=>parts.push({x,y,...o}),lights(L){if(m)m.L=[...(m.L0||[]),...L];},has:r=>!!HOME[r]&&!!DEF[HOME[r]],home:HOME,center:{altamuralha:["alta-centro",6,7],frostrine:["frost-refugio",6,7],sylphora:["syl-centro",6,7],nerona:["ner-centro",6,7],aelora:["ael-centro",6,7],typhon:["typ-centro",6,7],lethe:["let-centro",6,7],neoastra:["neo-centro",6,7]},
+  window.hhWorld={el,setup(h){H=h;},get hooks(){return H;},version:V,crop,drop,swing,at:(x,y,o)=>parts.push({x,y,...o}),lights(L){if(m)m.L=[...(m.L0||[]),...L];},has:r=>!!HOME[r]&&!!DEF[HOME[r]],home:HOME,center:{altamuralha:["alta-centro",6,7],frostrine:["frostrine",65,150],sylphora:["syl-centro",6,7],nerona:["ner-centro",6,7],aelora:["ael-centro",6,7],typhon:["typ-centro",6,7],lethe:["let-centro",6,7],neoastra:["neo-centro",6,7]},
     people:()=>walkers,npcRow:id=>NPC.indexOf(id),march,spawn,despawn:leave1,face(d){P.dir=d;go();},get id(){return me();},get talking(){return !dlg.hidden;},
     /* arte do morador e das peças do mapa em forma de imagem, para as telas fora do mapa */
     npcs:()=>NPC,npcArt(id,dir="down"){const i=NPC.indexOf(id);if(i<0||!npcs.naturalWidth)return "";const c=document.createElement("canvas");c.width=32;c.height=48;c.getContext("2d").drawImage(npcs,({down:0,left:4,up:8})[dir]*32,i*48,32,48,0,0,32,48);return c.toDataURL();},

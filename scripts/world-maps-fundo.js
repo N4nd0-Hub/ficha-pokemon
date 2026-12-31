@@ -9,10 +9,14 @@
   const CORAL=["coral00","coral01","coral02","coral10","coral11","coral12","coral22","coral31"],ALGA=["alga0","alga1","alga2"];
   /* caverna alagada: tudo é parede até abrir as salas; a entrada fica em cima, sob a luz */
   function fundo(id,name,region,types,o,f){DEF[id]=()=>{const w=o.w||62,h=o.h||50,b=Builder(id,{name,region,area:o.area||"fundo",w,h,biome:o.biome||"mar",base:"rocktop",kind:"out",seed:o.seed,spawn:[o.x||31,8],items:o.items||8,mood:"sea"});
-    b.m.types=types;b.m.fundo=1;b.level(0,0,w,h,1);b.room(o.x||31,9,8,5,"sand");b.each((o.x||31)-2,6,5,4,i=>{b.keep[i]=1;}).beam((o.x||31)-1,6,...o.up);f(b);
+    b.m.types=types;b.m.fundo=1;b.level(0,0,w,h,1);b.room(o.x||31,9,8,5,"sand");b.each((o.x||31)-2,6,5,4,i=>{b.keep[i]=1;}).beam((o.x||31)-1,6,...o.up);if(o.esc)b.tunnel([[o.x,9],[o.x,20]],7,"sand");f(o.esc?maior(b,o.esc):b);
     const seca=(x,y)=>!b.m.lvl[b.K(x,y)]&&b.m.mat[b.K(x,y)]!==M.void;
     b.scatter(o.trees||ALGA,3,6,w-6,h-9,{dx:3,dy:3,p:.42,test:seca}).scatter(o.deco||CORAL,3,6,w-6,h-9,{dx:3,dy:2,p:.34,test:seca}).decor(["concha","estrela"],60,seca);
     const m=b.done();m.fundo=1;return m;};}
+
+  /* mesmo desenho em escala: posições e raios crescem, objetos ficam do tamanho de sempre */
+  function maior(b,k){const s=v=>Math.round(v*k),e={m:b.m,keep:b.keep,K:(x,y)=>b.K(s(x),s(y))},W=(n,g)=>{e[n]=(...a)=>{g(...a);return e;};};W("room",(x,y,a,c,m)=>b.room(s(x),s(y),a*k,c*k,m));W("tunnel",(p,w,m)=>b.tunnel(p.map(q=>q.map(s)),w+2,m));W("tall",(t,x,y,a,c)=>b.tall(t,x*k,y*k,a*k,c*k));W("obj",(n,x,y,q)=>b.obj(n,s(x),s(y),q));W("act",(x,y,a)=>b.act(s(x),s(y),a));W("spot",(t,x,y)=>b.spot(t,s(x),s(y)));
+    return new Proxy(e,{set(o,q,v){o[q]=v;return true;}});}
 
   /* Nerona, sob a Grande Concha */
   fundo("ner-fundo","Jardim da Concha","nerona",["Water","Fairy","Psychic"],{seed:711,w:64,h:54,items:9,up:["nerona",36,73]},b=>{
@@ -41,10 +45,10 @@
     b.m.boss=[29,36];b.keep[b.K(29,36)]=1;b.spot("chest",48,28).spot("nest",9,30).spot("clam",33,41);b.sign(33,18,["A Árvore bebe daqui.","Não pegue mais do que ela."]);});
 
   /* Lago Congelado: o lado de baixo do gelo */
-  fundo("frost-fundo","Sob o Gelo","frostrine",["Water","Ice","Ghost"],{seed:751,w:62,h:50,biome:"marfrio",up:["frost-lago",34,33],trees:["ice0","ice1","alga2"],deco:["ice0","srock0","qrock0"]},b=>{
+  fundo("frost-fundo","Sob o Gelo","frostrine",["Water","Ice","Ghost"],{seed:751,w:93,h:75,x:46,esc:1.5,items:16,biome:"marfrio",up:["frost-lago",51,50],trees:["ice0","ice1","alga2"],deco:["ice0","srock0","qrock0"]},b=>{
     b.room(31,24,20,8,"sand").room(12,36,8,8,"sand").room(50,36,8,8,"sand").room(31,40,10,6,"sand").tunnel([[31,12],[31,19]],5,"sand").tunnel([[17,28],[13,32]],4,"sand").tunnel([[45,28],[49,32]],4,"sand").tunnel([[31,30],[31,36]],4,"sand");
     b.tall("tk",20,24,5,4).tall("tk",43,24,5,4).tall("tk",12,37,5,4).tall("tk",50,37,5,4).tall("tk",31,42,5,2.4);b.obj("naufragio",27,23).act(30,23,say(["Um barco inteiro, preso do lado errado do gelo.","A mesa do capitão ainda está posta. Para dois."])).act(31,23,say(["Um barco inteiro, preso do lado errado do gelo."])).obj("congelado0",16,26).act(16,26,say(["Marcas de unha no gelo, lá em cima. Do lado de dentro."])).obj("congelado2",46,27).act(46,27,say(["Ele olha para cima. Todos aqui olham para cima."])).obj("ossos",37,28);
-    b.m.boss=[31,39];b.keep[b.K(31,39)]=1;b.spot("chest",9,40).spot("clam",52,33).spot("nest",54,40).spot("chest",40,20);});
+    b.m.boss=[47,59];b.keep[b.K(31,39)]=1;b.spot("chest",9,40).spot("clam",52,33).spot("nest",54,40).spot("chest",40,20);});
 
   /* Oásis Esquecido: o templo que o deserto escondeu na água */
   fundo("let-fundo","Templo Esquecido","lethe",["Water","Ground","Psychic"],{seed:761,w:62,h:54,biome:"marruina",up:["let-oasis",29,27],trees:["colM1","alga1","alga0"],deco:["arock0","coral12","colM1","coral02"]},b=>{

@@ -60,7 +60,7 @@
       decor(names,n2,test=null){for(let q=0;q<n2*6&&n2>0;q++){const x=b.R(1,w-2),y=b.R(1,h-2);if(!b.free(x,y)||m.tall[K(x,y)]||(test&&!test(x,y)))continue;m.objs.push({n:b.pick(names),x,y,ghost:1,flat:1});n2--;}return b;},
       /* cidade cheia: quarteirões. A fileira que encosta na rua tem porta; atrás dela sobem fileiras só de
          telhado, até onde houver terreno. Nenhuma casa cobre rua, porta ou morador que fique logo atrás. */
-      urbaniza({casas=[],baixas=[],n:qt=999,enfeites=["jardp","vaso","barril","caixa"],largos=["jard0","jard1","jard2","sebe"],p=.6,rua=["pave","slab","dirt","neon","bridge","tile"],lote=["grass","meadow","sand","dirt","snow","frost"],calcada="slab",area=null,fora=null}={}){
+      urbaniza({casas=[],baixas=[],n:qt=999,enfeites=["jardp","vaso","barril","caixa"],largos=["jard0","jard1","jard2","sebe"],p=.6,rua=["pave","slab","dirt","neon","bridge","tile"],lote=["grass","meadow","sand","dirt","snow","frost"],calcada="slab",area=null,fora=null,fala=null,semmural=0}={}){
         const RUA=new Set(rua.map(k=>M[k])),LOTE=new Set(lote.map(k=>M[k])),dono=new Map(),casa=new Uint8Array(n),porta=new Set([...m.warps.keys(),...m.acts.keys()]);
         for(const o2 of m.objs)if(o2.sc){const [, , , , , ,fw,fd]=A[o2.n];each(o2.x,o2.y-fd+1,fw,fd,i=>dono.set(i,o2));}
         const tira=o2=>{const q=m.objs.indexOf(o2);if(q<0)return;m.objs.splice(q,1);const [, , , , , ,fw,fd]=A[o2.n];each(o2.x,o2.y-fd+1,fw,fd,i=>{if(dono.get(i)===o2){m.solid[i]=0;dono.delete(i);}});};
@@ -72,7 +72,7 @@
         // quanto a casa pode subir: linhas livres de rua, porta e gente acima do terreno dela
         const ceu=(x,y,fw)=>{let q=0;for(;q<9;q++)for(let i=x;i<x+fw;i++){const yy=y-3-q;if(yy<1)return 9;const k=K(i,yy);if(anda(i,yy)&&!dono.has(k)||porta.has(k)||gente.has(k)||m.warps.has(k)||m.stair[k])return q;}return q;};
         const alto=n2=>Math.ceil((A[n2][5]-10)/24)-A[n2][7];
-        const FALA=["A porta está trancada. Dá para ouvir gente conversando lá dentro.","Ninguém atende.","Um bilhete na porta: “Volto logo.”","Cheiro de comida no fogo. A porta está fechada.","Alguém espia pela cortina e fecha de novo.","Só se ouve um rádio baixinho."];
+        const FALA=fala||["A porta está trancada. Dá para ouvir gente conversando lá dentro.","Ninguém atende.","Um bilhete na porta: “Volto logo.”","Cheiro de comida no fogo. A porta está fechada.","Alguém espia pela cortina e fecha de novo.","Só se ouve um rádio baixinho."];
         let postas=0,ult="",vg=-6;const todas=[...casas,...baixas];
         const tenta=(x,y,frente)=>{if(postas>=qt)return 0;const nv=m.lvl[K(x,y)],L=[];
           for(const n2 of todas){if(n2===ult||/^vigia/.test(n2)&&(!frente||postas-vg<11)||!frente&&A[n2][6]<4)continue;const [, , , , , ,fw,fd,d={}]=A[n2];if(m.objs.some(o2=>o2.n===n2&&Math.abs(o2.x-x)<5&&o2.y-y<8&&o2.y>=y))continue;let good=true;for(let j=y-fd+1;j<=y&&good;j++)for(let i=x;i<x+fw&&good;i++)if(!limpo(i,j)||m.lvl[K(i,j)]!==nv)good=false;if(!good)continue;
@@ -92,6 +92,7 @@
         const solto=cs=>{const S2=new Set(cs.map(c=>K(...c))),v=(x,y)=>livre(x,y)&&!S2.has(K(x,y));for(const [x,y] of cs){let t=0;for(let q=0;q<8;q++){const p1=anel[q],p2=anel[(q+1)%8];if(!v(x+p1[0],y+p1[1])&&v(x+p2[0],y+p2[1]))t++;}if(t>1)return false;}return true;};
         const poe=(n2,x,y)=>{const fw=A[n2][6],cs=Array.from({length:fw},(_,i)=>[x+i,y]);if(!cs.every(([i,j])=>livre(i,j)&&(!keep[K(i,j)]||velho[K(i,j-1)]||casa[K(i,j-1)])&&!m.tall[K(i,j)]&&!porta.has(K(i,j-1))&&!m.acts.has(K(i,j-1))&&!m.warps.has(K(i,j-1))&&!porta.has(K(i,j))&&!m.stair[K(i,j)]&&!m.stair[K(i,j+1)]&&!gente.has(K(i,j))&&![M.water,M.lava,M.void].includes(m.mat[K(i,j)])))return false;if(!solto(cs))return false;b.obj(n2,x,y);return true;};
         for(const o2 of m.objs.slice()){const a=A[o2.n],d=a[8]||{};if(d.door==null||d.flat||!m.warps.has(K(o2.x+d.door,o2.y))&&!m.acts.has(K(o2.x+d.door,o2.y)))continue;const fw=a[6],y=o2.y+1;for(let x=o2.x;x<o2.x+fw;x++){if(Math.abs(x-o2.x-d.door)<1||r()>p)continue;const n2=largos.length&&r()<.3?b.pick(largos):b.pick(enfeites);if(poe(n2,x,y))x+=A[n2][6];}}
+        if(semmural){m.casas=postas;return b;}
         // mural de missões: duas casas livres perto do início, sem fechar passagem
         const [sx,sy]=m.spawn,V=[];for(let y=sy-12;y<sy+13;y++)for(let x=sx-14;x<sx+15;x++){const q=Math.abs(x-sx)+Math.abs(y-sy);if(q<3||q>18)continue;let ok3=true;for(let j=-1;j<3&&ok3;j++)for(let i=-1;i<3;i++)if(!livre(x+i,y+j)||m.stair[K(x+i,y+j)]||gente.has(K(x+i,y+j))||m.warps.has(K(x+i,y+j))||porta.has(K(x+i,y+j))||m.mat[K(x+i,y+j)]===M.water){ok3=false;break;}if(ok3)V.push([x,y,q]);}
         V.sort((p,q)=>p[2]-q[2]);if(V[0]){const [x,y]=V[0];b.obj("ark_mural",x,y);m.mural=[x,y];for(const i of [0,1])m.acts.set(K(x+i,y),{t:"cmural"});}

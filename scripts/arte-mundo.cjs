@@ -292,7 +292,7 @@ for(const [n,l,nv] of [["janela",1,0],["fjanela",0,1]])vel(n,1,36,(t,x,b)=>{t.cx
 [[M.marinho,M.rocha,M.neve],[M.coral,M.cobre,M.folha],[M.purpura,M.ocre,M.ouro]].forEach(([c,m,k],q)=>vel("quadro"+q,1,30,(t,x,b)=>{t.cx(x-1,b-28,26,24,M.ouro,(i,j)=>i===0||j===0?0:i===25||j===23?5:3);t.cx(x+2,b-25,20,18,c,(i,j)=>j<5?0:j<9?1:2);for(let i=0;i<20;i++){const h=5+Math.abs(10-Math.abs(i-(6+q*4)))*.9;for(let j=0;j<h;j++)t.px(x+2+i,b-8-j,j>h-4&&q===0?k:m,j>h-3?1:i>8?4:2);}},{parede:1}));
 
 module.exports={S,...A,G,guarda,casa,torreR,redondo,icone,medalhao,flamula,estandarte,copa,raiz,pinheiro,pedraN,obj,hera,P,OBJ,predio};
-if(require("fs").existsSync(__dirname+"/arte-frost.cjs"))require("./arte-frost.cjs");
+if(require("fs").existsSync(__dirname+"/arte-frost.cjs"))require("./arte-frost.cjs")(module.exports);
 
 /* ============ SAÍDA: cor com luz assada, sombra projetada no chão, recorte ============ */
 function saida(o){const {t}=o,pad=18,w=t.w+pad*2,h=t.h+8,out=Buffer.alloc(w*h*4),L=mapaLuz(t),b=o.ay;
