@@ -107,7 +107,15 @@
     if(battle.statMult)tag("📈",Object.entries(battle.statMult).map(([k,x])=>`${STAT_PT[k]} ×${String(x).replace(".",",")}`).join(" · "),"stat");
     if(/Speed pela metade|Speed cai pela metade/i.test(d)){battle.statMult=battle.statMult||{};battle.statMult.spe=.5;tag("🐢","Speed pela metade","stat");}
     if(/fica preso nele/i.test(d)){battle.choiceLock=true;tag("🔒","Preso ao primeiro golpe escolhido","lock");}
-    if((m=/crítico aumentado \+(\d+)/i.exec(d))){battle.crit=num(m[1]);tag("🎯",`Crítico +${m[1]} estágio${m[1]>1?"s":""}`,"crit");}
+    const baga=name.trim().toLowerCase();
+    // Lansat: o crítico só vem ao comer a fruta, com 1/4 do HP
+    if(baga==="lansat berry"){battle.pinch={at:.25,consume:true,crit:2};tag("🍒","HP ≤ 1/4: crítico +2 estágios","crit");}
+    // Leppa e Hopo: devolvem o uso do golpe de cura que acabou
+    if(baga==="leppa berry"||baga==="hopo berry"){battle.usos=1;tag("🍒","Acabou o uso de um golpe de cura: devolve 1","heal");}
+    // frutas de sabor: confundem quem não gosta (Nature que reduz o atributo daquele sabor)
+    const SABOR={"figy berry":"atk","wiki berry":"spa","mago berry":"spe","aguav berry":"spd","iapapa berry":"def"}[baga];
+    if(SABOR&&battle.pinch){battle.pinch={...battle.pinch,odeia:SABOR};tag("💫",`Confunde Nature que reduz ${STAT_PT[SABOR]}`,"hurt");}
+    if(baga!=="lansat berry"&&(m=/crítico aumentado \+(\d+)/i.exec(d))){battle.crit=num(m[1]);tag("🎯",`Crítico +${m[1]} estágio${m[1]>1?"s":""}`,"crit");}
     if((m=/\+(\d+) de Precisão nos golpes/i.exec(d))){battle.acc=num(m[1]);tag("👁",`+${m[1]} de Precisão`,"acc");}
     if((m=/\+(\d+) de Precisão se o usuário agir depois/i.exec(d))){battle.accLate=num(m[1]);tag("👁",`+${m[1]} de Precisão agindo depois`,"acc");}
     if((m=/inimigos têm [−\-](\d+) de Precisão contra o usuário/i.exec(d))){battle.foeAcc=num(m[1]);tag("🌫",`Inimigos −${m[1]} de Precisão`,"acc");}
@@ -181,7 +189,7 @@
     if(/ganha PPg, quem segura recebe metade/i.test(d))tag("🔗","Recebe metade dos PPg da Equipe","exp");
     if(/Judgment assume o tipo mais eficaz/i.test(d))tag("✦","Judgment do tipo mais eficaz (Mestre)","gimmick");
     if(/assume a (?:Forma|Máscara)/i.test(d))tag("✦","Muda a forma do Pokémon","gimmick");
-    if(/Fora de batalha|Na Arena não há PP|nos Concursos|Concursos:|esforço de|Felicidade ganha|dinheiro ganho|50% de PPg|impede a evolução|encontros no mato|encontros com selvagens|fugir de batalhas|experiência nas batalhas/i.test(d))tag("📜",/Concursos/.test(d)?"Só concursos":"Efeito fora da batalha","none");
+    if(!battle.usos&&/Fora de batalha|Na Arena não há PP|nos Concursos|Concursos:|esforço de|Felicidade ganha|dinheiro ganho|50% de PPg|impede a evolução|encontros no mato|encontros com selvagens|fugir de batalhas|experiência nas batalhas/i.test(d))tag("📜",/Concursos/.test(d)?"Só concursos":"Efeito fora da batalha","none");
     for(const [rx,ic,l] of [[/golpes de prender[^.]*7 rodadas/i,"🪤","Prender dura 7 rodadas"],[/golpes de prender[^.]*dobro do dano/i,"🪤","Prender causa o dobro"],[/fica(?:r)? Atraído/i,"💞","Attract volta para o inimigo"],[/peso do usuário cai/i,"🪶","Peso pela metade"],[/consumido no (?:Electric|Grassy) Terrain/i,"🌱","No Terrain: +1 Defense (1 vez)"],[/consumido no (?:Psychic|Misty) Terrain/i,"🌱","No Terrain: +1 Sp.Def (1 vez)"],[/quando Trick Room entra/i,"🔔","No Trick Room: −1 Speed (1 vez)"],[/Ability do usuário não pode/i,"🛡","Ability protegida"],[/sempre pode trocar de Pokémon/i,"🐚","Sempre pode trocar"],[/dois turnos[^.]*de uma vez/i,"🌿","Golpe de 2 turnos na hora (1 vez)"],[/Terrenos? criados[^.]*8 rodadas/i,"🌐","Terrain dura 8 rodadas"]])if(!tags.length&&rx.test(d))tag(ic,l,"field");
     if(/^Segurado:/.test(d)&&!Object.keys(battle).length&&!tags.length&&/Light Screen|Terreno|Terrain|Trick Room|Atraído|prender|peso|trocar de Pokémon|Ability do usuário|dois turnos/i.test(d))tag("📜","Efeito de campo/regras (combine com o Mestre)","none");
     if(/Tenta capturar|Captura|Taxa de sucesso/i.test(d)&&/ball/i.test(String(it.apiName||name))){const r=/(\d+(?:,\d+)?)×/.exec(d);tag("◓",r?`Captura ${r[1]}×`:"Poké Ball","ball");}

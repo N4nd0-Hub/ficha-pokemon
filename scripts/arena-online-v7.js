@@ -379,7 +379,7 @@
         stats:{hp:Number(p.stats?.hp||0),atk:Number(p.stats?.atk||0),def:Number(p.stats?.def||0),spa:Number(p.stats?.spa||0),spd:Number(p.stats?.spd||0),spe:Number(p.stats?.spe||0)},
         maxHp:Math.max(1,Number(p.maxHp||p.stats?.hp||1)),ability:p.abilityName||"",abilityText:String(p.abilityText||"").slice(0,900),img:await compactImage(p===p0?displayPokemonImage(p,{form:false}):(p.imageUrl||displayPokemonImage(p0,{form:false}))),
         trigForm:await trigFormOf(p0),outraForma:await outraFormaDe(p),
-        fid:String(p0.id),bond:Number(p0.happiness||0),gimmick,item:heldItemOf(p0),species:String(p0.apiData?.speciesName||p0.apiData?.pokemonName||""),dk:window.hhPorydex?.chave(p0)||"",
+        fid:String(p0.id),bond:Number(p0.happiness||0),natMinus:String(p0.natureMinus||""),gimmick,item:heldItemOf(p0),species:String(p0.apiData?.speciesName||p0.apiData?.pokemonName||""),dk:window.hhPorydex?.chave(p0)||"",
         moves:moves.length?moves:[{name:"Struggle",type:"Normal",category:"Physical",power:50,accuracy:null,desc:"Sem golpes ativos na ficha."}]});
     }
     return out;
@@ -1839,8 +1839,8 @@
   }
 
   /* ---------- Mochila (itens reais da Bolsa da ficha) ---------- */
-  const ITEM_KINDS=new Set(["healFlat","healFraction","healFull","fullRestore","reviveFraction","reviveFull","cureCondition","cureAll","stage","usos","nevoa","crit","stageAll","zera","amor"]);
-  const EM_CAMPO=/^(stage|crit|stageAll|zera)$/,deArena=s=>window.hhItensUso?.arena(s)||null;
+  const ITEM_KINDS=new Set(["healFlat","healFraction","healFull","fullRestore","reviveFraction","reviveFull","cureCondition","cureAll","stage","usos","nevoa","crit","stageAll","zera","amor","randomStage","mira","antes"]);
+  const EM_CAMPO=/^(stage|crit|stageAll|zera|randomStage|mira|antes)$/,deArena=s=>window.hhItensUso?.arena(s)||null;
   function bagList({between=false}={}){
     const out=[];
     try{

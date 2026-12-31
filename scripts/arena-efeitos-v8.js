@@ -147,7 +147,7 @@
     const prende=(h,x,extra)=>{const q=S(h.b,x);if(q.fainted||q.preso||typesOf(h.b,x).includes("Ghost"))return false;q.preso={por:h.s,idx:h.b.sides[h.s].active,...(extra||{})};h.info(`${Mo(h.b,x).name} não pode mais sair de campo!`);return true;};
 
     /* ---------- Depois de acertar ---------- */
-    const comeBaga=(h,it,x=h.s)=>{const q=S(h.b,x);q.comeuBaga=true;const p=it.pinch;if(p?.stage)h.st(x,p.stage.stat==="random"?sorteia(POS):p.stage.stat,p.stage.n,{src:it.name});else if(it.cure)h.limpa(x);else h.cura(p?.healFrac||1/4,x,it.name);};
+    const comeBaga=(h,it,x=h.s)=>{const q=S(h.b,x);q.comeuBaga=true;const p=it.pinch;if(p?.stage)h.st(x,p.stage.stat==="random"?sorteia(POS):p.stage.stat,p.stage.n,{src:it.name});else if(it.cure)h.limpa(x);else if(p?.crit)q.crit=(q.crit||0)+p.crit;else if(p?.nextAcc)q.nextAcc=p.nextAcc;else if(p?.nextFirst)q.nextFirst=true;else if(p?.healFlat)h.cura((p.healFlat+.01)/Math.max(1,q.maxHp),x,it.name);else if(p?.healFrac||/^(enigma|sitrus)/i.test(it.name||""))h.cura(p?.healFrac||1/4,x,it.name);else if(/^kee/i.test(it.name||""))h.st(x,"def",1,{src:it.name});else if(/^maranga/i.test(it.name||""))h.st(x,"spd",1,{src:it.name});};
     const bloqueia=(h,n,por)=>{const li=h.d.lastIdx;if(li<0||h.d.disable||!h.T.moves[li])return false;h.d.disable={idx:li,n};h.info(`${h.T.moves[li].name} de ${h.T.name} ficou bloqueado${por?` (${por})`:""}!`);return true;};
     const HIT={
       "clear smog":h=>{if(h.d.stages.length){h.d.stages=[];h.info(`Os estágios de ${h.T.name} voltaram a zero!`);}},"core enforcer":h=>{if(h.ctx.acted?.has(h.t)&&!fixaAb(h.T)){daAb(h.b,h.t,"Ability anulada","",h.ev);h.info(`A Ability de ${h.T.name} foi anulada!`);}},

@@ -145,6 +145,8 @@
     /* golpes de cura têm usos contados por batalha (RULES.curaUsos) */
     const curaResta=(b,s,m)=>{const n=RULES.curaUsos(m);return n?Math.max(0,n-(activeState(b,s).curas?.[key(m.name)]||0)):null;};
     const curaGasta=(b,s,m)=>{const ms=activeState(b,s);ms.curas=ms.curas||{};ms.curas[key(m.name)]=(ms.curas[key(m.name)]||0)+1;};
+    /* Leppa e Hopo Berry seguradas: devolvem o uso do golpe de cura que acabou */
+    const curaRepoe=(b,s,m,ev)=>{const it=itemOf(b,s),ms=activeState(b,s),k=key(m.name);if(!it?.usos||curaResta(b,s,m)!==0||X.semBaga(b,s))return;useUpItem(b,s,ev,"foi comido");ms.curas[k]=Math.max(0,ms.curas[k]-it.usos);ev.push({k:"info",text:`${m.name} de ${activeMon(b,s).name} recuperou ${it.usos} uso.`});};
     const itemOf=(b,s)=>{const it=activeMon(b,s).item;return it&&!it.inactive&&!activeState(b,s).itemGone&&!X.pesaItem(b,s)?it:null;};
     /* Laço: um Pokémon com Felicidade 200+ aguenta 1 golpe fatal com 1 HP (uma vez por batalha) */
   /* Unsealed Soul: uma vez por batalha, o dano que derrubaria deixa com 1 de HP */
@@ -695,6 +697,9 @@
       else if(e.kind==="crit"&&isActive){ms.crit=(ms.crit||0)+Number(e.amount||1);events.push(ev,{k:"info",text:`${mon.name} se concentrou: crítico aumentado!`});return;}
       else if(e.kind==="stageAll"&&isActive){events.push(ev);for(const x of ["atk","def","spa","spd","spe"])addStage(b,s,x,Number(e.amount||1),events,{src:a.name});return;}
       else if(e.kind==="zera"&&isActive){events.push(ev);for(const x of ["atk","def","spa","spd","spe","acc","eva"]){const q=stageTotal(ms,x);if(q)addStage(b,s,x,-q,events,{src:a.name});}return;}
+      else if(e.kind==="randomStage"&&isActive){events.push(ev);addStage(b,s,["atk","def","spa","spd","spe"][d(5)-1],Number(e.amount||2),events,{src:a.name});return;}
+      else if(e.kind==="mira"&&isActive){ms.nextAcc=Number(e.amount||20);events.push(ev,{k:"info",text:`O próximo golpe de ${mon.name} ganha +${ms.nextAcc} de Precisão.`});return;}
+      else if(e.kind==="antes"&&isActive){ms.nextFirst=true;events.push(ev,{k:"info",text:`${mon.name} vai agir primeiro no próximo golpe.`});return;}
       else if(e.kind==="amor"){if(!ms.amor)ev.fail=true;else{ms.amor=null;ev.cured=true;}}
       else{ev.fail=true;}
       ev.hp=ms.hp;ev.maxHp=ms.maxHp;ev.status=ms.status||null;ev.cnf=ms.cnf>0;
@@ -1168,7 +1173,7 @@
           const mais=lt.some(e=>e.k!=="cura"&&(e.k!=="limpa"||[s,allyOf(b,s)].some(x=>x&&upAt(b,x)&&activeState(b,x).status)));
           if(soAli&&!mais&&cheio(allyOf(b,s))){fail("a Vida do aliado já está cheia");return;}
           if(!M.wish&&!mais&&cheio(s)&&!(par&&upAt(b,par)&&!cheio(par))&&!fx.stages.length&&!fx.status.length){fail("a Vida já está cheia");return;}
-          if(!(M.wish&&b.sides[s].wish))curaGasta(b,s,move);
+          if(!(M.wish&&b.sides[s].wish)){curaGasta(b,s,move);curaRepoe(b,s,move,events);}
           if(par&&upAt(b,par)&&k==="life dew")heal(b,par,Math.ceil(activeState(b,par).maxHp*fx.heal/100),events,move.name);
         }
         if(fx.leitor?.length)X.usaTexto(b,s,tSide,move,events,ctx);
@@ -1563,6 +1568,8 @@
       if(p.healFlat)heal(b,s,p.healFlat,events,it.name);
       if(p.nextAcc)ms.nextAcc=p.nextAcc;
       if(p.nextFirst)ms.nextFirst=true;
+      if(p.crit){ms.crit=(ms.crit||0)+p.crit;events.push({k:"info",text:`${activeMon(b,s).name} se concentrou: crítico aumentado em ${p.crit} estágios.`});}
+      if(p.odeia&&activeMon(b,s).natMinus===p.odeia&&!ms.fainted)giveStatus(b,s,"cnf",events,it.name);
       if(p.stage){const st=p.stage.stat==="random"?["atk","def","spa","spd","spe"][d(5)-1]:p.stage.stat;addStage(b,s,st,p.stage.n,events,{src:it.name});}
     }
     function afterHit(b,s,move,events,hit,amount,ctx){
