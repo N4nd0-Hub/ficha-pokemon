@@ -451,8 +451,49 @@
   function reescreve(n){let x=n;for(const [r,t] of REESC)x=x.replace(r,t);return x.replace(/\s+/g," ").trim();}
   const CADA={vivos:"aliado de pé no time",ali:"aliado derrotado",turno:"turno em campo",est:"estágio positivo",uso:"uso seguido",lev:"vez que foi atingido"};
   /* efeitos que precisam ser lidos antes das condições ("fraco contra Fairy" não é "golpe contra Fairy") */
+  /* mudança de tipo do Pokémon: {k:"tipo", w, ts:[novos], de, add, rm, slot, o:"golpe|alvo|sorte|clima|terr|volta", r:rodadas} */
+  function tiposMuda(s0,golpe,ef){
+    let s=s0;const T="("+TP+")\\b",T2="("+TP+")\\b(?:(?:,? e |,? ?/ ?|, )(?:o |do |ao |para )?(?:tipo )?("+TP+")\\b)?",O="(?:o |a |os |do |dos |de |seu |seus |proprio |ao |para |em |pra )*",AT="(?:usuario|"+FOE+")",
+      VIRA="(?:vira\\w*|se torna\\w*|torna\\w*-se|passa\\w* a ser|se transforma\\w* em|transforma\\w*-se em|fica\\w*(?= do tipo)|se converte\\w* em)",MUDA="(?:muda\\w*|troca\\w*|transforma\\w*|altera\\w*|substitui\\w*|converte\\w*)",
+      PRAZO="(?: (?:por|durante) "+N+" (?:turnos?|rodadas?)| ate o (?:fim|final) d(?:o|a|esse|essa|este|esta) (?:turno|rodada))?";
+    const prazo=t=>{const m=new RegExp("(?:por|durante) "+N+" (?:turno|rodada)").exec(t);return m?{r:num(m[1])}:/ate o (?:fim|final)/.test(t)?{r:1}:{};};
+    // de quem é o tipo: o dono dito na própria parte, ou o sujeito logo antes dela
+    const dono=(a,m)=>{const c=a.slice(Math.max(a.lastIndexOf(","),a.lastIndexOf(";"),a.lastIndexOf("¤"),a.lastIndexOf("§"))+1).trim(),t=c.split(" ").slice(-2).join(" ")+" "+m;
+      if(/\b(?:aliad\w|parceir\w)\b/.test(t))return "ali";if(new RegExp("\\b(?:todos os |os )(?:"+FOE+")|\\bd?os (?:inimigos|oponentes|adversarios)").test(t))return "foes";if(new RegExp("\\b(?:"+FOE+"|atacante|agressor)\\b").test(t))return "foe";return "eu";};
+    const pega=(rx,fn)=>{for(let i=0;i<3;i++){const m=rx.exec(s);if(!m)return;const a=s.slice(0,m.index),d=s.slice(m.index+m[0].length);
+      if(/(?:^|[,;¤§] ?|\be |\bseus |\bos |\btodos |\bdos )(?:golpes|moves|ataques)\b(?! (?:que|recebid))[^,;¤]*$/.test(a)||new RegExp(MOV+"(?: (?:de dano|do usuario|dele|do|de|de tipo))*$").test(a.trim())||new RegExp("\\b"+MOV+"\\b(?! (?:que|usad|recebid))").test(m[0])&&!/d(?:o|esse|aquele|este) (?:mesmo |ultimo )?(?:golpe|move|ataque)/.test(m[0]))return;// fala do tipo do golpe, não do Pokémon
+      const w=dono(a,m[0]);if(golpe&&w==="eu"&&!/\b(?:usuario|ele)\b/.test(a.slice(-30)+m[0]))return;
+      const e=fn(m,a,d);if(!e)return;const L=[].concat(e).map(x=>({k:"tipo",w,at:1,...prazo(m[0]),...x}));ef.push(...L);s=(a+" ¤ "+d).replace(/\s+/g," ");if(/^ ?(?:,|e) /.test(d))continue;}};
+    const nv=(a,b)=>({ts:[...new Set([a,b].filter(Boolean).map(tipo))]});
+    // "volta ao normal quando o Granizo acaba": o estado já se desfaz sozinho
+    const volta=/,? ?(?:e |mas |depois )*(?:volta\w*|retorna\w*) (?:ao|a|para o|aos|a ser do|a ter o)(?: seu| seus)? (?:tipos? )?(?:normal|normais|originai?s?|original|de antes)(?: (?:quando|assim que|depois que|se|apos) [^,.;]*)?/;
+    {const m=volta.exec(s);if(m&&(/\btipos?\b|\bdeixa de ser\b|\b(?:vira|se torna)\b/.test(s.slice(0,m.index))||/tipo/.test(m[0]))){const so=!/\b(?:vira|muda|troca|torna|passa|perde|ganha|transform)/.test(s.slice(0,m.index));if(so)ef.push({k:"tipo",w:"eu",at:1,o:"volta"});s=s.replace(m[0]," ¤ ").replace(/\s+/g," ");}}
+    // conforme o clima ou o Terrain
+    pega(new RegExp("\\b(?:"+MUDA+"|adapta\\w*) "+O+"tipos? (?:do usuario )?(?:conforme|de acordo com|com|dependendo d[oe]|segundo|a partir d[oe]) (?:o |a )?(clima|terrain|terreno|campo)\\b(?: (?:atual|ativo))?|\\b(?:vira|assume|se torna) (?:o |do )*tipo d[oe] (clima|terrain|terreno)\\b"),m=>({o:/clima/.test(m[1]||m[2])?"clima":"terr"}));
+    // para o tipo do golpe, ou copiando alguém
+    pega(new RegExp("\\b(?:"+MUDA+"|"+VIRA+"|assume\\w*|adota\\w*) "+O+"(?:mesmo )?(?:tipos?)(?: d[oe] (?:usuario|alvo|atacante|inimigo))?(?: (?:para|pelo|no|em|pro|ao))?(?: o| ao)?(?: mesmo)?(?: tipo)? (?:d(?:o|esse|aquele|este)) (?:mesmo |ultimo )?"+MOV+"(?: (?:usad\\w|recebid\\w|que (?:o )?(?:recebe\\w*|sofre\\w*|leva\\w*|acert\\w*|ating\\w*|us\\w*)(?: (?:nele|o usuario|contra ele))?))?"+PRAZO),(m,a)=>new RegExp("\\b"+QDO+" ").test(s0)?{o:"golpe"}:null);
+    pega(new RegExp("\\b(?:copia\\w*|assume\\w*|adota\\w*|toma\\w*|imita\\w*|"+MUDA+"|"+VIRA+") "+O+"(?:mesmos? )?(?:tipos? )?(?:para |pelo |pelos )?(?:o |os |do |dos )*(?:mesmos? )?tipos? d[oe] (?:alvo|atacante|inimigo|oponente|adversario)\\b(?! (?:para|em|por|pelo|vira))"+PRAZO),()=>({o:"alvo",w:"eu"}));
+    pega(new RegExp("\\b(?:"+MUDA+"|"+VIRA+") "+O+"(?:tipos? )?(?:para |de )?(?:um |outro )*(?:tipo )?(?:aleatori\\w*|sortead\\w*|ao acaso)"+PRAZO),m=>/tipo/.test(m[0])?{o:"sorte"}:null);
+    // tipo primário ou secundário
+    const SL=x=>/secund|2|segund/.test(x)?1:0,SLT="(primario|principal|secundario|1|2|primeiro|segundo)";
+    pega(new RegExp("\\b"+MUDA+" "+O+"(?:tipo "+SLT+"|"+SLT+" tipo)(?: do "+AT+")? (?:para|por|em|pelo) (?:o )?(?:tipo )?"+T+PRAZO),m=>({slot:SL(m[1]||m[2]),...nv(m[3])}));
+    pega(new RegExp("\\b"+O+"(?:tipo "+SLT+"|"+SLT+" tipo)(?: do "+AT+")? "+VIRA+" "+O+"(?:tipo )?"+T+PRAZO),m=>({slot:SL(m[1]||m[2]),...nv(m[3])}));
+    // de um tipo para outro
+    pega(new RegExp("\\b"+MUDA+" "+O+"(?:tipos? )?(?:d[oe] "+AT+" )?(?:de |do )?"+T+"(?: do "+AT+")? (?:para|em|por|pelo|pro) (?:o |ao )?(?:tipo )?"+T2+PRAZO),m=>/\btipos?\b/.test(m[0])||/\btipos? $/.test(s.slice(0,m.index))?{de:tipo(m[1]),...nv(m[2],m[3])}:null);
+    pega(new RegExp("\\b"+O+"tipo "+T+"(?: d[oe] "+AT+"| dele)? (?:"+VIRA+"|muda para|e (?:trocad|substituid|convertid|transformad|mudad)\\w (?:por|em|para|pelo)|da lugar ao?) "+O+"(?:tipo )?"+T2+PRAZO),m=>({de:tipo(m[1]),...nv(m[2],m[3])}));
+    pega(new RegExp("\\bdeixa\\w* de ser "+O+"(?:tipo )?"+T+"(?:,? (?:e|para) )(?:"+VIRA+" )?"+O+"(?:tipo )?"+T2+PRAZO),m=>({de:tipo(m[1]),...nv(m[2],m[3])}));
+    // perde ou ganha um tipo
+    pega(new RegExp("\\b(?:perde\\w*|remove\\w*|abandona\\w*|deixa\\w* de (?:ser|ter)|fica\\w* sem|retira\\w*) "+O+"tipo "+T+"(?: d[oe] "+AT+")?"+PRAZO+"|\\bdeixa\\w* de ser "+T),m=>({rm:tipo(m[1]||m[3])}));
+    pega(new RegExp("\\b(?:ganha\\w*|adiciona\\w*|recebe\\w*|adquire\\w*|soma\\w*|acrescenta\\w*) (?:tambem |mais )?"+O+"(?:mais um )?tipo (?:adicional |extra )?"+T+"(?: (?:ao|no) "+AT+")?"+PRAZO),m=>({add:1,...nv(m[1])}));
+    pega(new RegExp("\\b(?:"+VIRA+" tambem|tambem "+VIRA+"|tambem (?:conta como|e)) "+O+"(?:tipo )?"+T+PRAZO),m=>({add:1,...nv(m[1])}));
+    // vira de vez
+    pega(new RegExp("\\b"+MUDA+" "+O+"tipos?(?: d[oe] "+AT+")? (?:para|em|por|pelo|pro|pros) (?:os |o )?(?:tipos? )?"+T2+PRAZO),m=>nv(m[1],m[2]));
+    pega(new RegExp("\\b"+VIRA+" (?:um pokemon )?"+O+"(tipos? )?(?:puro )?"+T2+PRAZO),(m,a,d)=>m[1]||/^ ?(?:$|[,.;¤§]|e |ate |por |enquanto |durante |quando |se )/.test(d)?nv(m[2],m[3]):null);
+    return s;
+  }
   function novas(s0,golpe){
-    let s=s0;const ef=[],sup=[];const pega=(rx,fn)=>{const m=rx.exec(s);if(!m)return;const e=fn(m,s.slice(0,m.index),s.slice(m.index+m[0].length));if(!e)return;ef.push(...[].concat(e));s=(s.slice(0,m.index)+" ¤ "+s.slice(m.index+m[0].length)).replace(/\s+/g," ");};
+    const ef0=[];s0=tiposMuda(s0,golpe,ef0);
+    let s=s0;const ef=ef0,sup=[];const pega=(rx,fn)=>{const m=rx.exec(s);if(!m)return;const e=fn(m,s.slice(0,m.index),s.slice(m.index+m[0].length));if(!e)return;ef.push(...[].concat(e));s=(s.slice(0,m.index)+" ¤ "+s.slice(m.index+m[0].length)).replace(/\s+/g," ");};
     const HPM="(?:d[eoa] |seu |sua )*(?:hp|vida)(?: maxim[oa])?";
     if(!golpe){
       const ATP="((?:atk|def|spa|spd|spe)(?:\\+(?:atk|def|spa|spd|spe))*)";
@@ -552,6 +593,12 @@
     if(!solta||se||q){const b={...(se?{se}:{}),...(lm.l?{lim:lm.l}:{})};
       for(const x of nPas){const {f:fx,lim,...y}=x,F=x.k==="escudo"?{...(f||{}),...(fx||{})}:fx;regras.push({q:"",...(F&&typeof F==="object"&&Object.keys(F).length?{f:F}:{}),...b,...(lim?{lim}:{}),ef:[typeof fx==="number"?{...y,f:fx}:y],...(nv.sup.length?{sup:nv.sup.join("; ")}:{})});}
       for(const x of E1)regras.push({q:"",...(x.f?{f:x.f}:{}),...b,ef:[x.e],...(x.sup.length?{sup:x.sup.join("; ")}:{})});}
+    // "durante o Granizo, vira Ice", "enquanto estiver com metade do HP…": liga e desliga junto com a condição, sem somar a cada turno
+    if(e.ef.length&&semQ&&!q&&!golpe&&!(se?.hpMax&&/\b(?:quando|ao|assim que|se)\b[^,]*\b(?:cair?|chegar?|baixar?|descer?)\b/.test(norm(cru)))&&ch===100&&!lm.l&&!se?.cada&&!se?.turnoN&&!/\b(?:a|em|n[oa]|ao) (?:cada|todo|toda|fim|final|comeco|inicio)\b|\bpor (?:turno|rodada)|\btod[oa]s? (?:o |os |a |as )?(?:turno|rodada)/.test(norm(cru))){
+      const cond=se&&["clima","terr","hpMax","hpMin","cheio","meuSt","aliado","ultimo","semItem","comItem","alvoTipo"].some(k=>se[k]!==undefined),campo=!!(se?.clima||se?.terr)||cond&&/\benquanto\b/.test(norm(cru));
+      const du=e.ef.filter(x=>x.k==="tipo"&&x.w==="eu"&&!x.r&&x.o!=="volta"&&(cond||/^(clima|terr)$/.test(x.o||""))||x.k==="est"&&campo&&x.w==="eu"&&!x.vez&&!x.nivel&&!x.r&&!/^(maior|menor|sorte)$/.test(x.st));
+      if(du.length){regras.push({q:"estado",...(se?{se:{...se}}:{}),ef:du});e.ef=e.ef.filter(x=>!du.includes(x));}
+    }
     if(e.ef.length){
       const pas=e.ef.filter(x=>PASSIVOS.has(x.k)),ato=e.ef.filter(x=>!PASSIVOS.has(x.k));
       if(q==="absorve"){const im=[...pas.filter(x=>x.k==="imTipo")];if(!im.length&&f?.tipos)regras.push({q:"",ef:[{k:"imTipo",t:f.tipos}]});}
@@ -602,7 +649,9 @@
       case "limpa":return `cura o status de ${e.w==="time"?"o usuário e o aliado em campo":w}`.replace(/ de o /," do ").replace("usuário e o aliado","usuário e do aliado");case "cura":return `${e.w==="time"?"o usuário e o aliado em campo recuperam":w+" recupera"} ${e.f?ftxt(e.f)+" HP":Math.round(e.n)+" de HP"}`;case "dreno":return `${e.w==="ali"?"o aliado recupera":e.w==="time"?"o usuário e o aliado em campo recuperam":e.w==="um"?"o aliado ou o usuário recupera":"recupera"} ${pcT(e.f)} do dano causado`;case "fere":return e.nivel?`${w} perde HP igual ao nível do usuário`:`${w} perde ${e.f?ftxt(e.f)+" HP"+(e.atual?" atual":""):Math.round(e.n)+" de HP"}${e.t?` por ${e.t} turnos`:""}`;case "devolve":return `devolve ${pcT(e.f)} do dano ao atacante`;
       case "clima":return `começa ${CL_N[e.x]} por ${e.t} turnos`;case "terreno":return `cria ${TE_N[e.x]} por ${e.t} turnos`;case "perigo":return `coloca ${HZ_N[e.x]} no lado inimigo`;case "limpaHz":return `limpa os perigos ${e.todos?"dos dois lados":"do próprio lado"}`;case "tiraClima":return `remove ${[e.cl&&"o clima",e.terr&&"o Terrain"].filter(Boolean).join(" e ")}`;case "tela":return `ativa ${TL_N[e.x]} por ${e.t} turnos`;
       case "prox":return `${e.def?"o próximo dano recebido":"o próximo "+(nomeF(e.f)||"golpe")} tem ${e.dado?sn(e.dado)+" QD":e.pct?sn(e.pct)+"% de dano":e.fixo?sn(e.fixo)+" de dano":sn(e.degrau)+" degrau"}`;case "proxCrit":return "o próximo golpe é crítico";case "travaCura":return "inimigos não podem recuperar HP";case "acum":return `todos os golpes ganham ${e.dado?sn(e.dado)+" QD":e.pct?sn(e.pct)+"% de Power":sn(e.fixo)+" de dano"}, acumulando${e.max?` até ${e.max} vezes`:""}`;
-      case "tipo":return `${w} ${e.add?"ganha também o":"vira do"} tipo ${e.t}`;case "rouba":return "rouba o item do alvo";case "tiraItem":return "derruba o item do alvo";case "expulsa":return "o alvo é trocado à força";case "recua":return "o usuário volta para o time";case "zera":return `zera ${e.so==="+"?"os aumentos":e.so==="-"?"as reduções":"os estágios"} de ${w}`;case "copia":return e.rouba?"rouba os aumentos do alvo":"copia os estágios do alvo";case "mexe":return {troca:"troca os estágios com o alvo",inverte:"inverte os estágios do alvo",passaNeg:"passa os estágios negativos para o alvo",dobra:"dobra os estágios positivos do usuário",trocaAb:"troca de Ability com o alvo",trocaItem:"troca de item com o alvo",divide:"divide o HP com o alvo"}[e.x];case "transforma":return "vira uma cópia do alvo";case "forma":return "muda para a outra forma";case "passaAt":return paresAt(e.de,e.em).map(([d,L])=>`${LAB[d]} vai a 0 e soma em ${L.map(x=>LAB[x]).join(" e ")}`).join("; ");case "copiaAb":return "copia a Ability do alvo";case "anulaAb":return "anula a Ability do alvo";
+      case "tipo":{const L=e.ts||[e.t],N1=L.join("/"),pz=e.r?` por ${e.r} rodada${e.r>1?"s":""}`:"",sj=w;
+        if(e.o==="volta")return `${sj} volta aos tipos originais`;if(e.o)return `${sj} vira do tipo ${({golpe:"do golpe",alvo:"do alvo",sorte:"sorteado na hora",clima:"do clima (Fire no Sol, Water na Chuva, Ice no Granizo ou na Neve, Rock na Areia)",terr:"do Terrain (Electric, Grass, Psychic ou Fairy)"})[e.o]}${pz}`;
+        if(e.rm)return `${sj} perde o tipo ${e.rm}${pz}`;if(e.de)return `${sj} troca o tipo ${e.de} por ${N1}${pz}`;if(e.slot!==undefined)return `${sj} troca o ${e.slot?"segundo":"primeiro"} tipo por ${N1}${pz}`;return `${sj} ${e.add?"ganha também o":"vira do"} tipo ${N1}${pz}`;}case "rouba":return "rouba o item do alvo";case "tiraItem":return "derruba o item do alvo";case "expulsa":return "o alvo é trocado à força";case "recua":return "o usuário volta para o time";case "zera":return `zera ${e.so==="+"?"os aumentos":e.so==="-"?"as reduções":"os estágios"} de ${w}`;case "copia":return e.rouba?"rouba os aumentos do alvo":"copia os estágios do alvo";case "mexe":return {troca:"troca os estágios com o alvo",inverte:"inverte os estágios do alvo",passaNeg:"passa os estágios negativos para o alvo",dobra:"dobra os estágios positivos do usuário",trocaAb:"troca de Ability com o alvo",trocaItem:"troca de item com o alvo",divide:"divide o HP com o alvo"}[e.x];case "transforma":return "vira uma cópia do alvo";case "forma":return "muda para a outra forma";case "passaAt":return paresAt(e.de,e.em).map(([d,L])=>`${LAB[d]} vai a 0 e soma em ${L.map(x=>LAB[x]).join(" e ")}`).join("; ");case "copiaAb":return "copia a Ability do alvo";case "anulaAb":return "anula a Ability do alvo";
       case "dado":return e.def?`${sn(e.n)} QD no dano recebido`:`${sn(e.n)} QD de dano`;case "degrau":return `${sn(e.n)} degrau${Math.abs(e.n)>1?"s":""} de qualidade`;case "fixo":return `${sn(e.n)} de dano fixo${e.def?" no golpe recebido":""}`;case "pct":return e.def?`${sn(e.n)}% de dano recebido`:`${sn(e.n)}% de Power`;case "cresce":return `+${e.n} de Power por ${({est:"estágio positivo",ali:"aliado derrotado",uso:"uso seguido",lev:"vez que foi atingido"})[e.por]}`;
       case "mult":return `${st(e.st)} do usuário ×${+e.x.toFixed(2)}`;case "multInim":return `${st(e.st)} dos inimigos ×${+e.x.toFixed(2)}`;case "prec":return `${sn(e.n)} de Precisão${/foe/.test(e.w||"")?" para os inimigos":""}`;case "eva":return `inimigos erram mais: ${sn(e.n)} de Evasion`;case "prio":return `prioridade ${sn(e.n)}`;case "certeiro":return "nunca erra";case "critCerto":return "sempre crítico";case "crit":return `${sn(e.n)} estágio de crítico`;case "converte":return `golpes ${(e.de||["de todos os tipos"]).join("/")} viram ${e.t}`;
       case "efic":{const C={se:"super efetivo",nve:"pouco efetivo",im:"sem efeito",neutro:"neutro"},R={0:"não causa dano",0.5:"vira pouco efetivo",1:"vira neutro",2:"vira super efetivo"}[e.x];if(e.inv)return "fraquezas e resistências dele se invertem";if(e.fator)return `${e.fator<1?"resiste a":"tem fraqueza a"} ${lista(e.tipos)}`;if(!e.de&&!e.def&&x1)return R;return `${e.de?"o que seria "+e.de.map(x=>C[x]).join(" ou "):e.def?"todo dano recebido":"todo golpe"} ${R}`;}
@@ -613,6 +662,7 @@
   const GN={forma:"Ao mudar de forma",entra:"Ao entrar em campo",sai:"Ao sair de campo",lev:"Quando leva",hit:"Quando acerta",usa:"Quando usa",ko:"Quando derrota alguém",morreu:"Quando é derrotado",fim:"No fim de cada turno",erro:"Quando erra um golpe",esquiva:"Quando o inimigo erra",vida:"Quando o HP cai",cond:"Quando recebe um status",condF:"Quando causa um status",caiu:"Quando um atributo é reduzido",subiuInim:"Quando o inimigo aumenta um atributo",aliMorreu:"Quando um aliado é derrotado",entrouInim:"Quando um inimigo entra em campo",absorve:"Quando anula o golpe",item:"Quando gasta o item",acordou:"Quando acorda",comeco:"No começo de cada turno",tera:"Ao Terastalizar",inimProtegeu:"Quando um inimigo se protege",protegeu:"Quando se protege",bloqueou:"Quando a proteção ou a imunidade bloqueia um golpe",aliEntra:"Quando um aliado entra em campo",aliLev:"Quando um aliado leva",aliUsa:"Quando um aliado usa",itemAli:"Quando um aliado gasta o item",itemInim:"Quando um inimigo gasta o item",inimSai:"Quando um inimigo sai de campo",inimHesita:"Quando um inimigo sofre Flinch",hesita:"Quando sofre Flinch",condInim:"Quando um inimigo recebe um status",caiuInim:"Quando um inimigo perde estágios",subiu:"Quando ganha estágios",curouSt:"Quando se cura de um status",curouInim:"Quando um inimigo recupera HP",curou:"Quando recupera HP",indireto:"Quando perde HP fora de golpe",mudaClima:"Quando o clima muda",mudaTerr:"Quando o Terrain muda",alguemMorreu:"Quando alguém é derrotado",alvoStatus:"Quando é alvo de golpe de status",inimUsa:"Quando um inimigo usa"};
   function diz(r,golpe){
     let g="";const F=nomeF(r.f);
+    if(r.q==="estado"){const c=nomeSe(r.se||null),t=junta(r.ef).map(e=>nomeE(e,"",false).replace(/ ganha ([+])/," fica com $1").replace(/ perde (\d)/," fica com −$1")).join("; ");return (c?`Enquanto estiver ${c}: `.replace("estiver se o usuário estiver","estiver"):"O tempo todo: ")+t+(c?". Volta ao normal quando acaba.":".");}
     if(r.q)g=golpe&&(r.q==="hit"||r.q==="usa")?(r.f?`Com ${F}`:""):r.q==="lev"||r.q==="hit"||r.q==="usa"?`${GN[r.q]} ${F||(r.q==="usa"?"um golpe":r.q==="lev"?"golpe":"um golpe")}`:r.q==="vida"?`Quando o HP cai a ${pcT(r.se?.caiHp||.5)}`:/^(aliUsa|inimUsa|aliLev)$/.test(r.q)?`${GN[r.q]} ${F||(r.q==="aliLev"?"golpe":"um golpe")}`:r.q==="indireto"&&r.src?`Quando perde HP por ${({recoil:"recuo","psn|tox":"veneno","brn|dbrn":"queimadura",sand:"tempestade de areia",hail:"granizo","sand|hail":"clima"})[r.src]||"perigos de campo"}`:r.q==="absorve"?`Quando anula ${F||"o golpe"}`:GN[r.q]+(r.st?` (${r.st.map(x=>ST_N[x]).join(", ")})`:"");
     else if(r.f)g=r.ef.some(e=>e.def)?`Golpes recebidos (${F})`:F[0].toUpperCase()+F.slice(1);
     const c=nomeSe(r.se?{...r.se,caiHp:undefined}:null),x=[c,r.ch?`${r.ch}% de chance`:"",r.lim?({turno:"1 vez por turno",batalha:"1 vez por batalha",entrada:"1 vez por entrada"})[r.lim]:""].filter(Boolean).join(", ");
@@ -778,6 +828,36 @@
     const nm=h=>h.nome||h.src||undefined;
     const conta=(por,h)=>por==="vivos"?h.b.sides[h.s].team.filter((x,i)=>!x.fainted&&i!==h.b.sides[h.s].active).length:por==="ali"?h.b.sides[h.s].team.filter(x=>x.fainted).length:por==="turno"?Math.min(5,Math.max(0,h.b.turn-(h.a.enteredTurn||1))):por==="est"?["atk","def","spa","spd","spe","acc","eva"].reduce((x,k)=>x+Math.max(0,stageTotal(h.a,k)),0):0;
     const efic=(e,r)=>(h,c)=>{const m=c.m,k=m===0?"im":m<1?"nve":m>1?"se":"neutro";if(r.f&&!casa(r.f,h,{...c,mult:m}))return m;if(e.inv)return m>1?.5:m<1?2:1;if(e.tipos&&!e.tipos.includes(c.tipo))return m;if(e.fator)return m*e.fator;if(e.de&&!e.de.includes(k))return m;if(k==="im"&&!e.de&&e.x>1&&!r.se?.alvoTipo)return 0;return e.x;};
+    /* os tipos novos de um efeito, a partir dos que o Pokémon tem agora. null = não muda */
+    const T_CLIMA={sun:"Fire",rain:"Water",hail:"Ice",snow:"Ice",sand:"Rock"},T_TERR={electric:"Electric",grassy:"Grass",psychic:"Psychic",misty:"Fairy"};
+    function novoTipo(e,cur,h,c,x){
+      const b=h.b,L=e.ts||(e.t?[e.t]:[]),un=a=>[...new Set(a.filter(Boolean))];
+      if(e.o==="volta"){const o=S(b,x).tmp?.types;return o?un(o.map(E.normT)):null;}
+      if(e.o==="golpe")return c?.tipo?[c.tipo]:null;if(e.o==="alvo"){const t=x===h.t?h.s:h.t;return typesOf(b,t).length?[...typesOf(b,t)]:null;}
+      if(e.o==="sorte"){const P=TIPOS.filter(t=>!cur.includes(t));return [P[Math.floor(E.rand()*P.length)]];}
+      if(e.o==="clima")return T_CLIMA[b.weather?.kind]?[T_CLIMA[b.weather.kind]]:null;if(e.o==="terr")return T_TERR[b.terrain?.kind]?[T_TERR[b.terrain.kind]]:null;
+      if(e.rm)return cur.includes(e.rm)?cur.filter(t=>t!==e.rm):null;if(e.de)return cur.includes(e.de)?un(cur.flatMap(t=>t===e.de?L:[t])):null;
+      if(e.slot!==undefined){const z=[...cur];z[Math.min(e.slot,z.length)]=L[0];return un(z);}
+      return e.add?un([...cur,...L]):un(L);
+    }
+    const fraseTipo=(e,n,a,t)=>e.rm?`${n} perdeu o tipo ${e.rm}!`:e.add?`${n} ganhou o tipo ${(e.ts||[e.t]).join("/")}!`:e.de?`${n} trocou o tipo ${e.de} por ${(e.ts||[]).join("/")}!`:`${n} virou do tipo ${t.join("/")||"nenhum"}!`;
+    /* "enquanto durar": põe quando a condição começa e tira quando acaba. O que outro golpe mudou depois fica como está */
+    function estado(r,i,h){
+      const b=h.b,a=h.a,V="Q"+i;if(a.fainted)return;const z=h.v[V]=h.v[V]||{},on=!!ok(r.se,h),M=h.A,es=r.ef.filter(e=>e.k==="est"),ti=r.ef.filter(e=>e.k==="tipo");let disse=0;const diz=()=>{if(!disse++)h.say();};
+      if(es.length&&on!==!!z.est){
+        if(on){z.est=1;diz();const v=new Set(a.stages);for(const e of es)addStage(b,h.s,e.st==="*"?"all":e.st,e.n,h.ev,{src:nm(h)||h.A.ability||"",rounds:null,noMirror:true});for(const s of a.stages)if(!v.has(s))s.enq=V;}
+        else{z.est=0;const n=a.stages.length;a.stages=a.stages.filter(s=>s.enq!==V);if(a.stages.length!==n){X().marcaEst(h,h.s);h.info(`O efeito de ${nm(h)||h.A.ability||"sua Ability"} em ${M.name} passou.`);}}
+      }
+      if(ti.length){
+        const cur=typesOf(b,h.s);if(z.posto!=null&&(z.posto!==cur.join()||M.tera)){z.posto=null;z.base=null;}if(M.tera)return;
+        const base=z.base||{types:M.types,origTypes:M.origTypes},B0=[...new Set((base.types||[]).map(E.normT).filter(Boolean))];let t=on?B0:null;
+        // já virou: só o que segue o clima ou o Terrain muda no meio (o sorteio não roda de novo)
+        if(on&&z.posto!=null&&!ti.some(e=>/^(clima|terr)$/.test(e.o||"")))return;
+        if(on)for(const e of ti)t=novoTipo(e,t,h,{},h.s)||t;const alvo=t&&t.join()!==B0.join()?t:null;
+        if(alvo){if(alvo.join()!==cur.join()){diz();X().muda(b,h.s,{types:alvo,origTypes:alvo},h.ev);h.info(ti.length===1&&z.posto==null?fraseTipo(ti[0],M.name,cur,alvo):`${M.name} virou do tipo ${alvo.join("/")||"nenhum"}!`);}z.base=base;z.posto=alvo.join();}
+        else if(z.posto!=null){X().muda(b,h.s,{types:base.types,origTypes:base.origTypes},h.ev);h.info(`${M.name} voltou a ser do tipo ${B0.join("/")}.`);z.posto=null;z.base=null;}
+      }
+    }
     function faz(e,h,c){const b=h.b,src=nm(h)||h.A.ability||"";
       switch(e.k){
         case "est":for(const x of alvos(e.w,h)){const N=e.vez?Math.max(-6,Math.min(6,e.n*conta(e.vez,h))):e.n,K=e.st;if(!N)continue;const st=K==="maior"||K==="menor"?["atk","def","spa","spd","spe"].sort((p,q)=>(E.effStat(b,x,q)-E.effStat(b,x,p))*(K==="maior"?1:-1))[0]:K==="sorte"?["atk","def","spa","spd","spe"][Math.floor(E.rand()*5)]:K;addStage(b,x,st,N,h.ev,{src,fromFoe:baseOf(x)!==baseOf(h.s),...(e.r!==undefined?{rounds:e.r||null}:{}),...(e.c?{cap:e.c}:{})});}if(e.w==="time"&&!/maior|menor|sorte/.test(e.st))b.sides[h.s].team.forEach((m,i)=>{if(!m.fainted&&!alvos("time",h).some(x=>b.sides[x].active===i))addStage(b,h.s,e.st,e.n,h.ev,{src,persist:true,monIdx:i,cap:e.c||3});});break;
@@ -796,7 +876,9 @@
         case "tiraClima":if(e.cl&&b.weather){h.ev.push({k:"weather",kind:b.weather.kind,turns:0,end:true});b.weather=null;}if(e.terr&&b.terrain){h.ev.push({k:"terrain",kind:b.terrain.kind,turns:0,end:true});b.terrain=null;}break;
         case "tela":{const sd=b.sides[baseOf(h.s)];if(e.x==="trick"){b.trickRoom=e.t;h.info("As dimensões se distorceram!");}else if(/salva|nevoa|sorte/.test(e.x)){X().lado(b,h.s)[e.x]=e.t;h.info(`${TL_N[e.x]} protege o time!`);}else if(!(sd.field[e.x]>0)){sd.field[e.x]=e.t;h.info(`${TL_N[e.x]} para o time de ${h.A.name}!`);}break;}
         case "prox":(h.v.px=h.v.px||[]).push({...e,g:b.golpe||0});h.info(`${h.A.name} se preparou: ${nomeE(e,"")}.`);break;case "acum":h.v.ac=Math.min(e.max||5,(h.v.ac||0)+1);h.v.acE={dado:e.dado||0,pct:e.pct||0,fixo:e.fixo||0};break;case "proxCrit":h.a.foco=2;h.info(`O próximo golpe de ${h.A.name} será crítico!`);break;
-        case "tipo":for(const x of alvos(e.w,h)){if(Mo(b,x).tera)continue;const t=e.add?[...new Set([...typesOf(b,x),e.t])]:[e.t];if(typesOf(b,x).join()===t.join())continue;X().muda(b,x,{types:t,origTypes:t},h.ev);h.info(`${Mo(b,x).name} ${e.add?"ganhou o tipo":"virou do tipo"} ${e.t}!`);}break;
+        case "tipo":for(const x of alvos(e.w,h)){const M=Mo(b,x),q=S(b,x);if(M.tera||q.fainted)continue;const antes=typesOf(b,x),t=novoTipo(e,antes,h,c,x);if(!t||antes.join()===t.join())continue;
+          if(e.r){const v=q.tipoT;q.tipoT={n:e.r,antes:v?v.antes:{types:M.types,origTypes:M.origTypes},posto:t.join()};}else q.tipoT=null;
+          X().muda(b,x,{types:t,origTypes:t},h.ev);h.info(fraseTipo(e,M.name,antes,t));}break;
         case "rouba":{const it=E.soltavel(b,h.t);if(it&&!itemOf(b,h.s)&&!h.a.fainted&&!E.grudado(b,h.t,h.s,h.ev)){Mo(b,h.s).item={...it};h.a.itemGone=false;S(b,h.t).itemGone=true;h.info(`${h.A.name} roubou o ${it.name}!`);}break;}
         case "tiraItem":{const it=E.soltavel(b,h.t);if(it&&!E.grudado(b,h.t,h.s,h.ev)){S(b,h.t).itemGone=true;h.info(`${h.T.name} perdeu o ${it.name}!`);}break;}
         case "expulsa":if(upAt(b,h.t))E.forceOut(b,h.t,h.ev,h.ctx);break;case "recua":if(E.canEject(b,h.s)){h.a.eject=true;h.info(`${h.A.name} vai voltar para o time!`);}break;
@@ -811,6 +893,7 @@
     regras.forEach((r,i)=>{
       // golpe que deixa um efeito para o fim dos turnos: gruda no alvo (ou em quem usou)
       if(golpe&&r.q==="fim"){junta(golpe.st?"depois":"hit",(h,c)=>{if(r.ch&&!chance(r.ch)||!ok(r.se,h))return;for(const e of r.ef)if(!/^(fere|cura)$/.test(e.k))faz(e,h,c);else for(const x of alvos(e.w==="foes"?"foe":e.w,h)){const q=S(h.b,x);q.resid=(q.resid||[]).filter(z=>z.nome!==h.src);q.resid.push({nome:h.src,k:e.k,f:e.f||0,n:e.n||0,t:e.t||3});h.info(`${Mo(h.b,x).name} está sob o efeito de ${h.src}!`);}});return;}
+      if(r.q==="estado"){junta("estado",h=>{estado(r,i,h);});return;}
       if(r.q){const g=GH[r.q];if(!g)return;
         // "quando bloqueia um golpe": pela imunidade ou pela proteção
         for(const g1 of r.q==="absorve"&&!r.f?.tipos?[g,"bloqueou"]:[g])junta(g1,(h,c)=>{c=c||{};
