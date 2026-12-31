@@ -106,6 +106,8 @@
           rows=(r.results||[]).map(x=>{const id=Number(x.url.split("/").filter(Boolean).pop());return {id,name:x.name,dex:id<10000?id:0,def:id<10000,types:[],gen:genOfId(id)};});
         }
       }
+      // formas alternativas ficam ao lado da comum e no chip da região delas
+      {const F=window.hhFormas;rows.forEach(p=>{const f=F?.por.get(p.name);if(f){p.gen=f.gen||p.gen;p.dex=f.dex;}});rows.sort((a,b)=>(a.dex||9e9)-(b.dex||9e9)||a.id-b.id);}
       apiRows=rows;list=[...rows,...gmRows()];
       // criações da Pokédex GM (Fakemon e Reworks publicados)
       const br=window.HH_GM_CATALOG_BRIDGE;
@@ -119,7 +121,7 @@
     const typeQ=TYPE_PT[q]||TYPES.find(t=>t.toLowerCase()===q);
     return list.filter(p=>{
       if(filt.fakemon&&!p.fakemon)return false;
-      if(!filt.forms&&!p.def&&!p.fakemon)return false;
+      if(!filt.forms&&!p.def&&!p.fakemon&&!window.hhFormas?.por.has(p.name))return false;
       if(filt.gen&&p.gen!==filt.gen)return false;
       if(filt.type&&!p.types.includes(filt.type))return false;
       if(!q)return true;
@@ -272,7 +274,7 @@
             <div class="dx7-chips" role="group" aria-label="Geração"><button type="button" class="dx7-chip${!filt.gen?" on":""}" data-dx="gen" data-v="0">Todas</button>${GENS.map(g=>`<button type="button" class="dx7-chip${filt.gen===g[0]?" on":""}" data-dx="gen" data-v="${g[0]}" title="${g[2]}">${g[1]} <small>${g[2]}</small></button>`).join("")}</div>
             <div class="dx7-chips types" role="group" aria-label="Tipo">${TYPES.map(t=>{const c=pal(t);return `<button type="button" class="dx7-tchip${filt.type===t?" on":""}" data-dx="type" data-v="${t}" style="--t:${c.main};--td:${c.dark}">${t}</button>`;}).join("")}</div>
             <div class="dx7-toggles">
-              <label><input type="checkbox" data-dx-tg="forms" ${filt.forms?"checked":""}> Formas regionais, Mega e outras</label>
+              <label><input type="checkbox" data-dx-tg="forms" ${filt.forms?"checked":""}> Mega, Gigantamax e outras</label>
               <label><input type="checkbox" data-dx-tg="fakemon" ${filt.fakemon?"checked":""}> Só criações da Pokédex GM</label>
             </div>
           </div>

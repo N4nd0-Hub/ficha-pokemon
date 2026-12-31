@@ -42,7 +42,7 @@
     if(s==="ability-capsule"||s==="ability-patch")return mon("ability",{oculta:s==="ability-patch"});
     if(s==="bottle-cap")return mon("tampa");if(s==="gold-bottle-cap")return mon("tampaOuro");
     if(NECTAR[s])return mon("nectar",{f:NECTAR[s]});
-    if(s==="linking-cord"||it?.category==="evolution")return mon("evolui",{slug:s});
+    if(s==="linking-cord"||/^galarica-(cuff|wreath)$/.test(s)||it?.category==="evolution")return mon("evolui",{slug:s});
     if(REPEL[s])return eu("repel",{n:REPEL[s]});if(LURE[s])return eu("lure",{n:LURE[s]});
     if(s==="black-flute"||s==="white-flute")return eu("flauta",{f:s.split("-")[0],reusa:true});
     if(s==="honey")return eu("mel");if(s==="escape-rope")return eu("corda");
@@ -94,7 +94,7 @@
     return {"soothe-bell":"Segurado: dobra a Felicidade ganha.","amulet-coin":"Segurado: dobra o dinheiro ganho em batalhas. Não acumula com Luck Incense.","luck-incense":"Segurado: dobra o dinheiro ganho em batalhas. Não acumula com Amulet Coin.","lucky-egg":"Segurado: +50% de PPg nas batalhas. O meio PPg fica guardado para a próxima.",
       "cleanse-tag":"Segurado pelo primeiro da Equipe: os encontros no mato caem quase pela metade.","pure-incense":"Segurado pelo primeiro da Equipe: os encontros no mato caem quase pela metade.",everstone:"Segurado: impede a evolução por nível.","smoke-ball":"Segurado por alguém da Equipe: fugir de um selvagem não gasta Vida."}[s]||"";
   }
-  const NADA=/^(plot-advancement|unused|event-items|data-cards|dynamax-crystals|tm-materials|picnic|sandwich-ingredients|curry-ingredients|all-mail|gameplay|species-candies|miracle-shooter)$/,SEM=/^(pp-up|pp-max|dynamax-candy|pass-orb|wishing-piece|galarica-twig|galarica-cuff|galarica-wreath|armorite-ore|dynite-ore|odd-keystone|strange-ball|discount-coupon)$/;
+  const NADA=/^(plot-advancement|unused|event-items|data-cards|dynamax-crystals|tm-materials|picnic|sandwich-ingredients|curry-ingredients|all-mail|gameplay|species-candies|miracle-shooter)$/,SEM=/^(pp-up|pp-max|dynamax-candy|pass-orb|wishing-piece|galarica-twig|armorite-ore|dynite-ore|odd-keystone|strange-ball|discount-coupon)$/;
   /* itens que a ficha só guarda: não aparecem no Itemdex, a não ser que a pessoa peça */
   const semUso=it=>{const s=it?.apiName||"";if(!it||it.gm||spec(s,it)||arena(s)||texto(s,it))return false;return NADA.test(it.category||"")||SEM.test(s)||it.category==="loot"&&!preco(it);};
   /* tesouros que servem para vender */

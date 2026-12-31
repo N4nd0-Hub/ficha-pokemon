@@ -86,6 +86,8 @@
     const t=await get("type/"+k);
     const list=(t.pokemon||[]).map(x=>{const id=Number(String(x.pokemon.url).match(/\/(\d+)\/?$/)?.[1]||0);return {id,name:x.pokemon.name};})
       .filter(x=>x.id&&x.id<=MAX_ID&&!/-(mega|gmax|totem|primal|eternamax|starter)/.test(x.name));
+    // formas alternativas que aparecem soltas (Vulpix Alola, Zorua Hisui…)
+    for(const f of root.hhFormas?.LISTA||[])if(f.solto&&f.tipos.some(q=>q.toLowerCase()===k))list.push({id:f.id,name:f.api,dex:f.dex});
     typePools.set(k,list);return list;
   }
 
@@ -170,7 +172,7 @@
   async function randomSpecies(info,avoid,pool){
     let best=null;
     for(let t=0;t<(pool?12:8);t++){
-      const id=pool?pick(pool).id:R(1,MAX_ID);if(avoid.has(id))continue;
+      const FS=pool?[]:(root.hhFormas?.LISTA||[]).filter(f=>f.solto),n=pool?0:R(1,MAX_ID+FS.length),id=pool?pick(pool).id:n>MAX_ID?FS[n-MAX_ID-1].id:n;if(avoid.has(id))continue;
       let p;try{p=await get("pokemon/"+id);}catch(e){continue;}
       const bst=p.stats.reduce((a,s)=>a+s.base_stat,0);
       if(bst<=info.bstCap&&(!info.boss||bst>=480)){return p;}
@@ -201,7 +203,7 @@
     const sp=p.sprites||{};
     const img=sp.other?.["official-artwork"]?.front_default||sp.other?.home?.front_default||sp.front_default||"";
     const moves=await buildMoves(p,info.level);
-    const name=cap(p.species?.name||p.name);
+    const name=nomeDe(p);
     const foe={name,level:info.level,types:p.types.map(t=>cap(t.type.name)),stats,maxHp:stats.hp,ability,abilityText:"",img,moves,build:BUILDS[build].label,dex:p.id,bst:Object.values(base).reduce((a,b)=>a+b,0)};
     // Elites e Chefes/Guardiões seguram um item (lido pelo leitor de itens)
     if(info.elite||info.boss)foe.item=foeItem(foe.types,build);
@@ -259,14 +261,14 @@
     const fk=await root.hhFakemonSolto?.encontro({local:"explorar",types:types||["Normal"],level,bstCap,bonus});if(fk)return fk;
     const lists=await Promise.all((types||["Normal"]).map(t=>typePool(t).catch(()=>[])));
     let pool=[];const seen=new Set();
-    lists.forEach((l,i)=>l.forEach(x=>{if(seen.has(x.id)||NO_WILD.has(x.id)||(SPECIAL_OF.has(x.id)&&!SPECIAL_BASE.has(x.id))||/-(gmax|mega|totem|cap|cosplay|rock-star|belle|pop-star|phd|libre)/.test(x.name))return;seen.add(x.id);pool.push({...x,w:prefer&&types[i]===prefer?2:1});}));
+    lists.forEach((l,i)=>l.forEach(x=>{const nx=x.dex||x.id;if(seen.has(x.id)||NO_WILD.has(nx)||(SPECIAL_OF.has(nx)&&!SPECIAL_BASE.has(nx))||/-(gmax|mega|totem|cap|cosplay|rock-star|belle|pop-star|phd|libre)/.test(x.name))return;seen.add(x.id);pool.push({...x,w:prefer&&types[i]===prefer?2:1});}));
     if(!pool.length)throw new Error("Sem Pokémon para esta área.");
     const pickW=()=>{const tot=pool.reduce((a,x)=>a+x.w,0);let r=Math.random()*tot;for(const x of pool){r-=x.w;if(r<=0)return x;}return pool[0];};
     let chosen=null,fallback=null;
     for(let t=0;t<14&&!chosen;t++){
       const c=pickW();let p;try{p=await get("pokemon/"+c.id);}catch(e){continue;}
       const bst=p.stats.reduce((a,s)=>a+s.base_stat,0);
-      const sp=SPECIAL_OF.get(c.id)||SPECIAL_OF.get(p.id);
+      const sp=SPECIAL_OF.get(c.dex||c.id)||SPECIAL_OF.get(p.id);
       if(bst>bstCap){if(!sp&&(!fallback||bst<fallback.bst))fallback={p,bst};continue;}
       const rar=sp?"special":rarityOf(bst);
       if(Math.random()<=RAR_W[rar]||(t>=11&&!sp))chosen={p,bst,rar,sp};
@@ -295,6 +297,7 @@
       bst:Object.values(D.base).reduce((a,b)=>a+b,0),rarity:"veryrare",special:"",shiny:false,...(opt?.item?{item:opt.item}:{}),
       ...(D.mega?{gimmick:{megaForms:[{name:D.mega.name,types:[...D.mega.types],stats:Object.fromEntries(Object.keys(stats).map(k=>[k,k==="hp"?stats.hp:Math.max(1,stats[k]+D.mega.base[k]-D.base[k])])),maxHp:stats.hp,ability:D.mega.ability,abilityText:D.mega.abilityText,img:D.mega.img}]}}:{})};
   }
+  const nomeDe=p=>cap(root.hhFormas?.por.has(p.name)?p.name:p.species?.name||p.name);
   async function foeFrom(p,level,bonus,chosen){
     const base={};p.stats.forEach(s=>{base[STAT_KEY[s.stat.name]]=s.base_stat;});
     const build=BUILDS[chosen.build]?chosen.build:pick(Object.keys(BUILDS));
@@ -306,7 +309,7 @@
     const img=(shiny?(sp.other?.["official-artwork"]?.front_shiny||sp.other?.home?.front_shiny):null)||sp.other?.["official-artwork"]?.front_default||sp.other?.home?.front_default||sp.front_default||"";
     const sprite=(shiny?sp.front_shiny:sp.front_default)||img;
     const moves=await buildMoves(p,level);
-    return {name:cap(p.species?.name||p.name),apiName:p.name,level,types:p.types.map(t=>cap(t.type.name)),stats,maxHp:stats.hp,ability,abilityText:"",img,sprite,moves,
+    return {name:nomeDe(p),apiName:p.name,level,types:p.types.map(t=>cap(t.type.name)),stats,maxHp:stats.hp,ability,abilityText:"",img,sprite,moves,
       build:BUILDS[build].label,dex:p.id,bst:chosen.bst,rarity:chosen.rar,special:chosen.special||"",shiny};
   }
 

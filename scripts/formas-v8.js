@@ -1,0 +1,39 @@
+/* ============================================================
+   V8 — Formas alternativas (Ninetales Alola, Zoroark Hisui, Rotom Heat…).
+   Quais formas da PokéAPI são um Pokémon à parte: aparecem na Porydex, na biblioteca,
+   no Explorar e evoluem dentro da própria forma. A tabela é gerada por scripts/gera-formas.py.
+   linha: id|nome na PokéAPI|número|região (A, G, H, P ou O de outras)|tipos|1 = aparece solto
+   ============================================================ */
+(function(root){
+  "use strict";
+  const TAB="10001|deoxys-attack|386|O|10|0 10002|deoxys-defense|386|O|10|0 10003|deoxys-speed|386|O|10|0 10004|wormadam-sandy|413|O|1108|1 10005|wormadam-trash|413|O|1116|1 10006|shaymin-sky|492|O|0409|0 10007|giratina-origin|487|O|1314|0 10008|rotom-heat|479|O|0301|0 10009|rotom-wash|479|O|0302|0 10010|rotom-frost|479|O|0305|0 10011|rotom-fan|479|O|0309|0 10012|rotom-mow|479|O|0304|0 10016|basculin-blue-striped|550|O|02|1 10019|tornadus-therian|641|O|09|0 10020|thundurus-therian|642|O|0309|0 10021|landorus-therian|645|O|0809|0 10022|kyurem-black|646|O|1405|0 10023|kyurem-white|646|O|1405|0 10024|keldeo-resolute|647|O|0206|0 10025|meowstic-female|678|O|10|1 10027|pumpkaboo-small|710|O|1304|1 10028|pumpkaboo-large|710|O|1304|1 10029|pumpkaboo-super|710|O|1304|1 10030|gourgeist-small|711|O|1304|1 10031|gourgeist-large|711|O|1304|1 10032|gourgeist-super|711|O|1304|1 10061|floette-eternal|670|O|17|0 10086|hoopa-unbound|720|O|1015|0 10091|rattata-alola|19|A|1500|1 10092|raticate-alola|20|A|1500|1 10100|raichu-alola|26|A|0310|1 10101|sandshrew-alola|27|A|0516|1 10102|sandslash-alola|28|A|0516|1 10103|vulpix-alola|37|A|05|1 10104|ninetales-alola|38|A|0517|1 10105|diglett-alola|50|A|0816|1 10106|dugtrio-alola|51|A|0816|1 10107|meowth-alola|52|A|15|1 10108|persian-alola|53|A|15|1 10109|geodude-alola|74|A|1203|1 10110|graveler-alola|75|A|1203|1 10111|golem-alola|76|A|1203|1 10112|grimer-alola|88|A|0715|1 10113|muk-alola|89|A|0715|1 10114|exeggutor-alola|103|A|0414|1 10115|marowak-alola|105|A|0113|1 10120|zygarde-complete|718|O|1408|0 10123|oricorio-pom-pom|741|O|0309|1 10124|oricorio-pau|741|O|1009|1 10125|oricorio-sensu|741|O|1309|1 10126|lycanroc-midnight|745|O|12|1 10147|magearna-original|801|O|1617|0 10152|lycanroc-dusk|745|O|12|1 10155|necrozma-dusk|800|O|1016|0 10156|necrozma-dawn|800|O|1013|0 10161|meowth-galar|52|G|16|1 10162|ponyta-galar|77|G|10|1 10163|rapidash-galar|78|G|1017|1 10164|slowpoke-galar|79|G|10|1 10165|slowbro-galar|80|G|0710|1 10166|farfetchd-galar|83|G|06|1 10167|weezing-galar|110|G|0717|1 10168|mr-mime-galar|122|G|0510|1 10169|articuno-galar|144|G|1009|1 10170|zapdos-galar|145|G|0609|1 10171|moltres-galar|146|G|1509|1 10172|slowking-galar|199|G|0710|1 10173|corsola-galar|222|G|13|1 10174|zigzagoon-galar|263|G|1500|1 10175|linoone-galar|264|G|1500|1 10176|darumaka-galar|554|G|05|1 10177|darmanitan-galar-standard|555|G|05|1 10179|yamask-galar|562|G|0813|1 10180|stunfisk-galar|618|G|0816|1 10181|zygarde-10|718|O|1408|0 10184|toxtricity-low-key|849|O|0307|1 10186|indeedee-female|876|O|1000|1 10188|zacian-crowned|888|O|1716|0 10189|zamazenta-crowned|889|O|0616|0 10191|urshifu-rapid-strike|892|O|0602|0 10192|zarude-dada|893|O|1504|0 10193|calyrex-ice|898|O|1005|0 10194|calyrex-shadow|898|O|1013|0 10229|growlithe-hisui|58|H|0112|1 10230|arcanine-hisui|59|H|0112|1 10231|voltorb-hisui|100|H|0304|1 10232|electrode-hisui|101|H|0304|1 10233|typhlosion-hisui|157|H|0113|1 10234|qwilfish-hisui|211|H|1507|1 10235|sneasel-hisui|215|H|0607|1 10236|samurott-hisui|503|H|0215|1 10237|lilligant-hisui|549|H|0406|1 10238|zorua-hisui|570|H|0013|1 10239|zoroark-hisui|571|H|0013|1 10240|braviary-hisui|628|H|1009|1 10241|sliggoo-hisui|705|H|1614|1 10242|goodra-hisui|706|H|1614|1 10243|avalugg-hisui|713|H|0512|1 10244|decidueye-hisui|724|H|0406|1 10245|dialga-origin|483|O|1614|0 10246|palkia-origin|484|O|0214|0 10247|basculin-white-striped|550|O|02|1 10248|basculegion-female|902|O|0213|1 10249|enamorus-therian|905|O|1709|0 10250|tauros-paldea-combat-breed|128|P|06|1 10251|tauros-paldea-blaze-breed|128|P|0601|1 10252|tauros-paldea-aqua-breed|128|P|0602|1 10253|wooper-paldea|194|P|0708|1 10254|oinkologne-female|916|O|00|1 10255|dudunsparce-three-segment|982|O|00|1 10257|maushold-family-of-three|925|O|00|1 10258|tatsugiri-droopy|978|O|1402|1 10259|tatsugiri-stretchy|978|O|1402|1 10260|squawkabilly-blue-plumage|931|O|0009|1 10261|squawkabilly-yellow-plumage|931|O|0009|1 10262|squawkabilly-white-plumage|931|O|0009|1 10263|gimmighoul-roaming|999|O|13|0 10272|ursaluna-bloodmoon|901|O|0800|0 10273|ogerpon-wellspring-mask|1017|O|0402|0 10274|ogerpon-hearthflame-mask|1017|O|0401|0 10275|ogerpon-cornerstone-mask|1017|O|0412|0";
+  const T18=["Normal","Fire","Water","Electric","Grass","Ice","Fighting","Poison","Ground","Flying","Psychic","Bug","Rock","Ghost","Dragon","Dark","Steel","Fairy"],RG={A:"Alola",G:"Galar",H:"Hisui",P:"Paldea",O:"Outras formas"},GEN={A:7,G:8,H:8,P:9};
+  const LISTA=TAB.split(" ").filter(Boolean).map(l=>{const [id,api,dex,r,t,s]=l.split("|");return {id:+id,api,dex:+dex,rg:RG[r],gen:GEN[r]||0,tipos:t.match(/\d\d/g).map(n=>T18[+n]),solto:s==="1"};});
+  const por=new Map(LISTA.map(f=>[f.api,f])),porId=new Map(LISTA.map(f=>[f.id,f])),nk=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+  const REG=/-(alola|galar|hisui|paldea)(-|$)/;
+  /* de uma ficha, selvagem ou Pokémon de batalha para a forma; null quando é o comum */
+  function de(m){
+    if(!m)return null;const dk=/^f(\d{5})$/.exec(m.dk||"");if(dk)return porId.get(+dk[1])||null;const a=m.apiData||{};
+    if(m.gmId||a.gmCatalogId||a.custom||/Manual|IntegratedCustom/.test(a.source||""))return null;
+    return porId.get(Number(a.pokemonId))||porId.get(Number(m.dex))||por.get(a.pokemonName)||por.get(m.apiName)||(a.pokemonId?null:por.get(nk(m.name)))||null;
+  }
+  const doNumero=n=>LISTA.filter(f=>f.dex===Number(n));
+  /* evolução: com os detalhes da PokéAPI de um passo, quais servem para esta forma e no que ela vira.
+     quem = nome na PokéAPI ("vulpix-alola"); alvo = espécie seguinte ("ninetales") → [{api, id, det:[…]}] (id 0 = a comum) */
+  function passos(quem,alvo,det){
+    const F=por.get(quem),G=new Map(),serve=d=>{const r=d.required_pokemon_form?.name||"";
+      if(F)return r===quem||!r&&!REG.test(quem)&&!d.region;
+      return !r||r===quem||!REG.test(r)&&!por.has(r)&&r!=="rockruff-own-tempo";};
+    let L=(det||[]).filter(serve);if(F&&L.some(d=>d.required_pokemon_form?.name===quem))L=L.filter(d=>d.required_pokemon_form?.name===quem);
+    for(const d of L){const e=d.evolved_pokemon_form?.name||"",f=por.get(e),k=f?f.api:alvo;if(!G.has(k))G.set(k,{api:k,id:f?f.id:0,rg:f?.rg||"",det:[]});G.get(k).det.push(d);}
+    // espécie sem nenhum detalhe na PokéAPI: continua valendo para a comum
+    if(!G.size&&!(det||[]).length&&!F)G.set(alvo,{api:alvo,id:0,rg:"",det:[]});
+    return [...G.values()].sort((a,b)=>!!a.id-!!b.id);
+  }
+  /* ovos: o filhote nasce na forma da família */
+  const SO_DA_FORMA={perrserker:"meowth-galar",sirfetchd:"farfetchd-galar",cursola:"corsola-galar",obstagoon:"zigzagoon-galar",runerigus:"yamask-galar",overqwil:"qwilfish-hisui",sneasler:"sneasel-hisui",clodsire:"wooper-paldea",basculegion:"basculin-white-striped"};
+  function filhote(quem,base){const q=String(quem||"").toLowerCase(),e=SO_DA_FORMA[q]||SO_DA_FORMA[q.replace(/-(male|female)$/,"")];if(e)return e;if(por.has(base))return base;if(!por.has(q))return base;const m=REG.exec(q);
+    if(m){const L=LISTA.filter(f=>f.api.startsWith(base+"-"+m[1]));return (L.find(f=>f.api===q)||L[0])?.api||base;}
+    return q.startsWith(base+"-")&&!/-(female|therian|origin)$/.test(q)&&por.get(q).solto?q:base;}
+  const api={LISTA,por,porId,de,doNumero,passos,filhote,REG,nk};root.hhFormas=api;if(typeof module!=="undefined"&&module.exports)module.exports=api;
+})(typeof window!=="undefined"?window:globalThis);

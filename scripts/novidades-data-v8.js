@@ -10,6 +10,7 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["novo","Formas alternativas dos Pokémon","Alola, Galar, Hisui, Paldea e outras formas estão na criação de ficha e na Porydex. Também podem aparecer no mato e evoluem dentro da própria forma."],
       ["novo","Abilities de para cada","Abilities criadas pelo Mestre agora podem contar aliados vivos, tipos do time, HP perdido, golpes recebidos, status, turnos e perigos no campo."],
       ["melhor","Reworks separados na Porydex","Em Extras, os fakemons abrem primeiro. Reworks de Pokémon oficiais e Megas novas ficam cada um no seu botão. A busca procura em todos."],
       ["novo","Formas que mudam sozinhas","Pokémon criados pelo Mestre podem virar outra forma durante a batalha, com tipos, atributos, arte e Ability próprios, quando o gatilho da forma acontece."],

@@ -1,0 +1,18 @@
+"use strict";
+/* Formas alternativas: quais entram, como evoluem, de que ovo nascem e como a Porydex registra */
+const test=require("node:test"),assert=require("node:assert/strict"),F=require("../scripts/formas-v8.js");globalThis.hhFormas=F;
+const R=require("../scripts/porydex-regras-v8.js"),EV=require("./fixtures/evolucao-formas.json"),LP=require("../assets/pokemon-list.json");
+const vira=q=>{const s=F.por.has(q)?LP.find(x=>x[2]===F.por.get(q).dex&&x[3])[1]:q,b=EV[s]||EV[s.split("-")[0]]||{};return Object.entries(b).flatMap(([a,d])=>F.passos(q,a,d).map(x=>x.api)).sort();};
+test("a tabela: toda forma regional entra, com número, tipos e nome da lista oficial; Mega e Gigantamax não",()=>{
+  for(const [id,n,dex,,t] of LP){const f=F.porId.get(id);if(/-(alola|galar|hisui|paldea)(-|$)/.test(n)&&!/totem|cap$|zen$/.test(n))assert.ok(f,n);if(/-(mega|gmax|primal|totem)/.test(n))assert.ok(!f,n);if(f){assert.equal(f.api,n);assert.equal(f.dex,dex);assert.equal(f.tipos.length,t.length/2,n);}}
+  assert.deepEqual([F.por.get("ninetales-alola").tipos,F.por.get("ninetales-alola").rg,F.por.get("rotom-heat").rg],[["Ice","Fairy"],"Alola","Outras formas"]);assert.ok(F.LISTA.length>=115);
+});
+test("os tipos batem com a lista oficial",()=>{const T=["Normal","Fire","Water","Electric","Grass","Ice","Fighting","Poison","Ground","Flying","Psychic","Bug","Rock","Ghost","Dragon","Dark","Steel","Fairy"];for(const x of LP){const f=F.porId.get(x[0]);if(f)assert.deepEqual(f.tipos,x[4].match(/\d\d/g).map(n=>T[+n]),x[1]);}});
+test("evolui dentro da própria forma",()=>{for(const [q,e] of Object.entries({"vulpix-alola":["ninetales-alola"],vulpix:["ninetales"],pikachu:["raichu","raichu-alola"],meowth:["persian"],"meowth-alola":["persian-alola"],"meowth-galar":["perrserker"],slowpoke:["slowbro","slowking"],"slowpoke-galar":["slowbro-galar","slowking-galar"],linoone:[],"linoone-galar":["obstagoon"],yamask:["cofagrigus"],"yamask-galar":["runerigus"],quilava:["typhlosion","typhlosion-hisui"],"sliggoo-hisui":["goodra-hisui"],"pumpkaboo-small":["gourgeist-small"],pumpkaboo:["gourgeist"],basculin:[],"basculin-white-striped":["basculegion","basculegion-female"],"sneasel-hisui":["sneasler"],sneasel:["weavile"],"geodude-alola":["graveler-alola"],"raichu-alola":[],"ninetales-alola":[]}))assert.deepEqual(vira(q),e,q);});
+test("ovo nasce na forma da família",()=>{for(const [q,b,e] of [["ninetales-alola","vulpix","vulpix-alola"],["ninetales","vulpix","vulpix"],["perrserker","meowth","meowth-galar"],["persian-alola","meowth","meowth-alola"],["raichu-alola","pichu","pichu"],["clodsire","wooper","wooper-paldea"],["typhlosion-hisui","cyndaquil","cyndaquil"],["tauros-paldea-blaze-breed","tauros","tauros-paldea-blaze-breed"],["darmanitan-galar-standard","darumaka","darumaka-galar"],["rotom-heat","rotom","rotom"]])assert.equal(F.filhote(q,b),e,q);});
+test("Porydex: a forma conta à parte e também marca a espécie; fakemon e Mega não viram forma",()=>{
+  const I=R.indice(LP),T={},p={name:"Neve",dex:"10104",apiData:{source:"PokeAPI",pokemonId:10104,pokemonName:"ninetales-alola",speciesName:"ninetales"}};assert.deepEqual([R.chave(p,[],I),R.chaveForma(p)],["38","f10104"]);
+  R.pegou(T,R.chave(p,[],I));R.pegou(T,R.chaveForma(p));const c=R.conta(T);assert.deepEqual([c.v,c.c,c.fv,c.fc,c.ev,c.ec],[1,1,1,1,0,0]);
+  assert.deepEqual([R.chave({dk:"f10104"},[],I),R.chaveForma({dk:"f10104"})],["38","f10104"]);assert.equal(R.chaveForma({name:"Ninetales",dex:38}),"");assert.equal(R.chaveForma({name:"Charizard Mega X",apiData:{pokemonId:10034,pokemonName:"charizard-mega-x"}}),"");
+  assert.equal(R.chaveForma({name:"Vulpix Alola",apiName:"vulpix-alola",dex:10103}),"f10103");assert.equal(R.chaveForma({name:"Vulpix Alola",apiData:{custom:true}}),"");
+});

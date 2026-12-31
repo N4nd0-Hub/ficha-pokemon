@@ -277,6 +277,8 @@
   async function officialMegas(p){
     const sp=p.apiData?.speciesName||"";
     if(!sp||p.apiData?.source!=="PokeAPI")return [];
+    /* forma regional não vira a Mega da forma comum (Slowbro Galar, Raichu Alola…) */
+    if(/^(Alola|Galar|Hisui|Paldea)$/.test(window.hhFormas?.por.get(p.apiData?.pokemonName)?.rg||""))return [];
     const k=String(sp).toLowerCase();
     if(megaCache.has(k))return megaCache.get(k);
     const job=(async()=>{

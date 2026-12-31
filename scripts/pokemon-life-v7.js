@@ -143,7 +143,7 @@
   /* ---------------- Creche e ovos ---------------- */
   function daycare(){const t=T();if(!t.daycare||typeof t.daycare!=="object")t.daycare={ids:[],steps:0};const d=t.daycare;d.ids=(d.ids||[]).filter(id=>{const p=byId(id);return p&&(p.storageGroup||"team")!=="team";});if(d.ids.length<2){d.ok=false;d.egg=d.egg&&d.ids.length===2?d.egg:null;}return d;}
   function eggs(){const t=T();if(!Array.isArray(t.eggs))t.eggs=[];return t.eggs;}
-  const speciesKey=p=>String(p.apiData?.speciesName||p.apiData?.pokemonName||p.name||"").toLowerCase().trim().replace(/\s+/g,"-");
+  const speciesKey=p=>String((window.hhFormas?.por.has(p.apiData?.pokemonName)&&p.apiData.pokemonName)||p.apiData?.speciesName||p.apiData?.pokemonName||p.name||"").toLowerCase().trim().replace(/\s+/g,"-");
   const official=p=>!!(p.apiData?.pokemonId||/pok[eé]api/i.test(p.apiData?.source||""));
   const spCache=new Map();
   async function speciesInfo(name){
@@ -153,7 +153,8 @@
       if(!r.ok){const pk=await fetch(`https://pokeapi.co/api/v2/pokemon/${encodeURIComponent(name)}`).then(x=>x.ok?x.json():null);if(!pk)throw new Error("Espécie não encontrada na PokéAPI.");r=await fetch(pk.species.url);}
       const sp=await r.json();
       let base=sp.name;try{const ch=await fetch(sp.evolution_chain.url).then(x=>x.json());base=ch.chain.species.name;}catch(e){}
-      let baseId=0;try{baseId=Number((await fetch(`https://pokeapi.co/api/v2/pokemon-species/${base}`).then(x=>x.json())).id)||0;}catch(e){}
+      base=window.hhFormas?.filhote(name,base)||base;
+      let baseId=0;try{baseId=Number((await fetch(`https://pokeapi.co/api/v2/${window.hhFormas?.por.has(base)?"pokemon":"pokemon-species"}/${base}`).then(x=>x.json())).id)||0;}catch(e){}
       return {name:sp.name,groups:(sp.egg_groups||[]).map(g=>g.name),hatch:Number(sp.hatch_counter||20),base,baseId};
     })();
     spCache.set(name,pr);pr.catch(()=>spCache.delete(name));return pr;
