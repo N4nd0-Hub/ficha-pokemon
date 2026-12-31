@@ -17,7 +17,7 @@
   root.hhWorldCentroDe=centro;root.hhWorldLojaDe=loja;
 
   /* ===================== cidade de Helikon ===================== */
-  DEF.helikon=()=>{const b=Builder("helikon",{name:"Cidade de Helikon",region:"sylphora",w:76,h:68,biome:"altam",base:"grass",seed:201,spawn:[37,47],items:6});
+  DEF.helikon=()=>{const b=Builder("helikon",{urb:{casas:["casa0","casa1","casa2","casa3","casa4","casa7","casa8","casa9","casa10","vigia"],baixas:["casa5","casa6"]},name:"Cidade de Helikon",region:"sylphora",w:76,h:68,biome:"altam",base:"grass",seed:201,spawn:[37,47],items:6});
     b.level(0,0,76,8,1).level(16,18,44,5,1,1).each(16,8,44,10,i=>b.m.lvl[i]=1);b.m.maxLvl=1;b.stairs(34,23,7);b.fill(16,14,44,9,"pave");b.blob(37,16,14,5,"slab",.1,1);
     b.fill(34,25,7,36,"pave",1).fill(0,40,76,3,"pave",1).blob(37,42,13,6,"slab",.1,1);b.path([[14,42],[14,56],[34,56]],2,"dirt").path([[60,42],[60,56],[41,56]],2,"dirt");
     b.house("palacioH",32,15,["hel-salao",9,14,"up",1]);b.lamps("lampiao",[[31,18],[43,18],[32,27],[42,27],[32,38],[42,38],[24,43],[50,43],[32,52],[42,52],[8,39],[66,39]]);
@@ -88,7 +88,7 @@
     return b.done();};
 
   /* ===================== Sylphora ===================== */
-  DEF.sylphora=()=>{const b=Builder("sylphora",{name:"Sylphora",region:"sylphora",w:84,h:90,biome:"silva",base:"grass",seed:231,spawn:[42,72],items:7});
+  DEF.sylphora=()=>{const b=Builder("sylphora",{urb:{casas:["casaP0","casaP1","casaP2","casaP7","casaP8","casaP9","casaP10","vigiaP","cogu0","cogu1"],baixas:["casaP5","casaP6"],n:46,enfeites:["jardp","mush0","mush1","vaso","barril","bush1"]},name:"Sylphora",region:"sylphora",w:84,h:90,biome:"silva",base:"grass",seed:231,spawn:[42,72],items:7});
     b.level(0,0,84,4,2).level(14,4,56,28,1).level(18,28,48,4,1,1);b.stairs(39,32,7);b.climb(24,30,2);
     b.fill(18,26,48,6,"pave").fill(39,34,7,52,"pave",1).fill(39,86,7,4,"dirt",1).blob(42,54,14,7,"slab",.12,1).blob(42,26,12,4,"slab",.1,1);
     b.path([[0,54],[30,54]],3,"dirt").path([[54,54],[83,54]],3,"dirt").path([[12,54],[14,72],[39,74]],2,"dirt").path([[46,74],[70,72],[72,54]],2,"dirt").path([[25,34],[24,42],[28,52]],2,"dirt").path([[14,72],[6,80],[0,80]],3,"dirt");
@@ -166,7 +166,7 @@
   casa("syl-casa-a","sylphora",["sylphora",18,51],0,"moca",["Eu costuro capas de folha. No outono vendo o dobro."]);casa("syl-casa-b","sylphora",["sylphora",62,51],1,"minerador",["Vim de Altamuralha para descansar de pedra. Aqui até o chão é macio."]);casa("syl-casa-c","sylphora",["sylphora",18,71],2,"senhora",["Cuidado com a cabeça. A casa ainda está crescendo."]);casa("syl-casa-d","sylphora",["sylphora",51,72],0,"menino",["Por dentro é maior, né? Todo mundo fala isso."]);casa("syl-casa-e","sylphora",["syl-clareira",51,18],1,"anciao",["Estudo cogumelos há cinquenta anos. Eles me estudam há cinquenta e um."]);
 
   /* ===================== Nerona ===================== */
-  DEF.nerona=()=>{const b=Builder("nerona",{name:"Nerona",region:"nerona",w:80,h:86,biome:"praia",base:"grass",seed:301,spawn:[36,26],items:7});
+  DEF.nerona=()=>{const b=Builder("nerona",{urb:{casas:["casaN0","casaN1","casaN2","casaN7","casaN8","casaN9","casaN10","vigiaN"],baixas:["casaN5","casaN6"]},name:"Nerona",region:"nerona",w:80,h:86,biome:"praia",base:"grass",seed:301,spawn:[36,26],items:7});
     b.blob(40,46,60,14,"sand",.3).fill(0,40,80,46,"sand");b.each(0,50,80,36,(i,x,y)=>{if(y>53+Math.sin(x*.35)*1.6)b.m.mat[i]=M.water;});b.level(0,0,80,6,1).each(33,0,8,8,i=>b.m.lvl[i]=0);
     b.fill(34,0,5,34,"pave",1).fill(0,24,80,3,"pave",1).blob(37,32,13,5,"slab",.1,1).fill(8,42,64,3,"pave",1).fill(34,34,5,10,"pave",1);
     // píer

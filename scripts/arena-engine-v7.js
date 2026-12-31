@@ -67,7 +67,9 @@
     let CB=null;
     const baseOf=s=>String(s).slice(0,2);
     const opp=s=>baseOf(s)==="p1"?"p2":"p1";
-    const posOf=b=>b.dbl?["p1","p1b","p2","p2b"].filter(x=>b.sides[x]&&!b.sides[x].empty):["p1","p2"];
+    /* Horda: até quatro selvagens de uma vez contra um ou dois Pokémon do treinador (posições p2, p2b, p2c, p2d) */
+    const POSD=["p1","p1b","p2","p2b"],POSH=[...POSD,"p2c","p2d"],lugares=b=>b.horda?POSH:b.dbl?POSD:["p1","p2"];
+    const posOf=b=>b.dbl?lugares(b).filter(x=>b.sides[x]&&!b.sides[x].empty):["p1","p2"];
     const foesOf=(b,s)=>posOf(b).filter(x=>baseOf(x)!==baseOf(s));
     const allyOf=(b,s)=>b.dbl?(posOf(b).find(x=>x!==s&&baseOf(x)===baseOf(s))||null):null;
     const upAt=(b,x)=>!!(x&&b.sides[x]&&!b.sides[x].empty&&!b.sides[x].team[b.sides[x].active]?.fainted);
@@ -79,10 +81,9 @@
       return fs.find(x=>(x.length===2)===(String(s).length===2)&&upAt(b,x))||fs.find(x=>upAt(b,x))||fs[0]||opp(s);
     };
     /* quem pode entrar na posição s (não desmaiado e fora de campo) */
-    const mateOf=s=>String(s).length>2?baseOf(s):s+"b";
-    const benchOf=(b,s)=>{const sd=b.sides[s];let aIdx=-1;
-      if(b.dbl){const m=b.sides[mateOf(s)];if(m&&!m.empty)aIdx=m.active;}
-      return sd.team.map((t,i)=>i).filter(i=>!sd.team[i].fainted&&i!==sd.active&&i!==aIdx);};
+    const benchOf=(b,s)=>{const sd=b.sides[s],fora=new Set([sd.active]);
+      if(b.dbl)for(const x of lugares(b))if(x!==s&&baseOf(x)===baseOf(s)&&b.sides[x]&&!b.sides[x].empty)fora.add(b.sides[x].active);
+      return sd.team.map((t,i)=>i).filter(i=>!sd.team[i].fainted&&!fora.has(i));};
 
     /* ---------- Preparação ---------- */
     function prepMon(m){
@@ -110,12 +111,12 @@
         hurt:{phys:0,spec:0,any:false},used:{},protectStreak:0,abilStages:[],evadeStreak:0,part:false,itemGone:false,lock:null,metro:{k:"",n:0},
         semi:null,charge:null,recharge:false,sub:0,destiny:false,perish:0,cursed:false,seeded:null,taunt:0,encore:null,disable:null,yawn:0,tar:null,lastIdx:-1,baton:false};
     }
-    function newBattle({id,format,p1,p2,damage:dmgMode,slots,endless,deep}){
+    function newBattle({id,format,p1,p2,damage:dmgMode,slots,endless,deep,horda}){
       const side=(info)=>({id:info.id,name:info.name,active:0,needSwitch:false,pending:null,hazards:{tspikes:0,rocks:false,spikes:0,web:false},field:{},faintedLastTurn:false,
         gim:{mega:null,tera:null,z:false},items:!!info.items,healMult:info.healMult??1,
         team:info.team.map(monState)});
       const b={id,format,turn:1,phase:"choose",winner:null,reason:"",weather:null,terrain:null,trickRoom:0,damage:dmgMode==="matrix"?"matrix":"classic",
-        sides:{p1:side(p1),p2:side(p2)},teams:{p1:p1.team.map(prepMon),p2:p2.team.map(prepMon)},events:[],dbl:slots===2,endless:!!endless,deep:!!deep,_tg:{}};
+        sides:{p1:side(p1),p2:side(p2)},teams:{p1:p1.team.map(prepMon),p2:p2.team.map(prepMon)},events:[],dbl:slots===2||!!horda,horda:!!horda,endless:!!endless,deep:!!deep,_tg:{}};
       if(b.dbl){
         // segundo Pokémon de cada treinador: herda time, perigos, campo e gimmicks do lado
         for(const k of ["p1","p2"]){
@@ -123,7 +124,9 @@
           const sb=Object.create(sd);
           // desejos e substituto deixado são de cada posição, não do time
           Object.assign(sb,{active:1,needSwitch:false,pending:null,slot:1,empty:sd.team.length<2,wish:null,wishOk:0,healWish:false,passSub:0});
+          if(horda&&k==="p1"&&slots!==2)sb.empty=true;
           b.sides[k+"b"]=sb;b.teams[k+"b"]=b.teams[k];
+          if(horda&&k==="p2")for(const [q,n] of [["c",2],["d",3]]){const sx=Object.create(sd);Object.assign(sx,{active:Math.min(n,sd.team.length-1),needSwitch:false,pending:null,slot:n,empty:sd.team.length<=n,wish:null,wishOk:0,healWish:false,passSub:0});b.sides[k+q]=sx;b.teams[k+q]=b.teams[k];}
         }
       }
       CB=b;
@@ -342,7 +345,7 @@
 
     /* ---------- Domínios ---------- */
     const WX_PT={rain:"a Chuva",sun:"o Sol forte",sand:"a Tempestade de areia",hail:"o Granizo",snow:"a Neve"};
-    const baseSide=x=>String(x||"").replace(/b$/,"");
+    const baseSide=x=>String(x||"").replace(/[bcd]$/,"");
     /* o dono do Domínio e os aliados do tipo dele */
     const domKin=(b,x)=>domAlly(b,x)&&((b.domain.side===x&&b.domain.idx===b.sides[x].active)||typesOf(b,x).includes(b.domain.type));
     /* Domínio das Almas: o outro lado não recupera HP (avisa uma vez por rodada) */
@@ -1488,7 +1491,7 @@
       /* Revival Blessing: traz de volta um Pokémon desmaiado do time com metade do HP.
          Uma vez por batalha por treinador (mesmo em duplas, o time é um só). */
       if(M.revival){
-        const base=String(s).replace(/b$/,"");b.revivalUsed=b.revivalUsed||{};
+        const base=String(s).replace(/[bcd]$/,"");b.revivalUsed=b.revivalUsed||{};
         if(b.revivalUsed[base])return fail("só pode ser usado uma vez por batalha");
         const onField=new Set([b.sides[base]?.active,b.sides[base+"b"]?.active].filter(x=>x!=null));
         const down=side.team.map((m,i)=>({m,i})).filter(x=>x.m.fainted&&!onField.has(x.i));
@@ -1936,7 +1939,7 @@
       const events=[];
       const POS=posOf(b);
       const P={};POS.forEach(x=>{P[x]=b.sides[x].pending;});
-      const clearPending=()=>{for(const x of (b.dbl?["p1","p1b","p2","p2b"]:["p1","p2"]))if(b.sides[x])b.sides[x].pending=null;};
+      const clearPending=()=>{for(const x of lugares(b))if(b.sides[x])b.sides[x].pending=null;};
       for(const s of POS)if(P[s]?.kind==="forfeit"){
         b.phase="end";b.winner=opp(s);b.reason="forfeit";events.push({k:"forfeit",side:baseOf(s)},{k:"end",winner:b.winner});
         clearPending();b.events=events;return events;
@@ -2119,7 +2122,7 @@
     /* Um erro no meio do turno não pode prender a luta: descarta as ações e volta para a escolha. */
     function recover(b){
       const events=[{k:"info",text:"O turno se perdeu na poeira. Escolha de novo."}];
-      b.meio=null;for(const x of ["p1","p1b","p2","p2b"])if(b.sides[x])b.sides[x].pending=null;
+      b.meio=null;for(const x of lugares(b))if(b.sides[x])b.sides[x].pending=null;
       if(b.phase!=="end"&&!finish(b,events))settle(b,events,false);
       floorClear(b);return b.events=events;
     }

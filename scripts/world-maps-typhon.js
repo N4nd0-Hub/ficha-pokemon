@@ -16,7 +16,7 @@
     b.scatter(["cacto0","cacto1","cacto2"],2,6,78,54,{dx:4,dy:3,p:.30}).scatter(["arock0","arock1"],2,6,78,54,{dx:5,dy:4,p:.28}).scatter(["arock2"],2,6,78,54,{dx:12,dy:9,p:.5});b.obj("tenda0",40,28).obj("potes",44,28);
     b.warp(0,30,1,3,"aelora",76,50,"left",{slide:"y",need:"aelora"}).warp(81,30,1,3,"lethe",1,44,"right",{slide:"y"}).warp(49,61,3,1,"let-oasis",37,1,"down");b.sign(76,29,["Leste: Oásis de Lethe"]);
     b.npc("encapuzado",46,29,["As dunas cantam quando o vento muda. Aprendi a não cantar junto."]).npc("minerador",28,31,["Marquei o caminho com pedras. O deserto comeu as pedras."],{walk:2});return b.done();};
-  DEF.lethe=()=>{const b=Builder("lethe",{name:"Oásis de Lethe",region:"lethe",w:80,h:72,biome:"lethe",base:"sand",seed:511,spawn:[40,54],items:6});
+  DEF.lethe=()=>{const b=Builder("lethe",{urb:{casas:["casaL0","casaL1","casaL2","casaL7","casaL8","casaL9","vigiaL"],baixas:["casaL5","casaL6"],enfeites:["vaso","anfora","cacto1","caixa","barril"],largos:["jard1"]},name:"Oásis de Lethe",region:"lethe",w:80,h:72,biome:"lethe",base:"sand",seed:511,spawn:[40,54],items:6});
     b.level(0,0,80,5,1).each(38,0,6,7,i=>b.m.lvl[i]=0);b.fill(36,24,10,48,"pave",1).fill(0,44,80,3,"pave",1).blob(40,27,16,5,"slab",.08,1).blob(40,46,15,7,"slab",.1,1);b.path([[41,0],[41,8],[56,10],[56,26],[46,28]],3,"dirt");
     b.house("ginasioG",34,22,["let-ginasio",11,18,"up",1]);b.obj("obelisco",30,26).obj("obelisco",51,26);b.obj("pilarL",32,31).obj("pilarL",49,31).obj("pilarL",32,37).obj("pilarL",49,37);b.lamps("braseiro",[[35,29],[46,29],[35,41],[46,41],[35,54],[46,54],[35,62],[46,62]]);
     // o oásis
@@ -62,7 +62,7 @@
     b.scatter(["orock1","orock0","orock2","qtree0","qtree1"],2,2,78,64,{dx:4,dy:3,p:.38}).scatter(["cryf0","cryf1","ostal"],2,2,78,64,{dx:7,dy:5,p:.34});
     b.sign(77,35,["Leste: Cidade de Typhon"]).sign(51,4,["Norte: Rios de Magma","Sola derretida não tem garantia."]);b.warp(0,36,1,3,"lethe",78,44,"left",{slide:"y"}).warp(81,36,1,3,"typhon",1,46,"right",{slide:"y"}).warp(47,0,3,1,"typ-magma",37,61,"up");
     b.npc("minerador",24,37,["O chão está quente, mas é normal. Quando ele esfriar, aí corra."]).npc("ferreiro",56,36,["O magma daqui forja o melhor aço que existe. E a pior queimadura."],{walk:2});return b.done();};
-  DEF.typhon=()=>{const b=Builder("typhon",{name:"Cidade de Typhon",region:"typhon",w:80,h:74,biome:"typhon",base:"dirt",seed:561,spawn:[40,58],items:6,mood:"ash"});
+  DEF.typhon=()=>{const b=Builder("typhon",{urb:{casas:["casaT0","casaT1","casaT2","casaT7","casaT8","casaT9","casaT10","vigiaT"],baixas:["casaT5","casaT6"],rua:["pave","slab"],enfeites:["braseiro","barril","caixa","orock0"],largos:[]},name:"Cidade de Typhon",region:"typhon",w:80,h:74,biome:"typhon",base:"dirt",seed:561,spawn:[40,58],items:6,mood:"ash"});
     b.level(0,0,80,32,1).level(12,26,56,6,1,1).level(0,0,80,5,2).each(63,0,6,8,i=>b.m.lvl[i]=1);b.stairs(36,32,8);b.fill(12,26,56,6,"pave").fill(36,34,8,40,"pave",1).fill(0,46,80,3,"pave",1).blob(40,25,17,6,"slab",.08,1).blob(40,48,14,7,"slab",.1,1);
     // canais de lava em volta do ginásio
     b.path([[14,5],[14,20],[24,22]],3,"lava",0).path([[60,5],[58,16],[54,22]],3,"lava",0).fall(13,5,3,2);b.path([[66,28],[66,8],[66,0]],3,"pave");
@@ -98,7 +98,7 @@
   root.hhWorldCentroDe("typ-centro","typhon",["typhon",23,45]);root.hhWorldLojaDe("typ-loja","typhon","Loja de Typhon",["typhon",53,45]);C("typ-casa-a","typhon",["typhon",10,45],0,"senhora",["A lareira é enfeite. Com este calor, imagina."]);C("typ-casa-b","typhon",["typhon",57,45],1,"cavaleira",["Subi até a cratera uma vez. O que vi lá? Suor, principalmente."]);
 
   /* ===================== Neo Astra ===================== */
-  DEF.neoastra=()=>{const b=Builder("neoastra",{name:"Neo Astra",region:"neoastra",w:88,h:84,biome:"neo",base:"slab",seed:601,spawn:[41,66],items:6,mood:"dome"});
+  DEF.neoastra=()=>{const b=Builder("neoastra",{urb:{casas:["predio0","predio1","predio2","predio3","predio4"],baixas:["predio3"],rua:["neon","pave"],lote:["slab","grass"],enfeites:["vasoN","jardp"],largos:["jard0","jard2"],calcada:""},name:"Neo Astra",region:"neoastra",w:88,h:84,biome:"neo",base:"slab",seed:601,spawn:[41,66],items:6,mood:"dome"});
     b.each(0,0,88,10,(i,x,y)=>{if(y<6)b.m.mat[i]=M.water;});b.fill(38,0,7,84,"neon",1).fill(0,52,88,4,"neon",1).fill(0,30,88,3,"neon",1).fill(14,30,3,24,"neon",1).fill(68,30,3,24,"neon",1);b.fill(38,0,7,8,"bridge",1);
     b.blob(41,45,13,7,"pave",.05,1);for(const [x,y,a,c] of [[3,12,9,6],[76,12,9,6],[20,36,8,5],[60,36,8,5],[4,60,10,6],[72,60,10,6]])b.fill(x,y,a,c,"grass");
     b.house("ginasioE",24,27,["neo-ginasio",11,18,"up",1],3,"neon",2);b.obj("torreaneis",39,45,{});A2(b,39,45,4,["TORRE ASTRA · 412 andares","O elevador está em manutenção desde sempre."]);

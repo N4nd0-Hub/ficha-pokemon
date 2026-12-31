@@ -36,3 +36,5 @@ body .st8 .st8-card.ark>header{background:repeating-linear-gradient(0deg,transpa
 .ark-rec span{flex:1;min-width:0}.ark-rec b{display:block;font:700 15px/1.35 var(--s)!important}.ark-rec small{font:600 13px/1.35 var(--s);color:#5a4630}.ark-rec em{font:800 16px var(--s)}.ark-rec.ok{opacity:.7}
 .ark-rec .go{border-radius:0;border:0;box-shadow:0 0 0 3px #181a24,inset 0 -4px 0 rgba(0,0,0,.16)}
 @media (max-width:640px){.ark-prat{grid-template-columns:1fr}.ark-dono{flex-wrap:wrap}.ark-dono p{flex:1 1 60%}.ark-din{margin-left:auto}}
+/* mural das cidades da Aventura: o mesmo papel do de Arkadora, por cima do mapa */
+.cid8-bg.st8{--s:"Inter",system-ui,sans-serif;z-index:200000;display:grid;place-items:center;padding:14px;background:rgba(14,18,30,.55)}

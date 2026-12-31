@@ -1318,7 +1318,7 @@
     say(p,o){W8().call(`<b>${esc(o.name)}</b>: ${esc(String(p.s||"").slice(0,70))}`,"",null,7000);}
   };
   /* treinadores, Pokéstops, raids e a Equipe Balance (explore-life-v8.js) */
-  const LCTX={ui,X,wst,save,render,renderAll:()=>renderAll(),trainer,team,teamState,teamAvg,region,regions:REGIONS,area,exp,cond,known,mayGo,goTo,goRegion,gm,hpNow,setHp,paintHp,giveItem,takeOne,giftable,rollLoot,itemName,showGot,openCapture,log,toast,sfx,cover,reveal,endExpedition,spotLeft,spotUse,fmtTime,esc,chip,TS,okLook,myLook,myName,body,root,scene:()=>sceneOf({}),blocked:()=>HOOKS.blocked(),fato:e=>{try{MIS?.ev(e);}catch(err){console.error(err);}}};
+  const LCTX={ui,X,wst,save,render,renderAll:()=>renderAll(),trainer,team,teamState,teamAvg,region,regions:REGIONS,area,exp,cond,known,mayGo,goTo,goRegion,gm,hpNow,setHp,paintHp,giveItem,takeOne,giftable,rollLoot,itemName,showGot,openCapture,log,toast,sfx,cover,reveal,endExpedition,spotLeft,spotUse,fmtTime,esc,chip,TS,okLook,myLook,myName,body,root,scene:()=>sceneOf({}),blocked:()=>HOOKS.blocked(),fato:e=>{try{MIS?.ev(e);CID?.ev(e);}catch(err){console.error(err);}}};
   const LIFE=window.hhExploreLife?.(LCTX)||null,COL=LIFE&&window.hhColiseu?.({...LCTX,fight:LIFE.fight})||null;PEER.duel=(p,o)=>COL?.peer(p,o);
   /* Ginásios (ginasio-v8.js) */
   const GIN=LIFE&&window.hhGinasio?.({...LCTX,fight:LIFE.fight})||null;
@@ -1330,13 +1330,14 @@
   /* Pory: PC, cura e venda no meio da exploração (pory-v8.js) */
   const PORY=window.hhPory?.({ui,X,save,render,renderAll:()=>renderAll(),trainer,exp,invItems,itemSprite,catalog:CATALOG,pImg,dexOf,esc,sfx,blocked:()=>HOOKS.blocked()})||null;
   /* Fly e Extreme Speed (viagem-v8.js) */
+  const CID=window.hhCidades?.({...LCTX,tipoNome:TYPE_PT,tem:s=>isBag(s)?bagQuantity(s):invItems().filter(i=>i.apiName===s).reduce((a,i)=>a+Number(i.qty||0),0)})||null;
   const VIAG=window.hhViagem?.({...LCTX,knows,maps:MAPS,mapOf,order:ORDER,px,keepPos})||null;PEER.viaj=(p,o)=>VIAG?.peer(p,o);
   PEER.raid=(p,o)=>LIFE?.peer(p,o);PEER.rob=(p,o)=>LIFE?.robbed(p,o);PEER.help=(p,o)=>LIFE?.help(p,o);
   const HOOKS={
     ghost:()=>!!PT()?.hidden,gm:()=>gm.on||(!!PT()?.isGm()&&!mesaOn()),
     open:()=>ui.view==="world"&&(!root.hidden||!!ui.fighting),fighting:()=>!!ui.fighting,life:()=>Math.round(100*hpNow()/maxHp()),
     surfer:()=>knows("surf"),used:(m,t,x,y)=>LIFE?.used(m,t)??spotLeft(t,m,x,y)>0,mayGo,
-    people:m=>[...(LIFE?.people(m)||[]),...(MIS?.people(m)||[])],talk:n=>!!MIS?.talk(n)||!!GIN?.talk(n)||!!CC?.talk(n)||!!COL?.talk(n)||!!LIFE?.talk(n),tick:(dt,m)=>{LIFE?.tick(dt,m);MIS?.tick(dt,m);},hint:(m,x,y,a)=>LIFE?.hint(a)||COL?.hint(a)||CC?.hint(a)||PORY?.hint(a)||"",ents:(E,q,m)=>{LIFE?.ents(E,q,m);GIN?.ents(E,q,m);MIS?.ents(E,q,m);PORY?.ents(E,q,m);},
+    people:m=>[...(LIFE?.people(m)||[]),...(MIS?.people(m)||[]),...(CID?.people(m)||[])],talk:n=>!!MIS?.talk(n)||!!CID?.talk(n)||!!GIN?.talk(n)||!!CC?.talk(n)||!!COL?.talk(n)||!!LIFE?.talk(n),tick:(dt,m)=>{LIFE?.tick(dt,m);MIS?.tick(dt,m);CID?.tick(dt,m);},use:(m,x,y,a)=>!!CID?.use(m,x,y,a),hint:(m,x,y,a)=>CID?.hint(m,x,y,a)||LIFE?.hint(a)||COL?.hint(a)||CC?.hint(a)||PORY?.hint(a)||"",ents:(E,q,m)=>{LIFE?.ents(E,q,m);GIN?.ents(E,q,m);MIS?.ents(E,q,m);CID?.ents(E,q,m);PORY?.ents(E,q,m);},
     lost(o){toast(o?`Você perdeu ${o.name} de vista.`:"");},
     /* perto da água: pescar, surfar e mergulhar */
     water(m,{surf,dive:dv,fish}){
@@ -1363,11 +1364,11 @@
       if(v==="hp"){if(hpNow()<15){toast("Você está cansado demais para dividir Vida.");return;}setHp(hpNow()-10);paintHp();W8().tell("hp",{},o.id);W8().emote("❤️");}
     },[["hi5","Toca aqui!"],["duel","Ver cartão e batalhar"],["follow","Seguir"],["gift","Dar item"],["hp","Dividir 10 de Vida"],["no","Nada"]]);},
     peer(k,p,o){if(k==="trade"){window.hhTrade?.sync();return;}if(ui.view!=="world")return;if(Object.hasOwn(PEER,k)&&typeof PEER[k]==="function")PEER[k](p,o);},
-    blocked:()=>root.hidden||!!ui.wgift||!!window.hhEncFx?.on||ui.view!=="world"||!!ui.ev||!!ui.camp||!!ui.cap||ui.busy||ui.pwd||ui.gm||ui.looks||ui.intro||!!ui.raid||!!ui.col||!!ui.gin||!!CC?.on||!!MIS?.on||!!ui.pory||!!ui.viag||document.body.classList.contains("it7-open"),
-    cond,look:()=>myLook(),name:myName,npcName:n=>MIS?.name(n)||GIN?.name(n)||COL?.name(n)||CC?.name(n)||LIFE?.name(n)||NAMES[n.id]||"",known,
+    blocked:()=>root.hidden||!!ui.wgift||!!window.hhEncFx?.on||ui.view!=="world"||!!ui.ev||!!ui.camp||!!ui.cap||ui.busy||ui.pwd||ui.gm||ui.looks||ui.intro||!!ui.raid||!!ui.col||!!ui.gin||!!CC?.on||!!MIS?.on||!!CID?.on||!!ui.pory||!!ui.viag||document.body.classList.contains("it7-open"),
+    cond,look:()=>myLook(),name:myName,npcName:n=>CID?.name(n)||MIS?.name(n)||GIN?.name(n)||COL?.name(n)||CC?.name(n)||LIFE?.name(n)||NAMES[n.id]||"",known,
     follow(){const p=teamState().find(x=>!x.fainted)?.p;if(!p)return null;const id=dexOf(p);const S="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/",own=pImg(p),alt=/mega|gmax|alola|galar|hisui|paldea/i.test(p.name||"");
       const u=[];if(id&&!alt){if(id<=807)u.push(`${S}versions/generation-vii/icons/${id}.png`);if(id<=905)u.push(`${S}versions/generation-viii/icons/${id}.png`);u.push(`${S}${p.shiny?"shiny/":""}${id}.png`);}if(own)u.push(own);return u.length?{key:`${p.id}|${id}|${own.slice(-40)}`,urls:u,id:alt?0:id,shiny:!!p.shiny,vira:!!window.hhBicho?.virado(p.name,p.speciesName,p.apiData?.speciesName)}:null;},
-    onMap(m){if(m.region!==X().region)goRegion(m.region);const e=wexp(m);if(m.area)e.log=[{t:`Você entrou em ${m.name}.`,c:"info"}];e.boss=null;keepPos(true);loadBoss(m);W8().follow();paintWorld();LIFE?.onMap(m);PORY?.onMap();MIS?.le();},
+    onMap(m){if(m.region!==X().region)goRegion(m.region);const e=wexp(m);if(m.area)e.log=[{t:`Você entrou em ${m.name}.`,c:"info"}];e.boss=null;keepPos(true);loadBoss(m);W8().follow();paintWorld();LIFE?.onMap(m);PORY?.onMap();MIS?.le();CID?.onMap(m);},
     seen:m=>{const w=wst();return w.seen[m.id]=w.seen[m.id]||{};},
     onSeen(m,p){paintWorld();const k=`${m.region}:${m.area}`,w=wst();if(p>=.7&&m.boss&&BOSSES[m.region]?.[m.area]&&!w.woke[k]&&!bossAsleep({region:m.region,area:m.area})){w.woke[k]=1;save();sfx("encounter");W8().say("",[`O chão tremeu… O chefe de ${m.name} acordou!`]);}},
     boss(m){const k=`${m.region}:${m.area}`;if(!m.boss||!wst().woke[k]||bossAsleep({region:m.region,area:m.area}))return null;return bosses[k]||{};},
@@ -1378,7 +1379,7 @@
     onStep(m,x,y,tall,ice,surf){
       const e=exp();if(!e)return;e.steps++;keepPos();window.hhItensUso?.passo();
       if(window.hhLife?.passoVale(m,x,y)&&++eggN>=6){eggN=0;try{for(const q of window.hhLife?.onStep(team(),1,weatherNow())||[]){if(q.kind==="egg-ready")toast("A creche mandou avisar: apareceu um ovo!");if(q.kind==="hatch"){(ui.q=ui.q||[]).push({kind:"hatch",egg:q.egg});render();return "stop";}}}catch(err){console.error(err);}}
-      if(LIFE?.onStep(m,surf)==="stop")return "stop";
+      if(CID?.onStep(m,x,y)==="stop"||LIFE?.onStep(m,surf)==="stop")return "stop";
       if(!tall)return;since++;
       if(++lifeN>=(surf?8:4)){lifeN=0;setHp(hpNow()-(surf?1:costOf(tall)));paintHp();if(hpNow()<1){endExpedition("Você desmaiou de cansaço. Quando acordou, já estava no Centro Pokémon.");return "stop";}}
       const C=cond(),h=(C.w.hazard||0)+(C.t.hazard||0);

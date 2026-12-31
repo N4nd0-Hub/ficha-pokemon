@@ -58,7 +58,46 @@
       row(name,x,y,a,skip=null){for(let i=x;i<x+a;i++)if(!skip||!skip(i))b.obj(name,i,y);return b;},
       col(name,x,y,c,skip=null){for(let j=y;j<y+c;j++)if(!skip||!skip(j))b.obj(name,x,j);return b;},
       decor(names,n2,test=null){for(let q=0;q<n2*6&&n2>0;q++){const x=b.R(1,w-2),y=b.R(1,h-2);if(!b.free(x,y)||m.tall[K(x,y)]||(test&&!test(x,y)))continue;m.objs.push({n:b.pick(names),x,y,ghost:1,flat:1});n2--;}return b;},
+      /* cidade cheia: quarteirões. A fileira que encosta na rua tem porta; atrás dela sobem fileiras só de
+         telhado, até onde houver terreno. Nenhuma casa cobre rua, porta ou morador que fique logo atrás. */
+      urbaniza({casas=[],baixas=[],n:qt=999,enfeites=["jardp","vaso","barril","caixa"],largos=["jard0","jard1","jard2","sebe"],p=.6,rua=["pave","slab","dirt","neon","bridge","tile"],lote=["grass","meadow","sand","dirt","snow","frost"],calcada="slab",area=null,fora=null}={}){
+        const RUA=new Set(rua.map(k=>M[k])),LOTE=new Set(lote.map(k=>M[k])),dono=new Map(),casa=new Uint8Array(n),porta=new Set([...m.warps.keys(),...m.acts.keys()]);
+        for(const o2 of m.objs)if(o2.sc){const [, , , , , ,fw,fd]=A[o2.n];each(o2.x,o2.y-fd+1,fw,fd,i=>dono.set(i,o2));}
+        const tira=o2=>{const q=m.objs.indexOf(o2);if(q<0)return;m.objs.splice(q,1);const [, , , , , ,fw,fd]=A[o2.n];each(o2.x,o2.y-fd+1,fw,fd,i=>{if(dono.get(i)===o2){m.solid[i]=0;dono.delete(i);}});};
+        const [ax,ay,aw,ah]=area||[2,5,w-4,h-9],gente=new Set(m.npcs.map(q=>K(q.x,q.y)));
+        const limpo=(x,y)=>{if(x<ax||y<ay||x>=ax+aw||y>=ay+ah||fora?.some(([a,c,e,f])=>x>=a&&y>=c&&x<a+e&&y<c+f))return false;const i=K(x,y);return !casa[i]&&!keep[i]&&!m.stair[i]&&!m.ledge[i]&&!m.tall[i]&&!gente.has(i)&&!porta.has(i)&&LOTE.has(m.mat[i])&&!(RUA.has(m.mat[i])&&!LOTE.has(m.mat[i]))&&!G.faceAt(m,x,y)&&(!m.solid[i]||dono.has(i));};
+        const anda=(x,y)=>ok(x,y)&&!m.solid[K(x,y)]&&(RUA.has(m.mat[K(x,y)])||keep[K(x,y)]);
+        // construções que já existiam contam como parede do quarteirão
+        const velho=new Uint8Array(n);for(const o2 of m.objs){const a=A[o2.n];if((a[8]||{}).door!=null)each(o2.x,o2.y-a[7]+1,a[6],a[7],i=>velho[i]=1);}
+        // quanto a casa pode subir: linhas livres de rua, porta e gente acima do terreno dela
+        const ceu=(x,y,fw)=>{let q=0;for(;q<9;q++)for(let i=x;i<x+fw;i++){const yy=y-3-q;if(yy<1)return 9;const k=K(i,yy);if(anda(i,yy)&&!dono.has(k)||porta.has(k)||gente.has(k)||m.warps.has(k)||m.stair[k])return q;}return q;};
+        const alto=n2=>Math.ceil((A[n2][5]-10)/24)-A[n2][7];
+        const FALA=["A porta está trancada. Dá para ouvir gente conversando lá dentro.","Ninguém atende.","Um bilhete na porta: “Volto logo.”","Cheiro de comida no fogo. A porta está fechada.","Alguém espia pela cortina e fecha de novo.","Só se ouve um rádio baixinho."];
+        let postas=0,ult="",vg=-6;const todas=[...casas,...baixas];
+        const tenta=(x,y,frente)=>{if(postas>=qt)return 0;const nv=m.lvl[K(x,y)],L=[];
+          for(const n2 of todas){if(n2===ult||/^vigia/.test(n2)&&(!frente||postas-vg<11)||!frente&&A[n2][6]<4)continue;const [, , , , , ,fw,fd,d={}]=A[n2];if(m.objs.some(o2=>o2.n===n2&&Math.abs(o2.x-x)<5&&o2.y-y<8&&o2.y>=y))continue;let good=true;for(let j=y-fd+1;j<=y&&good;j++)for(let i=x;i<x+fw&&good;i++)if(!limpo(i,j)||m.lvl[K(i,j)]!==nv)good=false;if(!good)continue;
+            if(alto(n2)>ceu(x,y,fw)+(frente?0:0))continue;const dx=x+(d.door||0);
+            if(frente){let l=0;for(let q=1;q<=3&&!l;q++){if(anda(dx,y+q))l=q;else if(!limpo(dx,y+q))break;}if(!l)continue;L.push([n2,fw,fd,dx,l]);}
+            else{let c=0;for(let i=x;i<x+fw;i++){const k=K(i,y+1);if(casa[k]||velho[k])c++;}if(c<fw)continue;L.push([n2,fw,fd,dx,0]);}}
+          if(!L.length)return 0;const [n2,fw,fd,dx,l]=b.pick(L);ult=n2;if(/^vigia/.test(n2))vg=postas;each(x,y-fd+1,fw,fd,i=>{const q=dono.get(i);if(q)tira(q);casa[i]=1;});for(let q=1;q<l;q++){const c=dono.get(K(dx,y+q));if(c)tira(c);}
+          if(frente)b.house(n2,x,y,b.pick(FALA));else b.obj(n2,x,y);
+          postas++;return fw;};
+        // frente: de cima para baixo em cada rua, encostando uma na outra; depois os fundos sobem
+        for(let y=ay+4;y<ay+ah;y++)for(let x=ax;x<ax+aw-2;){const ok2=[1,2].some(q=>{for(let i=x;i<x+3;i++)if(anda(i,y+q))return true;return false;});x+=ok2&&tenta(x,y,1)||1;}
+        for(let y=ay+ah-1;y>ay+3;y--)for(let x=ax;x<ax+aw-2;)x+=tenta(x,y,0)||1;
+        // calçada: o que sobrou de terreno colado nas casas vira pedra
+        if(calcada){const V=[];for(let y=ay;y<ay+ah;y++)for(let x=ax;x<ax+aw;x++){const i=K(x,y);if(casa[i]){V.push(i);continue;}if(!LOTE.has(m.mat[i])||m.stair[i]||G.faceAt(m,x,y)||fora?.some(([a,c,e,f])=>x>=a&&y>=c&&x<a+e&&y<c+f))continue;let q=9;for(let d=1;d<=2&&q===9;d++)for(const [a,c] of [[0,-d],[0,d],[d,0],[-d,0],[d,d],[-d,d],[d,-d],[-d,-d]])if(ok(x+a,y+c)&&(casa[K(x+a,y+c)]||velho[K(x+a,y+c)])&&m.lvl[K(x+a,y+c)]===m.lvl[i])q=d;if(q<9)V.push(i);}for(const i of V)m.mat[i]=M[calcada];}
+        // enfeites encostados nas construções; só entram se não fecharem passagem
+        const anel=[[-1,-1],[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0]],livre=(x,y)=>ok(x,y)&&!m.solid[K(x,y)];
+        const solto=cs=>{const S2=new Set(cs.map(c=>K(...c))),v=(x,y)=>livre(x,y)&&!S2.has(K(x,y));for(const [x,y] of cs){let t=0;for(let q=0;q<8;q++){const p1=anel[q],p2=anel[(q+1)%8];if(!v(x+p1[0],y+p1[1])&&v(x+p2[0],y+p2[1]))t++;}if(t>1)return false;}return true;};
+        const poe=(n2,x,y)=>{const fw=A[n2][6],cs=Array.from({length:fw},(_,i)=>[x+i,y]);if(!cs.every(([i,j])=>livre(i,j)&&(!keep[K(i,j)]||velho[K(i,j-1)]||casa[K(i,j-1)])&&!m.tall[K(i,j)]&&!porta.has(K(i,j-1))&&!m.acts.has(K(i,j-1))&&!m.warps.has(K(i,j-1))&&!porta.has(K(i,j))&&!m.stair[K(i,j)]&&!m.stair[K(i,j+1)]&&!gente.has(K(i,j))&&![M.water,M.lava,M.void].includes(m.mat[K(i,j)])))return false;if(!solto(cs))return false;b.obj(n2,x,y);return true;};
+        for(const o2 of m.objs.slice()){const a=A[o2.n],d=a[8]||{};if(d.door==null||d.flat||!m.warps.has(K(o2.x+d.door,o2.y))&&!m.acts.has(K(o2.x+d.door,o2.y)))continue;const fw=a[6],y=o2.y+1;for(let x=o2.x;x<o2.x+fw;x++){if(Math.abs(x-o2.x-d.door)<1||r()>p)continue;const n2=largos.length&&r()<.3?b.pick(largos):b.pick(enfeites);if(poe(n2,x,y))x+=A[n2][6];}}
+        // mural de missões: duas casas livres perto do início, sem fechar passagem
+        const [sx,sy]=m.spawn,V=[];for(let y=sy-12;y<sy+13;y++)for(let x=sx-14;x<sx+15;x++){const q=Math.abs(x-sx)+Math.abs(y-sy);if(q<3||q>18)continue;let ok3=true;for(let j=-1;j<3&&ok3;j++)for(let i=-1;i<3;i++)if(!livre(x+i,y+j)||m.stair[K(x+i,y+j)]||gente.has(K(x+i,y+j))||m.warps.has(K(x+i,y+j))||porta.has(K(x+i,y+j))||m.mat[K(x+i,y+j)]===M.water){ok3=false;break;}if(ok3)V.push([x,y,q]);}
+        V.sort((p,q)=>p[2]-q[2]);if(V[0]){const [x,y]=V[0];b.obj("ark_mural",x,y);m.mural=[x,y];for(const i of [0,1])m.acts.set(K(x+i,y),{t:"cmural"});}
+        m.casas=postas;return b;},
       done(){
+        if(o.urb)b.urbaniza(o.urb);
         // cercas de madeira se ligam: 1 cima, 2 direita, 4 baixo, 8 esquerda
         {const CE=/^(f?)cercav?$/,F=new Set();for(const o of m.objs)if(CE.test(o.n))F.add(o.x+","+o.y);if(F.size){const q=(x,y)=>F.has(x+","+y);for(const o of m.objs){const c=CE.exec(o.n);if(c&&A["cerca_0"])o.n=c[1]+"cerca_"+(q(o.x,o.y-1)*1+q(o.x+1,o.y)*2+q(o.x,o.y+1)*4+q(o.x-1,o.y)*8);}}}
         // casas bloqueadas pelo relevo e pela água (wet = dá para surfar)
