@@ -93,11 +93,11 @@ test('Rolagem fica dentro dos limites e o crítico natural maximiza a QD',()=>{
   for(let i=0;i<200;i++){
     const r=dm.roll(p);
     assert.equal(r.dice.length,6);
-    assert.ok(r.total>=5+1+7&&r.total<=40+6+7,`total ${r.total}`);
+    assert.ok(r.total>=6+7&&r.total<=48+7,`total ${r.total}`);
   }
   const crit=dm.roll(p,{critical:'natural'});
   assert.ok(crit.dice.filter(d=>d.group==='qd').every(d=>d.value===8));
-  assert.ok(crit.total>=40+1+7);
+  assert.equal(crit.total,48+7);
 });
 
 test('Quadro de STATUS mostra Qualidade e QD (o dano por QD é sempre o do sistema)',()=>{

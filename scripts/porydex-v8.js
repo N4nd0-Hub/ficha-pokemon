@@ -55,7 +55,7 @@
     <div class="pd8-corpo"><aside class="pd8-pory"><p class="pd8-fala" aria-live="polite"></p><div class="pd8-placar"></div><div class="pd8-ult"></div><div class="pd8-tranca"></div></aside>
     <div class="pd8-meio"><div class="pd8-filtros"></div><div class="pd8-lista" tabindex="-1"></div></div><section class="pd8-ficha" aria-live="polite"></section></div><i class="pd8-queixo" aria-hidden="true"></i></div>`;
   D.body.append(el);const $=s=>el.querySelector(s);
-  const ui={aba:"reg",gen:0,q:"",tipo:"",st:"",cl:"",sel:"",forma:"",pede:false};let foco=null,det=new Map(),dono="";
+  const ui={aba:"reg",gen:0,q:"",tipo:"",st:"",cl:"fakemon",sel:"",forma:"",pede:false};let foco=null,det=new Map(),dono="";
   const ABAS=[["reg","Registro"],["ext","Extras"],["pre","Prêmios"]];
 
   /* ---------- o Pory: o casco é o corpo dele (porydex-corpo-v8.js) ---------- */
@@ -81,7 +81,7 @@
 
   /* ---------- entradas ---------- */
   const extras=()=>cat().map(s=>{const k=R.chaveGm(s),of=s.megaOnly?tem.get(k):null;return {k,uid:s.gmId,s,num:s.dex,nome:of?.nome||s.name,tipos:s.types.length?s.types:of?.tipos||[],img:s.image?.dataUrl||of?.img||"",cl:s.megaOnly?"mega":s.classification==="fakemon"?"fakemon":"rework"};});
-  const passa=e=>{const v=visto(e.k),q=R.nk(ui.q);if(ui.st==="v"&&!v||ui.st==="c"&&!capt(e.k)||ui.st==="n"&&reg().v.includes(e.k))return false;if(ui.cl&&e.cl!==ui.cl)return false;if((ui.tipo||q)&&!v)return !!q&&/^\d+$/.test(q)&&String(e.num)===String(+q);if(ui.tipo&&!e.tipos.includes(ui.tipo))return false;return !q||R.nk(e.nome).includes(q)||String(e.num)===String(+q);};
+  const passa=e=>{const v=visto(e.k),q=R.nk(ui.q);if(ui.st==="v"&&!v||ui.st==="c"&&!capt(e.k)||ui.st==="n"&&reg().v.includes(e.k))return false;if(ui.aba==="ext"&&ui.cl&&!ui.q&&e.cl!==ui.cl)return false;if((ui.tipo||q)&&!v)return !!q&&/^\d+$/.test(q)&&String(e.num)===String(+q);if(ui.tipo&&!e.tipos.includes(ui.tipo))return false;return !q||R.nk(e.nome).includes(q)||String(e.num)===String(+q);};
   /* Elysius: os fakemons, na mesma grade das outras regiões */
   const ELY=()=>GENS[ui.gen][0]==="Elysius"&&!ui.q;
   const N=n=>n?"Nº "+String(n).padStart(4,"0"):"Nº ----";
@@ -139,7 +139,7 @@
   function filtros(){
     const tp=`<div class="pd8-tipos" role="group" aria-label="Tipo">${T18.map(t=>`<button type="button" class="${ui.tipo===t?"on":""}" data-pd="tipo" data-v="${t}" aria-pressed="${ui.tipo===t}" title="${t}" aria-label="${t}">${gema(t,26)}</button>`).join("")}</div>`,op=(k,L2)=>L2.map(([v,n])=>`<button type="button" class="pd8-b${ui[k]===v?" on":""}" data-pd="${k}" data-v="${v}" aria-pressed="${ui[k]===v}">${n}</button>`).join("");
     if(ui.aba==="pre")return "";
-    return `<div class="pd8-l1"><input id="pd8Busca" type="search" placeholder="Nome ou número" aria-label="Buscar" value="${esc(ui.q)}" autocomplete="off"><div>${op("st",[["","Todos"],["v","Vistos"],["c","Capturados"],["n","Faltam"]])}</div></div>${ui.aba==="reg"?`<div class="pd8-l2">${op("gen",GENS.map((q,i)=>[i,q[0]]))}</div>`:`<div class="pd8-l2">${op("cl",[["","Tudo"],["fakemon","Fakemon"],["rework","Reworks"],["mega","Novas Megas"]])}</div>`}${tp}`;
+    return `<div class="pd8-l1"><input id="pd8Busca" type="search" placeholder="Nome ou número" aria-label="Buscar" value="${esc(ui.q)}" autocomplete="off"><div>${op("st",[["","Todos"],["v","Vistos"],["c","Capturados"],["n","Faltam"]])}</div></div>${ui.aba==="reg"?`<div class="pd8-l2">${op("gen",GENS.map((q,i)=>[i,q[0]]))}</div>`:`<div class="pd8-l2">${op("cl",[["fakemon","Fakemons"],["rework","Reworks"],["mega","Novas Megas"],["","Tudo"]])}</div>`}${tp}`;
   }
   function placar(){const n=R.conta(T()),E=extras().filter(e=>e.cl==="fakemon").length,b=(l,a,t,c)=>`<div style="--c:${c}"><span>${l}</span><b>${a}<small>/${t||"…"}</small></b><i><u style="width:${t?Math.min(100,a/t*100):0}%"></u></i></div>`;return b("Vistos",n.v,R.TOTAL,"#58c8e8")+b("Capturados",n.c,R.TOTAL,"#f04858")+b("Extras vistos",n.ev,E,"#c08cf8")+b("Extras capturados",n.ec,E,"#fcc83c");}
   const ultimos=()=>{const X=extras();return reg().v.slice(-8).reverse().map(k=>k[0]==="g"?X.find(e=>e.k===k):tem.get(k)).filter(Boolean);};
