@@ -22,7 +22,7 @@
     if(!o){b.obj("lote",x,y);act("obra",x+3,y-1);return;}
     if(o==="estufa"){b.house("estufa",x,y-1,["sitio-estufa-"+i,8,12,"up"],2,"dirt");act("placa",x+6,y);}
     else if(o==="toca"){b.house("toca1",x,y-1,["sitio-toca-"+i,10,13,"up"],2,"dirt");act("placa",x+6,y);}
-    else if(o==="forja"){act("forja",x+1,y-1,"forja");act("placa",x+6,y);b.obj("barril",x,y-1);}
+    else if(o==="forja"){act("c_forja",x+1,y-1,"forja");act("placa",x+6,y);b.obj("barril",x,y-1);}
     else if(o==="silo"){act("silo",x+1,y-1);act("placa",x+6,y);b.obj("feno",x+4,y-1).obj("feno",x+5,y-1).obj("feno",x+4,y-3).obj("carroca",x+4,y);}
     else if(o==="apiario"){for(const [a,c] of [[1,-3],[3,-3],[5,-3],[2,-1],[4,-1]])act("colmeia",x+a,y+c,"coleta");for(const [n,a,c] of [["flor1",0,-3],["flor3",6,-3],["flor0",0,-1],["flor2",6,-1],["girassol",0,0],["flor1",2,0],["flor3",4,0]])b.obj(n,x+a,y+c);act("placa",x+6,y);}
     else if(o==="curral"){for(let q=0;q<7;q++){b.obj("cerca",x+q,y-4);if(q<2||q>3)b.obj("cerca",x+q,y);}for(let q=1;q<4;q++)b.obj("cercav",x,y-q).obj("cercav",x+6,y-q);act("cocho",x+1,y-3,"coleta");act("balde",x+4,y-3,"coleta");act("ninho",x+5,y-1,"coleta");b.obj("feno",x+1,y-1);act("placa",x+5,y+1);}
@@ -71,9 +71,9 @@
     if(f.estatua){b.obj("estouro",49,36);for(const q of [0,1])b.act(49+q,36,{t:"estatua"});}
     if(!f.apr)b.obj("obra",30,27).act(30,27,{t:"terreno",v:"apricorn"});
     // forja, estufa e celeiro
-    b.each(23,40,9,7,i=>b.keep[i]=1);const [fx,fy]=FORJA;if(f.forge)b.obj("forja",fx,fy).obj("barril",fx+5,fy).obj("lampiao",fx-1,fy+1);else b.obj("obra",fx+2,fy);for(let x=fx;x<fx+5;x++)if(m.solid[K(x,fy)])b.act(x,fy,f.forge?{t:"forja"}:{t:"terreno",v:"forge"});b.each(fx-1,fy-3,8,6,i=>b.keep[i]=1);b.path([[fx+3.5,fy+1.5],[29,43]],2,"dirt");
+    b.each(23,40,9,7,i=>b.keep[i]=1);const [fx,fy]=FORJA;if(f.forge)b.obj("c_forja",fx,fy).obj("barril",fx+5,fy).obj("lampiao",fx-1,fy+1);else b.obj("obra",fx+2,fy);for(let x=fx;x<fx+5;x++)if(m.solid[K(x,fy)])b.act(x,fy,f.forge?{t:"forja"}:{t:"terreno",v:"forge"});b.each(fx-1,fy-3,8,6,i=>b.keep[i]=1);b.path([[fx+3.5,fy+1.5],[29,43]],2,"dirt");
     b.each(63,40,9,8,i=>b.keep[i]=1);if(f.farm>=3)b.house("estufa",64,45,["sitio-estufa",8,12,"up"],2,"dirt");else b.obj("obra",67,45).act(67,45,{t:"terreno",v:"farm"});
-    b.each(11,45,10,8,i=>b.keep[i]=1);b.obj(f.celeiro?"celeiro1":"celeiro0",13,50);for(let x=13;x<18;x++)b.act(x,50,f.celeiro?{t:"celeiro"}:{t:"obra",v:"celeiro"});b.path([[24,46],[20,51],[16,52]],2,"dirt");if(!f.celeiro)b.obj("obra",19,51).act(19,51,{t:"obra",v:"celeiro"});else b.obj("feno",19,50).obj("feno",12,51).obj("carroca",20,48);
+    b.each(11,45,10,8,i=>b.keep[i]=1);b.obj(f.celeiro?"celeiro1":"c_celeiro0",13,50);for(let x=13;x<18;x++)b.act(x,50,f.celeiro?{t:"celeiro"}:{t:"obra",v:"celeiro"});b.path([[24,46],[20,51],[16,52]],2,"dirt");if(!f.celeiro)b.obj("obra",19,51).act(19,51,{t:"obra",v:"celeiro"});else b.obj("feno",19,50).obj("feno",12,51).obj("carroca",20,48);
     // quadra de batalha: terra batida entre a praça da casa e a estrada; lados = onde cada treinador fica
     b.each(53,39,10,13,i=>b.keep[i]=1);b.fill(55,41,7,9,"dirt",1);b.obj("quadra",54,50,{flat:1});m.quadra={x:54,y:40,w:9,h:11,meio:[58,45],lados:[[58,41],[58,49]]};b.obj("placaquadra",53,40).act(53,40,{t:"quadra"});for(const y of [42,48])b.act(58,y,{t:"quadra"});b.obj("banco",55,39).obj("banco",60,39);if(!m.solid[K(53,51)])b.obj("lampiao",53,51);if(!m.solid[K(63,39)])b.obj("lampiao",63,39);
     // Casa dos Pokémon, ao lado do celeiro, com um quintal cercado

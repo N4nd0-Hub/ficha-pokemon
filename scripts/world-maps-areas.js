@@ -23,7 +23,7 @@
     b.each(0,0,W,H,(i)=>{if(m.lvl[i]&&(m.mat[i]===M.sand))m.mat[i]=M.grass;});
     b.path([[83,30],[70,30],[56,28],[40,28],[14,34]],3,"dirt").path([[70,30],[68,42]],2,"dirt").path([[33,28],[33,46]],2,"dirt").fill(46,26,11,3,"bridge",1);
     b.path([[25,30],[25,24]],2,"dirt").climb(24,20,2,2);b.path([[25,20],[25,17]],2,"dirt");
-    b.each(18,8,14,12,i=>b.keep[i]=1);if(f.moinho){b.obj("moinho",23,15);for(const q of [0,1,2])b.act(23+q,15,{t:"moinho"});b.obj("sacos",27,16).obj("barril",21,16);}else b.prest("moinho",25,15);
+    b.each(18,8,14,12,i=>b.keep[i]=1);if(f.moinho){b.obj("c_moinho",23,15);for(const q of [0,1,2])b.act(23+q,15,{t:"moinho"});b.obj("sacos",27,16).obj("barril",21,16);}else b.prest("moinho",25,15);
     // feira na beira da estrada
     b.fill(64,24,10,5,"pave",1);b.obj("banca1",64,26).obj("banca0",69,26);for(const q of [0,1,2])b.act(64+q,26,{t:"feira"}).act(69+q,26,{t:"feira"});b.npc("vendedor",67,27,["Hoje eu compro o que a terra der!"],{act:"feira"}).obj("carroca",73,28);
     b.lamps("lampiao",[[62,33],[44,31],[36,26],[76,28]]).obj("feno",38,33).obj("feno",40,33).obj("feno",39,35).obj("carroca",30,31).obj("espantalho",36,40).act(36,40,{t:"espantalho"}).obj("banco",59,31);
@@ -90,7 +90,7 @@
     b.blob(74,40,9,8,"sand",.3).blob(16,46,7,5,"sand",.3);
     b.path([[41,0],[41,20],[41,30]],3,"dirt").path([[41,18],[70,20],[91,20]],3,"dirt").path([[41,22],[18,24]],2,"dirt").path([[72,20],[74,36]],2,"dirt");
     b.fill(40,36,3,14,"bridge",1);b.fill(36,47,11,3,"bridge",1);
-    b.each(68,30,12,14,i=>b.keep[i]=1);if(f.farol){b.obj("farol",73,40);for(const q of [0,1,2])b.act(73+q,40,{t:"farol"});}else b.prest("farol",74,39);
+    b.each(68,30,12,14,i=>b.keep[i]=1);if(f.farol){b.obj("c_farol",73,40);for(const q of [0,1,2])b.act(73+q,40,{t:"farol"});}else b.prest("farol",74,39);
     // salina
     b.fill(12,30,10,5,"tile",1);for(const [x,y] of [[13,32],[16,33],[19,32]])b.node("sal","ostra0",x,y);
     for(const n of m.nodes)if(n.k==="sal")n.n="ic_sal";
