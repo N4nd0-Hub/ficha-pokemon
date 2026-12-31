@@ -474,7 +474,7 @@
       caiu(b,s,stat,n,src,ev){S(b,s).caiu=b.turn;
         // Sweet Escape: baixou um atributo inimigo → guarda +1 para quem entrar depois (1 por rodada, até 2)
         {const x=b.quem;if(x&&baseOf(x)!==baseOf(s)&&key(abil(b,x).name)==="sweet escape"){const v=S(b,x).hv=S(b,x).hv||{};if(v.doceT!==b.turn&&(v.doce||0)<2){v.doceT=b.turn;v.doce=(v.doce||0)+1;H(b,x,ev,null).say("deixou um presente para quem vier depois!");}}}
-        roda(b,s,"caiu",ev,null, {stat,n,src});},
+        roda(b,s,"caiu",ev,null, {stat,n,src});for(const x of foesOf(b,s))if(upAt(b,x))roda(b,x,"caiuInim",ev,null,{stat,n,src},s);},
       subiu(b,s,stat,n,src,ev,rounds){roda(b,s,"subi",ev,null,{stat,n});if(b.copiando)return;b.copiando=true;try{for(const x of foesOf(b,s))if(upAt(b,x))roda(b,x,"subiuInim",ev,null, {stat,n,src,rounds},s);}finally{b.copiando=false;}},
       /* depois do golpe */
       acertou(b,s,t,move,hit,n,ctx,ev,fainted){
@@ -487,8 +487,8 @@
         h.src="";if(n>0&&ctx.divide?.[t]&&!S(b,s).fainted){h.info("A parede mental dividiu o dano!");hurt(b,s,n,ev,"Mind Partition");}
         if(n>0&&!move.zBase&&move.fx?.weather&&!LE?.oficial(move.name))E.setWeather(b,move.fx.weather.kind,move.fx.weather.turns,ev,move.name,s);
         if(n>0&&!move.zBase&&move.fx?.leitor){const semS=api.semSec(b,s,t,move);doGolpe(move,"hit",H(b,s,ev,ctx,t),{...c,semSec:semS||fainted});if(fainted&&!S(b,s).fainted)doGolpe(move,"ko",H(b,s,ev,ctx,t),c);}
-        if(n>0&&!S(b,s).fainted)roda(b,s,"hit",ev,ctx,c,t);
-        if(n>0)roda(b,t,"lev",ev,ctx,c,s);
+        if(n>0){S(b,s).acertos=(S(b,s).acertos||0)+1;if(!S(b,s).fainted)roda(b,s,"hit",ev,ctx,c,t);}
+        if(n>0){roda(b,t,"lev",ev,ctx,c,s);const al=allyOf(b,t);if(al&&al!==s&&upAt(b,al))roda(b,al,"aliLev",ev,ctx,c,s);}
         if(n>0)for(const x of posOf(b))if(x!==s&&x!==t&&upAt(b,x))roda(b,x,"viu",ev,ctx,{...c,em:t},t);
         if(fainted){if(S(b,t).rancor&&!S(b,s).fainted){const i=S(b,s).lastIdx;if(i>=0){S(b,s).disable={idx:i,n:99};h.info(`O rancor de ${h.T.name} bloqueou ${Mo(b,s).moves[i]?.name}!`);}}if(!S(b,s).fainted)roda(b,s,"ko",ev,ctx,c,t);}
         if(!S(b,t).fainted)vida(b,t,ev,ctx,s);
@@ -508,6 +508,9 @@
         if(!E0.fail&&!E0.miss){if(isSound(move))for(const x of posOf(b))if(upAt(b,x))roda(b,x,"ouviu",ev,ctx,{});
           if(st0&&upAt(b,foe)&&(MIRA.has(k)||(move.fx?.stages||[]).concat(move.fx?.status||[]).some(x=>x.who==="foe"))){roda(b,foe,"alvoStatus",ev,ctx,{},s);if(!q.fainted)roda(b,s,"usouStatus",ev,ctx,{k},foe);}}
         if(q.metro?.n>=2&&idx>=0&&!move.zBase)for(const x of foesOf(b,s))if(upAt(b,x))roda(b,x,"inimRepetiu",ev,ctx,{em:s,k,idx});
+        if(!E0.fail){S(b,s).usouT=b.turn;if(!st0)S(b,s).atacouT=b.turn;
+          const cG={move,k,E0,tipo:normT(move.type),status:st0,fis:String(move.category||"").toLowerCase()==="physical",em:s};
+          for(const x of posOf(b))if(x!==s&&upAt(b,x))roda(b,x,baseOf(x)===baseOf(s)?"aliUsa":"inimUsa",ev,ctx,cG,s);}
         roda(b,s,"depois",ev,ctx,{move,k,E0,status:String(move.category||"").toLowerCase()==="status",fis:String(move.category||"").toLowerCase()==="physical",tipo:normT(move.type)});
         const dança=/dance|^(aqua step|clangorous soul|dragon dance|fiery dance|lunar dance|petal dance|revelation dance|victory dance|quiver dance|swords dance|teeter dance|feather dance)$/;
         if(dança.test(k)&&!ctx.dancando&&!E0.fail&&!E0.miss)for(const x of posOf(b))if(x!==s&&upAt(b,x)&&key(abil(b,x).name)==="dancer"&&b.phase!=="end"){ctx.dancando=true;H(b,x,ev,ctx).say("entrou na dança!");S(b,x).emprestado={...move};E.useMove(b,x,-2,ev,ctx,{emprestado:true});S(b,x).emprestado=null;ctx.dancando=false;break;}
@@ -532,7 +535,7 @@
       /* tudo que some ao sair de campo */
       zera(q){for(const k of ["amor","preso","aperto","anel","musgo","casca","biorelay","contT","raiz","semSaida","semSom","semCura","salgado","xarope","raiva","exposto","tormento","selo","embargo","visto","mira","teleci","ima","foco","rancor","pesadelo","alcatrao","estoque","furia","carregado","transformado","emprestado","derrubado","antesFalha","ultK","hv","ht","semSecAgora","critAgora","multAgora","golpeK","perfura","furaX","hitNo","bide","segurou","comGas","pesou","firmeza","resid","corteX","corr","tc","farol","apito","mumia","abVolta"])if(k in q)q[k]=null;},
       pesaItem(b,s){return b.campo?.magic>0||S(b,s).embargo>0||key(Mo(b,s).abil?.name||"")==="klutz"||foesOf(b,s).some(x=>upAt(b,x)&&hab(b,x)?.travaItem);},
-      perdeuItem(b,s,ev,it){const q=S(b,s);if(baga(it))q.comeuBaga=true;roda(b,s,"item",ev,null, {it,baga:baga(it)});const al=allyOf(b,s);if(al&&upAt(b,al))roda(b,al,"itemAli",ev,null, {it,de:s});},
+      perdeuItem(b,s,ev,it){const q=S(b,s);if(baga(it))q.comeuBaga=true;roda(b,s,"item",ev,null, {it,baga:baga(it)});const al=allyOf(b,s);if(al&&upAt(b,al))roda(b,al,"itemAli",ev,null, {it,de:s});for(const x of foesOf(b,s))if(upAt(b,x))roda(b,x,"itemInim",ev,null,{it,de:s},s);},
       semBaga(b,s){return foesOf(b,s).some(x=>upAt(b,x)&&/^(unnerve|as one.*)$/.test(key(abil(b,x).name)));},
       bloqueiaCura:(b,s)=>S(b,s).semCura>0||foesOf(b,s).some(x=>upAt(b,x)&&hab(b,x)?.travaCura),
       /* fim da rodada de cada Pokémon */
@@ -560,6 +563,12 @@
       futuro(b,s,t,move,ev,E0){const L=b.sides[baseOf(t)];L.futuro=L.futuro||[];if(L.futuro.length){E0.fail=true;E0.why="já há um ataque a caminho";return;}
         const m=E.rules.typeMultiplier(normT(move.type),typesOf(b,t))||1,n=E.dano(b,s,move);L.futuro.push({n:3,nome:move.name,tipo:normT(move.type),dano:Math.max(1,Math.round(n/(m>1?1.5:m<1?.6:1)))});ev.push({k:"info",text:`${Mo(b,s).name} previu um ataque: ${move.name} chega em 2 turnos!`});},
       alguemMorreu(b,s,ev){for(const x of posOf(b))if(x!==s&&upAt(b,x))roda(b,x,baseOf(x)===baseOf(s)?"aliMorreu":"inimMorreu",ev,{}, {quem:s},s);for(const x of posOf(b))if(x!==s&&upAt(b,x))roda(b,x,"alguemMorreu",ev,null, {quem:s});roda(b,s,"morreu",ev,null, {});},
+      comeco(b,ev,ctx){for(const x of posOf(b))if(upAt(b,x))roda(b,x,"comeco",ev,ctx,{});},
+      indireto(b,s,src,ev){if(!CUSTO.test(String(src||""))&&upAt(b,s))roda(b,s,"indireto",ev,null,{src:String(src||"")});},
+      bloqueou(b,t,ev,ctx,s){if(upAt(b,t))roda(b,t,"bloqueou",ev,ctx,{},s);},
+      protegeu(b,s,ev,ctx){roda(b,s,"protegeu",ev,ctx,{});for(const x of foesOf(b,s))if(upAt(b,x))roda(b,x,"inimProtegeu",ev,ctx,{},s);},
+      hesitou(b,s,ev,ctx){roda(b,s,"recuou",ev,ctx,{});for(const x of foesOf(b,s))if(upAt(b,x))roda(b,x,"inimRecuou",ev,ctx,{},s);},
+      curouHp(b,s,ev,n){roda(b,s,"curou",ev,null,{n});for(const x of foesOf(b,s))if(upAt(b,x))roda(b,x,"curouInim",ev,null,{n},s);},
       mudouClima(b,ev){for(const x of posOf(b))if(upAt(b,x))roda(b,x,"clima",ev,null, {});},
       /* Seeds e Room Service: gastos quando o Terrain ou o Trick Room está valendo */
       sementes(b,x,ev){const it=itemOf(b,x);if(!it)return;const n=String(it.name).toLowerCase(),m=/^(electric|psychic|misty|grassy) seed$/.exec(n);if(m&&b.terrain?.kind===m[1]){useUpItem(b,x,ev,"reagiu ao Terrain");addStage(b,x,/electric|grassy/.test(m[1])?"def":"spd",1,ev,{src:it.name});}else if(n==="room service"&&b.trickRoom>0){useUpItem(b,x,ev,"reagiu ao Trick Room");addStage(b,x,"spe",-1,ev,{src:it.name});}},

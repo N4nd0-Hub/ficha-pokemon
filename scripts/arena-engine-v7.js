@@ -977,7 +977,7 @@
       amount=X.curaX(b,s,amount);amount=Math.max(1,Math.round(amount*part(b,s)));
       const hm=b.sides[s].healMult??1;if(hm!==1)amount=Math.max(1,Math.floor(amount*hm));
       const before=ms.hp;ms.hp=Math.min(ms.maxHp,ms.hp+amount);
-      if(ms.hp>before){hpEvent(events,"heal",s,b,ms.hp-before,src);X.roda(b,s,"curou",events,null,{});}
+      if(ms.hp>before){hpEvent(events,"heal",s,b,ms.hp-before,src);X.curouHp(b,s,events,ms.hp-before);}
       return ms.hp-before;
     }
     /* Escudos que punem quem encosta (golpe físico sem Protective Pads) */
@@ -985,7 +985,7 @@
     /* ---------- mecânicas escritas no texto do golpe (arena-leitor-v8.js) ---------- */
     const noClima=(b,w)=>{const k=tempo(b)?.kind;return k===w||/^(hail|snow)$/.test(w)&&/^(hail|snow)$/.test(k||"");};
     const protCasa=(b,s,t,m,f)=>{const c=String(m.category||"").toLowerCase();return !(f.cat&&f.cat!==c||f.contato&&!contato(m)||f.prio&&!(movePriority(m)>0)||f.area&&!emArea(b,m)||f.tipos&&!f.tipos.includes(normT(m.type)));};
-    function protBloqueou(b,t,events,ctx){const p=ctx.protM?.[t]?.b;if(!p||activeState(b,t).fainted)return;const src=ctx.protM[t].nome;if(p.cura)heal(b,t,Math.max(1,Math.floor(activeState(b,t).maxHp*p.cura)),events,src);if(p.stat)addStage(b,t,p.stat,p.n,events,{src});}
+    function protBloqueou(b,t,events,ctx){X.bloqueou(b,t,events,ctx);const p=ctx.protM?.[t]?.b;if(!p||activeState(b,t).fainted)return;const src=ctx.protM[t].nome;if(p.cura)heal(b,t,Math.max(1,Math.floor(activeState(b,t).maxHp*p.cura)),events,src);if(p.stat)addStage(b,t,p.stat,p.n,events,{src});}
     /* motivo para o golpe falhar; sem motivo, conta o uso */
     function mecFalha(b,s,t,move,M){
       const a=activeState(b,s),z=activeState(b,t),st=(L,q)=>L.some(y=>y==="cnf"?q.cnf>0:q.status===y||y==="psn"&&q.status==="tox"||y==="brn"&&q.status==="dbrn");
@@ -1014,7 +1014,7 @@
       const ms=activeState(b,s);if(ms.fainted)return;if(X.semDano(b,s,src,events))return;if(!raw)amount=Math.max(1,Math.round(amount*part(b,s)));
       if(amount>=ms.hp&&soulHold(s,activeMon(b,s),ms,events)){amount=ms.hp-1;if(!amount)return;}
       ms.hp=Math.max(0,ms.hp-amount);hpEvent(events,"sdmg",s,b,amount,src);
-      checkFaint(b,s,events);
+      if(!checkFaint(b,s,events))X.indireto(b,s,src,events);
     }
     function checkFaint(b,s,events){
       const ms=activeState(b,s);
@@ -1075,7 +1075,7 @@
         if(!held&&d(6)>=5){aS.status=null;events.push({k:"statusEnd",side:s,mon:A.name,st:"frz"});}
         else{aS.nextDouble=null;events.push({k:"cant",side:s,mon:A.name,reason:"frz"});return;}
       }
-      if(aS.flinch&&!livre){aS.flinch=false;aS.nextDouble=null;events.push({k:"cant",side:s,mon:A.name,reason:"flinch"});X.roda(b,s,"recuou",events,ctx,{});return;}
+      if(aS.flinch&&!livre){aS.flinch=false;aS.nextDouble=null;events.push({k:"cant",side:s,mon:A.name,reason:"flinch"});X.hesitou(b,s,events,ctx);return;}
       if(aS.status==="par"&&!livre&&d(4)===1){events.push({k:"cant",side:s,mon:A.name,reason:"par"});if(b.domain?.parHurt)hurt(b,s,Math.max(1,Math.floor(aS.maxHp*b.domain.parHurt)),events,b.domain.name);return;}
       if(aS.cnf>0&&!livre){
         aS.cnf--;
@@ -1140,7 +1140,7 @@
       if(fx.firstTurnOnly&&aS.enteredTurn!==b.turn){ev.fail=true;ev.why="só funciona no primeiro turno em campo";aS.lastType=prevType;return;}
       if(fx.protect){
         const ok=prevMove&&A.moves.some(m=>key(m.name)===prevMove&&m.fx.protect)?d(3)===1:true;
-        if(ok){ctx.shield=ctx.shield||{};ctx.protM=ctx.protM||{};for(const x of [s,M.prot?.time&&allyOf(b,s)])if(x&&upAt(b,x)){ctx.protected.add(x);ctx.shield[x]=k;ctx.protM[x]=M.prot||M.protC||M.protB?{nome:move.name,f:M.prot?.f,c:M.protC,b:M.protB}:null;}ev.protect=true;aS.protectStreak++;}else{ev.fail=true;ev.why="falhou (uso seguido)";}
+        if(ok){ctx.shield=ctx.shield||{};ctx.protM=ctx.protM||{};for(const x of [s,M.prot?.time&&allyOf(b,s)])if(x&&upAt(b,x)){ctx.protected.add(x);ctx.shield[x]=k;ctx.protM[x]=M.prot||M.protC||M.protB?{nome:move.name,f:M.prot?.f,c:M.protC,b:M.protB}:null;}ev.protect=true;aS.protectStreak++;X.protegeu(b,s,events,ctx);}else{ev.fail=true;ev.why="falhou (uso seguido)";}
         if(cat==="status"||!ok)return;
       }
       const tS=activeState(b,tSide),T=activeMon(b,tSide);
@@ -1939,7 +1939,7 @@
         else if(a.kind==="move"&&ms.encore&&activeMon(b,s).moves[ms.encore.idx])P[s]={...a,idx:ms.encore.idx};
       }
       for(const s of POS)if(P[s]?.kind==="recharge"){activeState(b,s).recharge=false;events.push({k:"cant",side:s,mon:activeMon(b,s).name,reason:"recharge"});}
-      const ctx={protected:new Set(),acted:new Set(),evade:{},z:new Set(),P,selfKO:new Set(),endure:new Set()};X.liga(ctx);
+      const ctx={protected:new Set(),acted:new Set(),evade:{},z:new Set(),P,selfKO:new Set(),endure:new Set()};X.liga(ctx);X.comeco(b,events,ctx);
       // Pursuit pega quem está trocando antes de sair
       for(const t of POS)if(P[t]?.kind==="switch"&&!activeState(b,t).fainted)for(const s of foesOf(b,t)){const a=P[s];if(a?.kind==="move"&&!a.z&&key(activeMon(b,s).moves[a.idx]?.name)==="pursuit"&&upAt(b,s)&&upAt(b,t)&&(!b.dbl||!a.target||a.target===t)){ctx.fuga=t;b._tg[s]=t;useMove(b,s,a.idx,events,ctx);delete b._tg[s];ctx.fuga=null;ctx.acted.add(s);P[s]={kind:"feito"};}}
       if(finish(b,events)){clearPending();b.quem=null;X.liga(null);b.events=events;return events;}
