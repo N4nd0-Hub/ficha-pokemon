@@ -107,13 +107,13 @@
     if(k==="card"||k==="cartao"){const n=(state.pokemon||[]).filter(p=>(p.storageGroup||"team")==="team").length;return `<em class="tp7-count${n?" on":""}">${Math.min(6,n)}/6</em>`;}
   }catch(e){}return "";}
   /* setas do teclado trocam de aba; o indicador desliza até a aba ativa */
-  function placeInd(){const nav=document.querySelector("#pageTrainer .tp7-tabs");const on=nav?.querySelector("button.on");const ind=nav?.querySelector(".tp7-ind");if(!on||!ind)return;
+  function placeInd(){const nav=document.querySelector("#pageTrainer.active .tp7-tabs");const on=nav?.querySelector("button.on");const ind=nav?.querySelector(".tp7-ind");if(!on||!ind)return;
     ind.style.width=on.offsetWidth+"px";ind.style.transform=`translate(${on.offsetLeft}px,${on.offsetTop+on.offsetHeight-4}px)`;}
   document.addEventListener("keydown",e=>{const b=e.target.closest?.("#pageTrainer .tp7-tabs button");if(!b||!/^Arrow(Left|Right)$/.test(e.key))return;
     const all=[...b.parentElement.querySelectorAll("button")];const i=all.indexOf(b);const nb=all[(i+(e.key==="ArrowRight"?1:-1)+all.length)%all.length];e.preventDefault();nb.click();setTimeout(()=>document.querySelector(`#pageTrainer .tp7-tabs [data-tpv="${nb.dataset.tpv}"]`)?.focus(),0);});
   window.addEventListener("resize",()=>requestAnimationFrame(placeInd));
   new MutationObserver(()=>requestAnimationFrame(placeInd)).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:["data-tp-view"]});
-  function boot(){if(!mount())return setTimeout(boot,300);paint();setTimeout(placeInd,50);}
+  function boot(){if(!mount())return setTimeout(boot,300);paint();setTimeout(placeInd,50);const pg=document.getElementById("pageTrainer");/* a aba escondida não se mede; ao abrir, o indicador se ajeita */if(pg)new MutationObserver(()=>{if(pg.classList.contains("active"))requestAnimationFrame(placeInd);}).observe(pg,{attributes:true,attributeFilter:["class"]});}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(boot,200));else setTimeout(boot,200);
   window.hhTrainerPage={setView};
 })();

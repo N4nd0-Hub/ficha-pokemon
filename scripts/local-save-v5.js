@@ -26,6 +26,7 @@
     let dbPromise=null,db=null,baseId=null,sequence=0,generation=0,pending=null,running=null,timer=null;
     let ready=false,dirty=false,halted=false,conflict=false,basic=false,lastSavedAt=0,lastError='',destroyed=false;
     let lastJournalOK=false,source='default',knownLegacyTimestamp=0,legacyCheck=null;
+    let partes=new Map();
     const knownAssets=new Set(),badAssets=new Set(),imageCache=new Map(),listeners=new Set();
     let channel=null;
     const status=()=>({ready,dirty,saving:!!running,halted,conflict,basic,savedAt:lastSavedAt,error:lastError,source,journalSaved:lastJournalOK});
@@ -40,13 +41,25 @@
     function encode(value,journal=false){
       if(!valid(value))throw problem('O save não contém fichas Pokémon válidas.');
       const assets=new Map();
-      const json=JSON.stringify(value,(_,item)=>{
+      const troca=(_,item)=>{
         if(typeof item==='string'&&/^data:image\//i.test(item)){
           const id=imageId(item);assets.set(id,item);
           return journal&&!knownAssets.has(id)?item:{[ASSET]:id};
         }
         return item;
-      });
+      };
+      /* por partes: o caminho lento (procurar artes campo a campo) só corre em quem tem arte e mudou */
+      const visto=new Map(),parte=v=>{
+        const cru=JSON.stringify(v);if(cru===undefined||!/data:image\//i.test(cru))return cru;
+        if(journal)return JSON.stringify(v,troca);
+        let r=partes.get(cru);
+        if(!r){const antes=new Set(assets.keys()),json=JSON.stringify(v,troca),meus=new Map();JSON.parse(json,(_,x)=>{if(x&&typeof x==='object'&&typeof x[ASSET]==='string'&&assets.has(x[ASSET]))meus.set(x[ASSET],assets.get(x[ASSET]));return x;});for(const [k,x] of assets)if(!antes.has(k))meus.set(k,x);r={json,meus};}
+        else for(const [k,x] of r.meus)assets.set(k,x);
+        visto.set(cru,r);return r.json;
+      };
+      const campos=[];
+      for(const k of Object.keys(value)){const v=value[k],j=k==='pokemon'?'['+v.map(p=>parte(p)??'null').join(',')+']':parte(v);if(j!==undefined)campos.push(JSON.stringify(k)+':'+j);}
+      const json='{'+campos.join(',')+'}';if(!journal)partes=visto;
       return {json,checksum:digest(json),assets,pokemonCount:value.pokemon.length,names:value.pokemon.slice(0,4).map(p=>String(p.name||'Sem nome'))};
     }
     function makeRecord(encoded,reason='autosave'){
@@ -188,7 +201,9 @@
             heads.put(record,'current');outcome={record};
           }
           for(const [id,data] of encoded.assets){const check=assets.getKey(id);check.onsuccess=()=>{if(check.result===undefined||badAssets.has(id))assets.put({id,data});};}
-          const all=history.getAll();
+          /* ler o histórico inteiro custa caro: só quando ele passou de 18 versões */
+          const quantas=history.count();
+          quantas.onsuccess=()=>{if(quantas.result<=18)return;const all=history.getAll();
           all.onsuccess=()=>{
             const versions=all.result.sort((a,b)=>b.savedAt-a.savedAt),remove=versions.slice(18);
             remove.forEach(v=>history.delete(v.id));
@@ -199,6 +214,7 @@
               for(const r of allHeads.result)for(const id of r?.assetIds||[])live.add(id);
               const allKeys=assets.getAllKeys();allKeys.onsuccess=()=>{for(const id of allKeys.result)if(!live.has(id))assets.delete(id);};
             };
+          };
           };
         };
         tx.oncomplete=()=>resolve(outcome);
@@ -217,7 +233,9 @@
       if(!ready||halted||destroyed)return false;
       try{
         const encoded=encode(value,basic);
-        pending={encoded,settings,generation:++generation};dirty=true;lastError='';writeJournal(value);
+        pending={encoded,settings,generation:++generation};dirty=true;lastError='';
+        /* ficha grande: a cópia de reserva síncrona trava a tela; ela fica para quando a página é fechada (emergency) */
+        if(encoded.json.length<400000)writeJournal(value);
         clearTimeout(timer);if(!conflict)timer=setTimeout(()=>flush(),160);emit();return true;
       }catch(error){dirty=true;lastError=error.message;emit();return false;}
     }

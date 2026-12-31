@@ -2513,6 +2513,9 @@ function renderDrawer(){
   list.innerHTML="";
   state.pokemon.forEach(p=>ensurePage2Data(p));
 
+  // com o PC novo no lugar, esta lista fica escondida: não vale montar um cartão por Pokémon a cada mudança
+  if(list.closest(".has-pc-box")){updateDrawerPocketSummary();renderDrawerBag();return;}
+
   const team=state.pokemon.filter(p=>p.storageGroup==="team");
   const box=state.pokemon.filter(p=>p.storageGroup!=="team");
   const favorites=state.pokemon.filter(p=>p.favorite);

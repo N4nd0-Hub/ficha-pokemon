@@ -132,9 +132,16 @@
     }).sort(function(a,b){return dexOrder(a.first, b.first);});
   }
 
+  var chaves=new Map();
   function key(s) {
-    return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-      .toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    s=String(s == null ? '' : s);
+    var k=chaves.get(s);
+    if(k===undefined){
+      k=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+      if(chaves.size>6000)chaves.clear();
+      chaves.set(s,k);
+    }
+    return k;
   }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) {
