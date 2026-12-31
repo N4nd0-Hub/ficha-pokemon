@@ -283,7 +283,9 @@
       lastMove={lk,cat,side:ev.side,type:norm(ev.type),move:ev.move||"",conv:cv};
       const AFX=window.hhAttackFx;
       if(ev.semiStart){const t=semiOut(field,l,pos,ev.semiStart,lk);setTimeout(()=>{setSemi(field,pos,ev.semiStart,lk);monEl(field,pos)?.getAnimations().forEach(a=>a.cancel());},t);label(field,{...from,y:from.y+from.s*.55},{dig:"Cavou!",fly:"Subiu!",dive:"Mergulhou!",phantom:"Sumiu!"}[ev.semiStart]||"Sumiu!","weak");return t+150;}
-      if(ev.chargeStart)return chargeUp(field,l,pos,lk);
+      /* golpes exclusivos dos Lycanrock: lycan-fx-v8.js */
+      const LY=window.hhLycanFx?.tem(ev.move)?window.hhLycanFx:null;
+      if(ev.chargeStart)return LY?.carga(field,{from,to,move:ev.move})||chargeUp(field,l,pos,lk);
       if(ev.fromSemi&&!ev.fail){
         const t=semiIn(field,l,pos,tpos,ev.fromSemi,lk);
         if(ev.miss){setTimeout(()=>label(field,to,"Errou!","miss"),t);return t+700;}
@@ -311,6 +313,12 @@
         const t=AFX.ferrao(field,{from,to,erra:!!ev.miss}),v=String(pos).startsWith("me")?1:-1,w=String(tpos).startsWith("foe")?1:-1;
         monAnim(field,pos,[{transform:"none"},{transform:`translate(${-9*v}px,3px)`,offset:.35},{transform:`translate(${-11*v}px,4px)`,offset:.78},{transform:`translate(${15*v}px,-5px)`,offset:.92},{transform:"none"}],{duration:t+140,easing:"ease-in-out"});
         if(ev.miss){setTimeout(()=>{monAnim(field,tpos,[{transform:"none"},{transform:`translate(${30*w}px,-6px)`,offset:.3},{transform:`translate(${30*w}px,0)`,offset:.7},{transform:"none"}],{duration:620,easing:"ease-out"});label(field,to,"Errou!","miss");},Math.max(0,t-230));return t+500;}
+        return t;
+      }
+      if(cat==="physical"&&LY){
+        const t=LY.vai(field,{from,to,move:ev.move}),dx=(to.x-from.x)*.5,dy=(to.y-from.y)*.5,k=560/(t+360);lastMove.d=Math.sign(to.x-from.x)||1;lastMove.n=0;
+        monAnim(field,pos,[{transform:"translate(0,0)"},{transform:`translate(${-dx*.14}px,${-dy*.14}px)`,offset:.45*(1-k*.3)},{transform:`translate(${dx}px,${dy}px)`,offset:t/(t+360)},{transform:"translate(0,0)"}],{duration:t+360,easing:"ease-in-out"});
+        if(ev.miss){setTimeout(()=>{monAnim(field,tpos,[{transform:"translateX(0)"},{transform:`translateX(${String(tpos).startsWith("foe")?28:-28}px)`},{transform:"translateX(0)"}],{duration:420,easing:"ease-out"});label(field,to,"Errou!","miss");},Math.max(0,t-160));return t+500;}
         return t;
       }
       if(cat==="physical"){
@@ -348,7 +356,9 @@
       const big=ev.crit||ev.mult>=2;
       if(ev.crit)flash(field,"#fff",300);
       else if(ev.mult>=2)flash(field,lk.glow,220);
-      if(window.hhAttackFx){window.hhAttackFx.impact(field,{type:lm.type||"Normal",at,big,physical:lm.cat==="physical",move:lm.move,conv:lm.conv});if(lk.tint&&lm.cat!=="physical")tint(field,lk.tint,600);}
+      const LY=window.hhLycanFx?.tem(lm.move)?window.hhLycanFx:null;
+      if(LY){LY.bate(field,{at,move:lm.move,d:lm.d,n:lm.n=(lm.n||0)+1,big});setTimeout(()=>shake(field,big?9:7),LY.peso(lm.move));}
+      else if(window.hhAttackFx){window.hhAttackFx.impact(field,{type:lm.type||"Normal",at,big,physical:lm.cat==="physical",move:lm.move,conv:lm.conv});if(lk.tint&&lm.cat!=="physical")tint(field,lk.tint,600);}
       else{
       if(lm.cat==="physical"&&lk.special==="slash")slashes(l,at,lk,3);
       else if(lm.cat==="physical")impact(l,at,lk,big);

@@ -10,6 +10,7 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["novo","Animações dos Lycanrock","Supreme Blade, Ice Sword, Solar Fang, Rogue Claws e Rough Slash ganharam animações próprias em pixel art, inclusive no turno em que carregam."],
       ["novo","Megas de formas alternativas","O Mestre pode criar Megas para formas como a Ninetales Alola. Só a forma certa recebe a Mega, a comum continua com a dela."],
       ["novo","Formas alternativas dos Pokémon","Alola, Galar, Hisui, Paldea e outras formas estão na criação de ficha e na Porydex. Também podem aparecer no mato e evoluem dentro da própria forma."],
       ["novo","Abilities de para cada","Abilities criadas pelo Mestre agora podem contar aliados vivos, tipos do time, HP perdido, golpes recebidos, status, turnos e perigos no campo."],

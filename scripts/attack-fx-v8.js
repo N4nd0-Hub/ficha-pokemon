@@ -391,5 +391,5 @@
   }
   function toxina(field,o){if(RM())return 0;preparaSundella();folha(field,get(field),"toxina",o.at,0,19,20*FQ,3*FQ);return 23*FQ;}
   toxina.estouro=9*FQ;
-  window.hhAttackFx={ferrao,toxina,contempt,escape,heroi,raikirin,cast,impact,dash,status,styleOf};
+  window.hhAttackFx={kit:{get,P,add,part,spray,px,disc,ring,line,spr,R,RI},ferrao,toxina,contempt,escape,heroi,raikirin,cast,impact,dash,status,styleOf};
 })();
