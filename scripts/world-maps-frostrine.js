@@ -193,7 +193,7 @@
   DEF["frost-trono"]=()=>{
     const Z=labirinto(root.hhFrostSemente||1),b=Builder("frost-trono",{name:"Sala do Trono",region:R,w:22,h:22,biome:"castelo",base:"void",kind:"in",mood:"castle",seed:137,spawn:[10,19],items:0}),m=b.m;b.level(0,0,22,22,1,2);b.each(1,1,20,20,i=>{m.lvl[i]=0;});b.fill(1,1,20,20,"slab").fill(8,1,6,20,"carpet",1);m.semfio=1;
     b.obj("frtrono",8,5);for(const x of [2,5,16,19])b.obj("frvitral",x,1);for(const y of [7,12,17])b.obj("fpilar",4,y).obj("fpilar",17,y);for(const [x,y] of [[7,8],[14,8],[7,14],[14,14]])b.obj("candelabro",x,y);b.obj("iceberg0",1,6).obj("iceberg0",18,6).obj("cristalao1",1,12).obj("cristalao1",18,12).obj("armadura",6,18).obj("armadura",15,18).obj("congelado0",2,17).obj("congelado2",19,17);
-    b.npc("rainha",10,7,["…"],{nm:"A Rainha sem Nome",gin:"nevasca",face:"down",look:["down"]});
+    b.npc(root.hhFrostValeria?"valeria":"valeria_fria",10,7,["…"],{nm:"Valeria Hiemys",gin:"nevasca",face:"down",look:["down"]});
     b.obj("fcapacho",10,20).obj("fcapacho",11,20);const X=(Z.topo%NX)*CW;b.each(10,21,2,1,i=>{m.lvl[i]=0;m.mat[i]=MAT.carpet;});b.warp(10,21,2,1,"frost-castelo",X+7,4,"down");return b.done();
   };
   root.hhFrostMapa={labirinto,GUARDA,NX,NY,CW,CH};

@@ -304,8 +304,9 @@ NPC.update({
     "ark_kira": D(fn=small, skin="tan", eye="#c45cf0", blush=hx("#e88070"), hair=DARKH, st="bun", robe=PURPL, sleeve=PURPL, belt=GOLDR),
 })
 GELOR = R("#ffffff", "#d0ecff", "#94c4ec", "#5c8cc4", "#1c3464"); SOMB = R("#4c5c90", "#2c3a68", "#202b50", "#161e3a", "#0a0e20")
-SKIN["sombra"] = R("#3c4c80", "#2a3866", "#202b54", "#182044", "#0a0e20")
-NPC["rainha"] = D(skin="sombra", eye="#a8f0ff", hair=GREYH, robe=GELOR, sleeve=SOMB, cloak=SOMB, st="hood", belt=GREYH, shoe=GELOR, hat=("coroa", R("#ffffff", "#b8f4ff", "#64d0f4", "#3490cc", "#143c74")))
+COROA = ("coroa", R("#ffffff", "#9ce4ff", "#4cb0f0", "#2c78cc", "#143c74")); NEVEH = R("#ffffff", "#e8f2ff", "#bcd0ee", "#8ca4d0", "#34487c")
+VAL = dict(skin="light", hair=NEVEH, st="long", robe=GELOR, sleeve=SKIN["light"], belt=AQUA, shoe=WHITE, hat=COROA)
+NPC["valeria_fria"] = D(eye="#a83cf0", **VAL); NPC["valeria"] = D(eye="#3c84d8", blush=hx("#ffb8b4"), **VAL)
 def render(cid, d, f):
     F = Fig(); c = NPC[cid]; c["fn"](F, d, f, c, 1 if f in (1, 2) else 0, f == 3); im = Image.new("RGBA", (W, H))
     for (x, y), col in F.g.items():
