@@ -181,7 +181,7 @@
     const comeBaga=(h,it,x=h.s)=>{const q=S(h.b,x);q.comeuBaga=true;const p=it.pinch;if(p?.stage)h.st(x,p.stage.stat==="random"?sorteia(POS):p.stage.stat,p.stage.n,{src:it.name});else if(it.cure)h.limpa(x);else if(p?.crit)q.crit=(q.crit||0)+p.crit;else if(p?.nextAcc)q.nextAcc=p.nextAcc;else if(p?.nextFirst)q.nextFirst=true;else if(p?.healFlat)h.cura((p.healFlat+.01)/Math.max(1,q.maxHp),x,it.name);else if(p?.healFrac||/^(enigma|sitrus)/i.test(it.name||""))h.cura(p?.healFrac||1/4,x,it.name);else if(/^kee/i.test(it.name||""))h.st(x,"def",1,{src:it.name});else if(/^maranga/i.test(it.name||""))h.st(x,"spd",1,{src:it.name});};
     const bloqueia=(h,n,por)=>{const li=h.d.lastIdx;if(li<0||h.d.disable||!h.T.moves[li])return false;h.d.disable={idx:li,n};h.info(`${h.T.moves[li].name} de ${h.T.name} ficou bloqueado${por?` (${por})`:""}!`);return true;};
     const HIT={
-      "clear smog":h=>{if(h.d.stages.length){h.d.stages=[];h.info(`Os estágios de ${h.T.name} voltaram a zero!`);}},"core enforcer":h=>{if(h.ctx.acted?.has(h.t))tiraAb(h.b,h.t,h.ev);},
+      "clear smog":h=>{if(h.d.stages.length){h.d.stages=[];marcaEst(h,h.t);h.info(`Os estágios de ${h.T.name} voltaram a zero!`);}},"core enforcer":h=>{if(h.ctx.acted?.has(h.t))tiraAb(h.b,h.t,h.ev);},
       "throat chop":h=>{h.d.semSom=3;h.info(`${h.T.name} não consegue usar golpes de som por 2 turnos!`);},incinerate:h=>{const it=itemOf(h.b,h.t);if(baga(it))useUpItem(h.b,h.t,h.ev,"virou cinzas");},
       pluck:h=>{const it=itemOf(h.b,h.t);if(baga(it)){useUpItem(h.b,h.t,h.ev,`foi comido por ${h.A.name}`);comeBaga(h,it);}},"bug bite":h=>HIT.pluck(h),
       "burn up":h=>semTipo(h,"Fire"),"double shock":h=>semTipo(h,"Electric"),"smelling salts":h=>{if(h.d.status==="par")h.limpa(h.t);},"wake-up slap":h=>{if(h.d.status==="slp")h.limpa(h.t);},"sparkling aria":h=>{if(h.d.status==="brn")h.limpa(h.t);},
@@ -219,6 +219,17 @@
     const NAO_COPIA=/^(metronome|mimic|mirror move|copycat|assist|sketch|sleep talk|me first|struggle|transform|nature power|protect|detect|endure|counter|mirror coat|focus punch|follow me|rage powder|snatch|magic coat|destiny bond|helping hand|instruct|celebrate|hold hands|revival blessing|trick|switcheroo|thief|covet|bestow|chatter|belch|beak blast|shell trap)$/;
     const ultimo=h=>{const m=h.T.moves[h.d.lastIdx];return m&&!NAO_COPIA.test(key(m.name))?m:null;};
     const tipoDe=(h,x,ts,t)=>{if(Mo(h.b,x).tera)return h.fail("não funciona em quem está Terastallized");muda(h.b,x,{types:ts,origTypes:ts},h.ev);return h.info(t);};
+    /* tira barreiras, perigos e prisões; w: foe, eu ou todos. É o que o leitor do GM chama em "Remove Reflect e Safeguard do alvo" */
+    const DES_N={reflect:"Reflect",light:"Light Screen",veil:"Aurora Veil",tailwind:"Tailwind",salva:"Safeguard",nevoa:"Mist",sorte:"Lucky Chant",rocks:"Stealth Rock",spikes:"Spikes",tspikes:"Toxic Spikes",web:"Sticky Web",trick:"Trick Room",sub:"Substitute",seed:"Leech Seed",prende:"Prisão",taunt:"Taunt",encore:"Encore",disable:"Disable"};
+    const desliga=(h,c,w)=>{
+      const b=h.b,me=baseOf(h.s),fo=me==="p1"?"p2":"p1",L=w==="todos"?["p1","p2"]:w==="eu"?[me]:[fo],foi=new Set();
+      for(const x of L){const F=b.sides[x].field,Q=lado(b,x);for(const k of c){if(/^(reflect|light|veil|tailwind)$/.test(k)&&F[k]>0){F[k]=0;foi.add(k);}if(/^(salva|nevoa|sorte)$/.test(k)&&Q[k]>0){Q[k]=0;foi.add(k);}if(/^(rocks|t?spikes|web)$/.test(k)&&E.tiraPerigos(b,x,[k]))foi.add(k);}}
+      if(c.includes("trick")&&b.trickRoom>0){b.trickRoom=0;foi.add("trick");}
+      let quebra=null;for(const x of w==="foe"?[h.t]:[...new Set([h.s,h.ali(),...h.foes()])].filter(x=>x&&L.includes(baseOf(x))&&(w!=="eu"||x===h.s))){const q=S(b,x);if(q.fainted)continue;
+        if(c.includes("sub")&&q.sub>0){quebra={lado:x,hp:0,max:q.subMax||1,dano:0,cena:"quebra"};q.sub=0;foi.add("sub");}if(c.includes("seed")&&q.seeded){q.seeded=null;foi.add("seed");}if(c.includes("prende")&&(q.aperto||q.preso)){q.aperto=null;q.preso=null;foi.add("prende");}
+        for(const k of ["taunt","encore","disable"])if(c.includes(k)&&q[k]){q[k]=k==="taunt"?0:null;foi.add(k);}}
+      if(foi.size){h.info(`${[...foi].map(k=>DES_N[k]).join(", ").replace(/, ([^,]+)$/," e $1")}: acabou!`);const e=h.ev[h.ev.length-1];if(quebra)e.sub=quebra;E.marcaHz(b,h.ev);}
+      return foi.size;};
     const daLado=(h,x,k,n,t,ja)=>{const L=lado(h.b,x);if(L[k]>0)return h.fail(ja||"já está ativo");L[k]=n;return h.info(t);};
     const daCampo=(h,k,n,t,liga)=>{const C=campo(h.b);if(C[k]>0){if(!liga)return h.fail("já está ativo");C[k]=0;return h.info(CAMPO_FIM[k]);}C[k]=n;return h.info(t);};
     const RESISTE=t=>TIPOS.filter(x=>E.rules.typeMultiplier(t,[x])<1);
@@ -365,7 +376,7 @@
         return {power:Math.round(p),falha,vale:st&&ST[k]?vale(h,k):null};},
       /* selos que a tela mostra ao lado do Pokémon */
       selos(b,s){const q=S(b,s),o=[],p=(c,t)=>{if(c)o.push(t);};
-        p(q.firmeza,`Steadfast Guard −${5*(q.firmeza?.n||0)}`);p(q.anel,"Aqua Ring");p(q.casca>0,`Tectonic Shell (${q.casca})`);p(q.musgo>0,`Mossy Barrier (${q.musgo})`);p(q.hv?.terra>=b.turn,"Enterrado");p(q.raiz,"Ingrain");p(q.aperto,q.aperto?.nome);p(q.preso||q.semSaida,"Sem fuga");p(q.amor,"Attract");p(q.semCura>0,"Heal Block");p(q.semSom>0,"Throat Chop");p(q.salgado,"Salt Cure");p(q.xarope>0,"Syrup Bomb");p(q.pesadelo,"Nightmare");p(q.embargo>0,"Embargo");p(q.tormento,"Torment");p(q.ima>0,"Flutuando");p(q.alcatrao,"Tar Shot");p(q.estoque>0,`Stockpile ${q.estoque}`);p(q.carregado>0,"Charged");p(q.mira>0,"Lock-On");return o;},ST,POW,HIT,FALHA,H,roda,lado,campo,forma,muda,desfaz,daAb,fixaAb,tiraAb,peso,baga,comeBaga,marcaEst,sorteia,comatoso,transforma,prende,
+        p(q.firmeza,`Steadfast Guard −${5*(q.firmeza?.n||0)}`);p(q.anel,"Aqua Ring");p(q.casca>0,`Tectonic Shell (${q.casca})`);p(q.musgo>0,`Mossy Barrier (${q.musgo})`);p(q.hv?.terra>=b.turn,"Enterrado");p(q.raiz,"Ingrain");p(q.aperto,q.aperto?.nome);p(q.preso||q.semSaida,"Sem fuga");p(q.amor,"Attract");p(q.semCura>0,"Heal Block");p(q.semSom>0,"Throat Chop");p(q.salgado,"Salt Cure");p(q.xarope>0,"Syrup Bomb");p(q.pesadelo,"Nightmare");p(q.embargo>0,"Embargo");p(q.tormento,"Torment");p(q.ima>0,"Flutuando");p(q.alcatrao,"Tar Shot");p(q.estoque>0,`Stockpile ${q.estoque}`);p(q.carregado>0,"Charged");p(q.mira>0,"Lock-On");return o;},ST,POW,HIT,FALHA,H,roda,lado,campo,forma,muda,desfaz,daAb,fixaAb,tiraAb,peso,baga,comeBaga,marcaEst,desliga,sorteia,comatoso,transforma,prende,
       /* pode agir? */
       impedido(b,s,ev,ctx,mv){
         const q=S(b,s),m=Mo(b,s);q.exposto=false;

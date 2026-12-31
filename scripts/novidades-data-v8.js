@@ -10,6 +10,8 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["certo","Golpes que limpam o campo","Defog, Haze, Clear Smog, Brick Break e Rapid Spin agora somem com os efeitos na tela na hora. Defog também tira Safeguard, Mist e Terrain, e passa por Substitute."],
+      ["certo","Purify e Jungle Healing","Purify, Jungle Healing e Lunar Blessing curam o status mesmo com a Vida cheia."],
       ["melhor","Site mais leve","Salvar a ficha trava bem menos, principalmente para quem tem muitos Pokémon. A sincronização com a mesa envia só o que mudou."],
       ["certo","Sincronização que falhava","Quando o envio para a mesa falha, a ficha tenta de novo sozinha."],
       ["novo","Animações dos Lycanrock","Supreme Blade, Ice Sword, Solar Fang, Rogue Claws e Rough Slash ganharam animações próprias em pixel art, inclusive no turno em que carregam."],

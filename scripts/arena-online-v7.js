@@ -911,6 +911,7 @@
   function applyEventToView(ev){
     const v=B.view;if(!v)return;
     if(ev.hz)for(const k of Object.keys(v.sides))if(ev.hz[baseOf(k)])v.sides[k].hazards={...ev.hz[baseOf(k)]};
+    if(ev.fl)for(const k of Object.keys(v.sides))if(ev.fl[baseOf(k)])v.sides[k].field={...ev.fl[baseOf(k)]};
     const sd=ev.side?v.sides[ev.side]:null,t=sd?sd.team[sd.active]:null;
     if((ev.k==="hit"||ev.k==="heal"||ev.k==="sdmg")&&t&&ev.hp!=null)t.hp=ev.hp;
     if(ev.k==="teamheal"&&sd)ev.list.forEach(q=>{if(sd.team[q.idx])sd.team[q.idx].hp=q.hp;});
