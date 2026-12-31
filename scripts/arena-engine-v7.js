@@ -404,7 +404,7 @@
       const D=b.domain;if(!D)return;b.domain=null;
       if(D.hail&&b.weather?.kind==="hail"){b.weather=null;events.push({k:"weather",kind:"hail",turns:0,end:true});}
       if(D.lockStatus)for(const x of Object.keys(b.sides))for(const t of b.sides[x].team||[])t.stLock=false;
-      events.push({k:"domain",kind:D.kind,side:D.side,mon:D.owner,name:D.name,end:true,why});
+      events.push({k:"domain",kind:D.kind,side:D.side,mon:D.owner,name:D.name,end:true,why});X.estados(b,events);
     }
     /* ---------- Entrada em campo ---------- */
     function setWeather(b,kind,turns,events,src,s){
@@ -1880,6 +1880,7 @@
       }
       if(b.terrain){b.terrain.turns--;if(b.terrain.turns<=0){events.push({k:"terrain",kind:b.terrain.kind,turns:0,end:true});b.terrain=null;for(const x of posOf(b))if(b.sides[x].active!=null)paradoxCheck(b,x,events);}}
       if(b.weather&&!b.domain?.holdWeather?.includes(b.weather.kind)){b.weather.turns--;if(b.weather.turns<=0){events.push({k:"weather",kind:b.weather.kind,turns:0,end:true});b.weather=null;for(const x of posOf(b))paradoxCheck(b,x,events);}}
+      X.estados(b,events);// o clima ou o Terrain pode ter acabado agora
     }
 
     /* Golpes que acertam vários alvos na dupla (dano ×0,75 em cada um) */

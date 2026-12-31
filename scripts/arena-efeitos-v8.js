@@ -528,7 +528,7 @@
         const q=S(b,s),sd=b.sides[baseOf(s)];if(q.fainted)return;b.quem=null;
         if(sd.guardiao&&!mega){sd.guardiao=false;H(b,s,ev,null).info(`${Mo(b,s).name} herdou a guarda de Harvest Guardian!`);addStage(b,s,"def",1,ev,{src:"Harvest Guardian"});addStage(b,s,"spd",1,ev,{src:"Harvest Guardian"});}
         if(q.status&&api.semStatus(b,s,q.status)||q.status&&abil(b,s).immune.status.has(q.status)){const h=H(b,s,ev,null);h.say();h.limpa();}
-        roda(b,s,"entra",ev,null,{start});
+        roda(b,s,"entra",ev,null,{start});api.estados(b,ev,s);
         if(!start&&!mega)for(const x of posOf(b))if(x!==s&&upAt(b,x)&&!S(b,s).fainted)roda(b,x,baseOf(x)===baseOf(s)?"entrouAli":"entrouInim",ev,{}, {em:s},s);
       },
       sai(b,s,ev){const q=S(b,s);if(!q.fainted)roda(b,s,"sai",ev,null,{});desfaz(b,s);if(q.forma&&q.formaBase&&!HAB[key(Mo(b,s).ability||"")]?.guardaForma){const m=Mo(b,s),f=q.formaBase;b.teams[s][b.sides[s].active]={...m,stats:f.stats,types:f.types,origTypes:f.origTypes,name:f.name,img:f.img};q.forma="";}},
@@ -553,6 +553,7 @@
         if(q.abVolta&&b.turn>=q.abVolta){q.abVolta=0;q.mumia="";const o=q.tmp;if(o?.abil){b.teams[s][b.sides[s].active]={...Mo(b,s),ability:o.ability,abilityText:o.abilityText,abil:o.abil};h.info(`${m.name} recuperou a própria Ability.`);}}
         for(const r of q.resid||[]){r.t--;const v=r.f?Math.max(1,Math.floor(q.maxHp*r.f)):Math.round(r.n);if(r.k==="cura")heal(b,s,v,ev,r.nome);else hurt(b,s,v,ev,r.nome);if(q.fainted)return;}if(q.resid)q.resid=q.resid.filter(r=>r.t>0);
         if(q.firmeza&&q.hp*2<q.maxHp){q.firmeza=null;h.info(`${m.name} perdeu a guarda firme.`);}
+        if(q.tipoT&&--q.tipoT.n<=0){const v=q.tipoT;q.tipoT=null;if(!m.tera&&typesOf(b,s).join()===v.posto){muda(b,s,v.antes,ev);h.info(`${m.name} voltou a ser do tipo ${typesOf(b,s).join("/")}.`);}}
         roda(b,s,"fim",ev,null,{});if(!q.fainted)vida(b,s,ev,{},null);
       },
       fimCampo(b,ev){
@@ -563,16 +564,18 @@
       futuro(b,s,t,move,ev,E0){const L=b.sides[baseOf(t)];L.futuro=L.futuro||[];if(L.futuro.length){E0.fail=true;E0.why="já há um ataque a caminho";return;}
         const m=E.rules.typeMultiplier(normT(move.type),typesOf(b,t))||1,n=E.dano(b,s,move);L.futuro.push({n:3,nome:move.name,tipo:normT(move.type),dano:Math.max(1,Math.round(n/(m>1?1.5:m<1?.6:1)))});ev.push({k:"info",text:`${Mo(b,s).name} previu um ataque: ${move.name} chega em 2 turnos!`});},
       alguemMorreu(b,s,ev){for(const x of posOf(b))if(x!==s&&upAt(b,x))roda(b,x,baseOf(x)===baseOf(s)?"aliMorreu":"inimMorreu",ev,{}, {quem:s},s);for(const x of posOf(b))if(x!==s&&upAt(b,x))roda(b,x,"alguemMorreu",ev,null, {quem:s});roda(b,s,"morreu",ev,null, {});},
-      comeco(b,ev,ctx){for(const x of posOf(b))if(upAt(b,x))roda(b,x,"comeco",ev,ctx,{});},
+      comeco(b,ev,ctx){for(const x of posOf(b))if(upAt(b,x))roda(b,x,"comeco",ev,ctx,{});api.estados(b,ev);},
+      /* efeitos que valem "enquanto" algo durar: confere de novo se ligam ou desligam */
+      estados(b,ev,s){for(const x of s?[s]:posOf(b))if(upAt(b,x))roda(b,x,"estado",ev,null,{});},
       indireto(b,s,src,ev){if(!CUSTO.test(String(src||""))&&upAt(b,s))roda(b,s,"indireto",ev,null,{src:String(src||"")});},
       bloqueou(b,t,ev,ctx,s){if(upAt(b,t))roda(b,t,"bloqueou",ev,ctx,{},s);},
       protegeu(b,s,ev,ctx){roda(b,s,"protegeu",ev,ctx,{});for(const x of foesOf(b,s))if(upAt(b,x))roda(b,x,"inimProtegeu",ev,ctx,{},s);},
       hesitou(b,s,ev,ctx){roda(b,s,"recuou",ev,ctx,{});for(const x of foesOf(b,s))if(upAt(b,x))roda(b,x,"inimRecuou",ev,ctx,{},s);},
       curouHp(b,s,ev,n){roda(b,s,"curou",ev,null,{n});for(const x of foesOf(b,s))if(upAt(b,x))roda(b,x,"curouInim",ev,null,{n},s);},
-      mudouClima(b,ev){for(const x of posOf(b))if(upAt(b,x))roda(b,x,"clima",ev,null, {});},
+      mudouClima(b,ev){for(const x of posOf(b))if(upAt(b,x))roda(b,x,"clima",ev,null, {});api.estados(b,ev);},
       /* Seeds e Room Service: gastos quando o Terrain ou o Trick Room está valendo */
       sementes(b,x,ev){const it=itemOf(b,x);if(!it)return;const n=String(it.name).toLowerCase(),m=/^(electric|psychic|misty|grassy) seed$/.exec(n);if(m&&b.terrain?.kind===m[1]){useUpItem(b,x,ev,"reagiu ao Terrain");addStage(b,x,/electric|grassy/.test(m[1])?"def":"spd",1,ev,{src:it.name});}else if(n==="room service"&&b.trickRoom>0){useUpItem(b,x,ev,"reagiu ao Trick Room");addStage(b,x,"spe",-1,ev,{src:it.name});}},
-      mudouTerreno(b,ev){for(const x of posOf(b))if(upAt(b,x)){roda(b,x,"terreno",ev,null, {});api.sementes(b,x,ev);}},
+      mudouTerreno(b,ev){for(const x of posOf(b))if(upAt(b,x)){roda(b,x,"terreno",ev,null, {});api.sementes(b,x,ev);}api.estados(b,ev);},
       vida:(b,s,ev,ctx,de)=>vida(b,s,ev,ctx,de),
       drenou(b,s,t,n,ev){return roda(b,t,"drenado",ev,null, {n},s)===true;},
       recuo:(b,s,n,ko)=>{const T=hab(b,s)||{};if(ko&&T.semRecuoKO)return 0;return T.recuo?T.recuo(n):n;},
@@ -593,7 +596,7 @@
         "chilly reception":45,biorelay:bom&&!(h.a.biorelay>=h.b.turn)?165:15,"tectonic shell":h.a.casca>0?0:hp>.4?60:20,"calm current":L.calma>0?0:15,"mossy barrier":h.a.musgo>0?5:hp>.25?120:40,"magical terrain":h.b.terrain?.kind==="misty"?0:85,"aerial tag":40,"steadfast guard":hp>.6&&(h.a.firmeza?.n||0)<3?80:0,"mind partition":h.a.ultK==="mind partition"?0:40};
       return T[k]??T[k.replace(/-/g," ")]??15;
     }
-    function vida(b,s,ev,ctx,de){if(!S(b,s).fainted)roda(b,s,"vida",ev,ctx||{}, {de,r:S(b,s).hp/S(b,s).maxHp},de||undefined);}
+    function vida(b,s,ev,ctx,de){if(!S(b,s).fainted)roda(b,s,"vida",ev,ctx||{}, {de,r:S(b,s).hp/S(b,s).maxHp},de||undefined);if(!S(b,s).fainted)roda(b,s,"estado",ev,null,{});}
     return api;
   }
   const out={monta};

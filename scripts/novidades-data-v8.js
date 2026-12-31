@@ -10,6 +10,8 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["novo","Abilities que mudam o tipo","Uma Ability pode virar, trocar, ganhar ou perder um tipo por gatilho, como Fire virar Ice durante Hail. Quando a condição acaba, o tipo volta."],
+      ["certo","Efeito \"durante o clima\"","\"Durante Hail, +1 estágio\" agora vale só enquanto o clima durar. Antes somava +1 a cada turno, sem parar."],
       ["novo","Clube de Troca ao vivo","Na Central ou no PC, chame alguém da Mesa e troquem Pokémon, itens e dinheiro na mesma sala. Os dois veem as ofertas e apertam Pronto."],
       ["novo","Evolução por troca","Quem evolui por troca já pode evoluir depois de trocado no Clube. Se precisar de item, ele tem que estar segurando."],
       ["regra","Amizade no máximo na luta","Com 255 de amizade, o Pokémon tem 25% de chance de aguentar um golpe fatal com 1 HP, uma vez por batalha. Antes era garantido a partir de 200."],
