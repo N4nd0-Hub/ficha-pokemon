@@ -148,7 +148,7 @@
     /* Leppa e Hopo Berry seguradas: devolvem o uso do golpe de cura que acabou */
     const curaRepoe=(b,s,m,ev)=>{const it=itemOf(b,s),ms=activeState(b,s),k=key(m.name);if(!it?.usos||curaResta(b,s,m)!==0||X.semBaga(b,s))return;useUpItem(b,s,ev,"foi comido");ms.curas[k]=Math.max(0,ms.curas[k]-it.usos);ev.push({k:"info",text:`${m.name} de ${activeMon(b,s).name} recuperou ${it.usos} uso.`});};
     const itemOf=(b,s)=>{const it=activeMon(b,s).item;return it&&!it.inactive&&!activeState(b,s).itemGone&&!X.pesaItem(b,s)?it:null;};
-    /* Laço: um Pokémon com Felicidade 200+ aguenta 1 golpe fatal com 1 HP (uma vez por batalha) */
+    /* Laço: com a amizade no máximo (255), cada golpe fatal tem 25% de chance de deixar com 1 HP, até dar certo uma vez na batalha */
   /* Unsealed Soul: uma vez por batalha, o dano que derrubaria deixa com 1 de HP */
   function soulHold(side,T,tS,events){
     if(!T?.abil?.soulOnce||tS.soulUsed||tS.fainted)return false;
@@ -156,7 +156,7 @@
   }
   function bondHold(b,side,T,tS,events){
     if(!(tS.sub>0)&&(soulHold(side,T,tS,events)||X.segura(b,side,events)))return true;
-    if(!T||Number(T.bond||0)<200||tS.bondUsed||tS.hp<=1)return false;
+    if(!T||Number(T.bond||0)<255||tS.bondUsed||tS.hp<=1||!chance(25))return false;
     tS.bondUsed=true;events.push({k:"info",text:`${T.name} aguentou firme com 1 HP para não decepcionar o treinador! (Laço)`});return true;
   }
   function useUpItem(b,s,events,text){

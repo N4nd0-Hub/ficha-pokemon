@@ -10,6 +10,9 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["novo","Clube de Troca ao vivo","Na Central ou no PC, chame alguém da Mesa e troquem Pokémon, itens e dinheiro na mesma sala. Os dois veem as ofertas e apertam Pronto."],
+      ["novo","Evolução por troca","Quem evolui por troca já pode evoluir depois de trocado no Clube. Se precisar de item, ele tem que estar segurando."],
+      ["regra","Amizade no máximo na luta","Com 255 de amizade, o Pokémon tem 25% de chance de aguentar um golpe fatal com 1 HP, uma vez por batalha. Antes era garantido a partir de 200."],
       ["melhor","Batalha mais leve em PC fraco","Reações, Domínios, clima e golpes foram refeitos por dentro para não travar. O visual é o mesmo, também para quem assiste."],
       ["certo","Augurix não vira mais Steelix","Fakemons com o mesmo número de um Pokémon oficial recebiam os atributos dele. A ficha se conserta sozinha e mantém os seus pontos."],
       ["melhor","Abilities criadas com mais gatilhos","Escapar de um golpe, começo do turno, clima mudando, aliado ou inimigo agindo, recuperar HP, recuo e mais de 40 outros momentos."],

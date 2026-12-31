@@ -236,7 +236,8 @@
     if(o.mestre)return {ready:false,kind:"special",label:`Só ${o.mestre}: evolua quando acontecer`,soft:true};
     if(o.item)return {ready:true,kind:"item",label:`${itemNome(o)} na Mochila ✓`};
     if(o.trade&&bagHas("linking-cord")&&(!o.held||nk(p.heldItem)===nk(o.held)))return {ready:true,kind:"item",label:"Linking Cord na Mochila ✓"};
-    if(o.trade)return {ready:false,kind:"trade",label:"Evolui por troca: evolua quando o Mestre liberar",soft:true};
+    if(o.trade&&p.trocado&&(!o.held||nk(p.heldItem)===nk(o.held)))return {ready:true,kind:"trade",label:"Foi trocado ✓"};
+    if(o.trade)return {ready:false,kind:"trade",label:p.trocado&&o.held?`Precisa segurar ${o.held}`:"Evolui por troca: troque com alguém da Mesa",soft:true};
     if(o.held&&nk(p.heldItem)!==nk(o.held))return {ready:false,kind:"held",label:`Precisa segurar ${o.held}`,soft:true};
     if(o.held&&!o.gm)return {ready:false,kind:"special",label:`${o.held} segurado ✓ · evolua quando a condição acontecer`,soft:true};
     if(o.special)return {ready:false,kind:"special",label:"Condição especial: evolua quando o Mestre liberar",soft:true};
@@ -450,7 +451,7 @@
     if(!changed||q.id!==snap.id){toast("Não foi possível evoluir agora. Confira a internet e tente de novo.");if(btn){btn.disabled=false;btn.textContent="🧬 Evoluir!";}return;}
     if(nick)q.name=fromName;
     window.hhLab?.keep(q);
-    if(o.item&&bagHas(o.item))gasta(o.item);else if(o.trade&&bagHas("linking-cord"))gasta("linking-cord");
+    if(o.item&&bagHas(o.item))gasta(o.item);else if(o.trade&&!q.trocado&&bagHas("linking-cord"))gasta("linking-cord");
     q.evolutionHistory=[...(q.evolutionHistory||[]),{at:Date.now(),fromName,toName:o.name,snap,...(early?{story:true,level:Number(q.level||1)}:{})}].slice(-1);
     q.evoAlerted=[];
     try{renderAll();}catch(e){}
