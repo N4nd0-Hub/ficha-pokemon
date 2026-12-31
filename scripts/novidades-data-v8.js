@@ -10,6 +10,7 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["melhor","Golpes próprios com mais mecânicas","Golpes criados pela mesa agora podem carregar, exigir clima, proteger, ter usos por batalha, tomar os estágios do alvo e mais."],
       ["novo","Frutas na captura da aba Batalha","Razz, Nanab e Pinap Berry agora também valem ali. Nanab ainda ajuda no arremesso, nas duas telas."],
       ["certo","Todas as Berries fazem efeito","Leppa devolve o uso do golpe de cura, Lansat só dá crítico depois de comida e Figy, Wiki, Mago, Aguav e Iapapa confundem quem não gosta."],
       ["novo","Petiscos","Bluk, Cornn, Watmel e outras frutas sem uso na batalha dão +5 de Felicidade pela Mochila."],

@@ -42,8 +42,9 @@
     const O={pre,rand:f?.crit||E.some(e=>/^(crit|critCerto|semCrit|proxCrit)$/.test(e.k))?(E.some(e=>e.k==="crit")?.08:E.some(e=>/critCerto|proxCrit/.test(e.k))?.5:.02):r?.ch?.06:.5,lento:se.depois||0};
     const atk=(n,x={})=>add(n,{a:[meu],z:[ESPLA],tz:tAlvo(meu.type),...O,...x}),def=(n,x={})=>add(n,{a:[ESPLA],z:[dele],...O,...x});
     const itm={name:"Sitrus Berry",apiName:"sitrus-berry",automation:{trigger:"hp",kind:"healThresholdFraction",thresholdDen:2,num:1,den:4}};
+    for(const e of E)if(e.k==="mexe")(q==="lev"||q==="absorve"?def:atk)("Os dois com estágios, itens e HP diferentes",{iz:itm,troca:q==="entra"||q==="sai"?"p1":"",pre:S=>{pre(S);const a=S.S("p1"),z=S.S("p2");a.stages.push({stat:"atk",n:2,rounds:null},{stat:"def",n:-1,rounds:null});z.stages.push({stat:"spe",n:2,rounds:null});if(!se.hpMax&&!se.cheio)a.hp=Math.max(2,Math.floor(a.maxHp*.4));}});
     if(tipo==="golpe"){
-      if(q==="ko")atk("O golpe derrota o alvo",{pre:S=>{pre(S);S.S("p2").hp=1;}});if(q==="erro")atk("O golpe erra",{rand:.97,prec:50});
+      if(q==="ko"){atk("O golpe derrota o alvo",{pre:S=>{pre(S);S.S("p2").hp=1;}});atk("O golpe derrota o alvo",{pre:S=>{pre(S);S.S("p2").hp=1;const a=S.S("p1");a.hp=Math.floor(a.maxHp*.5);a.status="psn";a.stages.push({stat:"spe",n:1,rounds:null});S.b.sides.p1.hazards.rocks=true;}});}if(q==="erro")atk("O golpe erra",{rand:.97,prec:50});
       if(E.some(e=>/prio/.test(e.k)))atk("O rival é mais rápido",{z:[golpe()],vz:200});if(E.some(e=>e.k==="furaProt"))atk("O rival usa Protect",{z:[mv("Protect","Normal","Status",0,{accuracy:null,alwaysHits:true})]});if(E.some(e=>e.k==="certeiro"))atk("Precisão ruim no dado",{rand:.97,prec:50});
       if(E.some(e=>e.k==="semEst"))atk("O rival subiu a defesa",{pre:S=>{pre(S);for(const st of ["def","spd"])S.S("p2").stages.push({stat:st,n:4,rounds:null});}});if(E.some(e=>e.k==="cresce"))atk("Usado três vezes",{t:3,pre:S=>{pre(S);S.S("p1").stages.push({stat:"spe",n:2,rounds:null});S.S("p1").levou=2;S.b.sides.p1.team[1].fainted=true;}});
       if(E.some(e=>/rouba|tiraItem/.test(e.k)))atk("O rival segura um item",{iz:itm});if(E.some(e=>/limpa|cura/.test(e.k)))atk("Usuário ferido e com Burn",{pre:S=>{pre(S);S.S("p1").hp=60;S.S("p1").status="brn";}});if(E.some(e=>/zera|copia/.test(e.k)))atk("O rival tem aumentos",{pre:S=>{pre(S);S.S("p2").stages.push({stat:"atk",n:2,rounds:null});S.S("p1").stages.push({stat:"def",n:-1,rounds:null});}});
@@ -97,7 +98,7 @@
   function roda(c,ab,eu,comTexto,d,tipo){
     let g=0;const rnd=()=>c.rand,e=ENG.create({statDice:v=>({dice:1,fixed:0}),powerToDice:p=>Math.ceil(p/20)+"d6",typeMultiplier:mult,normalizeType:x=>x&&TT[x]?x:"",rand:rnd});
     const S0={hp:300,atk:100,def:100,spa:100,spd:100},mon=(n,t,m,x={})=>({name:n,species:"teste",types:t,level:50,stats:{...S0,spe:80},maxHp:300,moves:m.map(q=>({...q})),...x});
-    const meus=c.a.map(m=>m.eu?{...m,name:d.name||"Golpe novo",type:d.type||"Normal",category:d.category||"Physical",power:Number(d.power)||(/status/i.test(d.category||"")?0:60),desc:comTexto?d.text||"":"",...(c.prec?{accuracy:c.prec}:{})}:{...m,...(c.prec&&c.a!==0?{accuracy:c.prec}:{})}),nome=d.quem||"Seu Pokémon";
+    const meus=c.a.map(m=>m.eu?{...m,name:d.name||"Golpe novo",type:d.type||"Normal",category:d.category||"Physical",power:Number(d.power)||(/status/i.test(d.category||"")?0:60),desc:comTexto?d.text||"":d.sem||"",...(c.prec?{accuracy:c.prec}:{})}:{...m,...(c.prec&&c.a!==0?{accuracy:c.prec}:{})}),nome=d.quem||"Seu Pokémon";
     const A=comTexto&&tipo==="ability"?{ability:d.name||"Ability nova",abilityText:d.text||""}:{},u=mon(nome,c.meus||eu,meus,{...A,item:c.ia||null});u.stats={...u.stats,...(c.sa||{}),spe:c.sa?.spe??(c.lento?10:100)};
     const p=mon("Parceiro",c.aliTipo||["Normal"],[ESPLA]),z=mon("Rival",c.tz||["Normal"],c.z.map(m=>({...m,...(c.prec&&c.a[0]===ESPLA?{accuracy:c.prec}:{})})),{item:c.iz||null,...(c.abz?{ability:c.abz,abilityText:""}:{})});z.stats.spe=c.vz||60;
     const caido=mon("Aliado caído",["Normal"],[ESPLA]),t1=c.reserva?[mon("Outro",["Normal"],[ESPLA]),p,u]:c.trio?[p,u,caido]:c.banco?[p,u]:[u,p],b=e.newBattle({id:"prova",format:6,damage:"matrix",slots:c.dupla?2:1,p1:{id:"A",name:"A",team:t1},p2:{id:"B",name:"B",team:[z,mon("Rival 2",["Normal"],c.z)]}});
@@ -106,7 +107,20 @@
       if(c.seq&&t<c.seq.length-1)c={...c,t:c.seq.length};const nomes={};for(const x of e.posOf(b))nomes[x]=e.activeMon(b,x).name;for(const q of e.resolve(b)){if(q.k==="switch")nomes[q.side]=q.to;ev.push(q.k==="hit"?{...q,_n:nomes[q.side]}:q);}}
     void g;void mudo;return ev.map(linha).filter(Boolean);
   }
+  /* cenas das mecânicas do golpe (carga, exigência, proteção…): com e sem a frase, no meio do texto inteiro */
+  function cenasMec(M,d){
+    const meu={...golpe(),eu:1},L=[],um=(n,x={})=>L.push({n,a:[meu],z:[ESPLA],rand:.5,lento:0,tz:["Normal"],...x}),hp=(x,f)=>S=>{const q=S.S(x);q.hp=Math.max(1,Math.floor(q.maxHp*f));},tempo=k=>S=>{S.b.weather={kind:k,turns:5};},Q=M.exige?.[0]||{};
+    if(M.skipIn)um("Sob o clima certo",{pre:tempo(M.skipIn[0]),t:2});if(M.power==="weather")for(const k of ["rain","sun"])um("Sob um clima",{pre:tempo(k)});
+    if(M.exige){um("Sem a condição");if(Q.cheio)um("Usuário ferido",{pre:hp("p1",.5)});}
+    if(M.focus)um("O rival acerta antes",{z:[golpe()],vz:200});if(M.vezes||M.naoRepete||M.espera)um("Usado quatro vezes",{t:4});
+    if(M.prot||M.protC||M.protB){const f=M.prot?.f||{},G=f.cat==="special"?golpe({cat:"esp"}):f.cat==="status"?mv("Growl","Normal","Status",0):f.prio?mv("Quick Attack","Normal","Physical",40):f.area?mv("Rock Slide","Rock","Physical",75):f.tipos?mv("Golpe de teste",f.tipos[0],"Physical",60):golpe({contato:1});um("O rival ataca",{z:[G],t:M.prot?1:2,pre:hp("p1",.6)});for(const g of [golpe({contato:1}),golpe({cat:"esp"}),mv("Growl","Normal","Status",0)])um("O rival ataca",{z:[g],pre:hp("p1",.6)});}
+    if(M.endure)um("Levando um golpe fatal",{z:[golpe({},250)],pre:S=>{S.S("p1").hp=20;}});if(M.breakScreens)um("O rival tem Reflect",{pre:S=>{S.b.sides.p2.field.reflect=5;}});
+    if(M.area)um("Em dupla",{dupla:1});if(M.follow||M.help)um("Em dupla",{dupla:1,z:[golpe()]});if(M.futuro)um("Três turnos depois",{t:4});if(M.recuo)um("Atacando");
+    if(M.tipo2)for(const t of LE.TIPOS)if(mult(M.tipo2,[t])!==1)um(`Contra ${t}`,{tz:[t]});
+    um("Dois turnos",{t:2});um("Luta comum",{z:[golpe()]});return L;
+  }
   function testa(tipo,d,o={}){
+    if(o.mec){let ult=null;const sem=d.sem??"";for(const c of cenasMec(o.mec,d))try{const a=roda(c,null,["Normal"],true,d,tipo),b=roda(c,null,["Normal"],false,{...d,sem},tipo);if(JSON.stringify(a)!==JSON.stringify(b))return {ok:true,cena:c.n,com:a,sem:b,novas:a.filter(x=>!b.includes(x))};ult=ult||{ok:false,cena:c.n,com:a,sem:b,novas:[]};}catch(e){ult={ok:false,erro:String(e.message||e),cena:c.n,com:[],sem:[],novas:[]};if(o.estrito)return ult;}return ult;}
     const eu=(o.tipos||[]).filter(Boolean).length?o.tipos.filter(Boolean):["Normal"],r=o.regra||null;let ult=null;
     // texto lido pela forma antiga ou Ability com regra pronta: tenta as cenas comuns
     const lista=r?cenas(r,tipo,d,eu):[...cenas({q:"entra",ef:[]},tipo,d,eu),...cenas({q:"lev",ef:[],f:{contato:1}},tipo,d,eu),...cenas({q:"ko",ef:[]},tipo,d,eu),...cenas({q:"fim",ef:[]},tipo,d,eu),...cenas({q:"",ef:[],se:{hpMax:1/3}},tipo,d,eu)];

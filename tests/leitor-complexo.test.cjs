@@ -231,7 +231,7 @@ const NAO=[
  "Não pode sofrer mudanças de atributos.",
  "Dá aos aliados imunidade a Ground.",
  "Quando um aliado é atingido, o usuário ganha +1 estágio de Defense.",
- "Troca os estágios do usuário com os do alvo."
+ "Guarda os estágios do usuário para a próxima batalha."
 ];
 const ab=text=>({name:"Teste X",text}),diz=t=>L.ler("ability",ab(t)).frases.flatMap(f=>f.diz).join(" ");
 test("frases complexas de Ability: entendidas e com efeito na luta",()=>{for(const t of AB){const r=L.ler("ability",ab(t));assert.ok(r.frases.every(f=>f.ok==="sim"),t+" → "+JSON.stringify(r.frases.map(f=>[f.ok,f.resto])));for(const regra of r.regras.length?r.regras:[null]){const p=P.testa("ability",ab(t),{regra,estrito:1});assert.ok(p?.ok,t+" → "+JSON.stringify(regra)+(p?.erro||""));}}});

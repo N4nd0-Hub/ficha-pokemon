@@ -276,6 +276,15 @@
     const CUSTO=/^(cnf|evade|Substitute|Belly Drum|Shed Tail|Clangorous Soul|Fillet Away|Struggle|Pain Split)$/;
     const api={HAB,forma,
       liga(c){CTX=c;},semTempo:b=>temNo(b,"semTempo"),
+      /* mexer nos estágios, no HP, no item e na Ability dos dois (textos do GM) */
+      mexe(h,x){
+        if(h.d.fainted&&x!=="dobra")return;
+        if(x==="troca")return ST["heart swap"](h);if(x==="inverte")return ST["topsy-turvy"](h);if(x==="trocaAb")return ST["skill swap"](h);
+        if(x==="passaNeg"){const n=h.a.stages.filter(z=>z.n<0);if(!n.length)return h.fail("não há estágios negativos");h.a.stages=h.a.stages.filter(z=>z.n>=0);h.d.stages=[...h.d.stages,...n.map(z=>({...z}))];marcaEst(h,h.s);marcaEst(h,h.t);return h.info(`${h.A.name} passou os estágios negativos para ${h.T.name}!`);}
+        if(x==="dobra"){const L=["atk","def","spa","spd","spe","acc","eva"].map(k=>[k,stageTotal(h.a,k)]).filter(z=>z[1]>0);if(!L.length)return h.fail("não há estágios positivos");L.forEach(([k,n])=>h.eu(k,Math.min(n,6-n)));return true;}
+        if(x==="trocaItem"){const a=itemOf(h.b,h.s),t=itemOf(h.b,h.t);if(!a&&!t)return h.fail("ninguém tem item");h.A.item=t?{...t}:null;h.T.item=a?{...a}:null;h.a.itemGone=false;h.d.itemGone=false;h.a.lock=null;h.d.lock=null;return h.info(`${h.A.name} trocou de item com ${h.T.name}!`);}
+        if(x==="divide"){if(h.T.raid||h.A.raid)return h.fail("o chefe é forte demais para isso");const m=Math.floor((h.a.hp+h.d.hp)/2);for(const [y,M,q] of [[h.s,h.A,h.a],[h.t,h.T,h.d]]){const v=Math.min(q.maxHp,m),d0=v-q.hp;q.hp=v;h.ev.push({k:d0>=0?"heal":"sdmg",side:y,mon:M.name,amount:Math.abs(d0),hp:v,src:"divisão de HP"});}return h.info(`${h.A.name} e ${h.T.name} dividiram o HP.`);}
+      },
       tem(b,s,g){const v=hab(b,s)?.[g];return typeof v==="function"?v(H(b,s,[],null)):v||false;},
       miraInim:k=>MIRA.has(k),baga,
       semContato:(b,s)=>key(abil(b,s).name)==="long reach"||!!hab(b,s)?.semContato,
