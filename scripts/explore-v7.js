@@ -277,7 +277,7 @@
     return x;
   }
   const lifeAttr=()=>{try{return typeof trainerAttributeValue==="function"?trainerAttributeValue("life"):Number(trainer().attributes?.life||50);}catch(e){return 50;}};
-  const maxHp=()=>Math.max(10,lifeAttr()||50);
+  const maxHp=()=>Math.max(10,Math.round((lifeAttr()||50)*(1-(window.hhFrost?.api?.corte?.(trainer().explore)||0))));
   const REGEN_MS=60*60*1000; // Vida toda em 1 hora real
   /* Modo Mestre (botão escondido no canto inferior direito, com senha):
      fica só neste navegador, não vai para o save da ficha. */
@@ -333,10 +333,11 @@
     setHp(before+gain);X().eatAt=Date.now();
     f.i.qty=Math.max(0,Number(f.i.qty||0)-1);
     const got=Math.round(hpNow()-before);
-    log(`Você comeu ${f.i.name}: +${got} Vida.`,"good");sfx("heal");save();hhFichaDepois();
+    if(FR?.dentro())FR.comeu();log(`Você comeu ${f.i.name}: +${got} Vida.`,"good");sfx("heal");save();hhFichaDepois();
     ui.camp=null;toast(`🍖 ${f.i.name}: +${got} Vida.`);render();
   }
   function sleep(id){
+    if(FR?.dentro()&&X().exp?.world){toast("Em Frostrine só dá para descansar na barraca, perto do fogo.");ui.camp=null;render();FR.menu();return;}
     if(coolLeft("restAt")){toast(`Você já descansou nesta hora. Próximo descanso em ${fmtTime(coolLeft("restAt"))}.`);return;}
     const o=restOptions().find(x=>x.id===id);if(!o)return;
     const before=hpNow();setHp(before+Math.ceil(maxHp()*o.pct/100));X().restAt=Date.now();
@@ -411,6 +412,7 @@
   function log(t,c="info"){const e=exp();if(!e)return;e.log.unshift({t,c});e.log=e.log.slice(0,30);}
   function endExpedition(msg){
     const e=X().exp;
+    if(e?.world&&W8()&&FR?.dentro()&&!gm.on)return FR.cai(msg);
     if(e?.world&&W8()){e.teamHp={};e.boss=null;ui.ev=null;ui.q=[];log(msg||"Você voltou para a cidade.","info");save();render();const c=W8().center[X().region];W8().enter(c[0],c[1],c[2],"up").then(()=>{if(msg)W8().say("",[msg]);});return e;}
     if(e?.group&&window.hhMesa?.joined())window.hhMesa.prpc("hh_exp_leave",{p_exp:e.group.id}).catch(()=>{});
     X().exp=null;save();
@@ -1049,6 +1051,7 @@
         <button type="button" class="ex7-btn" data-ex="gm-tod">${cond().t.ico} Hora: ${gm.tod?TOD[gm.tod].label:"relógio"}</button>
         ${e&&!e.world&&BOSSES[e.region]?.[e.area]?`<button type="button" class="ex7-btn" data-ex="gm-boss">👑 Chamar o chefe</button>`:""}
       </div>
+      ${e?.world&&FR?.dentro()?`<div class="ex7-gmacts"><button type="button" class="ex7-btn" data-ex="gm-fr" data-v="horda">❄ Chamar uma horda</button><button type="button" class="ex7-btn" data-ex="gm-fr" data-v="guardas">❄ Partir os 4 lacres</button><button type="button" class="ex7-btn" data-ex="gm-fr" data-v="lenha">❄ +10 de lenha e pano</button><button type="button" class="ex7-btn" data-ex="gm-fr" data-v="zera">❄ Zerar Frostrine</button></div>`:""}
       ${worldOn()&&ui.view==="world"?`<details class="w8-tp"><summary>Ir direto para um lugar</summary><div>${ORDER.filter(r=>W8().has(r)).map(r=>`<b>${esc(REGIONS[r].name)}</b>${W8().maps().filter(id=>W8().map(id).region===r&&!/-(casa|centro|loja)/.test(id)).map(id=>`<button type="button" class="ex7-btn" data-ex="wtp" data-v="${id}">${esc(W8().map(id).name)}</button>`).join("")}`).join("")}</div></details>`:""}
       <p class="ex7-hint">No mapa, clique numa região para viajar sem senha.</p>
       <div class="ex7-acts"><button type="button" class="ex7-btn ghost" data-ex="gm-off">Sair do Modo Mestre</button><button type="button" class="ex7-btn primary" data-ex="gm-close">Fechar</button></div></div></div>`;
@@ -1262,7 +1265,7 @@
   /* o baú de um é festa de todos: amigos por perto ganham um achado também */
   function shareFind(what){W8().near(14).forEach(o=>W8().tell("find",{m:W8().cur.id,w:what},o.id));}
   const placeName=o=>{const m=W8().maps().includes(o.map)&&W8().map(o.map);return !m?"":known(m.region)?m.name:"um lugar que você ainda não conhece";};
-  const mayGo=o=>{const m=W8().maps().includes(o.map)&&W8().map(o.map);if(!m)return "Não dá para chegar lá.";if(!known(m.region)&&!gm.on)return PT()?.isGm()?"Ligue o Modo Mestre (♛) para ir a uma região que você não abriu aqui.":"Você ainda não descobriu essa região.";if(m.fundo&&!knows("dive"))return "É debaixo d'água: você precisa de um Pokémon com Dive.";return true;};
+  const mayGo=o=>{const m=W8().maps().includes(o.map)&&W8().map(o.map);if(!m)return "Não dá para chegar lá.";if(FR?.preso()&&m.region!=="frostrine")return FR.fala();if(!known(m.region)&&!gm.on)return PT()?.isGm()?"Ligue o Modo Mestre (♛) para ir a uma região que você não abriu aqui.":"Você ainda não descobriu essa região.";if(m.fundo&&!knows("dive"))return "É debaixo d'água: você precisa de um Pokémon com Dive.";return true;};
   async function goTo(id){const o=(W8().peers||[]).find(q=>q.id===id);if(!o){toast("Seu amigo saiu do mapa.");return;}const k=mayGo(o);if(k!==true){toast(k);return;}ui.wgroup=false;W8().stop();render();ui.busy=true;await window.hhEncFx?.cover("tech");const m=W8().map(o.map);if(m.region!==X().region)goRegion(m.region);const at=[[-1,0,"right"],[1,0,"left"],[0,1,"up"],[0,-1,"down"]].map(([a,b2,d])=>[o.x+a,o.y+b2,d]).find(([x,y])=>{const k=y*m.w+x;return x>=0&&y>=0&&x<m.w&&y<m.h&&m.reachS[k]&&!!m.wet[k]===!!m.wet[o.y*m.w+o.x]&&!m.warps.has(k)&&m.lvl[k]===m.lvl[o.y*m.w+o.x];})||[o.x,o.y,o.dir];await W8().enter(o.map,...at,{now:1});ui.busy=false;await reveal();}
   const pend={},seenG=new Set();let findAt=0;
   /* tudo que dá para dar de presente: Bolsa e Inventário de Viagem */
@@ -1318,7 +1321,7 @@
     say(p,o){W8().call(`<b>${esc(o.name)}</b>: ${esc(String(p.s||"").slice(0,70))}`,"",null,7000);}
   };
   /* treinadores, Pokéstops, raids e a Equipe Balance (explore-life-v8.js) */
-  const LCTX={ui,X,wst,save,render,renderAll:()=>renderAll(),trainer,team,teamState,teamAvg,region,regions:REGIONS,area,exp,cond,known,mayGo,goTo,goRegion,gm,hpNow,setHp,paintHp,giveItem,takeOne,giftable,rollLoot,itemName,showGot,openCapture,log,toast,sfx,cover,reveal,endExpedition,spotLeft,spotUse,fmtTime,esc,chip,TS,okLook,myLook,myName,body,root,scene:()=>sceneOf({}),blocked:()=>HOOKS.blocked(),fato:e=>{try{MIS?.ev(e);CID?.ev(e);}catch(err){console.error(err);}}};
+  const LCTX={maxHp,ui,X,wst,save,render,renderAll:()=>renderAll(),trainer,team,teamState,teamAvg,region,regions:REGIONS,area,exp,cond,known,mayGo,goTo,goRegion,gm,hpNow,setHp,paintHp,giveItem,takeOne,giftable,rollLoot,itemName,showGot,openCapture,log,toast,sfx,cover,reveal,endExpedition,spotLeft,spotUse,fmtTime,esc,chip,TS,okLook,myLook,myName,body,root,scene:()=>sceneOf({}),blocked:()=>HOOKS.blocked(),fato:e=>{try{MIS?.ev(e);CID?.ev(e);FR?.ev(e);}catch(err){console.error(err);}}};
   const LIFE=window.hhExploreLife?.(LCTX)||null,COL=LIFE&&window.hhColiseu?.({...LCTX,fight:LIFE.fight})||null;PEER.duel=(p,o)=>COL?.peer(p,o);
   /* Ginásios (ginasio-v8.js) */
   const GIN=LIFE&&window.hhGinasio?.({...LCTX,fight:LIFE.fight})||null;
@@ -1331,13 +1334,14 @@
   const PORY=window.hhPory?.({ui,X,save,render,renderAll:()=>renderAll(),trainer,exp,invItems,itemSprite,catalog:CATALOG,pImg,dexOf,esc,sfx,blocked:()=>HOOKS.blocked()})||null;
   /* Fly e Extreme Speed (viagem-v8.js) */
   const CID=window.hhCidades?.({...LCTX,tipoNome:TYPE_PT,tem:s=>isBag(s)?bagQuantity(s):invItems().filter(i=>i.apiName===s).reduce((a,i)=>a+Number(i.qty||0),0)})||null;
-  const VIAG=window.hhViagem?.({...LCTX,knows,maps:MAPS,mapOf,order:ORDER,px,keepPos})||null;PEER.viaj=(p,o)=>VIAG?.peer(p,o);
+  const FR=window.hhFrost?.({...LCTX,life:LIFE})||null;PEER.fr=(p,o)=>FR?.peer(p,o);
+  const VIAG=window.hhViagem?.({...LCTX,known:r=>known(r)&&(!FR?.preso()||r==="frostrine"),knows,maps:MAPS,mapOf,order:ORDER,px,keepPos})||null;PEER.viaj=(p,o)=>VIAG?.peer(p,o);
   PEER.raid=(p,o)=>LIFE?.peer(p,o);PEER.rob=(p,o)=>LIFE?.robbed(p,o);PEER.help=(p,o)=>LIFE?.help(p,o);
   const HOOKS={
     ghost:()=>!!PT()?.hidden,gm:()=>gm.on||(!!PT()?.isGm()&&!mesaOn()),
     open:()=>ui.view==="world"&&(!root.hidden||!!ui.fighting),fighting:()=>!!ui.fighting,life:()=>Math.round(100*hpNow()/maxHp()),
     surfer:()=>knows("surf"),used:(m,t,x,y)=>LIFE?.used(m,t)??spotLeft(t,m,x,y)>0,mayGo,
-    people:m=>[...(LIFE?.people(m)||[]),...(MIS?.people(m)||[]),...(CID?.people(m)||[])],talk:n=>!!MIS?.talk(n)||!!CID?.talk(n)||!!GIN?.talk(n)||!!CC?.talk(n)||!!COL?.talk(n)||!!LIFE?.talk(n),tick:(dt,m)=>{LIFE?.tick(dt,m);MIS?.tick(dt,m);CID?.tick(dt,m);},use:(m,x,y,a)=>!!CID?.use(m,x,y,a),hint:(m,x,y,a)=>CID?.hint(m,x,y,a)||LIFE?.hint(a)||COL?.hint(a)||CC?.hint(a)||PORY?.hint(a)||"",ents:(E,q,m)=>{LIFE?.ents(E,q,m);GIN?.ents(E,q,m);MIS?.ents(E,q,m);CID?.ents(E,q,m);PORY?.ents(E,q,m);},
+    people:m=>[...(LIFE?.people(m)||[]),...(MIS?.people(m)||[]),...(CID?.people(m)||[])],talk:n=>!!MIS?.talk(n)||!!CID?.talk(n)||!!GIN?.talk(n)||!!CC?.talk(n)||!!COL?.talk(n)||!!LIFE?.talk(n),tick:(dt,m)=>{LIFE?.tick(dt,m);MIS?.tick(dt,m);CID?.tick(dt,m);FR?.tick(dt,m);},barra:(m,w)=>!!FR?.barra(m,w),use:(m,x,y,a)=>!!CID?.use(m,x,y,a)||!!FR?.use(m,x,y,a),hint:(m,x,y,a)=>CID?.hint(m,x,y,a)||FR?.hint(m,x,y,a)||LIFE?.hint(a)||COL?.hint(a)||CC?.hint(a)||PORY?.hint(a)||"",ents:(E,q,m)=>{LIFE?.ents(E,q,m);GIN?.ents(E,q,m);MIS?.ents(E,q,m);CID?.ents(E,q,m);FR?.ents(E,q,m);PORY?.ents(E,q,m);},
     lost(o){toast(o?`Você perdeu ${o.name} de vista.`:"");},
     /* perto da água: pescar, surfar e mergulhar */
     water(m,{surf,dive:dv,fish}){
@@ -1368,7 +1372,7 @@
     cond,look:()=>myLook(),name:myName,npcName:n=>CID?.name(n)||MIS?.name(n)||GIN?.name(n)||COL?.name(n)||CC?.name(n)||LIFE?.name(n)||NAMES[n.id]||"",known,
     follow(){const p=teamState().find(x=>!x.fainted)?.p;if(!p)return null;const id=dexOf(p);const S="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/",own=pImg(p),alt=/mega|gmax|alola|galar|hisui|paldea/i.test(p.name||"");
       const u=[];if(id&&!alt){if(id<=807)u.push(`${S}versions/generation-vii/icons/${id}.png`);if(id<=905)u.push(`${S}versions/generation-viii/icons/${id}.png`);u.push(`${S}${p.shiny?"shiny/":""}${id}.png`);}if(own)u.push(own);return u.length?{key:`${p.id}|${id}|${own.slice(-40)}`,urls:u,id:alt?0:id,shiny:!!p.shiny,vira:!!window.hhBicho?.virado(p.name,p.speciesName,p.apiData?.speciesName)}:null;},
-    onMap(m){if(m.region!==X().region)goRegion(m.region);const e=wexp(m);if(m.area)e.log=[{t:`Você entrou em ${m.name}.`,c:"info"}];e.boss=null;keepPos(true);loadBoss(m);W8().follow();paintWorld();LIFE?.onMap(m);PORY?.onMap();MIS?.le();CID?.onMap(m);},
+    onMap(m){if(m.region!==X().region)goRegion(m.region);const e=wexp(m);if(m.area)e.log=[{t:`Você entrou em ${m.name}.`,c:"info"}];e.boss=null;keepPos(true);loadBoss(m);W8().follow();paintWorld();LIFE?.onMap(m);PORY?.onMap();MIS?.le();CID?.onMap(m);FR?.onMap(m);},
     seen:m=>{const w=wst();return w.seen[m.id]=w.seen[m.id]||{};},
     onSeen(m,p){paintWorld();const k=`${m.region}:${m.area}`,w=wst();if(p>=.7&&m.boss&&BOSSES[m.region]?.[m.area]&&!w.woke[k]&&!bossAsleep({region:m.region,area:m.area})){w.woke[k]=1;save();sfx("encounter");W8().say("",[`O chão tremeu… O chefe de ${m.name} acordou!`]);}},
     boss(m){const k=`${m.region}:${m.area}`;if(!m.boss||!wst().woke[k]||bossAsleep({region:m.region,area:m.area}))return null;return bosses[k]||{};},
@@ -1379,7 +1383,7 @@
     onStep(m,x,y,tall,ice,surf){
       const e=exp();if(!e)return;e.steps++;keepPos();window.hhItensUso?.passo();
       if(window.hhLife?.passoVale(m,x,y)&&++eggN>=6){eggN=0;try{for(const q of window.hhLife?.onStep(team(),1,weatherNow())||[]){if(q.kind==="egg-ready")toast("A creche mandou avisar: apareceu um ovo!");if(q.kind==="hatch"){(ui.q=ui.q||[]).push({kind:"hatch",egg:q.egg});render();return "stop";}}}catch(err){console.error(err);}}
-      if(CID?.onStep(m,x,y)==="stop"||LIFE?.onStep(m,surf)==="stop")return "stop";
+      if(CID?.onStep(m,x,y)==="stop"||FR?.onStep(m,x,y,tall,surf)==="stop"||LIFE?.onStep(m,surf)==="stop")return "stop";
       if(!tall)return;since++;
       if(++lifeN>=(surf?8:4)){lifeN=0;setHp(hpNow()-(surf?1:costOf(tall)));paintHp();if(hpNow()<1){endExpedition("Você desmaiou de cansaço. Quando acordou, já estava no Centro Pokémon.");return "stop";}}
       const C=cond(),h=(C.w.hazard||0)+(C.t.hazard||0);
@@ -1393,8 +1397,7 @@
       if(t==="mural"){COL?.mural();return;}
       if(CC?.act(t))return;
       if(t==="raid"){LIFE?.openRaid(m);return;}
-      if(t==="throne"){W8().say("",["O trono é feito de gelo. Mas o assento está morno.","Você tem a sensação de que alguém acabou de levantar."]);sfx("error");return;}
-      if(t==="dive"){W8().say("",["Quer mergulhar até os Recifes Profundos?"],v=>{if(v==="yes")W8().enter("ner-recifes",36,4,"down");},[["yes","Mergulhar"],["no","Agora não"]]);return;}
+            if(t==="dive"){W8().say("",["Quer mergulhar até os Recifes Profundos?"],v=>{if(v==="yes")W8().enter("ner-recifes",36,4,"down");},[["yes","Mergulhar"],["no","Agora não"]]);return;}
       if(t==="spring"){const l=spotLeft(t,m,m.id,0);if(l){W8().say("",[`A água está parada. Ela volta a brilhar em ${fmtTime(l)}.`]);return;}spotUse(t,m,m.id,0);await special({special:"spring"});return;}
       if(t==="chest"){if(spotLeft(t,m,x,y)){W8().say("",["O baú está vazio."]);return;}spotUse(t,m,x,y);await special({special:"chest"});return;}
       if(t==="clam"){const a=m.acts.get(y*m.w+x);x=a.x;if(spotLeft(t,m,x,y)){W8().say("",["A ostra está fechada. Ela faz uma pérola por dia."]);return;}spotUse(t,m,x,y);await special({special:"clam"});return;}
@@ -1478,6 +1481,7 @@
     if(a.startsWith("raid-")&&LIFE?.click(a))return;
     if(a.startsWith("gin-")){GIN?.click(a,b.dataset.v);return;}
     if(a.startsWith("col-")){COL?.click(a,b.dataset.v);return;}
+    if(a==="gm-fr"&&gm.on&&FR){ui.gm=false;render();if(v==="horda")FR.horda();else if(v==="guardas")FR.guardas();else if(v==="zera")FR.zera();else{const f=FR._.est();f.lenha=Math.min(99,f.lenha+10);f.pano=Math.min(99,f.pano+10);save();}return;}
     if(/^gm-(rob|raid|life)$/.test(a)&&gm.on){ui.gm=false;render();LIFE?.[{"gm-rob":"gmRob","gm-raid":"gmRaid","gm-life":"gmReset"}[a]]();return;}
     if(a==="wmap"){W8().stop();keepPos(true);ui.view="map";ui.mapSel=null;sfx("page");render();return;}
     if(a==="wmini"){W8().toggleMini();b.setAttribute("aria-pressed",W8().miniOn());W8().focus();return;}
@@ -1522,7 +1526,7 @@
     else if(a==="gm-wx"){const x=X();x.wx=x.wx||{};const ks=Object.keys(WEATHER);const cur=weatherNow();x.wx[x.region]={kind:ks[(ks.indexOf(cur)+1)%ks.length],until:Date.now()+2*60*60*1000};save();render();}
     else if(a==="gm-tod"){const o=["","day","dusk","night"];gm.tod=o[(o.indexOf(gm.tod||"")+1)%o.length];gmSave();render();}
     else if(a==="gm-boss"){const e2=exp();if(e2){e2.tiles.forEach(t=>{t.seen=true;if(!t.start)t.done=true;});const x=X();if(x.bosses)delete x.bosses[bossKey(e2)];e2.boss=null;ui.gm=false;checkBoss();render();}}
-    else if(a==="camp"){if(ui.ev&&ui.ev.kind!=="item"&&ui.ev.kind!=="money"&&ui.ev.kind!=="hazard"&&ui.ev.kind!=="spring"){toast("Resolva o encontro antes de acampar.");return;}ui.ev=null;ui.camp=v;render();}
+    else if(a==="camp"){if(ui.ev&&ui.ev.kind!=="item"&&ui.ev.kind!=="money"&&ui.ev.kind!=="hazard"&&ui.ev.kind!=="spring"){toast("Resolva o encontro antes de acampar.");return;}ui.ev=null;if(v!=="eat"&&FR?.dentro()&&exp()?.world){FR.menu();return;}ui.camp=v;render();}
     else if(a==="camp-close"){ui.camp=null;render();}
     else if(a==="eat")eat(v);
     else if(a==="sleep")sleep(v);
@@ -1583,6 +1587,6 @@
   /* Modo Mestre compartilhado com a Mochila (Baú do Mestre) */
   window.hhGm={isOn:()=>!!gm.on,async unlock(pwd){let h="";try{h=await sha("hh-gm:"+pwd);}catch(e){}if(h!==GM_HASH)return false;gm.on=true;gmSave();try{render();}catch(e){}return true;},lock(){gm.on=false;gmSave();}};
   /* Escape Rope */
-  function corda(){if(root.hidden||!exp()?.world||!W8()?.cur||window.hhSitio?.on)return "Use na Aventura, andando pelo mapa.";if(ui.ev||ui.cap||ui.busy||ui.fighting)return "Resolva o encontro antes.";const c=W8().center[X().region];if(!c)return "Esta região não tem cidade para voltar.";W8().stop();W8().enter(c[0],c[1],c[2],"up");log("A Escape Rope trouxe você de volta para a cidade.","info");save();return true;}
-  window.hhExplore={corda,premio:(s,n)=>giveItem(s,n),look:()=>myLook(),async presente(foe,nota){const L=new Set(state.pokemon.map(p=>p.id)),was=state.currentId,p=await register(foe,"premier-ball",null,"",nota);if(p)return p;state.pokemon=state.pokemon.filter(q=>L.has(q.id));state.currentId=was;const c=state.pokemon.find(q=>q.id===was);if(c)current=c;try{saveState();renderAll();}catch(e){}return null;},tireFish,fishVida,restore({vida=0,team:tm=false}={}){if(vida)setHp(hpNow()+Math.ceil(maxHp()*vida));if(tm&&X().exp)X().exp.teamHp={};paintHp();save();},fato:e=>LCTX.fato(e),open,close,accept,REGIONS,hpNow,maxHp,get state(){return X();}};
+  function corda(){if(root.hidden||!exp()?.world||!W8()?.cur||window.hhSitio?.on)return "Use na Aventura, andando pelo mapa.";if(ui.ev||ui.cap||ui.busy||ui.fighting)return "Resolva o encontro antes.";if(FR?.preso())return "A corda desaparece na névoa e volta cortada.";const c=W8().center[X().region];if(!c)return "Esta região não tem cidade para voltar.";W8().stop();W8().enter(c[0],c[1],c[2],"up");log("A Escape Rope trouxe você de volta para a cidade.","info");save();return true;}
+  window.hhExplore={corda,premio:(s,n)=>giveItem(s,n),look:()=>myLook(),async presente(foe,nota){const L=new Set(state.pokemon.map(p=>p.id)),was=state.currentId,p=await register(foe,"premier-ball",null,"",nota);if(p)return p;state.pokemon=state.pokemon.filter(q=>L.has(q.id));state.currentId=was;const c=state.pokemon.find(q=>q.id===was);if(c)current=c;try{saveState();renderAll();}catch(e){}return null;},tireFish,fishVida,restore({vida=0,team:tm=false}={}){if(vida)setHp(hpNow()+Math.ceil(maxHp()*vida));if(tm&&X().exp)X().exp.teamHp={};paintHp();save();},fato:e=>LCTX.fato(e),frost:v=>FR?.ordem(v)||"",open,close,accept,REGIONS,hpNow,maxHp,get state(){return X();}};
 })();

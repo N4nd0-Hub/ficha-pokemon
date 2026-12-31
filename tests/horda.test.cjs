@@ -19,6 +19,7 @@ test("com dois do meu lado, os dois agem; o reserva entra no lugar de quem cai",
   e.submit(b,"p1",{kind:"move",idx:0,target:"p2"});e.submit(b,"p1b",{kind:"move",idx:0,target:"p2c"});for(const x of vivos(b,"p2"))e.submit(b,x,{kind:"move",idx:0,target:"p1"});e.resolve(b);
   assert.equal(b.phase,"switch");assert.deepEqual(e.benchOf(b,"p1"),[2]);e.submit(b,"p1",{kind:"switch",idx:2});e.resolve(b);assert.equal(e.activeMon(b,"p1").name,"A2");assert.equal(b.phase,"choose");
 });
+test("a tela consegue ler as seis posições, mesmo com um Pokémon só no time",()=>{for(const n of [2,3,4])for(const me of [1,2]){const {e,b}=luta(n,me);for(const x of POS)assert.doesNotThrow(()=>e.view(b,x),x);}});
 test("300 hordas ao acaso terminam sem travar",()=>{
   for(let q=0;q<300;q++){const {e,b}=luta(2+q%3,1+q%4,1+q%2,60+q%80);let r=q+1;const rd=n=>(r=(r*48271)%2147483647)%n;let k=0;
     for(;k<400&&b.phase!=="end";k++){for(const x of vivos(b,"p1").concat(vivos(b,"p2"))){const sd=b.sides[x];if(b.phase==="switch"){if(sd.needSwitch){const B=e.benchOf(b,x);e.submit(b,x,{kind:"switch",idx:B[rd(B.length)]});}continue;}if(sd.team[sd.active].fainted)continue;const F=vivos(b,x.startsWith("p1")?"p2":"p1");e.submit(b,x,{kind:"move",idx:rd(x.startsWith("p1")?4:2),target:F[rd(F.length)]});}e.resolve(b);}

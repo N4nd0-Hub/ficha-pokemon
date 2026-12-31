@@ -128,7 +128,7 @@
     b.obj("feno",49,46).obj("feno",50,46).obj("feno",49,47).obj("sacos",22,61).obj("carroca",49,49).row("cerca",40,46,4).row("cerca",15,62,3);
     b.scatter(["tree0","tree1"],0,14,72,70,{dx:3,dy:2,p:.62,test:(x,y)=>x<7||x>63||y>80}).scatter(PINES,0,0,72,14,{dx:2,dy:2,p:.6}).scatter(["tree1","rock1","bush0"],8,18,56,62,{dx:5,dy:4,p:.28}).decor(["fl0","fl1","fl2","fl3"],110);
     b.sign(39,18,["Norte: Passo Gelado","Quem subir, suba agasalhado."]).sign(39,83,"Altamuralha, ao sul");
-    b.warp(35,87,3,1,"altamuralha",57,2,"down").warp(35,0,3,1,"frost-encostas",37,84,"up",{need:"frostrine"});
+    b.warp(35,87,3,1,"altamuralha",57,2,"down").warp(35,0,3,1,"frost-encostas",57,128,"up",{need:"frostrine",same:1});
     b.npc("guarda",33,16,["Daqui para cima é Frostrine.","O frio lá não é normal. As pessoas contam coisas."],{face:"right"}).npc("moca",40,42,["Se você ficar bem quieto, dá para ouvir o vento assobiar uma música."],{walk:3}).npc("caseiro",24,62,["Vim de Frostrine faz vinte anos. Não volto nem amarrado.","Tem noite que ainda sonho com aquele castelo."]).npc("menino",32,70,["Minha pipa foi parar lá em cima do moinho!"],{walk:2});
     return b.done();
   };

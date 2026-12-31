@@ -29,7 +29,15 @@
     oi:["Você atravessou a nave inteira sem olhar para trás. Bom sinal.","Sebastian. Esta arena é minha, e esta gente veio ver se você aguenta."],
     volta:["De novo aqui. Achei que você tinha aprendido.","Na primeira vez eu segurei o peso. Hoje a montanha desce."],
     vence:["Hm. Faz tempo que ninguém me tira do lugar.","Guarde esse barulho na memória. É por você que estão gritando."],venceI:["…Nem uma avalanche. Impressionante.","Você venceu o meu Implacável. Esta areia não vai esquecer o seu nome."],
-    perde:["Pedra não tem pressa. Volte quando você também não tiver."],perdeI:["Caiu de pé, pelo menos. Levante e volte."]}};
+    perde:["Pedra não tem pressa. Volte quando você também não tiver."],perdeI:["Caiu de pé, pelo menos. Levante e volte."]},
+  /* Frostrine: quem ela é ainda não foi dito. Nome, arte e falas são provisórios até o Mestre decidir */
+  nevasca:{n:"A Rainha sem Nome",t:"Senhora do Castelo de Frostrine",ty:"Ice",cena:"night",mapa:"frost-trono",ate:42,pre:16800,a:"a",cor:["#7cc4f0","#4a7cb8","#eaf6ff","#1c2748"],
+    um:[["mismagius",38,"Levitate","","special","shadow-ball,mystical-fire,will-o-wisp,power-gem"],["abomasnow",39,"Snow Warning","","tank","blizzard,wood-hammer,ice-shard,aurora-veil"],["weavile",40,"Pressure","","speedy","icicle-crash,night-slash,ice-shard,swords-dance"],["dusknoir",40,"Pressure","","tank","shadow-punch,ice-punch,will-o-wisp,shadow-sneak"],["frosmoth",41,"Ice Scales","","special","ice-beam,bug-buzz,quiver-dance,giga-drain"],["froslass",42,"Cursed Body","Sitrus Berry","speedy","ice-beam,shadow-ball,destiny-bond,thunderbolt"]],
+    imp:[["ninetales-alola",-1,"Snow Warning","Light Clay","speedy","blizzard,moonblast,aurora-veil,encore"],["weavile",0,"Pressure","Life Orb","speedy","triple-axel,knock-off,ice-shard,swords-dance"],["chandelure",0,"Flash Fire","Choice Scarf","special","shadow-ball,fire-blast,energy-ball,trick"],["baxcalibur",0,"Thermal Exchange","Loaded Dice","bruiser","icicle-spear,glaive-rush,earthquake,dragon-dance"],["frosmoth",1,"Ice Scales","Leftovers","special","ice-beam,bug-buzz,quiver-dance,giga-drain"],["froslass",2,"Cursed Body","Focus Sash","speedy","ice-beam,shadow-ball,destiny-bond,spikes"]],
+    oi:["Você atravessou a neve, a horda e os meus quatro.","Todos que entram querem ir embora. Ninguém pergunta por que eu fico."],
+    volta:["De novo. O frio não ensinou nada a você?","Desta vez eu não vou fingir que o inverno tem fim."],
+    vence:["…Faz muito tempo que nada derrete aqui.","Eu não seguro mais a névoa sozinha. Mas ela ainda escuta alguém."],venceI:["Nem o inverno inteiro bastou.","Guarde este silêncio. É a única coisa que eu tenho para dar."],
+    perde:["O gelo guarda. Volte quando estiver pronto para ser guardado, ou para lutar melhor."],perdeI:["Durma. A neve cobre tudo."]}};
   /* nível-base do Implacável: fica entre a média e o mais forte da Equipe, de 65 a 100 */
   const base=niv=>{const n=niv.map(Number).filter(v=>v>0);if(!n.length)return 65;const m=n.reduce((a,b)=>a+b,0)/n.length;return Math.max(65,Math.min(100,Math.round((m+Math.max(...n))/2)+1));};
   const time=(k,modo,niv)=>{const b=base(niv);return L[k][modo].map(([sp,lv,ab,it,es,mv])=>({sp,ab,it,es,mv:mv.split(","),lv:modo==="um"?lv:Math.max(65,Math.min(100,b+lv))}));};
@@ -52,17 +60,17 @@
       if(v.st||!c.team().length)return;v.st="chama";v.erro=0;c.render();const foes=await chama(v.k,v.modo);if(ui.gin!==v)return;
       if(!foes){v.st="";v.erro=1;c.render();return;}
       const l=L[v.k];mod(null);
-      await c.fight({foe:foes[0],foes,trainer:`Líder ${l.n}`,look:v.k,scene:l.cena,teamHp:{},keep:1,weather:"",ia:v.modo==="imp"?4:2},"versus",res=>fim(v,foes,res));
+      await c.fight({foe:foes[0],foes,trainer:v.k==="nevasca"?l.n:`Líder ${l.n}`,look:v.k,scene:l.cena,teamHp:{},keep:1,weather:"",ia:v.modo==="imp"?4:2},"versus",res=>fim(v,foes,res));
     }
     function fim(v,foes,res){
       const l=L[v.k],s=st(v.k),I=v.modo==="imp";c.render();
-      if(!res.won){W().say(l.n,[...(I?l.perdeI:l.perde),"Seu time voltou inteiro. Tente de novo quando quiser."]);return;}
-      const nova=!s[v.modo],F=[];s[v.modo]=s[v.modo]||Date.now();s["n"+v.modo]=Number(s["n"+v.modo]||0)+1;if(nova)s["eq"+v.modo]=c.team().map(p=>String(p.name||"").slice(0,24));
+      if(!res.won){W().say(l.n,[...(I?l.perdeI:l.perde),v.k==="nevasca"?"Seu time está como entrou. Tente de novo quando quiser.":"Seu time voltou inteiro. Tente de novo quando quiser."]);return;}
+      const nova=!s[v.modo],F=[];c.fato?.({k:"lider",gin:v.k});s[v.modo]=s[v.modo]||Date.now();s["n"+v.modo]=Number(s["n"+v.modo]||0)+1;if(nova)s["eq"+v.modo]=c.team().map(p=>String(p.name||"").slice(0,24));
       F.push(...(I?l.venceI:l.vence));
       if(nova||I&&s.dia!==dia()){const pay=premio(v.k,v.modo,Math.max(...foes.map(f=>f.level)))*(window.hhItensUso?.dinheiro(1,c.team())||1),t=c.trainer(),got=[];t.money=Number(t.money||0)+pay;s.dia=dia();for(let i=0;i<(I?3:1);i++){const q=c.rollLoot("boss",[l.ty]);if(q.slug){c.giveItem(q.slug,q.n);got.push(`${c.itemName(q.slug)} ×${q.n}`);}}F.push(`Você ganhou ${br(pay)}${got.length?` e ${got.join(", ")}`:""}.`);}
       else F.push("O prêmio do Implacável é um por dia. Hoje valeu pela batalha.");
       if(nova&&!I)F.push("O modo Implacável foi liberado!");
-      c.log(`Você venceu ${l.a} Líder ${l.n}${I?" no modo Implacável":""}.`,"good");save();c.renderAll();c.render();sfx("level");W().say(l.n,F);
+      c.log(`Você venceu ${v.k==="nevasca"?l.n:`${l.a} Líder ${l.n}`}${I?" no modo Implacável":""}.`,"good");save();c.renderAll();c.render();sfx("level");W().say(l.n,F);
     }
     function modal(){
       const v=ui.gin;if(!v)return "";const l=L[v.k],s=st(v.k),b=base(niveis()),P=root.hhPainel,src=root.hhTreinador?.src(v.k,"frente")||"",oc=v.st==="chama";

@@ -123,7 +123,7 @@
           const sd=b.sides[k];sd.slot=0;
           const sb=Object.create(sd);
           // desejos e substituto deixado são de cada posição, não do time
-          Object.assign(sb,{active:1,needSwitch:false,pending:null,slot:1,empty:sd.team.length<2,wish:null,wishOk:0,healWish:false,passSub:0});
+          Object.assign(sb,{active:Math.min(1,sd.team.length-1),needSwitch:false,pending:null,slot:1,empty:sd.team.length<2,wish:null,wishOk:0,healWish:false,passSub:0});
           if(horda&&k==="p1"&&slots!==2)sb.empty=true;
           b.sides[k+"b"]=sb;b.teams[k+"b"]=b.teams[k];
           if(horda&&k==="p2")for(const [q,n] of [["c",2],["d",3]]){const sx=Object.create(sd);Object.assign(sx,{active:Math.min(n,sd.team.length-1),needSwitch:false,pending:null,slot:n,empty:sd.team.length<=n,wish:null,wishOk:0,healWish:false,passSub:0});b.sides[k+q]=sx;b.teams[k+q]=b.teams[k];}
