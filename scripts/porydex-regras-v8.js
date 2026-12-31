@@ -7,7 +7,7 @@
 (function(root){
   "use strict";
   const TOTAL=1025,nk=s=>String(s==null?"":s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-  const chaveGm=s=>s.classification==="fakemon"&&!s.megaOnly?"g"+String(s.gmId||s.id).replace(/^gm-/,"").slice(0,8):Number(s.dex)>0?String(Number(s.dex)):"g"+String(s.gmId||s.id).replace(/^gm-/,"").slice(0,8);
+  const chaveGm=s=>s.classification==="fakemon"&&!s.megaOnly?"g"+String(s.gmId||s.id).replace(/^gm-/,"").slice(0,8):Number(s.dex)>0?(root.hhFormas?.porId.has(Number(s.dex))?"f":"")+Number(s.dex):"g"+String(s.gmId||s.id).replace(/^gm-/,"").slice(0,8);
   /* índices da lista oficial [[id, nome, número, padrão, tipos]] */
   function indice(L=[]){const id={},nome={};for(const [i,n,d,def] of L){id[i]=d;if(!(n in nome)||def)nome[n]=d;if(def){const b=n.split("-")[0];if(!(b in nome))nome[b]=d;}}return {id,nome};}
   /* de um Pokémon de batalha, selvagem ou ficha para a chave; "" quando não dá para saber */

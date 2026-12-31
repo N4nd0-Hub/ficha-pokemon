@@ -389,6 +389,10 @@
   function matches(p,species) {
     if (!species || !p) return false;
     var api = p.apiData || {};
+    /* Forma regional (Ninetales Alola) é outro Pokémon: não recebe as Megas da comum */
+    var forma = window.hhFormas && window.hhFormas.de(p);
+    if (forma && window.hhFormas.REG.test(forma.api) && species.classification!=='fakemon')
+      return Number(species.dex)===forma.id || key(species.slug)===key(forma.api) || key(species.name)===key(forma.api);
     var currentKeys = [p.name,api.speciesName,api.pokemonName,api.integratedSpeciesId,api.gmCatalogId]
       .map(key).filter(Boolean);
     var currentDex = Number(p.dex || api.pokemonId || 0);
@@ -430,7 +434,9 @@
     var changed=false;
     (state.pokemon||[]).forEach(function(p){
       try{
-        var sp=catalog.find(function(s){return matches(p,s);});
+        /* outras formas (Rotom Heat): a Mega feita para a própria forma vem antes da da espécie */
+        var fm=window.hhFormas && window.hhFormas.de(p), todos=catalog.filter(function(s){return matches(p,s);});
+        var sp=(fm && todos.find(function(s){return Number(s.dex)===fm.id;})) || todos[0];
         if(!sp || !sp.forms.some(function(f){return f.formType==='mega';})) return;
         var ids=function(){return ((((p.gimmicks||{}).mega||{}).customForms)||[]).map(function(f){return f.id;}).join();};
         var before=ids();megasInto(p,sp);if(ids()!==before) changed=true;

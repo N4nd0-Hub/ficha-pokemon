@@ -80,7 +80,7 @@
   }
 
   /* ---------- entradas ---------- */
-  const extras=()=>cat().map(s=>{const k=R.chaveGm(s),of=s.megaOnly?tem.get(k):null;return {k,uid:s.gmId,s,num:s.dex,nome:of?.nome||s.name,tipos:s.types.length?s.types:of?.tipos||[],img:s.image?.dataUrl||of?.img||"",cl:s.megaOnly?"mega":s.classification==="fakemon"?"fakemon":"rework"};});
+  const extras=()=>cat().map(s=>{const k=R.chaveGm(s),of=s.megaOnly?tem.get(k):null;return {k,uid:s.gmId,s,num:of?.num||s.dex,nome:of?.nome||s.name,tipos:s.types.length?s.types:of?.tipos||[],img:s.image?.dataUrl||of?.img||"",cl:s.megaOnly?"mega":s.classification==="fakemon"?"fakemon":"rework"};});
   const passa=e=>{const v=visto(e.k),q=R.nk(ui.q);if(ui.st==="v"&&!v||ui.st==="c"&&!capt(e.k)||ui.st==="n"&&reg().v.includes(e.k))return false;if(ui.aba==="ext"&&ui.cl&&!ui.q&&e.cl!==ui.cl)return false;if((ui.tipo||q)&&!v)return !!q&&/^\d+$/.test(q)&&String(e.num)===String(+q);if(ui.tipo&&!e.tipos.includes(ui.tipo))return false;return !q||R.nk(e.nome).includes(q)||String(e.num)===String(+q);};
   /* Elysius: os fakemons, na mesma grade das outras regiões */
   const ELY=()=>GENS[ui.gen][0]==="Elysius"&&!ui.q;
