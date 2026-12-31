@@ -1375,7 +1375,7 @@
           if(subAbsorb(b,s,move,a,events)){total+=0;continue;}
           if(fx.falseSwipe&&a>=tS.hp)a=Math.max(0,tS.hp-1);
           h.amount=a;lost+=Math.min(a,tS.hp);tS.hp=Math.max(0,tS.hp-a);h.hp=tS.hp;total+=a;
-          events.push(h);last=h;
+          events.push(h);last=h;if(a>0)X.acerto(b,s,tSide,move);
           if(tS.hp<=0)break;
         }
         const done=last?last.hitNo:0;
@@ -2120,7 +2120,7 @@
 
     /* dano de um golpe sem passar pelo resto do turno (Future Sight, tombo do Jump Kick) */
     function dano(b,s,move){const h={},o={crit:false,critKind:"",power:Number(move.power)||60,hits:1};return Math.max(1,b.damage==="matrix"?matrixDamage(b,s,move,h,o):damage(b,s,move,h,o));}
-    X=EFX.monta({RULES,rules,rand,d,roll,sum,chance,normT,key,posOf,foesOf,allyOf,upAt,other,baseOf,opp,activeState,activeMon,typesOf,abil,itemOf,useUpItem,addStage,stageTotal,effStat,heal,hurt,giveStatus,canStatus,grounded,isSound,isPunch,checkFaint,benchOf,typeMult1,typeMult,setWeather,setTerrain,useMove,dano,part,soltavel,grudado,marcaHz,poePerigo,tiraPerigos,canEject,boss,marca,emArea,movePriority,applySwitch,forceOut});
+    X=EFX.monta({RULES,rules,rand,d,roll,sum,chance,normT,key,posOf,foesOf,allyOf,upAt,other,baseOf,opp,activeState,activeMon,typesOf,abil,itemOf,useUpItem,addStage,stageTotal,effStat,heal,hurt,giveStatus,canStatus,grounded,isSound,isPunch,checkFaint,benchOf,typeMult1,typeMult,setWeather,setTerrain,useMove,dano,part,soltavel,grudado,marcaHz,poePerigo,tiraPerigos,invokeDomain,endDomain,canEject,boss,marca,emArea,movePriority,applySwitch,forceOut});
     const W=f=>(b,...a)=>{CB=b;return f(b,...a);};
     return {newBattle,reinforce:W(reinforce),aid:W(aid),allied:W(allied),rage:W(rage),submit:W(submit),resolve:W(resolve),recover:W(recover),walkover:W(walkover),canAct:W(canAct),movePriority,activeMon,activeState,view:W(view),stageTotal,effStat:W(effStat),previa:W((b,s,t,m)=>X.previa(b,s,t||other(s),m)),gimmickOptions:W(gimmickOptions),zMoveOk,zPower,zDice,
       posOf,foesOf,allyOf,benchOf:W(benchOf),targetsOf:W(targetsOf),baseOf,
