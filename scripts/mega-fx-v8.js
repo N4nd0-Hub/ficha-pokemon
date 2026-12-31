@@ -43,7 +43,7 @@
     const sr=stage.getBoundingClientRect(),ir=img.getBoundingClientRect();if(!sr.width||!ir.width)return null;
     const ps=sr.width>760?3:2,cv=document.createElement("canvas"),flip=flips(img);
     cv.className="mgfx-cv";cv.setAttribute("aria-hidden","true");cv.width=Math.ceil(sr.width/ps);cv.height=Math.ceil(sr.height/ps);
-    const c=cv.getContext("2d"),W=cv.width,H=cv.height;c.imageSmoothingEnabled=false;
+    const c=window.hhTela?window.hhTela(cv.getContext("2d")):cv.getContext("2d"),W=cv.width,H=cv.height;c.imageSmoothingEnabled=false;
     // a imagem antiga fica por cima da troca até virar luz
     const ghost=document.createElement("img");ghost.className="mgfx-ghost";ghost.alt="";ghost.src=from;const gs=getComputedStyle(img);
     Object.assign(ghost.style,{left:ir.left-sr.left+"px",top:ir.top-sr.top+"px",width:ir.width+"px",height:ir.height+"px",objectFit:gs.objectFit,objectPosition:gs.objectPosition,transform:flip?"scaleX(-1)":""});

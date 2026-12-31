@@ -156,17 +156,62 @@
   }
   /* ---------- reações e falas em cima do campo ---------- */
   const ult={};let faixa=0;
-  function solta(campo,o){
-    if(!campo)return null;arte();const agora=Date.now(),lite=document.documentElement.classList.contains("hh-lite");
-    const r=o.txt?null:reac(o.e);if(!o.txt&&!r)return null;
-    const chave=(o.id||o.nome)+"|"+(o.txt?"fala":o.e),old=!o.txt&&campo.querySelector(`.lr-reac[data-k="${CSS.escape(chave)}"]`);
-    if(old){const n=Number(old.dataset.c||1)+1;old.dataset.c=n;let q=old.querySelector("em");if(!q){q=document.createElement("em");old.querySelector(".lr-cx").appendChild(q);}q.textContent="×"+n;old.classList.toggle("combo",n>=3);const cx=old.querySelector(".lr-cx");cx.style.animation="none";void cx.offsetWidth;cx.style.animation="";clearTimeout(old._t);old._t=setTimeout(()=>old.remove(),2600);old.getAnimations().forEach(a=>{a.currentTime=Math.min(Number(a.currentTime)||0,500);});return old;}
+  /* Reações: todas numa tela só, em passos de pixel. Uma camada animada para cada emoji
+     (mais as dos filhos) fazia o navegador remontar a página inteira e travava PC fraco. */
+  const RT={c:null,g:null,L:[],r:0,em:0,campo:null,IM:{}},VIDA=2600;
+  const img=k=>{let i=RT.IM[k];if(!i&&URI[k]){i=RT.IM[k]=new Image();i.src=URI[k];}return i;};
+  /* quanto cada desenho sai do lugar, em pixels da tela: [x,y] */
+  const mexe=(k,t)=>{const f=(d,n)=>Math.floor(t%d/d*n)/n;
+    if(k==="raio"||k==="susto")return [t<1000?(f(200,2)?0:-3):0,0];if(k==="choro")return [0,Math.round(-3+7*f(600,5))];if(k==="kkk"||k==="gg")return [0,-Math.round(4*Math.sin(f(300,3)*Math.PI))];
+    if(k==="coracao"||k==="forca"||k==="estrela")return [0,-Math.round(4*Math.sin(f(500,4)*Math.PI))];return [0,0];};
+  function reage(campo,o,r,lite){
+    const agora=performance.now(),chave=(o.id||o.nome)+"|"+o.e,old=RT.L.find(q=>q.chave===chave);RT.campo=campo;
+    if(old){old.n++;old.pop=agora;old.t0=Math.max(old.t0,agora-500);acorda();return old;}
     if(ult[o.id]&&agora-ult[o.id]<90)return null;ult[o.id]=agora;
-    const todos=campo.querySelectorAll(".lr-reac");if(todos.length>=9)todos[0].remove();
-    const n=document.createElement("span");n.className=`ar7-emote lr-reac ${o.lado||"plateia"}${o.txt?" fala":""}${lite?" lite":""}`;n.dataset.k=chave;
+    if(RT.L.length>=9)RT.L.shift();
+    const f=o.lado?0:faixa++%6,q={chave,k:r[1],nome:String(o.nome||""),n:1,t0:agora,pop:agora,lite,lado:o.lado||"",x:o.lado?(o.lado==="eu"?27:74):[36,56,46,34,57,45][f],b:o.lado?(o.lado==="eu"?52:66):[7,7,26,45,30,7][f]};
+    RT.L.push(q);acorda();return q;
+  }
+  const acorda=()=>{if(!RT.r)RT.r=requestAnimationFrame(quadroR);};
+  function limpaReac(){RT.L=[];if(RT.r)cancelAnimationFrame(RT.r);RT.r=0;RT.c?.remove();}
+  function quadroR(now){
+    RT.r=0;RT.L=RT.L.filter(q=>now-q.t0<VIDA);
+    const campo=RT.campo?.isConnected?RT.campo:RT.campo=document.querySelector(".ar7-field");
+    if(!RT.L.length||!campo)return limpaReac();
+    RT.r=requestAnimationFrame(quadroR);if(document.hidden||now-RT.em<60)return;RT.em=now;
+    if(!RT.c){RT.c=document.createElement("canvas");RT.c.className="lr-cv";RT.c.setAttribute("aria-hidden","true");RT.g=RT.c.getContext("2d");}
+    const c=RT.c,g=RT.g;if(c.parentNode!==campo)campo.appendChild(c);
+    const W=campo.clientWidth,H=campo.clientHeight;if(!W||!H)return;if(c.width!==W||c.height!==H){c.width=W;c.height=H;}else g.clearRect(0,0,W,H);
+    const cel=W<560,dbl=campo.classList.contains("dbl");g.imageSmoothingEnabled=false;g.textAlign="center";g.textBaseline="middle";
+    for(const q of RT.L){
+      const t=now-q.t0,p=t/VIDA,largo=q.k==="kkk"||q.k==="gg"||q.k==="susto",iw=cel?(largo?39:30):(largo?52:40),ih=cel?(largo?21:30):(largo?28:40),cw=iw+14,ch=ih+(largo?22:10);
+      const sobe=q.lite||p<.3?0:Math.round((p-.3)/.7*90/3)*3,base=q.lado?(cel&&q.lado==="eu"?40:q.b):cel?q.b*1.35+21:q.b+(dbl?17:0);
+      const nasce=Math.min(1,Math.floor((now-q.pop)/400*6)/6),e=q.lite?1:nasce<.55?.3+nasce/.55*.9:1.2-(nasce-.55)/.45*.2;
+      const cx=Math.round(W*q.x/100),fim=Math.round(H*(1-base/100))-sobe,nh=14,cy=fim-nh-10-ch/2;
+      g.globalAlpha=q.lite?1:p>.85?Math.max(0,1-(p-.85)/.15):1;
+      const w=Math.round(cw*e),h=Math.round(ch*e),x=Math.round(cx-w/2),y=Math.round(cy-h/2);
+      g.fillStyle="#181a24";g.fillRect(x-3,y,w+6,h);g.fillRect(x,y-3,w,h+6);
+      g.fillStyle=q.n>=3?"#ffe88a":"#fffdf3";g.fillRect(x,y,w,h);
+      // bico do balão
+      g.fillStyle="#181a24";g.fillRect(cx-5,y+h,10,6);g.fillRect(cx-2,y+h+6,4,3);g.fillStyle=q.n>=3?"#ffe88a":"#fffdf3";g.fillRect(cx-2,y+h,4,6);
+      const [dx,dy]=q.lite?[0,0]:mexe(q.k,t),k=q.lite?q.k:q.k==="palmas"&&t%300<150?"palmas2":q.k==="fogo"&&t%260>=130?"fogo2":q.k,im=img(k);
+      if(im?.complete&&im.naturalWidth){const z=Math.min(iw/im.naturalWidth,ih/im.naturalHeight)*e,a=Math.round(im.naturalWidth*z),b=Math.round(im.naturalHeight*z);g.drawImage(im,Math.round(cx-a/2)+dx,Math.round(cy-b/2)+dy,a,b);}
+      g.font=`400 ${cel?8.5:10}px Silkscreen,monospace`;if(q.nw==null||q.cel!==cel){q.cel=cel;q.nw=Math.ceil(g.measureText(q.nome).width);}
+      g.fillStyle="#181a24d9";g.fillRect(Math.round(cx-q.nw/2)-6,fim-nh,q.nw+12,nh);g.fillStyle="#fff";g.fillText(q.nome,cx,fim-nh/2+.5);
+      if(q.n>1){g.font="400 13px Silkscreen,monospace";const s="×"+q.n,sw=Math.ceil(g.measureText(s).width)+10,ex=x+w+13-sw,ey=y-13;g.fillStyle="#181a24";g.fillRect(ex-2,ey-2,sw+4,23);g.fillStyle="#e0394a";g.fillRect(ex,ey,sw,19);g.fillStyle="#fff";g.fillText(s,ex+sw/2,ey+10);}
+    }
+    g.globalAlpha=1;
+  }
+  function solta(campo,o){
+    if(!campo)return null;arte();const agora=performance.now(),lite=document.documentElement.classList.contains("hh-lite");
+    const r=o.txt?null:reac(o.e);if(!o.txt&&!r)return null;
+    if(r)return reage(campo,o,r,lite);
+    if(ult[o.id]&&agora-ult[o.id]<90)return null;ult[o.id]=agora;
+    const todos=campo.querySelectorAll(".lr-reac");if(todos.length>=6)todos[0].remove();
+    const n=document.createElement("span");n.className=`ar7-emote lr-reac ${o.lado||"plateia"}${o.txt?" fala":""}${lite?" lite":""}`;
     if(!o.lado){const f=faixa++%6;n.style.left=[36,56,46,34,57,45][f]+"%";n.style.setProperty("--b",[7,7,26,45,30,7][f]);}
-    n.innerHTML=`<span class="lr-cx">${o.txt?`<span>${esc(o.txt)}</span>`:ic(r[1])}</span><small>${esc(o.nome)}</small>`;
-    campo.appendChild(n);n._t=setTimeout(()=>n.remove(),o.txt?4200:2600);return n;
+    n.innerHTML=`<span class="lr-cx"><span>${esc(o.txt)}</span></span><small>${esc(o.nome)}</small>`;
+    campo.appendChild(n);n._t=setTimeout(()=>n.remove(),4200);return n;
   }
   /* ---------- histórico para quem chega no meio ---------- */
   /* o texto vem pela rede: só passam as marcas que o registro usa */
@@ -189,6 +234,6 @@
       for(const i of (Array.isArray(p.vistos?.[s])?p.vistos[s]:[]).slice(0,12)){const n=i6(i);if(!L.vistos[s].includes(n))L.vistos[s].push(n);}}
     L.falas=[...(Array.isArray(p.falas)?p.falas:[]).slice(-15).map(f=>({nome:T(f.nome,24),txt:T(f.txt,80),papel:T(f.papel,4)})),...L.falas];return true;
   }
-  const api={anota,ultimo,registro,atualiza,times,espectador,torcida,reacoes,destaques,solta,pacote,recebe,limpa,de,reac,REAC,linha,linhas,ic,arte};
+  const api={anota,ultimo,registro,atualiza,times,espectador,torcida,reacoes,destaques,solta,limpaReac,pacote,recebe,limpa,de,reac,REAC,linha,linhas,ic,arte};
   root.hhLuta=api;if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:globalThis);

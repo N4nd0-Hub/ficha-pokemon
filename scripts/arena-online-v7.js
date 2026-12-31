@@ -1144,6 +1144,7 @@
     if(root.hidden)return;
     if(!force&&(B?.playing||B?.intro)&&root.querySelector(".ar7-field")){patch();return;}
     const focus=document.activeElement?.id;
+    root.classList.toggle("em-luta",!!B);
     const keptScroll=root.querySelector(".ar7-scenes")?.scrollLeft;
     const kept={};["ar7Chat","ar7Room","ar7Name"].forEach(id=>{const el=document.getElementById(id);if(el)kept[id]=el.value;});
     morph(root,`<div class="ar7-shell">
@@ -2307,7 +2308,7 @@
     else if(a==="diz")diz();
     else if(a==="flip"&&B?.role==="spec"){B.flip=!B.flip;for(const k in lastHp)delete lastHp[k];sfx("page");const f=root.querySelector(".ar7-field");if(!B.playing)f?.remove();render(true);}
     else if(a==="torce"){torce(b.dataset.v);sfx("select");}
-    else if(a==="mudo"){try{localStorage.setItem("hh_sem_reacoes",semReac()?"0":"1");}catch(err){}root.querySelectorAll(".lr-reac").forEach(n=>n.remove());render(true);}
+    else if(a==="mudo"){try{localStorage.setItem("hh_sem_reacoes",semReac()?"0":"1");}catch(err){}LUTA()?.limpaReac?.();root.querySelectorAll(".lr-reac").forEach(n=>n.remove());render(true);}
     else if(a==="tab"){tab=b.dataset.v;ls.set("hh_arena_tab",tab);if(tab==="ranking")loadRank();sfx("select");render();root.querySelector(".ar8-tabs")?.scrollIntoView({block:"nearest",behavior:"smooth"});}
     else if(a==="surv-start")askOrder("");
     else if(a==="surv-retry"){if(RUN){RUN.error="";if(B?.state?.phase==="clear")nextFloor();else{RUN.wave--;nextWave();}}}

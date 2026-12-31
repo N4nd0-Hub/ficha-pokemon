@@ -10,6 +10,7 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["melhor","Batalha mais leve em PC fraco","Reações, Domínios, clima e golpes foram refeitos por dentro para não travar. O visual é o mesmo, também para quem assiste."],
       ["certo","Augurix não vira mais Steelix","Fakemons com o mesmo número de um Pokémon oficial recebiam os atributos dele. A ficha se conserta sozinha e mantém os seus pontos."],
       ["melhor","Abilities criadas com mais gatilhos","Escapar de um golpe, começo do turno, clima mudando, aliado ou inimigo agindo, recuperar HP, recuo e mais de 40 outros momentos."],
       ["melhor","Golpes próprios com mais mecânicas","Golpes criados pela mesa agora podem carregar, exigir clima, proteger, ter usos por batalha, tomar os estágios do alvo e mais."],

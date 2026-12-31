@@ -18,7 +18,7 @@
   "use strict";
   const rmq=matchMedia("(prefers-reduced-motion: reduce)"),RM=()=>rmq.matches,LITE=()=>!!window.hhLite?.on;
   const R=(a,b)=>a+Math.random()*(b-a),RI=(a,b)=>Math.floor(R(a,b+1));
-  const fields=new Map();
+  const fields=new Map(),TELA=g=>window.hhTela?window.hhTela(g):g,ritmo=window.hhRitmo?.(31)||{conta(){},passo:31};
   const HSL=[];for(let h=0;h<360;h++){const f=n=>{const k=(n+h/30)%12,a=.75*Math.min(.6,1-.6);return Math.round(255*(.6-a*Math.max(-1,Math.min(k-3,9-k,1))));};HSL.push([f(0),f(8),f(4)]);}
 
   const ROCHA={o:"#241d1c",W:"#f7f0e2",L:"#c4b7a8",M:"#8f827a",D:"#605654",K:"#3f383b"},ACO={o:"#1b1c26",W:"#ffffff",L:"#c3cad8",M:"#8790a6",D:"#525a72"},
@@ -100,7 +100,7 @@
     field.insertBefore(c,field.querySelector(".ar7-wx")||null);field.classList.add("ff8-on");
     const dc=document.createElement("canvas");dc.className="ff8-dom";dc.width=0;dc.setAttribute("aria-hidden","true");field.insertBefore(dc,field.querySelector(".ar7-plat,.ar7-spot,.ar7-mon")||c);
     const tip=document.createElement("div");tip.className="ff8-tip";tip.hidden=true;field.appendChild(tip);
-    const st={field,c,dc,ctx:c.getContext("2d"),tip,W:0,H:0,ps:3,parts:[],ripples:[],ptr:null,w:null,fxs:"",fx:{},flash:0,bolt:null,nextBolt:performance.now()+R(3000,7000),geo:null,geoT:0,focus:"",frost:null,t:0};
+    const st={field,c,dc,ctx:TELA(c.getContext("2d")),tip,W:0,H:0,ps:3,parts:[],ripples:[],ptr:null,w:null,fxs:"",fx:{},flash:0,bolt:null,nextBolt:performance.now()+R(3000,7000),geo:null,geoT:0,focus:"",frost:null,t:0};
     const loc=e=>{const r=field.getBoundingClientRect();return {x:(e.clientX-r.left)/st.ps,y:(e.clientY-r.top)/st.ps};};
     field.addEventListener("pointermove",e=>{const p=loc(e);if(st.ptr){p.vx=p.x-st.ptr.x;p.vy=p.y-st.ptr.y;}st.ptr=p;});
     field.addEventListener("pointerleave",()=>{st.ptr=null;});
@@ -490,12 +490,13 @@
     sideFx(st,ctx,now,"foe",st.fx.foe);sideFx(st,ctx,now,"me",st.fx.me);
     step(st,ctx,now);
     if(st.flash>0){ctx.fillStyle=`rgba(255,255,255,${st.flash})`;ctx.fillRect(0,0,st.W,st.H);st.flash=Math.max(0,st.flash-.03);}
+    st.ctx.solta?.();
   }
   let last=0;
   let vivo=false;
   /* sem campo de batalha na tela, nada roda */
   const acorda=()=>{if(!vivo&&fields.size){vivo=true;requestAnimationFrame(loop);}};
-  function loop(now){if(!fields.size){vivo=false;return;}requestAnimationFrame(loop);if(document.hidden)return;if(now-last<(LITE()?110:RM()?66:31))return;last=now;fields.forEach(st=>frame(st,now));}
+  function loop(now){if(!fields.size){vivo=false;return;}requestAnimationFrame(loop);if(document.hidden)return;if(now-last<Math.max(LITE()?110:RM()?66:31,ritmo.passo))return;last=now;const t0=performance.now();fields.forEach(st=>frame(st,now));ritmo.conta(performance.now()-t0);}
   /* a batalha redesenha o campo: o cenário volta antes de a tela piscar com a arena de trás */
   function scan(M){
     // só olha o que acabou de entrar na página, não ela inteira

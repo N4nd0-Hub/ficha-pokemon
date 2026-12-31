@@ -136,7 +136,7 @@
     if(!stage||!user||calm())return null;playing.get(stage)?.();
     const sr=stage.getBoundingClientRect(),ur=user.getBoundingClientRect();if(!sr.width||!ur.width)return null;
     const T=nt(type),P=PAL[T],ps=sr.width>760?3:2,cv=document.createElement("canvas");cv.className="zfx-cv";cv.setAttribute("aria-hidden","true");cv.width=Math.ceil(sr.width/ps);cv.height=Math.ceil(sr.height/ps);
-    const c=cv.getContext("2d"),W=cv.width,H=cv.height;c.imageSmoothingEnabled=false;stage.append(cv);
+    const c=window.hhTela?window.hhTela(cv.getContext("2d")):cv.getContext("2d"),W=cv.width,H=cv.height;c.imageSmoothingEnabled=false;stage.append(cv);
     const at=r=>({x:(r.left-sr.left+r.width/2)/ps,y:(r.top-sr.top+r.height*.54)/ps,s:Math.min(r.width,r.height,sr.height*.62,sr.width*.5)/ps}),A=at(ur),tr=target?.getBoundingClientRect();
     // na ficha não há alvo: o golpe cai no campo, ao lado
     const B=tr?.width?at(tr):{x:Math.min(W*.76,A.x+A.s*1.5),y:A.y-A.s*.06,s:A.s*.72},S=Math.max(20,Math.min(B.s*.62,H*.3)),HIT=CH+TIME[T],END=HIT+1500;

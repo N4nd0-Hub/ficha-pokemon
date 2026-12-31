@@ -45,10 +45,11 @@
     nuvem:{p:["..kkk...",".kwwwkk.","kwwwwwbk","kbwwwbbk",".kkkkkk."],c:{k:"#1c4a94",w:"#ffffff",b:"#a4dcff"}},
     note:{p:[".kk","..k","kkk","kk."],c:{k:"#ffffff"}}
   };
+  const ritmo=window.hhRitmo?.(24,60)||{conta(){},passo:24};
   const st=new WeakMap();let live=new Set(),raf=0,last=0;
   function get(field){
     let s=st.get(field);
-    if(!s){const c=document.createElement("canvas");c.className="afx8";c.setAttribute("aria-hidden","true");s={field,c,ctx:c.getContext("2d"),fx:[],pt:[],ps:3,W:0,H:0};st.set(field,s);}
+    if(!s){const c=document.createElement("canvas");c.className="afx8";c.setAttribute("aria-hidden","true");s={field,c,ctx:window.hhTela?window.hhTela(c.getContext("2d")):c.getContext("2d"),fx:[],pt:[],ps:3,W:0,H:0};st.set(field,s);}
     if(s.c.parentNode!==field)field.appendChild(s.c);
     const r=field.getBoundingClientRect(),ps=r.width<640?2:3,W=Math.ceil(r.width/ps),H=Math.ceil(r.height/ps);
     if(W!==s.W||H!==s.H||ps!==s.ps){s.W=W;s.H=H;s.ps=ps;s.c.width=W;s.c.height=H;}
@@ -70,7 +71,7 @@
 
   function loop(now){
     raf=0;if(document.hidden){raf=requestAnimationFrame(loop);return;}
-    if(now-last<24){raf=requestAnimationFrame(loop);return;}last=now;
+    if(now-last<ritmo.passo){raf=requestAnimationFrame(loop);return;}last=now;const t0=performance.now();
     for(const s of [...live]){
       if(!s.c.isConnected){live.delete(s);s.fx=[];s.pt=[];continue;}
       const c=s.ctx;c.clearRect(0,0,s.W,s.H);
@@ -82,9 +83,10 @@
         else if(q.kind==="ringp")ring(c,q.x,q.y,1+q.age*.5,1+q.age*.3,q.c,a);
         else spr(c,q.kind,q.x,q.y,a,q.vx<0);
         return q.age<q.life;});
-      c.globalAlpha=1;
+      c.globalAlpha=1;c.solta?.();
       if(s.fx.length||s.pt.length)raf=raf||requestAnimationFrame(loop);else live.delete(s);
     }
+    ritmo.conta(performance.now()-t0);
     if(live.size&&!raf)raf=requestAnimationFrame(loop);
   }
 
