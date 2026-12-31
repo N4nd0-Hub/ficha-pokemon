@@ -572,7 +572,7 @@
   /* ---------- Batalha: rede ---------- */
   /* Quem assiste não pode depender de uma mensagem só. "marca" resume onde a luta está;
      de tempos em tempos o espectador manda a sua, e quem luta só responde se estiver diferente. */
-  const marca=s=>s?[s.id,s.turn,s.phase,s.sides?.p2?.name||""].join("|"):"";
+  const marca=s=>s?[s.id,s.turn,s.phase,s.sides?.p2?.name||"",s.phase==="switch"&&s.pausas||""].join("|"):"";
   let pulsoT=0;
   function pulso(ja){
     if(B?.role!=="spec"||!battleCh||B.runOver||B.playing||B.queue.length||B.espera?.length)return;
@@ -749,7 +749,7 @@
   }
   function pub(s){
     // estado sem os times (que já foram enviados no início)
-    return {id:s.id,format:s.format,turn:s.turn,phase:s.phase,winner:s.winner,reason:s.reason,events:s.events||[],dbl:!!s.dbl,
+    return {id:s.id,format:s.format,turn:s.turn,phase:s.phase,pausas:s.pausas||0,meio:!!s.meio,winner:s.winner,reason:s.reason,events:s.events||[],dbl:!!s.dbl,
       sides:Object.fromEntries((s.dbl?["p1","p1b","p2","p2b"]:["p1","p2"]).map(k=>[k,{name:s.sides[k].name,active:s.sides[k].active,needSwitch:s.sides[k].needSwitch,ready:!!s.sides[k].pending,empty:!!s.sides[k].empty,
         team:s.sides[k].team.map(t=>({hp:t.hp,maxHp:t.maxHp,fainted:t.fainted,status:t.status||null})),...(engine.view?engine.view(s,k):{})}])),
       weather:s.weather?{...s.weather}:null,terrain:s.terrain?{...s.terrain}:null,domain:s.domain?{kind:s.domain.kind,side:s.domain.side,owner:s.domain.owner,name:s.domain.name}:null};
@@ -2205,7 +2205,7 @@
         const held=!mustSwitch&&!!s.trapped,time=team.map((m,i)=>{const st=s.team[i],ts=(m.types||[]).map(normT).filter(Boolean);let contra=null;try{const p=Math.max(...tipoF.map(t=>defensiveMultiplier(normT(t),ts)));contra=p>1?["ne",`Fraco contra ${tipoF.filter(t=>defensiveMultiplier(normT(t),ts)>1).join(" e ")}`]:p<1?["se",`Resiste a ${tipoF.join(" e ")}`]:null;}catch(e){}
           return {i,nome:m.name.replace(/\s*\([^)]*\)$/,"")||m.name,img:m.img,hp:st.hp,max:st.maxHp,fora:!!st.fainted,ativo:i===s.active,tipos:ts,contra:tipoF.length?contra:null,off:held||st.fainted||i===s.active||partnerIdx.includes(i),porque:st.fainted?"Desmaiou nesta batalha.":i===s.active?"Está em campo.":partnerIdx.includes(i)?"Já está em campo ou foi escolhido.":held?(s.tar?.trap?"Preso em Piche: não dá para trocar.":v.domain?.kind==="grass"?"As raízes do Domínio não deixam trocar.":"Preso em campo: não dá para trocar."):""};});
         panel=P.monta({escolhe:mustSwitch,golpes,junto,gasta,time,
-          pergunta:mustSwitch?`<p class="ar7-ask">${esc(mon.name)} ${s.team?.[s.active]&&!s.team[s.active].fainted?"saiu de campo pelo item!":"desmaiou!"} Quem entra?</p>`:`<p class="ar7-ask">O que <b>${esc(mon.name)}</b> vai fazer? ${step}</p>`,
+          pergunta:mustSwitch?`<p class="ar7-ask">${esc(mon.name)} ${s.team?.[s.active]&&!s.team[s.active].fainted?v.meio?"vai sair agora!":"saiu de campo!":"desmaiou!"} Quem entra?</p>`:`<p class="ar7-ask">O que <b>${esc(mon.name)}</b> vai fazer? ${step}</p>`,
           alvos:D&&livre&&foesUp.length>1?`<div class="ar9-targets" role="group" aria-label="Escolha o alvo"><span>Alvo</span>${foesUp.map(p=>{const fm=B.teams[foe][v.sides[p].active];return `<button type="button" class="${tgt===p?"on":""}" data-ar="target" data-v="${esc(p)}" aria-pressed="${tgt===p}">${fm?.img?`<img src="${esc(fm.img)}" alt="" width="28" height="28">`:""}${esc(fm?.name||"?")}</button>`;}).join("")}</div>`:"",
           forcado:!mustSwitch&&s.forced?`<div class="ar9-forced"><p>${s.forced==="web"?`<b>${esc(mon.name)}</b> está preso nas teias e perde esta rodada.`:s.forced==="recharge"?`<b>${esc(mon.name)}</b> precisa recarregar depois do golpe forte.`:`<b>${esc(mon.name)}</b> continua o <b>${esc(s.forced)}</b>${s.semi?" (ainda invulnerável)":""}.`}</p><button type="button" class="ar7-btn primary" data-ar="move" data-idx="${s.forcedIdx??0}">▶ Continuar</button></div>`:"",
           aviso:livre&&streak>=2?streak>=3?"Cansado: a próxima evasão custa 1/16 do HP.":"Mais uma evasão seguida e o cansaço começa.":"",

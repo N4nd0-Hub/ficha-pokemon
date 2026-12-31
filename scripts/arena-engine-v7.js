@@ -1919,6 +1919,15 @@
         b.phase="end";b.winner=opp(s);b.reason="forfeit";events.push({k:"forfeit",side:baseOf(s)},{k:"end",winner:b.winner});
         clearPending();b.events=events;return events;
       }
+      if(b.phase==="switch"&&b.meio){
+        // U-turn, Emergency Exit…: quem saiu no meio da rodada é trocado agora, e a rodada continua de onde parou
+        const {ctx,order}=b.meio,vem=POS.filter(s=>b.sides[s].needSwitch&&P[s]?.kind==="switch"),junto=vem.length>1?[]:null;
+        b.meio=null;b.phase="choose";clearPending();X.liga(ctx);
+        for(const s of vem){b.sides[s].needSwitch=false;for(const z of ["protected","endure","z","selfKO"])ctx[z]?.delete?.(s);if(ctx.evade)delete ctx.evade[s];ctx.acted.add(s);applySwitch(b,s,P[s].idx,events,junto);}
+        if(junto)for(const s of junto.sort((x,y)=>effSpeed(b,y)-effSpeed(b,x)))if(!activeState(b,s).fainted)onEnter(b,s,events,false);
+        // quem entrou não age nesta rodada, nem usa a ação de quem saiu
+        return segue(b,ctx,order.filter(o=>!vem.includes(o.s)),events,clearPending);
+      }
       if(b.phase==="switch"){
         // dois entrando ao mesmo tempo: primeiro todos em campo, depois as Abilities, na ordem de Speed (Hospitality acha o aliado)
         const vem=POS.filter(s=>b.sides[s].needSwitch&&P[s]?.kind==="switch"),junto=vem.length>1?[]:null;
@@ -1973,9 +1982,25 @@
         const px=movePriority(mv)+ap+gg+X.prio(b,s,mv);(ctx.prio=ctx.prio||{})[s]=px;
         return {s,prio:px+(quick?.5:slow||X.tem(b,s,"ultimo")?-.5:0),spe:effSpeed(b,s),tie:ties[s]};
       }).sort((x,y)=>y.prio-x.prio||(b.trickRoom>0?x.spe-y.spe:y.spe-x.spe)||y.tie-x.tie);
-      ctx.fila=order;
-      for(const o of order){
+      b.pausas=0;return segue(b,ctx,order,events,clearPending);
+    }
+    /* alguém precisa sair de campo já: guarda o resto da rodada e espera a escolha */
+    function pausa(b,ctx,order,events,clearPending){
+      if(b.phase==="end"||!["p1","p2"].every(s=>alive(b,s)||s==="p2"&&b.endless))return false;
+      const sai=posOf(b).filter(s=>!b.sides[s].empty&&activeState(b,s).eject&&!activeState(b,s).fainted);if(!sai.length)return false;
+      let n=0;for(const s of sai){activeState(b,s).eject=false;const al=b.dbl&&allyOf(b,s);
+        // na dupla, dois do mesmo time saindo com um só no banco: sai o primeiro
+        if(!canEject(b,s)||al&&b.sides[al]?.needSwitch&&benchOf(b,s).length<2){b.sides[s].needSwitch=false;continue;}b.sides[s].needSwitch=true;n++;}
+      if(!n)return false;
+      clearPending();b.quem=null;b.meio={ctx,order};b.pausas=(b.pausas||0)+1;b.phase="switch";X.liga(null);b.events=events;return true;
+    }
+    /* as ações da rodada, uma por vez, e o fim dela */
+    function segue(b,ctx,order,events,clearPending){
+      const P=ctx.P;ctx.fila=order;// After You e Quash mudam esta mesma lista no meio do caminho
+      for(let i=0;i<order.length;i++){
         if(b.phase==="end")break;
+        if(pausa(b,ctx,order.slice(i),events,clearPending))return events;
+        const o=order[i];
         if(activeState(b,o.s).fainted||activeState(b,o.s).eject||ctx.forced?.has(o.s))continue;
         const a=P[o.s];
         if(a.target)b._tg[o.s]=a.target;else delete b._tg[o.s];
@@ -1993,6 +2018,7 @@
         ctx.acted.add(o.s);
         if(finish(b,events))break;
       }
+      if(pausa(b,ctx,[],events,clearPending))return events;
       clearPending();b.quem=null;
       if(b.phase!=="end"&&!finish(b,events)){
         endTurn(b,events);
@@ -2071,7 +2097,7 @@
     /* Um erro no meio do turno não pode prender a luta: descarta as ações e volta para a escolha. */
     function recover(b){
       const events=[{k:"info",text:"O turno se perdeu na poeira. Escolha de novo."}];
-      for(const x of ["p1","p1b","p2","p2b"])if(b.sides[x])b.sides[x].pending=null;
+      b.meio=null;for(const x of ["p1","p1b","p2","p2b"])if(b.sides[x])b.sides[x].pending=null;
       if(b.phase!=="end"&&!finish(b,events))settle(b,events,false);
       floorClear(b);return b.events=events;
     }
