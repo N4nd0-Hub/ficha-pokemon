@@ -5,8 +5,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-function bridge() {
-  const context = vm.createContext({window:{},document:{readyState:'loading',addEventListener(){}},console,URL});
+function bridge(win={}) {
+  const context = vm.createContext({window:win,document:{readyState:'loading',addEventListener(){}},console,URL});
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../scripts/pokedex-gm-bridge.js'),'utf8'),context);
   return context.window.HH_GM_CATALOG_BRIDGE;
 }
@@ -90,4 +90,15 @@ test('dados incompletos ou referências circulares não removem nem repetem esp�
   const names=plain(lines.flatMap(line=>line.members.map(s=>s.name)));
   assert.deepEqual(names,['C','A','B']);
   assert.equal(new Set(names).size,3);
+});
+
+test('Mega de forma alternativa: só a Ninetales Alola usa a Mega Ninetales Alola, e ela não usa a da comum',()=>{
+  const hhFormas=require('../scripts/formas-v8.js'),b=bridge({hhFormas}),R=require('../scripts/porydex-regras-v8.js');
+  const cat=b._build([],[],[mega('Ninetales',38,'Mega Ninetales'),mega('Ninetales-Alola',10104,'Mega Ninetales Alola'),mega('Rotom',479,'Mega Rotom')]);
+  const p=(id,pokemonName,speciesName,dex)=>({name:'Apelido',dex:String(dex??id),apiData:{source:'PokeAPI',pokemonId:id,pokemonName,speciesName}});
+  const quais=x=>plain(cat.filter(s=>b._matches(x,s)).flatMap(s=>s.forms.map(f=>f.name)));
+  assert.deepEqual(quais(p(38,'ninetales','ninetales')),['Mega Ninetales']);
+  assert.deepEqual(quais(p(10104,'ninetales-alola','ninetales')),['Mega Ninetales Alola']);
+  assert.deepEqual(quais(p(10008,'rotom-heat','rotom')),['Mega Rotom']);
+  globalThis.hhFormas=hhFormas;assert.deepEqual(plain(cat.map(s=>R.chaveGm(s))),['38','479','f10104']);
 });
