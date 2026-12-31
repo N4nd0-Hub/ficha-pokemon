@@ -196,7 +196,7 @@
   /* aviso curto de registro novo, sem atrapalhar a luta */
   let av=null,ta=0;function aviso(n,q,p){if(!n||!el.hidden)return;if(!av){av=D.createElement("div");av.className="pd8-nota";av.setAttribute("role","status");D.body.append(av);}av.innerHTML=`<i></i><span><b>${esc(n)}</b><small>${q==="capturado"?"Capturado: registrado na Porydex":"Novo na Porydex"}${p?" · prêmio liberado":""}</small></span>`;av.classList.remove("vai");void av.offsetWidth;av.classList.add("vai");clearTimeout(ta);ta=setTimeout(()=>av.classList.remove("vai"),3400);}
 
-  window.hhPorydex={open:abre,close:fecha,viu,pegou,campo,chave,visto:k=>visto(k),vistoGm:s=>visto(R.chaveGm(s)),livre,conta:()=>R.conta(T()),pendentes:()=>R.premios(T()).flatMap(t=>t.L).filter(p=>p.pode).length,confere};
+  window.hhPorydex={tem:m=>{try{return reg().c.includes(chave(m));}catch(e){return false;}},open:abre,close:fecha,viu,pegou,campo,chave,visto:k=>visto(k),vistoGm:s=>visto(R.chaveGm(s)),livre,conta:()=>R.conta(T()),pendentes:()=>R.premios(T()).flatMap(t=>t.L).filter(p=>p.pode).length,confere};
   setTimeout(carrega,2500);setInterval(()=>{if(!D.hidden)confere();},5000);
   D.addEventListener("hh-gm-catalog",()=>{confere();pinta();});
 })();

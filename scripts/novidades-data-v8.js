@@ -10,6 +10,8 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["certo","Taxa das Poké Balls","Fast, Level, Love, Heavy, Lure, Moon, Dream, Beast, Sport e outras davam sempre +0. Agora cada uma tem a taxa dela, na aba Batalha e na Aventura."],
+      ["melhor","A captura percebe a situação","Tipo, Speed, peso, noite, água e espécie repetida contam sozinhos. Na aba Batalha dá para marcar a condição à mão."],
       ["novo","Mais de 200 itens agora funcionam","Mints trocam a Nature, Tera Shards mudam o Tera Type, Ability Capsule e Patch trocam a Ability, e as pedras evoluem direto pela Mochila."],
       ["novo","Repel, Lure, Honey e Escape Rope","Funcionam na Aventura. As flautas e o Cleanse Tag também mexem nos encontros, e um Poké Doll ou o Smoke Ball poupam Vida na fuga."],
       ["novo","Frutas na captura","Razz Berry aumenta o NAC, Nanab Berry faz fugir menos e Pinap Berry rende itens a mais."],
