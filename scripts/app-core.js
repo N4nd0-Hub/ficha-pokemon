@@ -4137,8 +4137,36 @@ function applyLocalEvolution(template){
   renderAll();saveState();
   showToast(`${current.name} evoluiu usando o Banco Local. Pontos investidos preservados.`);
 }
+/* Fakemon pode ter o mesmo número de um Pokémon oficial (Augurix e Steelix são 208): o rework do oficial não vale para ele */
+const ehFakemonDaMesa=p=>!!(p?.apiData?.integratedSpeciesId||p?.apiData?.custom||p?.apiData?.source==="IntegratedCustomSpecies");
+/* desfaz o rework que entrou num fakemon pelo número: volta tipo, Base Stats e Ability da espécie; pontos, nível, golpes e apelido ficam */
+function consertaFakemonComRework(p){
+  const marca=p?.apiData?.systemRework;
+  if(!marca||!p.apiData.integratedSpeciesId||p.gimmicks?.mega?.active||p.gimmicks?.tera?.active||p.formActive)return false;
+  const especie=findIntegratedCustomSpecies(p.apiData.integratedSpeciesId),rework=findPokemonRework(marca.name);
+  if(!especie?.baseStats)return false;
+  if(rework&&STAT_KEYS.every(([k])=>Number(p.baseStats?.[k])===Number(rework.baseStats[k]))){
+    const cheio=Number(p.currentHp)>=Number(p.maxHp),perdeu=Math.max(0,Number(p.maxHp||0)-Number(p.currentHp||0)),caido=Number(p.currentHp)<=0,novo={};
+    STAT_KEYS.forEach(([k])=>{novo[k]=Number(especie.baseStats[k]||0)+Number(p.stats?.[k]||0)-Number(p.baseStats?.[k]||0);});
+    p.baseStats=clone(especie.baseStats);p.stats=novo;p.maxHp=Math.max(1,novo.hp);p.currentHp=caido?0:cheio?p.maxHp:Math.max(1,p.maxHp-perdeu);
+    p.type1=especie.types?.[0]||p.type1;p.type2=especie.types?.[1]||"";
+    const perfil=integratedEvolutionProfile(especie);if(perfil)p.evolutionProfile=perfil;
+  }
+  if(p.name===marca.name)p.name=especie.name;
+  if(p.abilityName===marca.abilityName){p.abilityName=especie.ability?.name||"";p.abilityText=especie.ability?.description||"";p.abilityFromSpecies=p.abilityText?p.abilityName:"";}
+  p.abilityMemory=(p.abilityMemory||[]).filter(a=>!(a?.rework&&a.name===marca.abilityName));
+  delete p.apiData.systemRework;delete p.systemReworkVersion;
+  return true;
+}
+document.addEventListener("hh-gm-catalog",()=>{
+  let mudou=false;(state.pokemon||[]).forEach(p=>{try{if(consertaFakemonComRework(p))mudou=true;}catch(e){console.warn("Conserto de fakemon:",e);}});
+  if(mudou){try{renderAll();}catch(e){}saveState();}
+});
 function applySystemPokemonReworkToRecord(p){
   if(!p)return false;
+  if(ehFakemonDaMesa(p))return consertaFakemonComRework(p);
+  // já recebeu o rework: não troca de novo o nome nem a Ability escolhidos depois
+  if(p.apiData?.systemRework?.version==="2.0"&&p.systemReworkVersion!=="2.0"){p.systemReworkVersion="2.0";return false;}
   const rework=findPokemonRework(p.dex)||findPokemonRework(p.apiData?.pokemonName)||findPokemonRework(p.name);
   if(!rework)return false;
 
@@ -5498,7 +5526,7 @@ function endGlobalCombatRound(){
 function isAegislashPokemon(p=current){
   if(!p)return false;
 
-  const dex=Number(p.dex||p.apiData?.pokemonId||0);
+  const dex=ehFakemonDaMesa(p)?0:Number(p.dex||p.apiData?.pokemonId||0);
   const species=String(p.apiData?.speciesName||"").toLowerCase();
   const apiName=String(p.apiData?.pokemonName||"").toLowerCase();
   const name=String(p.name||"").toLowerCase();
