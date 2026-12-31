@@ -41,10 +41,13 @@
       c.on("broadcast",{event:"q"},({payload:p})=>{if(p?.id!==id()){seen(p,code);hello();}});
       c.on("broadcast",{event:"b"},({payload:p})=>{if(people.delete(p?.id))tellAll();});
       c.on("broadcast",{event:"i"},({payload:p})=>{if(!p||p.to!==id()||p.id===id())return;const s=String(p.s||"");if(!OK.test(s)&&!(s[0]==="@"&&mesas().includes(s.slice(1))))return;seen({...p,w:1},code);invited({id:String(p.id),name:String(p.n||"Um amigo").slice(0,18),s});});
+      c.on("broadcast",{event:"t"},({payload:p})=>{if(!p||p.to!==id()||p.id===id())return;try{onTroca?.({...p,id:String(p.id),n:String(p.n||"Treinador").slice(0,18)});}catch(e){console.error("troca:",e);}});
       chans.set(code,c);c.subscribe(x=>{if(x==="SUBSCRIBED"&&!hidden)cast("q",card(),code);});}catch(e){chans.delete(code);}}
   }
   function invite(to){const o=people.get(to);if(!o||!session())return false;cast("i",{to,s:session(),...card()},o.mesa);return true;}
-  let onInvite=null;const last={};
+  let onInvite=null,onTroca=null;const last={};
+  /* recado do Clube de Troca para uma pessoa da Mesa (scripts/troca-viva-v8.js) */
+  function troca(to,d){const o=people.get(to);cast("t",{...d,to},o?.mesa);return !!o;}
   function invited(q){if(Date.now()-(last[q.id]||0)<4000)return;last[q.id]=Date.now();if(onInvite?.(q))return;popup(q);}
   /* convite com a Aventura fechada: um cartão no canto, em qualquer aba da ficha */
   function popup(q){
@@ -60,5 +63,5 @@
   window.addEventListener("pagehide",()=>cast("b",{}));
   /* link de convite: ?aventura=CÓDIGO */
   window.addEventListener("load",()=>{const u=new URL(location.href),c=clean(u.searchParams.get("aventura"));if(!u.searchParams.has("aventura"))return;u.searchParams.delete("aventura");try{history.replaceState(history.state,"",u.href);}catch(e){}if(OK.test(c))setTimeout(()=>window.hhExplore?.accept?.({s:c,name:"",id:""}),900);});
-  window.hhParty={id,name,isGm,mesas,home,session,channel,join,create,link,invite,list,open,hide,get hidden(){return hidden;},isPrivate:()=>{const s=session();return !!s&&s[0]!=="@";},valid:c=>OK.test(clean(c)),on(f){cbs.push(f);},onInvite(f){onInvite=f;},setWorld(f){world=f;},hello,lobby};
+  window.hhParty={id,name,isGm,mesas,home,session,channel,join,create,link,invite,list,open,hide,get hidden(){return hidden;},isPrivate:()=>{const s=session();return !!s&&s[0]!=="@";},valid:c=>OK.test(clean(c)),on(f){cbs.push(f);},onInvite(f){onInvite=f;},troca,onTroca(f){onTroca=f;},setWorld(f){world=f;},hello,lobby};
 })();

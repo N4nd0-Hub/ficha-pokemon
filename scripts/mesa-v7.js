@@ -515,6 +515,6 @@
     setTimeout(syncName,4000);setInterval(syncName,60000);
     document.addEventListener("visibilitychange",()=>{if(document.hidden&&dirty)push(true);else if(!document.hidden)pullEdits();});
   }
-  window.hhMesa={get state(){return M;},save:()=>store(M),rpc,prpc,cloudSheet,push,pullGrants,pullEdits,diff,digitando,open,isGm,joined,summary,applyGrant,channel};
+  window.hhMesa={get state(){return M;},save:()=>store(M),rpc,prpc,cloudSheet,push,pullGrants,pullEdits,diff,digitando,open,isGm,joined,summary,applyGrant,channel,shrink};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(boot,300));else setTimeout(boot,300);
 })();

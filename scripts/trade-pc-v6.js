@@ -349,7 +349,7 @@
 
   // O botão Importar passa a abrir o PC de Troca.
   btn.onclick=null;
-  btn.addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropagation();open();},true);
+  btn.addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropagation();(window.hhClube?.open||open)();},true);
   btn.title="PC de Troca: receber Pokémon por código ou enviar (Mestre)";
   function relabel(){const l=btn.querySelector(".tb-label");if(l&&l.textContent!=="PC de Troca"){l.textContent="PC de Troca";btn.setAttribute("aria-label","PC de Troca");}else if(!l&&!btn.querySelector(".tb-ico"))btn.textContent="PC de Troca";
     const ic=btn.querySelector(".tb-ico");if(ic&&!ic.querySelector(".tp-tradeico"))ic.innerHTML=tradeIcon(18);}

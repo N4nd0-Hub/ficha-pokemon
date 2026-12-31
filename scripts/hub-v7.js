@@ -91,6 +91,7 @@
         ${tile("mesa",ICO.mesa,"Mesa",mesaSub,mesaPill)}
         ${s.gm?tile("gm",ICO.gm,"Painel do Mestre",`Mesa ${esc(M.gmName||M.gmCode||"")}: times, combate, entregas e histórico.`,["mestre","gold"],"gm"):""}
       </section>
+      ${window.hhClube?`<section><h4>Trocar</h4>${tile("troca",window.hhTradePc?.icon?.(30)||pxIcon("ball"),"Clube de Troca",s.joined?(()=>{const n=(window.hhTrade?.S.players||[]).filter(p=>(window.hhParty?.list()||[]).some(o=>o.id===p.id)).length,w=window.hhTrade?.count()||0;return w?`${w} ${w===1?"proposta espera":"propostas esperam"} por você.`:n?`${n} ${n===1?"pessoa online":"pessoas online"} para trocar agora.`:"Pokémon, itens e dinheiro, ao vivo com a Mesa.";})():"Pokémon, itens e dinheiro com quem está na Mesa.",null)}</section>`:""}
       <section><h4>Guardar</h4>
         ${tile("backup",ICO.backup,"Backup na nuvem",s.backupOn?`Automático. Último backup ${esc(ago(B.at)||"em breve")}.`:"Guarde uma cópia na nuvem e abra em qualquer aparelho.",s.backupOn?["ligado","ok"]:["desligado","off"])}
         <div class="hub7-pair">
@@ -104,7 +105,7 @@
       ${window.hhLite?`<section><h4>Desempenho</h4>
         ${tile("lite",'<span style="font-size:22px">🪶</span>',"Modo Leve",window.hhLite.on?"Animações e efeitos pesados desligados neste aparelho.":"A ficha está travando? Desliga animações e efeitos pesados.",window.hhLite.on?["ligado","ok"]:["desligado","off"])}
       </section>`:""}
-      <p class="hub7-foot">O PC de Troca fica no <b>PC de Pokémon</b>, na barra lateral.</p>`;
+      `;
     // só mexe no que mudou: nada de redesenhar (e piscar) a janela a cada atualização
     if(html===lastHtml)return;lastHtml=html;
     let card=root.querySelector(".hub7-card");
@@ -116,13 +117,14 @@
     if(k==="close")return close();
     if(k==="lite"){window.hhLite?.toggle();render();}
     else if(k==="mesa"){close();window.hhMesa?.open();}
+    else if(k==="troca"){close();window.hhClube?.open();}
     else if(k==="dex"){close();window.hhPorydex?.open("reg");}
     else if(k==="gm"){close();window.hhGmPanel?.open();}
     else if(k==="backup"){close();window.hhBackup?.open("backup");}
     else if(k==="share"){close();window.hhBackup?.open("share");}
     else if(k==="export"){close();try{exportAll();}catch(e){document.getElementById("exportBtn")?.click();}}
     else if(k==="import"){
-      if(!confirm("Importar um JSON troca TODAS as fichas deste navegador pelas do arquivo.\nPara receber só um Pokémon, use o PC de Troca no PC de Pokémon.\n\nContinuar?"))return;
+      if(!confirm("Importar um JSON troca TODAS as fichas deste navegador pelas do arquivo.\nPara receber só um Pokémon, use o Clube de Troca, aqui na Central.\n\nContinuar?"))return;
       close();document.getElementById("importInput")?.click();
     }
     sfx("select");
