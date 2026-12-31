@@ -478,6 +478,8 @@
     if(MULTI[name]){const [a,b2,per]=MULTI[name];fx.hits={min:a,max:b2,...(per?{perHit:per}:{})};}
     if(cat==="status")fx.hits=null;
     fx.mech=MECH[name]||mechFromMove(move,text,cat)||null;
+    // mecânicas escritas no texto do golpe (arena-leitor-v8.js)
+    if(lido?.mec&&!MECH[name]){const m=lido.mec;fx.mech={...(fx.mech||{}),...m,custom:true};if(m.prot)fx.protect=true;if(m.recuo)fx.recoil=m.recuo;}
     if(Number.isFinite(Number(move?.priority))&&Number(move?.priority)!==0)fx.priority=Number(move.priority);
     if(fx.mech){
       const M=fx.mech;
@@ -727,7 +729,7 @@
   /* golpe de dois tipos ao mesmo tempo: a fraqueza conta os dois e cada tipo dá o próprio STAB */
   const DOIS_TIPOS={"sky gallop":["Electric","Flying"]};
   /* com Skycurrent Flow, Water também conta como Flying e vice-versa */
-  const tipo2=(move,ab)=>{if(move&&!move.zBase&&key(ab)==="skycurrent flow"&&/^(Water|Flying)$/.test(move.type)&&String(move.category||"").toLowerCase()!=="status")return move.type==="Water"?"Flying":"Water";const q=move&&!move.zBase&&DOIS_TIPOS[key(move.name)];return q?(q[0]===move.type?q[1]:q[1]===move.type?q[0]:""):"";};
+  const tipo2=(move,ab)=>{if(move&&!move.zBase&&key(ab)==="skycurrent flow"&&/^(Water|Flying)$/.test(move.type)&&String(move.category||"").toLowerCase()!=="status")return move.type==="Water"?"Flying":"Water";const q=move&&!move.zBase&&DOIS_TIPOS[key(move.name)],w=!q&&move&&!move.zBase&&move.fx?.mech?.tipo2;if(w)return w===move.type?"":w;return q?(q[0]===move.type?q[1]:q[1]===move.type?q[0]:""):"";};
   /* golpes que escolhem o próprio tipo ficam de fora */
   const SELF_TYPE=/^(struggle|weather ball|terrain pulse|tera blast|tera starstorm|hidden power|judgment|multi-attack|techno blast|natural gift|revelation dance)$/;
   /* o golpe como ele sai com a Ability: usado pelo motor, pelo botão e pelo computador */

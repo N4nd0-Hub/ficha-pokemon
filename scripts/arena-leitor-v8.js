@@ -259,12 +259,21 @@
     pega(/\b(?:atravessa\w*|ignora\w*|quebra\w*) (?:o |a |as )?(?:protect|protecao|protecoes|protecao do alvo|detect|barreiras?|substitut\w*)/,()=>({k:"furaProt"}));
     // sobreviver, itens, trocas, estágios
     pega(/(?:sobrevive\w*|aguenta\w*|resiste\w*|fica\w*|permanece\w*|segura\w*)[^.;,]{0,60}?(?:com )?1 (?:de |ponto de )?(?:hp|vida)/,()=>({k:"segura"}));
+    {const DE="(?:o |os |a |as |seus? |suas? |todos |do |dos |da )*",AL="(?:alvo|inimigos?|atacante|oponente|adversario)";
+      pega(new RegExp("troca\\w* "+DE+"(?:estagios?|mudancas de atributos?)(?: do usuario)? (?:com|pel[oa]s?) "+DE+AL),()=>({k:"mexe",x:"troca"}));
+      pega(new RegExp("invert\\w* "+DE+"(?:estagios?|mudancas de atributos?) d[oe]s? "+AL),()=>({k:"mexe",x:"inverte"}));
+      pega(new RegExp("(?:transfer\\w*|passa\\w*|joga\\w*) "+DE+"(?:estagios? negativos?|reducoes(?: de atributos?)?)(?: do usuario)? (?:para|a[o]?) "+DE+AL),()=>({k:"mexe",x:"passaNeg"}));
+      pega(new RegExp("dobra\\w* "+DE+"(?:estagios? positivos?|aumentos)(?: de atributos?)?(?: do usuario)?"),()=>({k:"mexe",x:"dobra"}));
+      pega(new RegExp("troca\\w* "+DE+"(?:de )?(?:ability|habilidade) com "+DE+AL),()=>({k:"mexe",x:"trocaAb"}));
+      pega(new RegExp("troca\\w* "+DE+"(?:de )?item com "+DE+AL),()=>({k:"mexe",x:"trocaItem"}));
+      pega(new RegExp("divid\\w* (?:o |seu )?(?:hp|vida) com "+DE+AL),()=>({k:"mexe",x:"divide"}));}
     pega(/(?:rouba\w*|pega\w*|toma\w*) (?:o |um )?item(?: segurado)?(?: d[oe] \w+)?/,()=>({k:"rouba"}));pega(/(?:derruba\w*|destroi\w*|remove\w*|tira\w*|inutiliza\w*|queima\w*) (?:o |um )?item(?: segurado)?(?: d[oe] \w+)?/,()=>({k:"tiraItem"}));
     pega(new RegExp("(?:obriga\\w*|forca\\w*|expulsa\\w*|arrasta\\w*|empurra\\w*) (?:o |a )?"+FOE+"(?: a)?(?: (?:trocar|sair|para fora))?(?: de campo| de pokemon| para fora)*"),()=>({k:"expulsa"}));
     pega(/(?:o usuario )?(?:(?:pode )?(?:volta\w*|retorna\w*) (?:para|a) (?:a )?(?:poke ?ball|poke bola|pokebola|time|banco)|sai de campo|troca de lugar com um aliado|recua para o (?:time|banco))/,()=>({k:"recua"}));
     pega(/(?:zera\w*|reseta\w*|remove\w*|anula\w*|limpa\w*) (?:todos |todas |os |as )*(?:mudancas de atributos?|estagios?|aumentos?|buffs?|boosts?|reducoes|debuffs?)(?: (?:positivos?|negativos?|de atributos?))*((?: d[oe]s? (?:usuario|alvo|inimigos?|todos|campo|pokemon|oponentes?|aliados?))*)/,(m,a,d)=>({k:"zera",so:/aumento|positiv|buffs?\b(?<!de)|boost/.test(m[0])&&!/debuff/.test(m[0])?"+":/reduc|negativ|debuff/.test(m[0])?"-":"",w:/todos|campo/.test(m[1])?"todos":quem(a,m[0],d,"eu")}));
-    pega(/(?:copia\w*|rouba\w*) (?:os |as |todos os )*(?:aumentos?|estagios?|boosts?|buffs?|mudancas de atributos?)(?: (?:positivos?|de atributos?))*(?: d[oe]s? \w+)?/,m=>({k:"copia",rouba:/rouba/.test(m[0])?1:0}));
+    pega(/(?:copia\w*|rouba\w*|tom(?:a|ar|am|ando)|peg(?:a|ar|am)|absorve\w*|transfere\w*|pux(?:a|ar)) (?:para si )?(?:os |as |todos os )*(?:seus )?(?:aumentos?|estagios?|boosts?|buffs?|mudancas de atributos?|bonus)(?: (?:positivos?|aumentados?|de atributos?))*(?: d[oea]s? \w+)?(?: (?:para|pra) (?:si(?: mesmo)?|ele|o usuario))?/,m=>/^copia/.test(m[0])||/positiv|aument|boost|buff|bonus/.test(m[0])||/^rouba/.test(m[0])?{k:"copia",rouba:/^copia/.test(m[0])?0:1}:false);
     pega(/(?:acerta\w*|ataca\w*|atinge\w*|golpeia\w*|sai) (?:duas|2) vezes(?:[^.;]*?(\d+) ?%)?|segundo acerto(?:[^.;]*?(\d+) ?%)?/,m=>GOLPE?false:{k:"dobra",f:(Number(m[1]||m[2])||50)/100,sup:m[1]||m[2]?0:1});
+    if(!GOLPE)pega(/(?:seus )?golpes de carga (?:do usuario )?(?:nao precisam carregar|saem na hora|atacam na hora)/,()=>({k:"semCarga"}));
     pega(/(?:sem|nao (?:sofre|recebe|leva)) (?:dano de )?(?:recuo|recoil)/,()=>({k:"semRecuo"}));
     pega(/(?:sofre\w*|recebe\w*|leva\w*) (\d+) ?% (?:do dano )?(?:de |como )?(?:recuo|recoil)|recuo de (\d+) ?%/,m=>GOLPE?false:{k:"recuo",f:Number(m[1]||m[2])/100});
     pega(/(?:transforma\w*-se n\w+|se transforma n\w+|copia a (?:aparencia|forma)) (?:\w+ ?){1,3}/,()=>({k:"transforma"}));
@@ -278,7 +287,7 @@
     if(reduz){const st=/atributos|status|stats/.test(x)?["*"]:statsDe(x);push({k:"semQueda",st:st.length?st:["*"],w});}
     if(/critic/.test(x))push({k:"semCrit"});if(/flinch|hesit|vacil/.test(x))push({k:"imFlinch"});if(/intimidate|intimida/.test(x))push({k:"semQueda",st:["atk"],w});
     if(/recuo|recoil/.test(x))push({k:"semRecuo"});if(/dano indireto/.test(x))push({k:"semIndireto"});
-    if(/prioridade/.test(x))push({k:"barra",f:{prio:1}});if(/(?:golpes?|moves?) de status/.test(x))push({k:"barra",f:{cat:"st"}});if(/\bsom\b|sonor/.test(x))push({k:"barra",f:{som:1}});if(/\bpo\b|powder|esporo/.test(x))push({k:"barra",f:{po:1}});if(/\bbola|bomba|\bball|\bbomb/.test(x))push({k:"barra",f:{bola:1}});if(/vento|wind/.test(x))push({k:"barra",f:{vento:1}});
+    if(/prioridade/.test(x))push({k:"barra",f:{prio:1}});if(/(?:golpes?|moves?) de status/.test(x))push({k:"barra",f:{cat:"st"}});if(/\bsom\b|sonor/.test(x))push({k:"barra",f:{som:1}});if(/\bpo\b|powder|esporo/.test(x))push({k:"barra",f:{po:1}});if(/\bbola|bomba|\bball|\bbomb/.test(x))push({k:"barra",f:{bola:1}});if(/vento|wind/.test(x))push({k:"barra",f:{vento:1}});for(const [r,k] of [[/\bsocos?\b|\bpunhos?\b/,"soco"],[/\bcortes?\b|cortante/,"corte"],[/mordida/,"mordida"],[/\bpulsos?\b|\baura\b/,"pulso"],[/\bdanca/,"danca"]])if(r.test(x))push({k:"barra",f:{[k]:1}});
     const hz=hazDe(x);if(hz.length||/hazards|perigos|armadilhas/.test(x))push({k:"semPerigo",x:hz.length?hz:["rocks","spikes","tspikes","web"]});
     if(!hz.length){const cl=acha(CLIMA,x);if(cl.length&&/dano|clima|tempestade|granizo|areia|hail|sandstorm/.test(x))push({k:"semClima",x:cl});}
     if(/trocad|troca forcada|forcad|roar|whirlwind|empurr/.test(x))push({k:"firme"});if(/leech seed|dren/.test(x))push({k:"semDreno",...(/leech seed/.test(x)?{seed:1}:{})});
@@ -329,6 +338,8 @@
     [new RegExp("\\b(?:transfere\\w*|converte\\w*|move\\w*|passa\\w*) (?:tod[oa]s? )(?:o |a |os |as |seu |sua |seus |suas )*("+DEFS+") "+PRA+"("+OFES+")"),passaAt]
   ];
   const REESC=[...ALIADO,...PONTOS,
+    [/\b(quando|sempre que) (?:e|for) (?:atingid[oa]|acertad[oa]) por (?:um )?golpe super efetivo\b/,"$1 sofre um golpe super efetivo"],
+    [/^(?:os )?atributos? do usuario nao podem? ser (?:reduzid|diminuid)\w*(?: por inimigos)?$|^(?:os )?inimigos nao (?:podem )?(?:reduz\w*|diminu\w*) os atributos (?:do usuario|dele)$|^nenhum atributo do usuario pode ser reduzido(?: por inimigos)?$/,"nao pode ter seus atributos reduzidos"],
     [/\b(quando|enquanto|se) (o usuario |ele |ela )?(?:esta|fica) (com|abaixo|sob|em)\b/,(m,q,e,c)=>`${q} ${e||""}estiver ${c}`],
     // "quando o alvo recebe Burn, ele…" / "quando causa Burn…"
     [new RegExp("\\b"+QDO+" (?:o |um |algum )?"+FOE+" (?:"+PEGA+"|ficar?|fica|for|e|ser) (?:com |afetad\\w (?:por|com) |por )?"+CDC+STL+"(,? )(?:ele |ela )?"),(m,l,v)=>`quando causa condicao em um inimigo ${l}${v}o alvo `],
@@ -469,7 +480,7 @@
     return {e:{k:"efic",def:lado,x:X,...(src.length?{de:src}:{})},f:Object.keys(F).length?F:null,sup,s:(" ¤ "+depois).replace(/\s+/g," ")};
   }
   /* ---------- monta as regras de uma oração ---------- */
-  const PASSIVOS=new Set(["dado","degrau","fixo","pct","mult","multInim","prec","eva","prio","certeiro","critCerto","crit","converte","furaAb","semResist","semImune","semEst","furaProt","ignoraDef","semCrit","imFlinch","semRecuo","semIndireto","barra","semPerigo","semClima","firme","semDreno","imTipo","imStatus","semQueda","dobra","recuo","usaStat","cresce","segura","prende","travaCura","porCada","porHp"]);
+  const PASSIVOS=new Set(["dado","degrau","fixo","pct","mult","multInim","prec","eva","prio","certeiro","critCerto","crit","converte","furaAb","semResist","semImune","semEst","furaProt","ignoraDef","semCrit","imFlinch","semRecuo","semCarga","semIndireto","barra","semPerigo","semClima","firme","semDreno","imTipo","imStatus","semQueda","dobra","recuo","usaStat","cresce","segura","prende","travaCura","porCada","porHp"]);
   function oracao(cru,golpe,prev){
     let s=norm(cru);const nv=novas(s,golpe);s=nv.s;const lm=limite(s);s=lm.s;
     let ch=100;s=s.replace(/(?:tem |com |ha |possuem |existe )?(?:uma )?(?:chance de )?(\d+) ?% de (?:chance|probabilidade)(?: de| para)?|(?:com |tem )?(?:chance|probabilidade) de (\d+) ?%(?: de| para)?/,(m,a,b)=>{ch=Number(a||b);return " chance de ";}).replace(/\s+/g," ");
@@ -550,13 +561,13 @@
       case "limpa":return `cura o status de ${e.w==="time"?"o usuário e o aliado em campo":w}`.replace(/ de o /," do ").replace("usuário e o aliado","usuário e do aliado");case "cura":return `${e.w==="time"?"o usuário e o aliado em campo recuperam":w+" recupera"} ${e.f?ftxt(e.f)+" HP":Math.round(e.n)+" de HP"}`;case "dreno":return `${e.w==="ali"?"o aliado recupera":e.w==="time"?"o usuário e o aliado em campo recuperam":e.w==="um"?"o aliado ou o usuário recupera":"recupera"} ${pcT(e.f)} do dano causado`;case "fere":return e.nivel?`${w} perde HP igual ao nível do usuário`:`${w} perde ${e.f?ftxt(e.f)+" HP"+(e.atual?" atual":""):Math.round(e.n)+" de HP"}${e.t?` por ${e.t} turnos`:""}`;case "devolve":return `devolve ${pcT(e.f)} do dano ao atacante`;
       case "clima":return `começa ${CL_N[e.x]} por ${e.t} turnos`;case "terreno":return `cria ${TE_N[e.x]} por ${e.t} turnos`;case "perigo":return `coloca ${HZ_N[e.x]} no lado inimigo`;case "limpaHz":return `limpa os perigos ${e.todos?"dos dois lados":"do próprio lado"}`;case "tiraClima":return `remove ${[e.cl&&"o clima",e.terr&&"o Terrain"].filter(Boolean).join(" e ")}`;case "tela":return `ativa ${TL_N[e.x]} por ${e.t} turnos`;
       case "prox":return `${e.def?"o próximo dano recebido":"o próximo "+(nomeF(e.f)||"golpe")} tem ${e.dado?sn(e.dado)+" QD":e.pct?sn(e.pct)+"% de dano":e.fixo?sn(e.fixo)+" de dano":sn(e.degrau)+" degrau"}`;case "proxCrit":return "o próximo golpe é crítico";case "travaCura":return "inimigos não podem recuperar HP";case "acum":return `todos os golpes ganham ${e.dado?sn(e.dado)+" QD":e.pct?sn(e.pct)+"% de Power":sn(e.fixo)+" de dano"}, acumulando${e.max?` até ${e.max} vezes`:""}`;
-      case "tipo":return `${w} ${e.add?"ganha também o":"vira do"} tipo ${e.t}`;case "rouba":return "rouba o item do alvo";case "tiraItem":return "derruba o item do alvo";case "expulsa":return "o alvo é trocado à força";case "recua":return "o usuário volta para o time";case "zera":return `zera ${e.so==="+"?"os aumentos":e.so==="-"?"as reduções":"os estágios"} de ${w}`;case "copia":return e.rouba?"rouba os aumentos do alvo":"copia os estágios do alvo";case "transforma":return "vira uma cópia do alvo";case "forma":return "muda para a outra forma";case "passaAt":return paresAt(e.de,e.em).map(([d,L])=>`${LAB[d]} vai a 0 e soma em ${L.map(x=>LAB[x]).join(" e ")}`).join("; ");case "copiaAb":return "copia a Ability do alvo";case "anulaAb":return "anula a Ability do alvo";
+      case "tipo":return `${w} ${e.add?"ganha também o":"vira do"} tipo ${e.t}`;case "rouba":return "rouba o item do alvo";case "tiraItem":return "derruba o item do alvo";case "expulsa":return "o alvo é trocado à força";case "recua":return "o usuário volta para o time";case "zera":return `zera ${e.so==="+"?"os aumentos":e.so==="-"?"as reduções":"os estágios"} de ${w}`;case "copia":return e.rouba?"rouba os aumentos do alvo":"copia os estágios do alvo";case "mexe":return {troca:"troca os estágios com o alvo",inverte:"inverte os estágios do alvo",passaNeg:"passa os estágios negativos para o alvo",dobra:"dobra os estágios positivos do usuário",trocaAb:"troca de Ability com o alvo",trocaItem:"troca de item com o alvo",divide:"divide o HP com o alvo"}[e.x];case "transforma":return "vira uma cópia do alvo";case "forma":return "muda para a outra forma";case "passaAt":return paresAt(e.de,e.em).map(([d,L])=>`${LAB[d]} vai a 0 e soma em ${L.map(x=>LAB[x]).join(" e ")}`).join("; ");case "copiaAb":return "copia a Ability do alvo";case "anulaAb":return "anula a Ability do alvo";
       case "dado":return e.def?`${sn(e.n)} QD no dano recebido`:`${sn(e.n)} QD de dano`;case "degrau":return `${sn(e.n)} degrau${Math.abs(e.n)>1?"s":""} de qualidade`;case "fixo":return `${sn(e.n)} de dano fixo${e.def?" no golpe recebido":""}`;case "pct":return e.def?`${sn(e.n)}% de dano recebido`:`${sn(e.n)}% de Power`;case "cresce":return `+${e.n} de Power por ${({est:"estágio positivo",ali:"aliado derrotado",uso:"uso seguido",lev:"vez que foi atingido"})[e.por]}`;
       case "mult":return `${st(e.st)} do usuário ×${+e.x.toFixed(2)}`;case "multInim":return `${st(e.st)} dos inimigos ×${+e.x.toFixed(2)}`;case "prec":return `${sn(e.n)} de Precisão${/foe/.test(e.w||"")?" para os inimigos":""}`;case "eva":return `inimigos erram mais: ${sn(e.n)} de Evasion`;case "prio":return `prioridade ${sn(e.n)}`;case "certeiro":return "nunca erra";case "critCerto":return "sempre crítico";case "crit":return `${sn(e.n)} estágio de crítico`;case "converte":return `golpes ${(e.de||["de todos os tipos"]).join("/")} viram ${e.t}`;
       case "efic":{const C={se:"super efetivo",nve:"pouco efetivo",im:"sem efeito",neutro:"neutro"},R={0:"não causa dano",0.5:"vira pouco efetivo",1:"vira neutro",2:"vira super efetivo"}[e.x];if(e.inv)return "fraquezas e resistências dele se invertem";if(e.fator)return `${e.fator<1?"resiste a":"tem fraqueza a"} ${lista(e.tipos)}`;if(!e.de&&!e.def&&x1)return R;return `${e.de?"o que seria "+e.de.map(x=>C[x]).join(" ou "):e.def?"todo dano recebido":"todo golpe"} ${R}`;}
       case "teto":return `nenhum golpe tira mais de ${pcT(e.f)} do HP`;case "escudo":return "o golpe não causa dano";case "trocaSt":return `troca ${LAB[e.a]} e ${LAB[e.b]} de lugar`;case "somaSt":return `soma ${e.f===1?"":pcT(e.f)+" de "}${LAB[e.de]} em ${LAB[e.em]}`;case "porHp":return `até ${sn(e.n)}% de ${e.def?"dano recebido":"Power"}, crescendo quanto ${e.alto?"maior":"menor"} for o HP`;case "porCada":return `${sn(e.n)}${e.u==="pct"?"%":e.u==="dado"?" QD":""} ${e.def?"no dano recebido":"de dano"} por ${CADA[e.por]}`;
       case "igualSt":return `${LAB[e.em]} fica igual a ${LAB[e.de]}`;case "refleteMv":return "devolve golpes de status para quem usou";case "climaX":return "climas e Terrains que ele cria duram o dobro";case "semTempo":return "o clima não faz efeito em campo";case "travaAum":return "inimigos não podem aumentar atributos";case "viraAum":return "redução causada por inimigo vira aumento";case "tipoGolpe":return e.lev?"o usuário vira do tipo do golpe que recebe":"o usuário vira do tipo do golpe que usa";case "corrosao":return "envenena até Steel e Poison";case "secX":return `chance dos efeitos secundários ×${+e.x.toFixed(2)}`;case "semContato":return "golpes não contam como contato";case "travaItem":return "itens dos inimigos não funcionam";case "espelhaSt":return "o inimigo recebe o mesmo status";case "passaSt":return "passa o status para o inimigo";case "imita":return "o usuário recebe o mesmo aumento";
-      case "furaAb":return "ignora a Ability do alvo";case "semResist":return "ignora resistências de tipo";case "semImune":return "ignora imunidades de tipo";case "semEst":return "ignora os estágios do alvo";case "furaProt":return "atravessa Protect";case "ignoraDef":return "ignora a defesa (+3 degraus)";case "semCrit":return "não leva crítico";case "imFlinch":return "imune a Flinch";case "semRecuo":return "não sofre recuo";case "semIndireto":return "não perde HP com dano indireto";case "barra":return "anula "+nomeF(e.f);case "semPerigo":return "imune a "+e.x.map(x=>HZ_N[x]).join(", ");case "semClima":return "não perde HP em "+e.x.map(x=>CL_N[x]).join(", ");case "firme":return "não pode ser trocado à força";case "semDreno":return "não pode ser drenado";case "imTipo":return "imune a golpes "+e.t.join("/");case "imStatus":return `${e.w==="ali"||e.w==="time"?"o time é ":""}imune a ${e.st.length>7?"todos os status":[...new Set(e.st.map(x=>ST_N[x]))].join(", ")}`;case "semQueda":return e.st[0]==="*"?"inimigos não reduzem os atributos do usuário":`inimigos não reduzem ${st(e.st)} do usuário`;case "dobra":return `golpes acertam uma 2ª vez com ${Math.round(e.f*100)}% do Power`;case "recuo":return `perde ${pcT(e.f)} do dano causado`;case "usaStat":return `o dano usa ${LAB[e.st]}`;case "prende":return "inimigos não podem trocar de Pokémon";case "segura":return "aguenta o golpe fatal com 1 de HP";
+      case "furaAb":return "ignora a Ability do alvo";case "semResist":return "ignora resistências de tipo";case "semImune":return "ignora imunidades de tipo";case "semEst":return "ignora os estágios do alvo";case "furaProt":return "atravessa Protect";case "ignoraDef":return "ignora a defesa (+3 degraus)";case "semCrit":return "não leva crítico";case "imFlinch":return "imune a Flinch";case "semRecuo":return "não sofre recuo";case "semCarga":return "golpes de carga saem na hora";case "semIndireto":return "não perde HP com dano indireto";case "barra":return "anula "+nomeF(e.f);case "semPerigo":return "imune a "+e.x.map(x=>HZ_N[x]).join(", ");case "semClima":return "não perde HP em "+e.x.map(x=>CL_N[x]).join(", ");case "firme":return "não pode ser trocado à força";case "semDreno":return "não pode ser drenado";case "imTipo":return "imune a golpes "+e.t.join("/");case "imStatus":return `${e.w==="ali"||e.w==="time"?"o time é ":""}imune a ${e.st.length>7?"todos os status":[...new Set(e.st.map(x=>ST_N[x]))].join(", ")}`;case "semQueda":return e.st[0]==="*"?"inimigos não reduzem os atributos do usuário":`inimigos não reduzem ${st(e.st)} do usuário`;case "dobra":return `golpes acertam uma 2ª vez com ${Math.round(e.f*100)}% do Power`;case "recuo":return `perde ${pcT(e.f)} do dano causado`;case "usaStat":return `o dano usa ${LAB[e.st]}`;case "prende":return "inimigos não podem trocar de Pokémon";case "segura":return "aguenta o golpe fatal com 1 de HP";
     }return e.k;}
   const GN={forma:"Ao mudar de forma",entra:"Ao entrar em campo",sai:"Ao sair de campo",lev:"Quando leva",hit:"Quando acerta",usa:"Quando usa",ko:"Quando derrota alguém",morreu:"Quando é derrotado",fim:"No fim de cada turno",erro:"Quando erra um golpe",esquiva:"Quando o inimigo erra",vida:"Quando o HP cai",cond:"Quando recebe um status",condF:"Quando causa um status",caiu:"Quando um atributo é reduzido",subiuInim:"Quando o inimigo aumenta um atributo",aliMorreu:"Quando um aliado é derrotado",entrouInim:"Quando um inimigo entra em campo",absorve:"Quando anula o golpe",item:"Quando gasta o item",acordou:"Quando acorda"};
   function diz(r,golpe){
@@ -590,6 +601,72 @@
     if(a.mech){const M=a.mech;o.push(M.semi?"some no 1º turno e ataca no 2º":M.recharge?"precisa recarregar depois":M.charge?"carrega no 1º turno e ataca no 2º":M.pivot?"ataca e volta para o time":"mecânica própria");}
     if(!o.length)return null;const L=[...new Set(o)];L.forte=!!(a.scale.length||a.counter||a.mech?.semi);return L;
   }
+  /* ---------- mecânicas do golpe: carga, exigência, limite, proteção… ----------
+     Uma frase inteira vira um pedaço de fx.mech (arena-rules-v7.js), que o motor executa.
+     As mesmas frases saem do montador da Pokédex GM (montador-v8.js). */
+  const SEMI=[[/^(?:voa|sobe|salta)\b/,"fly","subiu bem alto!","no ar"],[/^(?:cava|se enterra|entra na terra)\b/,"dig","se escondeu debaixo da terra!","debaixo da terra"],[/^mergulha\b/,"dive","mergulhou fundo!","debaixo d'água"],[/^(?:some|desaparece|fica fora de alcance)\b/,"phantom","sumiu de vista!","fora de alcance"]];
+  function mecanica(n,st,tem={}){
+    if(tem.prot)n=n.replace(/^quem (?:fizer|usar|der) (?:um golpe de )?contato (?!com a protecao)/,"quem fizer contato com a protecao ");
+    n=n.replace(/^o (?:golpe|usuario) (?=(?:voa|sobe|salta|cava|se |entra|mergulha|some|desaparece|fica fora|carrega|precisa|so |falha|protege|acerta|atinge|causa|quebra|muda|tambem|derrota|espera|cria|aguenta|nao pode ser usado))/,"");
+    const DOIS=" no (?:primeiro|1o) turno e (?:ataca|age|acerta|faz efeito) no (?:segundo|seguinte|proximo)(?: turno)?$",x=(mec,diz)=>({mec,diz});let m;
+    if(new RegExp("^(?:carrega|precisa carregar)(?: energia)?(?:"+DOIS.slice(0,-1)+"| por (?:um|1) turno(?: antes de (?:atacar|agir))?| no (?:primeiro|1o) turno)$").test(n))return x({charge:true,say:"está carregando energia!"},"Carrega no 1º turno e age no 2º");
+    if(new RegExp(DOIS).test(n)){const q=SEMI.find(y=>y[0].test(n));if(q&&!st)return x({semi:q[1],say:q[2]},`Fica ${q[3]} no 1º turno e ataca no 2º`);}
+    if((m=/^(?:durante|sob|com|na|no|se houver) (.+?),? (?:nao precisa carregar|nao carrega|(?:ataca|age|funciona) (?:na hora|no mesmo turno))$/.exec(n))){const c=acha(CLIMA,m[1]);if(c.length)return x({skipIn:c},`Sob ${c.map(y=>CL_N[y]).join(" ou ")}, sai na hora`);}
+    if((m=/^(?:ao carregar|enquanto carrega|no turno em que carrega),? (?:o usuario )?(?:ganha|recebe) \+?(\d) (?:estagios?)? ?(?:de |em )?(.+)$/.exec(n))){const s=statsDe(m[2]);if(s.length===1)return x({chargeStage:{stat:s[0],n:Number(m[1])}},`Ao carregar, +${m[1]} de ${LAB[s[0]]}`);}
+    if((m=/^(?:so (?:funciona|pode ser usado|age|acerta)|pode ser usado(?= (?:so |apenas )?(?:\d+|uma|um|duas|dois|tres) ve)|falha se nao|precisa(?: de)?|falha,? a nao ser)\b(.*)$/.exec(n))){
+      const q=m[1].replace(/ para (?:funcionar|ser usado)$/,"").trim().replace(/^(?:so|apenas) /,"");
+      if((m=/^(\d+|uma|um|duas|dois|tres) ve(?:z|zes) por batalha$/.exec(q)))return x({vezes:num(m[1])},`${num(m[1])} ${num(m[1])>1?"usos":"uso"} por batalha`);
+      if(/^se (?:o alvo|o inimigo) (?:for|estiver para|ainda for) atacar(?: neste turno)?$/.test(q))return x({needFoeAttack:true},"Só funciona se o alvo for atacar");
+      if(/^se (?:o usuario )?nao (?:levar|receber|sofrer) dano (?:antes|no turno|neste turno)/.test(q))return x({focus:true},"Falha se levar dano antes");
+      const E={},D=[],c=acha(CLIMA,q),t=acha(TERR,q);
+      if(t.length===1&&!/alvo|usuario/.test(q)){E.terr=t[0];D.push(`com ${TE_N[t[0]]}`);}
+      else if(c.length&&!/alvo|usuario/.test(q)){E.clima=c;D.push(`sob ${c.map(y=>CL_N[y]).join(" ou ")}`);}
+      else if((m=/^(?:se )?(?:o |a )?(alvo|inimigo|usuario) (?:estiver|esteja|tiver|estar|ter)\b (.+)$/.exec(q))){
+        const eu=m[1]==="usuario",r=m[2],h=/(?:hp|vida) (?:cheio|cheia)/.test(r)?1:/\b(?:hp|vida)\b/.test(r)&&(m=new RegExp(FR).exec(r))&&/ou menos|menos de|abaixo/.test(r)?fr(m[1],m[2],m[3],m[4]):0,s=statusDe(r);
+        if(h===1){if(!eu)return null;E.cheio=1;D.push("com o HP cheio");}
+        else if(h){E[eu?"hpMax":"ahpMax"]=h;D.push(`com ${eu?"o usuário":"o alvo"} em ${Math.round(h*100)}% do HP ou menos`);}
+        else if(s.length){E[eu?"meuSt":"alvoSt"]=s;D.push(`com ${eu?"o usuário":"o alvo"} em ${s.map(y=>ST_N[y]).join(" ou ")}`);}
+        else if(/\bitem\b/.test(r)&&!/sem|nenhum/.test(r)){E[eu?"comItem":"alvoItem"]=1;D.push(`com ${eu?"o usuário":"o alvo"} segurando item`);}
+      }
+      else if(/^(?:se )?(?:tiver|houver|haja)? ?um aliado em campo$/.test(q)){E.aliado=1;D.push("com um aliado em campo");}
+      return D.length?x({exige:[E]},`Só funciona ${D[0]}`):null;
+    }
+    if(/^nao pode ser usado (?:duas|2) vezes seguidas$|^nao pode ser usado em turnos seguidos$/.test(n))return x({naoRepete:true},"Não pode ser usado em turnos seguidos");
+    if((m=/^espera (\d+|um|dois|tres|quatro|cinco) turnos? para ser usado de novo$/.exec(n)))return x({espera:num(m[1])},`Volta a funcionar depois de ${num(m[1])} turno${num(m[1])>1?"s":""}`);
+    if((m=/^protege (o usuario e os aliados|o usuario e o aliado|(?:o |todo o )?time(?: inteiro)?|meulado|o usuario)(?: (?:de|contra|dos|de todos os) (.+?))? neste turno$/.exec(n))){
+      const time=m[1]!=="o usuario",q=(m[2]||"").trim(),f={},D=[];
+      if(q&&!/^(?:todos (?:os )?golpes|golpes|qualquer golpe|tudo)$/.test(q)){
+        if(/fisic/.test(q)){f.cat="physical";D.push("físicos");}else if(/especia/.test(q)){f.cat="special";D.push("especiais");}else if(/de status/.test(q)){f.cat="status";D.push("de status");}
+        else if(/contato/.test(q)){f.contato=1;D.push("de contato");}else if(/prioridade/.test(q)){f.prio=1;D.push("com prioridade");}else if(/acertam (?:varios|todos)|em area/.test(q)){f.area=1;D.push("que acertam vários");}
+        else{const t=tiposDe(q);if(!t.length)return null;f.tipos=t;D.push(t.join("/"));}}
+      return x({prot:{...(time?{time:1}:{}),...(D.length?{f}:{})}},`Protege ${time?"o time":"o usuário"} de ${D.length?"golpes "+D[0]:"todos os golpes"} neste turno`);
+    }
+    if((m=/^quem (?:fizer|fizer um golpe de|usar) contato com a protecao (.+)$/.exec(n))||(m=/^quem encostar na protecao (.+)$/.exec(n))){
+      const q=m[1];let a;if((a=new RegExp("^perde "+FR+" (?:d[oea] )?(?:hp|vida)").exec(q))){const f=fr(a[1],a[2],a[3],a[4]);return x({protC:{hurt:f}},`Contato com a proteção: perde ${ftxt(f)} HP`);}
+      if((a=/^perde (\d) estagios? (?:de|em) (.+)$/.exec(q))){const s=statsDe(a[2]);if(s.length===1)return x({protC:{stat:s[0],n:-Number(a[1])}},`Contato com a proteção: −${a[1]} de ${LAB[s[0]]}`);}
+      const s=/^(?:recebe|fica com|sofre) /.test(q)&&statusDe(q);return s&&s.length===1?x({protC:{st:s[0]}},`Contato com a proteção: ${ST_N[s[0]]}`):null;
+    }
+    if((m=/^se a protecao bloquear um golpe,? (?:o usuario )?(.+)$/.exec(n))){let a;
+      if((a=new RegExp("^(?:recupera|cura) "+FR+" (?:d[oea] )?(?:hp|vida)").exec(m[1]))){const f=fr(a[1],a[2],a[3],a[4]);return x({protB:{cura:f}},`Ao bloquear, recupera ${ftxt(f)} HP`);}
+      if((a=/^ganha \+?(\d) estagios? (?:de|em) (.+)$/.exec(m[1]))){const s=statsDe(a[2]);if(s.length===1)return x({protB:{stat:s[0],n:Number(a[1])}},`Ao bloquear, +${a[1]} de ${LAB[s[0]]}`);}return null;}
+    if(/^aguenta qualquer golpe (?:com 1 de hp neste turno|neste turno com 1 de hp)$/.test(n))return x({endure:true},"Aguenta com 1 de HP neste turno");
+    if(st&&/^cria um (?:substitute|substituto)(?: com 1\/4 do hp(?: maximo)?)?$/.test(n))return x({substitute:true},"Cria um Substitute com 1/4 do HP");
+    if(/^(?:acerta|atinge) todos os (?:inimigos|adversarios|oponentes)$/.test(n))return x({area:"foes"},"Acerta todos os inimigos");
+    if(/^(?:acerta|atinge) todos em (?:campo|volta)$/.test(n))return x({area:"all"},"Acerta todos em campo, até o aliado");
+    if(!st&&/^(?:acerta|atinge) o alvo (?:2|dois) turnos depois$/.test(n))return x({futuro:true},"Chega 2 turnos depois");
+    if(/^(?:o usuario )?desmaia (?:depois|apos) (?:de )?(?:usar|atacar|usar o golpe)$/.test(n))return x({selfKO:true},"O usuário desmaia depois");
+    if(!st&&(m=new RegExp("^(?:o usuario )?perde "+FR+" do dano causado$").exec(n)))return x({recuo:Math.round(fr(m[1],m[2],m[3],m[4])*100)},`Recuo de ${Math.round(fr(m[1],m[2],m[3],m[4])*100)}% do dano`);
+    if(!st&&/^derrota o alvo com um golpe se acertar$/.test(n))return x({ohko:true},"Nocaute direto se acertar");
+    if(!st&&(m=/^causa (?:sempre )?(?:(\d+) de dano fixo|dano fixo de (\d+))$/.exec(n)))return x({fixed:Number(m[1]||m[2])},`Sempre ${m[1]||m[2]} de dano`);
+    if(!st&&/^causa dano igual ao nivel do usuario$/.test(n))return x({fixed:"level"},"Dano igual ao nível do usuário");
+    if(!st&&/^causa dano igual a (?:metade|1\/2) do hp atual do alvo$/.test(n))return x({fixed:"half"},"Tira metade do HP atual do alvo");
+    if(!st&&/^muda de tipo (?:com|conforme) o clima(?: e dobra o power)?$/.test(n))return x({power:"weather"},"Sob clima, muda de tipo e dobra o Power");
+    if(!st&&/^quebra (?:reflect|as barreiras)(?:,? (?:e )?light screen)?(?:,? e aurora veil)?(?: do alvo)?$/.test(n))return x({breakScreens:true},"Quebra Reflect, Light Screen e Aurora Veil");
+    if(!st&&(m=new RegExp("^tambem conta como (?:do )?(?:tipo )?("+TP+")$").exec(n)))return x({tipo2:tipo(m[1])},`Conta também como ${tipo(m[1])}`);
+    if(st&&/^(?:chama|redireciona) os golpes dos inimigos para (?:o usuario|si)(?: neste turno)?$/.test(n))return x({follow:"all"},"Os inimigos miram no usuário neste turno");
+    if(st&&/^ajuda o aliado[,:]? (?:e )?(?:o golpe dele|que) (?:fica|sai) mais forte neste turno$/.test(n))return x({help:true},"Fortalece o golpe do aliado neste turno");
+    return null;
+  }
   /* ---------- frases ---------- */
   const frasesDe=t=>String(t||"").replace(/\bSp\.\s*/g,"Sp ").replace(/\b([Mm]áx|[Mm]ax|[Ee]x|[Ee]tc)\.\s*/g,"$1 ").split(/(?<=[.!?;])\s+|\n+|[•🔹🔸▪►➤✦]+/u).map(x=>x.replace(/^[\s\-–•:;]+|[\s;]+$/g,"").trim()).filter(x=>x.length>2);
   const oracoes=f=>f.split(new RegExp("[,;]? (?:e|mas|e,|porém,?|além disso,?) (?=(?:quando|sempre que|ao (?!alvo|usu|atac|inim|opon)|no fim|no final|se (?!tor)|enquanto|durante|golpes |moves |ataques )[^,.]*)","i")).map(x=>x.trim()).filter(Boolean);
@@ -607,12 +684,13 @@
   const dono=t=>t.replace(MEGA,(m,d,v,o)=>d?d+"o usuário":o?"o usuário":"O usuário").replace(/ (?:por tipo |de tipo |do tipo |por tipagem )elementa(?:l|is)\b/gi," de tipo").replace(/\b(resist[êe]ncias?|imunidades?) elementa(?:l|is)\b/gi,"$1 de tipo");
   function ler(tipo,d){
     const ck=tipo+"\u0001"+[d.name,d.type,d.category,d.power,d.text??d.description??d.desc].join("\u0001");if(cache.has(ck))return cache.get(ck);
-    const golpe=tipo==="golpe"?{st:/^status$/i.test(d.category||"")}:null,frases=[],regras=[],velhas=[];let ant=null;
+    const golpe=tipo==="golpe"?{st:/^status$/i.test(d.category||"")}:null,frases=[],regras=[],velhas=[],mec={};let ant=null;
     const orig=new Map();for(const cru of frasesDe(LIMPO(d.text??d.description??d.desc))){const txt=dono(cru).replace(/^E,? (?=(?:ao|quando|sempre que|toda vez|cada vez|se|caso|após|apos|assim que|no fim|no final|enquanto) )(.)/,(m,a)=>a.toUpperCase());orig.set(txt,cru);// "E ao…" não é "É ao…"
 
       const n=norm(txt);
       if(PASSA.test(n)||FORA.test(n)&&!/estagio|\bqd\b|em (?:batalha|combate),/.test(n)){frases.push({txt,ok:"fora",diz:[]});continue;}
       const mc=golpe&&RULES().fraseMarca?.(txt);if(mc){frases.push({txt,ok:"sim",diz:[mc.map(([k,v])=>(v?"Conta como ":"Não conta como ")+RULES().MARCAS.find(x=>x[0]===k)[1].toLowerCase()).join("; ")+"."]});ant=null;continue;}
+      const mk=golpe&&mecanica(n,golpe.st,mec);if(mk){if(mk.mec.exige)mec.exige=[...(mec.exige||[]),...mk.mec.exige];else Object.assign(mec,mk.mec);frases.push({txt,ok:"sim",diz:[mk.diz+"."],mec:mk.mec});ant=null;continue;}
       const nr=reescreve(n),outra=nr!==n,alt=/^(.*?)\balterna\w* entre (.+?) e (?!d[aeo] )(.+?)(?:,? (?:a cada|em cada|no fim de cada|todo|por) (?:turno|rodada))?$/.exec(nr);
       const ps=(alt?[alt[2],alt[3]].map((o,i)=>{const p=oracao("no fim de cada turno ganha "+o.replace(/^(?:ganhar?|receber?|aumentar?) /,""),golpe,ant);p.regras.forEach(x=>{x.se={...(x.se||{}),par:i};});return {o,...p};}):(outra?nr.split(/; /).flatMap(oracoes):oracoes(txt)).map(o=>({o,...oracao(o,golpe,ant)}))),tem=ps.flatMap(p=>p.regras),resto=ps.flatMap(p=>p.resto),todos=ps.every(p=>p.regras.length);
       // "contato contra ele causa metade do dano, mas golpes Fire causam o dobro": a segunda parte também fala do que ele recebe
@@ -636,11 +714,11 @@
     }
     for(const f of frases)f.txt=orig.get(f.txt)||f.txt;
     const limpas=regras.map(({sup,...r})=>r);
-    const r={frases,regras:limpas,texto:velhas.join(" "),pronta:pronta(tipo,d.name),limite:LIMPO(d.text??d.description??d.desc).length>900};
+    const r={frases,regras:limpas,...(Object.keys(mec).length?{mec}:{}),texto:velhas.join(" "),pronta:pronta(tipo,d.name),limite:LIMPO(d.text??d.description??d.desc).length>900};
     if(cache.size>400)cache.clear();cache.set(ck,r);return r;
   }
   /* o que a Arena usa: null quando o nome já tem regra própria */
-  function regrasDe(tipo,d){try{if(pronta(tipo,d.name))return null;const r=ler(tipo,d);return {regras:r.regras,texto:r.texto};}catch(e){return null;}}
+  function regrasDe(tipo,d){try{if(pronta(tipo,d.name))return null;const r=ler(tipo,d);return {regras:r.regras,texto:r.texto,...(r.mec?{mec:r.mec}:{})};}catch(e){return null;}}
 
   /* ---------- regra → ganchos da luta (mesmo formato de arena-habilidades-v8.js) ---------- */
   const TIPOG=["soco","corte","mordida","som","pulso","vento","danca","bola","po"];// "de soco e de corte" vale para os dois
@@ -683,6 +761,7 @@
         case "expulsa":if(upAt(b,h.t))E.forceOut(b,h.t,h.ev,h.ctx);break;case "recua":if(E.canEject(b,h.s)){h.a.eject=true;h.info(`${h.A.name} vai voltar para o time!`);}break;
         case "zera":for(const x of alvos(e.w,h)){const q=S(b,x),n=q.stages.length;q.stages=e.so?q.stages.filter(z=>e.so==="+"?z.n<0:z.n>0):[];if(q.stages.length!==n){X().marcaEst(h,x);h.info(`Os estágios de ${Mo(b,x).name} mudaram.`);}}break;
         case "copia":{const up=h.d.stages.filter(z=>!e.rouba||z.n>0).map(z=>({...z}));if(!up.length)break;if(e.rouba)h.d.stages=h.d.stages.filter(z=>z.n<=0);h.a.stages=e.rouba?[...h.a.stages,...up]:up;X().marcaEst(h,h.s);X().marcaEst(h,h.t);h.info(`${h.A.name} ${e.rouba?"roubou":"copiou"} os estágios de ${h.T.name}!`);break;}
+        case "mexe":X().mexe(h,e.x);break;
         case "transforma":X().transforma(h);break;
         case "forma":{const F=h.A.outraForma||h.A.trigForm||{},so=(h.A.abil?.leitor||[]).some(r=>r.ef.some(x=>x.k==="passaAt"));X().forma(b,h.s,{id:"texto",nome:F.name||"",tipos:F.types?.length?F.types:null,arte:F.img||"",st:so?null:F.st||null},h.ev);break;}
         case "passaAt":{const M=Mo(b,h.s),st={...M.stats},v0={...st};for(const [d,L] of paresAt(e.de,e.em)){const v=Number(v0[d]||0);if(!L.includes(d)){st[d]-=v;for(const x of L)st[x]=Number(st[x]||0)+v;}}X().muda(b,h.s,{stats:st},h.ev);h.info(`${M.name}: ${[...new Set([...e.em,...e.de])].map(k=>`${LAB[k]} ${v0[k]} → ${st[k]}`).join(", ")}.`);break;}case "copiaAb":if(h.T.ability&&!X().fixaAb(h.T)){X().daAb(b,h.s,h.T.ability,h.T.abilityText,h.ev);h.info(`${h.A.name} copiou ${h.T.ability}!`);}break;case "anulaAb":for(const x of [h.t])if(!X().fixaAb(Mo(b,x))){X().daAb(b,x,"Ability anulada","",h.ev);h.info(`A Ability de ${Mo(b,x).name} foi anulada!`);}break;
@@ -725,7 +804,7 @@
           case "semResist":P("eficAtk",(h,c)=>c.m>0&&c.m<1&&casa(r.f,h,{...c,mult:c.m,fis:h.b.golpeFis})?1:c.m);break;case "semImune":P("eficAtk",(h,c)=>c.m===0&&casa(r.f,h,{...c,mult:c.m,fis:h.b.golpeFis})?1:c.m);break;
           case "imTipo":P("efic",(h,c)=>e.t.includes(c.tipo)?0:c.m);break;case "barra":P("imune",(h,c)=>casa(e.f,h,c)?"anulou o golpe!":"");break;
           case "imStatus":P("cond0",(h,c)=>e.st.includes(c.st)?false:undefined);if(/ali|time/.test(e.w||""))H.imStatusAli=[...(H.imStatusAli||[]),...e.st];break;case "semQueda":P("baixa",(h,c)=>e.st[0]==="*"||e.st.includes(c.stat)?(h.say("não deixou o atributo cair!"),false):undefined);break;
-          case "semCrit":H.semCrit=true;break;case "imFlinch":H.semFlinch=true;break;case "semRecuo":H.recuo=()=>0;break;case "semIndireto":H.semIndireto=true;break;case "semPerigo":H.semPerigo=[...(H.semPerigo||[]),...e.x];break;case "semClima":H.imClima=[...(H.imClima||[]),...e.x];break;case "firme":H.fixo=true;break;case "semDreno":H.semDreno=true;break;case "furaAb":H.fura=true;break;case "furaProt":H.atravessa=1;break;case "semEst":H.semEst=true;break;case "dobra":H.dobra=e.f;break;case "recuo":P("hit",(h,c)=>{if(c.n>0&&casa(r.f,h,c))hurt(h.b,h.s,Math.max(1,Math.floor(c.n*e.f)),h.ev,"recoil");});break;
+          case "semCrit":H.semCrit=true;break;case "imFlinch":H.semFlinch=true;break;case "semRecuo":H.recuo=()=>0;break;case "semCarga":H.semCarga=true;break;case "semIndireto":H.semIndireto=true;break;case "semPerigo":H.semPerigo=[...(H.semPerigo||[]),...e.x];break;case "semClima":H.imClima=[...(H.imClima||[]),...e.x];break;case "firme":H.fixo=true;break;case "semDreno":H.semDreno=true;break;case "furaAb":H.fura=true;break;case "furaProt":H.atravessa=1;break;case "semEst":H.semEst=true;break;case "dobra":H.dobra=e.f;break;case "recuo":P("hit",(h,c)=>{if(c.n>0&&casa(r.f,h,c))hurt(h.b,h.s,Math.max(1,Math.floor(c.n*e.f)),h.ev,"recoil");});break;
           case "prende":H.prende=h=>ok(r.se,h);break;
           case "segura":H.segura=(h)=>ok(r.se,h)&&(r.lim==="batalha"||!r.se?.cheio?h.uma("S"+i):true);break;case "usaStat":H.usaStat=fis=>!r.f?.cat||(r.f.cat==="fis")===fis?e.st:"";break;case "travaCura":H.travaCura=true;break;
         }}

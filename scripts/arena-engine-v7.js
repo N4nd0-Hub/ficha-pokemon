@@ -982,10 +982,30 @@
     }
     /* Escudos que punem quem encosta (golpe físico sem Protective Pads) */
     const SHIELD_HIT={"king's shield":{stat:"atk",n:-1},"obstruct":{stat:"def",n:-2},"silk trap":{stat:"spe",n:-1},"spiky shield":{hurt:1/8},"baneful bunker":{st:"psn"},"burning bulwark":{st:"brn"}};
+    /* ---------- mecânicas escritas no texto do golpe (arena-leitor-v8.js) ---------- */
+    const noClima=(b,w)=>{const k=tempo(b)?.kind;return k===w||/^(hail|snow)$/.test(w)&&/^(hail|snow)$/.test(k||"");};
+    const protCasa=(b,s,t,m,f)=>{const c=String(m.category||"").toLowerCase();return !(f.cat&&f.cat!==c||f.contato&&!contato(m)||f.prio&&!(movePriority(m)>0)||f.area&&!emArea(b,m)||f.tipos&&!f.tipos.includes(normT(m.type)));};
+    function protBloqueou(b,t,events,ctx){const p=ctx.protM?.[t]?.b;if(!p||activeState(b,t).fainted)return;const src=ctx.protM[t].nome;if(p.cura)heal(b,t,Math.max(1,Math.floor(activeState(b,t).maxHp*p.cura)),events,src);if(p.stat)addStage(b,t,p.stat,p.n,events,{src});}
+    /* motivo para o golpe falhar; sem motivo, conta o uso */
+    function mecFalha(b,s,t,move,M){
+      const a=activeState(b,s),z=activeState(b,t),st=(L,q)=>L.some(y=>y==="cnf"?q.cnf>0:q.status===y||y==="psn"&&q.status==="tox"||y==="brn"&&q.status==="dbrn");
+      for(const e of M.exige||[]){
+        if(e.clima&&!e.clima.some(w=>noClima(b,w)||w==="sun"&&X.tem(b,s,"solProprio")))return `precisa de ${e.clima.map(w=>({sun:"Sol forte",rain:"Chuva",sand:"Tempestade de areia",hail:"Granizo",snow:"Neve"})[w]).join(" ou ")}`;
+        if(e.terr&&b.terrain?.kind!==e.terr)return `precisa de ${({electric:"Electric",grassy:"Grassy",psychic:"Psychic",misty:"Misty"})[e.terr]} Terrain`;
+        if(e.cheio&&a.hp<a.maxHp)return "precisa estar com o HP cheio";if(e.hpMax&&a.hp>a.maxHp*e.hpMax+.001)return "ainda tem HP demais";if(e.ahpMax&&z.hp>z.maxHp*e.ahpMax+.001)return "o alvo ainda tem HP demais";
+        if(e.meuSt&&!st(e.meuSt,a)||e.alvoSt&&!st(e.alvoSt,z))return e.meuSt?"o usuário não está com o status certo":"o alvo não está com o status certo";
+        if(e.comItem&&!itemOf(b,s)||e.alvoItem&&!itemOf(b,t))return "falta o item";if(e.aliado&&!(allyOf(b,s)&&upAt(b,allyOf(b,s))))return "precisa de um aliado em campo";
+      }
+      if(M.vezes||M.espera||M.naoRepete){const k=key(move.name),u=(a.mecUso=a.mecUso||{})[k];
+        if(M.vezes&&u?.n>=M.vezes)return "os usos nesta batalha acabaram";if(M.naoRepete&&u&&b.turn-u.t<=1)return "não pode ser usado em turnos seguidos";
+        if(M.espera&&u&&b.turn-u.t<=M.espera)return `volta em ${M.espera-(b.turn-u.t)+1} turno${M.espera-(b.turn-u.t)?"s":""}`;
+        a.mecUso[k]={n:(u?.n||0)+1,t:b.turn};}
+      return "";
+    }
     function shieldContact(b,s,tSide,move,events,ctx){
-      const sh=SHIELD_HIT[ctx.shield?.[tSide]];
+      const sh=ctx.protM?.[tSide]?.c||SHIELD_HIT[ctx.shield?.[tSide]];
       if(!sh||!contato(move)||X.semContato(b,s)||itemOf(b,s)?.pads||activeState(b,s).fainted)return;
-      const src=activeMon(b,tSide).moves.find(m=>key(m.name)===ctx.shield[tSide])?.name||"Escudo";
+      const src=activeMon(b,tSide).moves.find(m=>key(m.name)===ctx.shield[tSide])?.name||ctx.protM?.[tSide]?.nome||"Escudo";
       if(sh.stat)addStage(b,s,sh.stat,sh.n,events,{src,fromFoe:true});
       if(sh.hurt)hurt(b,s,Math.max(1,Math.floor(activeState(b,s).maxHp*sh.hurt)),events,src);
       if(sh.st)giveStatus(b,s,sh.st,events,src);
@@ -1020,14 +1040,14 @@
     /* ---------- Usar um golpe ---------- */
     function useMove(b,s,idx,events,ctx,opt={}){
       const antes=events.length,quem=b.quem,mv0=ctx.mvAtual;b.quem=s;const aS=activeState(b,s);
-      try{usaGolpe(b,s,idx,events,ctx,opt);}finally{b.quem=quem;}
+      try{usaGolpe(b,s,idx,events,ctx,opt);}finally{b.quem=quem;if(ctx.susp){ctx.susp.forEach(x=>ctx.protected.add(x));ctx.susp=null;}}
       if(opt.emprestado)ctx.mvAtual=mv0;
       if(opt.follow||opt.emprestado||ctx.trocou===s)return;
       const ev=events.slice(antes).find(e=>e.k==="move"&&e.side===s);
       if(ev&&!ev.semiStart&&!ev.chargeStart&&ctx.mvAtual?.s===s&&activeState(b,s)===aS)X.fecha(b,s,ctx.mvAtual.move,ev,events,ctx,idx);
     }
     /* golpe de status que mira o inimigo (o texto nem sempre diz: Taunt, Soak, Skill Swap…) */
-    const miraInim=(mv,M)=>String(mv.category||"").toLowerCase()!=="status"||mv.fx.stages.some(x=>x.who==="foe")||mv.fx.status.some(x=>x.who==="foe")||!!(M.taunt||M.encore||M.disable||M.leechSeed||M.yawn||M.painSplit||M.swapItems||M.foeStages)||X.miraInim(key(mv.name))||!!mv.fx.leitor?.some(r=>r.ef.some(e=>/foe/.test(e.w||"")||/^(rouba|tiraItem|expulsa|copia|transforma|anulaAb|copiaAb)$/.test(e.k)));
+    const miraInim=(mv,M)=>String(mv.category||"").toLowerCase()!=="status"||mv.fx.stages.some(x=>x.who==="foe")||mv.fx.status.some(x=>x.who==="foe")||!!(M.taunt||M.encore||M.disable||M.leechSeed||M.yawn||M.painSplit||M.swapItems||M.foeStages)||X.miraInim(key(mv.name))||!!mv.fx.leitor?.some(r=>r.ef.some(e=>/foe/.test(e.w||"")||/^(rouba|tiraItem|expulsa|copia|mexe|transforma|anulaAb|copiaAb)$/.test(e.k)));
     function usaGolpe(b,s,idx,events,ctx,opt){
       let A=activeMon(b,s);const aS=activeState(b,s),livre=opt.follow||opt.emprestado;// 2º alvo ou golpe copiado: já passou por estes testes
       if(aS.fainted)return;
@@ -1094,12 +1114,12 @@
       // Taunt / Disable
       if(aS.taunt>0&&cat==="status"){fail("está provocado (Taunt) e só pode atacar");return;}
       if(aS.disable&&aS.disable.idx===idx){fail("o golpe está bloqueado (Disable)");return;}
-      if(!opt.follow&&!aS.charge){const w=X.falha(b,s,move,ctx,events,tSide);if(w){fail(w);return;}}
+      if(!opt.follow&&!aS.charge){const w=X.falha(b,s,move,ctx,events,tSide)||mecFalha(b,s,tSide,move,M);if(w){fail(w);return;}}
       if(X.rouba(b,s,move,events,ctx,ev))return;
       if(M.futuro){if(activeState(b,tSide).fainted){ev.noTarget=true;return;}X.futuro(b,s,tSide,move,events,ev);return;}
       // golpes de dois turnos (Fly, Dig, Dive, Phantom Force, Solar Beam…)
       if((M.semi||M.charge)&&!aS.charge){
-        const skip=M.skipIn&&(tempo(b)?.kind===M.skipIn||M.skipIn==="sun"&&X.tem(b,s,"solProprio"));
+        const skip=M.skipIn&&[].concat(M.skipIn).some(w=>noClima(b,w)||w==="sun"&&X.tem(b,s,"solProprio"))||X.tem(b,s,"semCarga");
         const herb=!skip&&/power herb/i.test(itemOf(b,s)?.name||"");
         if(M.chargeStage)addStage(b,s,M.chargeStage.stat,M.chargeStage.n,events,{src:move.name});
         if(herb)useUpItem(b,s,events,"fez o golpe sair na hora");
@@ -1120,18 +1140,21 @@
       if(fx.firstTurnOnly&&aS.enteredTurn!==b.turn){ev.fail=true;ev.why="só funciona no primeiro turno em campo";aS.lastType=prevType;return;}
       if(fx.protect){
         const ok=prevMove&&A.moves.some(m=>key(m.name)===prevMove&&m.fx.protect)?d(3)===1:true;
-        if(ok){ctx.protected.add(s);ctx.shield=ctx.shield||{};ctx.shield[s]=k;ev.protect=true;aS.protectStreak++;}else{ev.fail=true;ev.why="falhou (uso seguido)";}
-        return;
+        if(ok){ctx.shield=ctx.shield||{};ctx.protM=ctx.protM||{};for(const x of [s,M.prot?.time&&allyOf(b,s)])if(x&&upAt(b,x)){ctx.protected.add(x);ctx.shield[x]=k;ctx.protM[x]=M.prot||M.protC||M.protB?{nome:move.name,f:M.prot?.f,c:M.protC,b:M.protB}:null;}ev.protect=true;aS.protectStreak++;}else{ev.fail=true;ev.why="falhou (uso seguido)";}
+        if(cat==="status"||!ok)return;
       }
       const tS=activeState(b,tSide),T=activeMon(b,tSide);
       const affectsFoe=miraInim(move,M);
+      if(M.endure&&cat!=="status")ctx.endure.add(s);
+      // proteção que só barra um tipo de golpe: os outros passam (useMove devolve a proteção depois)
+      if(ctx.protected.has(tSide)&&ctx.protM?.[tSide]?.f&&!protCasa(b,s,tSide,move,ctx.protM[tSide].f)){ctx.protected.delete(tSide);(ctx.susp=ctx.susp||[]).push(tSide);}
       const shin=k==="aqua shuriken final form"&&aS.hv?.shin>0;
       if(affectsFoe&&ctx.protected.has(tSide)&&(M.breakProtect||shin)){ctx.protected.delete(tSide);events.push({k:"info",text:`${A.name} quebrou a proteção de ${T.name}!`});}
       const fura=contato(move)&&!itemOf(b,s)?.pads&&X.tem(b,s,"atravessa")||0;
       const thru=contato(move)&&(b.domain?.kinPierceProtect&&domKin(b,s)&&!itemOf(b,s)?.pads||fura);
       aS.furaX=fura&&fura<1&&affectsFoe&&ctx.protected.has(tSide)?fura:0;
       if(thru&&affectsFoe&&ctx.protected.has(tSide))events.push({k:"info",text:`${A.name} atravessou a proteção de ${T.name}!`});
-      if(affectsFoe&&!thru&&ctx.protected.has(tSide)&&cat!=="status"){events.push({k:"blocked",side:tSide});shieldContact(b,s,tSide,move,events,ctx);X.tombo(b,s,move,events,ctx);return;}
+      if(affectsFoe&&!thru&&ctx.protected.has(tSide)&&cat!=="status"){events.push({k:"blocked",side:tSide});shieldContact(b,s,tSide,move,events,ctx);protBloqueou(b,tSide,events,ctx);X.tombo(b,s,move,events,ctx);return;}
       // Wide Guard e Quick Guard valem para o lado inteiro
       {const Gd=ctx.guard?.[baseOf(tSide)];if(Gd&&cat!=="status"&&!M.breakProtect&&(Gd.mat||Gd.wide&&emArea(b,move)||Gd.quick&&movePriority(move)>0&&baseOf(s)!==baseOf(tSide))){events.push({k:"blocked",side:tSide});return;}}
       // alvo no ar, debaixo da terra, na água ou sumido
@@ -1162,7 +1185,7 @@
           aS.nextAcc=0;
           if(r>acc&&r>5){ev.miss=true;if(ctx.evade?.[tSide]&&r<=acc+ctx.evade[tSide])ev.dodged=true;blunder(b,s,events);X.errou(b,s,tSide,move,events,ctx,ev);return;}
         }
-        if(ctx.protected.has(tSide)&&affectsFoe){events.push({k:"blocked",side:tSide});return;}
+        if(ctx.protected.has(tSide)&&affectsFoe){events.push({k:"blocked",side:tSide});protBloqueou(b,tSide,events,ctx);return;}
         const cU=curaResta(b,s,move);
         if(cU!=null){
           if(cU===0){fail("os usos nesta batalha acabaram");return;}
@@ -1865,7 +1888,7 @@
     for(const S of [SPREAD_FOES,SPREAD_ALL])for(const x of [...S])S.add(x.replace(/'/g,"").replace(/-/g," "));
     /* Domínio dos Trovões: golpes Electric que atingem alguém pegam todos em volta */
     const domSpread=(D,m)=>!!(D?.spreadType&&m&&normT(m.type)===D.type&&(String(m.category||"").toLowerCase()!=="status"||(m.fx?.status||[]).some(x=>x.who==="foe")||(m.fx?.stages||[]).some(x=>x.who==="foe")));
-    const emArea=(b,m)=>{const k=key(m?.name);return SPREAD_FOES.has(k)||SPREAD_ALL.has(k)||domSpread(b.domain,m);};
+    const emArea=(b,m)=>{const k=key(m?.name);return !!m?.fx?.mech?.area||SPREAD_FOES.has(k)||SPREAD_ALL.has(k)||domSpread(b.domain,m);};
     /* Follow Me e Rage Powder: o golpe de um alvo só vai para quem chamou a atenção */
     function puxado(b,s,mv,ctx){
       {const w=X.atrai(b,s,mv,emArea(b,mv));if(w)return w;}
@@ -1879,6 +1902,7 @@
       if(!b.dbl)return null;
       const k=key(move?.name);
       if(domSpread(b.domain,move))return posOf(b).filter(x=>x!==s&&upAt(b,x));
+      const ar=move?.fx?.mech?.area;if(ar)return (ar==="foes"?foesOf(b,s):posOf(b).filter(x=>x!==s)).filter(x=>upAt(b,x));
       if(SPREAD_FOES.has(k))return foesOf(b,s).filter(x=>upAt(b,x));
       if(SPREAD_ALL.has(k))return posOf(b).filter(x=>x!==s&&upAt(b,x));
       return null;
@@ -2073,7 +2097,7 @@
     const W=f=>(b,...a)=>{CB=b;return f(b,...a);};
     return {newBattle,reinforce:W(reinforce),aid:W(aid),allied:W(allied),rage:W(rage),submit:W(submit),resolve:W(resolve),recover:W(recover),walkover:W(walkover),canAct:W(canAct),movePriority,activeMon,activeState,view:W(view),stageTotal,effStat:W(effStat),previa:W((b,s,t,m)=>X.previa(b,s,t||other(s),m)),gimmickOptions:W(gimmickOptions),zMoveOk,zPower,zDice,
       posOf,foesOf,allyOf,benchOf:W(benchOf),targetsOf:W(targetsOf),baseOf,
-      spreadKind:(name,m,D)=>{const k=key(name);if(D?.kind==="electric"&&domSpread({spreadType:true,type:"Electric"},m))return "all";return SPREAD_FOES.has(k)?"foes":SPREAD_ALL.has(k)?"all":null;}};
+      spreadKind:(name,m,D)=>{const k=key(name);if(D?.kind==="electric"&&domSpread({spreadType:true,type:"Electric"},m))return "all";if(m?.fx?.mech?.area)return m.fx.mech.area;return SPREAD_FOES.has(k)?"foes":SPREAD_ALL.has(k)?"all":null;}};
   }
 
   const api={create,movePriority};
