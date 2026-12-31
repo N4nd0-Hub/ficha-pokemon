@@ -656,30 +656,27 @@
     // bola criada à mão com o bônus escrito na descrição ("+20 NAC")
     const m=e.desc&&e.desc.match(/([+\-−]\s*\d+)\s*(?:de\s*|no\s*)?NAC/i);
     if(m)return {bonus:Number(m[1].replace(/[−\s]/g,c=>c==="−"?"-":"")),note:e.desc};
-    const r=RULES()[e.rule];if(!r)return {bonus:0,note:"sem regra própria"};
-    if(r.auto)return {auto:true,bonus:0,note:"captura automática"};
-    let b=Number(r.base||0),note=r.text||"";
-    const types=C.foe.types||[];const a=area();
-    if(r.context==="nest")b=C.foe.level<C.myLevel?20:0;
-    else if(r.context==="timer")b=Math.min(30,(C.turn||1)*5);
-    else if(r.context==="quick")b=(C.turn||1)<=1?30:0;
-    else if(r.context==="net")b=types.some(t=>t==="Water"||t==="Bug")?20:0;
-    else if(r.context==="dive")b=(a?.dive||C.foe.terrain==="water")?20:0;
-    else if(r.context==="dusk")b=(a?.dusk||C.foe.terrain==="cave"||timeOfDay()==="night")?30:0;
-    else if(r.context==="repeat")b=(state.pokemon||[]).some(p=>norm(p.name)===norm(C.foe.name))?25:0;
-    else if(r.context==="safari")b=0;
-    return {bonus:b,note};
+    const o=hhBolas.calc(e.rule,ballCtx(C));
+    return {auto:o.auto,bonus:o.bonus,note:o.text,arremesso:o.arremesso};
   }
-  function throwData(C){
+  /* a situação do encontro, para a regra de cada bola (bolas-v8.js) */
+  function ballCtx(C){
+    const f=C.foe,a=area(),d=C.dados||{};
+    return {nome:f.apiName||f.name,types:f.types||[],level:f.level,myLevel:C.myLevel,turn:C.turn||1,agua:!!a?.dive||f.terrain==="water",pesca:!!f.fished,
+      escuro:!!a?.dusk||f.terrain==="cave"||timeOfDay()==="night",safari:!C.inBattle&&!C.info.fainted,repetida:!!window.hhPorydex?.tem(f)||(state.pokemon||[]).some(p=>norm(p.name)===norm(f.name)),
+      vel:d.vel,peso:d.peso,status:C.info.status,parado:C.info.fainted||/^(slp|frz)$/.test(C.info.status||""),meu:C.meu};
+  }
+  function throwData(C,ball){
     const st=STATUS_CAP[C.info.status]||null;
     const skill=hasThrowSkill();
     const b=body();
-    const target=clamp(b+(st?.throw||0)+(skill?0:-15),1,99);
-    return {body:b,skill,st,target,crit:Math.min(target,Math.floor(b/4))};
+    const bola=ball?ballBonus(ball,C).arremesso||0:0;
+    const target=clamp(b+(st?.throw||0)+(skill?0:-15)+bola,1,99);
+    return {body:b,skill,st,bola,target,crit:Math.min(target,Math.floor(b/4))};
   }
   function nac(C,slug,crit){
     const e=ballById(slug),rar=RAR[C.foe.rarity]||RAR.common,bb=ballBonus(e,C);
-    if(bb.auto)return {auto:true,value:100,parts:[["Master Ball","auto"]]};
+    if(bb.auto)return {auto:true,value:100,parts:[[e.name,"auto"]]};
     if(C.info.fainted){
       if(C.foe.rarity==="common"||C.foe.rarity==="uncommon")return {auto:true,value:100,parts:[[`Desmaiado · ${rar.label}`,"auto"]]};
       const f=C.foe.rarity==="rare"?50:20;const v=clamp(f+(crit?10:0),5,95);
@@ -698,7 +695,8 @@
   function openCapture({foe,info,inBattle,cb}){
     const lead=team().find(p=>!(exp()?.teamHp?.[p.id]?.fainted))||team()[0];
     const C={foe,inBattle,cb,info:{pct:1,fainted:false,status:"",turn:1,...(info||{})}};
-    C.myLevel=Number(info?.myLevel||lead?.level||1);C.turn=Number(C.info.turn||1);
+    C.myLevel=Number(info?.myLevel||lead?.level||1);
+    const meu=info?.myName?team().find(p=>p.name===info.myName)||{name:info.myName}:lead;C.meu=meu?.species||meu?.apiData?.name||meu?.name||"";hhBolas.dados(foe.apiName||foe.name,foe.gmId).then(d=>{C.dados=d;if(d&&ui.cap?.C===C&&ui.cap.phase==="aim")render();}).catch(()=>{});C.turn=Number(C.info.turn||1);
     const bl=balls();
     ui.cap?.scene?.destroy();
     ui.cap={C,ball:bl[0]?.id||"",phase:"aim"};ui.cap.scene=capScene(ui.cap);
@@ -713,7 +711,7 @@
       can:()=>ballById(K.ball)?true:"Você está sem Poké Ball",
       onThrow(roll){
         const be=ballById(K.ball);if(!be)return null;
-        const td=throwData(C),hit=roll<=td.target,crit=hit&&roll<=td.crit;
+        const td=throwData(C,be),hit=roll<=td.target,crit=hit&&roll<=td.crit;
         const plan={roll,hit,crit,target:td.target,ballName:be.name,rule:be.rule,cap:null};
         if(hit){const n=nac(C,K.ball,crit),cr=n.auto?null:d100();plan.cap={auto:n.auto,roll:cr,nac:n.value,ok:n.auto||cr<=n.value};}
         spendBall(be);K.ballName=be.name;K.phase="busy";K.threw=true;save();render();
@@ -796,7 +794,7 @@
       const nat=randomizeGrowth(p,foe.level);
       if(foe.shiny)p.shiny=true;
       p.notes=[p.notes,nota||`Capturado com ${ballName||itemName(ballSlug)} em ${area()?.name||"exploração"}, ${region().name} (nível ${foe.level}).`].filter(Boolean).join("\n");
-      if(ballSlug==="luxury-ball")p.happiness=Math.max(Number(p.happiness||0),120);
+      {const h=hhBolas.feliz(ballSlug);if(h)p.happiness=Math.max(Number(p.happiness||0),h);}
       if(typeof syncLevelDependentData==="function")try{syncLevelDependentData(p);}catch(e){}
       window.hhPorydex?.pegou(p);
       const prev=(state.pokemon||[]).find(x=>x.id===back);
@@ -1207,7 +1205,7 @@
   }
   const foe_=C=>C.foe.name;
   function captureModal(){
-    const K=ui.cap,C=K.C,td=throwData(C),bl=balls(),be=ballById(K.ball),ph=K.phase,fainted=C.info.fainted,rar=RAR[C.foe.rarity]||RAR.common;
+    const K=ui.cap,C=K.C,bl=balls(),be=ballById(K.ball),td=throwData(C,be),ph=K.phase,fainted=C.info.fainted,rar=RAR[C.foe.rarity]||RAR.common;
     const n=be?nac(C,K.ball,false):null,ST={slp:"sleep",frz:"freeze",par:"paralysis",psn:"poison",tox:"poison",brn:"burn"};
     K.scene.set({scene:area()?.scene||"standard",img:C.foe.img||C.foe.sprite,name:C.foe.name,level:C.foe.level,rarity:C.foe.rarity,rarityLabel:C.foe.boss?"Chefe da área":rar.label,
       hp:fainted?0:Math.max(1,Math.round((C.info.pct??1)*100)),status:ST[C.info.status]||"none",statusLabel:STATUS_CAP[C.info.status]?.label||"",...(be?{ball:be.img}:{}),hasBall:!!be,
@@ -1215,10 +1213,10 @@
     let body="";
     if(ph==="aim"||ph==="busy"){
       const dis=ph==="busy"?"disabled":"";
-      body=`<div class="cp8-dock">${hhCatch.seta(-1)}<div class="cp8-balls">${bl.length?bl.map(b=>{const bb=ballBonus(b,C);return `<button type="button" class="cp8-ball${b.id===K.ball?" on":""}" data-ex="pickball" data-v="${esc(b.id)}" ${dis} title="${esc((b.src==="inv"?"Inventário de Viagem · ":"Bolsa · ")+(bb.note||""))}"><img src="${esc(itemSprite(b.img))}" alt="" width="44" height="44"><em>${b.qty}</em><b>${esc(b.name)}</b><small>${bb.auto?"Certa":`${bb.bonus>=0?"+":""}${bb.bonus}`}</small></button>`;}).join(""):`<p>Sem Poké Balls na Bolsa nem no Inventário de Viagem.</p>`}</div>${hhCatch.seta(1)}
+      body=`<div class="cp8-dock">${hhCatch.seta(-1)}<div class="cp8-balls">${bl.length?bl.map(b=>{const bb=ballBonus(b,C);return `<button type="button" class="cp8-ball${b.id===K.ball?" on":""}" data-ex="pickball" data-v="${esc(b.id)}" ${dis} title="${esc((b.src==="inv"?"Inventário de Viagem · ":"Bolsa · ")+(bb.note||""))}"><img src="${esc(itemSprite(b.img))}" alt="" width="44" height="44"><em>${b.qty}</em><b>${esc(b.name)}</b><small>${bb.auto||(fainted&&/^(un)?common$/.test(C.foe.rarity))?"Certa":fainted?"fixo":`${bb.bonus>=0?"+":""}${bb.bonus}`}</small></button>`;}).join(""):`<p>Sem Poké Balls na Bolsa nem no Inventário de Viagem.</p>`}</div>${hhCatch.seta(1)}
           <div class="cp8-mode"><button type="button" class="${ui.capDice?"":"on"}" data-ex="capmode" data-v="" ${dis}>Minigame</button><button type="button" class="${ui.capDice?"on":""}" data-ex="capmode" data-v="1" ${dis}>Dado</button></div></div>
         ${(L=>L.length?`<div class="cp8-frutas"><span>${K.fruta?`${esc(foe_(C))} comeu ${esc(K.fruta.n)}`:"Dar uma fruta"}</span>${K.fruta?"":L.map(f=>`<button type="button" data-ex="fruta" data-v="${f.s}" ${dis} title="${esc(CATALOG()?.get(f.s)?.description||"")}"><img src="${esc(itemSprite(f.s))}" alt="" width="28" height="28">${esc(f.n)} <em>×${f.q}</em></button>`).join("")}</div>`:"")(K.fruta?[1]:window.hhItensUso?.frutas()||[])}
-        <div class="cp8-ballrule"><span>Arremesso: Corpo ${td.body}${td.st?.throw?` +${td.st.throw} ${td.st.label}`:""}${td.skill?"":" −15 sem a perícia"} · crítico até ${td.crit} (+10 no NAC)</span></div>
+        <div class="cp8-ballrule"><span>Arremesso: Corpo ${td.body}${td.st?.throw?` +${td.st.throw} ${td.st.label}`:""}${td.skill?"":" −15 sem a perícia"}${td.bola?` ${td.bola>0?"+":"−"}${Math.abs(td.bola)} ${esc(be.name)}`:""} · crítico até ${td.crit} (+10 no NAC)</span>${be&&!fainted?`<span><b>${esc(be.name)}</b> ${esc(ballBonus(be,C).note)}</span>`:""}${fainted&&n&&!n.auto?`<em>Desmaiado: o NAC é fixo, só a Master Ball muda.</em>`:n&&n.raw>95?`<em>Soma ${n.raw}, o NAC vai até 95.</em>`:n&&n.raw<5?`<em>Soma ${n.raw}, o NAC mínimo é 5.</em>`:""}</div>
         ${n?`<ul class="cp8-parts">${n.parts.map(([k,v])=>`<li class="${v>0?"pos":v<0?"neg":""}"><span>${esc(k)}</span><b>${typeof v==="number"?(v>=0?"+":"−")+Math.abs(v):"certa"}</b></li>`).join("")}</ul>`:""}
         <div class="ex7-acts">${ui.capDice?`<button type="button" class="ex7-btn primary" data-ex="dice" ${be?dis:"disabled"}>Rolar arremesso</button>`:""}<button type="button" class="ex7-btn ghost" data-ex="capback" ${dis}>${C.inBattle?"← Voltar à batalha":fainted?"Deixar ir":"← Voltar"}</button></div>
         ${C.inBattle?`<small class="ex7-hint">A Poké Ball gasta a ação do turno.</small>`:""}`;

@@ -53,8 +53,6 @@
     {id:"vhard",label:"Muito difícil",mod:-30,hint:"longe e alvo pequeno/ágil"}
   ];
   const HP=[{v:100,label:"76–100%"},{v:75,label:"51–75%"},{v:50,label:"26–50%"},{v:25,label:"1–25%"},{v:0,label:"0 HP"}];
-  // Bolas que dependem da situação: o Mestre só marca se a condição vale.
-  const COND={net:20,dive:20,dusk:30,safari:20,repeat:25};
   const lifeMod=pct=>pct<=25?40:pct<=50?20:pct<=75?10:0;
   function levelMod(diff){
     if(diff>=15)return -50;
@@ -69,7 +67,7 @@
   const saved=(()=>{try{return JSON.parse(store.get("hh_capture_v7","{}"))}catch(e){return{}}})();
   const S=Object.assign({
     name:"",level:5,myLevel:null,hp:100,rarity:"common",status:"none",diff:"normal",
-    round:1,cond:false,ball:"",practice:false,mode:"minigame",gmOverride:false,scene:"auto"
+    round:1,condM:null,ball:"",practice:false,mode:"minigame",gmOverride:false,scene:"auto"
   },saved);
   const persist=()=>store.set("hh_capture_v7",JSON.stringify(S));
   let history=[],lastCaught=null,pending="";
@@ -99,23 +97,23 @@
 
   /* ---------- Cálculos ---------- */
   function ballInfo(slug){
-    const r=RULES()[slug];
-    if(!slug)return {bonus:0,auto:false,cond:null,text:""};
-    if(!r)return {bonus:0,auto:false,cond:null,text:"Sem regra própria • +0 NAC."};
-    if(r.auto)return {bonus:0,auto:true,cond:null,text:r.text};
-    let bonus=Number(r.base||0),cond=null;
-    if(r.context==="nest")bonus=S.level<myLevel()?20:0;
-    else if(r.context==="timer")bonus=Math.min(30,S.round*5);
-    else if(r.context==="quick")bonus=S.round===1?30:0;
-    else if(COND[r.context]){cond=COND[r.context];bonus=S.cond?cond:0;}
-    return {bonus,auto:false,cond,context:r.context,text:r.text};
+    if(!slug)return {bonus:0,auto:false,arremesso:0,text:""};
+    return hhBolas.calc(slug,ctx(),slug===S.ball?S.condM:null);
+  }
+  /* o que a ficha já sabe do alvo e do lugar; a caixa "vale agora" manda por cima */
+  let dados=null;
+  function ctx(){
+    const d=dados||{},c=sceneId(),nome=d.nome||S.name;
+    return {nome,types:d.types||[],level:S.level,myLevel:myLevel(),turn:S.round,agua:/^(water|ocean)$/.test(c),escuro:/^(cave|night)$/.test(c)||hhBolas.noite(),
+      repetida:!!S.name&&(state.pokemon||[]).some(p=>key(p.species||p.name)===key(nome)||key(p.name)===key(S.name)),vel:d.vel,peso:d.peso||window.hhPesos?.[key(nome)],
+      status:S.status==="sleep"?"slp":"",parado:S.hp<=0||/^(sleep|freeze)$/.test(S.status),meu:current?.species||current?.apiData?.name||current?.name};
   }
   function throwData(){
     const st=STATUS.find(x=>x.id===S.status)||STATUS[0];
     const d=DIFF.find(x=>x.id===S.diff)||DIFF[2];
     const b=body();
-    const target=clamp(b+d.mod+st.throw,1,99);
-    return {body:b,target,crit:Math.min(target,Math.floor(b/4)),diff:d,st};
+    const bola=ballInfo(S.ball).arremesso||0,target=clamp(b+d.mod+st.throw+bola,1,99);
+    return {body:b,bola,target,crit:Math.min(target,Math.floor(b/4)),diff:d,st};
   }
   function nacData(crit=false){
     const ball=ballInfo(S.ball);
@@ -131,15 +129,15 @@
       ["Status",st.mod]
     ];
     if(crit)parts.push(["Arremesso crítico",10]);
-    if(ball.auto)return {auto:true,value:100,raw:100,parts,ball,note:"Master Ball: captura automática."};
+    if(ball.auto)return {auto:true,value:100,raw:100,parts,ball,note:`${ballName(S.ball)}: captura certa.`};
     if(S.hp<=0){
       if(["common","uncommon"].includes(S.rarity))return {auto:true,value:100,raw:100,parts,ball,note:"0 HP + Comum/Incomum: captura automática."};
       const fixed=S.rarity==="rare"?50:20;
       const value=clamp(fixed+(crit?10:0),5,95);
-      return {auto:false,value,raw:value,parts:[["0 HP • "+rarity.label,fixed],...(crit?[["Arremesso crítico",10]]:[])],ball,note:`Desmaiado: NAC fixo ${fixed}.`};
+      return {auto:false,value,raw:value,parts:[["0 HP • "+rarity.label,fixed],...(crit?[["Arremesso crítico",10]]:[])],ball,note:`Desmaiado: NAC fixo ${fixed}, a bola não muda.`};
     }
     const raw=parts.reduce((s,[,v])=>s+v,0);
-    return {auto:false,raw,value:clamp(raw,5,95),parts,ball,note:raw>95?"Limitado a 95.":raw<5?"Limitado a 5.":""};
+    return {auto:false,raw,value:clamp(raw,5,95),parts,ball,note:raw>95?`Soma ${raw}, vai até 95.`:raw<5?`Soma ${raw}, mínimo 5.`:""};
   }
 
   /* ---------- Imagem do selvagem pelo nome (Pokédex GM, sua lista ou PokéAPI) ---------- */
@@ -150,7 +148,8 @@
     return list;}
   const gmList=()=>{try{return window.HH_GM_CATALOG_BRIDGE?.getCatalog().filter(x=>!x.megaOnly)||[];}catch(e){return [];}};
   async function findImg(){
-    const k=key(S.name);if(k===foeKey)return;foeKey=k;foeImg="";
+    const k=key(S.name);if(k===foeKey)return;foeKey=k;foeImg="";dados=null;
+    if(k)hhBolas.dados(S.name).then(d=>{if(foeKey===k){dados=d;render();}}).catch(()=>{});
     if(k){
       const gm=gmList().find(x=>key(x.name)===k||key(x.slug)===k);
       if(gm?.image?.dataUrl)foeImg=gm.image.dataUrl;
@@ -309,14 +308,13 @@
       +`<button type="button" class="cp8-ball train${S.practice?" on":""}" data-cp-practice aria-pressed="${!!S.practice}" title="Treino: libera todas as Poké Balls e não gasta nenhuma">${ico("dumbbell",36)}<b>Treino</b><small>não gasta</small></button>`;
     hhCatch.bolasVe($("cpBalls"),bolaVista!==S.ball&&!panel.hidden);if(!panel.hidden)bolaVista=S.ball;
     let extra="";
-    if(info.cond)extra=`<label class="cp8-check"><input type="checkbox" id="cpCond"${S.cond?" checked":""}> A condição vale agora (+${info.cond})</label>`;
-    if(info.context==="timer"||info.context==="quick")extra=`<span class="cp8-round">Rodada <span class="cp8-num"><button type="button" data-cp-step="round" data-d="-1" aria-label="Diminuir">−</button><input type="number" id="cpRound" min="1" max="99" value="${S.round}" aria-label="Rodada do combate"><button type="button" data-cp-step="round" data-d="1" aria-label="Aumentar">+</button></span></span>`;
-    if(info.context==="nest")extra=`<em>${info.bonus?"Ativa: ele tem nível menor que o seu.":"Inativa: ele não tem nível menor que o seu."}</em>`;
+    if(info.alterna)extra=`<label class="cp8-check"><input type="checkbox" id="cpCond"${info.ativa?" checked":""}> A condição vale agora (+${info.max})</label>`;
+    if(info.turno)extra=`<span class="cp8-round">Rodada <span class="cp8-num"><button type="button" data-cp-step="round" data-d="-1" aria-label="Diminuir">−</button><input type="number" id="cpRound" min="1" max="99" value="${S.round}" aria-label="Rodada do combate"><button type="button" data-cp-step="round" data-d="1" aria-label="Aumentar">+</button></span></span>`;
     $("cpBallRule").innerHTML=S.ball?`<span><b>${esc(ballName(S.ball))}</b> ${esc(info.text||"")}</span>${extra}`:`<span>Compre no Inventário de Viagem ou ligue o <b>Treino</b> para experimentar.</span>`;
 
     const pct=(el,v,txt)=>{el.style.setProperty("--p",v);el.textContent=txt;};
     pct($("cpThrowPct"),t.target,t.target);pct($("cpNac"),n.value,n.auto?"✓":n.value);
-    $("cpThrowTxt").textContent=`Corpo ${t.body} ${t.diff.mod?signed(t.diff.mod):""}${t.st.throw?` +${t.st.throw} ${t.st.label}`:""} · crítico até ${t.crit}`;
+    $("cpThrowTxt").textContent=`Corpo ${t.body} ${t.diff.mod?signed(t.diff.mod):""}${t.st.throw?` +${t.st.throw} ${t.st.label}`:""}${t.bola?` ${signed(t.bola)} bola`:""} · crítico até ${t.crit}`;
     $("cpNacTxt").textContent=n.note||`d100 até ${n.value}`;
     $("cpParts").innerHTML=n.parts.map(([l,v])=>`<li class="${v>0?"pos":v<0?"neg":""}"><span>${esc(l)}</span><b>${signed(v)}</b></li>`).join("")+(n.auto?"":`<li class="hint"><span>Se o arremesso for crítico</span><b>+10</b></li>`);
     $("cpThrow").hidden=S.mode!=="dice";$("cpThrow").disabled=busy||scene.done||can()!==true;
@@ -343,7 +341,7 @@
       p.storageGroup="box";window.hhPorydex?.pegou(p);
       p.level=c.level;
       p.notes=[p.notes,`Capturado com ${c.ballName} (nível ${c.level}).`].filter(Boolean).join("\n");
-      if(c.ball==="luxury-ball")p.happiness=Math.max(Number(p.happiness||0),120);
+      {const h=hhBolas.feliz(c.ball);if(h)p.happiness=Math.max(Number(p.happiness||0),h);}
       if(typeof syncLevelDependentData==="function")try{syncLevelDependentData(p);}catch(e){}
       const prev=(state.pokemon||[]).find(x=>x.id===back);
       if(prev){state.currentId=prev.id;current=prev;}
@@ -363,7 +361,7 @@
     if(d.cpSet){set(d.cpSet,d.v);sfx("select");}
     else if(d.cpHp!=null){set("hp",Number(d.cpHp));sfx("select");}
     else if(d.cpStep){const k=d.cpStep,base=k==="myLevel"?myLevel():S[k];set(k,clamp(base+Number(d.d),1,k==="round"?99:100));sfx("select");}
-    else if(d.cpBall){S.ball=d.cpBall;S.cond=false;persist();render();sfx("select");}
+    else if(d.cpBall){S.ball=d.cpBall;S.condM=null;persist();render();sfx("select");}
     else if(d.cpPractice!=null){S.practice=!S.practice;S.ball="";if(pending==="miss")after("");persist();render();sfx("select");}
     else if(d.cpAfter){
       const a=d.cpAfter;sfx("select");
@@ -379,7 +377,7 @@
     if(t.id==="cpLevel")set("level",clamp(Math.trunc(Number(t.value)||1),1,100));
     if(t.id==="cpMyLevel")set("myLevel",clamp(Math.trunc(Number(t.value)||1),1,100));
     if(t.id==="cpRound")set("round",clamp(Math.trunc(Number(t.value)||1),1,99));
-    if(t.id==="cpCond")set("cond",t.checked);
+    if(t.id==="cpCond")set("condM",t.checked);
     if(t.id==="cpGm")set("gmOverride",t.checked);
   });
   panel.addEventListener("input",e=>{
@@ -397,7 +395,7 @@
   });
   /* "Usar" uma Poké Ball na Bolsa abre esta tela com ela na mão */
   window.openCaptureModal=function(slug){
-    if(slug&&!scene.busy){S.ball=slug;S.cond=false;if(qty(slug)<=0)S.practice=true;persist();}
+    if(slug&&!scene.busy){S.ball=slug;S.condM=null;if(qty(slug)<=0)S.practice=true;persist();}
     document.querySelectorAll(".modal-backdrop.open").forEach(m=>m.classList.remove("open"));
     try{setDrawerOpen(false);}catch(e){}
     try{window.hhItemsUI?.close?.();}catch(e){}
