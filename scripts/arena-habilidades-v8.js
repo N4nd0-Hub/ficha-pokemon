@@ -18,6 +18,8 @@
     const metade=h=>h.a.hp*2<=h.a.maxHp;
     const maiorDe=(m,ks=POS)=>ks.reduce((a,b)=>Number(m.stats?.[b]||0)>Number(m.stats?.[a]||0)?b:a,ks[0]);
     const nenhuma=()=>{};
+    /* Drill Pressure do Killdrill: cargas no alvo atual; com 3, o acerto descarrega tudo */
+    const broca=h=>{const p=h.v.rb;return p&&p.x===h.t&&p.i===h.b.sides[h.t].active?p.n:0;},perfura=h=>{const n=broca(h);h.v.rb=n>=3?null:{x:h.t,i:h.b.sides[h.t].active,n:n+1};};
     /* Emergency Exit e Wimp Out: só quando o HP cruza a metade para baixo, por golpe ou não */
     const saiCorrendo=(h,c,t)=>{if(c.r>.5){h.v.acima=true;return;}const cruzou=h.v.acima??!!c.de;h.v.acima=false;if(cruzou&&E.canEject(h.b,h.s)){h.say(t);h.a.eject=true;}};
     const EXPLODE=/^(explosion|self-destruct|misty explosion|mind blown|burn up)$/;
@@ -258,7 +260,8 @@
       "ghostly waylay":{atk:(h,c)=>{if(c.crit)c.step(1);},pct:(h,c)=>c.move?.fx?.mech?.semi?30:0,margem:(h,c)=>c?.move?.fx?.mech?.semi?15:0},
       // Mardevoir: Water e Fairy +30%; cada cura dela ou do aliado sobe Defense e Sp. Def dos dois
       "romantic tide":{pct:(h,c)=>/Water|Fairy/.test(c.tipo)?30:0,curou:h=>{if(!h.umaTurno("rt"))return;h.say();h.eu("def",1);h.eu("spd",1);const x=h.ali();if(x){h.st(x,"def",1);h.st(x,"spd",1);}}},
-      "relentless bore":{atk:(h,c)=>{if(c.fis&&/Bug|Ground/.test(c.tipo))c.step(2);const p=h.v.rb;if(c.fis&&p&&p.x===h.t&&p.i===h.b.sides[h.t].active){c.q(p.n);if(p.n>=3){c.step(3);h.v.rbS=1;}}},hit:(h,c)=>{if(!c.fis)return;const i=h.b.sides[h.t].active,p=h.v.rb;if(h.v.rbS){h.v.rbS=0;h.v.rb=null;return;}h.v.rb={x:h.t,i,n:p&&p.x===h.t&&p.i===i?Math.min(3,p.n+1):1};h.say(`Drill Pressure ${h.v.rb.n}/3`);},erro:h=>{h.v.rb=null;},usa:(h,c)=>{if(c.status)h.v.rb=null;}},
+      // cada acerto conta: Pin Missile e parecidos sobem o Drill Pressure e já usam no acerto seguinte
+      "relentless bore":{atk:(h,c)=>{if(!c.fis)return;if(/Bug|Ground/.test(c.tipo))c.step(2);const n=broca(h);c.q(n);if(n>=3)c.step(3);},acerto:(h,c)=>{if(c.fis)perfura(h);},hit:(h,c)=>{if(!c.fis)return;if(!(c.hit?.of>1))perfura(h);const n=broca(h);h.say(n?`Drill Pressure ${n}/3`:"descarregou o Drill Pressure!");},erro:h=>{h.v.rb=null;},usa:(h,c)=>{if(c.status)h.v.rb=null;}},
       "eter force":{baixa:(h,c)=>c.stat==="def"?(h.say(),false):undefined,usa:(h,c)=>{if(c.tipo==="Psychic"){h.a.eter=(h.a.eter||0)+1;if(h.a.eter===2){h.v.ah=h.b.turn+3;h.say("entrou em Astral Horizon!");}}},efic:(h,c)=>h.v.ah>=h.b.turn&&/Ground|Fighting/.test(c.tipo)?0:c.m,lev:(h,c)=>{if(c.tipo==="Dark"&&h.v.ah>=h.b.turn){h.v.ah=0;h.say("perdeu o Astral Horizon!");}}},
       "head rush":{flinch:(h,c)=>c.fis?[15,35]:null},"horn hellmet":{flinch:(h,c)=>c.fis?[15,100]:null,hit:(h,c)=>{if(c.fis){h.v.hh=h.b.turn;h.say("virou o Attack em Defense!");}},usa:h=>{h.v.hh=0;},stat:(h,k)=>k==="def"&&h.v.hh?Math.max(1,Number(h.A.stats.atk||1)/Math.max(1,Number(h.A.stats.def||1))):1},
       "hydro rush":{},"riptide rush":{atk:(h,c)=>{if(!molhado(h))return;if(c.tipo==="Water")c.q(2);if(c.tipo==="Fighting")c.q(1);}},
