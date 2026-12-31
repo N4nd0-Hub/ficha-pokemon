@@ -670,9 +670,9 @@
     const st=STATUS_CAP[C.info.status]||null;
     const skill=hasThrowSkill();
     const b=body();
-    const bola=ball?ballBonus(ball,C).arremesso||0:0;
-    const target=clamp(b+(st?.throw||0)+(skill?0:-15)+bola,1,99);
-    return {body:b,skill,st,bola,target,crit:Math.min(target,Math.floor(b/4))};
+    const bola=ball?ballBonus(ball,C).arremesso||0:0,fr=ui.cap?.C===C&&ui.cap.fruta||null,calma=fr?.calma||0;
+    const target=clamp(b+(st?.throw||0)+(skill?0:-15)+bola+calma,1,99);
+    return {body:b,skill,st,bola,calma,fr,target,crit:Math.min(target,Math.floor(b/4))};
   }
   function nac(C,slug,crit){
     const e=ballById(slug),rar=RAR[C.foe.rarity]||RAR.common,bb=ballBonus(e,C);
@@ -1216,7 +1216,7 @@
       body=`<div class="cp8-dock">${hhCatch.seta(-1)}<div class="cp8-balls">${bl.length?bl.map(b=>{const bb=ballBonus(b,C);return `<button type="button" class="cp8-ball${b.id===K.ball?" on":""}" data-ex="pickball" data-v="${esc(b.id)}" ${dis} title="${esc((b.src==="inv"?"Inventário de Viagem · ":"Bolsa · ")+(bb.note||""))}"><img src="${esc(itemSprite(b.img))}" alt="" width="44" height="44"><em>${b.qty}</em><b>${esc(b.name)}</b><small>${bb.auto||(fainted&&/^(un)?common$/.test(C.foe.rarity))?"Certa":fainted?"fixo":`${bb.bonus>=0?"+":""}${bb.bonus}`}</small></button>`;}).join(""):`<p>Sem Poké Balls na Bolsa nem no Inventário de Viagem.</p>`}</div>${hhCatch.seta(1)}
           <div class="cp8-mode"><button type="button" class="${ui.capDice?"":"on"}" data-ex="capmode" data-v="" ${dis}>Minigame</button><button type="button" class="${ui.capDice?"on":""}" data-ex="capmode" data-v="1" ${dis}>Dado</button></div></div>
         ${(L=>L.length?`<div class="cp8-frutas"><span>${K.fruta?`${esc(foe_(C))} comeu ${esc(K.fruta.n)}`:"Dar uma fruta"}</span>${K.fruta?"":L.map(f=>`<button type="button" data-ex="fruta" data-v="${f.s}" ${dis} title="${esc(CATALOG()?.get(f.s)?.description||"")}"><img src="${esc(itemSprite(f.s))}" alt="" width="28" height="28">${esc(f.n)} <em>×${f.q}</em></button>`).join("")}</div>`:"")(K.fruta?[1]:window.hhItensUso?.frutas()||[])}
-        <div class="cp8-ballrule"><span>Arremesso: Corpo ${td.body}${td.st?.throw?` +${td.st.throw} ${td.st.label}`:""}${td.skill?"":" −15 sem a perícia"}${td.bola?` ${td.bola>0?"+":"−"}${Math.abs(td.bola)} ${esc(be.name)}`:""} · crítico até ${td.crit} (+10 no NAC)</span>${be&&!fainted?`<span><b>${esc(be.name)}</b> ${esc(ballBonus(be,C).note)}</span>`:""}${fainted&&n&&!n.auto?`<em>Desmaiado: o NAC é fixo, só a Master Ball muda.</em>`:n&&n.raw>95?`<em>Soma ${n.raw}, o NAC vai até 95.</em>`:n&&n.raw<5?`<em>Soma ${n.raw}, o NAC mínimo é 5.</em>`:""}</div>
+        <div class="cp8-ballrule"><span>Arremesso: Corpo ${td.body}${td.st?.throw?` +${td.st.throw} ${td.st.label}`:""}${td.skill?"":" −15 sem a perícia"}${td.calma?` +${td.calma} ${esc(td.fr.n)}`:""}${td.bola?` ${td.bola>0?"+":"−"}${Math.abs(td.bola)} ${esc(be.name)}`:""} · crítico até ${td.crit} (+10 no NAC)</span>${be&&!fainted?`<span><b>${esc(be.name)}</b> ${esc(ballBonus(be,C).note)}</span>`:""}${fainted&&n&&!n.auto?`<em>Desmaiado: o NAC é fixo, só a Master Ball muda.</em>`:n&&n.raw>95?`<em>Soma ${n.raw}, o NAC vai até 95.</em>`:n&&n.raw<5?`<em>Soma ${n.raw}, o NAC mínimo é 5.</em>`:""}</div>
         ${n?`<ul class="cp8-parts">${n.parts.map(([k,v])=>`<li class="${v>0?"pos":v<0?"neg":""}"><span>${esc(k)}</span><b>${typeof v==="number"?(v>=0?"+":"−")+Math.abs(v):"certa"}</b></li>`).join("")}</ul>`:""}
         <div class="ex7-acts">${ui.capDice?`<button type="button" class="ex7-btn primary" data-ex="dice" ${be?dis:"disabled"}>Rolar arremesso</button>`:""}<button type="button" class="ex7-btn ghost" data-ex="capback" ${dis}>${C.inBattle?"← Voltar à batalha":fainted?"Deixar ir":"← Voltar"}</button></div>
         ${C.inBattle?`<small class="ex7-hint">A Poké Ball gasta a ação do turno.</small>`:""}`;

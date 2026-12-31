@@ -10,6 +10,9 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["novo","Frutas na captura da aba Batalha","Razz, Nanab e Pinap Berry agora também valem ali. Nanab ainda ajuda no arremesso, nas duas telas."],
+      ["certo","Todas as Berries fazem efeito","Leppa devolve o uso do golpe de cura, Lansat só dá crítico depois de comida e Figy, Wiki, Mago, Aguav e Iapapa confundem quem não gosta."],
+      ["novo","Petiscos","Bluk, Cornn, Watmel e outras frutas sem uso na batalha dão +5 de Felicidade pela Mochila."],
       ["certo","Taxa das Poké Balls","Fast, Level, Love, Heavy, Lure, Moon, Dream, Beast, Sport e outras davam sempre +0. Agora cada uma tem a taxa dela, na aba Batalha e na Aventura."],
       ["melhor","A captura percebe a situação","Tipo, Speed, peso, noite, água e espécie repetida contam sozinhos. Na aba Batalha dá para marcar a condição à mão."],
       ["novo","Mais de 200 itens agora funcionam","Mints trocam a Nature, Tera Shards mudam o Tera Type, Ability Capsule e Patch trocam a Ability, e as pedras evoluem direto pela Mochila."],

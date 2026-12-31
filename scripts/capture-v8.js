@@ -67,7 +67,7 @@
   const saved=(()=>{try{return JSON.parse(store.get("hh_capture_v7","{}"))}catch(e){return{}}})();
   const S=Object.assign({
     name:"",level:5,myLevel:null,hp:100,rarity:"common",status:"none",diff:"normal",
-    round:1,condM:null,ball:"",practice:false,mode:"minigame",gmOverride:false,scene:"auto"
+    round:1,condM:null,fruta:null,frutaTreino:false,ball:"",practice:false,mode:"minigame",gmOverride:false,scene:"auto"
   },saved);
   const persist=()=>store.set("hh_capture_v7",JSON.stringify(S));
   let history=[],lastCaught=null,pending="";
@@ -112,8 +112,8 @@
     const st=STATUS.find(x=>x.id===S.status)||STATUS[0];
     const d=DIFF.find(x=>x.id===S.diff)||DIFF[2];
     const b=body();
-    const bola=ballInfo(S.ball).arremesso||0,target=clamp(b+d.mod+st.throw+bola,1,99);
-    return {body:b,bola,target,crit:Math.min(target,Math.floor(b/4)),diff:d,st};
+    const bola=ballInfo(S.ball).arremesso||0,calma=S.fruta?.calma||0,target=clamp(b+d.mod+st.throw+bola+calma,1,99);
+    return {body:b,bola,calma,target,crit:Math.min(target,Math.floor(b/4)),diff:d,st};
   }
   function nacData(crit=false){
     const ball=ballInfo(S.ball);
@@ -128,6 +128,7 @@
       ["Raridade",rarity.mod],
       ["Status",st.mod]
     ];
+    if(S.fruta?.k==="razz")parts.push([S.fruta.n,S.fruta.v]);
     if(crit)parts.push(["Arremesso crítico",10]);
     if(ball.auto)return {auto:true,value:100,raw:100,parts,ball,note:`${ballName(S.ball)}: captura certa.`};
     if(S.hp<=0){
@@ -181,6 +182,7 @@
         <button type="button" data-cp-set="mode" data-v="dice">Dado</button>
       </div>
     </div>
+    <div class="cp8-frutas" id="cpFrutas" hidden></div>
     <div class="cp8-ballrule" id="cpBallRule"></div>
     <button type="button" class="cp8-throw" id="cpThrow">Rolar arremesso</button>
     <div class="cp8-warn" id="cpSkill"></div>
@@ -267,7 +269,7 @@
       else if(c.ok){
         say(`${who()} foi capturado!${c.roll!=null?` (${c.roll} ≤ ${c.nac})`:""}${p.ball==="heal-ball"?" A Heal Ball curou o Pokémon.":""}${p.ball==="luxury-ball"?" A Luxury Ball melhora a amizade inicial.":""}`);
         log("ok",p.ball,`${who()}: ${c.roll!=null?`${c.roll} ≤ ${c.nac}`:"captura certa"}`);
-        lastCaught={name:S.name,level:S.level,ball:p.ball,ballName:p.bn,img:foeImg};after("caught");
+        lastCaught={pinap:!S.practice&&S.fruta?.k==="pinap"?S.fruta.v:0,name:S.name,level:S.level,ball:p.ball,ballName:p.bn,img:foeImg};after("caught");
       }else{
         say(`${who()} escapou! (${c.roll} > ${c.nac})`);log("bad",p.ball,`Escapou: ${c.roll} > ${c.nac}`);
         S.round=Math.min(99,S.round+1);persist();
@@ -312,9 +314,12 @@
     if(info.turno)extra=`<span class="cp8-round">Rodada <span class="cp8-num"><button type="button" data-cp-step="round" data-d="-1" aria-label="Diminuir">−</button><input type="number" id="cpRound" min="1" max="99" value="${S.round}" aria-label="Rodada do combate"><button type="button" data-cp-step="round" data-d="1" aria-label="Aumentar">+</button></span></span>`;
     $("cpBallRule").innerHTML=S.ball?`<span><b>${esc(ballName(S.ball))}</b> ${esc(info.text||"")}</span>${extra}`:`<span>Compre no Inventário de Viagem ou ligue o <b>Treino</b> para experimentar.</span>`;
 
+    const FR=S.fruta?[]:window.hhItensUso?.frutas(S.practice)||[];$("cpFrutas").hidden=!S.fruta&&!FR.length;
+    $("cpFrutas").innerHTML=S.fruta?`<span>${esc(who())} comeu ${esc(S.fruta.n)}</span>`:`<span>Dar uma fruta</span>${FR.map(f=>`<button type="button" data-cp-fruta="${f.s}" ${busy||scene.done?"disabled":""} title="${esc(hhItensUso.captura(f.s))}"><img src="${esc(itemSprite(f.s))}" alt="" width="28" height="28">${esc(f.n)}${S.practice?"":` <em>×${f.q}</em>`}</button>`).join("")}`;
+
     const pct=(el,v,txt)=>{el.style.setProperty("--p",v);el.textContent=txt;};
     pct($("cpThrowPct"),t.target,t.target);pct($("cpNac"),n.value,n.auto?"✓":n.value);
-    $("cpThrowTxt").textContent=`Corpo ${t.body} ${t.diff.mod?signed(t.diff.mod):""}${t.st.throw?` +${t.st.throw} ${t.st.label}`:""}${t.bola?` ${signed(t.bola)} bola`:""} · crítico até ${t.crit}`;
+    $("cpThrowTxt").textContent=`Corpo ${t.body} ${t.diff.mod?signed(t.diff.mod):""}${t.st.throw?` +${t.st.throw} ${t.st.label}`:""}${t.bola?` ${signed(t.bola)} bola`:""}${t.calma?` ${signed(t.calma)} fruta`:""} · crítico até ${t.crit}`;
     $("cpNacTxt").textContent=n.note||`d100 até ${n.value}`;
     $("cpParts").innerHTML=n.parts.map(([l,v])=>`<li class="${v>0?"pos":v<0?"neg":""}"><span>${esc(l)}</span><b>${signed(v)}</b></li>`).join("")+(n.auto?"":`<li class="hint"><span>Se o arremesso for crítico</span><b>+10</b></li>`);
     $("cpThrow").hidden=S.mode!=="dice";$("cpThrow").disabled=busy||scene.done||can()!==true;
@@ -348,9 +353,10 @@
       renderAll();saveState();
       if(!drawerWas)try{setDrawerOpen(false);}catch(e){}
       say(`${(c.name||"O Pokémon").toUpperCase()} foi enviado para o PC!${real?"":" Complete a ficha dele no PC."}`);
-      if(typeof showToast==="function")showToast(`${c.name||"Pokémon"} foi para o PC`);
+      const G=[];for(let i=0;i<(c.pinap||0);i++){const l=window.hhLoot?.roll({source:"wild",types:dados?.types||[],ok:k=>BAG_CONSUMABLE_BY_SLUG.has(k)||POKEAPI_ITEM_BY_SLUG.has(k)});if(l&&hhItemsUI.addOfficial(l.slug,l.n))G.push(`${POKEAPI_ITEM_BY_SLUG.get(l.slug)?.name||l.slug} ×${l.n}`);}
+      if(typeof showToast==="function")showToast(`${c.name||"Pokémon"} foi para o PC${G.length?`. A Pinap Berry rendeu ${G.join(", ")}`:""}`);
     }catch(e){say("Não consegui registrar automaticamente. Crie o Pokémon pelo PC.");}
-    after("");S.name="";S.hp=100;S.status="none";S.round=1;foeImg="";persist();scene.reset();render();
+    after("");S.name="";S.fruta=null;S.hp=100;S.status="none";S.round=1;foeImg="";persist();scene.reset();render();
   }
 
   /* ---------- Eventos ---------- */
@@ -362,12 +368,13 @@
     else if(d.cpHp!=null){set("hp",Number(d.cpHp));sfx("select");}
     else if(d.cpStep){const k=d.cpStep,base=k==="myLevel"?myLevel():S[k];set(k,clamp(base+Number(d.d),1,k==="round"?99:100));sfx("select");}
     else if(d.cpBall){S.ball=d.cpBall;S.condM=null;persist();render();sfx("select");}
-    else if(d.cpPractice!=null){S.practice=!S.practice;S.ball="";if(pending==="miss")after("");persist();render();sfx("select");}
+    else if(d.cpFruta){const f=hhItensUso.frutas(S.practice).find(x=>x.s===d.cpFruta);if(!f||S.fruta||scene.done||!S.practice&&!hhItensUso.gasta(f.s,1,"na captura"))return;S.fruta=f;S.frutaTreino=!!S.practice;persist();render();sfx("heal");say(`${who()} comeu a ${f.n}.`);try{saveState();}catch(e){}}
+    else if(d.cpPractice!=null){S.practice=!S.practice;if(S.frutaTreino){S.fruta=null;S.frutaTreino=false;}S.ball="";if(pending==="miss")after("");persist();render();sfx("select");}
     else if(d.cpAfter){
       const a=d.cpAfter;sfx("select");
       if(a==="register"){registerCaught();return;}
       if(a==="lose")spend();
-      if(a==="new"){S.round=1;S.hp=100;S.status="none";S.name="";lastCaught=null;persist();findImg();}
+      if(a==="new"){S.round=1;S.fruta=null;S.hp=100;S.status="none";S.name="";lastCaught=null;persist();findImg();}
       after("");scene.reset();render();
     }
     else if(b.id==="cpThrow")scene.throwDice();

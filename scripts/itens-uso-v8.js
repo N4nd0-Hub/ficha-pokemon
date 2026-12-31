@@ -19,6 +19,10 @@
   const LENCO={"red-scarf":["estilo","Coolness"],"blue-scarf":["beleza","Beauty"],"pink-scarf":["fofura","Cuteness"],"green-scarf":["astucia","Smartness"],"yellow-scarf":["forca","Toughness"]};
   /* adubo: cada saco vale para 12 plantas suas. comeca = quanto a muda já nasce crescida */
   const ADUBO={"growth-mulch":{comeca:.25,t:"As mudas que você plantar já nascem com 25% do caminho feito."},"boost-mulch":{comeca:.4,t:"As mudas que você plantar já nascem com 40% do caminho feito."},"damp-mulch":{agua:2,t:"A terra que você regar fica molhada pelo dobro do tempo."},"stable-mulch":{agua:3,t:"A terra que você regar fica molhada pelo triplo do tempo."},"rich-mulch":{mais:2,t:"Cada colheita sua dá mais 2 frutas."},"gooey-mulch":{mais:1,t:"Cada colheita sua dá mais 1 fruta."},"surprise-mulch":{outra:.35,t:"Cada colheita sua tem 35% de chance de dar também uma fruta de outra planta."},"amaze-mulch":{mais:2,outra:.35,t:"Cada colheita sua dá mais 2 frutas e tem 35% de chance de dar uma de outra planta."}},SACO=12;
+  /* frutas sem outro uso fora da batalha: petisco que deixa o Pokémon mais feliz */
+  const PETISCO=/^(razz|bluk|nanab|wepear|pinap|cornn|magost|rabuta|nomel|spelon|pamtre|watmel|durin|belue)-berry$/,FELIZ=5;
+  /* Nanab e parentes também acalmam: o arremesso fica mais fácil */
+  const CALMA={"nanab-berry":5,"silver-nanab-berry":10,"golden-nanab-berry":15};
   const FRUTA_CAP={"razz-berry":["razz",10],"silver-razz-berry":["razz",15],"golden-razz-berry":["razz",25],"nanab-berry":["nanab",.1],"silver-nanab-berry":["nanab",.05],"golden-nanab-berry":["nanab",0],"pinap-berry":["pinap",1],"silver-pinap-berry":["pinap",2],"golden-pinap-berry":["pinap",3]};
   const st=(stat,amount)=>({kind:"stage",stat,amount}),XS={attack:"atk",defense:"def",speed:"spe",accuracy:"accuracy","sp-atk":"spa","sp-def":"spd"};
   function arena(s){
@@ -27,11 +31,12 @@
     if((m=/^dire-hit(?:-([23]))?$/.exec(s)))return {kind:"crit",amount:Number(m[1]||1)};
     return {"guard-spec":{kind:"nevoa"},"max-mushrooms":{kind:"stageAll",amount:1},"reset-urge":{kind:"zera"},
       ether:{kind:"usos",amount:1},"leppa-berry":{kind:"usos",amount:1},"hopo-berry":{kind:"usos",amount:1},elixir:{kind:"usos",amount:2},"max-ether":{kind:"usos",amount:99},"max-elixir":{kind:"usos",amount:99},
-      "blue-flute":{kind:"cureCondition",condition:"Dormindo",reusa:true},"yellow-flute":{kind:"cureCondition",condition:"Confuso",reusa:true},"red-flute":{kind:"amor",reusa:true},"max-honey":{kind:"reviveFull"},"rage-candy-bar":{kind:"healFlat",amount:20}}[s]||null;
+      "blue-flute":{kind:"cureCondition",condition:"Dormindo",reusa:true},"yellow-flute":{kind:"cureCondition",condition:"Confuso",reusa:true},"red-flute":{kind:"amor",reusa:true},"max-honey":{kind:"reviveFull"},"rage-candy-bar":{kind:"healFlat",amount:20},
+      "lansat-berry":{kind:"crit",amount:2},"micle-berry":{kind:"mira",amount:20},"custap-berry":{kind:"antes"},"kee-berry":st("def",1),"maranga-berry":st("spd",1),"enigma-berry":{kind:"healFraction",num:1,den:4}}[s]||null;
   }
   function spec(s,it){
     s=String(s||"");const mon=(kind,o)=>({alvo:"mon",kind,...o}),eu=(kind,o)=>({alvo:"eu",kind,...o});let m;
-    if(CORTA[s])return mon("corta",{stat:CORTA[s]});if(s==="fresh-start-mochi")return mon("cortaTudo");
+    if(CORTA[s])return mon("corta",{stat:CORTA[s]});if(PETISCO.test(s))return mon("petisco");if(s==="fresh-start-mochi")return mon("cortaTudo");
     if((m=/^([a-z]+)-mint$/.exec(s)))return mon("nature",{nature:Cap(m[1])});
     if((m=/^([a-z]+)-tera-shard$/.exec(s))&&TIPOS.includes(m[1]))return mon("tera",{tipo:Cap(m[1])});
     if(s==="ability-capsule"||s==="ability-patch")return mon("ability",{oculta:s==="ability-patch"});
@@ -44,10 +49,18 @@
     if(ADUBO[s])return eu("adubo",{k:s});if(TROCA[s])return eu("troca",{da:TROCA[s][0],pede:TROCA[s][1]});
     return null;
   }
+  function captura(s){
+    const f=FRUTA_CAP[s];if(!f)return "";return f[0]==="razz"?`Na captura: +${f[1]} no NAC até o fim do encontro.`:f[0]==="nanab"?`Na captura: +${CALMA[s]} no arremesso e o selvagem ${f[1]?`foge menos (${Math.round(f[1]*100)}% por erro, em vez de 25%)`:"não foge mais"}.`:`Na captura: se você capturar, ganha ${f[1]} ite${f[1]>1?"ns":"m"} a mais.`;
+  }
   const plano=t=>String(t||"").replace(/^Efeito oficial:.*$/,"");
   function texto(s,it){
     s=String(s||"");const q=spec(s,it),a=arena(s),cat=it?.category||"",old=String(it?.description||"");
+    /* estas valem seguradas: o texto oficial (que a Arena lê) fica como está */
+    if(/^(lansat|micle|custap|kee|maranga|enigma)-berry$/.test(s))return old;
+    if(s==="leppa-berry"||s==="hopo-berry")return "Segurado: quando acabam os usos de um golpe de cura, é consumida e devolve 1 uso. Pela Mochila, na batalha, devolve 1 uso de cada.";
+    const cap=captura(s);if(cap)return `${cap}${PETISCO.test(s)?` Como petisco, +${FELIZ} de Felicidade.`:""}`;
     if(q)switch(q.kind){
+      case "petisco":return `Petisco: +${FELIZ} de Felicidade. Também vale nos Concursos.`;
       case "corta":return `Tira até 5 pontos de Vitaminas de ${V.NOME[q.stat]} e dá 10 de Felicidade.`;
       case "cortaTudo":return "Tira todos os pontos de Vitaminas e Penas, para distribuir de novo.";
       case "nature":return `Troca a Nature do Pokémon para ${q.nature}. O bônus por nível passa para o atributo novo.`;
@@ -76,8 +89,6 @@
       case "cureCondition":return `Na batalha: cura ${a.condition==="Dormindo"?"Sleep":"Confusão"}. Não se gasta.`;
       case "reviveFull":return "Revive um Pokémon com o HP Máximo.";case "healFlat":return `Restaura ${a.amount} HP.`;
     }
-    const f=FRUTA_CAP[s];if(f)return f[0]==="razz"?`Na captura: +${f[1]} no NAC até o fim do encontro.`:f[0]==="nanab"?`Na captura: o selvagem ${f[1]?`foge menos (${Math.round(f[1]*100)}% por erro, em vez de 25%)`:"não foge mais"}.`:`Na captura: se você capturar, ganha ${f[1]} ite${f[1]>1?"ns":"m"} a mais.`;
-    if(cat==="baking-only")return "Petisco para os Concursos.";
     if(FOGE.includes(s))return "Ao fugir de um selvagem, é gasto no lugar de 1 Vida.";
     if(LENCO[s])return `Segurado: nos Concursos, ajuda na entrada da categoria ${LENCO[s][1]}.`;
     return {"soothe-bell":"Segurado: dobra a Felicidade ganha.","amulet-coin":"Segurado: dobra o dinheiro ganho em batalhas. Não acumula com Luck Incense.","luck-incense":"Segurado: dobra o dinheiro ganho em batalhas. Não acumula com Amulet Coin.","lucky-egg":"Segurado: +50% de PPg nas batalhas. O meio PPg fica guardado para a próxima.",
@@ -97,7 +108,7 @@
   const segura=(p,rx)=>rx.test(String(p?.heldItem||"").trim());
   const dinheiro=(v,time)=>(time||[]).some(p=>segura(p,/^(amulet coin|luck incense)$/i))?v*2:v;
   function sorte(p,ppg){if(!segura(p,/^lucky egg$/i)||ppg<=0)return 0;const m=n(p.ovoMeio)+ppg;p.ovoMeio=m%2;return Math.floor(m/2);}
-  const api={spec,arena,texto,semUso,preco,corta,completa,chance,dinheiro,sorte,segura,CORTA,REPEL,LURE,TROCA,ADUBO,SACO,LENCO,FRUTA_CAP,FOGE,NECTAR};
+  const api={CALMA,FELIZ,spec,arena,texto,semUso,preco,corta,completa,chance,dinheiro,sorte,segura,CORTA,REPEL,LURE,TROCA,ADUBO,SACO,LENCO,FRUTA_CAP,FOGE,NECTAR};
   if(typeof module==="object"&&module.exports)module.exports=api;
   root.hhItensUso=api;if(!root.document)return;
 
@@ -118,6 +129,7 @@
   /* devolve {ok:"frase",curto} ou {erro}; gastar fica com quem chamou */
   async function noMon(p,q){
     const N=p.name,noAtual=f=>{const c=current;try{current=p;return f();}finally{current=c;}};
+    if(q.kind==="petisco"){const h=root.hhLife?.addHappy(p,FELIZ)||0;return h?{ok:`${N} adorou! +${h} de Felicidade.`,curto:`+${h}`}:{erro:`${N} já está no máximo de Felicidade.`};}
     if(q.kind==="corta"){if(mega(p))return {erro:mega(p)};const c=corta(p,q.stat),h=root.hhLife?.addHappy(p,10)||0;return c||h?{ok:`${N}: ${c?`−${c} de ${V.NOME[q.stat]}, `:""}+${h} de Felicidade.`,curto:c?`−${c}`:`+${h}`}:{erro:`${N} não tem pontos de Vitaminas em ${V.NOME[q.stat]} e já está no máximo de Felicidade.`};}
     if(q.kind==="cortaTudo"){if(mega(p))return {erro:mega(p)};let t=0;for(const k of KEYS)while(V.tem(p,k))t+=corta(p,k);return t?{ok:`${N}: ${t} pontos de Vitaminas tirados.`,curto:`−${t}`}:{erro:`${N} não tem pontos de Vitaminas.`};}
     if(q.kind==="nature"){if(mega(p))return {erro:mega(p)};if(p.natureName===q.nature)return {erro:`${N} já é ${q.nature}.`};if(!findPokemonNature(q.nature))return {erro:"Nature não encontrada."};noAtual(()=>applyPokemonNature(q.nature));return {ok:`${N} agora é ${q.nature}.`,curto:q.nature};}
@@ -166,7 +178,7 @@
   /* fugir: quem segura Smoke Ball ou um boneco poupa a Vida */
   api.fuga=()=>{if(time().some(p=>segura(p,/^smoke ball$/i)))return "Smoke Ball";const s=FOGE.find(x=>qt(x)>0);return s?nomeDe(s):"";};
   api.foge=()=>{if(time().some(p=>segura(p,/^smoke ball$/i)))return "Smoke Ball";const s=FOGE.find(x=>qt(x)>0);if(s&&gasta(s,1,"ao fugir"))return nomeDe(s);return "";};
-  api.frutas=()=>Object.keys(FRUTA_CAP).filter(s=>qt(s)>0).map(s=>({s,n:nomeDe(s),q:qt(s),k:FRUTA_CAP[s][0],v:FRUTA_CAP[s][1]}));
+  api.captura=captura;api.frutas=todas=>Object.keys(FRUTA_CAP).filter(s=>todas||qt(s)>0).map(s=>({s,n:nomeDe(s),q:qt(s),k:FRUTA_CAP[s][0],v:FRUTA_CAP[s][1],calma:CALMA[s]||0}));
   api.vende=(entry,q)=>{const it=POKEAPI_ITEM_BY_SLUG.get(entry.apiName),v=preco(it);if(!v)return 0;const k=U().removeEntry(entry,q,"vendido",`por ₽ ${(v*q).toLocaleString("pt-BR")}`);if(!k)return 0;const t=ensureTrainerData();t.money=Number(t.money||0)+v*k;salva();return v*k;};
   /* o catálogo passa a dizer o que cada item faz aqui */
   for(const M of [POKEAPI_ITEM_BY_SLUG,BAG_CONSUMABLE_BY_SLUG])for(const [s,i] of M){if(i.gm)continue;if(/^(loot|collectibles)$/.test(i.category))i.preco0=i.description;const t=texto(s,i);
