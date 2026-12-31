@@ -122,7 +122,9 @@
     const caido=mon("Aliado caído",["Normal"],[ESPLA]),t1=c.chega?[u,p,mon("Outro",["Normal"],[ESPLA])]:c.reserva?[mon("Outro",["Normal"],[ESPLA]),p,u]:c.trio?[p,u,caido]:c.banco?[p,u]:[u,p],b=e.newBattle({id:"prova",format:6,damage:"matrix",slots:c.dupla?2:1,p1:{id:"A",name:"A",team:t1},p2:{id:"B",name:"B",team:[z,mon("Rival 2",["Normal"],c.z)]}});
     const S={b,S:x=>e.activeState(b,x)},ev=[...b.events];if(c.trio){b.sides.p1.team[2].fainted=true;b.sides.p1.team[2].hp=0;}if(c.pre)c.pre(S);let mudo=[];
     for(let t=0;t<(c.t||1)&&b.phase==="choose";t++){for(const x of e.posOf(b)){const sw=c.troca===x&&t===0;const a=c.tera&&x==="p1"&&t===0?{kind:"move",idx:0,gimmick:"tera"}:sw&&!e.view(b,x).trapped?{kind:"switch",idx:c.reserva||c.chega?2:1}:{kind:"move",idx:x==="p1"&&c.seq?c.seq[t]||0:0,target:c.dupla&&x[1]==="2"?(c.alvo||"p1"+(x.length>2?"b":"")):""};if(sw&&a.kind==="move")ev.push({k:"info",text:`${x==="p1"?nome:"Rival"} não consegue trocar!`});if(!e.submit(b,x,a))e.submit(b,x,{kind:"move",idx:0});}
-      if(c.seq&&t<c.seq.length-1)c={...c,t:c.seq.length};const nomes={};for(const x of e.posOf(b))nomes[x]=e.activeMon(b,x).name;for(const q of e.resolve(b)){if(q.k==="switch")nomes[q.side]=q.to;ev.push(q.k==="hit"?{...q,_n:nomes[q.side]}:q);}}
+      if(c.seq&&t<c.seq.length-1)c={...c,t:c.seq.length};const nomes={};for(const x of e.posOf(b))nomes[x]=e.activeMon(b,x).name;const poe=L=>{for(const q of L){if(q.k==="switch")nomes[q.side]=q.to;ev.push(q.k==="hit"?{...q,_n:nomes[q.side]}:q);}};poe(e.resolve(b));
+      // U-turn, Emergency Exit…: entra o primeiro do banco e a rodada segue
+      for(let n=0;n<6&&b.phase==="switch";n++){let foi=false;for(const x of e.posOf(b))if(b.sides[x].needSwitch&&!b.sides[x].pending)b.teams[String(x).slice(0,2)].some((_,idx)=>e.submit(b,x,{kind:"switch",idx}))&&(foi=true);if(!foi)break;poe(e.resolve(b));}}
     void g;void mudo;return ev.map(linha).filter(Boolean);
   }
   /* cenas das mecânicas do golpe (carga, exigência, proteção…): com e sem a frase, no meio do texto inteiro */
