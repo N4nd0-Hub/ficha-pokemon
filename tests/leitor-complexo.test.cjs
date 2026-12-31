@@ -230,7 +230,6 @@ const NAO=[
  "O usuário e seu aliado recebem 25% menos dano.",
  "Não pode sofrer mudanças de atributos.",
  "Dá aos aliados imunidade a Ground.",
- "Quando um aliado é atingido, o usuário ganha +1 estágio de Defense.",
  "Guarda os estágios do usuário para a próxima batalha."
 ];
 const ab=text=>({name:"Teste X",text}),diz=t=>L.ler("ability",ab(t)).frases.flatMap(f=>f.diz).join(" ");

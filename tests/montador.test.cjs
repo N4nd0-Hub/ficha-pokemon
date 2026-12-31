@@ -47,3 +47,14 @@ test("dois tipos, dano fixo e troca de estágios",()=>{
   l=luta(mon("A",[G("Causa 40 de dano fixo.")]),mon("B",[nada]));l.t();assert.equal(l.S("p2").hp,260);
   l=luta(mon("A",[G("Troca seus estágios com os do alvo.")]),mon("B",[nada]));l.S("p1").stages.push({stat:"atk",n:-2,rounds:null});l.S("p2").stages.push({stat:"spe",n:1,rounds:null});l.t();assert.equal(l.e.stageTotal(l.S("p2"),"atk"),-2);assert.equal(l.e.stageTotal(l.S("p1"),"spe"),1);
 });
+test("gatilhos: cada um acorda na cena dele e lê a frase do Mestre",()=>{
+  const g=M.GRUPOS.ability[0],e=g.L.find(x=>x.id==="sobe");
+  for(const q of M.QUANDO){const d={name:"Teste X",text:M.texto("ability",e,M.inicial(e),{q:q.v})},r=L.ler("ability",d);assert.equal(r.regras.length+(r.texto?1:0),1,d.text);for(const x of r.regras)assert.ok(P.testa("ability",d,{regra:x,estrito:1})?.ok,d.text);}
+  const r=L.ler("ability",{name:"Teste X",text:"E aumenta em 1 Estágio Evasão e Ataque sempre que escapar de um ataque."}).regras[0];assert.equal(r.q,"esquiva");assert.deepEqual(r.ef.map(x=>[x.st,x.n]).sort(),[["atk",1],["eva",1]]);
+  const q=t=>L.ler("ability",{name:"Teste X",text:t+", ganha +1 estágio de Attack."}).regras[0]?.q;
+  assert.equal(q("No início de cada turno"),"comeco");assert.equal(q("Se não atacar no turno"),"fim");assert.equal(q("Quando um aliado ataca"),"aliUsa");assert.equal(q("Quando o inimigo usa um golpe de status"),"inimUsa");assert.equal(q("Cada vez que apanhar"),"lev");
+});
+test("escapar de um golpe e gatilho que não acorda a si mesmo",()=>{
+  let l=luta(mon("A",[nada],{ability:"Esquiva Qx",abilityText:"Aumenta em 1 Estágio Evasão e Ataque sempre que escapar de um ataque."}),mon("B",[{...tk,accuracy:1}]));l.t();assert.equal(l.S("p1").hp,300);assert.equal(l.e.stageTotal(l.S("p1"),"atk"),1);assert.equal(l.e.stageTotal(l.S("p1"),"eva"),1);
+  l=luta(mon("A",[{name:"Swords Dance",type:"Normal",category:"Status",power:0,accuracy:null,alwaysHits:true}],{ability:"Eco Qx",abilityText:"Quando ganha um estágio, ganha +1 estágio de Speed."}),mon("B",[nada]));l.t();assert.equal(l.e.stageTotal(l.S("p1"),"spe"),1);
+});
