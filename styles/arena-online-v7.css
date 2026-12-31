@@ -1203,3 +1203,26 @@ body:is(.ar7-open,.ex7-open,.st8-open)::before,body:is(.ar7-open,.ex7-open,.st8-
 body:is(.ar7-open,.ex7-open,.st8-open)>:is(.topbar,.app,.cl-cursor,.mobile-bottom-nav),
 body:is(.ar7-open,.ex7-open,.st8-open)>:is(.topbar,.app,.cl-cursor,.mobile-bottom-nav) :is(*,*::before,*::after){animation-play-state:paused!important}
 body:is(.ar7-open,.ex7-open,.st8-open)>.cl-cursor{display:none!important}
+
+/* Horda: até quatro selvagens em arco, com as placas numa faixa só */
+.ar7-field.horda .ar7-spot.foe .ar7-hud.dz{--w:calc(24.25% - 4px);left:calc(1% + (var(--w) + 5px)*var(--i,0));top:2.5%}
+.ar7-field.horda .ar7-spot.foe.s1{--i:1}.ar7-field.horda .ar7-spot.foe.s2{--i:2}.ar7-field.horda .ar7-spot.foe.s3{--i:3}
+.ar7-field.horda .ar7-spot.foe.s1 .ar7-hud.dz,.ar7-field.horda .ar7-spot.foe.s2 .ar7-hud.dz,.ar7-field.horda .ar7-spot.foe.s3 .ar7-hud.dz{left:calc(1% + (var(--w) + 5px)*var(--i))}
+.ar7-field.horda .ar7-spot.foe .dz-plate{padding:4px 6px 5px 12px;gap:3px}.ar7-field.horda .ar7-spot.foe .ar7-hud-name b{font-size:10px}.ar7-field.horda .ar7-spot.foe .ar7-hp-num{display:none}
+.ar7-field.horda .ar7-spot.foe .dz-tags .ar7-balls{display:none}
+.ar7-field.horda .ar7-plat.foe{right:0;width:64%}
+.ar7-field.horda :is(.ar7-mon,.ar7-sub).foe.s0{right:45%;top:25%;width:17%;height:31%}
+.ar7-field.horda :is(.ar7-mon,.ar7-sub).foe.s1{right:30%;top:18%;width:17%;height:31%}
+.ar7-field.horda :is(.ar7-mon,.ar7-sub).foe.s2{right:15.5%;top:23%;width:17%;height:31%}
+.ar7-field.horda :is(.ar7-mon,.ar7-sub).foe.s3{right:1%;top:17%;width:17%;height:31%}
+.ar7-field.horda .ar7-spot.foe.s0 .ar7-dmg{right:49%;top:20%}.ar7-field.horda .ar7-spot.foe.s1 .ar7-dmg{right:34%;top:14%}
+.ar7-field.horda .ar7-spot.foe.s2 .ar7-dmg{right:20%;top:18%}.ar7-field.horda .ar7-spot.foe.s3 .ar7-dmg{right:5%;top:12%}
+.ar7-field.horda .ar7-chips{top:calc(2.5% + 62px)}
+@media (max-width:760px){
+  .ar7-field.horda .ar7-spot.foe .ar7-hud.dz{--w:calc(49% - 3px);left:calc(1% + (var(--w) + 5px)*var(--i,0))!important;top:1.5%}
+  .ar7-field.horda .ar7-spot.foe:is(.s2,.s3) .ar7-hud.dz{left:calc(1% + (var(--w) + 5px)*(var(--i) - 2))!important;top:calc(1.5% + 38px)}
+  .ar7-field.horda .ar7-spot.foe .dz-tags{display:none}
+  .ar7-field.horda :is(.ar7-mon,.ar7-sub).foe.s0{right:70%;top:30%;width:25%;height:22%}.ar7-field.horda :is(.ar7-mon,.ar7-sub).foe.s1{right:47%;top:24%;width:25%;height:22%}
+  .ar7-field.horda :is(.ar7-mon,.ar7-sub).foe.s2{right:24%;top:29%;width:25%;height:22%}.ar7-field.horda :is(.ar7-mon,.ar7-sub).foe.s3{right:1%;top:24%;width:25%;height:22%}
+  .ar7-field.horda .ar7-chips{top:calc(1.5% + 78px)}
+}

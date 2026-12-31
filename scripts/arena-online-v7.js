@@ -107,9 +107,9 @@
   /* posições em campo: na dupla cada treinador tem "pX" e "pXb" */
   const baseOf=s=>String(s||"").slice(0,2);
   const isDbl=()=>!!B?.view?.dbl;
-  const posList=side=>isDbl()?[side,side+"b"]:[side];
+  const posList=side=>isDbl()?B.view.horda&&side==="p2"?["p2","p2b","p2c","p2d"]:[side,side+"b"]:[side];
   const upPos=p=>{const s=B?.view?.sides?.[p];if(!s||s.empty)return false;const st=s.team?.[s.active];return !!st&&!st.fainted;};
-  const posCls=s=>{const base=baseOf(s)===mySide()?"me":"foe";return isDbl()?`${base}.s${String(s).length>2?1:0}`:base;};
+  const posCls=s=>{const base=baseOf(s)===mySide()?"me":"foe";return isDbl()?`${base}.s${"bcd".indexOf(String(s)[2]||"-")+1}`:base;};
   // batalha atual: {id,role:'p1'|'p2'|'spec',host:bool,state,teams,format,opp,names,playing}
   let B=null;
   /* Desafio Sem Fim / Abismo: corrida atual (time, HP que sobra, andar) */
@@ -734,7 +734,7 @@
   function aiAct(){
     if(!B?.solo||!B.state||B.state.phase==="end")return false;
     let ready=false;
-    for(const pos of (B.state.dbl?["p2","p2b"]:["p2"])){
+    for(const pos of (B.state.horda?["p2","p2b","p2c","p2d"]:B.state.dbl?["p2","p2b"]:["p2"])){
       if(!B.state.sides[pos]||!engine.canAct(B.state,pos))continue;
       let a=null;try{a=SURV()?.choose(B.state,engine,pos,RUN?.wild?.ia?{...aiRules,nivel:RUN.wild.ia}:aiRules);}catch(e){console.error("arena: oponente",e);}
       if(B.state.dbl&&a?.kind==="switch"){const bench=engine.benchOf(B.state,pos);a=bench.length?{kind:"switch",idx:bench.includes(a.idx)?a.idx:bench[0]}:null;}
@@ -754,8 +754,8 @@
   }
   function pub(s){
     // estado sem os times (que já foram enviados no início)
-    return {id:s.id,format:s.format,turn:s.turn,phase:s.phase,pausas:s.pausas||0,meio:!!s.meio,winner:s.winner,reason:s.reason,events:s.events||[],dbl:!!s.dbl,
-      sides:Object.fromEntries((s.dbl?["p1","p1b","p2","p2b"]:["p1","p2"]).map(k=>[k,{name:s.sides[k].name,active:s.sides[k].active,needSwitch:s.sides[k].needSwitch,ready:!!s.sides[k].pending,empty:!!s.sides[k].empty,
+    return {id:s.id,format:s.format,turn:s.turn,phase:s.phase,pausas:s.pausas||0,meio:!!s.meio,winner:s.winner,reason:s.reason,events:s.events||[],dbl:!!s.dbl,horda:!!s.horda,
+      sides:Object.fromEntries((s.horda?["p1","p1b","p2","p2b","p2c","p2d"]:s.dbl?["p1","p1b","p2","p2b"]:["p1","p2"]).map(k=>[k,{name:s.sides[k].name,active:s.sides[k].active,needSwitch:s.sides[k].needSwitch,ready:!!s.sides[k].pending,empty:!!s.sides[k].empty,
         team:s.sides[k].team.map(t=>({hp:t.hp,maxHp:t.maxHp,fainted:t.fainted,status:t.status||null})),...(engine.view?engine.view(s,k):{})}])),
       weather:s.weather?{...s.weather}:null,terrain:s.terrain?{...s.terrain}:null,domain:s.domain?{kind:s.domain.kind,side:s.domain.side,owner:s.domain.owner,name:s.domain.name}:null};
   }
@@ -1694,7 +1694,7 @@
     root.hidden=false;document.body.classList.add("ar7-open");
     B={id:"wild-"+uidShort(),role:"p1",host:true,solo:true,arena:sceneOk(opt.scene)?opt.scene:"standard",dmg:RUN.dmg,format:6,names:{p1:me.name,p2:rival},state:null,teams:null,pendingTeams:{},specs:{},queue:[],playing:false,log:[],chosen:false,sel:{}};
     root.querySelectorAll(".ar7-turnban").forEach(q=>q.remove());for(const k in lastHp)delete lastHp[k];
-    B.state=engine.newBattle({id:B.id,format:6,damage:RUN.dmg,deep:B.arena==="ocean",slots:opt.dbl&&alive.length>1&&foes.length>1?2:1,
+    B.state=engine.newBattle({id:B.id,format:6,damage:RUN.dmg,deep:B.arena==="ocean",horda:!!opt.horda&&foes.length>1,slots:opt.dbl&&alive.length>1&&foes.length>1?2:1,
       p1:{id:me.id,name:me.name,team:alive.map(i=>RUN.team[i]),items:true},
       p2:{id:"cpu",name:rival,team:foes}});
     alive.forEach((ri,j)=>{const st=B.state.sides.p1.team[j];st.hp=Math.min(st.maxHp,RUN.hp[ri].hp);for(const k in opt.boost||{})st.persist[k]=(st.persist[k]||0)+1;});
@@ -1802,6 +1802,7 @@
     const foe=RUN.wild.foe,won=RUN.result==="won",W=RUN.wild;
     const gains=(RUN.lastGains||[]).filter(g=>g.n>0),L_=RUN.lastGains||[],pp=gains.length?`PPg: ${gains.map(g=>`${esc(g.m.name)} +${g.n}`).join(" · ")}.`:L_.some(g=>/^nível bem acima/.test(g.why||""))?`Sem PPg: rival Lv. ${RUN.waveInfo?.level||"?"}, 10 ou mais níveis abaixo de quem lutou.`:L_.length?"Sem PPg: a reserva já está cheia (15).":"";
     if(W.sim)return `<div class="ar7-result ${won?"win":"lose"} ar9-wild-end"><b>${won?"Seu lado venceu!":"O rival venceu."}</b><small>${B.view.turn} turnos.</small><div class="ar7-modal-actions"><button type="button" class="ar7-btn" data-ar="wild-back" data-v="back">Fechar</button><button type="button" class="ar7-btn primary" data-ar="sim-novo">↻ Lutar de novo</button></div></div>`;
+    if(W.horda)return `<div class="ar7-result ${won?"win":"lose"} ar9-wild-end"><b>${won?"Você espantou a horda!":"A horda derrubou seu time…"}</b><small>${won?pp:""}</small><div class="ar7-modal-actions"><button type="button" class="ar7-btn primary" data-ar="wild-back" data-v="${won?"won":"lost"}">Continuar</button></div></div>`;
     if(W.trainer)return `<div class="ar7-result ${won?"win":"lose"} ar9-wild-end"><b>${won?`Você venceu ${esc(W.trainer)}!`:"Seu time foi derrotado…"}</b><small>${won?pp:""}</small><div class="ar7-modal-actions"><button type="button" class="ar7-btn primary" data-ar="wild-back" data-v="${won?"won":"lost"}">Continuar</button></div></div>`;
     if(W.raid&&!won)return `<div class="ar7-result lose ar9-wild-end"><b>Seu time caiu.</b><small>${W.raid.dead?`${esc(foe.name)} venceu desta vez.`:W.raid.solo?"Dá para voltar uma vez, com metade da Vida.":"Você volta com metade da Vida enquanto alguém do grupo estiver de pé."}</small>${raidBar()}<div class="ar7-modal-actions"><button type="button" class="ar7-btn" data-ar="wild-back" data-v="lost">Sair da raid</button>${W.raid.dead?"":backBtn()}</div></div>`;
     return `<div class="ar7-result ${won?"win":"lose"} ar9-wild-end"><b>${won?W.raid?`🏆 Vocês venceram ${esc(foe.name)}!`:`🏆 ${esc(foe.name)} selvagem desmaiou!`:"Seu time foi derrotado…"}</b>
@@ -2198,7 +2199,7 @@
           const pw=pv||Number(m.power)||0,q=pw?qdPreview(v,B.cur,m,zOk?zp:Math.round(pw*(1+(m.convPct||0)/100)),tgt||undefined,{z:zOk,tera:sel.gimmick==="tera"?g.tera:"",mega:sel.gimmick==="mega"?g.mega[sel.form||0]||null:null}):null,sp=D?engine.spreadKind?.(m.name,m,v.domain):"";
           return {i,marcas:zOk?[]:window.hhMarcas?.nomes(m)||[],nome:m.name,tipo:normT(m.type),cat:m.category||"Status",desc:m.desc,q,acc:m.accuracy,poder:zOk?zp:pw?Math.round(pw):0,z:zOk,cor:typeColor(m.type),esc:typeDark(m.type),conv:m.conv==="pixilate"?"Pixilate":"",stab:!!q&&/STAB/.test(q.title||""),
             off:(zOn&&!zOk)||locked,porque:rbOff?(s.revivalUsed?"Revival Blessing já foi usado nesta batalha.":"Ninguém do time desmaiou."):semCura?"Os usos deste golpe de cura acabaram nesta batalha.":preso?"Bloqueado (Choice, Encore, Disable ou Taunt).":zOn&&!zOk?`Só golpes ${g.z} viram Z-Move.`:"",
-            cura:cu!=null?[cu,window.hhArenaRules.curaUsos(m)]:null,selo:sp?sp==="all"?"TODOS":"2 ALVOS":""};});
+            cura:cu!=null?[cu,window.hhArenaRules.curaUsos(m)]:null,selo:sp?sp==="all"?"TODOS":foesUp.length>2?`${foesUp.length} ALVOS`:"2 ALVOS":""};});
         const P=window.hhPainel,junto=[],gasta=[],livre=!mustSwitch&&!s.forced;
         if(livre){g.mega.forEach((f,i)=>junto.push({k:"mega",ar:"gim",v:"mega",form:i,vi:"mega"+i,on:sel.gimmick==="mega"&&(sel.form||0)===i,nome:g.mega.length>1?f.rotulo||f.name:"Mega Evoluir",ic:`<img src="${window.hhMegaStone?.icon||"assets/items/mega-stone.png?v=2"}" alt="">`,texto:`Mega Evolui antes de atacar: ${f.name} (${(f.types||[]).join("/")}).`}));
           if(g.tera)junto.push({k:"tera",ar:"gim",v:"tera",vi:"tera",on:sel.gimmick==="tera",cor:typeColor(g.tera),nome:"Tera "+g.tera,ic:P.gema(g.tera,22),texto:`Terastaliza antes de atacar: vira ${g.tera}, e o STAB de ${g.tera} passa a somar 2 dados.`});
@@ -2207,7 +2208,7 @@
           gasta.push({k:"eva",ar:"evade",vi:"evade",nome:"Evasão",sub:"−50 Precisão",ic:px("escudo"),texto:"Evasão Ativa: você não ataca, e a Precisão do rival cai 50 neste turno."});
           if(s.items)gasta.push({k:"bag",ar:"bag-open",vi:"bag",nome:"Mochila",ic:px("bolsa"),texto:"Usa um item no lugar de atacar."});
           if(RUN?.wild&&!RUN.wild.trainer&&!RUN.wild.raid)gasta.push({k:"ball",ar:"wild-ball",vi:"ball",nome:"Poké Ball",ic:px("ball"),texto:"Tenta capturar. Com menos HP e com status, a chance é maior."});}
-        if(!mustSwitch){const w=RUN?.wild,sai=w&&!w.trainer;gasta.push({k:"sai",ar:w?"wild-flee":"forfeit",vi:"sai",nome:w?.raid?"Sair da raid":sai?"Fugir":"Desistir",ic:`<u class="p8-${sai?"foge":"bandeira"}"></u>`,texto:w?.raid?"Sai da raid. O dano que você causou continua valendo para o grupo.":sai?"Sai da batalha. O Pokémon selvagem vai embora.":"Encerra a batalha e conta como derrota."});}
+        if(!mustSwitch){const w=RUN?.wild,sai=w&&(!w.trainer||w.horda);gasta.push({k:"sai",ar:w?"wild-flee":"forfeit",vi:"sai",nome:w?.raid?"Sair da raid":sai?"Fugir":"Desistir",ic:`<u class="p8-${sai?"foge":"bandeira"}"></u>`,texto:w?.raid?"Sai da raid. O dano que você causou continua valendo para o grupo.":sai?"Sai da batalha. O Pokémon selvagem vai embora.":"Encerra a batalha e conta como derrota."});}
         const held=!mustSwitch&&!!s.trapped,time=team.map((m,i)=>{const st=s.team[i],ts=(m.types||[]).map(normT).filter(Boolean);let contra=null;try{const p=Math.max(...tipoF.map(t=>defensiveMultiplier(normT(t),ts)));contra=p>1?["ne",`Fraco contra ${tipoF.filter(t=>defensiveMultiplier(normT(t),ts)>1).join(" e ")}`]:p<1?["se",`Resiste a ${tipoF.join(" e ")}`]:null;}catch(e){}
           return {i,nome:m.name.replace(/\s*\([^)]*\)$/,"")||m.name,img:m.img,hp:st.hp,max:st.maxHp,fora:!!st.fainted,ativo:i===s.active,tipos:ts,contra:tipoF.length?contra:null,off:held||st.fainted||i===s.active||partnerIdx.includes(i),porque:st.fainted?"Desmaiou nesta batalha.":i===s.active?"Está em campo.":partnerIdx.includes(i)?"Já está em campo ou foi escolhido.":held?(s.tar?.trap?"Preso em Piche: não dá para trocar.":v.domain?.kind==="grass"?"As raízes do Domínio não deixam trocar.":"Preso em campo: não dá para trocar."):""};});
         panel=P.monta({escolhe:mustSwitch,golpes,junto,gasta,time,
@@ -2221,7 +2222,7 @@
     }
     return `<section class="ar7-battle"><div class="lr-esq">
       <div class="ar7-vs"><b>${esc(sideName(foe))}</b><span>VS</span><b>${esc(sideName(mine))}</b><button type="button" class="ar7-som" data-musica="painel" title="Som" aria-label="Som">${window.hhIcons?.svg("note",16)||"♪"}</button><small>${B.role==="spec"&&B.sub?`${esc(B.sub)} · `:""}${B.solo&&RUN?.attempt?`🔁 ${RUN.attempt}ª tentativa · `:""}${B.solo&&RUN?.region?`⛰ ${esc(RUN.region.area)} · Andar ${RUN.wave} · ${RUN.waveInfo?.depth||RUN.wave*40} m${RUN.waveInfo?.boss?" · GUARDIÃO":RUN.waveInfo?.elite?" · Montanhista":""} · `:B.solo&&!RUN?.wild?`🗼 Andar ${RUN?.wave||1}${RUN?.waveInfo?.boss?" · CHEFE":RUN?.waveInfo?.elite?" · Elite":""} · `:""}Turno ${v.turn}${specs.length?` · ${LUTA()?.ic("olho")||""} ${specs.length}`:""}${B.dmg==="matrix"?"":" · Dano antigo (d6)"}</small>${RUN?.wild?.raid?raidBar():""}</div>
-      <div class="ar7-field${isDbl()?" dbl":""}${B.intro?` ${B.intro==="entra"?"entra":"aguarda"}`:""}${RUN?.wild?.raid?" raid":""}" data-scene="${esc(B.arena||"standard")}" data-weather="${esc(B.view.weather?.kind||"")}" data-fx="${esc(fxData())}" style="--ar7-t:-${(performance.now()/1000).toFixed(2)}s">
+      <div class="ar7-field${isDbl()?" dbl":""}${v.horda?" horda":""}${B.intro?` ${B.intro==="entra"?"entra":"aguarda"}`:""}${RUN?.wild?.raid?" raid":""}" data-scene="${esc(B.arena||"standard")}" data-weather="${esc(B.view.weather?.kind||"")}" data-fx="${esc(fxData())}" style="--ar7-t:-${(performance.now()/1000).toFixed(2)}s">
         <div class="ar7-fx" aria-hidden="true"></div><i class="ar7-plat foe" aria-hidden="true"></i><i class="ar7-plat me" aria-hidden="true"></i>
         ${posList(foe).map(p=>monCard(p)).join("")}${matesHtml()}${posList(mine).map(p=>monCard(p)).join("")}
         <div class="ar7-wx" aria-hidden="true"></div>
@@ -2303,7 +2304,7 @@
     else if(a==="switch")act({kind:"switch",idx:Number(b.dataset.idx)});
     else if(a==="wild-ball"){wildBall();}
     else if(a==="raid-back")raidBack();
-    else if(a==="wild-flee"){if(confirm(RUN.wild.trainer?"Desistir conta como derrota. Desistir?":RUN.wild.raid?"Sair da raid? O dano que você causou continua valendo para o grupo.":"Fugir da batalha? O Pokémon selvagem vai embora."))wildFinish("fled");}
+    else if(a==="wild-flee"){if(confirm(RUN.wild.trainer&&!RUN.wild.horda?"Desistir conta como derrota. Desistir?":RUN.wild.raid?"Sair da raid? O dano que você causou continua valendo para o grupo.":RUN.wild.horda?"Fugir da horda?":"Fugir da batalha? O Pokémon selvagem vai embora."))wildFinish("fled");}
     else if(a==="sim-novo"){window.hhSim?.denovo();}
     else if(a==="wild-back"){wildFinish(b.dataset.v||"back");}
     else if(a==="forfeit"){if(confirm("Desistir da batalha?"))act({kind:"forfeit"});}

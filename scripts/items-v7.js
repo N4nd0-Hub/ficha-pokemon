@@ -374,7 +374,7 @@
   function altPrice(it){
     if(!it?.apiName)return Number(it?.cost||0);
     if(!priceCache.has(it.apiName))priceCache.set(it.apiName,altSells(it)?it.gm?it.cost:altCurve(basePrice(it)):0);
-    return priceCache.get(it.apiName);
+    const v=priceCache.get(it.apiName),d=window.hhCidades?.api?.desc?.()||0;return d&&v?Math.max(50,Math.round(v*(1-d)/50)*50):v;// estima da cidade: desconto na Loja dela
   }
   let shopCache=null;
   document.addEventListener("hh:itensgm",()=>{shopCache=null;priceCache.clear();if(ui.open)render();});

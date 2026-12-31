@@ -9,7 +9,7 @@
 
   /* ===================== cidade ===================== */
   DEF.altamuralha=()=>{
-    const b=Builder("altamuralha",{name:"Altamuralha",region:R,w:84,h:100,biome:"altam",base:"grass",seed:5,spawn:[41,81],items:6});
+    const b=Builder("altamuralha",{urb:{casas:["casa0","casa1","casa2","casa3","casa4","casa7","casa8","casa9","casa10","vigia"],baixas:["casa5","casa6"]},name:"Altamuralha",region:R,w:84,h:100,biome:"altam",base:"grass",seed:5,spawn:[41,81],items:6});
     // terraços: 0 mercado (sul), 1 ofícios, 2 Grande Salão; montanha dos lados
     b.level(0,0,84,62,1).level(0,0,84,36,2);
     b.level(8,30,68,6,2,1).level(12,56,60,6,1,1);
@@ -204,12 +204,14 @@
     b.m.w=w;const dw=o.dw||1;b.obj(o.mat||"capacho",o.sx,h-2);if(dw>1)b.obj(o.mat||"capacho",o.sx+1,h-2);b.warp(o.sx,h-1,dw,1,o.ret[0],o.ret[1],o.ret[2],"down",{exact:dw===1});b.each(o.sx,h-1,dw,1,i=>{b.m.lvl[i]=0;b.m.mat[i]=b.m.mat[b.K(o.sx,h-2)];b.m.solid[i]=0;});return b;};
   root.hhWorldInn=inn;
   // Centro Pokémon e loja servem para as duas regiões
-  root.hhWorldCentro=(id,name,ret,cold,who,say)=>{const b=inn(id,name,14,11,{sx:6,ret,floor:"tile",region:cold?"frostrine":R,biome:"casa"});
-    b.obj("balcao",4,5).obj("maquina",9,4).npc(who,5,4,say,{act:"heal",counter:1}).act(5,5,{t:"npc",i:0}).act(6,5,{t:"npc",i:0}).act(9,4,{t:"npc",i:0}).act(10,4,{t:"npc",i:0});
-    b.obj("planta",1,3).obj("planta",12,3).obj("estante",1,8).obj("mesa",10,7).obj("banqueta",9,7).obj("banqueta",12,7).obj("janela",3,2).obj("quadro0",11,2).obj("planta",1,9).obj("postopory",3,7).act(3,7,{t:"pory"});if(cold)b.obj("lareira",1,3,{});return b;};
-  root.hhWorldLoja=(id,name,ret,cold,who,say)=>{const b=inn(id,name,12,10,{sx:5,ret,floor:cold?"wood":"tile",region:cold?"frostrine":R,biome:cold?"casafria":"casa"});
-    b.obj(cold?"fbalcao":"balcao",1,5).npc(who,3,4,say,{act:"shop",counter:1}).act(4,5,{t:"npc",i:0}).act(1,5,{t:"npc",i:0}).act(2,5,{t:"npc",i:0}).act(3,5,{t:"npc",i:0});b.obj("prateleira",7,3).obj("prateleira",9,3).obj("prateleira",7,6).obj("prateleira",9,6).obj("sacos",10,8).obj("barril",1,8).obj("janela",5,2);return b;};
-  DEF["alta-centro"]=()=>root.hhWorldCentro("alta-centro","Centro Pokémon",["altamuralha",29,74],0,"enfermeira",["Oi! Deixa que eu cuido dos seus Pokémon."]).npc("menino",10,9,["Meu Pokémon já está bem. Eu é que estou com fome."],{walk:2}).done();
+  root.hhWorldCentro=(id,name,ret,cold,who,say)=>{const b=inn(id,name,16,11,{sx:6,ret,floor:"tile",region:cold?"frostrine":R,biome:"casa"});
+    b.obj("cbalcao",4,5).obj("cmaquina",10,4).npc(who,6,4,say,{act:"heal",counter:1});for(const x of [4,5,6,7,8])b.act(x,5,{t:"npc",i:0});for(const x of [10,11,12])b.act(x,4,{t:"npc",i:0});
+    b.obj("ctapete",4,9).obj("cplanta",1,3).obj("cplanta",14,3).obj("cvitral",2,2).obj("cposter",9,2).obj("cvitral",12,2).obj("cpc",14,5).act(14,5,{t:"say",say:["O terminal mostra um aviso.","“Seus Pokémon guardados ficam na aba PC da ficha.”"]}).obj("postopory",2,7).act(2,7,{t:"pory"})
+      .obj("csofa",11,7).obj("cmesa",11,9).obj("csofaz",1,9).obj("cbebe",14,7).act(14,7,{t:"say",say:["Água fresquinha."]});return b;};
+  root.hhWorldLoja=(id,name,ret,cold,who,say)=>{const b=inn(id,name,14,10,{sx:5,ret,floor:cold?"wood":"tile",region:cold?"frostrine":R,biome:cold?"casafria":"casa"});
+    b.obj("lbalcao",1,5).npc(who,3,4,say,{act:"shop",counter:1});for(const x of [4,1,2,3])b.act(x,5,{t:"npc",i:0});
+    b.obj("lcart",2,2).obj("janela",6,2).obj("lgel",11,3).obj("lgond0",7,3).obj("lgond1",7,6).obj("lgond2",10,6).obj("lcesta",7,8).obj("lcesta",12,8).obj("planta",1,8).obj("caixa",10,8);return b;};
+  DEF["alta-centro"]=()=>root.hhWorldCentro("alta-centro","Centro Pokémon",["altamuralha",29,74],0,"enfermeira",["Oi! Deixa que eu cuido dos seus Pokémon."]).npc("menino",9,8,["Meu Pokémon já está bem. Eu é que estou com fome."],{walk:2}).done();
   DEF["alta-loja"]=()=>root.hhWorldLoja("alta-loja","Loja de Altamuralha",["altamuralha",52,74],0,"vendedor",["Bem-vindo! O que vai levar?"]).npc("senhora",8,7,["Este preço está certo? No meu tempo…"]).done();
   DEF["alta-forja"]=()=>{const b=inn("alta-forja","Forja",12,10,{sx:5,ret:["altamuralha",25,46],floor:"cave"});b.obj("lareira",2,3).obj("bigorna",6,5).obj("armas",8,3).obj("barril",10,5).obj("caixa",1,8).obj("caixa",2,8).obj("sacos",10,8).npc("ferreiro",5,5,["Cuidado com a faísca.","Meu pai forjou o portão do sul. Nunca emperrou."],{face:"right"});return b.done();};
   DEF["alta-estalagem"]=()=>{const b=inn("alta-estalagem","Estalagem do Rochedo",18,12,{sx:7,ret:["altamuralha",58,74],floor:"wood"});b.fill(6,5,4,5,"carpet").obj("balcao3",1,5).npc("moca",2,4,["Um quarto? Hoje a cama é por conta da casa.","Descansar bem faz diferença lá fora."],{act:"heal",counter:1}).act(1,5,{t:"npc",i:0}).act(2,5,{t:"npc",i:0}).act(3,5,{t:"npc",i:0});
