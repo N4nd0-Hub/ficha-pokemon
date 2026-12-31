@@ -1,0 +1,21 @@
+/* cena da Valeria: tela cheia, arte grande e caixa de fala */
+.vl8{position:fixed;inset:0;z-index:200000;overflow:hidden;background:#0c1428;cursor:pointer;--s:"Silkscreen",monospace;user-select:none}
+.vl8>canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.vl8-p{position:absolute;inset:0 0 132px;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+.vl8-a{display:block;height:min(100%,860px);max-width:100%;object-fit:contain;object-position:50% 100%;animation:vl8-b 3.2s steps(4,end) infinite alternate}.vl8-a[hidden]{display:none}
+.vl8-a.vl8-mon{height:min(74%,560px);margin-bottom:5vh;filter:drop-shadow(0 0 18px #a070e0)}
+.vl8-a.vl8-sombra{filter:brightness(0) drop-shadow(0 0 3px #b48cff) drop-shadow(0 0 22px #8c54e0)}
+.vl8-a.vl8-revela{animation:vl8-r .9s steps(9,end) both,vl8-b 3.2s .9s steps(4,end) infinite alternate}
+.vl8-a.vl8-treme{animation:vl8-t .42s steps(6,end) 2}
+.vl8-a.vl8-some{animation:vl8-s 1.8s steps(9,end) both}
+@keyframes vl8-b{to{transform:translateY(-8px)}}@keyframes vl8-r{0%{filter:brightness(0) drop-shadow(0 0 22px #8c54e0);transform:scale(.9)}50%{filter:brightness(4)}100%{filter:drop-shadow(0 0 18px #a070e0);transform:none}}
+@keyframes vl8-t{0%,100%{transform:none}25%{transform:translate(-10px,2px)}50%{transform:translate(9px,-3px)}75%{transform:translate(-6px,3px)}}@keyframes vl8-s{to{opacity:0;transform:translateY(46px)}}
+.vl8-f{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.vl8-f.on{animation:vl8-f 1s steps(8,end) both}@keyframes vl8-f{0%,18%{opacity:1}100%{opacity:0}}
+.vl8-d{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(860px,calc(100vw - 28px));min-height:104px;padding:20px 22px 18px;color:#eef6ff;background:#1a2446;box-shadow:0 -4px 0 #0a1024,0 4px 0 #0a1024,-4px 0 0 #0a1024,4px 0 0 #0a1024,inset 0 4px 0 #6c9cdc,inset 0 -4px 0 #101a38,inset 4px 0 0 #2c3e72,inset -4px 0 0 #2c3e72}
+.vl8-d>b{position:absolute;left:16px;top:-18px;padding:6px 12px;font:400 14px/1.2 var(--s);color:#10204a;background:#bfe6ff;box-shadow:0 0 0 3px #0a1024,inset 0 3px 0 #fff}.vl8-d>b[hidden]{display:none}
+.vl8-d p{margin:0;font:600 18px/1.5 "Inter",system-ui,sans-serif;text-wrap:pretty}
+.vl8-o{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.vl8-o[hidden]{display:none}
+.vl8-o button{min-height:44px;padding:8px 14px;border:0;border-radius:0;cursor:pointer;font:700 14.5px/1.25 "Inter",system-ui,sans-serif;color:#eef6ff;background:#2f4a86;box-shadow:0 0 0 3px #0a1024,inset 0 3px 0 #6c9cdc,inset 0 -4px 0 #1c2e5c}.vl8-o button:hover{background:#3c5ca0}.vl8-o button:focus-visible{outline:3px solid #ffe07c;outline-offset:3px}
+.vl8-s{position:absolute;right:16px;bottom:14px;width:12px;height:8px;background:linear-gradient(#bfe6ff,#bfe6ff) 0 0/12px 3px no-repeat,linear-gradient(#bfe6ff,#bfe6ff) 50% 3px/8px 3px no-repeat,linear-gradient(#bfe6ff,#bfe6ff) 50% 6px/4px 2px no-repeat;animation:vl8-c .8s steps(2) infinite}.vl8-s[hidden]{display:none}@keyframes vl8-c{50%{transform:translateY(4px)}}
+@media (max-width:640px){.vl8-p{bottom:190px}.vl8-a{height:auto;max-height:100%;width:130%;max-width:none}.vl8-a.vl8-mon{width:78%;height:auto;margin-bottom:8vh}.vl8-d p{font-size:16px}.vl8-d{padding:18px 16px 16px}.vl8-o{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}.vl8-o button{padding:8px;font-size:13.5px}}
+@media (prefers-reduced-motion:reduce){.vl8-a,.vl8-a.vl8-revela,.vl8-a.vl8-treme,.vl8-s,.vl8-f.on{animation:none}.vl8-a.vl8-some{animation:none;opacity:0}}

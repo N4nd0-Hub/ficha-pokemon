@@ -1334,7 +1334,7 @@
   const PORY=window.hhPory?.({ui,X,save,render,renderAll:()=>renderAll(),trainer,exp,invItems,itemSprite,catalog:CATALOG,pImg,dexOf,esc,sfx,blocked:()=>HOOKS.blocked()})||null;
   /* Fly e Extreme Speed (viagem-v8.js) */
   const CID=window.hhCidades?.({...LCTX,tipoNome:TYPE_PT,tem:s=>isBag(s)?bagQuantity(s):invItems().filter(i=>i.apiName===s).reduce((a,i)=>a+Number(i.qty||0),0)})||null;
-  const FR=window.hhFrost?.({...LCTX,life:LIFE})||null;PEER.fr=(p,o)=>FR?.peer(p,o);
+  const FR=window.hhFrost?.({...LCTX,life:LIFE})||null;PEER.fr=(p,o)=>FR?.peer(p,o);if(window.hhValeria&&GIN)window.hhValeria.premia=()=>GIN.premia("nevasca");
   const VIAG=window.hhViagem?.({...LCTX,known:r=>known(r)&&(!FR?.preso()||r==="frostrine"),knows,maps:MAPS,mapOf,order:ORDER,px,keepPos})||null;PEER.viaj=(p,o)=>VIAG?.peer(p,o);
   PEER.raid=(p,o)=>LIFE?.peer(p,o);PEER.rob=(p,o)=>LIFE?.robbed(p,o);PEER.help=(p,o)=>LIFE?.help(p,o);
   const HOOKS={

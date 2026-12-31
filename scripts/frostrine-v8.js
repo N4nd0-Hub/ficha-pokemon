@@ -23,10 +23,10 @@
       if(w.to==="frost-castelo"&&m.id===REG)semente();return false;
     }
     /* as salas mudam de tempos em tempos; o sorteio é o mesmo para todo o grupo */
-    function semente(){const s=R.semente();if(s!==window.hhFrostSemente){window.hhFrostSemente=s;W().drop("frost-castelo");W().drop("frost-trono");}}
+    function semente(){const s=R.semente();if(s!==window.hhFrostSemente){window.hhFrostSemente=s;W().drop("frost-castelo");W().drop("frost-trono");}VAL?.sinc();}
     const fala=()=>"A névoa não deixa ninguém sair de Frostrine.";
     function onMap(m){
-      hud();luz();if(m.region!==REG){const f=c.wst().frost;if(f&&preso()&&m.region!=="chale"){setTimeout(()=>{if(aqui()?.region!==REG&&preso())W().enter(...ENTRADA,"up",{now:1}).then(()=>W().say("",["A névoa trouxe você de volta."]));},60);}else if(f?.preso&&m.region!=="chale")f.preso=0;return;}
+      VAL?.sinc();hud();luz();if(m.region!==REG){const f=c.wst().frost;if(f&&preso()&&m.region!=="chale"){setTimeout(()=>{if(aqui()?.region!==REG&&preso())W().enter(...ENTRADA,"up",{now:1}).then(()=>W().say("",["A névoa trouxe você de volta."]));},60);}else if(f?.preso&&m.region!=="chale")f.preso=0;return;}
       const f=est();if(!f.preso&&!R.livre(f)){f.preso=Date.now();c.save();setTimeout(()=>{sfx("encounter");W().say("",["Atrás de você, a névoa se fecha como uma porta.","Não há Centro Pokémon, nem loja, nem ninguém para pedir ajuda.","O frio já achou você. Junte lenha."]);},900);}
       if(m.guardas)for(const [x,y,g] of m.guardas)if(f.g[g])for(const q of [0,1]){m.solid[y*m.w+x+q]=0;m.acts.delete(y*m.w+x+q);}else bicho(g,m.guardas.find(q=>q[2]===g)[3]);
       if(R.aceso(f.camp))W().tell("fr",{m:f.camp.map,x:f.camp.x,y:f.camp.y,a:f.camp.ate,b:f.camp.b});
@@ -134,10 +134,10 @@
     }
 
     /* ---------- cair em Frostrine: sem Centro, você acorda nas cinzas do acampamento ---------- */
-    function cai(msg){
+    function cai(msg,onde,acorda){
       const e=c.exp(),f=est(),L=c.teamState();e.boss=null;ui.ev=null;ui.q=[];if(!L.some(q=>!q.fainted)&&L[0]){const id=L[0].p.id;e.teamHp[id]={...(e.teamHp[id]||{}),pct:.25,fainted:false,status:""};}
-      c.setHp(Math.max(c.hpNow(),Math.ceil(c.maxHp()*.3)));f.frio=35;passos=0;c.log(msg||"Você desmaiou.","bad");c.save();c.render();const k=f.camp&&W().maps().includes(f.camp.map)?[f.camp.map,f.camp.x,f.camp.y+1]:ENTRADA;
-      W().enter(k[0],k[1],k[2],"up").then(()=>W().say("",[msg||"Você desmaiou.",f.camp?"Você acordou nas cinzas do último acampamento.":"Você acordou no portão das ruínas.","Só um dos seus Pokémon conseguiu ficar de pé. Cuide do resto com itens."]));return e;
+      c.setHp(Math.max(c.hpNow(),Math.ceil(c.maxHp()*.3)));f.frio=35;passos=0;c.log(msg||"Você desmaiou.","bad");c.save();c.render();const k=onde||(f.camp&&W().maps().includes(f.camp.map)?[f.camp.map,f.camp.x,f.camp.y+1]:ENTRADA);
+      W().enter(k[0],k[1],k[2],"up").then(()=>W().say("",[msg||"Você desmaiou.",acorda?acorda:f.camp?"Você acordou nas cinzas do último acampamento.":"Você acordou no portão das ruínas.","Só um dos seus Pokémon conseguiu ficar de pé. Cuide do resto com itens."]));return e;
     }
 
     /* ---------- desenho ---------- */
@@ -150,11 +150,13 @@
           if(!q.L)for(let i=0;i<5;i++){const k=(t*.6+i*.2)%1;g.globalAlpha=1-k;px(Math.round(X+Math.sin(k*7+i*2)*9),Math.round(Y-16-k*40),2,2,i%2?"#ffd84c":"#ff9430");}g.globalAlpha=1;}});}
       if(m.guardas)for(const [x,y,i] of m.guardas){if(est().g[i]||!vis(x,y,6))continue;E.push({z:(y+1)*T+1,fn(){const X=x*T+24,Y=(y+1)*T,im=BI[i]?.im,b=q.L?0:Math.sin(t*1.8)*2;for(let k=0;k<3;k++){g.globalAlpha=.12+.05*Math.sin(t*2+k);const w=34-k*9;for(let j=0;j<120;j+=3)px(X-w,Y-10-j,w*2,3,"#a48cff");}g.globalAlpha=1;q.shadow(X,Y-4,26);if(im)g.drawImage(im,Math.round(X-im.width/2-q.cam.x),Math.round(Y-im.height+12+b-q.cam.y));for(let k=0;k<5;k++){const sx=X-24+k*12,sy=Y-100+Math.sin(t*3+k*.7)*2;px(sx-1,sy-4,2,9,"#c8b4ff");px(sx-4,sy-1,9,3,"#c8b4ff");px(sx-2,sy-2,5,5,"#ffffff");}}});}
       if(m.porta){const [x,y]=m.porta;if(vis(x,y,5))E.push({z:(y+1)*T+.5,fn(){const f=est();for(let i=0;i<4;i++){const X=x*T+24+i*16,Y=(y+1)*T-52,on=!!f.g[i];if(on){g.globalAlpha=.35+.15*Math.sin(t*2+i);px(X-7,Y-7,14,14,"#54d0f4");g.globalAlpha=1;px(X-4,Y-5,8,10,"#a8f4ff");px(X-5,Y-4,10,8,"#a8f4ff");px(X-2,Y-3,4,4,"#ffffff");}}if(R.trono(f)){g.globalAlpha=.5+.2*Math.sin(t*2);px(x*T+47,(y+1)*T-84,2,84,"#e8ffff");g.globalAlpha=1;}}});}
+      VAL?.ents(E,q,m);
       // a barreira: colunas de névoa subindo na boca da estrada
       if(preso())for(const [k,w] of m.warps){if(!w.vala)continue;const x=k%m.w,y=k/m.w|0;if(!vis(x,y,8))continue;const sul=y>m.h/2;E.push({z:1e6-1,fn(){for(let i=0;i<7;i++){const s=(x*7+i*13)%17,X=x*T+12+Math.sin(t*.7+s)*16,Y=(sul?y*T-i*13+10:y*T+i*13+14)+Math.sin(t*.9+s*2)*5,r=22-i*1.6;g.globalAlpha=.34-i*.035;for(let j=-r;j<r;j+=3){const l=Math.sqrt(r*r-j*j)*1.5;px(Math.round(X-l),Math.round(Y+j*.62),Math.round(l*2),2,i%3?"#dcecfa":"#ffffff");}}g.globalAlpha=1;}});}
       if(!q.L){const f=est();if(f.frio>45)E.push({z:2e6,fn(){const k=(f.frio-45)/55,w=g.canvas.width,h=g.canvas.height,n=Math.round(10+k*26);g.globalAlpha=.16+k*.4;for(let i=0;i<w;i+=6){const a=(Math.sin(i*.37)*.5+.5)*n*.7+n*.3;px(q.cam.x+i,q.cam.y,6,a,"#eaf6ff");px(q.cam.x+i,q.cam.y+h-a,6,a,"#eaf6ff");}for(let j=0;j<h;j+=6){const a=(Math.sin(j*.41+2)*.5+.5)*n*.7+n*.3;px(q.cam.x,q.cam.y+j,a,6,"#eaf6ff");px(q.cam.x+w-a,q.cam.y+j,a,6,"#eaf6ff");}g.globalAlpha=1;}});}
     }
-    const self={barra,onMap,tick,use,hint,onStep,ents,ev,cai,peer,menu,ordem,preso,dentro,comeu,fala,nevoa,horda:()=>horda(aqui()),corte:x=>x?.region===REG&&Array.isArray(x.world?.frost?.hip)&&!(gm.on&&gm.life)?R.corte(x.world.frost):0,zera(){c.wst().frost=null;const r=c.wst().raids||{};for(const k in r)if(/^frost-g/.test(k))delete r[k];est();c.save();hud();},guardas(){const f=est();for(const i of [0,1,2,3])f.g[i]=f.g[i]||Date.now();c.save();if(aqui())onMap(aqui());},_:{gm:()=>gm.on,est,makeHorda,luta,espelho}};
+    const VAL=window.hhValeriaCria?.({...c,est,cai:(...a)=>cai(...a),R})||null;
+    const self={barra,onMap,tick,use,hint,onStep,ents,ev,cai,peer,menu,ordem,preso,dentro,comeu,fala,nevoa,horda:()=>horda(aqui()),corte:x=>x?.region===REG&&Array.isArray(x.world?.frost?.hip)&&!(gm.on&&gm.life)?R.corte(x.world.frost):0,zera(){c.wst().frost=null;if(c.wst().gin)delete c.wst().gin.nevasca;const r=c.wst().raids||{};for(const k in r)if(/^frost-g/.test(k))delete r[k];est();VAL?.sinc();c.save();hud();},guardas(){const f=est();for(const i of [0,1,2,3])f.g[i]=f.g[i]||Date.now();c.save();if(aqui())onMap(aqui());},_:{gm:()=>gm.on,est,makeHorda,luta,espelho}};
     window.hhFrost.api=self;return self;
   };
 })();
