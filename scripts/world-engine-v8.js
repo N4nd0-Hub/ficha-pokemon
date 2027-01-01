@@ -24,8 +24,11 @@
     <canvas class="w8-mini" hidden></canvas><div class="w8-hint" aria-live="polite" hidden></div><div class="w8-calls"></div>
     <div class="w8-dlg" role="dialog" hidden><b></b><p></p><span class="w8-opts"></span><i class="w8-next" aria-hidden="true"></i></div>
     <div class="w8-pad"><div class="w8-dpad">${[["up","▲"],["left","◀"],["right","▶"],["down","▼"]].map(([d,c])=>`<button type="button" data-d="${d}" aria-label="${d}">${c}</button>`).join("")}</div><div class="w8-btns"><button type="button" data-b="run" aria-label="Como andar" aria-pressed="false">B</button><button type="button" data-b="act" aria-label="Falar ou pegar">A</button></div></div>
-    <i class="w8-fade" aria-hidden="true"></i>`;
+    <i class="w8-moldura" aria-hidden="true" hidden><b></b><b></b><b></b><b></b></i><i class="w8-fade" aria-hidden="true"></i>`;
   const cv=el.querySelector(".w8-cv"),g=cv.getContext("2d"),$=q=>el.querySelector(q),dlg=$(".w8-dlg"),fade=$(".w8-fade"),mini=$(".w8-mini"),place=$(".w8-place");
+  const mold=$(".w8-moldura"),mb=[...mold.children];
+  /* balança de leve com a câmera: o que está mais perto anda mais */
+  function moldura(){if(mold.hidden)return;const u=Math.sin(P.px/260)*26+Math.sin(P.px/97)*7,v=Math.sin(P.py/230)*20+Math.sin(P.py/83)*6;for(let i=0;i<4;i++){const k=i<2?1:1.5;mb[i].style.transform=`translate3d(${(-u*k).toFixed(1)}px,${(-v*k).toFixed(1)}px,0)${i%2?" scaleX(-1)":""}`;}}
   const lc=document.createElement("canvas"),lg=lc.getContext("2d");
 
   /* ---------- mapa atual ---------- */
@@ -46,7 +49,7 @@
   function chunk(cx,cy,now){
     const x=cx*CS,y=cy*CS,w=Math.min(CS,m.w*T-x),h=Math.min(CS,m.h*T-y);if(w<=0||h<=0||x<0||y<0)return true;const k=cx+","+cy,key=ck()+"|"+k;
     const c=chunks.get(key);if(c)return c;
-    if(worker){if(!sent.has(ck())){sent.add(ck());const {w:mw,h:mh,mat,lvl,fs,stair,maxLvl,biome,icy}=m;worker.postMessage({id:ck(),map:{w:mw,h:mh,mat,lvl,fs,stair,maxLvl,biome,icy}});}
+    if(worker){if(!sent.has(ck())){sent.add(ck());const {w:mw,h:mh,mat,lvl,fs,stair,maxLvl,biome,icy,penhasco}=m;worker.postMessage({id:ck(),map:{w:mw,h:mh,mat,lvl,fs,stair,maxLvl,biome,icy,penhasco}});}
       if(!pend.has(key)){pend.add(key);worker.postMessage({id:ck(),k,x,y,w,h});}return null;}
     if(!now)return null;put(key,G.paint(m,x,y,w,h).buffer,w,h);return chunks.get(key);
   }
@@ -83,7 +86,7 @@
     if(m.wet[kk]&&m.reachS[kk])P.surf=P.surf||mount(H.surfer?.());
     else{P.surf=null;if(m.solid[kk]||!m.reachS[kk]&&!opt.free)[x,y]=m.spawn;}
     Object.assign(P,{x,y,px:x*T,py:y*T,dir:face});const [dx,dy]=DIRS[face];Object.assign(F,{x:x-dx,y:y-dy,px:(x-dx)*T,py:(y-dy)*T,dir:face,hide:1});
-    el.dataset.mood=m.mood||"";el.dataset.kind=m.kind;size();snap();see();
+    el.dataset.mood=m.mood||"";mold.hidden=!m.moldura;mold.dataset.t=m.moldura||"";el.dataset.kind=m.kind;size();snap();see();
     H.onMap?.(m,P);frame(0);shareSeen(1);
     await ready();draw();fade.className="w8-fade";busy=false;last=0;go();send(true);
     if(!opt.quiet&&shown!==m.name){shown=m.name;place.textContent=m.name;place.hidden=false;place.classList.remove("show");void place.offsetWidth;place.classList.add("show");clearTimeout(place._t);place._t=setTimeout(()=>place.hidden=true,2600);}
@@ -158,7 +161,7 @@
   function findPath(tx,ty,near){
     const s=P.y*m.w+P.x,prev=new Map([[s,null]]),q=[[P.x,P.y]];let end=null;const okEnd=(x,y)=>near?Math.abs(x-tx)+Math.abs(y-ty)===1||(near===2&&x===tx&&y-ty===2):x===tx&&y===ty;
     if(okEnd(P.x,P.y))return [];
-    for(let i=0;i<q.length&&i<9000;i++){const [x,y]=q[i];for(const d in DIRS){const to=(P.surf?canGoS:canGo)(m,x,y,d);if(!to)continue;const k=to.y*m.w+to.x;if(prev.has(k))continue;if(!to.warp&&npcAt(to.x,to.y))continue;prev.set(k,[y*m.w+x,d]);if(okEnd(to.x,to.y)){end=k;break;}if(!m.warps.has(k)&&m.mat[k]!==G.MAT.ice)q.push([to.x,to.y]);else if(m.mat[k]===G.MAT.ice)q.push([to.x,to.y]);}if(end!=null)break;}
+    for(let i=0;i<q.length&&i<60000;i++){const [x,y]=q[i];for(const d in DIRS){const to=(P.surf?canGoS:canGo)(m,x,y,d);if(!to)continue;const k=to.y*m.w+to.x;if(prev.has(k))continue;if(!to.warp&&npcAt(to.x,to.y))continue;prev.set(k,[y*m.w+x,d]);if(okEnd(to.x,to.y)){end=k;break;}if(!m.warps.has(k)&&m.mat[k]!==G.MAT.ice)q.push([to.x,to.y]);else if(m.mat[k]===G.MAT.ice)q.push([to.x,to.y]);}if(end!=null)break;}
     if(end==null)return null;const o=[];let k=end;while(prev.get(k)){const [p,d]=prev.get(k);o.unshift(d);k=p;}return o;
   }
 
@@ -378,7 +381,7 @@
   function speech(x,y,s){if(capt&&!capt.ui){if(capt.mede)capt.txt.push(()=>speech(x,y,s));return;}g.font="700 9px system-ui";g.textAlign="center";const L=[];let l="";for(const w of s.split(" ")){if((l+" "+w).trim().length>24&&l){L.push(l);l=w;}else l=(l+" "+w).trim();}L.push(l);const n=L.slice(0,7),w=Math.ceil(Math.max(...n.map(q=>g.measureText(q).width)))+12,h=n.length*11+7,X=Math.round(Math.max(w/2+3,Math.min(vw-w/2-3,x+12-cam.x))),Y=Math.round(y-30-h-cam.y);g.fillStyle="#181a24";g.fillRect(Math.round(X-w/2)-2,Y-2,w+4,h+4);g.fillStyle="#fffdf3";g.fillRect(Math.round(X-w/2),Y,w,h);g.fillRect(Math.round(x+10-cam.x),Y+h,4,4);g.fillStyle="#1d1f29";n.forEach((q,i)=>g.fillText(q,X,Y+12+i*11));}
   function tag(x,y,n,v){if(capt&&!capt.ui){if(capt.mede)capt.txt.push(()=>tag(x,y,n,v));return;}g.font="700 8px system-ui";g.textAlign="center";const X=Math.round(x+12-cam.x),Y=Math.round(y-30-cam.y),w=Math.ceil(g.measureText(n).width)+6;g.fillStyle="rgba(20,22,36,.78)";g.fillRect(X-w/2,Y-8,w,11);g.fillStyle="#fff";g.fillText(n,X,Y);if(v!=null&&v<100){g.fillStyle="#181a24";g.fillRect(X-13,Y+3,26,4);g.fillStyle=v>40?"#3fae5c":"#e0564a";g.fillRect(X-12,Y+4,Math.round(24*v/100),2);}}
   function draw(){
-    if(!m)return;const C=H.cond?.()||{wk:"clear",tk:"day"},out=m.kind==="out",L=lite();
+    if(!m)return;moldura();const C=H.cond?.()||{wk:"clear",tk:"day"},out=m.kind==="out",L=lite();
     if(hdVale()){if(drawHD(C,L))return;}else hdMostra(false);
     chao(C,L);const {E,pz}=figuras(C,L);
     E.sort((a,b)=>a.z-b.z);
@@ -390,7 +393,7 @@
     if(ghost){const a=A["bruxa"+Math.floor(t*4)%2],q=ghost.t/2.6;g.globalAlpha=Math.min(1,Math.sin(Math.min(1,q)*Math.PI)*1.2);spr(a,ghost.x-a[2]/2,ghost.y-a[3]+20-q*16);g.globalAlpha=1;}
     for(const p of parts){g.globalAlpha=Math.min(1,(p.life-p.l)*3)*(p.a||1);px(p.x,p.y,p.s,p.s,p.c);}g.globalAlpha=1;
     falaP();
-    light(C);
+    light(C);if(m.lume)lumeira();
     for(const [bx,by] of m.beams||[]){const X=(bx+1)*T,Y=(by+1)*T;for(let i=0;i<4;i++){g.globalAlpha=.15+.04*Math.sin(t*1.6+i);const w=30-i*6;for(let y=0;y<150;y+=3)px(X-w+y*.10,Y-y,w*2-y*.20,3,"#f4ffff");}g.globalAlpha=.7;for(let i=0;i<4;i++){const q=(t*.3+i*.25)%1;px(X-16+i*10,Y-q*90,2,2,"#ffffff");}g.globalAlpha=1;}
     if(!solo){weather(C,out);miniDot();}
   }
@@ -446,6 +449,9 @@
   }
   const fogs=[];
   function fogOf(i){if(fogs.length)return fogs[i%3];for(let q=0;q<3;q++){const w=260,h=90,c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d"),im=x.createImageData(w,h),n=G.pnoise(6,300+q),n2=G.pnoise(18,310+q);for(let v=0;v<h;v++)for(let u=0;u<w;u++){const k=(v*2%192)*192+u%192,e=1-Math.pow(Math.abs(u/w*2-1),2.2)-Math.pow(Math.abs(v/h*2-1),2),a=e*(.45+n[k]*.75+n2[k]*.3)-.25,l=Math.max(0,Math.min(5,Math.floor(a*6+((u+v*2)%4)/4-.4)));const p=(v*w+u)*4;im.data[p]=im.data[p+1]=im.data[p+2]=255;im.data[p+3]=l*22;}x.putImageData(im,0,0);fogs.push(c);}return fogs[i%3];}
+  /* vista de cima: as clareiras ficam claras e a mata em volta escurece */
+  function lumeira(){let c=m._lum;if(!c){c=document.createElement("canvas");c.width=m.w;c.height=m.h;const q=c.getContext("2d"),d=q.createImageData(m.w,m.h),s=m.sombra||[.3,.36,.5];for(let i=0;i<m.lume.length;i++){const v=Math.min(1,m.lume[i]/200*.94+.06);for(let k=0;k<3;k++)d.data[i*4+k]=255*(s[k]*.9*(1-v)+v);d.data[i*4+3]=255;}q.putImageData(d,0,0);Object.defineProperty(m,"_lum",{value:c,enumerable:false,configurable:true});}
+    g.save();g.globalCompositeOperation="multiply";g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";g.drawImage(c,-cam.x,-cam.y,m.w*T,m.h*T);g.restore();}
   const glow={};
   function glowOf(k,r){const id=k+r;let c=glow[id];if(c)return c;c=document.createElement("canvas");c.width=c.height=r*2;const q=c.getContext("2d"),[R,Gr,B]=COL[k];for(let i=0;i<7;i++){const f=1-i/7;q.globalAlpha=.055+.03*i;q.fillStyle=`rgb(${R},${Gr},${B})`;const rr=Math.round(r*f);for(let y=-rr;y<rr;y+=2){const w=Math.floor(Math.sqrt(rr*rr-y*y)/2)*2;q.fillRect(r-w,r+y,w*2,2);}}return glow[id]=c;}
   function light(C){

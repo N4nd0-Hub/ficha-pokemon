@@ -54,6 +54,11 @@
     neo:{grass:["#b4e69c","#81cd88","#5aad80","#47857a","#39636d"],pave:["#f5f6f0","#d6e0ee","#b0c1e8","#8495d0","#5e69a6"],slab:["#fffff1","#ecf0f6","#cbd7f8","#9fade6","#717dbc"],cliff:["#cbd4de","#97a8cd","#6c7fb6","#4c5b93","#36406e","#202744"],mason:["#fffff1","#dee8f4","#b0c3ec","#7d8fcb","#525f96","#2e365e"],bridge:["#dae0e3","#aab8d5","#808fc0","#5d699e","#3e4674"],cave:["#aab0c0","#8692b2","#66739f","#4b5581","#353c61"],wall:["#f9f8f0","#dee6f2","#b4c3ea","#8192cc","#5765a2","#333c66"],carpet:["#7ec3df","#4293d2","#2f6fb3","#274f89","#1e3760"],rocktop:["#2b324a","#1f2741","#161d34","#111626","#0b0e19"]},
     fornalha:{slab:["#8e858d","#70687c","#57506a","#3e3a55","#262439"],wall:["#8b7d83","#6a5e6d","#51485b","#3a344a","#262234","#161420"],carpet:["#e18d53","#ca5e34","#a3412f","#6f3032","#42202c"],rocktop:["#2b2325","#201a1f","#181219","#0f0c13","#09080d"]},
     palacio:{slab:["#f7edeb","#ddd1e4","#baaed6","#9086ba","#615a8d"],wall:["#f3e7e9","#d5c5e0","#ae9ccd","#8274ad","#584f82","#362f54"],carpet:["#bb83c9","#9653b8","#73399b","#522c76","#341f50"],rocktop:["#2c2539","#221c32","#1a1528","#120f1e","#0b0a14"]},
+    mata:{grass:["#a4b84c","#7a963e","#587a3a","#3e5e38","#2b4436"],meadow:["#b4c452","#8aa242","#64843c","#45663a","#2f4a38"],dirt:["#aaa284","#8c8870","#6f6c5e","#54524c","#3a3a3c"],sand:["#b4a884","#968c6e","#787058","#585448","#3c3a38"],pave:["#a8a68e","#888874","#6a6a5e","#4e504a","#36383a"],slab:["#b4b29a","#94937e","#747468","#565852","#3c3e3e"],cliff:["#b0aa8c","#868268","#625f50","#45443e","#2e2f30","#141619"],water:["#bce4d0","#5ca49c","#36787c","#26565f","#183c48"],bridge:["#a8865c","#886a48","#6a5038","#4a3a30","#2e2628"]},
+    matanoite:{grass:["#7ea06c","#567c54","#3c6048","#2c4840","#1f3438"],meadow:["#8aac74","#60865a","#446a4e","#325044","#233a3c"],dirt:["#94907e","#76746a","#5a5a58","#434448","#2e3038"],sand:["#94907e","#76746a","#5a5a58","#434448","#2e3038"],cliff:["#8e9084","#6a6e6a","#4e5254","#383c42","#262a32","#11141b"],water:["#a8ece4","#4aa8b0","#287484","#1c5062","#123846"],bridge:["#94805e","#74604a","#58483c","#3e3430","#282428"]},
+    serra:{grass:["#c0b25c","#968e48","#6f7042","#52563c","#3a4038"],meadow:["#c8bc60","#a09a4c","#787a46","#585e3e","#40463a"],dirt:["#b6b0a2","#979086","#7a746c","#5c5855","#413f43"],sand:["#c0b8a4","#a09886","#807a6c","#605c55","#444244"],pave:["#bab4a6","#9a9488","#7b766d","#5c5956","#403f43"],slab:["#c4beb0","#a49e92","#848077","#64615e","#464549"],cliff:["#d8d0bc","#aaa18f","#7d766c","#56524e","#383639","#18181e"],water:["#c8e0e0","#7cacb8","#4c8096","#345c74","#223e54"],bridge:["#a88c66","#886e50","#6a543f","#4a3c34","#2e282a"],snow:["#eceeea","#d5dfea","#b9c9e9","#8fa4d9","#677bb7"]},
+    serraviva:{grass:["#b8cc60","#8cae50","#688e48","#4c6e44","#365240"],meadow:["#c6d468","#9cba56","#76984c","#567846","#3c5842"],dirt:["#d0bc92","#b09a76","#8e7a60","#6a5c50","#4a4242"],sand:["#dccaa0","#bca884","#98866c","#726458","#504844"],pave:["#cac0a8","#a89e8a","#867e70","#64605a","#464448"],slab:["#d2c8b0","#b0a692","#8e8676","#6a665e","#4a484a"],cliff:["#e0d4b8","#b4a68a","#867a68","#5e554c","#3e3938","#1b1a1e"],water:["#d4f0f4","#7cc0dc","#4690bc","#306a98","#204a74"],bridge:["#c09a68","#a07c52","#7c5e42","#583f36","#38292a"]},
+    costa:{grass:["#c4e07c","#8ec460","#62a25a","#447e58","#315c52"],meadow:["#d2e888","#9ed06a","#70ac5e","#4e885a","#386656"],sand:["#fff4d0","#f4dfae","#dcc094","#b49a84","#82747a"],dirt:["#f2deb0","#d8be90","#b69a76","#8e7664","#645656"],pave:["#f0e4c8","#d4c4a8","#b2a28e","#88807c","#605c66"],slab:["#f6ecd4","#dccdb4","#baac9a","#908686","#66626e"],cliff:["#fff6dc","#e8d4ac","#c0a888","#8f7c70","#625560","#2a2636"],water:["#e4fcff","#84e0ec","#44b4dc","#2a8cc4","#1e68a4"],bridge:["#d8b47c","#b88e5c","#926a48","#664a3c","#40302e"]},
     vale:{grass:["#bddb78","#99cd5f","#79b759","#5f9664","#466f61"]},
     trilha:{grass:["#bcc570","#9fb159","#829754","#667a5a","#4b5b56"],dirt:["#e9c18a","#dba76c","#c08c60","#966d5f","#664d54"]},
     encosta:{grass:["#b8db82","#93ce6c","#71b766","#5a966d","#436d66"]},
@@ -145,6 +150,9 @@
     const vk=voronoi(5,6,81,.95);X.cloud=mk((x,y,i)=>{const e=vk.d2[i]-vk.d1[i],l=-(vk.dx[i]*.8+vk.dy[i]);const v=l+bay(x,y)*6;return e<2&&vk.dy[i]>0?2:v>6?0:v>-14?1:2;});
     const vl=voronoi(6,7,83,.95);X.lava=mk((x,y,i)=>{const e=vl.d2[i]-vl.d1[i]+(N3[i]-.5)*4;if(e<2.4)return 0;if(e<5)return 1;const v=N1[i]+bay(x,y)*.2;return e<9?2:v>.42?2:3;});
     X.neon=mk((x,y,i)=>{const lx=x%48,ly=y%48,a=x%24,b=y%24;if((lx===23&&ly>6&&ly<42)||(ly===23&&lx>6&&lx<42&&lx!==23))return 4;if(a===0||b===0)return 3;if(a===1||b===1)return 0+(N3[i]>.5?1:1);return ((x>>3)+(y>>3))%9===0?2:N2[i]>.6?1:2;});
+    { // rocha em lajes: blocos altos e arredondados, luz em cima e fresta escura (até 5)
+      const vp=voronoi(17,11,79,.85),cw=TS/17,ch=TS/11,o=X.laje=new Uint8Array(TS*TS);for(let y=0;y<TS;y++)for(let x=0;x<TS;x++){const i=y*TS+x,e=vp.d2[i]-vp.d1[i],v=1.7+vp.dx[i]/cw*1.5+vp.dy[i]/ch*2.5+(vp.id[i]-.5)*1.1+(N3[i]-.5)*1.2+bay(x,y)*.5+(e<1.5?1.9:0);o[i]=Math.max(0,Math.min(5,Math.round(v)));}
+    }
     X.N1=N1;X.N2=N2;X.N3=N3;X.N4=N4;X.W1=pnoise(14,91);X.W2=pnoise(30,92);X.W3=pnoise(14,93);X.W4=pnoise(30,94);X.BIG=pnoise(3,95);X.STR=pnoise(20,96);
     const vm=voronoi(10,8,71,.95);X.crag=mk((x,y,i)=>{const e=vm.d2[i]-vm.d1[i];if(e<1.3)return 4;const l=-(vm.dx[i]*1.2+vm.dy[i]*.8);return l>7?0:l>1?1:l>-6?2:3;});
     return X;
@@ -165,11 +173,11 @@
   /* encosta: em terreno natural, dá para subir andando de lado ou por trás do morro.
      A frente continua paredão; muros e paredes de caverna também. */
   const STEEP=new Set([MAT.rocktop,MAT.void,MAT.water,MAT.lava]);
-  const slope=(m,a,b)=>m.lvl[a]!==m.lvl[b]&&!m.fs[a]&&!m.fs[b]&&!STEEP.has(m.mat[a])&&!STEEP.has(m.mat[b]);
+  const slope=(m,a,b)=>!m.penhasco&&m.lvl[a]!==m.lvl[b]&&!m.fs[a]&&!m.fs[b]&&!STEEP.has(m.mat[a])&&!STEEP.has(m.mat[b]);
   /* queda para baixo em (x, linha r): em terreno natural só vira paredão com pelo menos 2 quadrados de largura;
      um degrau solto na lateral do morro é encosta */
   function drop(m,x,r){
-    const w=m.w,a=(r-1)*w+x,b=r*w+x;if(r<1||r>=m.h||m.lvl[a]<=m.lvl[b])return false;if(m.stair[b]||m.fs[a]||m.fs[b]||STEEP.has(m.mat[a])||STEEP.has(m.mat[b]))return true;
+    const w=m.w,a=(r-1)*w+x,b=r*w+x;if(r<1||r>=m.h||m.lvl[a]<=m.lvl[b])return false;if(m.penhasco)return true;if(m.stair[b]||m.fs[a]||m.fs[b]||STEEP.has(m.mat[a])||STEEP.has(m.mat[b]))return true;
     for(const c of [x-1,x+1]){if(c<0||c>=w)return true;for(let q=r-1;q<=r+1;q++)if(q>0&&q<m.h&&m.lvl[(q-1)*w+c]>m.lvl[q*w+c])return true;}return false;
   }
   function paint(m,x0,y0,w,h){
@@ -239,6 +247,12 @@
           }else{
             // rocha: estratos tortos + blocos + sombra embaixo
             const cr=X.crag[((Math.floor(fd*1.0+x*.10)%TS+TS)%TS)*TS+ti%TS],w1=X.W1[ti]*10+X.STR[((x%TS+TS)%TS)]*0;
+            if(m.penhasco){ // lajes: cada uma com a beirada clara, a base roída e mato pendurado
+              const q=X.W2[((Math.floor(x/3)*7)%TS+TS)%TS+TS*((rt*31)%TS)],al=fd+Math.round((X.W1[ti]-.5)*9),faixa=al<20?0:al<31?1:((al-31)%24+24)%24<13?0:1,fx=al<20?al/20:al<31?(al-20)/11:(((al-31)%24+24)%24)/24,um=A[rimK];
+              let v=X.laje[((Math.floor(fd+x*.06+faixa*57)%TS+TS)%TS)*TS+((x+faixa*23)%TS+TS)%TS]+(fx>.86?1:0)+(rem<12?1:0);if(rem<3)v=5;col=p[cl(v,0,5)];
+              const hg=3+Math.floor(q*9);if(fd<hg&&um!==MAT.rocktop)col=R.mat[um][0][fd===hg-1?4:fd>hg-4?3:fd<1?0:fd<3?1:2];else if(fd===hg)col=p[5];
+              else if(faixa===1&&al<24&&q>.45&&um!==MAT.rocktop)col=R.mat[um][0][al<22?1:3];
+              out[oy*w+i]=col;continue;}
             const s=Math.floor((fd+w1)%17);let v=cr;if(s===0)v=4;else if(s===1)v=Math.max(0,v-1);
             const dkn=fd<9?-1:rem<13?1:0;v=cl(v+dkn,0,4);if(rem<3)v=5;
             col=p[v];

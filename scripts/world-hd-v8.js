@@ -25,20 +25,22 @@
     precision highp float;precision highp int;layout(location=0)in vec4 aP;layout(location=1)in vec3 aN;out vec3 vW;out vec3 vN;out float vPar;${CAMERA}
     void main(){vW=aP.xyz;vN=aN;vPar=aP.w;gl_Position=proj(aP.xyz,vec2(0),0.);}`,
   `#version 300 es
-    precision highp float;precision highp int;in vec3 vW;in vec3 vN;in float vPar;out vec4 O;uniform sampler2D uTex,uMasc,uRef;uniform vec2 uTexT,uMapa;uniform vec4 uOnda[28];uniform int uNo;uniform float uBorda;uniform vec3 uCeu,uVazio;uniform vec4 uAgua;/* molhado, chuva, brilho do sol, cáustica */uniform vec2 uSolD;
+    precision highp float;precision highp int;in vec3 vW;in vec3 vN;in float vPar;out vec4 O;uniform sampler2D uTex,uMasc,uRef;uniform vec2 uTexT,uMapa;uniform vec4 uOnda[28];uniform int uNo;uniform float uBorda;uniform vec3 uRocha[4];uniform vec3 uSombraC;vec3 clareira(float v){v*=1.275;return v<1.?mix(uSombraC*.9,vec3(1),v):vec3(v);}uniform vec3 uCeu,uVazio;uniform vec4 uAgua;/* molhado, chuva, brilho do sol, cáustica */uniform vec2 uSolD;
     ${RUIDO}${NITIDO}${LUZ}
     vec3 cor(vec2 p,vec2 fw){return texture(uTex,nit(p-uReg.xy,fw)/uTexT).rgb;}
     float lum(vec3 c){return dot(c,vec3(.3,.55,.15));}
     void main(){
       /* fora do mapa o chão continua espelhado e some aos poucos na distância */vec2 w=abs(vW.xy);w=uMapa-abs(uMapa-w);w=clamp(w,vec2(.7),uMapa-.7);float fora=length(max(max(-vW.xy,vW.xy-uMapa),0.));
-      vec2 fw=fwidth(w);vec3 c=cor(w,fw),b=c;float L0=lum(c);vec2 q=floor(w)+.5;vec4 k=texture(uMasc,w/uMapa);vec2 tela=gl_FragCoord.xy*uPx;
+      vec2 fw=fwidth(w);vec3 c=cor(w,fw),b=c;
+      if(vPar>0.&&uRocha[0].r>0.&&abs(vN.x)>.5){/* lado do paredão: lajes de rocha, na mesma cor da frente */
+        vec2 u=floor(vec2(w.y+w.x*.3,vW.z));float fx=floor(u.y/20.);vec2 t=vec2((u.x+fx*7.)/11.,u.y/20.),ce=floor(t+vec2(fract(fx*.5),0.)),lo=fract(t+vec2(fract(fx*.5),0.))-.5;float v=1.5-lo.y*2.2+lo.x*1.1+(h1(ce)-.5)*1.3+(rd(u*.33)-.5)*1.4+(max(abs(lo.x),abs(lo.y))>.43?1.2:0.);v=clamp(floor(v+.1),0.,2.);c=b=v<1.?uRocha[0]:v<2.?uRocha[1]:v<3.?uRocha[2]:uRocha[3];}float L0=lum(c);vec2 q=floor(w)+.5;vec4 k=texture(uMasc,w/uMapa);vec2 tela=gl_FragCoord.xy*uPx;
       /* relevo miúdo: a própria pintura diz o que é alto e o que é baixo */
       vec2 gr=vec2(lum(cor(w+vec2(1.3,0),fw))-L0,lum(cor(w+vec2(0,1.3),fw))-L0);vec3 n=normalize(vN+vec3(-gr*1.5,0.));
       float s=texture(uSomb,tela).r,nu=nuvem(w),sol=(1.-s*.72)*nu;
       vec2 gl=vec2(0);vec3 la=lampada(w);{float e=10.;gl=vec2(dot(lampada(w+vec2(e,0))-lampada(w-vec2(e,0)),vec3(.33)),dot(lampada(w+vec2(0,e))-lampada(w-vec2(0,e)),vec3(.33)));}
       float face=clamp(dot(n,normalize(vec3(-.55,.35,.8)))*1.18+.10,.35,1.25);
       float azul=smoothstep(.02,.10,b.b-b.r)*smoothstep(.10,.24,b.b),agua=smoothstep(.42,.5,k.r)*azul;
-      vec3 luz=uAmb+uSol*sol*face+la*(1.+clamp(dot(n.xy,gl)*3.,-.35,.6));
+      vec3 luz=(uAmb+uSol*sol*face)*clareira(k.a)+la*(1.+clamp(dot(n.xy,gl)*3.,-.35,.6));
       c*=luz;
       /* lava e neon têm luz própria */
       if(k.g>.4){float e=smoothstep(.4,.6,k.g)*smoothstep(.25,.6,max(b.r,b.g));c=mix(c,b*(1.25+.2*sin(uT*2.+q.x*.05+q.y*.07)),e);}
@@ -62,7 +64,7 @@
         float po=smoothstep(.57,.63,fb(w*.021+3.))*step(.3,k.b)*uAgua.x;c*=1.-.24*uAgua.x*(.5+k.b*.5);vec2 o=vec2(rd(q*.2+uT)-.5,rd(q*.2-uT)-.5);float anel=0.;for(int j=0;j<2;j++){vec2 cel=floor(q/13.+float(j)*.5),p0=(cel+vec2(h1(cel+float(j)*9.),h1(cel+5.)))*13.-float(j)*6.5;float ph=fract(uT*1.7+h1(cel*1.7+float(j)*3.)),r=length(q-p0);anel+=exp(-pow((r-ph*6.)/.9,2.))*(1.-ph);}
         vec4 rf=texture(uRef,clamp(tela+o*.004,0.,1.));vec3 a=mix(uCeu*.75,rf.rgb,rf.a*.85);a+=la*.25;c=mix(c,a,po*.62);c+=(uAmb+la)*.20*anel*(po+.18)*uAgua.y;}
       if(uAgua.w>0.){float ca=1.-abs(rd(q*.045+uT*.16)*2.-1.),cb=1.-abs(rd(q*.052-uT*.13+4.)*2.-1.);c+=vec3(.55,.9,1.)*smoothstep(.82,.99,ca*.5+cb*.5)*.34*uAgua.w*vN.z;}
-      if(vPar>0.)c*=mix(1.,.62,vPar);
+      if(vPar>0.)c*=mix(1.,uRocha[0].r>0.?.88:.62,vPar);
       c=nevoa(c,w,0.);
       vec2 bo=min(w,uMapa-w);c=mix(uVazio,c,max(uBorda,smoothstep(0.,30.,min(bo.x,bo.y))));
       c=mix(c,uVazio,smoothstep(20.,330.,fora));O=vec4(c,1);}`];
@@ -81,6 +83,7 @@
   `#version 300 es
     precision highp float;precision highp int;in vec2 vU;in vec2 vTam;flat in vec4 vD;flat in vec4 vE;in vec2 vW;in float vAlt;in vec2 vPe;flat in vec4 vRec;out vec4 O;uniform sampler2D uF0,uF1;uniform int uModo;uniform vec3 uBorda;uniform vec2 uBordaD;uniform float uForca;
     ${RUIDO}${NITIDO}${LUZ}
+    uniform sampler2D uMascF;uniform vec2 uMapaF;uniform vec3 uSombraC;vec3 clareira(float v){v*=1.275;return v<1.?mix(uSombraC*.9,vec3(1),v):vec3(v);}
     vec4 pg(vec2 u){u=clamp(u,vRec.xy+.5,vRec.zw-.5)/vTam;return vE.x<.5?textureLod(uF0,u,0.):textureLod(uF1,u,0.);}
     float lum(vec3 c){return dot(c,vec3(.3,.55,.15));}
     void main(){
@@ -95,7 +98,7 @@
       vec4 cx=pg(vU+vec2(1.4,0)),cy=pg(vU+vec2(0,1.4));vec2 g=vec2(lum(cx.rgb)-lum(c.rgb),lum(cy.rgb)-lum(c.rgb))*c.a;float rel=clamp(1.+dot(g,vec2(1.,.8))*.55,.8,1.25);
       vec3 la=lampada(vW);vec2 e=vec2(12,0);vec2 gl=vec2(dot(lampada(vW+e)-lampada(vW-e),vec3(.33)),dot(lampada(vW+e.yx)-lampada(vW-e.yx),vec3(.33)));
       la*=mix(1.,.62,clamp(vAlt/150.,0.,1.))*(1.+clamp(gl.y*.9,-.45,.4));
-      vec3 luz=uAmb+uSol*sol*rel+la;vec3 k=b*luz;
+      vec3 luz=(uAmb+uSol*sol*rel)*clareira(texture(uMascF,vW/uMapaF).a)+la;vec3 k=b*luz;
       float fora=1.-pg(vU+uBordaD*1.6).a;k+=uBorda*fora*c.a*sol*(.35+.65*b)*(1.-uNoite*.4);
       float gm=length(gl);if(gm>.02){float f2=1.-pg(vU+vec2(gl.x,-.25*abs(gl.x))/gm*1.7).a;k+=la*f2*clamp(gm*3.,0.,1.)*.55*(.3+b);}
       if(vE.z!=0.){/* casa: só as duas cores de vidro aceso da arte; poste e fogo: o que for amarelo vivo */float j=vE.z>0.?smoothstep(.76,.90,b.r)*smoothstep(.50,.66,b.g)*smoothstep(.24,.42,b.r-b.b):1.-smoothstep(.02,.05,min(distance(b,vec3(1.,.894,.627)),distance(b,vec3(1.,.808,.467))));float az=abs(vE.z);k=mix(k,b*mix(vec3(1),vec3(1.30,1.06,.68),az),j*az);}
@@ -168,6 +171,7 @@
       if(k==="sand"||m.mood==="sandy"){o.vento=1.9;o.nev=[.36,.28,.012];o.nevC=[1,.84,.56];sombrio([1.03,.96,.84],[1,.86,.62]);P(5,240,[1000,900,150],[290,30,-6],[6,1.4,6,0],[[.95,.86,.62],[.86,.68,.38],[1,.92,.72],[.90,.76,.48]]);}
       if(m.mood==="ash"){o.nev=[.34,.34,.016];o.nevC=[.62,.42,.42];P(4,90,[900,800,190],[12,-6,26],[4.5,4.5,14,0],[[1,.50,.16],[1,.72,.26],[1,.36,.12],[1,.60,.2]],0);P(2,150,[900,800,210],[-16,6,-20],[2,1.6,12,0],[[.50,.47,.52],[.42,.40,.45],[.58,.55,.60],[.46,.44,.5]]);}
       if(m.mood==="spore")P(4,120,[900,800,140],[5,3,7],[6,6,16,0],[[.72,1,.62],[.86,.70,1],[1,1,1],[.70,1,.80]],0);
+      if(m.mood==="bruma"){o.nev=[.74,.30,.011];o.nevC=C.tk==="night"?[.42,.50,.70]:C.tk==="dusk"?[.92,.78,.72]:[.86,.89,.90];sombrio([.86,.90,.94],[.84,.80,.74]);o.raio*=1.15;o.rc=C.tk==="dusk"?[1,.72,.48]:[.94,.95,.90];o.vazio=mul(o.nevC,[.62,.64,.68]);}
       if(k==="fog"||/^(haunt|mist|dark)$/.test(m.mood)){const f=k==="fog"||m.mood==="mist";o.nev=[f?.82:.58,f?.24:.34,f?.010:.014];o.nevC=re==="frostrine"?[.84,.90,1]:[.90,.94,1];if(f){o.raio*=.5;sombrio([.96,.98,1.02],[.55,.58,.62]);}}
       if(m.mood==="dome"){o.raio=.16;o.rc=[.6,.95,1];o.nuv=[0,0,0];o.ceu=mix(o.ceu,[.5,.95,1],.4);}
       if(k==="clear"||k==="wind"||!k){if(C.tk==="night"&&!ne&&re!=="typhon")P(3,54,[900,800,70],[5,3,0],[8,8,26,0],[[.80,1,.42],[1,.92,.40],[.70,1,.55],[1,1,.6]],0);else if(!ne&&C.tk!=="night")P(4,54,[900,800,150],[5,3,2],[4.2,4.2,14,0],C.tk==="dusk"?[[1,.72,.36],[1,.82,.50],[1,.62,.34],[1,.86,.6]]:[[1,1,.86],[1,.96,.74],[.96,1,.86],[1,1,1]],0);}
@@ -213,7 +217,7 @@
           if(y+1<h)for(let q=0;q<n;q++){const e=k+q*4,f=e+w*4;if(cs[e+2]>cs[f]+.5||cs[e+3]>cs[f+1]+.5){const E=(x+q)*T;tri([E,Y2,Math.max(cs[e+2],cs[f]),.2],[E+T,Y2,Math.max(cs[e+3],cs[f+1]),.2],[E,Y2,cs[f],.8],[E+T,Y2,cs[f+1],.8],[0,1,.2]);}}
           x+=n;}}
       const o={m,v:gl.createVertexArray(),b:gl.createBuffer(),n:V.length/7,z:A};gl.bindVertexArray(o.v);gl.bindBuffer(gl.ARRAY_BUFFER,o.b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,28,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,28,16);gl.bindVertexArray(null);return o;}
-    function mascara(m){m._ag=m.mat.includes(MAT.water);const d=new Uint8Array(m.w*m.h*4),dur=new Set([MAT.pave,MAT.slab,MAT.tile,MAT.bridge,MAT.neon,MAT.wood]);for(let i=0;i<m.mat.length;i++){const k=m.mat[i];d[i*4]=k===MAT.water?255:0;d[i*4+1]=k===MAT.lava||k===MAT.neon?255:0;d[i*4+2]=dur.has(k)?255:k===MAT.dirt||k===MAT.cave?150:70;d[i*4+3]=255;}
+    function mascara(m){m._ag=m.mat.includes(MAT.water);const d=new Uint8Array(m.w*m.h*4),dur=new Set([MAT.pave,MAT.slab,MAT.tile,MAT.bridge,MAT.neon,MAT.wood]);for(let i=0;i<m.mat.length;i++){const k=m.mat[i];d[i*4]=k===MAT.water?255:0;d[i*4+1]=k===MAT.lava||k===MAT.neon?255:0;d[i*4+2]=dur.has(k)?255:k===MAT.dirt||k===MAT.cave?150:70;d[i*4+3]=m.lume?m.lume[i]:200;}
       gl.bindTexture(gl.TEXTURE_2D,tMasc);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,m.w,m.h,0,gl.RGBA,gl.UNSIGNED_BYTE,d);}
 
     /* ---------- câmera ---------- */
@@ -245,19 +249,19 @@
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.bindTexture(gl.TEXTURE_2D,tFolha);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,folha);
       gl.bindBuffer(gl.ARRAY_BUFFER,bFig);gl.bufferData(gl.ARRAY_BUFFER,F.subarray(0,nf*NF),gl.DYNAMIC_DRAW);
       const CA={uAlvo:[cam.x,cam.y,cam.z],uTela:[cam.W,cam.H],uCam:[cam.s,cam.c,cam.D,cam.o],uZoom:cam.k},R4=[reg.x,reg.y,reg.w,reg.h],px=[1/W,1/H];
-      const LU={uAmb:c.amb,uSol:c.sol,uNuv:[...c.nuv,0],uT:t,uLuz:{i:2},uSomb:{i:3},uReg:R4,uPx:px,uNev:[...c.nev,0],uNevC:c.nevC,uNoite:c.noite};
+      const LU={uAmb:c.amb,uSol:c.sol,uNuv:[...c.nuv,0],uT:t,uLuz:{i:2},uSomb:{i:3},uReg:R4,uPx:px,uNev:[...c.nev,0],uNevC:c.nevC,uNoite:c.noite,uSombraC:m.sombra||[.3,.36,.5]};if(m.penhasco&&!m._ro){const c=((root.hhWorldGround.BIOME[m.biome]||{}).cliff||root.hhWorldGround.PAL.cliff).slice(0,4).map(cor).flat();Object.defineProperty(m,"_ro",{value:c,enumerable:false});}
       /* luz */
       gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.bindFramebuffer(gl.FRAMEBUFFER,luz.f);gl.viewport(0,0,luz.w,luz.h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
       const L=[];for(const [x,y,r,k,f] of luzes){const q=CORL[k]||CORL.w;L.push(x,y,r,0,q[0],q[1],q[2],f);}if(L.length){gl.useProgram(P.luz.p);U(P.luz,{uReg:R4});gl.bindVertexArray(vLuz);gl.bindBuffer(gl.ARRAY_BUFFER,bLuz);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(L),gl.DYNAMIC_DRAW);gl.blendFunc(gl.ONE,gl.ONE);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,L.length/8);}
       /* sombras: a maior vale, sem escurecer duas vezes */
-      const FI={uF0:{i:0},uF1:{i:1},uVento:leve?0:c.vento,uJog:jog,uTT:t,uBorda:c.borda,uBordaD:[c.so[0]>0?-1:1,-.8],uForca:c.f};
+      const FI={uF0:{i:0},uF1:{i:1},uVento:leve?0:c.vento,uJog:jog,uTT:t,uBorda:c.borda,uBordaD:[c.so[0]>0?-1:1,-.8],uForca:c.f,uMascF:{i:5},uMapaF:[MW,MH]};liga(5,tMasc);
       const fig=(p,modo)=>{gl.useProgram(p.p);U(p,{...CA,...LU,...FI,uModo:{i:modo}});if(p.u.uFolha)gl.uniform2fv(p.u.uFolha,[...atlasOk,folha.width,folha.height,1,1]);if(p.u.uProjS)gl.uniform4f(p.u.uProjS,c.so[0],c.so[1],0,0);liga(0,tAtlas);liga(1,tFolha);liga(2,luz.t);liga(3,modo===1?tMasc:somb.t);gl.bindVertexArray(vFig);};
       gl.bindFramebuffer(gl.FRAMEBUFFER,somb.f);gl.viewport(0,0,somb.w,somb.h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.blendEquation(gl.MAX);gl.blendFunc(gl.ONE,gl.ONE);fig(P.fig,1);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,nf);gl.blendEquation(gl.FUNC_ADD);
       /* reflexo na água e nas poças */
       gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.bindFramebuffer(gl.FRAMEBUFFER,refl.f);gl.viewport(0,0,refl.w,refl.h);gl.clear(gl.COLOR_BUFFER_BIT);if(!leve&&(m.sea||c.mol>.05||m._ag)){fig(P.fig,2);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,nf);}
       /* chão */
       gl.bindFramebuffer(gl.FRAMEBUFFER,cena.f);gl.viewport(0,0,W,H);gl.clearColor(...c.vazio,1);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);
-      gl.useProgram(P.chao.p);U(P.chao,{...CA,...LU,uTex:{i:1},uMasc:{i:0},uRef:{i:4},uTexT:[folha.width,folha.height],uMapa:[MW,MH],uNo:{i:ondas.length},uCeu:c.ceu,uVazio:c.vazio,uBorda:m.kind==="out"?1:0,uAgua:[c.mol,c.chu,c.faisca,c.cau],uSolD:c.so});if(ondas.length)gl.uniform4fv(P.chao.u.uOnda,ondas.flat());liga(0,tMasc);liga(1,tFolha);liga(2,luz.t);liga(3,somb.t);liga(4,refl.t);gl.bindVertexArray(malha.v);gl.drawArrays(gl.TRIANGLES,0,malha.n);
+      gl.useProgram(P.chao.p);U(P.chao,{...CA,...LU,uTex:{i:1},uMasc:{i:0},uRef:{i:4},uTexT:[folha.width,folha.height],uMapa:[MW,MH],uNo:{i:ondas.length},uCeu:c.ceu,uVazio:c.vazio,uBorda:m.kind==="out"?1:0,uAgua:[c.mol,c.chu,c.faisca,c.cau],uSolD:c.so});gl.uniform3fv(P.chao.u.uRocha,m._ro||[0,0,0,0,0,0,0,0,0,0,0,0]);if(ondas.length)gl.uniform4fv(P.chao.u.uOnda,ondas.flat());liga(0,tMasc);liga(1,tFolha);liga(2,luz.t);liga(3,somb.t);liga(4,refl.t);gl.bindVertexArray(malha.v);gl.drawArrays(gl.TRIANGLES,0,malha.n);
       /* figuras, de trás para a frente */
       gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);fig(P.fig,0);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,nf);
       /* o treinador aparece como vulto atrás de um morro */

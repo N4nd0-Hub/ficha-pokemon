@@ -69,7 +69,7 @@
     b.scatter(["tree0","tree4","tree1"],8,80,24,13,{dx:3,dy:3,p:.35}).scatter(["tree0","tree4"],62,80,14,13,{dx:3,dy:3,p:.35}).scatter(["tree0"],10,65,62,4,{dx:3,dy:2,p:.4});
     b.decor(["fl0","fl1","fl2","fl3"],70);b.scatter(LOW,6,38,72,54,{dx:5,dy:4,p:.16});
     // passagens
-    b.warp(40,99,3,1,"alta-trilhas",39,1,"down").warp(83,76,1,3,"alta-rio",1,29,"right",{slide:"y"}).warp(0,76,1,3,"alta-encostas",74,29,"left",{slide:"y"}).warp(57,0,3,1,"alta-vale",35,82,"up");
+    b.warp(40,99,3,1,"alta-trilhas",53,1,"down").warp(83,76,1,3,"alta-rio",1,49,"right",{slide:"y"}).warp(0,76,1,3,"alta-encostas",112,63,"left",{slide:"y"}).warp(57,0,3,1,"alta-vale",55,118,"up");
     // gente
     b.npc("guarda",37,92,["Bem-vindo a Altamuralha!","Lá fora tem mato alto. Pokémon selvagem adora mato alto."],{face:"right"}).npc("guarda",45,92,["Da muralha dá para ver Helikon inteira, quando a neblina deixa."],{face:"left"});
     b.npc("cavaleira",52,22,["Esta é a Catedral do Rochedo. A arena do Sebastian fica lá dentro.","Dá para ouvir a plateia daqui, em dia de luta."],{face:"left"});
@@ -81,124 +81,8 @@
     b.npc("senhora",12,78,["Pelo oeste você chega nas Encostas Floridas. Leve um lenço, por causa do pólen."],{walk:2}).npc("menino",68,79,["Meu avô pescou um Pokémon maior que ele no Rio das Pedras. Ele jura!"],{walk:3});
     return b.done();
   };
-
-  /* ===================== Trilhas da Muralha ===================== */
-  DEF["alta-trilhas"]=()=>{
-    const b=Builder("alta-trilhas",{name:"Trilhas da Muralha",region:R,area:"trilhas",w:80,h:84,biome:"trilha",base:"grass",seed:21,spawn:[40,3],items:9});
-    // paredões dos lados e platôs
-    b.level(0,0,5,84,2).level(75,0,5,84,2).level(0,0,34,8,2).level(47,0,33,8,2);
-    b.hill(16,24,13,10,1).hill(62,22,14,10,1).hill(64,20,8,5,2).hill(18,52,14,9,1).hill(56,59,12,8,1).hill(57,56,7,4.5,2).hill(38,40,9,5,1).level(0,78,33,6,1).level(48,78,32,6,1);
-    b.path([[40,0],[40,13],[30,16],[30,30],[42,33],[52,34],[52,44],[40,49],[36,60],[40,68],[40,83]],3,"dirt");
-    b.path([[30,24],[8,38],[8,60],[18,66],[36,64]],2,"dirt").path([[52,38],[70,38],[72,46],[72,70],[56,72],[40,70]],2,"dirt");
-    b.blob(40,52,5,2.5,"dirt",.4).blob(24,42,6,3,"dirt",.6);
-    // escadas para os platôs
-    const st=(x,y,k=2,a=2)=>{let q=y;while(q<b.h&&!(b.m.lvl[b.K(x,q-1)]>b.m.lvl[b.K(x,q)]))q++;const d=b.m.lvl[b.K(x,q-1)]-b.m.lvl[b.K(x,q)];b.each(x-1,q-2,a+2,2,i=>b.m.lvl[i]=b.m.lvl[b.K(x,q-1)]);b.each(x-1,q,a+2,2*d+1,i=>b.m.lvl[i]=b.m.lvl[b.K(x,q)]);b.stairs(x,q,a,k,d);return q;};
-    st(15,24);st(64,18);st(60,30);st(17,50);st(57,55);st(53,62);st(38,38);
-    // boca das Cavernas de Quartzo, no paredão leste
-    b.each(66,41,9,12,i=>b.m.lvl[i]=0).level(66,41,9,7,1);b.obj("caverna",70,49);b.warp(71,49,1,1,"alta-quartzo",12,56,"up",{door:1});b.path([[71,50],[71,54]],2,"dirt");
-    // mato
-    b.tall("tr",22,34,6,3).tall("tr",42,24,7,5).tall("tr",15,22,7,4).tall("tr",58,42,5,3).tall("tr",20,59,7,3).tall("tr",50,62,5,5).tall("tr",15,50,8,4).tall("tr",62,64,7,3).tall("tr",26,72,8,4).tall("tr",58,56,5,3).tall("tr",66,30,5,3).tall("tr",48,17,5,3);
-    b.ledge(43,56,5).ledge(20,45,6);
-    b.obj("dolmen",56,53,{});b.m.boss=[57,55];b.obj("ninho",64,19).act(64,19,{t:"nest"}).obj("bau",12,20).act(12,20,{t:"chest"});b.obj("fonteviva",12,50).act(12,50,{t:"spring"}).act(13,50,{t:"spring"});
-    b.obj("carroca",44,46).obj("barril",46,46).obj("caixa",47,45).obj("setas",43,14).act(43,14,{t:"sign",say:["Norte: Altamuralha","Leste: Cavernas de Quartzo","Sul: Rota do Dragão"]}).sign(43,80,"ROTA DO DRAGÃO · descida para Helikon");
-    b.obj("golem",33,54).act(33,54,{t:"sign",say:["Uma estátua gasta. Alguém deixou uma maçã nos pés dela."]});
-    b.scatter(PINES,0,0,80,84,{dx:2,dy:2,p:.72,test:(x,y)=>x<7||x>73||y<7||y>78}).scatter(["rock1","rock0","rock2","pine1","tree2","pine0"],6,9,68,68,{dx:4,dy:3,p:.34}).scatter(["rock0","bush0"],6,9,68,68,{dx:3,dy:3,p:.16}).decor(["fl1"],26);
-    b.warp(39,0,3,1,"altamuralha",40,97,"up").warp(39,83,3,1,"hel-rota",90,26,"left",{same:1});
-    b.npc("minerador",68,52,["Lá dentro o quartzo canta quando você bate nele. Não bata muito forte."],{face:"left"}).npc("cavaleira",35,34,["Treino aqui todo dia. Os Pokémon de Luta gostam de um desafio.","Se o chão tremer, é o chefe da trilha acordando."]).npc("menino",45,66,["Se pular o degrau, não dá para subir de volta. Tem que dar a volta."],{walk:2});
-    return b.done();
-  };
-
   /* ===================== Vale dos Ventos ===================== */
-  DEF["alta-vale"]=()=>{
-    const b=Builder("alta-vale",{name:"Vale dos Ventos",region:R,area:"vale",w:72,h:88,biome:"vale",base:"grass",seed:33,spawn:[36,84],items:9,mood:"wind"});
-    b.level(0,0,6,88,2).level(66,0,6,88,2).level(0,82,30,6,1).level(43,82,29,6,1);
-    b.level(0,0,72,14,1).level(0,0,29,9,3).level(42,0,30,9,3);
-    b.hill(16,40,9,7,1).hill(54,36,11,8,1).hill(54,66,10,7,1).hill(14,66,8,6,1);
-    b.blob(36,44,24,14,"meadow",.5).blob(20,26,12,6,"meadow",.6).blob(46,72,12,6,"meadow",.6).blob(18,76,10,5,"meadow",.6);
-    b.stairs(34,14,4,2);
-    b.path([[36,87],[36,74],[28,66],[28,52],[36,46],[36,30],[36,0]],3,"dirt");b.path([[28,56],[8,56],[8,32],[22,26],[36,24]],2,"dirt").path([[36,48],[62,50],[62,24],[40,20]],2,"dirt");
-    // a estrada atravessa os morros: escada onde ela desce o paredão
-    b.climb(8,42,2,1).climb(62,41,2,1);
-    const cut=(x,y,a=2)=>{let q=y;while(!(b.m.lvl[b.K(x,q-1)]>b.m.lvl[b.K(x,q)]))q++;b.each(x-1,q-2,a+2,2,i=>b.m.lvl[i]=1);b.each(x-1,q,a+2,3,i=>b.m.lvl[i]=0);b.stairs(x,q,a,2);};
-    cut(15,40);cut(52,37);cut(53,66);cut(13,66);
-    b.obj("moinho",45,44,{}).act(46,44,{t:"say",say:["O moinho range devagar. A farinha daqui vira pão lá no mercado."]}).obj("moinho",18,60).act(19,60,{t:"say",say:["Trancado. As pás fazem um vento danado."]}).obj("moinho",24,33).act(25,33,{t:"say",say:["Alguém pintou um Staraptor na porta."]});
-    b.tall("tv",22,46,5,4).tall("tv",44,56,7,4).tall("tv",20,72,6,4).tall("tv",48,28,6,4).tall("tv",14,40,6,4).tall("tv",55,34,7,4).tall("tv",54,65,6,4).tall("tv",28,20,5,2).tall("tv",44,78,5,3).tall("tv",12,28,4,2);
-    b.ledge(40,40,6).ledge(20,53,5).ledge(46,62,5);
-    b.m.boss=[56,32];b.obj("dolmen",55,31);b.obj("ninho",14,37).act(14,37,{t:"nest"}).obj("bau",56,63).act(56,63,{t:"chest"}).obj("fonteviva",12,63).act(12,63,{t:"spring"}).act(13,63,{t:"spring"});
-    b.obj("feno",49,46).obj("feno",50,46).obj("feno",49,47).obj("sacos",22,61).obj("carroca",49,49).row("cerca",40,46,4).row("cerca",15,62,3);
-    b.scatter(["tree0","tree1"],0,14,72,70,{dx:3,dy:2,p:.62,test:(x,y)=>x<7||x>63||y>80}).scatter(PINES,0,0,72,14,{dx:2,dy:2,p:.6}).scatter(["tree1","rock1","bush0"],8,18,56,62,{dx:5,dy:4,p:.28}).decor(["fl0","fl1","fl2","fl3"],110);
-    b.sign(39,18,["Norte: Passo Gelado","Quem subir, suba agasalhado."]).sign(39,83,"Altamuralha, ao sul");
-    b.warp(35,87,3,1,"altamuralha",57,2,"down").warp(35,0,3,1,"frost-encostas",57,128,"up",{need:"frostrine",same:1});
-    b.npc("guarda",33,16,["Daqui para cima é Frostrine.","O frio lá não é normal. As pessoas contam coisas."],{face:"right"}).npc("moca",40,42,["Se você ficar bem quieto, dá para ouvir o vento assobiar uma música."],{walk:3}).npc("caseiro",24,62,["Vim de Frostrine faz vinte anos. Não volto nem amarrado.","Tem noite que ainda sonho com aquele castelo."]).npc("menino",32,70,["Minha pipa foi parar lá em cima do moinho!"],{walk:2});
-    return b.done();
-  };
-
-  /* ===================== Cavernas de Quartzo ===================== */
-  DEF["alta-quartzo"]=()=>{
-    const b=Builder("alta-quartzo",{name:"Cavernas de Quartzo",region:R,area:"quartzo",w:76,h:66,biome:"quartzo",base:"rocktop",kind:"cave",seed:41,spawn:[12,58],items:8});
-    b.level(0,0,76,66,1);
-    const room=(cx,cy,rx,ry,mat="cave")=>b.each(Math.floor(cx-rx),Math.floor(cy-ry),Math.ceil(rx*2)+1,Math.ceil(ry*2)+1,(i,x,y)=>{if(Math.pow(Math.abs(x-cx)/rx,2.4)+Math.pow(Math.abs(y-cy)/ry,2.4)<1.02&&x>1&&y>3&&x<74&&y<64){b.m.lvl[i]=0;b.m.mat[i]=W0[mat];}});
-    const W0=(root.hhWorldGround||require("./world-ground-v8.js")).MAT;
-    const tun=(pts,wd)=>{for(let q=1;q<pts.length;q++){const [x0,y0]=pts[q-1],[x1,y1]=pts[q],s=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))*2;for(let t=0;t<=s;t++){const x=Math.round(x0+(x1-x0)*t/s),y=Math.round(y0+(y1-y0)*t/s);b.each(x-1,y-1,wd,wd+1,i=>{b.m.lvl[i]=0;if(b.m.mat[i]===W0.rocktop)b.m.mat[i]=W0.cave;});}}};
-    room(12,56,8,6);room(14,36,10,8);room(34,48,11,8);room(36,22,14,11);room(60,50,11,9);room(62,20,10,10);room(12,14,8,7);room(38,60,5,3);
-    tun([[12,50],[13,42]],4);tun([[22,38],[28,44]],4);tun([[14,30],[12,20]],4);tun([[18,14],[26,18]],4);tun([[34,42],[35,32]],4);tun([[44,50],[52,50]],4);tun([[48,22],[55,20]],4);tun([[62,28],[61,42]],4);
-    b.blob(38,22,6,4,"water",.4).blob(58,53,4,2.4,"water",.4).blob(10,38,3.4,2.4,"water",.4);
-    b.blob(34,48,6,3,"dirt",.6).blob(14,56,5,3,"dirt",.5).blob(62,20,6,4,"dirt",.6);
-    b.fill(31,22,14,2,"bridge",1).path([[12,58],[13,38],[24,40],[34,46],[35,34],[31,24]],1,null).path([[34,48],[60,48],[62,30],[62,18],[46,22]],1,null).path([[14,36],[12,16],[24,17]],1,null);
-    b.tall("gv",16,34,4,3).tall("gv",36,50,5,3).tall("gv",28,20,4,4).tall("gv",62,46,5,3).tall("gv",64,22,4,4).tall("gv",10,12,4,3).tall("gv",40,30,5,2);
-    b.m.boss=[65,16];b.obj("ninho",9,11).act(9,11,{t:"nest"}).obj("bau",38,60).act(38,60,{t:"chest"}).obj("fonteviva",17,55).act(17,55,{t:"spring"}).act(18,55,{t:"spring"});
-    tun([[38,58],[36,54]],3);
-    b.scatter(["cryv1","crya1","cryr1"],2,6,72,58,{dx:5,dy:4,p:.34,test:(x,y)=>!b.m.lvl[b.K(x,y)]}).scatter(["cryv0","crya0","cryr0","stal0","stal1","qrock0"],2,6,72,58,{dx:3,dy:3,p:.30,test:(x,y)=>!b.m.lvl[b.K(x,y)]||b.r()<.2}).scatter(["qrock1"],2,6,72,58,{dx:6,dy:5,p:.2,test:(x,y)=>!b.m.lvl[b.K(x,y)]});
-    b.obj("qsaida",11,62,{ghost:1}).obj("lampiao",9,60).obj("barril",16,60).obj("caixa",17,60).obj("carroca",30,45);
-    b.warp(12,62,2,1,"alta-trilhas",71,50,"down",{same:1});b.each(11,59,4,4,i=>{b.m.lvl[i]=0;b.m.mat[i]=W0.dirt;b.m.solid[i]=0;});
-    // saída para o rio, no paredão norte da sala leste
-    b.obj("qsaida",60,11,{});b.each(60,12,3,3,i=>{b.m.lvl[i]=0;b.m.mat[i]=W0.cave;b.m.solid[i]=0;});b.warp(61,11,1,1,"alta-rio",49,16,"down",{door:1});
-    b.npc("minerador",24,46,["Tá ouvindo? O cristal rosa responde quando você chega perto."],{walk:2}).npc("minerador",59,24,["A saída daqui dá no Rio das Pedras. Pode ir, eu cuido do lampião."]);
-    return b.done();
-  };
-
   /* ===================== Rio das Pedras ===================== */
-  DEF["alta-rio"]=()=>{
-    const b=Builder("alta-rio",{name:"Rio das Pedras",region:R,area:"rio",w:88,h:64,biome:"altam",base:"grass",seed:52,spawn:[3,30],items:9});
-    b.level(0,0,88,7,2).level(38,7,24,7,1).level(0,58,88,6,1).level(82,0,6,64,1).level(0,7,4,16,1);
-    // rio largo de norte a sul com ilhas
-    const river=(pts,w0)=>b.path(pts,w0,"sand",0),wat=(pts,w0)=>b.path(pts,w0,"water",0);
-    river([[27,7],[28,20],[22,32],[28,44],[24,57]],11);river([[64,7],[66,18],[72,30],[66,42],[70,57]],9);river([[28,42],[46,46],[66,42]],7);
-    wat([[27,7],[28,20],[22,32],[28,44],[24,57]],7);wat([[64,7],[66,18],[72,30],[66,42],[70,57]],5);wat([[28,42],[46,46],[66,42]],4);
-    b.path([[0,30],[16,30]],3,"dirt").fill(16,29,14,3,"bridge",1).path([[30,30],[50,30],[50,18]],3,"dirt").path([[50,30],[66,30]],3,"dirt").fill(66,29,13,3,"bridge",1).path([[79,30],[80,30]],2,"dirt");
-    b.path([[10,30],[10,50],[18,52]],2,"dirt").path([[42,30],[42,38]],2,"dirt").fill(42,40,3,10,"bridge",1).path([[43,38],[43,54]],2,null).path([[43,50],[48,54]],2,"dirt").path([[50,18],[56,20]],2,"dirt");
-    b.each(16,29,14,3,i=>b.m.solid[i]=0);b.fill(23,0,8,7,"water").fill(62,0,5,7,"water").fall(23,7,8,4).fall(62,7,5,4);
-    b.obj("caverna",48,15);b.warp(49,15,1,1,"alta-quartzo",61,13,"down",{door:1});b.path([[49,16],[49,20]],2,"dirt");
-    b.tall("tg",10,40,5,4).tall("tg",38,24,5,4).tall("tg",58,24,4,4).tall("tg",56,36,6,3).tall("tg",40,54,5,3).tall("tg",56,53,6,3).tall("tg",12,20,5,4).tall("tg",78,40,3,5).tall("tg",78,20,3,5).tall("tg",9,53,4,2);
-    b.ledge(34,35,5).ledge(52,49,5);
-    b.dive(22,34,"alta-fundo",29,8);
-    b.m.boss=[78,50];b.obj("ninho",60,54).act(60,54,{t:"nest"}).obj("bau",8,12).act(8,12,{t:"chest"}).obj("fonteviva",56,18).act(56,18,{t:"spring"}).act(57,18,{t:"spring"});
-    b.scatter(["rock1","rock0","rock2"],16,8,66,49,{dx:4,dy:3,p:.42,test:(x,y)=>b.m.mat[b.K(x,y)]===4}).scatter(TREES,0,7,88,57,{dx:3,dy:2,p:.62,test:(x,y)=>x<4||x>80||y>56||y<10}).scatter(["pine0","pine2"],0,0,88,7,{dx:2,dy:2,p:.6}).scatter(["tree0","tree1","bush0","rock0"],4,10,76,46,{dx:4,dy:3,p:.30}).decor(["fl0","fl2"],50);
-    b.sign(6,28,["Oeste: Altamuralha","Leste: Pedras do Pescador"]).obj("banco",14,27).obj("barril",38,28);
-    b.warp(0,29,1,3,"altamuralha",82,76,"left",{slide:"y"});
-    b.npc("menino",15,28,["Shhh! Tá quase mordendo a isca."],{face:"right"}).npc("caseiro",36,29,["Atravessei este rio mil vezes. Mil e uma, se contar amanhã."],{walk:2}).npc("moca",60,31,["O pessoal joga pedra no rio para pedir sorte. Por isso o nome."],{walk:3});
-    return b.done();
-  };
-
-  /* ===================== Encostas Floridas ===================== */
-  DEF["alta-encostas"]=()=>{
-    const b=Builder("alta-encostas",{name:"Encostas Floridas",region:R,area:"encostas",w:76,h:66,biome:"encosta",base:"meadow",seed:64,spawn:[73,30],items:9});
-    b.level(0,0,76,10,3).level(0,10,76,8,2).level(0,18,46,8,1).level(0,60,76,6,1).level(0,0,5,66,2);
-    b.hill(18,44,11,7,1).hill(50,50,10,6,1);
-    b.path([[75,30],[56,30],[48,36],[34,34],[22,33],[10,36],[10,54],[30,56],[52,58]],3,"dirt").path([[34,34],[34,22],[20,21],[20,14],[60,14]],2,"dirt").path([[62,30],[62,22],[52,22]],2,"dirt");
-    b.stairs(33,26,3,2).stairs(19,18,3,2);b.each(50,18,8,1,i=>0);b.stairs(62,18,2,2);
-    const cut=(x,y,a=2)=>{let q=y;while(!(b.m.lvl[b.K(x,q-1)]>b.m.lvl[b.K(x,q)]))q++;b.each(x-1,q-2,a+2,2,i=>b.m.lvl[i]=1);b.each(x-1,q,a+2,3,i=>b.m.lvl[i]=0);b.stairs(x,q,a,2);};cut(17,44);cut(49,50);
-    b.blob(40,46,5,3,"water",.4);
-    b.tall("tv",60,38,6,4).tall("tv",18,42,7,4).tall("tv",28,46,4,3).tall("tv",12,22,5,2).tall("tv",40,15,7,2).tall("tv",50,49,6,3).tall("tv",28,30,5,2).tall("tv",66,46,5,4).tall("tv",18,57,5,2).tall("tv",64,24,4,2);
-    b.ledge(38,40,6).ledge(60,43,5);
-    b.m.boss=[64,13];b.obj("ninho",18,40).act(18,40,{t:"nest"}).obj("bau",8,21).act(8,21,{t:"chest"}).obj("fonteviva",51,47).act(51,47,{t:"spring"}).act(52,47,{t:"spring"});
-    b.scatter(["tree3"],24,36,40,22,{dx:5,dy:4,p:.45}).scatter(["tree3","tree1"],5,11,60,14,{dx:5,dy:3,p:.35}).scatter(["tree1","tree3","tree0"],0,0,76,66,{dx:3,dy:2,p:.6,test:(x,y)=>x<6||y<9||y>58||(x>70&&(y<26||y>34))}).scatter(["bush2","bush1","rock0"],6,20,64,38,{dx:3,dy:3,p:.22}).decor(["fl0","fl1","fl2","fl3"],320);
-    b.obj("banco",42,43).house("casa2",24,54,["alta-casa-g",5,8,"up"],2,"dirt").sign(70,28,["Leste: Altamuralha","Não arranque as flores. Elas lembram."]);
-    b.warp(75,29,1,3,"altamuralha",1,76,"right",{slide:"y"});
-    b.npc("moca",44,34,["Colho flores para a feira. As cor-de-rosa vendem primeiro."],{walk:3}).npc("senhora",31,56,["Moro aqui longe de propósito. Mas entre, tem chá."]).npc("menino",56,33,["ATCHIM! …Desculpa. É o pólen."],{walk:2});
-    return b.done();
-  };
-
   /* ===================== interiores ===================== */
   const inn=(id,name,w,h,o)=>{const b=Builder(id,{name,region:o.region||R,w,h,biome:o.biome||"casa",base:"void",kind:"in",mood:o.mood||"",seed:9,spawn:[o.sx,h-2]});b.level(0,0,w,h,1,2);b.each(1,2,w-2,h-3,i=>{b.m.lvl[i]=0;b.m.mat[i]=0;});b.fill(1,2,w-2,h-3,o.floor||"wood");b.m.fs.fill(2);
     b.m.w=w;const dw=o.dw||1;b.obj(o.mat||"capacho",o.sx,h-2);if(dw>1)b.obj(o.mat||"capacho",o.sx+1,h-2);b.warp(o.sx,h-1,dw,1,o.ret[0],o.ret[1],o.ret[2],"down",{exact:dw===1});b.each(o.sx,h-1,dw,1,i=>{b.m.lvl[i]=0;b.m.mat[i]=b.m.mat[b.K(o.sx,h-2)];b.m.solid[i]=0;});return b;};
@@ -227,7 +111,7 @@
   casa("alta-casa-d",["altamuralha",50,46],0,"senhora",["Entrou sem bater? Bom, já que está aqui, sente."]);
   casa("alta-casa-e",["altamuralha",9,74],1,"menino",["Um dia eu vou subir até o pico mais alto!"],{walk:2});
   casa("alta-casa-f",["altamuralha",70,74],2,"cavaleira",["Folga hoje. Se perguntarem, você não me viu."]);
-  casa("alta-casa-g",["alta-encostas",25,55],0,"senhora",["Chá de pétala. Cura gripe, saudade e soluço."]);
+  casa("alta-casa-g",["alta-encostas",21,82],0,"senhora",["Chá de pétala. Cura gripe, saudade e soluço."]);
   /* Catedral-arena: chão, paredes e arquibancada são uma imagem (scripts/build-catedral.py). As ovais daqui são as mesmas de lá.
      Plateia, líder e regras: ginasio-v8.js */
   DEF["alta-salao"]=()=>{const w=49,h=57,b=Builder("alta-salao",{name:"Catedral do Rochedo",region:R,w,h,biome:"salao",base:"slab",kind:"in",seed:341,spawn:[24,54]}),m=b.m;m.catedral=1;

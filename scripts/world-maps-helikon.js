@@ -28,7 +28,7 @@
     b.obj("banca0",27,46).obj("banca2",45,46).obj("banco",30,48).obj("banco",43,49).obj("vaso",33,47).obj("vaso",42,47);
     b.scatter(["tree0","tree1","tree4"],0,0,76,68,{dx:3,dy:2,p:.8,test:(x,y)=>y<7||y>61||x<4&&(y<37||y>45)||x>71}).scatter(["tree0","tree4","bush0"],5,9,66,52,{dx:4,dy:3,p:.34}).decor(["fl0","fl1","fl2","fl3"],80);
     b.row("cerca",16,60,17).row("cerca",42,60,17);
-    b.warp(75,40,1,3,"hel-rota",1,30,"right",{slide:"y"}).warp(0,40,1,3,"hel-arena",62,33,"left",{slide:"y"});
+    b.warp(75,40,1,3,"hel-rota",1,53,"right",{slide:"y"}).warp(0,40,1,3,"hel-arena",62,33,"left",{slide:"y"});
     b.sign(70,39,["Leste: Rota do Dragão"]).sign(4,39,["Oeste: Coliseu de Helikon"]);
     b.npc("anciao",38,18,["Daqui parte a Rota do Dragão. Quem chega ao fim dela volta diferente."]).npc("menino",40,47,["Vou percorrer a Rota do Dragão inteira! …Quando minha mãe deixar."],{walk:3}).npc("moca",18,41,["O caminho para Sylphora sai da rota, pelo norte."],{walk:2}).npc("guarda",73,38,["Boa viagem! A estrada é longa, mas é bonita."]).npc("senhora",52,43,["O mar de Nerona fica depois da rota. Quando venta, dá para sentir o cheiro."]);
     return b.done();};
@@ -73,19 +73,6 @@
     return b.done();};
 
   /* ===================== Rota do Dragão ===================== */
-  DEF["hel-rota"]=()=>{const b=Builder("hel-rota",{name:"Rota do Dragão",region:"nerona",area:"rota",w:92,h:60,biome:"altam",base:"grass",seed:215,spawn:[3,31],items:8});
-    b.hill(24,18,12,8,1).hill(66,46,13,7,1).level(70,0,22,20,1).level(82,0,10,20,2);b.climb(23,18).climb(66,46);
-    b.path([[0,31],[20,33],[34,28],[46,32],[60,26],[70,26],[91,26]],3,"dirt").path([[34,28],[36,14],[36,0]],3,"dirt").path([[46,32],[46,46],[44,59]],3,"dirt").path([[20,33],[12,44],[24,52],[44,50]],2,"dirt").path([[60,26],[58,14],[52,10]],2,"dirt");
-    b.blob(46,20,6,4,"dirt",.4,1).blob(12,22,5,3,"water",.4).blob(76,38,6,3,"water",.4);b.path([[44,20],[37,20]],2,"dirt").path([[46,22],[46,30]],2,"dirt");
-    b.obj("ovo",44,18).act(45,18,{t:"sign",say:["O OVO DO DRAGÃO","Está aqui desde sempre. Às vezes, bem de leve, ele balança."]}).act(46,18,{t:"sign",say:["O OVO DO DRAGÃO"]}).act(44,18,say(["Você encosta a mão na casca. Está quente."])).act(47,18,say(["Você encosta a mão na casca. Está quente."]));
-    b.obj("lampiao",42,21).obj("lampiao",50,21).obj("banco",40,23).obj("moinho",53,22).act(54,22,say(["O moleiro deixou um recado: \u201cVolto quando o vento voltar.\u201d"]));
-    b.tall("tg",22,16,8,4).tall("tg",28,42,7,4).tall("tg",56,38,6,4).tall("tg",66,44,8,4).tall("tg",44,12,5,2).tall("tg",60,18,4,4).tall("tg",16,48,4,3).tall("tg",76,30,5,2).tall("tg",8,38,4,3);
-    b.ledge(32,38,6).ledge(52,30,4).spot("chest",70,45).spot("nest",18,14).spot("spring",8,18);
-    b.scatter(TREES,0,0,92,60,{dx:3,dy:2,p:.78,test:(x,y)=>y<5||y>55||x<3&&(y<27||y>36)}).scatter(["pine0","pine2"],70,0,22,19,{dx:2,dy:2,p:.6}).scatter(["tree0","tree1","tree4","rock0","bush1"],4,5,84,50,{dx:4,dy:3,p:.34}).decor(["fl0","fl1","fl2","fl3"],110);
-    b.obj("setas",38,26).act(38,26,{t:"sign",say:["Norte: Sylphora","Sul: Nerona","Leste: Altamuralha · Oeste: Cidade de Helikon"]});
-    b.warp(0,30,1,3,"helikon",74,40,"left",{slide:"y"}).warp(35,0,3,1,"sylphora",42,85,"up").warp(43,59,3,1,"nerona",36,1,"down").warp(91,25,1,3,"alta-trilhas",40,81,"up",{same:1});
-    b.npc("caseiro",50,34,["Já vi três treinadores passarem correndo hoje. Nenhum olhou a paisagem."],{walk:2}).npc("moca",42,23,["Venho falar com o Ovo toda semana. Ele é um ótimo ouvinte."],{face:"up"}).npc("menino",62,28,["Dragons Peak fica logo ali. O logo ali mais comprido do mundo."]);
-    return b.done();};
 
   /* ===================== Sylphora ===================== */
   DEF.sylphora=()=>{const b=Builder("sylphora",{urb:{casas:["casaP0","casaP1","casaP2","casaP7","casaP8","casaP9","casaP10","vigiaP","cogu0","cogu1"],baixas:["casaP5","casaP6"],n:46,enfeites:["jardp","mush0","mush1","vaso","barril","bush1"]},name:"Sylphora",region:"sylphora",w:84,h:90,biome:"silva",base:"grass",seed:231,spawn:[42,72],items:7});
@@ -93,7 +80,7 @@
     b.fill(18,26,48,6,"pave").fill(39,34,7,52,"pave",1).fill(39,86,7,4,"dirt",1).blob(42,54,14,7,"slab",.12,1).blob(42,26,12,4,"slab",.1,1);
     b.path([[0,54],[30,54]],3,"dirt").path([[54,54],[83,54]],3,"dirt").path([[12,54],[14,72],[39,74]],2,"dirt").path([[46,74],[70,72],[72,54]],2,"dirt").path([[25,34],[24,42],[28,52]],2,"dirt").path([[14,72],[6,80],[0,80]],3,"dirt");
     b.house("palacioP",36,24,["syl-palacio",13,20,"up",1]);b.obj("arvorona",37,20);
-    b.path([[55,26],[58,12],[52,8]],2,"dirt").obj("dolmen",51,8).act(52,7,say(["A subida para a Copa Antiga fica entre as raízes."]));b.fill(50,4,6,5,"dirt",1);b.warp(52,6,2,1,"syl-copa",36,60,"up",{same:1});b.each(51,4,4,2,i=>b.m.solid[i]=1);
+    b.path([[55,26],[58,12],[52,8]],2,"dirt").obj("dolmen",51,8).act(52,7,say(["A subida para a Copa Antiga fica entre as raízes."]));b.fill(50,4,6,5,"dirt",1);b.warp(52,6,2,1,"syl-copa",54,103,"up",{same:1});b.each(51,4,4,2,i=>b.m.solid[i]=1);
     b.house("centroP",26,50,["syl-centro",6,8,"up"],3,"dirt").house("lojaP",52,50,["syl-loja",5,8,"up"],3,"dirt");
     b.house("casaP0",16,50,["syl-casa-a",5,8,"up"],3).house("casaP1",9,50,"Fechada.",3).house("casaP2",61,50,["syl-casa-b",5,8,"up"],3).house("casaP0",74,50,"Fechada.",3);
     b.house("cogu0",17,70,["syl-casa-c",5,8,"up"],2).house("cogu1",23,71,"Cheira a sopa de cogumelo.",2).house("cogu0",30,71,"Fechada.",2).house("cogu1",50,71,["syl-casa-d",5,8,"up"],2).house("cogu0",56,70,"Fechada.",2).house("casaP1",63,69,"Fechada.",2);
@@ -105,38 +92,9 @@
     b.row("cerca",20,83,17).row("cerca",48,83,17).obj("portaoP",39,84);
     b.scatter([...TREES,...TREES,"tree0"],0,0,84,90,{dx:3,dy:2,p:.88,test:(x,y)=>y<4||x<6&&(y<51||(y>57&&y<77)||y>83)||x>77&&(y<51||y>57)||y>84}).scatter(TREES,0,5,14,42,{dx:3,dy:2,p:.8}).scatter(TREES,70,5,14,32,{dx:3,dy:2,p:.8}).scatter(["tree0","tree1","fern","mushG0","mushG1","bush0"],7,34,70,50,{dx:4,dy:3,p:.36}).scatter([...MUSH,"fern"],7,8,70,76,{dx:3,dy:3,p:.2}).decor(["fl0","fl2","fl3"],80);
     b.sign(48,82,["SYLPHORA","Fale baixo perto da Árvore."]).sign(4,52,"Oeste: Bosque das Fadas").sign(79,52,"Leste: Riacho Sombreado").sign(4,78,"Clareira dos Cogumelos");
-    b.warp(41,89,3,1,"hel-rota",35,1,"down").warp(0,53,1,3,"syl-bosque",72,30,"left",{slide:"y"}).warp(83,53,1,3,"syl-riacho",1,30,"right",{slide:"y"}).warp(0,79,1,3,"syl-clareira",68,30,"left",{slide:"y"});
+    b.warp(41,89,3,1,"hel-rota",47,1,"down").warp(0,53,1,3,"syl-bosque",110,51,"left",{slide:"y"}).warp(83,53,1,3,"syl-riacho",1,49,"right",{slide:"y"}).warp(0,79,1,3,"syl-clareira",104,49,"left",{slide:"y"});
     b.npc("anciao",44,29,["A Árvore é mais velha que o reino. Quando ela suspira, caem folhas por três dias."]).npc("moca",36,58,["Dizem que as fadas do Bosque roubam meias. Só o pé esquerdo."],{walk:3}).npc("senhora",26,56,["Aqui ninguém corta árvore. A gente pede licença e mora do lado."]).npc("menino",58,75,["Minha casa é um cogumelo de verdade! Quando chove, ela cresce."],{walk:2}).npc("guarda",38,82,["Seja bem-vindo a Sylphora."],{face:"right"}).npc("cavaleira",47,27,["O palácio está aberto. Só não suba nas raízes."],{face:"left"});
     return b.done();};
-  DEF["syl-bosque"]=()=>{const b=Builder("syl-bosque",{name:"Bosque das Fadas",region:"sylphora",area:"bosque",w:74,h:62,biome:"silva",base:"grass",seed:241,spawn:[71,31],items:8});
-    b.hill(20,16,12,8,1).hill(56,48,11,7,1).climb(19,16).climb(55,48);b.blob(34,28,10,5,"meadow",.5).blob(16,46,9,6,"meadow",.6).blob(56,18,8,5,"meadow",.6);
-    b.path([[73,31],[58,31],[48,26],[36,30],[26,30],[14,36],[14,50],[30,54],[44,50],[48,40],[48,26]],2,"dirt").path([[56,31],[56,14],[42,10]],2,"dirt");
-    b.blob(36,44,5,3,"water",.4);for(const [x,y] of [[35,44],[38,45],[34,43]])b.m.objs.push({n:"ninfeia",x,y,ghost:1,flat:1});
-    b.tall("tf",20,14,8,4).tall("tf",30,36,6,3).tall("tf",60,24,5,4).tall("tf",56,46,7,4).tall("tf",22,42,4,4).tall("tf",44,16,5,4).tall("tf",24,52,5,2).tall("tf",64,38,4,3).tall("tf",10,28,4,3);
-    b.m.boss=[42,8];b.path([[42,10],[42,9]],3,null);b.spot("nest",18,12).spot("chest",60,46).spot("spring",12,54);
-    // círculo das fadas
-    for(let i=0;i<10;i++){const a=i/10*6.283,x=Math.round(34+Math.cos(a)*5),y=Math.round(27+Math.sin(a)*3.4);if(!b.keep[b.K(x,y)])b.obj(MUSH[i%4],x,y);}b.act(29,27,say(["Os cogumelos estão em círculo perfeito. Ninguém plantou."]));
-    b.scatter(["tree0","tree1","tree3"],0,0,74,62,{dx:3,dy:2,p:.86,test:(x,y)=>x<5||y<5||y>56||(x>68&&(y<28||y>35))}).scatter(["tree0","tree3","tree1","mushG1","mushG0"],5,5,64,52,{dx:4,dy:3,p:.42}).scatter([...MUSH,"fern","bush2","toco"],5,5,64,52,{dx:3,dy:3,p:.2}).decor(["fl0","fl2","fl3"],150);
-    b.lamps("lampP",[[60,29],[46,24],[28,28],[16,48]]);b.warp(73,30,1,3,"sylphora",1,53,"right",{slide:"y"});
-    b.npc("menino",50,29,["Eu perdi uma meia aqui. Só uma!"],{walk:2}).npc("moca",18,38,["Se você sentar no círculo e contar até sete, ouve risadinhas."]);return b.done();};
-  DEF["syl-clareira"]=()=>{const b=Builder("syl-clareira",{name:"Clareira dos Cogumelos",region:"sylphora",area:"clareira",w:70,h:60,biome:"silva",base:"grass",seed:251,spawn:[67,31],items:8,mood:"spore"});
-    b.level(0,0,70,8,1).hill(16,20,10,7,1).climb(15,20).blob(36,30,18,11,"dirt",.4).blob(36,30,11,6,"meadow",.4);
-    b.path([[69,31],[54,31],[46,24],[30,22],[20,30],[22,42],[38,46],[52,42],[54,31]],2,"dirt").path([[38,46],[38,54]],2,"dirt").path([[20,30],[8,34]],2,"dirt");
-    b.tall("tf",36,16,8,3).tall("tf",12,42,5,5).tall("tf",58,46,6,4).tall("tf",16,18,6,4).tall("tf",56,20,6,4).tall("tf",30,52,5,2).tall("tf",36,31,6,3).tall("tf",8,30,3,3);
-    b.m.boss=[36,33];b.keep[b.K(36,33)]=1;b.spot("nest",13,18).spot("chest",38,56).spot("spring",6,34);
-    b.obj("mushG0",28,27).obj("mushG1",44,28).obj("mushG2",30,37).obj("mushG3",42,37).house("cogu1",50,17,["syl-casa-e",5,8,"up"],3);
-    b.scatter(["mushG0","mushG1","mushG2","mushG3"],8,10,56,44,{dx:5,dy:4,p:.5}).scatter(MUSH,6,8,58,46,{dx:3,dy:2,p:.34}).scatter(TREES,0,0,70,60,{dx:3,dy:2,p:.86,test:(x,y)=>x<5||y<7||y>54||(x>64&&(y<28||y>35))}).scatter(["tree1","tronco","fern","toco"],6,9,58,44,{dx:5,dy:4,p:.3});
-    b.warp(69,30,1,3,"sylphora",1,79,"right",{slide:"y"});b.npc("senhora",46,33,["Os azuis brilham à noite. Os vermelhos, melhor não lamber."]).npc("menino",26,40,["Contei duzentos e doze cogumelos. Aí um andou e eu perdi a conta."],{walk:2});return b.done();};
-  DEF["syl-copa"]=()=>{const b=Builder("syl-copa",{name:"Copa Antiga",region:"sylphora",area:"copa",w:72,h:64,biome:"copa",base:"rocktop",seed:261,spawn:[36,59],items:8,mood:"wind"});
-    // plataformas de folhas ligadas por pontes
-    const P=[[36,56,8,5],[18,46,9,6],[54,46,9,6],[36,34,10,7],[14,24,9,7],[58,26,9,7],[36,12,11,6]];for(const [x,y,a,c] of P)b.blob(x,y,a,c,"grass",.22);
-    b.path([[30,55],[20,50]],2,"bridge").path([[42,55],[52,50]],2,"bridge").path([[36,52],[36,40]],2,"bridge").path([[18,42],[15,30]],2,"bridge").path([[26,46],[31,38]],2,"bridge").path([[54,41],[57,32]],2,"bridge").path([[46,34],[51,29]],2,"bridge").path([[20,20],[28,14]],2,"bridge").path([[52,22],[45,14]],2,"bridge").path([[36,28],[36,17]],2,"bridge");
-    b.tall("tf",18,46,6,4).tall("tf",55,46,6,4).tall("tf",33,33,5,4).tall("tf",13,23,6,4).tall("tf",59,25,6,4).tall("tf",36,56,3,1.5);
-    b.m.boss=[36,9];b.keep[b.K(36,9)]=1;b.keep[b.K(36,10)]=1;b.spot("nest",10,22).spot("chest",62,23).spot("spring",40,32);
-    for(const [x,y] of [[30,30],[42,37],[12,28],[62,30],[22,49],[50,43],[30,10],[42,10]])if(b.free(x,y))b.obj("lampP",x,y);
-    b.scatter(["bush0","bush1","fern","mush2","mush3"],4,4,64,56,{dx:3,dy:3,p:.3,test:(x,y)=>b.m.mat[b.K(x,y)]===M.grass}).decor(["fl0","fl2"],40,(x,y)=>b.m.mat[b.K(x,y)]===M.grass);
-    b.fill(35,60,3,4,"grass",1);b.warp(35,63,3,1,"sylphora",52,8,"down",{same:1});
-    b.npc("anciao",34,58,["Você está em cima da Árvore. Pise leve."]).npc("moca",40,35,["Daqui dá para ver o mar de Nerona. Lá, aquele risquinho azul."],{walk:2});return b.done();};
   /* Ginásio de Sylphora: discos do tronco no alto da Árvore. Quem luta e as regras: ginasio-v8.js */
   DEF["syl-ginasio"]=()=>{const b=Builder("syl-ginasio",{name:"Ginásio de Sylphora",region:"sylphora",w:45,h:54,biome:"copa",base:"rocktop",seed:267,spawn:[22,48],mood:"wind"});
     const disco=(n,x,y,rx,ry,cy)=>{const cx=x+(n==="syl_disco"?13.5:n==="syl_disco2"?6.5:4.5);b.each(0,0,45,54,(i,xx,yy)=>{if(((xx+.5-cx)/rx)**2+((yy+.5-cy)/ry)**2<.86)b.m.mat[i]=M.wood;});b.m.objs.push({n,x,y,ghost:1,flat:1});};
@@ -150,20 +108,11 @@
     b.npc("moca",22,11,["…"],{skin:"sylvana",gin:"sylvana"}).npc("enfermeira",7,36,["Subiu a pé ou de elevador? De qualquer jeito, deixa eu cuidar do seu time."],{act:"heal",face:"right"})
       .npc("jardineira",37,36,["Eu cuido dos botões de luz. Eles só abrem quando alguém batalha bonito.","A Sylvana diz que planta e treinador crescem do mesmo jeito: devagar e com tombo."],{face:"left"}).npc("campista",24,38,["Fire, Ice, Poison, Flying e Bug. Decorei a lista e perdi mesmo assim."],{face:"left"}).npc("moca",20,45,["Cada anel deste tronco é um ano. Eu parei de contar no trezentos."],{face:"right"});
     b.sign(25,45,["GINÁSIO DE SYLPHORA","Líder: Sylvana","Primeiro desafio: Pokémon até o Lv. 16.","Depois dele, o Implacável."]);return b.done();};
-  DEF["syl-riacho"]=()=>{const b=Builder("syl-riacho",{name:"Riacho Sombreado",region:"sylphora",area:"riacho",w:74,h:60,biome:"noturna",base:"grass",seed:271,spawn:[3,31],items:8,mood:"dark"});
-    b.level(0,0,74,7,1).path([[52,7],[46,18],[50,30],[38,40],[40,52],[34,59]],8,"dirt",0).path([[52,5],[46,18],[50,30],[38,40],[40,52],[34,59]],5,"water",0).fall(50,7,5,2);
-    b.path([[0,31],[16,31],[26,24],[42,24]],2,"dirt").fill(42,23,10,3,"bridge",1).path([[52,24],[64,24],[64,42],[52,48]],2,"dirt").path([[16,31],[14,46],[28,50]],2,"dirt").fill(34,46,12,2,"bridge",1).path([[28,47],[34,47]],2,"dirt").path([[46,47],[52,48]],2,"dirt");
-    b.tall("tf",26,34,7,4).tall("tf",14,18,6,4).tall("tf",60,16,6,4).tall("tf",20,42,4,3).tall("tf",58,34,4,5).tall("tf",60,52,6,3).tall("tf",24,54,4,2).tall("tf",34,16,4,3);
-    for(const [x,y] of [[48,14],[46,20],[49,29],[40,38],[39,43],[38,53]])b.m.objs.push({n:"ninfeia",x,y,ghost:1,flat:1});
-    b.dive(48,29,"syl-fundo",29,8);b.m.boss=[66,12];b.spot("nest",62,54).spot("chest",8,16).spot("spring",30,28);
-    b.scatter(["tree1","tree0","dead1"],0,0,74,60,{dx:3,dy:2,p:.84,test:(x,y)=>x<4&&(y<28||y>35)||y<7||y>55||x>69}).scatter(["tree0","dead0","tree1","mushG2"],5,8,64,48,{dx:4,dy:3,p:.40}).scatter(["mush2","mush1","fern","rock0"],5,8,64,48,{dx:3,dy:3,p:.26});
-    b.lamps("lampP",[[14,29],[40,21],[53,21],[62,40],[12,44]]);b.warp(0,30,1,3,"sylphora",82,53,"left",{slide:"y"});
-    b.npc("encapuzado",20,29,["Aqui escurece mais cedo. O sol tem preguiça de descer até o chão."]).npc("crianca",58,44,["Quer brincar? Eu não canso nunca."],{ghost:1,night:1});return b.done();};
   DEF["syl-palacio"]=()=>{const b=inn("syl-palacio","Palácio de Sylphora",28,22,{sx:13,dw:2,ret:["sylphora",41,25],floor:"slab",region:"sylphora",biome:"palacio"});b.fill(12,4,4,17,"carpet",1);for(const y of [8,13,18])for(const x of [9,18])b.obj("pilarA",x,y);for(const y of [10,15])b.obj("bandeiraP",7,y).obj("bandeiraP",20,y);
     b.obj("tree3",13,6).act(13,6,say(["Uma muda da Árvore. Cresce devagar, sem pressa nenhuma."])).act(14,6,say(["Uma muda da Árvore. Cresce devagar, sem pressa nenhuma."]));for(const x of [2,4,22,24])b.obj("estante",x,3);for(const x of [7,11,16,20])b.obj("janela",x,2);b.obj("mesa",3,12).obj("banqueta",2,12).obj("banqueta",5,12).obj("mesa",23,12).obj("banqueta",25,12);for(const [x,y] of [[1,20],[26,20],[11,20],[16,20]])b.obj("planta",x,y);
     b.spot("chest",25,7).npc("cavaleira",11,8,["Este palácio foi feito em volta das raízes. Nenhuma foi cortada."],{face:"right"}).npc("anciao",16,8,["As visitas do rei costumam reclamar das folhas na sopa."],{face:"left"}).npc("moca",20,18,["O lustre é um ninho. Ninguém tem coragem de limpar."],{walk:2});return b.done();};
   centro("syl-centro","sylphora",["sylphora",29,51]);loja("syl-loja","sylphora","Loja de Sylphora",["sylphora",55,51]);
-  casa("syl-casa-a","sylphora",["sylphora",18,51],0,"moca",["Eu costuro capas de folha. No outono vendo o dobro."]);casa("syl-casa-b","sylphora",["sylphora",62,51],1,"minerador",["Vim de Altamuralha para descansar de pedra. Aqui até o chão é macio."]);casa("syl-casa-c","sylphora",["sylphora",18,71],2,"senhora",["Cuidado com a cabeça. A casa ainda está crescendo."]);casa("syl-casa-d","sylphora",["sylphora",51,72],0,"menino",["Por dentro é maior, né? Todo mundo fala isso."]);casa("syl-casa-e","sylphora",["syl-clareira",51,18],1,"anciao",["Estudo cogumelos há cinquenta anos. Eles me estudam há cinquenta e um."]);
+  casa("syl-casa-a","sylphora",["sylphora",18,51],0,"moca",["Eu costuro capas de folha. No outono vendo o dobro."]);casa("syl-casa-b","sylphora",["sylphora",62,51],1,"minerador",["Vim de Altamuralha para descansar de pedra. Aqui até o chão é macio."]);casa("syl-casa-c","sylphora",["sylphora",18,71],2,"senhora",["Cuidado com a cabeça. A casa ainda está crescendo."]);casa("syl-casa-d","sylphora",["sylphora",51,72],0,"menino",["Por dentro é maior, né? Todo mundo fala isso."]);casa("syl-casa-e","sylphora",["syl-clareira",78,33],1,"anciao",["Estudo cogumelos há cinquenta anos. Eles me estudam há cinquenta e um."]);
 
   /* ===================== Nerona ===================== */
   DEF.nerona=()=>{const b=Builder("nerona",{urb:{casas:["casaN0","casaN1","casaN2","casaN7","casaN8","casaN9","casaN10","vigiaN"],baixas:["casaN5","casaN6"]},name:"Nerona",region:"nerona",w:80,h:86,biome:"praia",base:"grass",seed:301,spawn:[36,26],items:7});
@@ -180,44 +129,11 @@
     b.obj("fonte",35,33).obj("banca1",26,34).obj("banca0",44,34).obj("rede",12,46).obj("rede",56,46).obj("barril",24,46).obj("caixa",25,46).obj("caixa",42,46).obj("barril",41,46);
     b.obj("guarda0",18,49).obj("guarda1",28,50).obj("guarda0",50,49).obj("guarda1",62,49);b.lamps("lampiao",[[32,28],[41,28],[32,38],[41,38],[12,27],[60,27],[8,41],[66,45],[33,57],[40,57]]);b.obj("bandeiraN",31,31).obj("bandeiraN",42,31);
     // só surfando: ilhota do tesouro e a água funda
-    b.blob(12,76,6,4,"sand",.35).tall("td",13,77,3,2).spot("chest",10,75).obj("palma0",15,74).dive(36,74,"ner-fundo",31,8);
+    b.blob(12,76,6,4,"sand",.35).tall("td",13,77,3,2).spot("chest",10,75).obj("palma0",15,74).dive(36,74,"ner-fundo",61,8);
     b.scatter(["palma0","palma1"],2,28,76,24,{dx:4,dy:3,p:.42}).scatter(["tree0","tree1","palma0"],0,0,80,20,{dx:3,dy:2,p:.62,test:(x,y)=>y<16}).decor(["concha","estrela"],50,(x,y)=>b.m.mat[b.K(x,y)]===M.sand).decor(["fl0","fl1"],30,(x,y)=>b.m.mat[b.K(x,y)]===M.grass);
     b.sign(41,3,["NERONA","Tire a areia do sapato antes de entrar."]).sign(3,28,"Oeste: Praia de Coral").sign(75,28,"Leste: Falésias do Vento");
-    b.warp(35,0,3,1,"hel-rota",43,57,"up").warp(0,24,1,3,"ner-praia",74,20,"left",{slide:"y"}).warp(79,24,1,3,"ner-falesias",1,36,"right",{slide:"y"});
+    b.warp(35,0,3,1,"hel-rota",61,102,"up").warp(0,24,1,3,"ner-praia",114,33,"left",{slide:"y"}).warp(79,24,1,3,"ner-falesias",1,57,"right",{slide:"y"});
     b.npc("caseiro",37,60,["Do fim do píer dá para ver o recife brilhando. Quem mergulha não quer voltar."]).npc("moca",59,76,["Encoste o ouvido na parede da Concha. O ginásio inteiro é feito de mar."]).npc("menino",22,50,["Meu castelo de areia tem até fosso!"],{walk:2}).npc("moca",44,30,["O farol acende sozinho. Já desisti de perguntar."],{walk:3}).npc("vendedor",28,35,["Peixe fresco! Fresco mesmo, ele ainda está bravo."],{face:"up"}).npc("senhora",58,48,["Quando a maré baixa, aparecem as grutas. Fique de olho na volta."]);return b.done();};
-  DEF["ner-praia"]=()=>{const b=Builder("ner-praia",{name:"Praia de Coral",region:"nerona",area:"praia",w:76,h:58,biome:"praia",base:"sand",seed:311,spawn:[73,21],items:9});
-    b.blob(38,4,50,12,"grass",.3);b.each(0,30,76,28,(i,x,y)=>{if(y>37+Math.sin(x*.22)*4+Math.sin(x*.5)*1.4)b.m.mat[i]=M.water;});b.blob(20,50,8,4,"sand",.3).blob(54,51,7,3.6,"sand",.3);b.fill(20,33,2,15,"bridge",1).blob(37,53,5,2.8,"sand",.3);b.level(0,0,76,5,1);b.dive(67,50,"ner-naufragio",33,7);
-    b.path([[75,21],[60,22],[44,26],[26,24],[8,28]],2,null).path([[26,24],[21,36]],2,null);
-    b.tall("td",50,14,8,4).tall("td",26,16,7,4).tall("td",12,20,5,4).tall("td",64,14,5,3).tall("td",38,30,7,2.4).tall("td",60,28,6,2.4).tall("td",20,50,5,2).tall("td",10,32,4,2);
-    b.m.boss=[23,51];b.keep[b.K(23,51)]=1;b.spot("nest",8,18).spot("chest",17,49).spot("spring",40,18).spot("chest",36,53).tall("td",39,53,2,1.4);
-    // o mergulho para os recifes
-    b.fill(54,32,2,17,"bridge",1);b.obj("barco1",56,46,{});b.act(56,46,{t:"dive"}).act(57,46,{t:"dive"}).act(58,46,{t:"dive"});b.sign(57,50,["Ponto de mergulho: Recifes Profundos","Fale com a barqueira."]);b.warp(54,53,2,1,"ner-recifes",36,4,"down",{same:1});b.each(53,49,4,4,i=>{b.m.mat[i]=M.sand;b.m.solid[i]=0;});b.each(54,53,2,1,i=>{b.m.mat[i]=M.water;});
-    b.scatter(["palma0","palma1"],2,5,72,32,{dx:4,dy:3,p:.45}).scatter(["rock0","rock1","coral01","coral11","coral00"],2,8,72,46,{dx:4,dy:3,p:.26}).scatter(["rock2"],3,20,70,20,{dx:12,dy:7,p:.4}).decor(["concha","estrela"],110,(x,y)=>b.m.mat[b.K(x,y)]===M.sand);b.obj("guarda0",60,31).obj("guarda1",44,33).obj("rede",32,34);
-    b.warp(75,20,1,3,"nerona",1,24,"right",{slide:"y"});b.npc("moca",53,50,["Os Recifes ficam logo ali embaixo. É só dar um passo e prender a respiração!","…Brincadeira. A gente empresta o equipamento."],{face:"down"}).npc("menino",44,28,["Achei uma concha que canta! Só sabe uma música."],{walk:3});return b.done();};
-  DEF["ner-recifes"]=()=>{const b=Builder("ner-recifes",{name:"Recifes Profundos",region:"nerona",area:"recifes",w:74,h:60,biome:"mar",base:"sand",seed:321,spawn:[36,5],items:9,mood:"sea"});
-    b.level(0,0,74,3,1).level(0,0,4,60,1).level(70,0,4,60,1).level(0,56,74,4,1).each(35,0,3,5,i=>b.m.lvl[i]=0);b.hill(16,18,9,6,1).hill(56,20,10,7,1).hill(36,42,13,7,1).climb(15,18).climb(55,20).climb(35,42);b.blob(12,42,6,4,"water",.4).blob(60,44,6,4,"water",.4);
-    b.path([[36,2],[36,26],[22,30],[22,48],[36,52],[52,48],[52,32],[36,26]],2,null);
-    b.tall("tk",28,12,6,4).tall("tk",46,12,6,4).tall("tk",15,16,6,3).tall("tk",57,18,6,4).tall("tk",24,38,4,5).tall("tk",48,38,4,4).tall("tk",36,40,8,4).tall("tk",24,52,5,2).tall("tk",50,53,5,2).tall("tk",64,32,4,4);
-    b.m.boss=[36,45];b.keep[b.K(36,45)]=1;b.spot("nest",13,15).spot("chest",59,16).spot("spring",8,30);b.obj("carroca",44,31).obj("barril",47,31).obj("bau1",42,33).act(42,33,say(["Um baú de naufrágio. Alguém chegou primeiro. Provavelmente um Krabby."])).obj("dragaoP",28,27).act(29,27,say(["Uma estátua afundada. Os olhos ainda brilham."]));
-    b.scatter(["coral00","coral01","coral02","coral10","coral11","coral12","coral22","coral31"],4,4,66,52,{dx:3,dy:2,p:.40}).scatter(["qrock1","qrock0","qrock2"],4,4,66,52,{dx:7,dy:5,p:.3}).decor(["concha","estrela"],90);
-    b.each(35,0,3,1,i=>b.m.solid[i]=0);b.warp(35,0,3,1,"ner-praia",54,52,"up",{same:1});b.npc("moca",39,8,["Bolhas! Blub. (Ela aponta para o norte: é por ali que se volta.)"]);return b.done();};
-  DEF["ner-falesias"]=()=>{const b=Builder("ner-falesias",{name:"Falésias do Vento",region:"nerona",area:"falesias",w:78,h:62,biome:"praia",base:"grass",seed:331,spawn:[3,37],items:8,mood:"wind"});
-    b.level(0,0,78,28,1).level(20,0,58,18,2).level(46,0,32,8,3);b.each(0,46,78,16,(i,x,y)=>{b.m.mat[i]=y>50+Math.sin(x*.4)*1.5?M.water:M.sand;});b.level(0,28,78,14,0);b.blob(32,57,6,2.4,"sand",.3).spot("chest",30,57).tall("td",34,57,3,1.4);
-    b.path([[0,37],[18,36],[30,32],[30,22],[44,22],[60,23],[60,13],[70,12]],2,"dirt").path([[30,34],[46,38],[62,38],[66,44]],2,"dirt").climb(29,28).climb(59,18).path([[18,36],[12,26],[12,18]],2,"dirt").climb(11,28);
-    b.tall("tg",12,16,6,5).tall("tg",40,24,8,2.4).tall("tg",40,12,8,4).tall("tg",66,12,6,3).tall("tg",46,34,7,2.4).tall("tg",20,41,6,2).tall("tg",70,33,4,4).tall("tg",68,22,5,3);
-    b.ledge(36,36,5).ledge(52,41,5);b.m.boss=[72,14];b.keep[b.K(72,14)]=1;b.spot("nest",28,10).spot("chest",8,12).spot("spring",50,22);b.obj("moinho",46,14).act(47,14,say(["O moinho gira tão rápido que assobia."]));
-    b.scatter(["palma0","rock1","rock0","tree0"],2,2,74,48,{dx:4,dy:3,p:.34}).scatter(["tree0","tree1"],0,0,78,8,{dx:3,dy:2,p:.6}).decor(["fl0","fl1","fl3"],90,(x,y)=>b.m.mat[b.K(x,y)]===M.grass).decor(["concha","estrela"],24,(x,y)=>b.m.mat[b.K(x,y)]===M.sand);
-    // boca das grutas, no paredão de baixo
-    b.obj("caverna",66,29);b.warp(67,29,1,1,"ner-grutas",10,50,"up",{door:1});b.path([[67,30],[67,37],[62,38]],2,"dirt").each(65,28,5,1,i=>b.m.lvl[i]=0);
-    b.warp(0,36,1,3,"nerona",78,24,"left",{slide:"y"});b.npc("cavaleira",56,22,["Meu Pokémon Voador treina saltando daqui. Eu fico só olhando. De longe da beirada."],{face:"down"}).npc("menino",22,37,["Segura o chapéu!"],{walk:2});return b.done();};
-  DEF["ner-grutas"]=()=>{const b=Builder("ner-grutas",{name:"Grutas da Maré",region:"nerona",area:"grutas",w:70,h:58,biome:"gruta",base:"rocktop",kind:"cave",seed:341,spawn:[10,50],items:8});b.level(0,0,70,58,1);
-    b.room(11,48,8,6,"cave").room(28,40,10,8,"cave").room(14,22,10,9,"cave").room(40,18,13,9,"cave").room(56,38,10,10,"cave").tunnel([[16,46],[22,42]],4,"cave").tunnel([[26,34],[18,28]],4,"cave").tunnel([[22,20],[30,18]],4,"cave").tunnel([[36,40],[48,38]],4,"cave").tunnel([[50,20],[56,30]],4,"cave");
-    b.blob(40,18,8,5,"water",.35).blob(56,40,6,4,"water",.35).blob(12,20,5,3,"water",.35).blob(28,41,4,2.4,"water",.35).fill(32,17,17,2,"bridge",1).path([[10,50],[28,36],[16,26],[24,19],[34,18]],1,null).path([[28,36],[46,38],[48,32],[56,30],[52,20],[46,18]],1,null);
-    b.tall("gv",20,36,3,3).tall("gv",34,42,3,3).tall("gv",18,18,4,4).tall("gv",46,12,4,2).tall("gv",50,34,3,3).tall("gv",62,42,3,4).tall("gv",34,24,4,2).tall("gv",12,46,3,2);
-    b.m.boss=[60,32];b.keep[b.K(60,32)]=1;b.spot("nest",10,15).spot("chest",62,46).spot("spring",16,50);
-    b.scatter(["crya1","crya0","stal0","stal1","qrock0","qrock1"],2,5,66,50,{dx:3,dy:3,p:.34,test:(x,y)=>!b.m.lvl[b.K(x,y)]}).decor(["concha","estrela"],30,(x,y)=>!b.m.lvl[b.K(x,y)]&&b.m.mat[b.K(x,y)]===M.cave);
-    b.obj("qsaida",9,53,{ghost:1}).each(9,51,4,4,i=>{b.m.lvl[i]=0;b.m.mat[i]=M.sand;b.m.solid[i]=0;}).warp(10,53,2,1,"ner-falesias",67,30,"down",{same:1});
-    b.npc("caseiro",14,47,["Quando a maré sobe, isto aqui vira um órgão. O mar toca a noite inteira."]);return b.done();};
   /* Grande Concha por dentro: o mar entra pelas duas bocas laterais. Quem luta e as regras: ginasio-v8.js */
   DEF["ner-ginasio"]=()=>{const w=57,h=78,b=Builder("ner-ginasio",{name:"Grande Concha",region:"nerona",w,h,biome:"concha",base:"rocktop",seed:331,spawn:[28,69],mood:"sea"});b.m.fundo=1;b.level(0,0,w,h,1);
     b.room(28.5,17,18,13,"sand").room(28.5,47,23,12,"sand").room(28.5,69,10,6,"sand");b.each(24,27,9,42,i=>{b.m.lvl[i]=0;b.m.mat[i]=M.sand;});b.each(0,44,8,7,i=>{b.m.lvl[i]=0;b.m.mat[i]=M.water;}).each(49,44,8,7,i=>{b.m.lvl[i]=0;b.m.mat[i]=M.water;});
