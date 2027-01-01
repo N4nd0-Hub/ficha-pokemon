@@ -22,7 +22,7 @@
   el.innerHTML=`<canvas class="w8-cv" tabindex="0" aria-label="Mapa: ande com as setas, Z ou Espaço para falar"></canvas><canvas class="w8-hd" aria-hidden="true" hidden></canvas><i class="w8-frost" aria-hidden="true"></i>
     <div class="w8-place" aria-live="polite" hidden></div><div class="w8-emotes" hidden></div>
     <canvas class="w8-mini" hidden></canvas><div class="w8-hint" aria-live="polite" hidden></div><div class="w8-calls"></div>
-    <div class="w8-dlg" role="dialog" hidden><b></b><p></p><span class="w8-opts"></span><i class="w8-next" aria-hidden="true"></i></div>
+    <div class="w8-dlg" role="dialog" hidden></div>
     <div class="w8-pad"><div class="w8-dpad">${[["up","▲"],["left","◀"],["right","▶"],["down","▼"]].map(([d,c])=>`<button type="button" data-d="${d}" aria-label="${d}">${c}</button>`).join("")}</div><div class="w8-btns"><button type="button" data-b="run" aria-label="Como andar" aria-pressed="false">B</button><button type="button" data-b="act" aria-label="Falar ou pegar">A</button></div></div>
     <i class="w8-moldura" aria-hidden="true" hidden><b></b><b></b><b></b><b></b></i><i class="w8-fade" aria-hidden="true"></i>`;
   const cv=el.querySelector(".w8-cv"),g=cv.getContext("2d"),$=q=>el.querySelector(q),dlg=$(".w8-dlg"),fade=$(".w8-fade"),mini=$(".w8-mini"),place=$(".w8-place");
@@ -80,7 +80,7 @@
     m.L0=m.L.slice();miniPaint();
   }
   async function enter(id,x,y,face="down",opt={}){
-    load();startWorker();if(!DEF[id])return false;busy=true;P.mv=null;path=null;goal=null;FI=null;stand();if(D){clearInterval(D.iv);D=null;dlg.hidden=true;}if(opt.door&&keys.length&&keys[keys.length-1]!==face)keys.length=0;const same=m?.id===id;
+    load();startWorker();if(!DEF[id])return false;busy=true;P.mv=null;path=null;goal=null;FI=null;stand();if(D){clearInterval(D.iv);D=null;DG.fecha();}if(opt.door&&keys.length&&keys[keys.length-1]!==face)keys.length=0;const same=m?.id===id;
     if(!opt.now&&m){fade.className="w8-fade on"+(opt.door?" door":"");await new Promise(r=>setTimeout(r,lite()?60:230));}else fade.className="w8-fade on now";
     if(!same||opt.force)build(id);
     if(x==null){[x,y]=m.spawn;face="up";}
@@ -177,7 +177,7 @@
     const o=[...others.values()].find(q=>q.map===m.id&&q.x===x&&q.y===y);if(o){if(H.friend)H.friend(o);else say(o.name,["Oi!"]);return;}
     if(bossHere()&&m.boss[0]===x&&m.boss[1]===y){H.fightBoss?.(m);return;}
     if(H.use?.(m,x,y,a))return;
-    if(a){if(a.t==="say"||a.t==="sign"){sfx("select");say("",a.say);}else H.act?.(a.t,m,x,y);return;}
+    if(a){if(a.t==="say"||a.t==="sign"){sfx("select");say("",a.say,null,null,a.t==="sign"?{tipo:"placa"}:{});}else H.act?.(a.t,m,x,y);return;}
     // conversar com o próprio Pokémon
     if(F.ok&&!F.hide&&F.x===x&&F.y===y){if(H.pet?.(F)===1)return;P.emote="❤️";P.et=t;F.joy=t;F.fe="amor";F.fet=t;sfx("heal");return;}
     const k=y*m.w+x,dv=P.surf&&m.dives.get(P.y*m.w+P.x);if(dv||(x>=0&&y>=0&&x<m.w&&y<m.h&&m.wet[k]))H.water?.(m,{surf:!!P.surf,dive:dv||null,fish:!!m.wet[k]});
@@ -251,7 +251,7 @@
   const ACT=/^(fish|sleep|item|tool|sit|lie|floor|cross|hug|ceu|lado|barriga|soneca|cama|reto|salto|merg|wave|clap|cry|armsx|point|think|cheer|jump|spin|dance|giro|voa|pousa|foge|chega|some|surge)$/,TRIP=/^(voa|pousa|foge|chega|some|surge)$/,LAY=/^(ceu|lado|barriga|soneca|cama)$/,PER=/^(sit|lie|cama|reto)$/;
   function gesto(k){const q=ACOES.flatMap(z=>z[1]).find(z=>z[0]===k);if(!q||!m||P.surf||FI||P.mv||paused())return false;if(P.act===k){stand();send(true);go();return true;}if(k==="merg"&&!H.nada?.(P)){H.seco?.();return false;}path=null;goal=null;P.act=k;P.at=t;P.au=q[2]?t+q[2]:0;P.idle=0;send(true);go();return true;}
   function gest(o,e){const q=GEST[e];if(q&&!o.surf&&o.act!=="fish"&&!PER.test(o.act)&&!LAY.test(o.act)&&!/^(floor|cross|hug)$/.test(o.act)){o.act=q[0];o.at=t;o.au=t+q[1];}}
-  function got(img,lines,cb){stand();P.act="item";P.im=img;P.at=t;P.dir="down";sfx("coin");send(true);say("",lines,v=>{stand();send(true);cb?.(v);});}
+  function got(img,lines,cb,itens){stand();P.act="item";P.im=img;P.at=t;P.dir="down";sfx("coin");send(true);if(!itens&&img?.src)itens=[{img:img.src,nome:/([A-ZÀ-Ú][^,.!]*?) ×\d+/.exec(lines[0])?.[1]?.split(" ").slice(-3).join(" ")||"",n:0}].filter(o=>o.nome);say("",lines,v=>{stand();send(true);cb?.(v);},null,{itens});}
   /* quadro, direção e altura do boneco conforme o que ele está fazendo */
   /* andar e correr: uma passada completa (8 quadros) a cada 2,4 quadrados; na corrida o corpo sobe no impulso */
   const STRIDE=2.4,VOLTA=9.6,RISE=[-1,0,0,-2];
@@ -346,14 +346,24 @@
   function march(n,path,cb,run){n.path=path.map(q=>[q[0],q[1]]);n.fast=!!run;n.cb=cb;go();}
   function spawn(n){const w=walker({look:null,...n},walkers.length+7);w.tmp=1;walkers.push(w);return w;}
   function leave1(n){walkers=walkers.filter(q=>q!==n);go();}
-  function talk(n){const f={up:"down",down:"up",left:"right",right:"left"}[P.dir];n.dir=f;n.wait=3;sfx("select");if(H.talk?.(n,m))return;say(H.npcName?.(n)||"",n.say,()=>{if(n.act)H.npcAct?.(n.act,m);});}
-  function say(name,lines,cb,opts){D={name,lines:[].concat(lines),i:0,n:0,cb,opts};dlg.hidden=false;keys.length=0;path=null;line();go();}
-  let lineIv=0;
-  function line(){const s=D.lines[D.i];dlg.querySelector("b").textContent=D.name||"";dlg.querySelector("b").hidden=!D.name;const p=dlg.querySelector("p"),op=dlg.querySelector(".w8-opts");op.innerHTML="";D.full=s;D.n=lite()?s.length:0;p.textContent=s.slice(0,D.n);clearInterval(lineIv);clearInterval(D.iv);const end=()=>{dlg.classList.add("done");if(D.opts&&D.i===D.lines.length-1){op.innerHTML=D.opts.map(([k,l])=>`<button type="button" data-o="${esc(k)}">${esc(l)}</button>`).join("");op.querySelector("button")?.focus({preventScroll:true});}};dlg.classList.remove("done");if(D.n>=s.length){end();return;}const me=D,iv=lineIv=D.iv=setInterval(()=>{if(D!==me){clearInterval(iv);return;}D.n+=2;p.textContent=s.slice(0,D.n);if(D.n>=s.length){clearInterval(iv);end();}},24);}
-  function nextLine(){if(!D)return;if(D.n<D.full.length){D.n=D.full.length;clearInterval(D.iv);dlg.querySelector("p").textContent=D.full;const i=D.i;D.opts&&i===D.lines.length-1?line2():dlg.classList.add("done");return;}if(D.i<D.lines.length-1){D.i++;line();return;}if(D.opts)return;closeDlg();}
-  function line2(){const op=dlg.querySelector(".w8-opts");dlg.classList.add("done");op.innerHTML=D.opts.map(([k,l])=>`<button type="button" data-o="${esc(k)}">${esc(l)}</button>`).join("");op.querySelector("button")?.focus({preventScroll:true});}
-  function closeDlg(v){const cb=D?.cb;clearInterval(D?.iv);D=null;dlg.hidden=true;cv.focus({preventScroll:true});cb?.(v);}
-  dlg.addEventListener("click",e=>{e.stopPropagation();const o=e.target.closest("[data-o]");if(o){closeDlg(o.dataset.o);return;}nextLine();});
+  /* ---------- conversa: a caixa em si é de dialogo-v8.js ---------- */
+  const DG=window.hhDialogo.monta(dlg,{lite,sfx,voz(f){try{window.hhClassicSfx?.voz?.(f);}catch(e){}},ativo:d=>D===d,segura:()=>hold,
+    /* rosto de frente, 32 × 48: morador da folha, ou a arte de treinador */
+    retrato(q,pisca){if(q.look){const c=TS()?.canvas(q.look,"down",pisca?3:0);if(!c)return null;const o=retratoDe(c);return [o,0,0];}const r=NPC.indexOf(q.id);return r<0||!npcs.naturalWidth?null:[npcs,pisca?96:0,r*48];}});
+  const rt_=new WeakMap();function retratoDe(c){if(c.width===32&&c.height===48)return c;let o=rt_.get(c);if(!o){o=document.createElement("canvas");o.width=32;o.height=48;const q=o.getContext("2d");q.imageSmoothingEnabled=false;q.drawImage(c,0,0,32,48);rt_.set(c,o);}return o;}
+  let falando=null;
+  function talk(n){const f={up:"down",down:"up",left:"right",right:"left"}[P.dir];n.dir=f;n.wait=3;sfx("select");falando=n;if(H.talk?.(n,m))return;say(H.npcName?.(n)||"",n.say,()=>{if(n.act)H.npcAct?.(n.act,m);},null,{quem:n});}
+  /* quem está falando: o morador da conversa, um treinador do mapa com esse nome ou um amigo da mesa */
+  const rotulo=n=>({caseiro:"Morador",senhora:"Senhora",moca:"Moça",menino:"Menino",encapuzado:"Encapuzado"})[n.id]||window.hhWorldLife?.CLASSES?.[n.id]?.n||"";
+  function dono(name){if(!name)return null;const nm=n=>n.tr?.name===name||H.npcName?.(n)===name;if(falando&&walkers.includes(falando)&&nm(falando))return falando;const w=walkers.find(nm);if(w)return w;const o=[...others.values()].find(q=>q.name===name);if(o)return {look:o.look,id:o.id||name};return falando&&walkers.includes(falando)&&Math.abs(falando.x-P.x)+Math.abs(falando.y-P.y)<3?falando:null;}
+  const sem=s=>[...String(s||"")].reduce((a,c)=>(a*31+c.charCodeAt(0))%997,7);
+  function say(name,lines,cb,opts,ex={}){
+    const w=ex.quem||dono(name),q=!w?null:w.skin||w.look?{look:w.skin||w.look}:{id:w.id},k=sem(name||w?.id);if(!name&&!ex.quem)falando=null;
+    D={name,lines:[].concat(lines),i:0,n:0,cb,opts};keys.length=0;path=null;
+    DG.abre(D,{tema:window.hhDialogo.temaDe(m),tipo:ex.tipo,quem:q,rotulo:q?.id&&!name?rotulo(w):"",semente:k%7,voz:q?(/menino|crianca/.test(q.id||"")?720:/anciao|ferreiro|guarda|coveiro|minerador|montanhista/.test(q.id||"")?250:380)+k%90:0,itens:ex.itens});go();}
+  function nextLine(){if(!D)return;const r=DG.avanca(D);if(!r)return;if(r.passa){D.i++;DG.linha(D);return;}closeDlg(r.resp);}
+  function closeDlg(v){const cb=D?.cb;clearInterval(D?.iv);D=null;DG.fecha();cv.focus({preventScroll:true});cb?.(v);}
+  dlg.addEventListener("click",e=>{e.stopPropagation();const o=e.target.closest("[data-o]");if(o){closeDlg(o.dataset.o);return;}if(e.target.closest(".w8-opts"))return;nextLine();});
 
   /* ---------- mapinha ---------- */
   const MC=["#0c0b12","#3f8fd2","#a8e0f4","#dcb274","#f0dca0","#d9c49e","#86c456","#eef5fd","#80788e","#c48c52","#d6c6aa","#c8433f","#ba844c","#2e2938","#8d9bb8","#ecdcc8","#9ccc5e","#f4f4ff","#ff7a28","#33406e"];
@@ -600,7 +610,7 @@
   const KEY={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right",w:"up",s:"down",a:"left",d:"right",W:"up",S:"down",A:"left",D:"right"};
   const live=()=>el.isConnected&&el.getClientRects().length>0&&!H.blocked?.();
   const typing=e=>/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName||"");
-  function press(d,touch){if(!dlg.hidden)return;const i=keys.indexOf(d);if(i<0){const n=performance.now(),still=!P.mv&&!path&&!P.slide&&n-(P.me||0)>110;keys.push(d);keys.t=n;keys.tw="";
+  function press(d,touch){if(!dlg.hidden){DG.move(d);return;}const i=keys.indexOf(d);if(i<0){const n=performance.now(),still=!P.mv&&!path&&!P.slide&&n-(P.me||0)>110;keys.push(d);keys.t=n;keys.tw="";
       // parado, um toque rápido só vira o treinador; segurar anda
       if(still&&d!==P.dir&&!FI&&!paused()){keys.tw=d;keys.ms=touch?180:130;turn(d);}}go();}
   function turn(d){stand();P.dir=d;P.idle=0;P.pose=1;P.fol="";send(true);go();}
@@ -608,12 +618,13 @@
   function release(d){const i=keys.indexOf(d);if(i>=0)keys.splice(i,1);P.read=0;}
   window.addEventListener("keydown",e=>{if(!live()||typing(e)||e.ctrlKey||e.metaKey||e.altKey)return;
     if(e.key==="Shift"){if(!e.repeat){holdRun=true;shT=performance.now();}return;}const d=KEY[e.key];if(d){e.preventDefault();e.stopPropagation();if(!e.repeat)press(d);return;}
-    if(["z","Z"," ","Enter","e","E"].includes(e.key)){if(e.target.closest?.("button")&&e.key!=="z"&&e.key!=="Z"&&!el.contains(e.target))return;if(e.target.closest?.("[data-o]"))return;e.preventDefault();e.stopPropagation();if(!e.repeat){hold=true;act();}}
+    if(["z","Z"," ","Enter","e","E"].includes(e.key)){if(e.target.closest?.("button")&&e.key!=="z"&&e.key!=="Z"&&!el.contains(e.target))return;if(e.target.closest?.("[data-o]")&&!/^z$/i.test(e.key))return;e.preventDefault();e.stopPropagation();if(!e.repeat){hold=true;act();}}
     else if((e.key==="r"||e.key==="R")&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)spin();}
     else if(e.key==="t"||e.key==="T"){e.preventDefault();if(dlg.hidden)epOpen(true,"fala");}
     else if(/^[bn]$/i.test(e.key)){e.preventDefault();const w=/b/i.test(e.key)?"bike":"skate";modo(P.wv===w?"walk":w);}
     else if(/^f$/i.test(e.key)&&H.viajar&&dlg.hidden){e.preventDefault();H.viajar();}
     else if(/^v$/i.test(e.key)&&dlg.hidden){e.preventDefault();andar();}
+    else if(/^h$/i.test(e.key)&&!dlg.hidden){e.preventDefault();DG.historico();}
     else if(e.key==="m"||e.key==="M"){e.preventDefault();toggleMini();}},true);
   window.addEventListener("keyup",e=>{if(e.key==="Shift"){if(holdRun&&performance.now()-shT<260&&live()&&!typing(e))toggleRun();holdRun=false;}const d=KEY[e.key];if(d)release(d);else hold=false;},true);
   window.addEventListener("blur",()=>{keys.length=0;holdRun=hold=false;});

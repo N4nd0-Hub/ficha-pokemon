@@ -43,6 +43,7 @@
     page(){tone(880,50);tone(1320,60,{at:55})},
     cancel(){tone(660,50);tone(440,70,{at:55})},
     type(){tone(1900,10,{gain:.012})},
+    voz(f){tone(f,38,{gain:.011,type:"triangle"})},
     error(){tone(200,120,{type:"sawtooth",gain:.025})}
   };
   /* o painel de som (musica-v8.js) lê e troca daqui */
