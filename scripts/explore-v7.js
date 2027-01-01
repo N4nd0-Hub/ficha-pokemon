@@ -87,7 +87,7 @@
         {id:"copa",name:"Copa Antiga",types:["Flying","Bug","Normal"],scene:"forest",tiles:{tree:6,grass:3,path:2}},
         {id:"riacho",name:"Riacho Sombreado",types:["Water","Grass","Ghost"],scene:"night",dusk:true,tiles:{water:4,tree:4,grass:3,path:1}}
       ]},
-    nerona:{id:"nerona",name:"Nerona",biome:"Mares",icon:"wave",lv:[10,22],bst:470,color:"#3d7fd6",pos:[172,275],
+    nerona:{id:"nerona",name:"Nerona",biome:"Mares",icon:"wave",lv:[10,22],bst:470,color:"#3d7fd6",pos:[162,262],
       gym:{type:"Water",label:"Ginásio de Água",city:"Grande Concha"},
       hash:"7a7f741016923f894b1e85e3520e9419e0560978ee799d4c5b414886724996ae",
       desc:"Os mares e a costa sul de Helikon, por onde passa a Rota do Dragão. Praias, recifes e grutas de maré.",
@@ -97,7 +97,7 @@
         {id:"falesias",name:"Falésias do Vento",types:["Flying","Water","Normal"],scene:"sky",tiles:{rock:4,grass:3,cloud:2,water:2,path:1}},
         {id:"grutas",name:"Grutas da Maré",types:["Water","Dark","Ghost"],scene:"cave",dusk:true,tiles:{cave:5,water:4,rock:3}}
       ]},
-    altamuralha:{id:"altamuralha",name:"Altamuralha",biome:"Montanhas e Vales",icon:"rock",lv:[15,30],bst:530,color:"#a2763c",pos:[312,251],
+    altamuralha:{id:"altamuralha",name:"Altamuralha",biome:"Montanhas e Vales",icon:"rock",lv:[15,30],bst:530,color:"#a2763c",pos:[331,268],
       hash:"27d0f366944cfc59a9a50fe618e2629a12bae1ecc9df372f572f1099e79451ba",
       desc:"A primeira montanha de Dragons Peak e a sua Grande Cidade, lar do Rochedo Eterno. Aqui a Rota do Dragão deixa Helikon e começa a subir.",
       areas:[
@@ -107,7 +107,7 @@
         {id:"rio",name:"Rio das Pedras",types:["Water","Ground","Rock"],scene:"mountain",tiles:{water:4,rock:3,grass:3,path:2}},
         {id:"encostas",name:"Encostas Floridas",types:["Grass","Fairy","Bug"],scene:"forest",tiles:{flower:4,grass:4,tree:2,rock:2}}
       ]},
-    frostrine:{id:"frostrine",name:"Frostrine",biome:"Montanhas Nevadas e Florestas Gélidas",icon:"snow",lv:[28,42],bst:560,color:"#7fb8d8",pos:[352,168],secret:true,
+    frostrine:{id:"frostrine",name:"Frostrine",biome:"Montanhas Nevadas e Florestas Gélidas",icon:"snow",lv:[28,42],bst:560,color:"#7fb8d8",pos:[352,176],secret:true,
       hash:"0ab3be77c78f4e6a394aa28818826e1a4df49e91b47b76b0e98b0ef93de8bbf0",
       desc:"As montanhas geladas de Dragons Peak, acima de Altamuralha. A neve cobre florestas inteiras, o frio corta e cada passo pesa.",
       areas:[
@@ -115,7 +115,7 @@
         {id:"encostas",name:"Encostas Nevadas",types:["Ice","Rock","Steel"],scene:"mountain",tiles:{snow:6,rock:4,cave:1}},
         {id:"lago",name:"Lago Congelado",types:["Ice","Water"],scene:"ocean",dive:true,tiles:{water:5,snow:5,rock:1}}
       ]},
-    aelora:{id:"aelora",name:"Aelora",biome:"Pico de Dragons Peak",icon:"star",lv:[40,55],bst:600,color:"#c88bd8",pos:[422,51],secret:true,
+    aelora:{id:"aelora",name:"Aelora",biome:"Pico de Dragons Peak",icon:"star",lv:[40,55],bst:600,color:"#c88bd8",pos:[428,74],secret:true,
       hash:"bfcf344d4e62610c17a7d6749f56504ade33940c970db3bc6f91bed26e15e2aa",
       desc:"O topo da montanha mais alta de Dragons Peak, onde a Rota do Dragão termina. Escarpas, ninhos nas nuvens e ruínas antigas.",
       areas:[
@@ -146,7 +146,7 @@
         {id:"tempestades",name:"Vale das Tempestades",types:["Ground","Flying","Rock"],scene:"desert",tiles:{sand:5,rock:3,cloud:2}},
         {id:"ruinas",name:"Ruínas Soterradas",types:["Ground","Ghost","Psychic"],scene:"temple",dusk:true,tiles:{cave:4,sand:3,rock:3}}
       ]},
-    neoastra:{id:"neoastra",name:"Neo Astra",biome:"Metrópole futurista",icon:"tech",lv:[50,64],bst:620,color:"#4fb8f0",pos:[402,104],secret:true,map:"typhon",
+    neoastra:{id:"neoastra",name:"Neo Astra",biome:"Metrópole futurista",icon:"tech",lv:[50,64],bst:620,color:"#4fb8f0",pos:[402,128],secret:true,map:"typhon",
       gym:{type:"Electric",label:"Ginásio Elétrico",city:"Neo Astra"},
       hash:"b2c8875770c9501b6fb94b83ca4d1e52ef36c2dcdcdf0f1e3762f5945251ce5d",
       desc:"No extremo norte, junto ao mar, uma grande cidade futurista protegida por um campo de força. Torres de vidro, usinas de plasma e o Ginásio Elétrico.",
@@ -158,8 +158,8 @@
       ]}
   });
   const ORDER=["sylphora","nerona","altamuralha","frostrine","aelora","typhon","lethe","neoastra"];
-  const MAPS={elysius:{name:"Elysius",w:480,h:300,title:"Planeta Elysius",img:"assets/explore/elysius-map.png?v=20261223t1",alt:"Mapa em pixel art do planeta Elysius: o continente de Helikon a oeste e as montanhas de Dragons Peak a leste"},
-    typhon:{name:"Terras de Typhon",title:"Terras de Typhon",w:480,h:300,img:"assets/explore/typhon-map.png?v=20261223q1",alt:"Mapa em pixel art das Terras de Typhon"}};
+  const MAPS={elysius:{name:"Elysius",w:480,h:300,title:"Planeta Elysius",img:"assets/explore/elysius-map.webp?v=20270101x1",alt:"Mapa em pixel art do planeta Elysius: o continente de Helikon a oeste e as montanhas de Dragons Peak a leste"},
+    typhon:{name:"Terras de Typhon",title:"Terras de Typhon",w:480,h:300,img:"assets/explore/typhon-map.webp?v=20270101x1",alt:"Mapa em pixel art das Terras de Typhon"}};
   const mapOf=id=>REGIONS[id]?.map||"elysius";
   const START="altamuralha";
 
@@ -998,15 +998,15 @@
             ${mp==="elysius"?`
             <span class="ex7-maplabel big land" style="left:42.5%;top:40%">Helikon</span>
             <span class="ex7-maplabel big peak" style="left:86%;top:71%">Dragons<br>Peak</span>
-            <span class="ex7-maplabel" style="left:39%;top:74.5%">Rota do Dragão</span>
-            <span class="ex7-maplabel" style="left:11.5%;top:87.5%">Cidade de Helikon</span>
-            <span class="ex7-maplabel" style="left:57%;top:97.5%">Grande Concha</span>
-            ${["frostrine","aelora"].map(k=>known(k)?"":`<img class="ex9-fogimg f-${k}" src="assets/explore/fog-${k}.png?v=20261223p1" alt="" draggable="false">`).join("")}
+            <span class="ex7-maplabel" style="left:38%;top:71.5%">Rota do Dragão</span>
+            <span class="ex7-maplabel" style="left:12.5%;top:90%">Cidade de Helikon</span>
+            <span class="ex7-maplabel" style="left:48.8%;top:97%">Grande Concha</span>
+            ${["frostrine","aelora"].map(k=>known(k)?"":`<img class="ex9-fogimg f-${k}" src="assets/explore/fog-${k}.webp?v=20270101x1" alt="" draggable="false">`).join("")}
             ${typhonOpen?`<button type="button" class="ex10-goto" style="left:93%;top:90%" data-ex="mapsel" data-v="typhon" title="Ver as Terras de Typhon">Terras de Typhon ➜</button>`:""}`
-            :`${known("typhon")?`<span class="ex7-maplabel" style="left:86%;top:93%">Cidade de Typhon</span>`:""}
+            :`${known("typhon")?`<span class="ex7-maplabel" style="left:75%;top:95%">Cidade de Typhon</span>`:""}
             <span class="ex7-maplabel big land" style="left:47%;top:97%">Terras de Typhon</span>
             <button type="button" class="ex10-goto back" style="left:2%;top:94%" data-ex="mapsel" data-v="elysius" title="Voltar para Elysius">⬅ Dragons Peak</button>
-            ${["typhon","lethe","neoastra"].map(k=>known(k)?"":`<img class="ex9-fogimg f-${k}" src="assets/explore/fog-${k}.png?v=20261223q1" alt="" draggable="false">`).join("")}`}
+            ${["typhon","lethe","neoastra"].map(k=>known(k)?"":`<img class="ex9-fogimg f-${k}" src="assets/explore/fog-${k}.webp?v=20270101x1" alt="" draggable="false">`).join("")}`}
             <span data-maplife="${mp}"></span>
             ${pins}${pinCard(mp)}
           </div>

@@ -1,0 +1,33 @@
+/* Obra: construções em volume. Recebe uma Vol e devolve peças de arquitetura que aceitam qualquer ângulo */
+const Q=require("./pecas.cjs"),{M,hash,ruido,lim,pont,AZU,QUE}=Q,PI=Math.PI;
+const arco=(y,h,l,cu=1.6)=>y<0||y>h?0:y<h*.55?l:l*Math.sqrt(Math.max(0,1-((y-h*.55)/(h*.45))**cu));
+/* parede de blocos com fileiras de janelas: jan:[{p passo, l largura, z altura do pé, h altura, m luz, f moldura, ac chance acesa}] */
+const parede=(mat,{b=1,bw=15,bh=8,jan=[],fx=[],sd=3,var:vr=.72,hera=0}={})=>(u,w)=>{
+  for(const q of jan){const k=Math.floor(u/q.p),x=u-k*q.p-q.p/2,y=w-q.z;if(y<-2||y>q.h+3)continue;const a=arco(y,q.h,q.l/2,q.cu);if(Math.abs(x)<a){if(q.ac!==undefined&&hash(k,q.z|0,sd)>q.ac)return [M.vidro,y>q.h*.6?4:5];return [q.m||M.janela_luz,(q.l>6&&Math.abs(x)<.55)||(q.h>12&&(y|0)%7===6)?4:y<q.h*.25?2:y<q.h*.7?0:1];}if(Math.abs(x)<arco(y+1,q.h+3,q.l/2+1.6,q.cu)||y<0&&Math.abs(x)<q.l/2+2)return [q.f||mat,y<0?0:x<0?0:3];}
+  for(const [z,g,m] of fx)if(w>=z&&w<z+g)return [m||mat,w>z+g-1.2?0:w<z+1.1?4:2];
+  const r=Math.floor(w/bh),X=u+(r&1)*bw/2+hash(r,7,sd)*3,c=Math.floor(X/bw),lx=X-c*bw,ly=w-r*bh,h=hash(c,r,sd);if(hera&&ruido(u,w,9,sd)*.65+ruido(u,w,3,sd+1)*.35>.5+w*hera)return [M.folha,ruido(u,w,2,sd+2)>.5?2:3];
+  return [mat,lx<1||ly<1?b+1:b+(h>vr?1:h<.12?-1:0)];};
+const telha=(mat,{b=2,tw=6,th=5,sd=3,neve=0,nm=M.neve}={})=>(u,w)=>{const r=Math.floor(w/th),X=u+(r&1)*tw/2,c=Math.floor(X/tw),lx=X-c*tw,ly=w-r*th,h=hash(c,r,sd);if(neve&&ruido(u+50,w,13,sd)>1-neve)return [nm,ruido(u,w,4,sd)>.66?1:0];return [mat,ly<1?b+2:lx<1?b+1:b+(h>.82?1:h<.18?-1:0)];};
+const so=(m,s=1)=>()=>[m,s],piso=(m,a=2,b=3,p=8)=>(u,w)=>[m,(Math.floor(u/p)+Math.floor(w/p))&1?a:b];
+const kit=(v,{par=M.pedra_clara,tel=M.telha,orn=M.ouro,luz=M.janela_luz,c=QUE,neve=0,pb=1}={})=>{const O={arco,parede,telha,so,piso};
+  const wl=(o={})=>parede(o.par||par,{b:o.b??pb,...o}),tl=(o={})=>telha(o.tel||tel,{neve,...o});
+  O.fin=(x,y,z,h=14,m=orn)=>v.torno(x,y,[[1.3,z-3],[2.2,z+h*.35],[.4,z+h]],so(m,1),6);
+  O.cone=(x,y,z,r,alt,o={})=>{const n=o.n||18;v.torno(x,y,o.reto?[[r,z],[0,z+alt]]:[[r,z],[r*.70,z+alt*.22],[r*.32,z+alt*.60],[0,z+alt]],tl(o),n,o.n?{fac:1,a0:o.a0||0}:{});if(o.fin!==0)O.fin(x,y,z+alt-2,Math.max(8,r*.7));};
+  O.torre=(x,y,z,r,h,o={})=>{const n=o.n||18,ex=o.n?{fac:1,a0:o.a0||0}:{};const J=o.jan??[{p:r*2.05,l:Math.max(3,r*.38),z:h*.55,h:Math.max(7,Math.min(r*1.5,h*.3)),m:o.luz||luz}];v.torno(x,y,[[r*1.05,z],[r,z+h*.12],[r,z+h],[r+r*.18,z+h+r*.3],[r+r*.18,z+h+r*.55]],wl({...o,jan:J,fx:[[h+r*.35,Math.max(2,r*.16),o.orn||orn]]}),n,ex);if(o.ameia){for(let k=0;k<Math.round(r*.9);k++)v.em(x,y,0,k*2*PI/Math.round(r*.9),()=>v.caixa(r*1.1,0,z+h+r*.5,4,r*.42,r*.35,so(o.par||par,pb)));v.disco(x,y,z+h+r*.5,r*1.15,piso(o.par||par,2,3,6),n);}if(o.alt!==0)O.cone(x,y,z+h+r*.5,r*1.32,o.alt||r*3.4,o);if(J.length)v.luz([x,y+r,z+h*.66],r*2.2,.42,o.c||c);return z+h;};
+  O.nave=(x,y,z,w,d,h,al,o={})=>{v.caixa(x,y,z,w,d,h,wl(o));const e=o.rosa;const emp=(u,q)=>{const D=d;if(e){const a=Math.hypot(u-D/2,q-al*.30);if(a<D*.16)return a<D*.115?[e,((Math.atan2(q-al*.30,u-D/2)/PI*6+12|0)&1)+(a<2?0:1)]:[o.orn||orn,2];}return wl({...o,jan:[]})(u,q+h);};v.em(x,y,0,PI/2,()=>v.duas(0,0,z+h,d,w,al,tl(o),emp,o.beira??2.5));if(o.jan&&o.jan.length)v.luz([x,y+d/2,z+h*.5],Math.max(w,d)*.6,.35,o.c||c);};
+  O.cupula=(x,y,z,r,m,o={})=>{const P=[],n=12,k=o.k||1;for(let i=0;i<=n;i++){const a=i/n*PI/2;P.push([r*Math.cos(a)*(o.bulbo?1+Math.sin(a*2)*.16:1),z+r*k*Math.sin(a)]);}P[n][0]=.01;v.torno(x,y,P,o.tex||((u,w,i)=>{const q=((u%(r*.52))+r*.52)%(r*.52);return q<1.2?[m,4]:w%(r*.3)<1?[m,3]:[m,2+(hash(u/7|0,w/6|0,5)>.8?1:0)];}),o.n||28);if(o.fin!==0)O.fin(x,y,z+r*k,r*.5);};
+  /* muralha por pontos, com ameias dos dois lados */
+  O.muralha=(P,z,h,g=10,o={})=>{for(let i=0;i<P.length-1;i++){const [x0,y0]=P[i],[x1,y1]=P[i+1],L=Math.hypot(x1-x0,y1-y0),a=Math.atan2(y1-y0,x1-x0);v.em((x0+x1)/2,(y0+y1)/2,0,a,()=>{v.caixa(0,0,z,L+1,g,h,wl(o),piso(o.par||par,2,3,6));const n=Math.max(1,Math.round(L/9));for(let k=0;k<n;k++)for(const s of [-1,1])v.caixa(-L/2+(k+.5)*L/n,s*(g/2-1.5),z+h,5,3,5,so(o.par||par,pb));});}};
+  O.casa=(x,y,z,w,d,h,a,o={})=>v.em(x,y,0,a,()=>{O.nave(0,0,z,w,d,h,o.al||d*.62,{bw:200,bh:100,jan:[{p:11,l:4.5,z:h*.34,h:Math.min(8,h*.42),ac:.75,cu:3}],beira:2,...o});if(o.cham!==0)v.caixa(w*.28,d*.18,z+h,4,4,d*.62+4,so(M.pedra_fria,2));});
+  /* portal com luz dentro */
+  O.portal=(x,y,z,w,d,h,o={})=>{const m=o.m||M.janela_luz,k=o.k||.62;v.caixa(x,y,z,w,d,h,(u,q)=>{const e=Math.abs(u-w/2),hh=h*.80;if(e<arco(q,hh,w*k/2))return [m,m===M.madeira?(u|0)%4===0?4:3:e<w*.12?0:q<hh*.3?2:1];if(e<arco(q,hh+3,w*k/2+2.6))return [o.orn||orn,u<w/2?1:3];return wl({...o,jan:[]})(u,q);},wl(o));if(o.al)v.duas(x,y,z+h,w,d,o.al,tl(o),(u,q)=>{const e=Math.hypot(u-w/2,q-o.al*.32);return e<w*.12?[e<w*.08?luz:orn,1]:wl({...o,jan:[]})(u,q+h);},2);v.luz([x,y+d/2+4,z+h*.35],w*1.3,.7,o.c||c);};
+  O.escada=(x,y,z,w,n,pz,py,m=par)=>{for(let k=0;k<n;k++)v.caixa(x,y+k*py+py/2,z-(k+1)*pz,w+k*1.2,py,pz,so(m,2),so(m,0));};
+  O.col=(x,y,z,r,h,m=par)=>{v.disco(x,y,z+h,r*1.6,so(m,0),12);v.torno(x,y,[[r*1.5,z],[r*1.5,z+3],[r,z+4],[r*.86,z+h-5],[r*1.6,z+h-1],[r*1.6,z+h]],(u,w)=>[m,((u%3)+3)%3<1?2:0],12);};
+  return O;};
+/* montanha: malha polar com esporões, estratos e neve */
+const monte=(v,x,y,z0,R,Hh,{m=M.rocha,m2=0,neve=.55,nm=M.neve,sd=1,lx=1,ly=1,rug=.28,topo=0,p=1.15,nA=44,nT=22,esp=6,gira=-PI/2}={})=>{const P=(s,t)=>{const a=s*2*PI+gira,es=Math.abs(((a/PI/2*esp+sd*.37+ruido(t*40+90,sd*13,14,sd)*.8)%1+1)%1-.5)*2,cx=Math.cos(a),cy=Math.sin(a),n=ruido(cx*60+200,cy*60+t*70+200,24,sd)-.5,n2=ruido(cx*90+300,cy*90+t*160+300,11,sd+3)-.5,q=Math.pow(1-t,p),r=(topo+(R-topo)*q)*(1+rug*(es-.5)*(1-t*.5)+n*.42+n2*.22);return [x+cx*r*lx,y+cy*r*ly,z0+Hh*t+(t>0&&t<1?n2*Hh*.035+(es-.5)*Hh*.05*Math.sin(t*PI):0)];};
+  v.malha(P,nA,nT,(s,t)=>{const u=s*R*5+90,w=t*Hh,q=ruido(u*.8,w*.5,18,sd+5),k=ruido(u,w*.7,6,sd+6);if(neve<1&&t>neve+(q-.5)*.34+(k-.5)*.16)return [nm,k>.66?1:0];const mm=m2&&t>.45+(q-.5)*.5?m2:m,es=((w+q*16)%19+19)%19;return [mm,(es<1.2&&q>.52?3:es<2.3&&q>.52?0:1)+(k>.66?1:k<.3?-1:0)+(q>.64?1:0)];});return P;};
+/* nuvem/copa: cacho de bolas com grão de folha */
+const bola=(v,x,y,z,r,tex,k=1,n=14)=>{const P=[];for(let i=0;i<=8;i++){const a=-PI/2+i/8*PI;P.push([Math.max(.01,r*Math.cos(a)),z+r*k*Math.sin(a)]);}v.torno(x,y,P,tex,n);};
+const prova=(f,w,h,nome="/tmp/env/q.png",bg=[120,160,110])=>{const fs=require("fs"),{RGB}=Q,s=f(),t=s.t,W=t.w,H=t.h,out=Buffer.alloc(W*H*3);for(let i=0;i<W*H;i++)out.set(t.m[i]?RGB[t.m[i]][t.s[i]]:bg,i*3);fs.writeFileSync("/tmp/f.raw",out);require("child_process").execSync(`python3 png.py /tmp/f.raw ${W} ${H} ${nome}`);};
+module.exports={...Q,arco,parede,telha,so,piso,kit,monte,bola,prova};

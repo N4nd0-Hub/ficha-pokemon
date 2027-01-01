@@ -47,7 +47,7 @@ body.ex7-open{overflow:hidden}
 .ex7-mapbody{grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);align-items:start}
 .ex7-map{display:grid;gap:8px}
 .ex7-mapimg{position:relative;border:3px solid #181a24;border-radius:12px;overflow:hidden;box-shadow:0 4px 0 #181a24;background:#24509c;aspect-ratio:240/150}
-.ex7-mapimg img{display:block;width:100%;height:100%;object-fit:cover;user-select:none;image-rendering:pixelated}
+.ex7-mapimg img{display:block;width:100%;height:100%;object-fit:cover;user-select:none}
 .ex7-mapimg::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 40px rgba(0,10,40,.35)}
 .ex7-fog{position:absolute;border-radius:40%;background:radial-gradient(ellipse at center,rgba(60,66,90,.92) 35%,rgba(60,66,90,.7) 58%,transparent 72%);pointer-events:none;z-index:1;animation:ex7-drift 6s ease-in-out infinite alternate}
 @keyframes ex7-drift{to{transform:translateX(6px) scale(1.02)}}

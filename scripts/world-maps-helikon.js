@@ -171,8 +171,8 @@
     b.fill(34,0,5,34,"pave",1).fill(0,24,80,3,"pave",1).blob(37,32,13,5,"slab",.1,1).fill(8,42,64,3,"pave",1).fill(34,34,5,10,"pave",1);
     // píer
     b.fill(35,45,4,20,"bridge",1).fill(26,58,22,3,"bridge",1);// a Grande Concha: Ginásio de Água, numa ilhota no mar
-    b.fill(48,58,4,18,"bridge",1).blob(61,74,12,6,"sand",.25).fill(50,74,6,3,"pave",1).blob(61,75,7,2.6,"slab",.1,1);b.house("grandeconcha",58,73,["ner-ginasio",28,71,"up"]);
-    b.obj("bandeiraN",56,74).obj("bandeiraN",67,74).obj("coral00",53,71).obj("coral11",70,72).obj("coral02",69,77).obj("coral10",55,78).obj("palma0",52,72).obj("palma1",71,75).sign(56,77,["GRANDE CONCHA","Ginásio de Nerona","Líder: Sunny · Tipo Water"]);b.lamps("lampiao",[[47,62],[52,68]]);
+    b.fill(48,58,4,18,"bridge",1).blob(61,74.5,9,4.4,"slab",.05,1).fill(50,74,6,3,"bridge",1);b.house("grandeconcha",58,73,["ner-ginasio",28,71,"up"]);
+    b.obj("bandeiraN",56,74).obj("bandeiraN",67,74).obj("coral00",53,71).obj("coral11",70,72).obj("coral02",69,77).obj("coral10",55,78).obj("rock1",70,70).sign(56,77,["GRANDE CONCHA","Ginásio de Nerona","Líder: Sunny · Tipo Water"]);b.lamps("lampiao",[[47,62],[52,68]]);
     b.obj("barco0",22,62,{}).obj("barco1",30,57,{}).obj("barco1",14,65,{}).obj("barco0",70,62,{});b.act(30,57,say(["O barco balança. O nome na proa é \u201cVolto Já\u201d."]));
     b.house("farol",68,38,["ner-farol",5,8,"up"],3,"pave");
     b.house("centroN",18,21,["ner-centro",6,8,"up"],2,"pave").house("lojaN",44,21,["ner-loja",5,8,"up"],2,"pave").house("casaN0",9,21,["ner-casa-a",5,8,"up"],2,"pave").house("casaN1",3,21,"Fechada.",2,"pave").house("casaN1",26,21,"Fechada.",2,"pave").house("casaN2",52,21,["ner-casa-b",5,8,"up"],2,"pave").house("casaN0",60,21,"Fechada.",2,"pave").house("casaN1",68,21,"Fechada.",2,"pave");
