@@ -587,7 +587,7 @@
   function showGot(L,text="Você achou"){
     if(!L.length)return;const nm=l=>l.money?l.name:`${l.name} ×${l.n}`,best=[...L].sort((a,b)=>"cure".indexOf(b.tier||"c")-"cure".indexOf(a.tier||"c"))[0],im=new Image();if(best.slug)im.src=itemSprite(best.slug);
     const lines=[`${text} ${nm(best)}!${best.tier==="e"?" Que sorte! Achado épico!":best.tier==="r"?" Achado raro!":""}`];const rest=L.filter(l=>l!==best);if(rest.length)lines.push(`E também: ${rest.map(nm).join(", ")}.`);
-    W8().got(best.slug?im:null,lines);
+    W8().got(best.slug?im:null,lines,null,[best,...rest].map(l=>({img:l.slug?itemSprite(l.slug):"",nome:l.money?l.name:l.name,n:l.money?0:l.n,tier:l.tier||"c",money:!!l.money})));
   }
   function foundItem(t,rich=false){
     if(exp()?.world){gain(rich?"chest":t?.k==="water"?"water":"ground",rich?2:1);return;}

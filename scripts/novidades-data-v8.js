@@ -10,6 +10,9 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["novo","Conversas de cara nova","A caixa de conversa muda de moldura em cada região: trepadeira em Sylphora, pedra com musgo em Altamuralha, conchas em Nerona. Quem fala aparece com rosto e nome."],
+      ["melhor","Itens em cartão","O que você acha, ganha ou tira do Pokéstop aparece em cartões, com a quantidade e a cor da raridade."],
+      ["melhor","Falas e velocidade do texto","Na caixa dá para trocar a velocidade do texto e reler as falas anteriores (tecla H). As respostas aceitam as setas do teclado."],
       ["novo","Todas as rotas refeitas","Cada rota foi redesenhada do zero e agora tem pelo menos 100 × 100 quadrados, com trilhas curvas, clareiras e desníveis."],
       ["novo","Matas fechadas e serras de pedra","Árvores enormes, folhagem densa, paredões em camadas e folhas perto da câmera. A luz cai nas clareiras e a mata em volta fica escura."],
       ["novo","Ken, novo personagem","Ken entrou na lista de bonecos, com roupa normal, de frio, de Natal e de banho, e arte própria na abertura das batalhas."],
