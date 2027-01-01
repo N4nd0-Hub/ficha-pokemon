@@ -23,6 +23,7 @@ BLACK = ramp("#565264", "#3a3846", "#2a2834", "#1f1d28", "#121019")
 WHITE = ramp("#ffffff", "#eef0f8", "#c8cde0", "#9aa0bc", "#3c4058")
 GREY = ramp("#b4b9c8", "#8d93a6", "#6b7086", "#4e5268", "#26283a")
 
+BRACO = {}   # cor de pele marcada -> o que vai por cima do braço (faixas, luva) em qualquer pose
 class Fig:
     def __init__(self): self.g = {}
     def add(self, lay, line=True):
@@ -79,6 +80,7 @@ class Lay:
                 x, y = xa + (xb - xa) * i / n, ya + (yb - ya) * i / n
                 a = int(round(x - w / 2))
                 for k in range(w): self.p[(a + k, int(round(y)))] = r[0] if k == 0 and w > 3 else r[2] if k >= w - 1 else r[1]
+        if tuple(r[1]) in BRACO: BRACO[tuple(r[1])](self, pts, w)
         return self
     def streak(self, pts, c):
         """mecha: só pinta onde já existe a camada"""
@@ -1054,6 +1056,92 @@ def sebastian(F, d, f, c, dy, bl):
         T = Lay(h).ell(16.5, 9.4 + dy, 9.6, 7.6, h, y1=8 + dy).spans(9 + dy, [(15, 26)] * 5 + [(17, 26)] * 4 + [(18, 26), (19, 26), (19, 25), (20, 25)], h, 1, 3); fios(T, [(24, 6, 5, 1), (25, 11, 5, 1), (24, 15, 6, 1), (23, 19, 5, 1)]); T.dots([(8, 7 + dy), (7, 8 + dy), (7, 9 + dy)], h[1]).streak([(12, 3 + dy), (18, 5 + dy), (22, 12 + dy)], h[0]).streak([(10, 6 + dy), (17, 8 + dy), (20, 18 + dy)], h[2]); F.add(T)
 
 CH["sebastian"] = dict(fn=sebastian, skin="fair", eye="#7a5440", blush=hx("#d89878"), shirt=COTA, sleeve=COTA, pants=COURO, lower=R_("#6c5850", "#483a38", "#352a2b", "#261e20", "#100c0e"), split=39, shoe=COURO, sole="#1a1416")
+# ---------------------------------------------------------------- Ken (jogador). Linhas no fim da folha, com as tres roupas
+PRATA = R_("#ffffff", "#e6e1e8", "#bdb3c2", "#8f8498", "#4a3d50"); BREU = R_("#5a5662", "#33303a", "#25232b", "#1a181f", "#0d0b10"); RUBI = R_("#e8606a", "#c02836", "#90202e", "#681622", "#2c0810"); FAIXA = R_("#f6f0f2", "#dcd3d8", "#b4a8b2", "#8a7e8a", "#40364a")
+def ken(F, d, f, c, dy, bl):
+    """Ken: cabelo prateado espetado, colete preto de gola alta com chamas vermelhas, peito aberto, faixas nos punhos e saiote rasgado"""
+    h = PRATA; k = BREU; r = RUBI; w = FAIXA; s = SKIN[c["skin"]]; sw = 1 if f == 1 else -1 if f == 2 else 0
+    def pontas(T, pts):   # mechas espetadas: x, y, tamanho, quanto anda em x e em y por ponto
+        for x, y, n, ax, ay in pts:
+            for i in range(n):
+                g = max(1, round((n - i) * 1.15))
+                for q in range(g):
+                    a, b = (q, 0) if abs(ay) > abs(ax) else (0, q)
+                    T.dot(int(round(x + ax * i)) + a, int(round(y + ay * i)) + b + dy, h[0] if q == 0 and i < n - 1 else h[1] if q < g - 1 or g == 1 else h[2])
+    def rasga(rows, y, flip=False, a=1, b=2):   # saiote: preto por fora, a barra rasgada em vermelho
+        L = Lay(k)
+        for i, xs in enumerate(rows):
+            n = len(rows)
+            for (x0, x1) in xs:
+                for x in range(x0, x1 + 1):
+                    v = n - i - ((x * 7 + 3) % 4) // 2
+                    L.dot(x, y + i, r[1] if v <= 2 else r[2] if v <= 3 and x % 3 else k[1] if x - x0 >= a and x1 - x >= b else k[0] if x - x0 < a else k[2])
+        return L
+    def braco(x, q):      # braçadeira, faixa no antebraço e luva sem dedos
+        F.add(Lay(k).flat(x, 27 + dy, x + 3, 27 + dy, k[1]).dot(x, 27 + dy, k[0]), False)
+        L = Lay(w if x < 10 else GREY); R_w = w if x < 10 else GREY
+        L.flat(x, 30 + dy + q, x + 3, 31 + dy + q, R_w[1]).dots([(x + 3, 30 + dy + q), (x + 1, 31 + dy + q), (x + 2, 30 + dy + q)], R_w[2]); F.add(L, False)
+        F.add(Lay(k).flat(x, 32 + dy + q, x + 3, 33 + dy + q, k[1]).flat(x, 32 + dy + q, x + 3, 32 + dy + q, r[1]).dot(x, 33 + dy + q, k[0]), False)
+    def if_braco():
+        if f < 4: braco(6, -sw); braco(22, sw)
+    if d == "d":
+        for A in ([(7, 11), (6, 11), (5, 10), (5, 10), (4, 10), (4, 9), (3, 9), (3, 6), (2, 5), (3, 4)], [(20, 24), (20, 25), (21, 26), (21, 26), (21, 27), (22, 27), (22, 28), (25, 28), (26, 29), (27, 28)]):
+            F.add(rasga([[a] for a in A], 32 + dy + 0))
+        F.add(Lay(r).spans(33 + dy, [(9, 22)] * 5 + [(9, 11)], [r[2], r[3], r[3], r[3], r[4]]))
+        legs_front(F, c, f)
+        F.add(Lay(s).spans(23 + dy, [(12, 19), (10, 21), (10, 21)] + [(10, 21)] * 6, s)); F.add(Lay(s).dots([(15, 25 + dy), (14, 26 + dy), (17, 26 + dy), (15, 28 + dy), (15, 30 + dy), (13, 28 + dy), (18, 28 + dy)], s[2]), False)
+        F.add(Lay(GREY).spans(32 + dy, [(10, 21)], GREY)); F.add(Lay(GREY).dots([(x, 32 + dy) for x in (10, 11, 12, 19, 20, 21)], k[1]).dots([(15, 32 + dy), (16, 32 + dy)], "#eef0f8").dots([(18, 33 + dy), (18, 34 + dy), (19, 35 + dy)], GREY[2]), False)
+        F.add(Lay(k).spans(23 + dy, [(9, 13), (9, 13), (9, 12), (9, 12), (9, 12), (9, 12), (9, 12), (9, 11)], k, 1, 1)); F.add(Lay(k).spans(23 + dy, [(18, 22), (18, 22), (19, 22), (19, 22), (19, 22), (19, 22), (19, 22), (20, 22)], k, 1, 1))
+        F.add(Lay(r).dots([(12, y + dy) for y in range(25, 30)] + [(19, y + dy) for y in range(25, 30)] + [(11, 27 + dy), (11, 29 + dy), (20, 26 + dy), (20, 28 + dy), (21, 29 + dy), (10, 30 + dy), (11, 30 + dy), (21, 30 + dy), (20, 30 + dy), (20, 29 + dy)], r[1]).dots([(12, 25 + dy), (19, 25 + dy)], r[0]), False)
+        arms_front(F, c, dy, f, None, True, 0); if_braco()
+        F.add(Lay(k).spans(20 + dy, [(7, 9), (7, 10), (8, 12), (10, 12)], k, 1, 1).dots([(10, 21 + dy), (11, 22 + dy), (12, 23 + dy), (9, 20 + dy)], r[1])); F.add(Lay(k).spans(20 + dy, [(22, 24), (21, 24), (19, 23), (19, 21)], k, 1, 1).dots([(21, 21 + dy), (20, 22 + dy), (19, 23 + dy), (22, 20 + dy)], r[1]))
+        F.add(Lay(k).flat(13, 23 + dy, 18, 23 + dy, k[2]), False)
+        head_front(F, c, dy, bl, h[3])
+        F.add(Lay(s).dots([(13, 20 + dy), (18, 20 + dy)], s[3]).dots([(14, 21 + dy), (15, 21 + dy), (16, 21 + dy), (17, 21 + dy)], "#ffffff").dot(17, 21 + dy, s[3]), False)
+        T = Lay(h).ell(15.5, 9.4 + dy, 10, 7.4, h, y1=10 + dy).spans(10 + dy, [(5, 8), (5, 8), (5, 7), (5, 7), (5, 7), (6, 7), (6, 7), (6, 6)], h, 1, 1).spans(10 + dy, [(23, 26), (23, 26), (24, 26), (24, 26), (24, 26), (24, 25), (24, 25), (25, 25)], h, 1, 1)
+        pontas(T, [(8, 4, 4, -1, -.3), (6, 8, 4, -1, .15), (6, 13, 4, -.9, .6), (22, 3, 5, 1, -.25), (24, 8, 5, 1, .15), (25, 13, 4, .8, .6), (13, 3, 4, .5, -.8)])
+        bang(T, [(7, 11 + dy, 3), (10, 11 + dy, 4), (13, 11 + dy, 6), (18, 11 + dy, 4), (21, 11 + dy, 3)], h)
+        T.streak([(14, 3 + dy), (11, 8 + dy), (11, 13 + dy)], h[2]).streak([(17, 3 + dy), (19, 8 + dy), (19, 13 + dy)], h[2]).streak([(21, 5 + dy), (24, 11 + dy)], h[2]).streak([(10, 4 + dy), (8, 8 + dy)], h[0]).streak([(15, 5 + dy), (14, 9 + dy)], h[0]); F.add(T)
+    elif d == "u":
+        legs_front(F, c, f); torso_front(F, c, dy, s); arms_front(F, c, dy, f, None, True, 0); if_braco()
+        F.add(Lay(k).spans(23 + dy, [(10, 21), (9, 22)] + [(9, 22)] * 6, k, 1, 3).dots([(x, 30 + dy) for x in range(9, 23)], r[1]).dots([(9, 24 + dy), (9, 25 + dy), (22, 24 + dy), (22, 25 + dy)], r[1]).streak([(15, 25 + dy), (15, 29 + dy)], k[3]))
+        F.add(rasga([[(10, 21)], [(9, 22)], [(8, 23)], [(7, 24)], [(6, 25)], [(6, 25)], [(5, 26)], [(4, 9), (11, 15), (17, 20), (22, 27)], [(3, 7), (12, 14), (18, 19), (24, 28)], [(3, 5), (13, 13), (26, 28)]], 32 + dy))
+        F.add(Lay(GREY).spans(31 + dy, [(10, 21)], GREY).dots([(x, 31 + dy) for x in (12, 16, 20)], k[1]))
+        F.add(Lay(k).spans(20 + dy, [(8, 23), (8, 23), (9, 22), (11, 20)], k, 1, 3).dots([(x, 20 + dy) for x in range(8, 24)], r[1]))
+        T = Lay(h).ell(15.5, 11.6 + dy, 10, 9, h)
+        pontas(T, [(8, 4, 4, -1, -.3), (6, 8, 4, -1, .15), (6, 13, 4, -1, .5), (22, 3, 5, 1, -.25), (24, 8, 5, 1, .15), (25, 13, 4, .9, .5), (15, 3, 4, -.5, -.8), (9, 18, 5, -.3, .9), (13, 19, 5, 0, .9), (18, 18, 5, .3, .9)])
+        for a, b in (((13, 4), (9, 17)), ((16, 4), (15, 20)), ((19, 5), (22, 17))): T.streak([(a[0], a[1] + dy), (b[0], b[1] + dy)], h[2])
+        T.streak([(11, 5 + dy), (8, 11 + dy)], h[0]).streak([(18, 5 + dy), (19, 10 + dy)], h[0]); F.add(T)
+    else:
+        F.add(rasga([[(14, 20)], [(14, 21)], [(15, 22)], [(15, 23)], [(16, 24)], [(16, 25)], [(17, 26)], [(18, 22), (24, 27)], [(19, 21), (25, 28)], [(20, 20), (27, 28)]], 32 + dy))
+        legs_side(F, c, f); torso_side(F, c, dy, s); F.add(Lay(s).dots([(12, 26 + dy), (13, 28 + dy), (12, 30 + dy)], s[2]), False)
+        F.add(Lay(k).spans(32 + dy, [(13, 20), (15, 20), (16, 21), (17, 21)], k, 1, 2).dots([(13, 33 + dy), (15, 34 + dy)], r[1])); F.add(Lay(GREY).spans(32 + dy, [(11, 20)], GREY).dots([(11, 32 + dy), (12, 32 + dy)], "#eef0f8"))
+        F.add(Lay(k).spans(23 + dy, [(13, 19), (14, 20)] + [(14, 20)] * 6, k, 1, 2).dots([(14, y + dy) for y in range(25, 31)] + [(15, 27 + dy), (15, 29 + dy), (16, 30 + dy), (18, 30 + dy), (17, 30 + dy), (19, 30 + dy), (15, 30 + dy)], r[1]))
+        arm_side(F, c, dy, f, None, 0)
+        F.add(Lay(k).spans(20 + dy, [(17, 21), (13, 21), (12, 20), (13, 18)], k, 1, 2).dots([(12, 22 + dy), (13, 21 + dy), (14, 21 + dy), (13, 23 + dy)], r[1]))
+        head_side(F, c, dy, bl, h[3]); F.add(Lay(s).dots([(9, 21 + dy), (10, 21 + dy)], "#ffffff").dot(11, 20 + dy, s[3]), False)
+        T = Lay(h).ell(16, 9.8 + dy, 9.6, 8, h, y1=10 + dy).spans(10 + dy, [(16, 25), (17, 25)] + [(20, 25)] * 5 + [(20, 24), (20, 24), (21, 23)], h, 1, 3)
+        pontas(T, [(9, 4, 4, -1, -.3), (14, 3, 4, .5, -.8), (21, 3, 5, 1, -.25), (24, 7, 5, 1, .15), (24, 12, 5, .9, .45), (22, 16, 5, .6, .8)]); bang(T, [(6, 11 + dy, 4), (9, 11 + dy, 4), (12, 11 + dy, 6)], h)
+        T.streak([(17, 3 + dy), (13, 7 + dy), (12, 13 + dy)], h[2]).streak([(19, 4 + dy), (23, 14 + dy)], h[2]).streak([(12, 4 + dy), (9, 8 + dy)], h[0]); F.add(T)
+def ken_pe(F, x, y, k):   # tenis: risca vermelha
+    F.add(Lay(RUBI).dots([(x, y + 1), (x + 1, y + 2), (x + 2, y + 1)] if k == "f" else [(x - 2, y + 2), (x - 1, y + 1), (x + 2, y + 2)], RUBI[1]), False)
+HAIR["ken"] = ["#4a3d50"]
+SKIN["ken"] = [(a, b, min(255, q + 1)) for a, b, q in SKIN["fair"]]
+def ken_braco(L, pts, w):   # de cima para baixo: braçadeira, faixa, debrum vermelho, luva
+    seg = []; 
+    for (xa, ya), (xb, yb) in zip(pts, pts[1:]):
+        n = max(1, int(max(abs(xb - xa), abs(yb - ya)) * 2)); seg += [(xa + (xb - xa) * i / n, ya + (yb - ya) * i / n) for i in range(n + 1)]
+    N = len(seg) - 1
+    for i, (x, y) in enumerate(seg):
+        u = i / N; q = BREU if .24 <= u < .34 or u >= .8 else FAIXA if .58 <= u < .74 else RUBI if .74 <= u < .8 else None
+        if not q: continue
+        a = int(round(x - w / 2))
+        for k in range(w): L.p[(a + k, int(round(y)))] = q[1] if k < w - 1 else q[2]
+for q in (1, 2): BRACO[tuple(SKIN["ken"][q])] = ken_braco
+CH["ken"] = dict(fn=ken, skin="fair", hand="ken", eye="#d02434", blush=hx("#f0b08c"), shirt=SKIN["fair"], sleeve=SKIN["fair"], pants=BREU, lower=FAIXA, split=38, shoe=BREU, sole="#e4dce2", boot=ken_pe)
+warm("ken", "frio", cut="long", coat=BREU, trim=RUBI, scarf=RUBI, stripe=BREU, hat="muffs", hatc=RUBI, hatd=BREU, glove=BREU, boot=BREU)
+warm("ken", "natal", cut="santa", coat=RUBI, trim=GREY, belt=BREU, fur=1, hat="santa", hatc=RUBI, glove=BREU, boot=BREU, pants=BREU)
+bath("ken", top="nada", coat=BREU, trim=RUBI, pants=BREU, cordao=1, hat="oculos", hatc=RUBI)
 ORDER = list(CH)
 
 def render(cid, d, f):
