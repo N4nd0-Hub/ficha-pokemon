@@ -1265,7 +1265,7 @@
   /* o baú de um é festa de todos: amigos por perto ganham um achado também */
   function shareFind(what){W8().near(14).forEach(o=>W8().tell("find",{m:W8().cur.id,w:what},o.id));}
   const placeName=o=>{const m=W8().maps().includes(o.map)&&W8().map(o.map);return !m?"":known(m.region)?m.name:"um lugar que você ainda não conhece";};
-  const mayGo=o=>{const m=W8().maps().includes(o.map)&&W8().map(o.map);if(!m)return "Não dá para chegar lá.";if(FR?.preso()&&m.region!=="frostrine")return FR.fala();if(!known(m.region)&&!gm.on)return PT()?.isGm()?"Ligue o Modo Mestre (♛) para ir a uma região que você não abriu aqui.":"Você ainda não descobriu essa região.";if(m.fundo&&!knows("dive"))return "É debaixo d'água: você precisa de um Pokémon com Dive.";return true;};
+  const mayGo=o=>{const m=W8().maps().includes(o.map)&&W8().map(o.map);if(!m)return "Não dá para chegar lá.";if(FR?.preso()&&m.region!=="frostrine")return FR.fala();{const k=FR?.veta(o.map);if(k)return k;}if(!known(m.region)&&!gm.on)return PT()?.isGm()?"Ligue o Modo Mestre (♛) para ir a uma região que você não abriu aqui.":"Você ainda não descobriu essa região.";if(m.fundo&&!knows("dive"))return "É debaixo d'água: você precisa de um Pokémon com Dive.";return true;};
   async function goTo(id){const o=(W8().peers||[]).find(q=>q.id===id);if(!o){toast("Seu amigo saiu do mapa.");return;}const k=mayGo(o);if(k!==true){toast(k);return;}ui.wgroup=false;W8().stop();render();ui.busy=true;await window.hhEncFx?.cover("tech");const m=W8().map(o.map);if(m.region!==X().region)goRegion(m.region);const at=[[-1,0,"right"],[1,0,"left"],[0,1,"up"],[0,-1,"down"]].map(([a,b2,d])=>[o.x+a,o.y+b2,d]).find(([x,y])=>{const k=y*m.w+x;return x>=0&&y>=0&&x<m.w&&y<m.h&&m.reachS[k]&&!!m.wet[k]===!!m.wet[o.y*m.w+o.x]&&!m.warps.has(k)&&m.lvl[k]===m.lvl[o.y*m.w+o.x];})||[o.x,o.y,o.dir];await W8().enter(o.map,...at,{now:1});ui.busy=false;await reveal();}
   const pend={},seenG=new Set();let findAt=0;
   /* tudo que dá para dar de presente: Bolsa e Inventário de Viagem */
@@ -1334,7 +1334,7 @@
   const PORY=window.hhPory?.({ui,X,save,render,renderAll:()=>renderAll(),trainer,exp,invItems,itemSprite,catalog:CATALOG,pImg,dexOf,esc,sfx,blocked:()=>HOOKS.blocked()})||null;
   /* Fly e Extreme Speed (viagem-v8.js) */
   const CID=window.hhCidades?.({...LCTX,tipoNome:TYPE_PT,tem:s=>isBag(s)?bagQuantity(s):invItems().filter(i=>i.apiName===s).reduce((a,i)=>a+Number(i.qty||0),0)})||null;
-  const FR=window.hhFrost?.({...LCTX,life:LIFE})||null;PEER.fr=(p,o)=>FR?.peer(p,o);if(window.hhValeria&&GIN)window.hhValeria.premia=()=>GIN.premia("nevasca");
+  const FR=window.hhFrost?.({...LCTX,life:LIFE})||null;PEER.fr=(p,o)=>FR?.peer(p,o);if(window.hhValeria&&GIN)Object.assign(window.hhValeria,{premia:()=>GIN.premia("nevasca"),batalha:()=>GIN.abre("nevasca","imp")});
   const VIAG=window.hhViagem?.({...LCTX,known:r=>known(r)&&(!FR?.preso()||r==="frostrine"),knows,maps:MAPS,mapOf,order:ORDER,px,keepPos})||null;PEER.viaj=(p,o)=>VIAG?.peer(p,o);
   PEER.raid=(p,o)=>LIFE?.peer(p,o);PEER.rob=(p,o)=>LIFE?.robbed(p,o);PEER.help=(p,o)=>LIFE?.help(p,o);
   const HOOKS={

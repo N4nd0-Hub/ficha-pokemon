@@ -30,14 +30,14 @@
     volta:["De novo aqui. Achei que você tinha aprendido.","Na primeira vez eu segurei o peso. Hoje a montanha desce."],
     vence:["Hm. Faz tempo que ninguém me tira do lugar.","Guarde esse barulho na memória. É por você que estão gritando."],venceI:["…Nem uma avalanche. Impressionante.","Você venceu o meu Implacável. Esta areia não vai esquecer o seu nome."],
     perde:["Pedra não tem pressa. Volte quando você também não tiver."],perdeI:["Caiu de pé, pelo menos. Levante e volte."]},
-  /* Frostrine: quem luta é a Froslass, com o corpo e a voz da treinadora dela. A virada, a chefe e o despertar ficam em valeria-v8.js */
+  /* Frostrine: no trono está a Froslass com o rosto da princesa Valeria. A virada, a chefe, o jardim e o despertar ficam em valeria-v8.js */
   nevasca:{n:"Valeria Hiemys",t:"Líder de Frostrine",ty:"Ice",cena:"night",mapa:"frost-trono",ate:42,fixo:42,pre:16800,a:"a",cor:["#7cc4f0","#4a7cb8","#eaf6ff","#1c2748"],
     um:[["abomasnow",42,"Snow Warning","","tank","blizzard,wood-hammer,ice-shard,aurora-veil"],["mismagius",42,"Levitate","","special","shadow-ball,mystical-fire,will-o-wisp,power-gem"],["weavile",42,"Pressure","","speedy","icicle-crash,night-slash,ice-shard,swords-dance"],["dusknoir",42,"Pressure","","tank","shadow-punch,ice-punch,will-o-wisp,shadow-sneak"],["frosmoth",42,"Ice Scales","","special","ice-beam,bug-buzz,quiver-dance,giga-drain"],["mamoswine",42,"Thick Fat","Sitrus Berry","bruiser","icicle-crash,earthquake,ice-shard,knock-off"]],
     imp:[["ninetales-alola",-1,"Snow Warning","Light Clay","speedy","blizzard,moonblast,aurora-veil,encore"],["weavile",0,"Pressure","Life Orb","speedy","triple-axel,knock-off,ice-shard,swords-dance"],["mamoswine",0,"Thick Fat","Choice Band","bruiser","icicle-crash,earthquake,ice-shard,knock-off"],["baxcalibur",0,"Thermal Exchange","Loaded Dice","bruiser","icicle-spear,glaive-rush,earthquake,dragon-dance"],["frosmoth",1,"Ice Scales","Leftovers","special","ice-beam,bug-buzz,quiver-dance,giga-drain"],["froslass-mega",2,"Snow Warning","","speedy","blizzard,shadow-ball,thunderbolt,destiny-bond"]],
-    oi:["Você passou pelos meus quatro. Ninguém tinha chegado tão longe.","Esperei muitos invernos por alguém que subisse até aqui.","Alguém como você machucou quem eu mais amava.","Daqui, ninguém sai."],
-    volta:["Você voltou! Desta vez quem escolhe a batalha sou eu.","Froslass também quer. Do jeito certo, ao meu lado."],
-    vence:["Obrigada por não desistir de nós duas."],venceI:["Fazia tanto tempo que eu não perdia sorrindo.","Volte quando quiser. O castelo não morde mais."],
-    perde:["O gelo guarda tudo. Vai guardar você também."],perdeI:["Boa luta! Descanse um pouco e tente outra vez."]}};
+    oi:["Você veio de fora. Ele também tinha vindo.","O povo daqui sorria para ele, no começo. Sorria muito.","Eu aprendi. Quem sorri também trai.","Daqui, ninguém sai."],
+    volta:["Hoje as flores abriram um pouco mais."],
+    vence:["Obrigada por não levantar a mão para ela."],venceI:["Meu pai teria gostado de você. Ele só ria quando perdia.","Volte quando quiser. Faz bem ouvir barulho de gente outra vez."],
+    perde:["O gelo guarda tudo. Vai guardar você também."],perdeI:["Meu pai dizia que perder aqui era tradição. Tente de novo."]}};
   /* nível-base do Implacável: fica entre a média e o mais forte da Equipe, de 65 a 100 */
   const base=niv=>{const n=niv.map(Number).filter(v=>v>0);if(!n.length)return 65;const m=n.reduce((a,b)=>a+b,0)/n.length;return Math.max(65,Math.min(100,Math.round((m+Math.max(...n))/2)+1));};
   const time=(k,modo,niv)=>{const b=base(niv);return L[k][modo].map(([sp,lv,ab,it,es,mv])=>({sp,ab,it,es,mv:mv.split(","),lv:modo==="um"?lv:Math.max(65,Math.min(100,b+lv))}));};
@@ -123,6 +123,6 @@
     /* pétalas caindo sobre a arena */
     const COR=["#f2606c","#ff9c90","#e4a8f0","#bc78d0","#ffe468","#94d858"];
     function ents(E,q,m){if(m.id==="alta-salao")return catedral(E,q,m);if(m.id==="altamuralha"){fundo();return;}if(q.L)return;if(m.id==="ner-ginasio")return mar(E,q,m);if(m.id!=="syl-ginasio")return;E.push({z:1e6,fn(){const w=m.w*24,h=m.h*24;for(let i=0;i<54;i++){const f=i*1.7,x=((i*173.3+q.t*(9+i%5*4)+Math.sin(q.t*1.3+f)*14)%w+w)%w,y=((i*291.7+q.t*(16+i%4*5))%h+h)%h,g=Math.sin(q.t*3+f)>0;q.px(Math.round(x),Math.round(y),g?3:2,g?2:3,COR[i%6]);q.px(Math.round(x),Math.round(y),1,1,"#fff4e8");}}});}
-    return {talk,premia:k=>fim({k,modo:"um",final:1},[{level:L[k].ate}],{won:true}),modal,click,ents,name:n=>L[n.gin]?.n||"",get aberto(){return !!ui.gin;}};
+    return {talk,abre:(k,modo)=>mod({k,modo}),premia:k=>fim({k,modo:"um",final:1},[{level:L[k].ate}],{won:true}),modal,click,ents,name:n=>L[n.gin]?.n||"",get aberto(){return !!ui.gin;}};
   };
 })(typeof window!=="undefined"?window:globalThis);

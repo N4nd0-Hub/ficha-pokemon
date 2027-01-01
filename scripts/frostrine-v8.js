@@ -24,6 +24,8 @@
     }
     /* as salas mudam de tempos em tempos; o sorteio é o mesmo para todo o grupo */
     function semente(){const s=R.semente();if(s!==window.hhFrostSemente){window.hhFrostSemente=s;W().drop("frost-castelo");W().drop("frost-trono");}VAL?.sinc();}
+    /* amigos podem estar além do que eu já abri: ir até eles não pula a história */
+    const veta=id=>!gm.on&&(id==="frost-trono"&&!R.trono(est())||id==="frost-jardim"&&!est().lider)?"Você ainda não abriu esse caminho.":"";
     const fala=()=>"A névoa não deixa ninguém sair de Frostrine.";
     function onMap(m){
       VAL?.sinc();hud();luz();if(m.region!==REG){const f=c.wst().frost;if(f&&preso()&&m.region!=="chale"){setTimeout(()=>{if(aqui()?.region!==REG&&preso())W().enter(...ENTRADA,"up",{now:1}).then(()=>W().say("",["A névoa trouxe você de volta."]));},60);}else if(f?.preso&&m.region!=="chale")f.preso=0;return;}
@@ -80,10 +82,10 @@
     function pega(m,q){if(!R.colhe(est(),q[0],`${m.id}:${q[1]},${q[2]}`))return;c.save();sfx("coin");hud();toast(q[0]==="lenha"?"+1 lenha":"+1 pano");}
     const fogoEm=(m,x,y)=>fogos().find(q=>q.map===m.id&&(q.x===x&&q.y===y));
     function use(m,x,y,a){
-      if(m.region!==REG)return false;if(a?.t==="guarda"){guardiao(m,a.g);return true;}
+      if(m.region!==REG)return false;if(a?.t==="valeria"){window.hhValeria?.gelo();return true;}if(a?.t==="guarda"){guardiao(m,a.g);return true;}
       const q=no(m,x,y);if(q){pega(m,q);return true;}if(fogoEm(m,x,y)){menu();return true;}return false;
     }
-    const hint=(m,x,y,a)=>m.region!==REG?"":a?.t==="guarda"?"Desafiar":no(m,x,y)?"Pegar":fogoEm(m,x,y)?"Acampamento":"";
+    const hint=(m,x,y,a)=>m.region!==REG?"":a?.t==="guarda"?"Desafiar":a?.t==="valeria"?"Olhar":no(m,x,y)?"Pegar":fogoEm(m,x,y)?"Acampamento":"";
 
     /* ---------- a cada passo ---------- */
     let passos=0,mal=0;
@@ -156,7 +158,7 @@
       if(!q.L){const f=est();if(f.frio>45)E.push({z:2e6,fn(){const k=(f.frio-45)/55,w=g.canvas.width,h=g.canvas.height,n=Math.round(10+k*26);g.globalAlpha=.16+k*.4;for(let i=0;i<w;i+=6){const a=(Math.sin(i*.37)*.5+.5)*n*.7+n*.3;px(q.cam.x+i,q.cam.y,6,a,"#eaf6ff");px(q.cam.x+i,q.cam.y+h-a,6,a,"#eaf6ff");}for(let j=0;j<h;j+=6){const a=(Math.sin(j*.41+2)*.5+.5)*n*.7+n*.3;px(q.cam.x,q.cam.y+j,a,6,"#eaf6ff");px(q.cam.x+w-a,q.cam.y+j,a,6,"#eaf6ff");}g.globalAlpha=1;}});}
     }
     const VAL=window.hhValeriaCria?.({...c,est,cai:(...a)=>cai(...a),R})||null;
-    const self={barra,onMap,tick,use,hint,onStep,ents,ev,cai,peer,menu,ordem,preso,dentro,comeu,fala,nevoa,horda:()=>horda(aqui()),corte:x=>x?.region===REG&&Array.isArray(x.world?.frost?.hip)&&!(gm.on&&gm.life)?R.corte(x.world.frost):0,zera(){c.wst().frost=null;if(c.wst().gin)delete c.wst().gin.nevasca;const r=c.wst().raids||{};for(const k in r)if(/^frost-g/.test(k))delete r[k];est();VAL?.sinc();c.save();hud();},guardas(){const f=est();for(const i of [0,1,2,3])f.g[i]=f.g[i]||Date.now();c.save();if(aqui())onMap(aqui());},_:{gm:()=>gm.on,est,makeHorda,luta,espelho}};
+    const self={veta,barra,onMap,tick,use,hint,onStep,ents,ev,cai,peer,menu,ordem,preso,dentro,comeu,fala,nevoa,horda:()=>horda(aqui()),corte:x=>x?.region===REG&&Array.isArray(x.world?.frost?.hip)&&!(gm.on&&gm.life)?R.corte(x.world.frost):0,zera(){c.wst().frost=null;if(c.wst().gin)delete c.wst().gin.nevasca;const r=c.wst().raids||{};for(const k in r)if(/^frost-g/.test(k))delete r[k];est();VAL?.sinc();c.save();hud();},guardas(){const f=est();for(const i of [0,1,2,3])f.g[i]=f.g[i]||Date.now();c.save();if(aqui())onMap(aqui());},_:{gm:()=>gm.on,est,makeHorda,luta,espelho}};
     window.hhFrost.api=self;return self;
   };
 })();
