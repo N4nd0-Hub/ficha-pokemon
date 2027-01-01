@@ -22,7 +22,7 @@
   el.innerHTML=`<canvas class="w8-cv" tabindex="0" aria-label="Mapa: ande com as setas, Z ou Espaço para falar"></canvas><canvas class="w8-hd" aria-hidden="true" hidden></canvas><i class="w8-frost" aria-hidden="true"></i>
     <div class="w8-place" aria-live="polite" hidden></div><div class="w8-emotes" hidden></div>
     <canvas class="w8-mini" hidden></canvas><div class="w8-hint" aria-live="polite" hidden></div><div class="w8-calls"></div>
-    <div class="w8-dlg" role="dialog" hidden></div>
+    <div class="w8-dlg" role="dialog" hidden></div><div class="w8-cheg" hidden></div>
     <div class="w8-pad"><div class="w8-dpad">${[["up","▲"],["left","◀"],["right","▶"],["down","▼"]].map(([d,c])=>`<button type="button" data-d="${d}" aria-label="${d}">${c}</button>`).join("")}</div><div class="w8-btns"><button type="button" data-b="run" aria-label="Como andar" aria-pressed="false">B</button><button type="button" data-b="act" aria-label="Falar ou pegar">A</button></div></div>
     <i class="w8-moldura" aria-hidden="true" hidden><b></b><b></b><b></b><b></b></i><i class="w8-fade" aria-hidden="true"></i>`;
   const cv=el.querySelector(".w8-cv"),g=cv.getContext("2d"),$=q=>el.querySelector(q),dlg=$(".w8-dlg"),fade=$(".w8-fade"),mini=$(".w8-mini"),place=$(".w8-place");
@@ -91,7 +91,9 @@
     el.dataset.mood=m.mood||"";mold.hidden=!m.moldura;mold.dataset.t=m.moldura||"";el.dataset.kind=m.kind;size();snap();see();
     H.onMap?.(m,P);frame(0);shareSeen(1);
     await ready();draw();fade.className="w8-fade";busy=false;last=0;go();send(true);
-    if(!opt.quiet&&shown!==m.name){shown=m.name;place.textContent=m.name;place.hidden=false;place.classList.remove("show");void place.offsetWidth;place.classList.add("show");clearTimeout(place._t);place._t=setTimeout(()=>place.hidden=true,2600);}
+    const fora=m.kind!=="in"&&m.region!=="chale",card=opt.quiet?null:window.hhChegada.decide(veio,m,H.regiao?.(m.region),Object.values(HOME).includes(m.id)||m.id==="helikon");if(fora){veio.reg=m.region;veio.fora=m.id;}
+    if(card){shown=m.name;place.hidden=true;CH.mostra({...card,presos:card.tipo==="gelo"&&!!H.presos?.()});}
+    else if(!opt.quiet&&shown!==m.name){shown=m.name;CH.acaba();place.textContent=m.name;place.hidden=false;place.classList.remove("show");void place.offsetWidth;place.classList.add("show");clearTimeout(place._t);place._t=setTimeout(()=>place.hidden=true,2600);}
     return true;
   }
   function size(){const r=el.getBoundingClientRect();if(!r.width||!r.height)return;const dpr=Math.min(3,window.devicePixelRatio||1),W=r.width*dpr,Hh=r.height*dpr;Z=Math.max(1,Math.round(Math.min(W/(r.width<560?300:620),Hh/(r.width<560?320:350))));if(m?.kind==="in"&&m.w*T<W/Z*.62&&m.h*T<Hh/Z*.72)Z++;vw=Math.ceil(W/Z);vh=Math.ceil(Hh/Z);if(!hdAt&&(cv.width!==vw||cv.height!==vh)){cv.width=lc.width=vw;cv.height=lc.height=vh;g.imageSmoothingEnabled=false;}cv.style.width=vw*Z/dpr+"px";cv.style.height=vh*Z/dpr+"px";{const k=Math.min(1,Math.sqrt((r.width<700?1.5e6:2.6e6)/(W*Hh)))*hdEsc;hdQ=k;const a=Math.round(W*k),b=Math.round(Hh*k);if(hc.width!==a||hc.height!==b){hc.width=a;hc.height=b;}}}
@@ -110,7 +112,7 @@
 
   /* ---------- andar ---------- */
   const keys=[];let path=null,goal=null,holdRun=false,padRun=false,bump=0;
-  const paused=()=>busy||!dlg.hidden||!!H.blocked?.();
+  const paused=()=>busy||!dlg.hidden||CH.cena||!!H.blocked?.();
   const others=new Map();
   function npcAt(x,y){return walkers.find(n=>visibleNpc(n)&&((n.x===x&&n.y===y)||(n.mv&&n.mv.x===x&&n.mv.y===y)));}
   /* ---------- rodas: patins e bicicleta. Só ao ar livre, em cavernas também; dentro de casa e na água o treinador fica a pé ---------- */
@@ -347,6 +349,7 @@
   function spawn(n){const w=walker({look:null,...n},walkers.length+7);w.tmp=1;walkers.push(w);return w;}
   function leave1(n){walkers=walkers.filter(q=>q!==n);go();}
   /* ---------- conversa: a caixa em si é de dialogo-v8.js ---------- */
+  const CH=window.hhChegada.monta($(".w8-cheg"),{lite}),veio={reg:"",fora:""};   // letreiros de cidade e região: chegada-v8.js
   const DG=window.hhDialogo.monta(dlg,{lite,sfx,voz(f){try{window.hhClassicSfx?.voz?.(f);}catch(e){}},ativo:d=>D===d,segura:()=>hold,
     /* rosto de frente, 32 × 48: morador da folha, ou a arte de treinador */
     retrato(q,pisca){if(q.look){const c=TS()?.canvas(q.look,"down",pisca?3:0);if(!c)return null;const o=retratoDe(c);return [o,0,0];}const r=NPC.indexOf(q.id);return r<0||!npcs.naturalWidth?null:[npcs,pisca?96:0,r*48];}});
@@ -358,6 +361,7 @@
   function dono(name){if(!name)return null;const nm=n=>n.tr?.name===name||H.npcName?.(n)===name;if(falando&&walkers.includes(falando)&&nm(falando))return falando;const w=walkers.find(nm);if(w)return w;const o=[...others.values()].find(q=>q.name===name);if(o)return {look:o.look,id:o.id||name};return falando&&walkers.includes(falando)&&Math.abs(falando.x-P.x)+Math.abs(falando.y-P.y)<3?falando:null;}
   const sem=s=>[...String(s||"")].reduce((a,c)=>(a*31+c.charCodeAt(0))%997,7);
   function say(name,lines,cb,opts,ex={}){
+    if(CH.cena){CH.depois(()=>say(name,lines,cb,opts,ex));return;}   // espera a cena de chegada acabar
     const w=ex.quem||dono(name),q=!w?null:walkers.includes(w)?w.skin?{look:w.skin}:{id:w.id}:/* em morador, look é para onde ele olha; só em jogador é a aparência */w.look?{look:w.look}:{id:w.id},k=sem(name||w?.id);if(!name&&!ex.quem)falando=null;
     D={name,lines:[].concat(lines),i:0,n:0,cb,opts};keys.length=0;path=null;
     DG.abre(D,{tema:window.hhDialogo.temaDe(m),tipo:ex.tipo,quem:q,rotulo:q?.id&&!name?rotulo(w):"",semente:k%7,voz:q?(/menino|crianca/.test(q.id||"")?720:/anciao|ferreiro|guarda|coveiro|minerador|montanhista/.test(q.id||"")?250:380)+k%90:0,itens:ex.itens});go();}
@@ -716,7 +720,7 @@
     /* arte do morador e das peças do mapa em forma de imagem, para as telas fora do mapa */
     npcs:()=>NPC,npcArt(id,dir="down"){const i=NPC.indexOf(id);if(i<0||!npcs.naturalWidth)return "";const c=document.createElement("canvas");c.width=32;c.height=48;c.getContext("2d").drawImage(npcs,({down:0,left:4,up:8})[dir]*32,i*48,32,48,0,0,32,48);return c.toDataURL();},
     art(n){const a=A[n],[f,sy]=a?folhaDe(a):[];if(!a||!f.naturalWidth)return "";const c=document.createElement("canvas");c.width=a[2];c.height=a[3];c.getContext("2d").drawImage(f,a[0],sy,a[2],a[3],0,0,a[2],a[3]);return c.toDataURL();},
-    enter,say,map:id=>getMap(id),maps:()=>Object.keys(DEF).filter(k=>!k.startsWith("sitio")),get pos(){return m?{map:m.id,x:P.x,y:P.y,face:P.dir}:null;},get cur(){return m;},get tela(){if(hdAt&&hd){const k=cv.clientWidth/hd.cam.vw,q=hd.proj(P.px+12,P.py+21,hd.altura(m).em(P.px+12,P.py+19),23);return {x:q[0]*k,y:q[1]*k,z:k/q[2]};}const z=cv.clientWidth/vw;return {x:(P.px+12-cam.x)*z,y:(P.py-2-cam.y)*z,z};},get pxy(){return {x:P.px,y:P.py};},get moving(){return !!P.mv;},
+    enter,say,letreiro:CH,map:id=>getMap(id),maps:()=>Object.keys(DEF).filter(k=>!k.startsWith("sitio")),get pos(){return m?{map:m.id,x:P.x,y:P.y,face:P.dir}:null;},get cur(){return m;},get tela(){if(hdAt&&hd){const k=cv.clientWidth/hd.cam.vw,q=hd.proj(P.px+12,P.py+21,hd.altura(m).em(P.px+12,P.py+19),23);return {x:q[0]*k,y:q[1]*k,z:k/q[2]};}const z=cv.clientWidth/vw;return {x:(P.px+12-cam.x)*z,y:(P.py-2-cam.y)*z,z};},get pxy(){return {x:P.px,y:P.py};},get moving(){return !!P.mv;},
     mount(slot){load();slot.replaceWith(el);size();if(m){snap();draw();}go();connect();},focus(){cv.focus({preventScroll:true});},alert(s=.9){P.alert=t+s;draw();},stop(){keys.length=0;path=null;goal=null;P.fol="";},
     connect,vanish(){cast("bye",{});},show(){send(true);},get online(){return !!ch&&ch!=="…";},
     toggleRun,modo,andar,viagem,pousado,mon,montaria,prepara,artePub,modoNome:()=>MODOS.find(q=>q[0]===modo())[1],get running(){return padRun||!!P.wv;},spin,toggleMini,miniOn:()=>!mini.hidden,emotes(tab){epOpen(tab?true:EP.hidden,tab);},gesto,surf,fish,got,rest,roteiro,call,tell,chat,emote,stand(){stand();},follow1(id){P.fol=id;P.ft=0;go();},get surfing(){return !!P.surf;},get following(){return P.fol;},near:(n=14)=>[...others.values()].filter(o=>o.map===m?.id&&Math.abs(o.x-P.x)+Math.abs(o.y-P.y)<=n),redraw(){if(m)draw();},vista(v){if(v){drawHD.sujo=0;try{localStorage.setItem("hh-vista",v);}catch(e){}hdErro=false;hdEsc=1;if(m){size();draw();}}const q=hdQuer();return hdErro||q==="2d"||lite()&&q!=="3d!"||!root3()?"2d":"3d";},

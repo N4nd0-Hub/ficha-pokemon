@@ -24,6 +24,20 @@
   const SOUND_KEY="hh_classic_sound";
   let soundOn=store.get(SOUND_KEY,"on")!=="off";
   let audio=null;
+  /* vento: chiado filtrado que cresce e some */
+  function sopro(ms,{f=500,g=.05}={}){
+    if(!soundOn)return;
+    try{
+      audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+      if(audio.state==="suspended")audio.resume();
+      const t=audio.currentTime,d=ms/1000,buf=audio.createBuffer(1,Math.ceil(audio.sampleRate*Math.min(2,d)),audio.sampleRate),a=buf.getChannelData(0);
+      for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
+      const src=audio.createBufferSource(),fil=audio.createBiquadFilter(),vol=audio.createGain();
+      src.buffer=buf;src.loop=true;fil.type="bandpass";fil.Q.value=1.4;fil.frequency.setValueAtTime(f,t);fil.frequency.linearRampToValueAtTime(f*1.9,t+d*.55);fil.frequency.linearRampToValueAtTime(f*.7,t+d);
+      vol.gain.setValueAtTime(.0001,t);vol.gain.linearRampToValueAtTime(g,t+d*.35);vol.gain.linearRampToValueAtTime(.0001,t+d);
+      src.connect(fil).connect(vol).connect(audio.destination);src.start(t);src.stop(t+d+.02);
+    }catch(e){}
+  }
   function tone(freq,ms,{type="square",gain=.03,at=0}={}){
     if(!soundOn)return;
     try{
@@ -44,6 +58,8 @@
     cancel(){tone(660,50);tone(440,70,{at:55})},
     type(){tone(1900,10,{gain:.012})},
     voz(f){tone(f,38,{gain:.011,type:"triangle"})},
+    nota:tone,
+    sopro,
     error(){tone(200,120,{type:"sawtooth",gain:.025})}
   };
   /* o painel de som (musica-v8.js) lê e troca daqui */
