@@ -1226,3 +1226,10 @@ body:is(.ar7-open,.ex7-open,.st8-open)>.cl-cursor{display:none!important}
   .ar7-field.horda :is(.ar7-mon,.ar7-sub).foe.s2{right:24%;top:29%;width:25%;height:22%}.ar7-field.horda :is(.ar7-mon,.ar7-sub).foe.s3{right:1%;top:24%;width:25%;height:22%}
   .ar7-field.horda .ar7-chips{top:calc(1.5% + 78px)}
 }
+
+/* Shiny: estrela na placa e brilhos em volta do Pokémon, tudo em pixel */
+.ar7-shiny{--e:linear-gradient(#ffd84c,#ffd84c);display:inline-block;flex:none;width:12px;height:12px;margin-left:6px;vertical-align:-1px;background:linear-gradient(#fff,#fff) 4px 4px/4px 4px no-repeat,var(--e) 4px 0/4px 12px no-repeat,var(--e) 0 4px/12px 4px no-repeat;filter:drop-shadow(0 0 0 #7a4c10) drop-shadow(1px 1px 0 #7a4c10)}
+.ar7-brilho{position:absolute;inset:0;pointer-events:none;text-decoration:none}.ar7-brilho s{position:absolute;width:20px;height:20px;opacity:0;background:linear-gradient(#fff,#fff) 8px 0/4px 20px no-repeat,linear-gradient(#fff,#fff) 0 8px/20px 4px no-repeat,linear-gradient(#ffe894,#ffe894) 4px 4px/12px 12px no-repeat;animation:ar7sh 4.5s steps(1,end) infinite}
+.ar7-brilho s:nth-child(1){left:8%;top:20%}.ar7-brilho s:nth-child(2){left:80%;top:8%;animation-delay:.18s}.ar7-brilho s:nth-child(3){left:46%;top:-4%;animation-delay:.36s}.ar7-brilho s:nth-child(4){left:90%;top:56%;animation-delay:.54s}.ar7-brilho s:nth-child(5){left:18%;top:70%;animation-delay:.72s}
+@keyframes ar7sh{0%{opacity:1;transform:scale(.4)}3%{transform:scale(1)}7%{transform:scale(.6)}10%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.ar7-brilho s{animation:none}}

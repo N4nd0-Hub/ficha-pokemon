@@ -809,7 +809,7 @@
   let OFI=null;const chave=n=>String(n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/['’.]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
   function oficial(n){if(!OFI)OFI=new Set(NOMES.split("|"));return OFI.has(chave(n).replace(/^z-/,""));}
   /* nome com regra pronta no motor: o texto não muda a luta */
-  function pronta(tipo,nome){const R=RULES(),k=R.canon(nome);if(!String(nome||"").trim())return false;return tipo==="golpe"?oficial(nome)||/^(grease kick|mind partition|steadfast guard|aerial tag|sky gallop|royal command|aurora veil|royal decree|magical terrain|tectonic ruin|biorelay|high noon burst|mossy barrier|echo resonance|tectonic shell|calm current|aqua shuriken final form|sweet contempt|tyrant stinger)$/.test(k):!!(R.propria?.(k)||(node?require("./arena-habilidades-v8.js"):root.hhHabilidades)?.nomes?.().has(k));}
+  function pronta(tipo,nome){const R=RULES(),k=R.canon(nome);if(!String(nome||"").trim())return false;return tipo==="golpe"?oficial(nome)||/^(grease kick|mind partition|steadfast guard|aerial tag|sky gallop|royal command|aurora veil|royal decree|magical terrain|tectonic ruin|biorelay|high noon burst|mossy barrier|echo resonance|tectonic shell|calm current|aqua shuriken final form|sweet contempt|tyrant stinger|caustic avalanche)$/.test(k):!!(R.propria?.(k)||(node?require("./arena-habilidades-v8.js"):root.hhHabilidades)?.nomes?.().has(k));}
   const cache=new Map();
   /* o Mestre escreve o nome da forma no lugar de "usuário": "os moves físicos de Mega Tinkaton…" */
   const MEGA=/\b(?:([Dd])([eoa]) |([OoAa]) )?Mega (?!Punch|Kick|Drain|Horn|Launcher|Stone|Sol\b|Evol|Forma|Pokemon|Pokémon)[A-ZÀ-Ý][\wÀ-ÿ'-]*(?: [XYZ]\b)?/g;

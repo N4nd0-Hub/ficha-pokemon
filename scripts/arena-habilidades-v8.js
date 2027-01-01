@@ -232,6 +232,9 @@
       "aerial momentum":{},
       // Sundella: nada a prende nem atrapalha a entrada (cercado, preso e webbed, no motor); quem entra depois recebe os estágios guardados
       "sweet escape":{semTeia:true},
+      /* ---- trono de Frostrine ---- */
+      // Enormash: a cada começo de turno na neve, +1 Defense (até +3) e +25% de peso; o peso fica até o fim da batalha
+      "snow pack":{comeco:h=>{if(!h.clima("snow","hail")||h.a.fainted)return;h.a.nevePeso=(h.a.nevePeso||0)+1;h.say("ficou mais pesado com a neve!");if(stageTotal(h.a,"def")<3)h.eu("def",1,{cap:3});}},
       /* ---- time do Sunny ---- */
       // Superbeon: Water e Flying contam como os dois tipos (tipo2, nas regras); com Rain ou Tailwind do time, +1 dado e Speed ×1,2
       "skycurrent flow":{entra:h=>h.say(),atk:(h,c)=>{if(/^(Water|Flying)$/.test(c.tipo)&&corrente(h))c.q(1);},stat:(h,k)=>k==="spe"&&corrente(h)?1.2:1},
