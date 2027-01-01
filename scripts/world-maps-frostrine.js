@@ -64,7 +64,7 @@
     b.row("fmuro",0,147,132,x=>(x>=61&&x<=70)||(x*7%23<6)).obj("fportao",62,147);for(const x of [16,40,86,112])b.obj("ftorre",x,148);for(const x of [22,34,48,80,98,120])if(!b.m.solid[b.K(x,146)])b.obj(x%4?"escombro2":"srock1",x,146);
     // passo do norte, para Aelora
     b.fill(124,0,4,66,"frost",1);b.each(122,0,8,44,i=>{b.m.lvl[i]=1;});b.path([[125,58],[104,58]],3,"frost");
-    b.warp(124,0,4,1,"ael-escarpas",37,84,"up",{need:"aelora",same:1,vala:1});
+    b.warp(124,0,4,1,"ael-escarpas",54,119,"up",{need:"aelora",same:1,vala:1});
     b.warp(63,155,7,1,"frost-encostas",58,2,"down",{same:1}).warp(0,108,1,4,"frost-floresta",117,56,"left",{same:1}).warp(131,112,1,4,"frost-lago",2,53,"right",{same:1});
     b.sign(60,151,["FROSTRINE","Volte antes de anoitecer. Se já anoiteceu, não corra."],"fplaca").sign(59,71,"Norte: Castelo. A placa foi virada ao contrário.","fplaca").sign(8,107,"Oeste: Floresta Gélida","fplaca").sign(122,111,"Leste: Lago Congelado","fplaca");
     // a mata morta aperta a cidade
@@ -91,7 +91,7 @@
     b.obj("congelado0",43,66).act(43,66,{t:"say",say:["Um Convidado. As roupas não são de lugar nenhum que você conheça."]}).obj("fcarroca",28,72).obj("ossos",31,73).obj("fbarril",30,72).obj("corvo0",29,71,{ghost:1,crow:1}).obj("congelado2",34,26).act(34,26,{t:"say",say:["A mão dele aponta para o sul. Para longe daqui."]}).obj("fbandeira",35,20).obj("fbandeira",41,20).obj("flampiao",35,48).obj("flampiao",42,48).obj("flampiao",35,26).obj("flampiao",42,26);
     b.scatter([...PINES,...DARK],0,0,76,88,{dx:2,dy:2,p:.7,test:(x,y)=>x<6||x>69||y<8||y>80}).scatter([...PINES,"dead1","srock1","srock2"],6,8,64,72,{dx:4,dy:3,p:.34}).scatter(["ice0","srock0","sbush","fstal"],6,8,64,72,{dx:4,dy:3,p:.22}).scatter(["pico0","pico1"],6,8,64,72,{dx:10,dy:8,p:.5}).scatter(["iceberg0","cristalao1","cristalao0"],6,8,64,72,{dx:9,dy:8,p:.42});
     b.sign(41,80,["Sul: Vale dos Ventos","Norte: Frostrine","Alguém apagou o resto com gelo."],"fplaca").sign(41,12,["FROSTRINE ADIANTE"],"fplaca");
-    b.barra("sul");b.warp(37,87,3,1,"alta-vale",35,1,"down",{same:1,vala:1}).warp(37,0,3,1,"frostrine",64,153,"up",{same:1});
+    b.barra("sul");b.warp(37,87,3,1,"alta-vale",55,1,"down",{same:1,vala:1}).warp(37,0,3,1,"frostrine",64,153,"up",{same:1});
     b.npc("encapuzado",42,78,["Eu quis ir embora naquela noite. A névoa me trouxe de volta.","Ela traz todo mundo de volta."],{ghost:1}).npc("caseiro",32,46,["Antes, esta estrada vivia cheia. Gente de outros mundos, todo festival.","Os Convidados, como a gente chamava. Diziam que era Arceus quem convidava."],{ghost:1});
     return b.done();
   };
@@ -124,7 +124,7 @@
     b.path([[0,35],[14,35]],3,"frost").path([[8,35],[10,18],[26,10],[44,10],[62,12],[73,20],[75,36],[72,50],[58,59],[36,60],[16,54],[9,38]],2,"frost");
     // ilhas de neve: param quem escorrega
     for(const [x,y,rx,ry] of [[26,30,3.5,2.6],[38,22,4,2.6],[52,28,3.4,2.6],[60,40,4,3],[44,42,5,3.6],[30,48,3.6,2.6],[50,52,3.4,2.2],[64,26,2.6,2]])b.blob(x,y,rx,ry,"snow",.35);
-    b.blob(20,42,3,2,"water",.4).blob(56,46,2.6,1.8,"water",.4).blob(34,34,2.6,1.6,"water",.4).dive(33,33,"frost-fundo",46,8);
+    b.blob(20,42,3,2,"water",.4).blob(56,46,2.6,1.8,"water",.4).blob(34,34,2.6,1.6,"water",.4).dive(33,33,"frost-fundo",62,8);
     b.tall("ts",16,22,4,4).tall("ts",30,12,6,2.4).tall("ts",56,10,6,2.4).tall("ts",73,29,3,5).tall("ts",70,52,5,4).tall("ts",46,60,6,2.4).tall("ts",22,57,6,2.4).tall("ts",10,46,4,4).tall("ts",44,41,3.4,2).tall("ts",60,40,2.6,2);
     b.m.boss=[44,43];b.obj("iceberg2",38,39).obj("iceberg0",48,41).obj("ninho",60,38).act(60,38,{t:"nest"}).obj("bau",52,27).act(52,27,{t:"chest"});
     b.obj("fcarroca",38,21).obj("congelado0",30,47).act(30,47,{t:"say",say:["Ele patinava. Dá para ver pelo sorriso."]}).obj("congelado2",27,29).act(27,29,{t:"say",say:["Debaixo do gelo, uma sombra enorme passa bem devagar."]}).obj("ossos",50,51).obj("fbarril",13,33).obj("fcaixa",12,33);

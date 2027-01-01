@@ -1375,7 +1375,8 @@
     follow(){const p=teamState().find(x=>!x.fainted)?.p;if(!p)return null;const id=dexOf(p);const S="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/",own=pImg(p),alt=/mega|gmax|alola|galar|hisui|paldea/i.test(p.name||"");
       const u=[];if(id&&!alt){if(id<=807)u.push(`${S}versions/generation-vii/icons/${id}.png`);if(id<=905)u.push(`${S}versions/generation-viii/icons/${id}.png`);u.push(`${S}${p.shiny?"shiny/":""}${id}.png`);}if(own)u.push(own);return u.length?{key:`${p.id}|${id}|${own.slice(-40)}`,urls:u,id:alt?0:id,shiny:!!p.shiny,vira:!!window.hhBicho?.virado(p.name,p.speciesName,p.apiData?.speciesName)}:null;},
     onMap(m){if(m.region!==X().region)goRegion(m.region);const e=wexp(m);if(m.area)e.log=[{t:`Você entrou em ${m.name}.`,c:"info"}];e.boss=null;keepPos(true);loadBoss(m);W8().follow();paintWorld();LIFE?.onMap(m);PORY?.onMap();MIS?.le();CID?.onMap(m);FR?.onMap(m);},
-    seen:m=>{const w=wst();return w.seen[m.id]=w.seen[m.id]||{};},
+    /* mapa que mudou de tamanho: a névoa recomeça */
+    seen:m=>{const w=wst();if(m.lume){const t=m.w+"x"+m.h;w.tam=w.tam||{};if(w.tam[m.id]!==t){w.tam[m.id]=t;w.seen[m.id]={};}}return w.seen[m.id]=w.seen[m.id]||{};},
     onSeen(m,p){paintWorld();const k=`${m.region}:${m.area}`,w=wst();if(p>=.7&&m.boss&&BOSSES[m.region]?.[m.area]&&!w.woke[k]&&!bossAsleep({region:m.region,area:m.area})){w.woke[k]=1;save();sfx("encounter");W8().say("",[`O chão tremeu… O chefe de ${m.name} acordou!`]);}},
     boss(m){const k=`${m.region}:${m.area}`;if(!m.boss||!wst().woke[k]||bossAsleep({region:m.region,area:m.area}))return null;return bosses[k]||{};},
     async fightBoss(m){const e=exp(),b=BOSSES[m.region][m.area];W8().stop();e.boss={species:b,done:false};await bossEncounter({k:"rock"});},
