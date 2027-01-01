@@ -358,7 +358,7 @@
   function dono(name){if(!name)return null;const nm=n=>n.tr?.name===name||H.npcName?.(n)===name;if(falando&&walkers.includes(falando)&&nm(falando))return falando;const w=walkers.find(nm);if(w)return w;const o=[...others.values()].find(q=>q.name===name);if(o)return {look:o.look,id:o.id||name};return falando&&walkers.includes(falando)&&Math.abs(falando.x-P.x)+Math.abs(falando.y-P.y)<3?falando:null;}
   const sem=s=>[...String(s||"")].reduce((a,c)=>(a*31+c.charCodeAt(0))%997,7);
   function say(name,lines,cb,opts,ex={}){
-    const w=ex.quem||dono(name),q=!w?null:w.skin||w.look?{look:w.skin||w.look}:{id:w.id},k=sem(name||w?.id);if(!name&&!ex.quem)falando=null;
+    const w=ex.quem||dono(name),q=!w?null:walkers.includes(w)?w.skin?{look:w.skin}:{id:w.id}:/* em morador, look é para onde ele olha; só em jogador é a aparência */w.look?{look:w.look}:{id:w.id},k=sem(name||w?.id);if(!name&&!ex.quem)falando=null;
     D={name,lines:[].concat(lines),i:0,n:0,cb,opts};keys.length=0;path=null;
     DG.abre(D,{tema:window.hhDialogo.temaDe(m),tipo:ex.tipo,quem:q,rotulo:q?.id&&!name?rotulo(w):"",semente:k%7,voz:q?(/menino|crianca/.test(q.id||"")?720:/anciao|ferreiro|guarda|coveiro|minerador|montanhista/.test(q.id||"")?250:380)+k%90:0,itens:ex.itens});go();}
   function nextLine(){if(!D)return;const r=DG.avanca(D);if(!r)return;if(r.passa){D.i++;DG.linha(D);return;}closeDlg(r.resp);}
