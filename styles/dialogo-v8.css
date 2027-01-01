@@ -2,6 +2,8 @@
 .w8-dlg.dg{--u:3px;box-sizing:border-box;width:min(860px,calc(100% - 44px));min-height:calc(var(--u)*42);bottom:30px;padding:calc(var(--u)*10) calc(var(--u)*14) calc(var(--u)*9) calc(var(--u)*12);border:0;border-radius:0;background:none;box-shadow:none;color:var(--tx)}
 .w8-dlg.dg.abre{animation:dgAbre .2s steps(4)}@keyframes dgAbre{0%{transform:translateX(-50%) translateY(18px) scaleY(.5);opacity:0}100%{transform:translateX(-50%);opacity:1}}
 .w8-dlg.dg .dg-bg{max-width:none;max-height:none}
+/* fechada é fechada: aviso e placa usam grid, que passava por cima do hidden e deixava a caixa na tela */
+.w8-dlg.dg[hidden],.w8-dlg.dg [hidden],.dg-log[hidden]{display:none!important}
 .dg-bg{position:absolute;image-rendering:pixelated;pointer-events:none;z-index:-1}.w8-dlg.dg{isolation:isolate}
 .dg-foco{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(120% 92% at 50% 40%,transparent 46%,rgba(8,6,20,.5) 100%)}.dg-foco.on{opacity:1}
 .w8-dlg.dg.com-rosto{padding-left:calc(var(--u)*53)}
