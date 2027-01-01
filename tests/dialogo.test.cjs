@@ -6,3 +6,4 @@ test("conversa: item, dinheiro, número e citação ganham destaque e o texto n�
 });
 test("conversa: toda região tem moldura completa",()=>{for(const k of [...Object.values(D.REG),"madeira"]){const t=D.T[k];assert.ok(t,k);assert.equal(t.m.length,5);assert.equal(t.p.length,3);assert.equal(t.n.length,3);for(const c of [...t.m,...t.p,...t.n,t.tx,t.a])assert.match(c,/^#[0-9a-f]{6}$/i,k+" "+c);}assert.equal(D.temaDe({region:"chale"}),"madeira");});
 test("conversa: o humor do rosto sai da pontuação",()=>{assert.equal(D.humor("Sério?"),"duvida");assert.equal(D.humor("Cuidado!"),"viva");assert.equal(D.humor("Sei lá…"),"pensa");assert.equal(D.humor("Tá."),"");});
+test("conversa: fechar esconde a caixa em todos os formatos",()=>{const css=require("node:fs").readFileSync(require("node:path").join(__dirname,"../styles/dialogo-v8.css"),"utf8");assert.match(css,/\.w8-dlg\.dg\[hidden\][^{}]*\{display:none!important\}/);});
