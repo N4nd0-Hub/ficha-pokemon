@@ -92,6 +92,7 @@
 "flake": ".......aa.......|......apDa......|...a.appDpa.a...|..aGa.apDa.aGa..|...aGaapDaaGa...|..a.aGapDaGa.a..|.apaaaGpDGaaapa.|appppppddppppppa|aDDDDDDddDDDDDDa|.apaaaGpDGaaapa.|..a.aGapDaGa.a..|...aGaapDaaGa...|..aGa.apDa.aGa..|...a.appDpa.a...|......apDa......|.......aa.......",
 "leaf": "................|................|.w..............|..w..aaaa.......|...wwrr))aaa....|....azrr))))a...|....aszrr)))a...|....asszrr))a...|.....asszrr))a..|.....assszrr)a..|.....asssszrra..|......aaasszra..|.........aaaa...|................|................|................",
 "coin": "......aaaa......|....aabbbbaa....|...abbbbbbbba...|..abbccccccbca..|.abbcb222bbbcca.|.abcbb2bb2bbbca.|abbcbb2bb2bbbcca|abbcb2222bbbbcca|abbcbb2bbbbbbcca|abbcb2222bbbbcca|.abcbb2bbbbbbca.|.abbbb2bbbbbcca.|..accbbbbbbcca..|...acccccccca...|....aaccccaa....|......aaaa......",
+"vista": "................|.......aa.......|.....aappaa.....|...aappppppaa...|.aappppppppppaa.|.aaappppppppaaa.|.aDDaappppaaqqa.|.aDDDDaaaaqqqqa.|.aDDDDDaaqqqqqa.|.aDDDDDaaqqqqqa.|.aDDDDDaaqqqqqa.|.aaDDDDaaqqqqaa.|...aaDDaaqqaa...|.....aaaaaa.....|.......aa.......|................",
 "full": "................|..aaaaa..aaaaa..|.apppppaapppppa.|.apppppaapppppa.|.appaaa..aaappa.|.appa......appa.|.appa......appa.|..aa........aa..|..aa........aa..|.aDDa......aDDa.|.aDDa......aDDa.|.aDDaaa..aaaDDa.|.aDDDDDaaDDDDDa.|.aDDDDDaaDDDDDa.|..aaaaa..aaaaa..|................"
 };
   const cache=new Map();
