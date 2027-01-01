@@ -67,6 +67,21 @@ pe:["1111.........","14431........","144331.......","144331.......","1443331....
   function ariete(c,x,y,r,p,a=1){for(const v of [-1,1])for(let k=0;k<90;k++){const t=k/90,an=-PI*.55+t*PI*1.75,rr=r*(.62-.3*t),w=Math.max(2,r*.3*(1-t*.75)),X=x+v*(r*.52+Math.cos(an)*rr),Y=y+Math.sin(an)*rr;disc(c,X,Y,w+1,p[0],a);}
     for(const v of [-1,1])for(let k=0;k<90;k++){const t=k/90,an=-PI*.55+t*PI*1.75,rr=r*(.62-.3*t),w=Math.max(1,r*.3*(1-t*.75)),X=x+v*(r*.52+Math.cos(an)*rr),Y=y+Math.sin(an)*rr,faixa=Math.floor(t*11)%2;disc(c,X,Y,w,faixa?p[2]:p[3],a);disc(c,X-w*.3,Y-w*.35,w*.4,faixa?p[3]:p[4],a);}
     for(let j=-r*.6;j<=r*.8;j++){const w=r*(j<0?.42:.42*(1-j/(r*1.1)));for(let i=-w;i<=w;i++)px(c,x+i,y+j,Math.abs(i)>w-1.5||j<-r*.6+1.5||j>r*.8-1.5?p[0]:j<-r*.25?p[4]:i<-w*.3?p[3]:i>w*.5?p[1]:p[2],a,1,1);}}
+  /* martelo colossal: (x,y) é a ponta do cabo, an aponta para a cabeça, L é o tamanho, f vira a face de bater */
+  function martelo(c,x,y,an,L,f=1,a=1){
+    const ca=Math.cos(an),sa=Math.sin(an),u0=L*.6,u1=L*1.06,H=L*.44,w=Math.max(2,L*.05),S=["#14161e","#3c4454","#6c788c","#a8b4c4","#f4f8ff"],O=["","#8c4c10","#e09a28","#ffdc78"];
+    line(c,x,y,x+ca*u0,y+sa*u0,S[0],a,w+3);line(c,x,y,x+ca*u0,y+sa*u0,"#5c3820",a,w+1);line(c,x-sa*-1,y-ca,x+ca*u0+sa,y+sa*u0-ca,"#a87040",a,Math.max(1,w*.4));
+    for(let k=0;k<4;k++){const u=L*(.05+k*.06);disc(c,x+ca*u,y+sa*u,w*.75,k%2?"#c04050":"#802038",a);}disc(c,x,y,w+1,S[0],a);disc(c,x,y,w*.8,O[2],a);
+    const P=[[u0,-H],[u0,H],[u1,-H],[u1,H]].map(([u,v])=>[u*ca-v*sa,u*sa+v*ca]),X=P.map(q=>q[0]),Y=P.map(q=>q[1]);
+    for(let j=Math.floor(Math.min(...Y))-2;j<=Math.max(...Y)+2;j++)for(let i=Math.floor(Math.min(...X))-2;i<=Math.max(...X)+2;i++){
+      const u=i*ca+j*sa,v=(-i*sa+j*ca)*f,m=(u-u0)/(u1-u0),q=Math.abs(v)/H,ab=q>.8?0:q>.62?.07:.03;if(m<ab||m>1-ab||q>1)continue;
+      const b=m<ab+.05||m>1-ab-.05||q>.965||Math.abs(q-.8)<.02,fx=q>.62&&q<.79,sb=f*ca>0?1-m:m;let o;
+      if(b)o=S[0];else if(fx)o=(Math.abs(m-.28)<.05||Math.abs(m-.72)<.05)&&Math.abs(q-.7)<.045?"#fff4c8":sb>.7?O[3]:sb>.25?O[2]:O[1];
+      else if(q>=.8)o=v>0?(q>.93?S[4]:sb>.5?S[4]:S[3]):sb>.5?S[3]:S[2];
+      else if(q<.16&&Math.abs(m-.5)<.2)o=q<.05||Math.abs(m-.5)<.07?O[3]:O[2];
+      else o=sb>.82?S[4]:sb>.55?S[3]:sb>.22?S[2]:S[1];
+      px(c,x+i,y+j,o,a,1,1);}
+  }
   const PX=PAL,ALVO=(s,T,p,kind,n,sp=2)=>{for(let i=0;i<n;i++)part(s,{x:T.x,y:T.y,vx:R(-sp,sp),vy:-R(.3,sp),g:.05,life:RI(20,38),kind});};
 
   /* ---------- um por um ---------- */
@@ -103,6 +118,26 @@ pe:["1111.........","14431........","144331.......","144331.......","1443331....
     "starlit tide":{vai(s,A,B,d){veu(s,15,"#080c34",.5);for(let i=0;i<16;i++)dep(i*30,()=>part(s,{x:R(0,s.W),y:R(0,s.H*.5),life:40,kind:"star"}));return onda(s,A,B,["#0c1048","#2430a0","#4c60e0","#a8b8ff","#ffffff"],A.s*.95,{d,n:11,brilho:"star"});},bate(s,T,d){const p=["#0c1048","#2430a0","#4c60e0","#a8b8ff","#ffffff"];anel(s,T.x,T.y+T.s*.3,T.s,p,{ach:.3});spray(s,T.x,T.y,22,[p[4],p[3],p[2]],{sp:3,up:1.4,g:.09});for(let i=0;i<12;i++)part(s,{x:T.x,y:T.y,vx:R(-2.4,2.4),vy:-R(.4,2.6),g:.04,life:40,kind:"star"});quadros(s,6,(c,i)=>lua(c,T.x+T.s*.4,T.y-T.s*.5,T.s*.22,["","","#c0cce8","#fff4c0","#ffffff"],1-i*.13));}},
     "tectonic shell":{aura(s,A){fenda(s,A,PAL.Ground,{n:13});pedras(s,A.x,A.y+A.s*.4,10,1.6);return placas(s,A,PAL.Rock,{n:15,delay:60});}},
     "toxic tusk":{vai(s,A,B,d){const p=PAL.Poison;quadros(s,8,(c,i,t)=>{const u=t*t,x=A.x+(B.x-A.x)*u,y=A.y+(B.y-A.y)*u,L=A.s*.5;for(const v of [-1,1])presa(c,x+v*A.s*.19,y-L*.45,1,L,A.s*.09,p,1,-v*.5);});for(let i=0;i<14;i++)dep(i*40,()=>{const t=(i/14)**2;part(s,{x:A.x+(B.x-A.x)*t+R(-8,8),y:A.y+(B.y-A.y)*t+8,vy:.5,g:.06,life:26,kind:"dot",c:i%3?p[2]:"#1a1620",size:3});});return 8*FQ;},bate(s,T,d){const p=PAL.Poison,L=T.s*.66;quadros(s,8,(c,i)=>{const y=T.y-T.s*.5+[-.5,-.15,.1,.12,.12,.12,.12,.12][i]*T.s;for(const v of [-1,1])presa(c,T.x+v*T.s*.24,y,1,L,T.s*.115,p,i>6?.5:1,-v*.6);if(i>2)for(const v of [-1,1])for(let k=0;k<5;k++)px(c,T.x+v*T.s*.19+(k-2)*3,y+L+((i*3+k*5)%12),k%2?p[3]:"#1a1620",1,3,3);});dep(140,()=>{spray(s,T.x,T.y,20,[p[3],p[2],"#1a1620"],{sp:2.6,g:.09,size:3});for(let i=0;i<5;i++)part(s,{x:T.x+R(-16,16),y:T.y,vy:-.4,life:34,kind:"smoke",c:p[1],size:4});});},peso:140},
+    /* oficial, mas merece desenho próprio */
+    "gigaton hammer":{vai(s,A,B,d){const L0=tam(A)*.7,L1=tam(B)*1.35,mx=A.x+d*A.s*.12,my=Math.min(A.y+A.s*.08,s.H-L0*1.4),cima=-PI/2,ang=v=>d>0?v:PI-v;veu(s,24,"#0a0c18",.42);
+        /* ergue, arrastando no chão */
+        quadros(s,5,(c,i)=>martelo(c,mx,my,ang([2.75,2.7,2.5,2.9,3.6][i]),L0,d));
+        /* dois giros, cada vez maior */
+        quadros(s,11,(c,i)=>{const a=3.6+(i+1)*1.03,L=L0*(1+i*.035);for(let k=5;k>0;k--){const q=a-k*.24;arco(c,mx,my,L*1.05,Math.min(ang(q),ang(q+.3)),Math.max(ang(q),ang(q+.3)),L*.3,PAL.Steel,.5-k*.08);}martelo(c,mx,my,ang(a),L,d);},5*FQ);
+        /* salta e vira colosso sobre o alvo, e segura */
+        quadros(s,5,(c,i)=>{const t=[.3,.62,.88,1,1][i],L=L0*1.45+(L1-L0*1.45)*t,x=mx+(B.x-d*L1*.84-mx)*t,y=Math.max(L*1.14,my+(B.y-B.s*.12-my)*t-Math.sin(t*PI)*A.s*.35);martelo(c,x,y,ang(cima-[.1,.25,.4,.52,.56][i]),L,d);if(i>2){const X=x+Math.cos(ang(cima-.5))*L*.84,Y=y+Math.sin(ang(cima-.5))*L*.84,g=i===3?10:6;for(let k=-g;k<=g;k++){px(c,X+k,Y,"#ffffff",1);px(c,X,Y+k,"#ffffff",1);}}},16*FQ);
+        /* desaba */
+        quadros(s,2,(c,i)=>{const x=B.x-d*L1*.84,y=i?B.y:Math.max(B.y-B.s*.05,L1*.9),a1=ang(i?-.2:-.95),a0=ang(cima-.5);for(const [q,w] of [[1.06,.42],[.78,.2]])arco(c,x,y,L1*q,Math.min(a0,a1),Math.max(a0,a1),L1*w,PAL.Steel,.85);martelo(c,x,y,a1,L1,d);},21*FQ);
+        for(let i=0;i<8;i++)dep(i*40,()=>{part(s,{x:mx-d*L0*.9+R(-4,4),y:A.y+A.s*.42,vx:-d*R(.2,1),vy:-R(.4,1.4),g:.06,life:20,kind:"dot",c:i%2?"#ffe48c":"#ffffff",size:2});});
+        return 23*FQ;},
+      bate(s,T,d){const L=tam(T)*1.35,x=T.x-d*L*.84,y=T.y,pe=T.y+T.s*.42,ang=v=>d>0?v:PI-v,F=["#1c0e04","#70583a","#a88c5c","#ffb52e","#fff2a8"];
+        fenda(s,T,F,{r:1.5,n:15});
+        /* onda de poeira rente ao chão, dos dois lados */
+        quadros(s,10,(c,i,t)=>{const r=T.s*(.35+1.5*(1-(1-t)**2));for(const v of [-1,1])for(let k=0;k<6;k++){const h=T.s*.15*(1-t*.5)*(1-k*.12);disc(c,T.x+v*(r-k*T.s*.1),pe-h*.5-(k%2)*3,h,k%2?"#dcc694":"#b8a078",.85*(1-t));}});
+        for(let k=0;k<3;k++)anel(s,T.x,pe,T.s*(1.7-k*.2),["","","#a8b4c4","#dce6f4","#ffffff"],{delay:k*80,ach:.24,n:9});
+        quadros(s,13,(c,i)=>{const tr=i<5?(i%2?2:-2)*(1-i/6):0,so=i>9?(i-9)*.16:0;martelo(c,x+tr,y+tr*.6,ang([.12,.16,.1,.12,.12][i]??(.12-so)),L,d,i>10?1-(i-10)*.3:1);if(i<2)for(let k=0;k<12;k++){const a=k/12*2*PI,l=T.s*(.75+i*.35+(k%2)*.25);line(c,T.x+Math.cos(a)*T.s*.45,T.y+T.s*.2+Math.sin(a)*T.s*.3,T.x+Math.cos(a)*l,T.y+T.s*.2+Math.sin(a)*l*.7,k%2?"#ffffff":"#ffe48c",1,3-i);}});
+        luz(s,"#ffffff",.6);luz(s,"#ffe9c0",.25,3*FQ);
+        pedras(s,T.x,pe,20,3.2);dep(90,()=>pedras(s,T.x,pe,10,2.2));spray(s,T.x,T.y+T.s*.2,26,["#ffffff","#ffe48c","#ffb52e","#a8b4c4"],{sp:4,up:1,g:.1,size:2});}},
     /* dos Líderes e chefes */
     "caustic avalanche":{vai(s,A,B,d){const p=PAL.Poison,g=PAL.Ice;veu(s,16,"#180c2c",.4);for(let k=0;k<9;k++)quadros(s,6,(c,i,t)=>{const x=B.x+((k*37)%90/45-1)*B.s*.6-d*(1-t)*B.s*.5,y=-10+(B.y+B.s*.3+10)*t*t,r=B.s*(.08+(k%3)*.035);disc(c,x,y,r+1,g[0]);disc(c,x,y,r,k%2?g[3]:p[2]);disc(c,x-r*.3,y-r*.3,r*.5,k%2?"#ffffff":p[3]);},k*55);return 7*FQ;},bate(s,T){const p=PAL.Poison,pe=T.y+T.s*.4;baque(s,T,PAL.Ice);for(let i=0;i<26;i++)part(s,{x:T.x+R(-T.s*.5,T.s*.5),y:pe-R(0,T.s*.5),vx:R(-2,2),vy:-R(0,2),g:.1,life:RI(24,42),kind:i%3?"dot":"shard",c:i%2?"#ffffff":p[2],size:3});quadros(s,9,(c,i)=>{for(let k=-10;k<=10;k++){const h=T.s*.22*Math.sqrt(1-(k/10.5)**2)*(1-i*.05);px(c,T.x+k*T.s*.06,pe-h,k%3?"#ffffff":p[3],.9,T.s*.07,h+3);}});}},
     "tectonic ruin":{vai(s,A,B,d){const p=PAL.Ground,y0=A.y+A.s*.42,y1=B.y+B.s*.42,Z=Array.from({length:16},()=>R(-5,5));pedras(s,A.x,y0,8);quadros(s,9,(c,i,t)=>{let x=A.x,y=y0;for(let k=1;k<=16*t;k++){const q=k/16,X=A.x+(B.x-A.x)*q,Y=y0+(y1-y0)*q+Z[k-1];line(c,x,y,X,Y,p[0],1,7);line(c,x,y,X,Y,"#ff7a1a",1,3);line(c,x,y,X,Y,"#ffe27a",1,1);x=X;y=Y;}});for(let i=0;i<16;i++)dep(i*36,()=>{const q=i/16;pedras(s,A.x+(B.x-A.x)*q,y0+(y1-y0)*q,2,1.8);});return 9*FQ;},bate(s,T){const p=PAL.Ground;fenda(s,T,["#1c0e04","","","#ffb52e"],{r:1.2,n:10});for(let k=0;k<3;k++)anel(s,T.x,T.y+T.s*.42,T.s*1.3,p,{delay:k*90,ach:.26});pedras(s,T.x,T.y+T.s*.3,18,2.8);}},

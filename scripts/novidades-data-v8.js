@@ -10,6 +10,7 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["novo","Gigaton Hammer com animação própria","Um martelo colossal gira, cresce no ar e desaba no alvo, rachando o chão."],
       ["novo","Evolução durante a Aventura","Cumpriu o gatilho, evolui ali mesmo: nível, amizade, horário, clima, lugar, Move ou companheiro no time. Aperte B para parar, e ele tenta de novo no próximo nível."],
       ["novo","Evoluir com item na Aventura","Com a pedra ou o item na Mochila, o botão de usar aparece no painel Equipe."],
       ["melhor","Nova animação de evolução","Cena em tela cheia com as cores do tipo, os atributos que mudaram e a nova Ability. Vale também para quem evolui pela ficha."],
