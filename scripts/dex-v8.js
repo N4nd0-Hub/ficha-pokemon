@@ -84,9 +84,9 @@
     try{
       if(S.mode!=="rules"){const mv=S.mode==="moves",map=mv?new Map(encyclopediaMoveEntries().map(x=>[x.encyKey,x])):null,F=new Set(favs());$("#encyclopediaIndexTitle").textContent=mv?"Moves":ui.dom?"Domínios":"Abilities";
         box.querySelectorAll(".encyclopedia-entry").forEach(b=>{const k=b.dataset.encyKey,c=b.querySelector(".encyclopedia-entry-code"),me=b.querySelector(".encyclopedia-entry-meta");
-          if(mv){const m=map.get(k),t=m&&tipoDe(m),d=m&&doMove(m),w=Number(m?.power||d?.power||0);b.style.setProperty("--tc",TINT[t]||"#5a6378");c.innerHTML=t?gema(t,34):"?";me.textContent=t?`${CAT[catDe(m)]||""}${w?`, Power ${w}`:""}${m.encySource==="system"?", do sistema":""}`:"Golpe oficial";}
+          if(mv){const m=map.get(k),t=m&&tipoDe(m),d=m&&doMove(m),w=Number(m?.power||d?.power||0);b.style.setProperty("--tc",TINT[t]||"#5a6378");c.innerHTML=t?gema(t,34):"?";me.textContent=t?`${CAT[catDe(m)]||""}${w?`, Power ${w}`:""}${m.gm?", da Pokédex GM":m.encySource==="system"?", do sistema":""}`:"Golpe oficial";}
           else{const q=ehDom(k),t=q?.type;b.style.setProperty("--tc",TINT[t]||"#4fb0e8");c.innerHTML=t?gema(t,34):sim(simDe(k&&(COMPENDIUM_ABILITIES.find(a=>a.name===k)?.description||"").split(".")[0]),28);if(q)me.textContent=q.domain;else me.textContent=me.textContent.replace("By N4nd0_0","Criação do Mestre").replace(" • Atualizadas & Adaptadas","").replace("Atualizadas & Adaptadas","Adaptada ao sistema");}
-          if(F.has((mv?"m:":"a:")+k))b.classList.add("fav");});
+          if(F.has((mv?"m:":"a:")+k))b.classList.add("fav");if((mv?map.get(k):COMPENDIUM_ABILITIES.find(a=>a.name===k))?.novo)b.classList.add("en9-novo");});
         const n=$("#encyclopediaResultCount");n.textContent=n.textContent.toLowerCase();}
       else box.querySelectorAll(".encyclopedia-entry-meta").forEach(q=>q.textContent=q.textContent.replace(" • ",", "));
       if(y)box.scrollTop=y;
@@ -123,9 +123,11 @@
   const estrela=()=>{const on=favs().includes(chave());return `<button type="button" class="en9-bt" data-en9="favorita" aria-pressed="${on}">${on?"★ Favorito":"☆ Favoritar"}</button>`;},copia='<button type="button" class="en9-bt" data-en9="copia">Copiar</button>';
   const caixa=(t,h,c="")=>h?`<section class="en9-cx ${c}"><h4>${t}</h4>${h}</section>`:"";
   const monP=(id,oc)=>`<button type="button" data-en9="mon" data-v="${id}" data-n="${E(D.n[id-1])}" title="${E(D.n[id-1])}${oc?" (Ability oculta)":""}"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png" alt="" width="72" height="72" loading="lazy"><small>${E(D.n[id-1])}</small>${oc?"<em>oculta</em>":""}</button>`;
+  /* donos da Pokédex GM: ency-gm-v8.js */
+  const gmMons=(L,lv)=>L.length?`<div class="en9-mons">${L.slice(0,ui.todos?999:16).map(x=>`<span>${x.img?`<img src="${E(x.img)}" alt="" loading="lazy">`:""}<small>${E(x.name)}</small>${lv&&x.lv>1?`<em>Lv. ${x.lv}</em>`:""}</span>`).join("")}</div>${L.length>16&&!ui.todos?`<button type="button" class="en9-bt" data-en9="todos">Mostrar todos</button>`:""}`:"";
   function deQuem(nome){
     const meus=(Array.isArray(state.pokemon)?state.pokemon:[]).filter(p=>String(p.abilityName||"").toLowerCase()===nome.toLowerCase()),L=D?.a[slug(nome)]||[];
-    return caixa("Na sua ficha",meus.length?`<div class="en9-mons">${meus.slice(0,8).map(p=>`<span><img src="${E(foto(p))}" alt="" loading="lazy"><small>${E(p.name)}</small></span>`).join("")}</div>`:"")+caixa(`Quem tem${L.length?` <small>${L.length}</small>`:""}`,L.length?`<div class="en9-mons">${L.slice(0,ui.todos?999:16).map(q=>monP(Math.abs(q),q<0)).join("")}</div>${L.length>16&&!ui.todos?`<button type="button" class="en9-bt" data-en9="todos">Mostrar todos</button>`:""}`:"");
+    return caixa("Na sua ficha",meus.length?`<div class="en9-mons">${meus.slice(0,8).map(p=>`<span><img src="${E(foto(p))}" alt="" loading="lazy"><small>${E(p.name)}</small></span>`).join("")}</div>`:"")+caixa(`Quem tem${L.length?` <small>${L.length}</small>`:""}`,L.length?`<div class="en9-mons">${L.slice(0,ui.todos?999:16).map(q=>monP(Math.abs(q),q<0)).join("")}</div>${L.length>16&&!ui.todos?`<button type="button" class="en9-bt" data-en9="todos">Mostrar todos</button>`:""}`:"")+(()=>{const G=window.hhEncyGm?.donosA?.(nome)||[];return caixa(`${L.length?"Fakemons que têm":"Quem tem"}${G.length?` <small>${G.length}</small>`:""}`,gmMons(G));})();
   }
   function abilityHtml(a){
     if(!a)return '<p class="en9-vazio">Escolha uma Ability na lista.</p>';const d=ehDom(a.name);if(d)return dominioHtml(d,a);
@@ -149,14 +151,15 @@
     const pwL=(()=>{try{return !loading&&encyclopediaMovePower(d);}catch(e){}})()||(pw||"-"),X=T=>{try{return defensiveMultiplier(t,[T]);}catch(e){return 1;}},bom=ORD.filter(T=>X(T)>1),mau=ORD.filter(T=>X(T)<1&&X(T)>0),zero=ORD.filter(T=>X(T)===0),fl=[...(q.f||"")].filter(k=>FLAG[k]&&(!window.hhMarcas||/[gr]/.test(k)));
     const usa=c==="status"?[]:eq().filter(p=>tiposP(p).includes(t)),sabe=(Array.isArray(state.pokemon)?state.pokemon:[]).filter(p=>(p.moves||[]).some(z=>slug(z.name)===slug(d.name))),par=encyclopediaMoveEntries().filter(z=>z.encyKey!==key&&tipoDe(z)===t&&catDe(z)===c).sort((a,b)=>Math.abs(Number(a.power||doMove(a)?.power||0)-pw)-Math.abs(Number(b.power||doMove(b)?.power||0)-pw)).slice(0,6);
     const mk=loading?"":window.hhMarcas?.selos({...d,category:c})||"",tg=(window.hhMarcas?.resto(d.tags)||d.tags||[]).filter(z=>!/^(especial|físico|status|special|physical)$/i.test(z));
-    return `<div class="en9-reg mv" style="--tc:${TINT[t]}"><header class="en9-capa" style="--tc:${TINT[t]};--te:#1c1028"><span class="en9-selo">${gema(t,92)}</span><div><h2>${E(d.name)}</h2><p>${t}, ${CAT[c]}${d.encySource==="official"||m.encySource==="official"?"":", do sistema"}</p></div></header>
+    return `<div class="en9-reg mv" style="--tc:${TINT[t]}"><header class="en9-capa" style="--tc:${TINT[t]};--te:#1c1028"><span class="en9-selo">${gema(t,92)}</span><div><h2>${E(d.name)}</h2><p>${t}, ${CAT[c]}${d.encySource==="official"||m.encySource==="official"?"":m.gm?", criação do Mestre":", do sistema"}</p></div></header>
       ${palco({tipo:t,me:{img:foto(me),nome:me?.name||""},foe:{img:BONECO(),nome:"Boneco de treino",boneco:1},rot:"Ver o golpe"})}
       <div class="en9-med">${medidor("Power",Math.min(1,pw/150),"pw",String(pwL))}${medidor("Precisão",ac?ac/100:1,"ac",ac?ac+"%":"Não erra")}${pp?medidor("PP",Math.min(1,pp/40),"pp",String(pp)):""}${q.pri?`<p class="en9-pri">${sim(q.pri>0?"sobe":"desce",26)} Prioridade ${q.pri>0?"+":"−"}${Math.abs(q.pri)}: ${q.pri>0?"age antes dos golpes comuns.":"age depois dos golpes comuns."}</p>`:""}</div>
       ${caixa("O que ele faz",loading?'<p class="en9-esp">Consultando o registro oficial<i>.</i><i>.</i><i>.</i></p>':leitura(fixPt(d.description)||"Este golpe não tem descrição no arquivo atual."),"txt")}
       ${mk}${fl.length||tg.length?`<div class="en9-tags">${fl.map(k=>`<span title="${E(FLAG[k][1])}">${FLAG[k][0]}</span>`).join("")}${tg.map(z=>`<span>${E(z)}</span>`).join("")}</div>`:""}
       ${c==="status"?"":caixa("Contra cada tipo",`<div class="en9-contra">${bom.length?`<p><b>×2</b>${bom.map(T=>gema(T,34)).join("")}</p>`:""}${mau.length?`<p class="m"><b>×½</b>${mau.map(T=>gema(T,34)).join("")}</p>`:""}${zero.length?`<p class="z"><b>×0</b>${zero.map(T=>gema(T,34)).join("")}</p>`:""}</div>`)}
       ${caixa("Na sua equipe",[sabe.length?`<p>Já ${sabe.length>1?"sabem":"sabe"}: ${E(sabe.map(p=>p.name).join(", "))}.</p>`:"",usa.length?`<p>${E(usa.map(p=>p.name).join(", "))} ${usa.length>1?"ganham":"ganha"} STAB com ele.</p>`:""].join(""))}
-      ${(d.learnableBy||[]).length||d.learnRule?caixa("Quem aprende",`<p>${E((d.learnableBy||[]).join(", "))}</p>${d.learnRule?`<p>${E(d.learnRule)}</p>`:""}`):""}
+      ${(()=>{const G=window.hhEncyGm?.donosM?.(d.name)||[];return caixa(`Fakemons que aprendem <small>${G.length}</small>`,gmMons(G,1));})()}
+      ${!m.gm&&((d.learnableBy||[]).length||d.learnRule)?caixa("Quem aprende",`<p>${E((d.learnableBy||[]).join(", "))}</p>${d.learnRule?`<p>${E(d.learnRule)}</p>`:""}`):""}
       ${par.length?caixa("Parecidos",`<div class="en9-par">${par.map(z=>`<button type="button" data-en9="abre" data-v="${E(z.encyKey)}">${gema(t,26)}<b>${E(z.name)}</b><small>${Number(z.power||doMove(z)?.power||0)||"-"}</small></button>`).join("")}</div>`):""}
       <div class="en9-acoes"><button class="en9-bt ouro" type="button" data-ency-action="remember-move" ${loading?"disabled":""}>Guardar em ${E(me?.name||"seu Pokémon")}</button>${estrela()}${copia}</div></div>`;
   }
@@ -218,6 +221,6 @@
   $("#encyclopediaList")?.addEventListener("click",e=>{if(e.target.closest("[data-ency-key]")){ui.quiz=null;if(innerWidth<=900)setTimeout(()=>$(".en9-visor").scrollIntoView({block:"start",behavior:calmo()?"auto":"smooth"}),60);}},true);
   document.addEventListener("hh:pagechange",e=>{if(e.detail?.to==="page4")dados();else para();});
   if(page.classList.contains("active"))dados();
-  window.hhEncy={abre,ui,dados,toca,frases,rico};
+  window.hhEncy={oficiaisA:()=>D?.a?Object.keys(D.a):[],abre,ui,dados,toca,frases,rico};
   try{renderEncyclopediaList();renderEncyclopediaDetail();}catch(e){console.error(e);}
 })();

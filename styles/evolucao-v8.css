@@ -1,0 +1,24 @@
+/* cena da evolução */
+.ev8{position:fixed;inset:0;z-index:200100;overflow:hidden;background:#07060f;color:#fff;opacity:0;transition:opacity .36s steps(5)}.ev8.on{opacity:1}.ev8.fora{opacity:0;pointer-events:none}
+.ev8 canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+.ev8-p{position:absolute;left:50%;top:43%;width:min(46vh,70vw);height:min(46vh,70vw);transform:translate(-50%,-50%)}
+.ev8-p img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;transform-origin:50% 100%}.ev8-p img[hidden]{display:none}
+.ev8-p .b{visibility:hidden}.ev8-p .b.vem{visibility:visible}.ev8-p .a.some{visibility:hidden}
+.ev8-p .luz{filter:brightness(0) invert(1) drop-shadow(0 0 5px var(--d)) drop-shadow(0 0 18px var(--c))}
+.ev8-p .a.luz:not(.some){animation:ev8-a .18s steps(3) both}.ev8-p .b.luz.vem{animation:ev8-b .18s steps(3) both}
+@keyframes ev8-a{0%{transform:scale(1.12,.9)}100%{transform:none}}@keyframes ev8-b{0%{transform:scale(.86,1.14)}100%{transform:none}}
+.ev8-p .b.novo{animation:ev8-n .5s steps(7) both!important}@keyframes ev8-n{0%{transform:scale(.3)}60%{transform:scale(1.14)}100%{transform:none}}
+.ev8-p .b.cor{filter:drop-shadow(0 0 10px var(--c));animation:ev8-c .7s steps(9) both,ev8-r 2.8s .8s steps(5) infinite alternate!important}
+@keyframes ev8-c{0%{filter:brightness(0) invert(1) drop-shadow(0 0 18px var(--c))}50%{filter:brightness(2.4) drop-shadow(0 0 18px var(--c))}100%{filter:drop-shadow(0 0 10px var(--c))}}@keyframes ev8-r{to{transform:translateY(-6px)}}
+.ev8.treme .ev8-p{animation:ev8-t .2s steps(2) infinite}@keyframes ev8-t{0%{margin:0 0 0 -3px}50%{margin:2px 0 0 3px}100%{margin:-2px 0 0 0}}
+.ev8-l{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.ev8-l.on{animation:ev8-l .7s steps(7) both}.ev8-l.forte{animation-duration:1.1s}@keyframes ev8-l{0%,25%{opacity:1}100%{opacity:0}}
+.ev8-t{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(760px,calc(100vw - 28px));min-height:96px;padding:18px 20px;display:grid;gap:12px;background:#14122a;box-shadow:0 -4px 0 #05040c,0 4px 0 #05040c,-4px 0 0 #05040c,4px 0 0 #05040c,inset 0 4px 0 var(--c),inset 0 -4px 0 var(--a)}
+.ev8-t p{margin:0;font:700 19px/1.45 "Inter",system-ui,sans-serif;text-wrap:pretty}.ev8-t p b{color:var(--c)}.ev8-t .ev8-ab{font-size:15px;font-weight:600}
+.ev8-x{display:grid;gap:12px;justify-items:start}.ev8-x:empty{display:none}
+.ev8-x button{min-height:44px;padding:8px 18px;border:0;border-radius:0;cursor:pointer;font:700 15px "Inter",system-ui,sans-serif;color:#fff;background:var(--b);box-shadow:0 0 0 3px #05040c,inset 0 3px 0 var(--c),inset 0 -4px 0 var(--a)}.ev8-x button[data-para]{background:#2c2848;box-shadow:0 0 0 3px #05040c,inset 0 3px 0 #5c5488,inset 0 -4px 0 #181430}.ev8-x button:hover{filter:brightness(1.14)}.ev8-x button:focus-visible{outline:3px solid #ffe07c;outline-offset:4px}
+.ev8-x kbd{display:inline-grid;place-items:center;width:22px;height:22px;margin-right:9px;background:#fff;color:#14122a;font:400 13px "Silkscreen",monospace}
+.ev8 dl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:0;width:100%}.ev8 dl div{padding:7px 6px 6px;text-align:center;background:#221e44;box-shadow:inset 0 -3px 0 #0c0a1c;animation:ev8-s .3s calc(var(--i)*70ms) steps(4) both}@keyframes ev8-s{0%{transform:translateY(12px);opacity:0}}
+.ev8 dt{font:400 11px "Silkscreen",monospace;color:#b8b0e0}.ev8 dd{margin:2px 0 0;font:700 18px "Inter",system-ui,sans-serif}.ev8 dd small{display:block;font-size:13px;color:#a8a0cc}.ev8 .mais small{color:#8cf08c}.ev8 .menos small{color:#ff9cac}
+@media (max-width:640px){.ev8-p{top:36%}.ev8 dl{grid-template-columns:repeat(3,minmax(0,1fr))}.ev8-t{padding:16px}.ev8-t p{font-size:17px}.ev8-x button{width:100%}}
+@media (prefers-reduced-motion:reduce){.ev8-p img,.ev8.treme .ev8-p,.ev8 dl div{animation:none!important}}
+.ex7-evo{grid-column:1/-1;display:block;width:100%;margin-top:6px;min-height:36px;padding:5px 10px;border:0;cursor:pointer;text-align:left;font:700 12.5px/1.25 "Inter",system-ui,sans-serif;color:#fff;background:#6c3cb0;box-shadow:0 0 0 2px #1c0c38,inset 0 3px 0 #a87ce8,inset 0 -3px 0 #40207c}.ex7-evo:hover{background:#7c4cc4}.ex7-evo:focus-visible{outline:3px solid #ffe07c;outline-offset:3px}

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="hh-build" content="20261231t1">
+<meta name="hh-build" content="20261231u1">
 <meta charset="UTF-8" />
   <script src="scripts/ver-ficha-inicio-v8.js?v=20261226a1"></script>
   <script src="scripts/simulador-inicio-v8.js?v=20261226w1"></script>
@@ -63,6 +63,7 @@
 <link rel="stylesheet" href="styles/profiles-v7.css?v=20261126s" />
 <link rel="stylesheet" href="styles/dex-library-v7.css?v=20261126u" />
 <link rel="stylesheet" href="styles/evolution-v7.css?v=20261201c1" />
+<link rel="stylesheet" href="styles/evolucao-v8.css?v=20261231u1" />
 <link rel="stylesheet" href="styles/ppg-v7.css?v=20261126t3" />
 <link rel="stylesheet" href="styles/shiny-v7.css?v=20261126t4" />
 <link rel="stylesheet" href="styles/trigger-forms-v7.css?v=20261127q3" />
@@ -116,7 +117,7 @@
 <link rel="stylesheet" href="styles/types-v8.css?v=20261222i1" />
 <link rel="stylesheet" href="styles/mega-v8.css?v=20261223h1" />
 <link rel="stylesheet" href="styles/z-v8.css?v=20261226z7" />
-<link rel="stylesheet" href="styles/dex-v8.css?v=20261229f1" />
+<link rel="stylesheet" href="styles/dex-v8.css?v=20261231u1" />
 <link rel="stylesheet" href="styles/topo-celular-v8.css?v=20261225s1" />
 <link rel="stylesheet" href="styles/batalha-celular-v8.css?v=20261229m1" />
 <link rel="stylesheet" href="styles/novidades-v8.css?v=20261229f1" />
@@ -2391,7 +2392,9 @@
   <script src="scripts/pc-box-v8.js?v=20261231b1" defer></script>
   <script src="scripts/summary-v6.js?v=20261229a1" defer></script>
   <script src="scripts/formas-v8.js?v=20261231j1" defer></script>
-  <script src="scripts/evolution-v7.js?v=20261231j1" defer></script>
+  <script src="scripts/evolucao-regras-v8.js?v=20261231u1" defer></script>
+  <script src="scripts/evolucao-cena-v8.js?v=20261231u1" defer></script>
+  <script src="scripts/evolution-v7.js?v=20261231u1" defer></script>
   <script src="scripts/ppg-v7.js?v=20261226g1" defer></script>
   <script src="scripts/shiny-v7.js?v=20261126t4" defer></script>
   <script src="scripts/trigger-forms-v7.js?v=20261226t1" defer></script>
@@ -2437,14 +2440,15 @@
   <script src="scripts/themes-v7.js?v=20261229f1" defer></script>
   <script src="scripts/arena-rules-v7.js?v=20261231s1" defer></script>
   <script src="scripts/arena-pesos-v8.js?v=20261226v1" defer></script>
-  <script src="scripts/arena-leitor-v8.js?v=20261231s1" defer></script>
+  <script src="scripts/arena-leitor-v8.js?v=20261231u1" defer></script>
   <script src="scripts/arena-habilidades-v8.js?v=20261231s1" defer></script>
   <script src="scripts/arena-efeitos-v8.js?v=20261231s1" defer></script>
   <script src="scripts/arena-engine-v7.js?v=20261231p1" defer></script>
   <script src="scripts/substituto-v8.js?v=20261229m1" defer></script>
-  <script src="scripts/arena-fx-v7.js?v=20261231l1" defer></script>
+  <script src="scripts/arena-fx-v7.js?v=20261231u1" defer></script>
   <script src="scripts/attack-fx-v8.js?v=20261231l1" defer></script>
   <script src="scripts/lycan-fx-v8.js?v=20261231l1" defer></script>
+  <script src="scripts/exclusivos-fx-v8.js?v=20261231u1" defer></script>
 <script src="scripts/domain-scenes-v8.js?v=20261231a1" defer></script>
   <script src="scripts/field-fx-v8.js?v=20261231a1" defer></script>
   <script src="scripts/arena-pixel-v7.js?v=20261214h1" defer></script>
@@ -2501,7 +2505,8 @@
   <script src="scripts/frostrine-regras-v8.js?v=20261231p1" defer></script>
   <script src="scripts/valeria-v8.js?v=20261231r1" defer></script>
   <script src="scripts/frostrine-v8.js?v=20261231r1" defer></script>
-  <script src="scripts/explore-v7.js?v=20261231r1" defer></script>
+  <script src="scripts/evolucao-aventura-v8.js?v=20261231u1" defer></script>
+  <script src="scripts/explore-v7.js?v=20261231u1" defer></script>
   <script src="scripts/pokemon-life-v7.js?v=20261231j1" defer></script>
   <script src="scripts/natures-v8.js?v=20261229f1" defer></script>
   <script src="scripts/stat-vistas-v8.js?v=20261230l1" defer></script>
@@ -2513,7 +2518,8 @@
   <script src="scripts/types-v8.js?v=20261225v1" defer></script>
   <script src="scripts/mega-v8.js?v=20261223h1" defer></script>
   <script src="scripts/z-move-v8.js?v=20261226z7" defer></script>
-  <script src="scripts/dex-v8.js?v=20261229f1" defer></script>
+  <script src="scripts/dex-v8.js?v=20261231u1" defer></script>
+  <script src="scripts/ency-gm-v8.js?v=20261231u1" defer></script>
   <script src="scripts/gm-patch-v8.js?v=20261223f1" defer></script>
   <script src="scripts/ficha-ops-v8.js?v=20261226c1" defer></script>
 <script src="scripts/ficha-parcial-v8.js?v=20261231m1" defer></script>
@@ -2561,7 +2567,7 @@
   <link rel="stylesheet" href="styles/musica-v8.css?v=20261227a3" />
   <script src="scripts/simulador-v8.js?v=20261231g1" defer></script>
   <link rel="stylesheet" href="styles/simulador-v8.css?v=20261226w1" />
-  <script src="scripts/novidades-data-v8.js?v=20261231n1" defer></script>
+  <script src="scripts/novidades-data-v8.js?v=20261231u1" defer></script>
   <script src="scripts/novidades-v8.js?v=20261229f1" defer></script>
 </body>
 </html>

@@ -10,6 +10,11 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["novo","Evolução durante a Aventura","Cumpriu o gatilho, evolui ali mesmo: nível, amizade, horário, clima, lugar, Move ou companheiro no time. Aperte B para parar, e ele tenta de novo no próximo nível."],
+      ["novo","Evoluir com item na Aventura","Com a pedra ou o item na Mochila, o botão de usar aparece no painel Equipe."],
+      ["melhor","Nova animação de evolução","Cena em tela cheia com as cores do tipo, os atributos que mudaram e a nova Ability. Vale também para quem evolui pela ficha."],
+      ["novo","Moves exclusivos com animação","Os Moves criados pelo Mestre têm animação própria na batalha. Dá para ver todas na Enciclopédia, em Ver o golpe."],
+      ["novo","Enciclopédia sempre atualizada","Abilities e Moves dos Pokémon publicados pelo Mestre entram sozinhos, com quem tem e quem aprende. Os recentes levam o selo Novo."],
       ["certo","Golpes que limpam o campo","Defog, Haze, Clear Smog, Brick Break e Rapid Spin agora somem com os efeitos na tela na hora. Defog também tira Safeguard, Mist e Terrain, e passa por Substitute."],
       ["certo","Purify e Jungle Healing","Purify, Jungle Healing e Lunar Blessing curam o status mesmo com a Vida cheia."],
       ["melhor","Site mais leve","Salvar a ficha trava bem menos, principalmente para quem tem muitos Pokémon. A sincronização com a mesa envia só o que mudou."],

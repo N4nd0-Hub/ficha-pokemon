@@ -76,3 +76,6 @@ html:not([data-sheet-mode="pokedex"]) #page4.active{border:18px solid!important;
 @media(max-width:560px){#page4 .en9 .en9-abas button{gap:3px!important;font-size:11.5px!important;padding:0 0 2px!important;border-width:7px!important}.en9-abas .en9-ic{width:21px;height:21px}}
 /* índice comprido: só o que aparece é montado */
 #page4 .encyclopedia-list .encyclopedia-entry{content-visibility:auto;contain-intrinsic-size:auto 54px}
+
+.encyclopedia-entry.en9-novo .encyclopedia-entry-title::after,.encyclopedia-entry.en9-novo strong::after{content:"Novo";margin-left:7px;padding:1px 6px;background:#ffd24a;color:#2a1c00;font:400 10px var(--pf);vertical-align:2px}
+.en9-mons small{max-width:100%;overflow-wrap:anywhere;text-align:center}.en9-mons span em{font-style:normal;font-size:11px;color:#ffd24a}
