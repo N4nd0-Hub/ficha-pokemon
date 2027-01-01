@@ -10,6 +10,10 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["novo","Aventura com profundidade","A câmera dos mapas agora é inclinada: morros, escadas e casas têm altura de verdade, com sol, sombra e desfoque ao longe."],
+      ["novo","Luz que afeta tudo","Raios de sol, entardecer e postes iluminam chão, casas e personagens. À noite as janelas acendem e a sombra foge da lâmpada."],
+      ["novo","Água e clima vivos","A água reflete quem está perto e faz ondas quando você nada. Chuva deixa poças, e neve e areia guardam pegadas."],
+      ["novo","Trocar a vista do mapa","O botão do cubo, na barra da Aventura, alterna entre a vista com profundidade e a de cima. Se o aparelho for lento, ele troca sozinho."],
       ["novo","Mapa-múndi redesenhado","O mapa de Elysius foi refeito em pixel art detalhada, com volume e profundidade. A Grande Concha agora fica no meio do mar."],
       ["melhor","Construções com profundidade","Os palácios, o Coliseu de Helikon, a Catedral do Rochedo, a Grande Árvore de Sylphora e a Grande Concha ganharam volume na Aventura."],
       ["novo","Gigaton Hammer com animação própria","Um martelo colossal gira, cresce no ar e desaba no alvo, rachando o chão."],
