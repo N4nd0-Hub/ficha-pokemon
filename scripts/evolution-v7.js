@@ -28,7 +28,7 @@
   const save=()=>{try{saveState();}catch(e){try{debouncedSave();}catch(_){}}};
 
   /* ---------- Descobrir as próximas formas ---------- */
-  const LS="hh_evo_cache_v4";
+  const LS="hh_evo_cache_v5"; // v5: guarda todas as condições (alts)
   let disk={};try{disk=JSON.parse(localStorage.getItem(LS)||"{}")||{};}catch(e){disk={};}
   const mem=new Map(),pending=new Map(),lines=new Map();
   const findInt=v=>{try{return v?findIntegratedCustomSpecies(v):null;}catch(e){return null;}};
@@ -94,7 +94,7 @@
       const monta=(ds,f)=>{const d=ds.find(x=>x.trigger?.name==="level-up"&&x.min_level)||ds[0]||{},id=f?.id||id0;
       let detail="";try{detail=formatEvolutionDetails([d]);}catch(e){}
       return {source:"official",name:pretty(f?.id?f.api:c.species?.name||""),apiName:f?.id?f.api:c.species?.name||"",speciesId:id,img:id?ART(id):"",
-        level:d.min_level||null,happiness:d.min_happiness||null,item:d.item?.name||d.held_item?.name||"",trade:d.trigger?.name==="trade",detail};};
+        level:d.min_level||null,happiness:d.min_happiness||null,item:d.item?.name||d.held_item?.name||"",trade:d.trigger?.name==="trade",detail,alts:ds.filter(x=>{const r=x.required_pokemon_form?.name||"";return !r||r===slug||r===sp.name||/own-tempo/.test(r)||!!f;}).map(x=>window.hhEvoRegras?.daApi(x)).filter(Boolean)};};
       const alvo=c.species?.name||"";
       // a PokéAPI diz de qual forma vem e em qual forma chega (Vulpix Alola → Ninetales Alola; Pikachu → Raichu ou Raichu Alola)
       if(!FM||FORM_SPLIT[alvo])return [monta(c.evolution_details||[])];
@@ -115,7 +115,7 @@
     for(const o of list){
       const forms=FORM_SPLIT[o.apiName];
       if(!forms){out.push(o);continue;}
-      forms.forEach(f=>out.push({...o,name:f.name,apiName:f.api,speciesId:f.id,img:ART(f.id),detail:f.detail,form:true}));
+      forms.forEach(f=>out.push({...o,name:f.name,apiName:f.api,speciesId:f.id,img:ART(f.id),detail:f.detail,form:true,alts:(o.alts||[]).filter(a=>!a.evoForma||a.evoForma===f.api)}));
     }
     return out;
   }
@@ -165,7 +165,7 @@
      O que a ficha sabe conferir vira condição; o resto (horário, clima, lugar…) é com o Mestre. */
   const HORA={dia:"de dia",noite:"de noite",amanhecer:"ao amanhecer",entardecer:"ao entardecer"};
   function comoGm(o,e){
-    const c=e?.como;if(!c||!c.t)return o;
+    const c=e?.como;if(!c||!c.t)return o;o.como=c;
     const mestre=[c.t==="outro"&&c.texto,HORA[c.hora],c.clima&&"durante "+c.clima,c.lugar&&"em "+c.lugar,c.sexo&&(c.sexo==="femea"?"se for fêmea":"se for macho")].filter(Boolean).join(", ");
     return Object.assign(o,{gm:true,special:"",detail:String(e.requirements||o.detail||""),level:c.t==="item"||c.t==="troca"?null:Number(c.nivel)||null,
       item:c.t==="item"?String(c.item||""):"",itemNome:c.itemNome||"",trade:c.t==="troca",held:String(c.segurando||""),happiness:Number(c.amizade)||null,move:String(c.golpe||""),mestre});
@@ -429,17 +429,14 @@
   }
 
   let busy=false;
-  async function confirmEvolve(){
-    if(busy||!open_)return;
-    const p=cur();if(!p||p.id!==open_.pid){closePreview();return;}
-    const o=open_.o;const st=statusOf(p,o);
-    const early=!st.ready&&st.kind==="level";
-    const btn=modal.querySelector("[data-evo=go]");
-    // antecipada: pede um segundo clique para não evoluir sem querer
-    if(early&&btn&&!btn.dataset.sure){btn.dataset.sure="1";btn.textContent=`Confirmar: evoluir no Lv. ${Number(p.level||1)}`;btn.classList.add("sure");return;}
-    busy=true;if(btn){btn.disabled=true;btn.textContent="Evoluindo…";}
+  const fotoDe=p=>{try{return displayPokemonImage(p)||"";}catch(e){return "";}};
+  /* A mudança em si. p pode ser qualquer um da ficha, não só o que está aberto: a Aventura evolui a Equipe daqui.
+     Devolve {ok, nome, img, stats:[[rótulo, antes, depois]], ability} */
+  async function aplica(p,o,{early=false}={}){
+    if(busy||!p)return {ok:false};busy=true;const aberto=cur(),outro=aberto!==p,app=document.getElementById("app"),gaveta=app?.classList.contains("drawer-open");
+    if(outro){current=p;state.currentId=p.id;}
     const snap=JSON.parse(JSON.stringify(p));delete snap.evolutionHistory;
-    const fromName=p.name,nick=isNick(p),beforeKey=JSON.stringify([p.apiData?.pokemonId,p.apiData?.integratedSpeciesId,p.baseStats]);
+    const fromName=p.name,nick=isNick(p),beforeKey=JSON.stringify([p.apiData?.pokemonId,p.apiData?.integratedSpeciesId,p.baseStats]),ab0=p.abilityName;
     try{
       if(o.source==="official"){
         const a=document.getElementById("preserveInvestedStats"),b=document.getElementById("syncCurrentStats");
@@ -449,25 +446,34 @@
         applyIntegratedCustomSpecies(o.species,{preserveInvested:true,syncCurrent:false,fromEvolution:true});
       }else applyLocalEvolution(o.template);
     }catch(e){console.error(e);}
-    const q=cur();
-    const changed=JSON.stringify([q.apiData?.pokemonId,q.apiData?.integratedSpeciesId,q.baseStats])!==beforeKey;
-    busy=false;
-    if(!changed||q.id!==snap.id){toast("Não foi possível evoluir agora. Confira a internet e tente de novo.");if(btn){btn.disabled=false;btn.textContent="🧬 Evoluir!";}return;}
-    if(nick)q.name=fromName;
-    window.hhLab?.keep(q);
-    if(o.item&&bagHas(o.item))gasta(o.item);else if(o.trade&&!q.trocado&&bagHas("linking-cord"))gasta("linking-cord");
-    q.evolutionHistory=[...(q.evolutionHistory||[]),{at:Date.now(),fromName,toName:o.name,snap,...(early?{story:true,level:Number(q.level||1)}:{})}].slice(-1);
-    q.evoAlerted=[];
-    try{renderAll();}catch(e){}
-    save();
-    closePreview();
-    celebrate(fromName,q.name===fromName?o.name:q.name,early);
+    const q=cur(),ok=q&&q.id===snap.id&&JSON.stringify([q.apiData?.pokemonId,q.apiData?.integratedSpeciesId,q.baseStats])!==beforeKey;let R={ok:false};
+    if(ok){
+      if(nick)q.name=fromName;
+      window.hhLab?.keep(q);
+      if(o.item&&bagHas(o.item))gasta(o.item);else if(o.trade&&!q.trocado&&bagHas("linking-cord"))gasta("linking-cord");
+      q.evolutionHistory=[...(q.evolutionHistory||[]),{at:Date.now(),fromName,toName:o.name,snap,...(early?{story:true,level:Number(q.level||1)}:{})}].slice(-1);
+      q.evoAlerted=[];delete q.evoNao;try{window.hhPorydex?.pegou(q);}catch(e){}
+      R={ok:true,nome:o.name,img:fotoDe(q),stats:STATS.map(([k,l])=>[l,Number(snap.stats?.[k]||0),Number(q.stats?.[k]||0)]),ability:q.abilityName&&q.abilityName!==ab0?q.abilityName:""};
+    }
+    if(outro&&aberto){current=aberto;state.currentId=aberto.id;}if(!gaveta)app?.classList.remove("drawer-open");
+    busy=false;try{renderAll();}catch(e){}save();return R;
   }
-  function celebrate(from,to,story){
-    sfx("page");
-    const stage=document.querySelector("#sumScreen .sum-stage");
-    if(stage){stage.classList.remove("evo7-evolve");void stage.offsetWidth;stage.classList.add("evo7-evolve");setTimeout(()=>stage.classList.remove("evo7-evolve"),2200);}
-    toast(story?`📖 ${from} evoluiu para ${to} antes da hora — um marco na história! Investimento, golpes e progresso mantidos.`:`✨ ${from} evoluiu para ${to}! Investimento, golpes e progresso mantidos.`);
+  /* a cena completa: mostra, deixa parar (pode) e muda a ficha no clarão */
+  async function encena(p,o,{pode=false,early=false}={}){
+    const de={nome:p.name,img:fotoDe(p)},tt=(await Promise.race([targetData(o).catch(()=>null),new Promise(r=>setTimeout(()=>r(null),4000))]))?.types||o.types||[p.type1,p.type2],
+      img=p.shiny&&o.speciesId&&o.img?o.img.replace("/official-artwork/","/official-artwork/shiny/"):o.img||de.img;
+    if(!window.hhEvoCena)return (await aplica(p,o,{early})).ok?"ok":"falhou";
+    return window.hhEvoCena.toca({de,para:{nome:o.name,img},tipo:norm(tt[0]),tipo2:norm(tt[1]||tt[0]),pode,aplica:()=>aplica(p,o,{early})});
+  }
+  async function confirmEvolve(){
+    if(busy||!open_)return;
+    const p=cur();if(!p||p.id!==open_.pid){closePreview();return;}
+    const o=open_.o;const st=statusOf(p,o);
+    const early=!st.ready&&st.kind==="level";
+    const btn=modal.querySelector("[data-evo=go]");
+    // antecipada: pede um segundo clique para não evoluir sem querer
+    if(early&&btn&&!btn.dataset.sure){btn.dataset.sure="1";btn.textContent=`Confirmar: evoluir no Lv. ${Number(p.level||1)}`;btn.classList.add("sure");return;}
+    closePreview();await encena(p,o,{early});
   }
   function undo(){
     const p=cur();const h=(p?.evolutionHistory||[]).slice(-1)[0];if(!h)return;
@@ -489,6 +495,6 @@
   });
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modal?.classList.contains("open"))closePreview();});
 
-  window.hhEvolution={optionsOf,targetData,statusOf,readyOptions,openPreview,refresh,lineOf};
+  window.hhEvolution={encena,aplica,optionsOf,targetData,statusOf,readyOptions,openPreview,refresh,lineOf};
   if(document.readyState!=="loading")setTimeout(()=>refresh(false),0);
 })();

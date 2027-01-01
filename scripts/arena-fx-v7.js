@@ -272,6 +272,8 @@
   // Última intenção de golpe, usada para pintar o acerto com a cor certa.
   let lastMove=null;
 
+  /* quem desenha este golpe: os Lycanrock, os exclusivos da Pokédex GM, ou ninguém (fica o do tipo) */
+  function proprio(nome,conv){if(window.hhLycanFx?.tem(nome))return window.hhLycanFx;const X=window.hhExclusivosFx;return X?.tem(nome)&&(!conv||X.proprio(nome))&&!/^(tyrant stinger|sweet contempt|sky gallop)$/i.test(nome||"")?X:null;}
   function play(field,ev,ctx){
     if(!field||reduce())return 0;
     const l=layer(field);
@@ -284,8 +286,8 @@
       const AFX=window.hhAttackFx;
       if(ev.semiStart){const t=semiOut(field,l,pos,ev.semiStart,lk);setTimeout(()=>{setSemi(field,pos,ev.semiStart,lk);monEl(field,pos)?.getAnimations().forEach(a=>a.cancel());},t);label(field,{...from,y:from.y+from.s*.55},{dig:"Cavou!",fly:"Subiu!",dive:"Mergulhou!",phantom:"Sumiu!"}[ev.semiStart]||"Sumiu!","weak");return t+150;}
       /* golpes exclusivos dos Lycanrock: lycan-fx-v8.js */
-      const LY=window.hhLycanFx?.tem(ev.move)?window.hhLycanFx:null;
-      if(ev.chargeStart)return LY?.carga(field,{from,to,move:ev.move})||chargeUp(field,l,pos,lk);
+      const LY=proprio(ev.move,cv);
+      if(ev.chargeStart)return LY?.carga?.(field,{from,to,move:ev.move})||chargeUp(field,l,pos,lk);
       if(ev.fromSemi&&!ev.fail){
         const t=semiIn(field,l,pos,tpos,ev.fromSemi,lk);
         if(ev.miss){setTimeout(()=>label(field,to,"Errou!","miss"),t);return t+700;}
@@ -294,6 +296,8 @@
       // brilho de preparação em quem ataca
       const glow=el(l,"s-charge",{width:from.s+"px",height:from.s+"px","--c":lk.glow});
       anim(glow,[{transform:`translate(${from.x-from.s/2}px,${from.y-from.s/2}px) scale(.6)`,opacity:0},{transform:`translate(${from.x-from.s/2}px,${from.y-from.s/2}px) scale(1)`,opacity:.8,offset:.5},{transform:`translate(${from.x-from.s/2}px,${from.y-from.s/2}px) scale(1.2)`,opacity:0}],{duration:420});
+      /* Status com desenho próprio: exclusivos-fx-v8.js */
+      if(cat==="status"&&LY?.aura&&!ev.fail){const t=LY.aura(field,{from,to,move:ev.move,type:lastMove.type});if(ev.miss)setTimeout(()=>label(field,to,"Errou!","miss"),500);return t;}
       if(ev.protect){shield(l,from,lk);return 900;}
       if(HEAL.test(ev.move||"")){aura(l,from,look("Grass"));return 700;}
       if(cat==="status"){
@@ -316,7 +320,7 @@
         return t;
       }
       if(cat==="physical"&&LY){
-        const t=LY.vai(field,{from,to,move:ev.move}),dx=(to.x-from.x)*.5,dy=(to.y-from.y)*.5,k=560/(t+360);lastMove.d=Math.sign(to.x-from.x)||1;lastMove.n=0;
+        const t=LY.vai(field,{from,to,move:ev.move,type:lastMove.type,cat}),dx=(to.x-from.x)*.5,dy=(to.y-from.y)*.5,k=560/(t+360);lastMove.d=Math.sign(to.x-from.x)||1;lastMove.n=0;
         monAnim(field,pos,[{transform:"translate(0,0)"},{transform:`translate(${-dx*.14}px,${-dy*.14}px)`,offset:.45*(1-k*.3)},{transform:`translate(${dx}px,${dy}px)`,offset:t/(t+360)},{transform:"translate(0,0)"}],{duration:t+360,easing:"ease-in-out"});
         if(ev.miss){setTimeout(()=>{monAnim(field,tpos,[{transform:"translateX(0)"},{transform:`translateX(${String(tpos).startsWith("foe")?28:-28}px)`},{transform:"translateX(0)"}],{duration:420,easing:"ease-out"});label(field,to,"Errou!","miss");},Math.max(0,t-160));return t+500;}
         return t;
@@ -332,7 +336,8 @@
       // ataque especial: projétil, raio, raio elétrico…
       let t=480;
       const sp=lk.special;
-      if(AFX){t=AFX.cast(field,{type:lastMove.type,from,to,move:ev.move,cat,conv:cv});if(cv&&t>940)setTimeout(()=>shake(field,7),560);if(sp==="quake"||AFX.styleOf(lastMove.type,ev.move)==="wide"){shake(field,8);setTimeout(()=>shake(field,6),220);}}
+      if(LY?.aura){t=LY.vai(field,{from,to,move:ev.move,type:lastMove.type,cat});lastMove.d=Math.sign(to.x-from.x)||1;lastMove.n=0;}
+      else if(AFX){t=AFX.cast(field,{type:lastMove.type,from,to,move:ev.move,cat,conv:cv});if(cv&&t>940)setTimeout(()=>shake(field,7),560);if(sp==="quake"||AFX.styleOf(lastMove.type,ev.move)==="wide"){shake(field,8);setTimeout(()=>shake(field,6),220);}}
       else if(sp==="bolt"){setTimeout(()=>bolt(l,to,lk),120);t=420;}
       else if(sp==="beam"||sp==="stream"){t=beam(l,from,to,lk,{width:Math.max(16,from.s*(sp==="stream"?.2:.15)),dur:700});if(sp==="stream")for(let i=0;i<6;i++)setTimeout(()=>travel(l,from,to,lk,{size:12,dur:380,shape:"bubble",trail:false}),i*60);}
       else if(sp==="rings"){for(let i=0;i<4;i++)setTimeout(()=>travel(l,from,to,lk,{size:from.s*.5,dur:520,shape:"ringwave",trail:false}),i*90);t=600;}
@@ -356,8 +361,8 @@
       const big=ev.crit||ev.mult>=2;
       if(ev.crit)flash(field,"#fff",300);
       else if(ev.mult>=2)flash(field,lk.glow,220);
-      const LY=window.hhLycanFx?.tem(lm.move)?window.hhLycanFx:null;
-      if(LY){LY.bate(field,{at,move:lm.move,d:lm.d,n:lm.n=(lm.n||0)+1,big});setTimeout(()=>shake(field,big?9:7),LY.peso(lm.move));}
+      const LY=proprio(lm.move,lm.conv);
+      if(LY){LY.bate(field,{at,move:lm.move,type:lm.type,cat:lm.cat,d:lm.d,n:lm.n=(lm.n||0)+1,big});setTimeout(()=>shake(field,big?9:7),LY.peso(lm.move));}
       else if(window.hhAttackFx){window.hhAttackFx.impact(field,{type:lm.type||"Normal",at,big,physical:lm.cat==="physical",move:lm.move,conv:lm.conv});if(lk.tint&&lm.cat!=="physical")tint(field,lk.tint,600);}
       else{
       if(lm.cat==="physical"&&lk.special==="slash")slashes(l,at,lk,3);
