@@ -59,7 +59,7 @@
       const box=document.createElement("div");box.className="fv8-cena";box.innerHTML=`<canvas></canvas><p><small>${NOME[k]}</small><b>${esc(m.name)}</b></p>`;(root.document.querySelector(".ex7-win")||document.body).append(box);
       const cv=box.querySelector("canvas"),g=cv.getContext("2d"),r=box.getBoundingClientRect(),Z=r.width<620?2:3,Wd=cv.width=Math.ceil(r.width/Z),Hg=cv.height=Math.ceil(r.height/Z);g.imageSmoothingEnabled=false;
       const pt=x=>R[x]?.pos||[240,150],ma=C.mapOf(de),mb=C.mapOf(m.region),same=de===m.region,B=pt(m.region),A=same?[Math.max(20,B[0]-70),Math.min(280,B[1]+34)]:pt(de),T_=k==="tp"?1150:k==="es"?1500:same?1700:ma===mb?2500:3300;
-      const art={};if(k==="fly")for(const x of new Set([ma,mb]))art[x]={im:await img(MP[x].img),fog:(await Promise.all((x==="elysius"?["frostrine","aelora"]:["typhon","lethe","neoastra"]).filter(z=>!known(z)).map(z=>img(`assets/explore/fog-${z}.png`)))).filter(Boolean)};
+      const art={};if(k==="fly")for(const x of new Set([ma,mb]))art[x]={im:await img(MP[x].img),fog:(await Promise.all((x==="elysius"?["frostrine","aelora"]:["typhon","lethe","neoastra"]).filter(z=>!known(z)).map(z=>img(`assets/explore/fog-${z}.webp`)))).filter(Boolean)};
       const night=C.cond().tk==="night",cor=R[m.region].color,SC=2.4,rc=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));},nuvem=(x,y,s)=>{rc(x-13*s,y,26*s,5*s,"#ffffff");rc(x-8*s,y-4*s,13*s,5*s,"#ffffff");rc(x+1*s,y-2*s,9*s,4*s,"#ffffff");rc(x-13*s,y+4*s,26*s,1.4*s,"#cfe0f4");};
       const TS=root.hhTrainerSprites;
       const quem=(x,y,rt,t,al=1)=>{const im=W().montaria(q),tr=TS?.canvas(C.myLook(),rt?"right":"left",TS.POSE?.ride??0),s=2,h=im?.height||24,w=im?.width||30;g.globalAlpha=al;if(tr)g.drawImage(tr,Math.round(x-32),Math.round(y-h*s*.62-82),64,96);if(im){const f=1+(k==="fly"?Math.sin(t*20)*.07:0),hh=Math.round(h*s*f);g.save();g.translate(Math.round(x),Math.round(y-hh));if(rt)g.scale(-1,1);g.drawImage(im,Math.round(-w*s/2),0,w*s,hh);g.restore();}else nuvem(x,y-20,2.2);g.globalAlpha=1;};
@@ -69,7 +69,7 @@
         if(k==="fly"){
           const two=ma!==mb,seg=two&&K>=.5?1:0,u=two?(K-seg*.5)*2:K,e=two?u:u*u*(3-2*u),mp=two&&seg?mb:ma,a=two&&seg?LADO[mb]:A,b=two?(seg?B:LADO[ma]):B,x=a[0]+(b[0]-a[0])*e,y=a[1]+(b[1]-a[1])*e;
           const mw=MP[mp].w*SC,mh=MP[mp].h*SC,cx=mw<=Wd?mw/2-Wd/2:Math.max(0,Math.min(mw-Wd,x*SC-Wd/2)),cy=mh<=Hg?mh/2-Hg/2:Math.max(0,Math.min(mh-Hg-5,y*SC-Hg/2+20)),sx=x*SC-cx,sy=Math.max(y*SC-cy,Math.min(Hg*.8,200)),rt=b[0]>=a[0];
-          rc(0,0,Wd,Hg,mp==="elysius"?"#1f4a94":"#3a2a4c");if(art[mp]?.im){g.drawImage(art[mp].im,-cx,-cy,mw,mh);for(const f of art[mp].fog)g.drawImage(f,-cx,-cy,mw,mh);}if(night){g.globalAlpha=.42;rc(0,0,Wd,Hg,"#101a4c");g.globalAlpha=1;}
+          rc(0,0,Wd,Hg,mp==="elysius"?"#1f4a94":"#3a2a4c");if(art[mp]?.im){g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";g.drawImage(art[mp].im,-cx,-cy,mw,mh);for(const f of art[mp].fog)g.drawImage(f,-cx,-cy,mw,mh);g.imageSmoothingEnabled=false;}if(night){g.globalAlpha=.42;rc(0,0,Wd,Hg,"#101a4c");g.globalAlpha=1;}
           g.globalAlpha=.3;rc(sx-16,sy+34,32,6,"#0c1430");rc(sx-11,sy+32,22,10,"#0c1430");g.globalAlpha=1;
           const dir=rt?-1:1;for(let i=0;i<9;i++){const s=1+i%3*.6,W2=Wd+160,nx=((i*173+dir*t*(70+s*70))%W2+W2)%W2-80,ny=(i*97)%Hg;if(i%3===2)continue;g.globalAlpha=.55;nuvem(nx,ny,s);}g.globalAlpha=1;
           quem(sx,sy-4+Math.sin(t*4)*4,rt,t);
