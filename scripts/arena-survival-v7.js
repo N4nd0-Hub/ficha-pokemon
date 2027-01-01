@@ -294,7 +294,7 @@
     const build=BUILDS[opt?.build||D.build]?opt?.build||D.build:"bruiser",fiel=opt?.fiel&&level===D.nv&&D.ficha,stats=fiel?{...D.ficha}:distribute(D.base,level,bonus,build).stats;if(D.plus&&!fiel)stats[D.plus]+=level;
     const L=await Promise.all((moves||D.um).map(m=>typeof m==="string"?get("move/"+m).then(moveOf):{...m}));
     return {name:D.name,apiName:"",level,types:[...D.types],stats,maxHp:stats.hp,ability:D.ability,abilityText:D.abilityText||opt?.abilityText||"",img:D.img,sprite:D.img,moves:L,build:BUILDS[build].label,nature:D.nature,dex:0,
-      bst:Object.values(D.base).reduce((a,b)=>a+b,0),rarity:"veryrare",special:"",shiny:false,...(opt?.item?{item:opt.item}:{}),
+      bst:Object.values(D.base).reduce((a,b)=>a+b,0),rarity:"veryrare",special:"",shiny:!!D.shiny,...(D.kg?{kg:D.kg}:{}),...(opt?.item?{item:opt.item}:{}),
       ...(D.mega?{gimmick:{megaForms:[{name:D.mega.name,types:[...D.mega.types],stats:Object.fromEntries(Object.keys(stats).map(k=>[k,k==="hp"?stats.hp:Math.max(1,stats[k]+D.mega.base[k]-D.base[k])])),maxHp:stats.hp,ability:D.mega.ability,abilityText:D.mega.abilityText,img:D.mega.img}]}}:{})};
   }
   const nomeDe=p=>cap(root.hhFormas?.por.has(p.name)?p.name:p.species?.name||p.name);

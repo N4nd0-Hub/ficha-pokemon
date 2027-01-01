@@ -2111,6 +2111,7 @@
     return h;
   }
   function hzIco(k){const u=window.hhFieldFx?.icone?.(k);return u?`<img class="hz-ico" src="${u}" alt="">`:"";}
+  const SHINY=`<i class="ar7-shiny" role="img" aria-label="Shiny" title="Shiny"></i>`;
   function monCard(side){
     const v=B.view,s=v.sides[side];if(!s||s.empty)return "";
     const t=B.teams[baseOf(side)]||B.teams[side],m=B.antes?.[side]?{...t[s.active],...B.antes[side]}:t[s.active],st=s.team[s.active];
@@ -2123,12 +2124,12 @@
     const balls=`<div class="ar7-balls">${s.team.map(x=>`<i class="${x.fainted?"out":""}"></i>`).join("")}</div>`;
     // dupla: placa fina, com tipos e efeitos soltos ao lado dela em vez de uma caixa alta
     const slim=isDbl()?`<div class="ar7-hud dz" style="--t1:${typeColor(types[0]||"Normal")};--t2:${typeColor(types[1]||types[0]||"Normal")}">
-        <div class="dz-plate"><div class="ar7-hud-name"><b title="${esc(m.name)}">${esc(m.name)}</b>${st.status?`<em class="ar7-st ${st.status}">${ST_SHORT[st.status]||st.status}</em>`:""}<small>${m.level}</small></div>
+        <div class="dz-plate"><div class="ar7-hud-name"><b title="${esc(m.name)}">${esc(m.name)}</b>${m.shiny?SHINY:""}${st.status?`<em class="ar7-st ${st.status}">${ST_SHORT[st.status]||st.status}</em>`:""}<small>${m.level}</small></div>
           <div class="ar7-hp ${hpClass(pct)}"><div><i data-to="${pct}" style="--w:${lastHp[side]??pct}%"></i></div><small class="ar7-hp-num">${pos==="me"?`${st.hp} / ${st.maxHp}`:`${pct}%`}</small></div></div>
         <div class="dz-tags">${String(side).length===2?balls:""}<div class="ar7-hud-types">${types.map(x=>`<i style="--t:${typeColor(x)};--td:${typeDark(x)}">${esc(x)}</i>`).join("")}</div>${m.item?.name&&!s.itemGone?`<small class="ar9-hud-item" title="Item segurado">${esc(m.item.name)}</small>`:""}<div class="ar7-badges">${hudBadges(s)}</div></div>
       </div>`:"";
     return `<div class="ar7-spot ${cls}${tgt?" tgt":""}">
-      ${slim||`<div class="ar7-hud"><div class="ar7-hud-name"><b>${esc(m.name)}</b><small>Lv. ${m.level}</small></div>
+      ${slim||`<div class="ar7-hud"><div class="ar7-hud-name"><b>${esc(m.name)}${m.shiny?SHINY:""}</b><small>Lv. ${m.level}</small></div>
         ${m.build&&pos==="foe"?`<small class="ar7-build">${esc(m.build)}${m.ability?` · ${esc(m.ability)}`:""}</small>`:""}
         ${m.item?.name&&!s.itemGone?`<small class="ar9-hud-item" title="Item segurado">🎒 ${esc(m.item.name)}</small>`:""}
         <div class="ar7-hud-types">${types.map(x=>`<i style="--t:${typeColor(x)};--td:${typeDark(x)}">${esc(x)}</i>`).join("")}</div>
@@ -2137,7 +2138,7 @@
         ${m.raid?`<small class="ar13-plate" title="Todo golpe causa menos dano neste chefe">🛡 Couraça ${Math.round(100*m.raid.dr)}% · ${st.hp.toLocaleString("pt-BR")} HP</small>`:""}
         <div class="ar7-badges">${hudBadges(s)}</div>
       </div>`}
-      <div class="ar7-mon ${cls}${st.fainted?" fainted":""}${B.intro==="entra"?" intro":""}${s.semi&&!st.fainted?` semi semi-${s.semi}`:""}" ${s.semi?`style="--semi:${esc(window.hhArenaFx?.look(s.semiType||m.moves?.[s.forcedIdx]?.type||"Normal")?.glow||"#fff")}"`:""}>${m.img?`<img src="${esc(hiImg(m.img))}" alt="${esc(m.name)}">`:`<i>${esc(m.name.slice(0,1))}</i>`}${teraOn&&m.img&&!st.fainted&&window.hhTera?window.hhTera.html(m.tera,hiImg(m.img),{flip:pos==="me",crest:m.gimmick?.crest,onReady:()=>{if(B)render(true);}}):""}</div>${st.fainted?"":window.hhSub?.html(s,cls)||""}
+      <div class="ar7-mon ${cls}${st.fainted?" fainted":""}${B.intro==="entra"?" intro":""}${s.semi&&!st.fainted?` semi semi-${s.semi}`:""}" ${s.semi?`style="--semi:${esc(window.hhArenaFx?.look(s.semiType||m.moves?.[s.forcedIdx]?.type||"Normal")?.glow||"#fff")}"`:""}>${m.img?`<img src="${esc(hiImg(m.img))}" alt="${esc(m.name)}">`:`<i>${esc(m.name.slice(0,1))}</i>`}${teraOn&&m.img&&!st.fainted&&window.hhTera?window.hhTera.html(m.tera,hiImg(m.img),{flip:pos==="me",crest:m.gimmick?.crest,onReady:()=>{if(B)render(true);}}):""}${m.shiny&&!st.fainted&&B.intro!=="aguarda"?`<u class="ar7-brilho" aria-hidden="true"><s></s><s></s><s></s><s></s><s></s></u>`:""}</div>${st.fainted?"":window.hhSub?.html(s,cls)||""}
     </div>`;
   }
   const lastHp={};

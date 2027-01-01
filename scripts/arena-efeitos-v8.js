@@ -12,6 +12,8 @@
 (function(root){
   "use strict";
   const node=typeof module!=="undefined"&&module.exports;
+  /* espécies da mesa, que a PokéAPI não tem */
+  const PESO_MESA={enormash:386.8,snowittle:14.5};
   const PESO=node?require("./arena-pesos-v8.js"):root.hhPesos||{};
 
   function monta(E){
@@ -87,7 +89,7 @@
     /* forma do Pokédex GM pelo número dela na lista do Pokémon */
     function formaDoGm(b,x,i,ev){const F=Mo(b,x).formas?.[i];return !!F&&forma(b,x,{id:formaGm(i),nome:F.name||"",tipos:F.types?.length?F.types:null,arte:F.img||"",st:F.st||null,ability:F.ability||"",abilityText:F.abilityText||""},ev);}
     const formaFica=(b,x)=>{const i=/^gm(\d+)$/.exec(S(b,x).forma||"")?.[1];return i!=null&&!!LE?.lerForma?.(Mo(b,x).formas?.[i]?.regras).fica;};
-    const peso=(b,x)=>{const m=Mo(b,x),q=S(b,x),n=String(m.species||"").toLowerCase()||key(m.name).replace(/ /g,"-");let w=PESO[n]||PESO[key(m.name).replace(/ /g,"-")]||PESO[n+"-normal"]||60;const ab=key(abil(b,x).name);if(ab==="heavy metal")w*=2;if(ab==="light metal")w/=2;if(itemOf(b,x)&&/float stone/i.test(itemOf(b,x).name))w/=2;return Math.max(.1,w-(q.leve||0));};
+    const peso=(b,x)=>{const m=Mo(b,x),q=S(b,x),n=String(m.species||"").toLowerCase()||key(m.name).replace(/ /g,"-");let w=Number(m.kg)||PESO_MESA[key(m.name)]||PESO[n]||PESO[key(m.name).replace(/ /g,"-")]||PESO[n+"-normal"]||60;if(q.nevePeso)w*=1+.25*q.nevePeso;const ab=key(abil(b,x).name);if(ab==="heavy metal")w*=2;if(ab==="light metal")w/=2;if(itemOf(b,x)&&/float stone/i.test(itemOf(b,x).name))w/=2;return Math.max(.1,w-(q.leve||0));};
     const baga=it=>!!it&&(/berry|berries|baga/i.test(it.name||"")||/-berry$/.test(it.apiName||""));
 
     function H(b,s,ev,ctx,t){
@@ -113,7 +115,10 @@
     /* ---------- Power ---------- */
     const uso=(h,n)=>{const q=h.a;q.usos=q.usos||{};return q.usos[n]||0;};
     const enterrado=h=>key(abil(h.b,h.s).name)==="subterranean instinct"&&h.a.hv?.terra>=h.b.turn;
+    /* Caustic Avalanche: as cinco faixas de peso do alvo → Power e chance de Badly Poison */
+    const faixa=h=>({40:25,60:35,80:45,100:55,120:65})[razaoPeso(h)];
     const POW={
+      "caustic avalanche":h=>razaoPeso(h),
       "tectonic ruin":(h,c)=>enterrado(h)?90:c.p,
       hex:(h,c)=>h.d.status||comatoso(h.b,h.t)?c.p*2:c.p,"infernal parade":(h,c)=>h.d.status?c.p*2:c.p,
       venoshock:(h,c)=>/psn|tox/.test(h.d.status||"")?c.p*2:c.p,"barb barrage":(h,c)=>/psn|tox/.test(h.d.status||"")?c.p*2:c.p,
@@ -499,7 +504,7 @@
       certeiro:(b,s,t)=>S(b,s).mira>0||S(b,t).teleci>0||S(b,t).exposto||[s,t].some(x=>key(abil(b,x).name)==="no guard"),
       margem:(b,s,move,t)=>(key(move.name)==="high noon burst"?5:0)+(doGolpe(move,"margem",H(b,s,[],null,t),{move,k:key(move.name)})||0)+(roda(b,s,"margem",[],null, {move,k:key(move.name)},t)||0),
       /* chance do efeito secundário */
-      chanceSec(b,s,t,n,quem){if(n>=100||quem==="self"&&n>=100)return n;const ab=key(abil(b,s).name);if(ab==="serene grace")n=Math.min(60,Math.max(n,n+20));{const x=quem!=="self"&&hab(b,s)?.secX;if(x)n=Math.min(100,Math.round(n*x));}if(b.sides[baseOf(s)].lado?.arco>0)n=Math.min(100,n*2);const g=hab(b,t)?.menosSec;if(g&&quem!=="self"&&!abil(b,s).breakImmune)n=Math.max(0,n-g);return n;},
+      chanceSec(b,s,t,n,quem){if(n>=100||quem==="self"&&n>=100)return n;if(quem!=="self"&&S(b,s).golpeK==="caustic avalanche")n=faixa({b,s,t});const ab=key(abil(b,s).name);if(ab==="serene grace")n=Math.min(60,Math.max(n,n+20));{const x=quem!=="self"&&hab(b,s)?.secX;if(x)n=Math.min(100,Math.round(n*x));}if(b.sides[baseOf(s)].lado?.arco>0)n=Math.min(100,n*2);const g=hab(b,t)?.menosSec;if(g&&quem!=="self"&&!abil(b,s).breakImmune)n=Math.max(0,n-g);return n;},
       semSec(b,s,t,move,ev){if(b.semSec===b.golpe&&b.golpe)return true;if(abil(b,s).breakImmune)return false;
         const T=hab(b,t);if(key(abil(b,t).name)==="shield dust"){const fx=move.fx||{};if(ev&&((fx.status||[]).some(x=>x.who!=="self")||(fx.stages||[]).some(x=>x.who==="foe")))roda(b,t,"barrouSec",ev,null,{});return true;}
         return !!T?.semSecDef?.(H(b,t,[],null,s),{mult:S(b,s).multAgora,som:isSound(move)});},
