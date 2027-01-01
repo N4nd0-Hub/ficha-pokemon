@@ -10,6 +10,7 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["novo","Ken, novo personagem","Ken entrou na lista de bonecos, com roupa normal, de frio, de Natal e de banho, e arte própria na abertura das batalhas."],
       ["novo","Aventura com profundidade","A câmera dos mapas agora é inclinada: morros, escadas e casas têm altura de verdade, com sol, sombra e desfoque ao longe."],
       ["novo","Luz que afeta tudo","Raios de sol, entardecer e postes iluminam chão, casas e personagens. À noite as janelas acendem e a sombra foge da lâmpada."],
       ["novo","Água e clima vivos","A água reflete quem está perto e faz ondas quando você nada. Chuva deixa poças, e neve e areia guardam pegadas."],

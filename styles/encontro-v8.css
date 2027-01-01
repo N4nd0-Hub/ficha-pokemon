@@ -21,7 +21,7 @@
 .en8-raios{display:none;position:absolute;left:50%;bottom:-6%;width:calc(var(--u)*52);aspect-ratio:1;margin-left:calc(var(--u)*-26);image-rendering:pixelated;opacity:.42}.luz .en8-raios{display:block}.boss .en8-raios{opacity:.62}
 .en8-tr,.en8-bn{position:relative;image-rendering:pixelated}
 .en8-tr{align-self:end;width:calc(var(--u)*50);aspect-ratio:1;margin:0 -30% -6%;background:0 100%/200% 100% no-repeat;animation:en8-f 1.2s steps(1) infinite}@keyframes en8-f{50%{background-position-x:100%}}
-.en8-tr:is(.lyra,.juniper,.adson,.owen,.virgil){width:calc(var(--u)*58);margin-bottom:-26%}.en8-tr:is(.adrien,.faye){margin-bottom:-20%}.en8-tr.kiichi{width:calc(var(--u)*38);margin-bottom:0}
+.en8-tr:is(.ken,.lyra,.juniper,.adson,.owen,.virgil){width:calc(var(--u)*58);margin-bottom:-26%}.en8-tr:is(.adrien,.faye){margin-bottom:-20%}.en8-tr.kiichi{width:calc(var(--u)*38);margin-bottom:0}
 .en8-bn{height:calc(var(--u)*36);aspect-ratio:2/3}
 .en8.chega .en8-me{animation:w8me .7s cubic-bezier(.2,.7,.3,1) both}
 .en8-fx{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}

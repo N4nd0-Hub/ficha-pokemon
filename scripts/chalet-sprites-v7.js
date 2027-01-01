@@ -81,24 +81,25 @@
           R(5,11,1,6,jk);R(10,11,1,6,jk);R(5,16,6,1,"#8a4a2a");}
         else if(d==="up"){hat(3,10);R(3,0,2,1,pk);R(11,0,2,1,pk);R(4,6,8,5,Hh);R(2,8,2,8,Hh);R(12,8,2,8,Hh);R(5,11,6,6,jk);}
         else{hat(3,9);R(3,0,2,1,pk);R(10,0,2,1,pk);R(7,6,5,4,Hh);R(4,6,3,1,Hh);R(10,9,2,7,Hh);P(10,12,pk);
-          R(4,7,2,2,"#1e2a5a");P(4,7,"#fff");R(5,11,2,6,jk);R(5,16,6,1,"#8a4a2a");}}}
+          R(4,7,2,2,"#1e2a5a");P(4,7,"#fff");R(5,11,2,6,jk);R(5,16,6,1,"#8a4a2a");}}},
+    {id:"ken",n:"Ken",color:"#c02836"}
   ];
   /* só na Exploração, para quem não é um dos personagens da mesa */
   const EXTRA=[{id:"ranger",n:"Explorador",color:"#4f9a6a"},{id:"scout",n:"Exploradora",color:"#3fb8b8"}];
   /* só o Mestre pode escolher */
   const GMS=[{id:"lyra",n:"Lyra",color:"#4f8df0",gm:1},{id:"kleon",n:"Kleon",color:"#7ccc3c",gm:1},{id:"adrien",n:"Adrien",color:"#5a90c8",gm:1},{id:"haruto",n:"Haruto",color:"#f79a4e",gm:1},{id:"sylvana",n:"Sylvana",color:"#2eae78",gm:1},{id:"sunny",n:"Sunny",color:"#3cbcd0",gm:1},{id:"sebastian",n:"Sebastian",color:"#6c84a4",gm:1}];
   /* roupas: mesma pessoa, outra linha da folha (id "faye:natal"). Ficam em `all`, marcadas com outfit, para valer em qualquer tela */
-  const OUTFITS=["frio","natal","banho"],DRESSED=["virgil","faye","juniper","owen","adson","kiichi","lyra","kleon","adrien","haruto"];
+  const OUTFITS=["frio","natal","banho"],DRESSED=["virgil","faye","juniper","owen","adson","kiichi","lyra","kleon","adrien","haruto","ken"];
   const ALL=[...LIST,...EXTRA,...GMS];for(const b of DRESSED){const c=ALL.find(q=>q.id===b);for(const k of OUTFITS)ALL.push({...c,id:`${b}:${k}`,outfit:k,base:b});}
-  const ORDER=["virgil","faye","juniper","owen","adson","kiichi","ranger","scout","lyra","kleon","adrien",...DRESSED.filter(b=>b!=="haruto").flatMap(b=>["frio","natal"].map(k=>`${b}:${k}`)),"haruto","haruto:frio","haruto:natal",...DRESSED.map(b=>`${b}:banho`),"sylvana","sunny","sebastian"],COL={down:0,left:4,right:4,up:8};
+  const ORDER=["virgil","faye","juniper","owen","adson","kiichi","ranger","scout","lyra","kleon","adrien",...DRESSED.filter(b=>b!=="haruto"&&b!=="ken").flatMap(b=>["frio","natal"].map(k=>`${b}:${k}`)),"haruto","haruto:frio","haruto:natal",...DRESSED.filter(b=>b!=="ken").map(b=>`${b}:banho`),"sylvana","sunny","sebastian","ken","ken:frio","ken:natal","ken:banho"],COL={down:0,left:4,right:4,up:8};
   const sheet=new Image(),poses=new Image(),runs=new Image(),rests=new Image(),flows=new Image();let sheetOk=false,posesOk=false,runsOk=false,restsOk=false,flowOk=false;
   const POSE={run1:4,run2:5,up:6,rod:7,ride:8,swim1:9,swim2:10,sleep:11,wave1:12,wave2:13,run:14,   // run: 14 a 21, ciclo de 8 quadros
     floor:22,cross:23,hug:24,chair:25,clap1:26,clap2:27,cry:28,armsx:29,point:30,think:31,
     walk:32,idle:40,swim:44,wave:50,clap:54,weep:58,blink:60};   // sentar e gestos: trainer-rest.png
-  function loadPoses(){if(poses.src)return;poses.onload=()=>{posesOk=true;for(const [key,c] of cache){const [id,dir,fr]=key.split("|");if(fr>=4&&fr<14)paintSheet(c,id,dir,Number(fr));}};poses.src="assets/webp/chalet/trainer-poses.webp?v=20261228b1";
-    runs.onload=()=>{runsOk=true;for(const [key,c] of cache){const [id,dir,fr]=key.split("|");if(fr>=14&&fr<22)paintSheet(c,id,dir,Number(fr));}};runs.src="assets/webp/chalet/trainer-run.webp?v=20261228b1";
-    rests.onload=()=>{restsOk=true;for(const [key,c] of cache){const [id,dir,fr]=key.split("|");if(fr>=22)paintSheet(c,id,dir,Number(fr));}};rests.src="assets/webp/chalet/trainer-rest.webp?v=20261228b1";
-    flows.onload=()=>{flowOk=true;for(const key of [...cache.keys()])if(Number(key.split("|")[2])>=32)cache.delete(key);urls.clear();strips.clear();};flows.src="assets/webp/chalet/trainer-flow.webp?v=20261228b1";}
+  function loadPoses(){if(poses.src)return;poses.onload=()=>{posesOk=true;for(const [key,c] of cache){const [id,dir,fr]=key.split("|");if(fr>=4&&fr<14)paintSheet(c,id,dir,Number(fr));}};poses.src="assets/webp/chalet/trainer-poses.webp?v=20270101z1";
+    runs.onload=()=>{runsOk=true;for(const [key,c] of cache){const [id,dir,fr]=key.split("|");if(fr>=14&&fr<22)paintSheet(c,id,dir,Number(fr));}};runs.src="assets/webp/chalet/trainer-run.webp?v=20270101z1";
+    rests.onload=()=>{restsOk=true;for(const [key,c] of cache){const [id,dir,fr]=key.split("|");if(fr>=22)paintSheet(c,id,dir,Number(fr));}};rests.src="assets/webp/chalet/trainer-rest.webp?v=20270101z1";
+    flows.onload=()=>{flowOk=true;for(const key of [...cache.keys()])if(Number(key.split("|")[2])>=32)cache.delete(key);urls.clear();strips.clear();};flows.src="assets/webp/chalet/trainer-flow.webp?v=20270101z1";}
   /* enquanto a folha nova não chega, cada quadro dela cai no mais parecido das antigas */
   const OLD=f=>f<40?[1,1,0,0,2,2,0,0][f-32]:f<44?0:f<50?9+((f-44)/3|0):f<54?12+((f-50)/2|0):f<58?26+((f-54)%2):f<60?28:3;
   /* parado: respira devagar e pisca de vez em quando. t em segundos */
@@ -115,17 +116,17 @@
   sheet.onload=()=>{sheetOk=true;
     for(const [key,c] of cache){const [id,dir,fr]=key.split("|");paintSheet(c,id,dir,Number(fr));}
     urls.clear();strips.clear();try{dispatchEvent(new CustomEvent("hh:trainer-sprites"));}catch(e){}};
-  sheet.src="assets/webp/chalet/trainers-v2.webp?v=20261228b1";
+  sheet.src="assets/webp/chalet/trainers-v2.webp?v=20270101z1";
   /* de rodas: quadros de 48 × 60 (0 a 7 bicicleta, 8 a 15 patins). null enquanto a folha não chega */
   const whl=new Image(),wCache=new Map();
-  function wheels(id,dir="down",f=0){if(!whl.src)whl.src="assets/webp/chalet/trainer-wheels.webp?v=20261228b1";if(!whl.complete||!whl.naturalWidth)return null;const row=ORDER.indexOf(id);if(row<0)return null;
+  function wheels(id,dir="down",f=0){if(!whl.src)whl.src="assets/webp/chalet/trainer-wheels.webp?v=20270101z1";if(!whl.complete||!whl.naturalWidth)return null;const row=ORDER.indexOf(id);if(row<0)return null;
     const key=`${id}|${dir}|${f}`;let c=wCache.get(key);if(c)return c;c=document.createElement("canvas");c.width=48;c.height=60;const g=c.getContext("2d");if(dir==="right"){g.translate(48,0);g.scale(-1,1);}g.drawImage(whl,(({down:0,left:16,right:16,up:32})[dir]+f)*48,row*60,48,60,0,0,48,60);wCache.set(key,c);return c;}
   /* usando ferramenta: corpo e ferramenta juntos, 8 quadros de 72 × 76 (corpo em 20,24), um arquivo por personagem.
      t = ms de cada quadro; hit = quando o golpe acerta (ms). Desenho: scripts/build-trainer-tools.py */
   const FERR={mao:{l:0,hit:210,t:[40,50,60,60,60,60,60,50]},enxada:{l:1,hit:205,t:[40,50,50,40,25,70,80,60]},regador:{l:2,hit:190,t:[45,50,55,85,85,85,70,45]},sementes:{l:3,hit:255,t:[45,50,60,50,50,60,60,50]},pa:{l:4,hit:150,t:[40,50,60,60,60,50,60,60]},
     martelo:{l:5,hit:220,t:[30,50,50,40,50,60,60,50]},machado:{l:6,hit:205,t:[40,50,50,40,25,75,70,60]},picareta:{l:7,hit:205,t:[40,50,50,40,25,75,70,60]},foice:{l:8,hit:175,t:[40,45,45,40,40,60,70,50]}};
   for(const k in FERR)FERR[k].dur=FERR[k].t.reduce((a,b)=>a+b,0);
-  const FV="20261227b1",fIm=new Map();
+  const FV="20270101z1",fIm=new Map();
   /* folha do personagem: null enquanto não chega (vale o gesto antigo) */
   function ferr(id){let i=fIm.get(id);if(!i){if(!ORDER.includes(id))return null;i=new Image();i.onerror=()=>setTimeout(()=>fIm.delete(id),2e4);i.src=`assets/webp/chalet/ferramentas/${id.replace(":","-")}.webp?v=${FV}`;fIm.set(id,i);}return i.complete&&i.naturalWidth?i:null;}
   /* desenha em g com o corpo (32 × 48) em x,y. ms desde o começo do golpe. false = não deu ou já acabou */

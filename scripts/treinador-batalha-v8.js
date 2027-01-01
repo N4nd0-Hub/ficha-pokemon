@@ -5,7 +5,7 @@
    ============================================================ */
 (function(){
   "use strict";
-  const IDS=["juniper","adson","faye","owen","virgil","kiichi","lyra","adrien"],FRENTE=["sylvana","sunny","sebastian","nevasca","valeria"],V=(document.currentScript?.src.match(/\?v=([\w]+)/)||[])[1]||"0";
+  const IDS=["juniper","adson","faye","owen","virgil","kiichi","lyra","adrien","ken"],FRENTE=["sylvana","sunny","sebastian","nevasca","valeria"],V=(document.currentScript?.src.match(/\?v=([\w]+)/)||[])[1]||"0";
   const base=id=>String(id||"").split(":")[0],tem=id=>IDS.includes(base(id)),src=(id,l)=>`assets/webp/treinadores/${id}-${l}.webp?v=${V}`;
   /* o boneco escolhido manda; sem boneco conhecido, vale o personagem com o nome da pessoa */
   const who=(look,name)=>{if(look)return tem(look)?base(look):"";const r=window.hhTrainerSprites?.byName?.(name)?.id;return tem(r)?base(r):"";};
