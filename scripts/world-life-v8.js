@@ -42,7 +42,17 @@
     aelora:["altaria 3","staraptor 4","dragonite 5","noivern 4","togekiss 4","haxorus 5","skarmory 3","hydreigon 5"],
     typhon:["magmortar 4","turtonator 4","houndoom 4","charizard 5","camerupt 3","infernape 4","dragapult 5","coalossal 4"],
     lethe:["krookodile 4","garchomp 5","claydol 3","flygon 4","alakazam 4","cofagrigus 3","hippowdon 4","dusknoir 4"],
-    neoastra:["ampharos 4","electivire 4","metagross 5","rotom 3","porygon-z 4","magnezone 4","toxtricity 4","aegislash 5"]};
+    neoastra:["ampharos 4","electivire 4","metagross 5","rotom 3","porygon-z 4","magnezone 4","toxtricity 4","aegislash 5"],
+    hydralis:["weezing 4", "nidoking 4", "nidoqueen 4", "crobat 4", "clodsire 3", "overqwil 5"],
+    erebos:["umbreon 4", "honchkrow 4", "hydreigon 5", "absol 3", "grimmsnarl 4", "bisharp 4"],
+    asphodel:["gengar 4", "trevenant 5", "cofagrigus 3", "chandelure 5", "mismagius 3", "banette 3"],
+    oneiros:["alakazam 4", "espeon 4", "gothitelle 4", "bronzong 3", "metagross 5", "slowking 4"],
+    drakonthea:["garchomp 5", "haxorus 5", "salamence 5", "dragonite 5", "flygon 4", "tyrantrum 4"],
+    charis:["sylveon 4", "togekiss 5", "gardevoir 5", "florges 4", "clefable 4", "granbull 3"],
+    chalybe:["steelix 4", "aggron 5", "excadrill 4", "magnezone 4", "lucario 5", "klinklang 3"],
+    agon:["machamp 4", "conkeldurr 5", "gallade 5", "breloom 4", "hariyama 3", "mienshao 4"],
+    pinaculo:["snorlax 5", "porygon-z 5", "staraptor 4", "ursaring 4", "zangoose 3", "kangaskhan 4"],
+    khrysalis:["scizor 5", "heracross 5", "volcarona 5", "pinsir 4", "yanmega 4", "galvantula 3"]};
   const HOUR=36e5,SLOT=2*HOUR,MUL={3:4,4:5.5,5:7},PLATE={3:.2,4:.25,5:.3};
   const hash=(...a)=>{let h=2166136261;for(const c of a.join("|")){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}h^=h>>>13;h=Math.imul(h,1274126177);return ((h^h>>>16)>>>0)/4294967296;};
   const at=(L,q)=>L[Math.min(L.length-1,Math.floor(q*L.length))];

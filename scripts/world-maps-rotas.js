@@ -4,7 +4,7 @@
   "use strict";
   const node=typeof module!=="undefined"&&typeof require==="function";
   const {Rota}=root.hhWorldRota||require("./world-rotas-v8.js"),M=(root.hhWorldGround||require("./world-ground-v8.js")).MAT;
-  if(node&&!root.hhWorldDefs?.["neo-porto"])require("./world-maps-typhon.js");
+  if(node&&!root.hhWorldDefs?.["neo-porto"])require("./world-maps-typhon.js");if(node)require("./world-atlas-k.js");
   const DEF=root.hhWorldDefs,say=s=>({t:"say",say:[].concat(s)}),MUSH=["mush0","mush1","mush2","mush3"];
   const solta=(b,n,x,y)=>b.m.objs.push({n,x,y,ghost:1,flat:1});
 
@@ -153,7 +153,7 @@
   DEF["let-dunas"]=()=>Rota("let-dunas",{name:"Dunas Cantantes",region:"lethe",area:"dunas",estilo:"duna",mood:"wind",w:126,h:104,seed:501,spawn:[2,52],items:15,terraco:[28],
     nos:{O:[11,52,7,4],acamp:[36,50,14,8],cruz:[68,54,14,8],L:[114,52,8,4],leste:[98,50,10,7],norte:[62,16,13,7],no:[24,16,12,7],ne:[100,16,12,7],so:[22,84,13,8],osso:[98,84,14,8],S:[64,92,10,6]},
     vias:[[[0,52],"O",{w:3}],["O","acamp",{w:3}],["acamp","cruz",{w:3,c:[[52,48]]}],["cruz","leste",{w:3}],["leste","L",{w:3}],["L",[125,52],{w:3}],["cruz","S",{w:3,c:[[66,74]]}],["S",[64,103],{w:3}],["acamp","no",{c:[[30,34]]}],["no","norte",{c:[[42,12]]}],["norte","cruz",{c:[[66,34]]}],["norte","ne",{c:[[82,12]]}],["ne","leste",{c:[[102,32]]}],["acamp","so",{c:[[26,68]]}],["so","S",{c:[[44,90]]}],["S","osso",{c:[[80,92]]}],["osso","leste",{c:[[102,66]]}]]},
-  b=>{b.chefe(62,13).acha("nest",104,13).acha("chest",18,86).acha("spring",18,14).acha("chest",104,88);b.bota("costelas",102,82);b.fala("cranio",92,86,"O crânio é do tamanho de uma casa. O vento assobia pelos olhos.");b.bota("tenda0",34,46);b.bota("potes",41,47);b.placa(110,49,["Leste: Oásis de Lethe"]);
+  b=>{b.chefe(62,13).acha("nest",104,13).acha("chest",18,86).acha("spring",18,14).acha("chest",104,88);b.bota("kOssada",96,82);b.bota("kRuinas",18,18);b.bota("kArco",70,48);b.fala("cranio",92,86,"O crânio é do tamanho de uma casa. O vento assobia pelos olhos.");b.bota("tenda0",34,46);b.bota("potes",41,47);b.placa(110,49,["Leste: Oásis de Lethe"]);
     b.warp(0,51,1,3,"aelora",76,50,"left",{slide:"y",need:"aelora"}).warp(125,51,1,3,"lethe",1,44,"right",{slide:"y"}).warp(63,103,3,1,"let-oasis",55,1,"down");
     b.gente("encapuzado",64,50,["As dunas cantam quando o vento muda. Aprendi a não cantar junto."]).gente("minerador",42,52,["Marquei o caminho com pedras. O deserto comeu as pedras."],{walk:2});});
 
@@ -165,10 +165,10 @@
     for(const [n,x,y] of [["pilarLQ",76,70],["pilarLQ",34,70],["pilarL",36,38],["pilarLQ",76,38]])b.bota(n,x,y);b.warp(55,0,3,1,"let-dunas",64,101,"up");
     b.gente("senhora",62,16,["Eu vim passar um fim de semana. Isso foi há… há…"]).gente("menino",26,52,["Tem uma ilha no meio! E alguém mora nela."],{walk:2});});
 
-  DEF["let-tempestades"]=()=>Rota("let-tempestades",{name:"Vale das Tempestades",region:"lethe",area:"tempestades",estilo:"duna",mood:"sandy",w:106,h:112,seed:531,spawn:[52,109],items:14,terraco:[28,60],ajuste:{parede:3,luz:[1.1,.38,.1,.2]},
-    nos:{S:[52,98,12,7],carav:[22,86,12,8],leste:[84,86,11,8],meio:[52,72,13,6],o:[20,46,11,8],C:[52,42,14,8],l:[86,46,11,8],N:[52,14,17,8],ne:[88,14,10,6]},
+  DEF["let-tempestades"]=()=>Rota("let-tempestades",{name:"Vale das Tempestades",region:"lethe",area:"tempestades",estilo:"duna",mood:"sandy",w:106,h:112,seed:531,spawn:[52,109],items:14,terraco:[28,60],ajuste:{parede:3,luz:[.88,.38,.08,.2]},casas:[["kZigurate",46,11]],
+    nos:{S:[52,98,12,7],carav:[22,86,12,8],leste:[84,86,11,8],meio:[52,72,13,6],o:[20,46,11,8],C:[52,42,14,8],l:[86,46,11,8],N:[52,16,17,8],ne:[88,16,10,6]},
     vias:[[[52,111],"S",{w:3}],["S","meio",{w:3}],["S","carav",{c:[[36,94]]}],["S","leste",{c:[[70,94]]}],["meio","C",{w:3,c:[[50,56]]}],["carav","o",{c:[[16,64]]}],["leste","l",{c:[[92,66]]}],["o","C"],["C","l"],["C","N",{w:3,c:[[54,28]]}],["N","ne"],["l","ne",{c:[[92,30]]}]]},
-  b=>{b.chefe(52,13);b.bota("obelisco",46,14);b.bota("obelisco",58,14);b.acha("nest",16,43).acha("chest",91,43).acha("spring",80,89).acha("chest",92,12);b.fala("costelas",18,84,"Uma caravana inteira passou por aqui. Só os ossos ficaram para contar.");b.bota("carroca",27,88);b.bota("potes",32,86);
+  b=>{b.chefe(52,15);b.bota("obelisco",43,16);b.bota("obelisco",60,16);b.bota("kRuinas",16,48);b.acha("nest",16,43).acha("chest",91,43).acha("spring",80,89).acha("chest",92,12);b.fala("costelas",18,84,"Uma caravana inteira passou por aqui. Só os ossos ficaram para contar.");b.bota("carroca",27,88);b.bota("potes",32,86);
     b.warp(51,111,3,1,"lethe",40,2,"down");b.gente("encapuzado",57,96,["Amarre o lenço. E o chapéu. E o Pokémon."]).gente("cavaleira",56,44,["Quem treina aqui não teme mais nada. Só areia na cama."],{walk:2});});
 
   DEF["let-ruinas"]=()=>Rota("let-ruinas",{name:"Ruínas Soterradas",region:"lethe",area:"ruinas",estilo:"caverna",biome:"lethe",w:112,h:104,seed:541,spawn:[56,3],items:14,reta:1,matos:12,ajuste:{solo:"slab",dentro:[[["pilarL","pilarLQ","potes","arock0"],2,4,.34],[["pedl0","potes"],1.7,3,.2]],sombra:[.44,.34,.36]},
@@ -184,20 +184,20 @@
     vias:[[[0,60],"O",{w:3}],["O","oeste",{w:3}],["oeste","meio",{w:3}],["meio","leste",{w:3}],["leste","L",{w:3}],["L",[123,60],{w:3}],["oeste","no",{c:[[24,42]]}],["meio","cn",{w:3,c:[[74,40]]}],["cn",[78,0],{w:3}],["cn","ne"],["ne","leste",{c:[[106,38]]}],["oeste","so",{c:[[22,76]]}],["meio","sl",{c:[[78,78]]}],["so","sl",{c:[[58,96]]}]],
     rios:[{p:[[50,0],[48,14],[52,32],[48,50],[52,70],[48,88],[52,105]],w:5,margem:1.4}]},
   b=>{b.chefe(24,13).acha("nest",108,13).acha("chest",18,92).acha("spring",34,66).acha("chest",100,93);for(const [x,y] of [[78,66],[18,58],[96,14],[36,90],[86,92]])b.bota("fumarola",x,y);b.placa(108,57,["Leste: Cidade de Typhon"]).placa(82,8,["Norte: Rios de Magma","Sola derretida não tem garantia."]);
-    b.warp(0,59,1,3,"lethe",78,44,"left",{slide:"y"}).warp(123,59,1,3,"typhon",1,46,"right",{slide:"y"}).warp(77,0,3,1,"typ-magma",53,106,"up");
+    b.warp(0,59,1,3,"lethe",78,44,"left",{slide:"y"}).warp(123,59,1,3,"typhon",1,46,"right",{slide:"y"}).warp(77,0,3,1,"typ-magma",55,115,"up");
     b.gente("minerador",36,60,["O chão está quente, mas é normal. Quando ele esfriar, aí corra."]).gente("ferreiro",70,60,["O magma daqui forja o melhor aço que existe. E a pior queimadura."],{walk:2});});
 
-  DEF["typ-magma"]=()=>Rota("typ-magma",{name:"Rios de Magma",region:"typhon",area:"magma",estilo:"cinza",w:108,h:110,seed:571,spawn:[54,106],items:14,terraco:[28],bocas:{obs:[54,8]},
-    nos:{S:[54,94,16,8],o:[18,88,10,8],l:[90,88,10,8],C:[54,48,17,9],oc:[16,48,9,9],lc:[92,48,9,9],no:[28,18,12,7],ne:[80,18,12,7],N:[54,14,9,5]},
-    vias:[[[54,109],"S",{w:3}],["S","o"],["S","l"],["S","C",{w:4}],["C","oc"],["C","lc"],["o","oc",{c:[[12,68]]}],["l","lc",{c:[[96,68]]}],["C","no",{c:[[36,34]]}],["C","ne",{c:[[72,34]]}],["no","N"],["ne","N"]],
-    rios:[{p:[[0,70],[24,66],[54,70],[84,66],[107,70]],w:6,margem:1.4},{p:[[36,70],[34,86],[36,109]],w:4,margem:1.2},{p:[[72,70],[74,86],[72,109]],w:4,margem:1.2},{p:[[34,66],[30,48],[36,36]],w:4,margem:1.2},{p:[[76,66],[78,48],[72,36]],w:4,margem:1.2}]},
-  b=>{b.boca("obs",["typ-obsidiana",...CAV.obsidiana]);b.chefe(54,45).acha("nest",96,45).acha("chest",12,44).acha("spring",48,96).acha("chest",94,90);for(const [x,y] of [[22,16],[86,16],[62,96],[14,90]])b.bota("fumarola",x,y);
-    b.warp(53,109,3,1,"typ-encostas",78,1,"down");b.gente("minerador",59,90,["A ponte aguenta. Eu testei com o meu cunhado."]);});
+  DEF["typ-magma"]=()=>Rota("typ-magma",{name:"Rios de Magma",region:"typhon",area:"magma",estilo:"cinza",w:112,h:118,seed:571,spawn:[56,114],items:14,bocas:{obs:[62,51]},casas:[["kVulcao",29,50]],
+    nos:{S:[56,104,16,7],o:[18,98,11,8],l:[94,98,11,8],C:[56,62,22,8],oc:[14,62,10,10],lc:[98,62,10,10],no:[14,26,9,9],ne:[98,26,9,9]},
+    vias:[[[56,117],"S",{w:3}],["S","o"],["S","l"],["S","C",{w:4}],["C","oc"],["C","lc"],["o","oc",{c:[[10,80]]}],["l","lc",{c:[[102,80]]}],["oc","no",{c:[[10,44]]}],["lc","ne",{c:[[102,44]]}],["C",[62,54],{w:3}]],
+    lagos:[[54,54,4,2],[38,53,3,2],[72,55,3,2]],rios:[{p:[[0,82],[24,78],[56,82],[86,78],[111,82]],w:6,margem:1.4},{p:[[38,82],[36,98],[38,117]],w:4,margem:1.2},{p:[[74,82],[76,98],[74,117]],w:4,margem:1.2},{p:[[54,56],[47,68],[46,82]],w:3.4,margem:1.2}],luz:[[56,56,26,.25]]},
+  b=>{b.boca("obs",["typ-obsidiana",...CAV.obsidiana]);b.chefe(66,64).acha("nest",98,22).acha("chest",12,22).acha("spring",50,106).acha("chest",98,102);for(const [x,y] of [[16,30],[96,32],[64,106],[14,100],[30,64],[84,62]])b.bota("fumarola",x,y);b.placa(66,58,"Câmaras de Obsidiana. O vulcão respira: entre quando ele soltar o ar.");
+    b.warp(55,117,3,1,"typ-encostas",78,1,"down");b.gente("minerador",61,98,["A ponte aguenta. Eu testei com o meu cunhado."]).gente("montanhista",72,62,["Quatro mil metros. Parei no primeiro degrau: estava fervendo."]);});
 
   DEF["typ-obsidiana"]=()=>Rota("typ-obsidiana",{name:"Câmaras de Obsidiana",region:"typhon",area:"obsidiana",estilo:"caverna",biome:"typhon",w:106,h:104,seed:581,spawn:[52,97],items:13,matos:12,bocas:{crat:[52,9]},pontes:1,ajuste:{agua:"lava",margem:"rocktop",dentro:[[["cryf1","ostal","pedt1"],1.8,4,.66],[["cryf0","orock0","pedt0","cryv0"],1.5,2,.36]],sombra:[.40,.24,.34]},
     nos:{S:[52,88,13,8],so:[20,74,12,10],sl:[86,74,12,10],C:[52,52,16,10],no:[20,30,12,10],ne:[86,30,12,10],N:[52,18,12,8]},
     vias:[[[52,103],"S",{w:3}],["S","so",{c:[[34,86]]}],["S","sl",{c:[[70,86]]}],["so","C",{c:[[34,62]]}],["sl","C",{c:[[70,62]]}],["so","no",{c:[[14,52]]}],["sl","ne",{c:[[92,52]]}],["no","N",{c:[[36,20]]}],["ne","N",{c:[[68,20]]}],["C","N",{w:3}]],lagos:[[41,56,5,3],[63,49,5,3],[14,78,5,4],[91,26,5,4]]},
-  b=>{b.saida(52,103,["typ-magma",54,9]).boca("crat",["typ-cratera",...CAV.cratera],"qsaida");b.chefe(17,28).acha("nest",92,70).acha("chest",90,35).acha("spring",46,90).acha("chest",24,68);b.gente("ferreiro",58,86,["Obsidiana é lava que mudou de ideia."]);});
+  b=>{b.saida(52,103,["typ-magma",62,52]).boca("crat",["typ-cratera",...CAV.cratera],"qsaida");b.chefe(17,28).acha("nest",92,70).acha("chest",90,35).acha("spring",46,90).acha("chest",24,68);b.gente("ferreiro",58,86,["Obsidiana é lava que mudou de ideia."]);});
 
   DEF["typ-cratera"]=()=>Rota("typ-cratera",{name:"Cratera de Typhon",region:"typhon",area:"cratera",estilo:"cinza",w:108,h:104,seed:591,spawn:[54,98],items:13,
     nos:{S:[54,90,13,7],so:[22,74,10,9],sl:[86,74,10,9],o:[14,44,8,9],l:[94,44,8,9],no:[28,18,12,8],ne:[80,18,12,8],N:[54,12,11,6],cratera:[54,50,27,20]},
@@ -209,7 +209,7 @@
   DEF["neo-avenidas"]=()=>Rota("neo-avenidas",{name:"Avenidas de Neon",region:"neoastra",area:"avenidas",estilo:"neo",w:120,h:104,seed:611,spawn:[115,49],items:14,reta:1,
     nos:{L:[106,50,10,7,"r"],p1:[78,50,13,9,"r"],p2:[44,50,13,9,"r"],o:[13,50,9,9,"r"],n1:[26,18,12,8,"r"],n2:[94,18,13,8,"r"],s1:[26,84,13,8,"r"],s2:[94,84,13,8,"r"],lab:[62,16,9,6,"r"]},
     vias:[[[119,50],[4,50],{w:4}],[[26,50],[26,92],{w:4}],[[26,50],[26,10],{w:4}],[[94,10],[94,92],{w:4}],[[26,18],[94,18],{w:4}],[[26,84],[94,84],{w:4}],[[62,0],[62,84],{w:4}]]},
-  b=>{b.warp(119,48,1,4,"neoastra",1,52,"right",{slide:"y"}).warp(60,0,4,1,"neo-laboratorios",35,57,"up",{same:1});b.chefe(15,54).acha("nest",102,80).acha("chest",34,88).acha("spring",36,45).acha("chest",104,14);b.placa(67,12,"Norte: Laboratórios do Domo");
+  b=>{b.warp(119,48,1,4,"neoastra",1,52,"right",{slide:"y"}).warp(60,0,4,1,"neo-laboratorios",62,100,"up",{same:1});b.chefe(15,54).acha("nest",102,80).acha("chest",34,88).acha("spring",36,45).acha("chest",104,14);b.placa(67,12,"Norte: Laboratórios do Domo");
     b.luzes("nlamp",[[20,44],[32,56],[56,44],[68,56],[88,44],[100,56],[20,24],[32,12],[88,12],[20,78],[88,78],[100,90],[56,22],[68,78]]);for(const [n,x,y] of [["holo0",52,46],["holo1",82,55],["holo2",18,86],["holo1",86,22],["maquinaR",84,45],["maquinaB",38,55]])b.bota(n,x,y);b.obj("aerocarro0",50,50,{ghost:1}).obj("aerocarro1",84,84,{ghost:1}).obj("aerocarro1",40,18,{ghost:1});
     b.gente("menino",48,54,["O letreiro ali em cima me deve um lanche. Longa história."],{walk:3}).gente("encapuzado",31,62,["À noite, os letreiros conversam entre si. É fofoca, na maior parte."],{via:1});});
 
@@ -225,6 +225,8 @@
     vias:[[[56,103],[56,12],{w:5}],[[14,90],[98,90],{w:3}],[[18,58],[94,58],{w:3}],[[28,24],[84,24],{w:3}],[[28,24],[28,58],{w:3}],[[84,24],[84,58],{w:3}]]},
   b=>{b.dive(102,40,"neo-fundo",...FUNDO.neo);b.chefe(56,11).acha("nest",94,20).acha("chest",18,20).acha("spring",36,93).acha("chest",8,38);b.obj("navio",12,78,{}).obj("navio",78,78,{}).obj("barco1",40,42,{}).obj("barco0",66,42,{});
     b.luzes("nlamp",[[50,54],[62,54],[50,86],[62,86],[16,86],[96,86],[20,54],[92,54],[24,30],[88,30],[50,20],[62,20]]);for(const [n,x,y] of [["holo0",64,93],["holo1",48,93],["maquinaB",68,86]])b.bota(n,x,y);
+    /* píer do leste: o Cais 4 sai para o mar aberto */
+    b.each(97,89,13,3,i=>{b.core[i]=b.open[i]=1;b.keep[i]=1;});b.each(100,89,9,3,i=>{b.m.mat[i]=M.bridge;b.m.solid[i]=0;});b.placa(97,86,["Cais 4: mar aberto.","Destino: não informado."]);
     b.warp(55,103,3,1,"neoastra",40,2,"down");b.gente("caseiro",42,88,["Os navios atravessam o campo de força sem molhar o convés. Vai entender."]).gente("moca",62,60,["Lá fora tem onda de dez metros. Aqui, espelho d'água."],{walk:2});});
 
   /* ============================================================ Frostrine: as três já passam de 100 × 100 e guardam a história no lugar certo.

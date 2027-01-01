@@ -71,7 +71,7 @@
   /* figuras em pé, e as mesmas figuras como sombra e como reflexo */
   const SHFIG=[`#version 300 es
     precision highp float;precision highp int;layout(location=0)in vec2 aQ;layout(location=1)in vec4 aA;/* x,y,z do pé, balanço */layout(location=2)in vec4 aB;/* arte: x, topo, largura, altura em relação ao pé */layout(location=3)in vec4 aC;/* recorte na folha */layout(location=4)in vec4 aD;/* cor própria rgb + opacidade */layout(location=5)in vec4 aE;/* folha, sem luz, janela acesa, sombra */
-    uniform int uModo;uniform vec4 uProjS;uniform vec2 uFolha[3];uniform float uVento;uniform vec2 uJog;uniform float uTT;uniform sampler2D uSombV;
+    uniform int uModo;uniform vec4 uProjS;uniform vec2 uFolha[4];uniform float uVento;uniform vec2 uJog;uniform float uTT;uniform sampler2D uSombV;
     out vec2 vU;out vec2 vTam;flat out vec4 vD;flat out vec4 vE;out vec2 vW;out float vAlt;out vec2 vPe;flat out vec4 vRec;${CAMERA}
     void main(){vec2 a=vec2(aB.x+aQ.x*aB.z,aB.y-aQ.y*aB.w);float h=a.y;vD=aD;vE=aE;vRec=vec4(aC.xy,aC.xy+aC.zw);vU=aC.xy+aQ*aC.zw;vTam=uFolha[int(aE.x)];vAlt=h;
       if(aA.w!=0.){float f=clamp(h/max(8.,aB.y),0.,1.);float am=abs(aA.w);a.x+=(sin(uTT*1.5+aA.x*.021+aA.y*.013)+.45*sin(uTT*3.1+aA.x*.05))*am*uVento*f*f;
@@ -81,15 +81,15 @@
       else if(uModo==2){if(aE.y>0.||aE.w>=2.)gl_Position=vec4(9,9,9,1);else gl_Position=proj(vec3(aA.xyz),vec2(a.x,-h-1.),0.);}
       else{gl_Position=proj(vec3(aA.xyz),vec2(a.x,h),aE.y>0.?60.:20.);if(aE.w>=2.)gl_Position=vec4(9,9,9,1);}}`,
   `#version 300 es
-    precision highp float;precision highp int;in vec2 vU;in vec2 vTam;flat in vec4 vD;flat in vec4 vE;in vec2 vW;in float vAlt;in vec2 vPe;flat in vec4 vRec;out vec4 O;uniform sampler2D uF0,uF1;uniform int uModo;uniform vec3 uBorda;uniform vec2 uBordaD;uniform float uForca;
+    precision highp float;precision highp int;in vec2 vU;in vec2 vTam;flat in vec4 vD;flat in vec4 vE;in vec2 vW;in float vAlt;in vec2 vPe;flat in vec4 vRec;out vec4 O;uniform sampler2D uF0,uF1,uF2;uniform int uModo;uniform vec3 uBorda;uniform vec2 uBordaD;uniform float uForca;
     ${RUIDO}${NITIDO}${LUZ}
     uniform sampler2D uMascF;uniform vec2 uMapaF;uniform vec3 uSombraC;vec3 clareira(float v){v*=1.275;return v<1.?mix(uSombraC*.9,vec3(1),v):vec3(v);}
-    vec4 pg(vec2 u){u=clamp(u,vRec.xy+.5,vRec.zw-.5)/vTam;return vE.x<.5?textureLod(uF0,u,0.):textureLod(uF1,u,0.);}
+    vec4 pg(vec2 u){u=clamp(u,vRec.xy+.5,vRec.zw-.5)/vTam;return vE.x<.5?textureLod(uF0,u,0.):vE.x>2.5?textureLod(uF2,u,0.):textureLod(uF1,u,0.);}
     float lum(vec3 c){return dot(c,vec3(.3,.55,.15));}
     void main(){
       vec2 fw=fwidth(vU);
-      if(uModo==1){if(vE.w==2.){vec2 d=(vU-vRec.xy)/(vRec.zw-vRec.xy)*2.-1.;float r=dot(d,d);if(r>1.)discard;O=vec4(.62*(1.-r*.5)*vD.a);return;}if(vE.x>1.5)discard;vec4 c=pg(vU);if(c.a<.6)discard;O=vec4((vE.w==3.?1.:uForca)*clamp(1.-vAlt/420.,.35,1.)*vD.a);return;}
-      if(vE.x>1.5){O=vec4(vD.rgb*vD.a,vD.a);O.rgb*=clamp(uAmb+uSol*.6+lampada(vW),0.25,1.6);return;}
+      if(uModo==1){if(vE.w==2.){vec2 d=(vU-vRec.xy)/(vRec.zw-vRec.xy)*2.-1.;float r=dot(d,d);if(r>1.)discard;O=vec4(.62*(1.-r*.5)*vD.a);return;}if(vE.x==2.)discard;vec4 c=pg(vU);if(c.a<.6)discard;O=vec4((vE.w==3.?1.:uForca)*clamp(1.-vAlt/420.,.35,1.)*vD.a);return;}
+      if(vE.x==2.){O=vec4(vD.rgb*vD.a,vD.a);O.rgb*=clamp(uAmb+uSol*.6+lampada(vW),0.25,1.6);return;}
       vec4 c=pg(nit(vU,fw));if(c.a<.02)discard;
       if(vE.y>0.){O=c*vD.a;return;}
       vec3 b=c.rgb/max(c.a,.001);
@@ -190,7 +190,7 @@
     const tex=(f=gl.LINEAR)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,f],[gl.TEXTURE_MAG_FILTER,f],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t;};
     const alvo=(z)=>{const o={t:tex(),f:gl.createFramebuffer(),r:z?gl.createRenderbuffer():null,w:0,h:0};o.tam=(w,h)=>{w=Math.max(1,w|0);h=Math.max(1,h|0);if(o.w===w&&o.h===h)return o;o.w=w;o.h=h;gl.bindTexture(gl.TEXTURE_2D,o.t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.bindFramebuffer(gl.FRAMEBUFFER,o.f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,o.t,0);if(o.r){gl.bindRenderbuffer(gl.RENDERBUFFER,o.r);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,o.r);}return o;};return o;};
     const cena=alvo(1),somb=alvo(),refl=alvo(),luz=alvo(),b1=alvo(),b2=alvo(),d1=alvo(),d2=alvo();
-    const tAtlas=tex(),tFolha=tex(),tMasc=tex();let atlasOk=null,masc=null,malha=null;
+    const tAtlas=tex(),tFolha=tex(),tMasc=tex();let tK=null,kOk=null,atlasOk=null,masc=null,malha=null;
     /* vértices */
     const quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);
     const vFig=gl.createVertexArray(),bFig=gl.createBuffer(),NF=20;gl.bindVertexArray(vFig);gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,bFig);for(let i=0;i<5;i++){gl.enableVertexAttribArray(i+1);gl.vertexAttribPointer(i+1,4,gl.FLOAT,false,NF*4,i*16);gl.vertexAttribDivisor(i+1,1);}
@@ -238,11 +238,12 @@
     /* ---------- desenho ---------- */
     let F=new Float32Array(NF*1400),nf=0,at=null,mapa=null;const cores=new Map();
     const cor=c=>{let v=cores.get(c);if(!v){const q=/^#(..)(..)(..)/.exec(c)||/^#(.)(.)(.)$/.exec(c);v=q?[1,2,3].map(i=>parseInt(q[i].length<2?q[i]+q[i]:q[i],16)/255):[1,1,1];cores.set(c,v);}return v;};
-    const poe=(x,y,z,bal,ax,topo,w,h,u,v,uw,vh,r,g,b,a,f,sl,jan,som)=>{if((nf+1)*NF>F.length){const n=new Float32Array(F.length*2);n.set(F);F=n;}F.set([x,y,z,bal,ax,topo,w,h,u,v,uw,vh,r,g,b,a,f,sl,jan,som],nf*NF);return nf++;};
+    const poe=(x,y,z,bal,ax,topo,w,h,u,v,uw,vh,r,g,b,a,f,sl,jan,som)=>{/* y a partir de 8192: segunda folha (Kyklos) */if(!f&&v>=8192){v-=8192;f=3;}if((nf+1)*NF>F.length){const n=new Float32Array(F.length*2);n.set(F);F=n;}F.set([x,y,z,bal,ax,topo,w,h,u,v,uw,vh,r,g,b,a,f,sl,jan,som],nf*NF);return nf++;};
     const U=(p,o)=>{for(const k in o){const l=p.u[k],v=o[k];if(l==null)continue;if(typeof v==="number")gl.uniform1f(l,v);else if(v.i!==undefined)gl.uniform1i(l,v.i);else if(v.length===2)gl.uniform2fv(l,v);else if(v.length===3)gl.uniform3fv(l,v);else gl.uniform4fv(l,v);}};
     const liga=(n,t)=>{gl.activeTexture(gl.TEXTURE0+n);gl.bindTexture(gl.TEXTURE_2D,t);};
-    function quadro({m,t,C,folha,reg,atlas,atlasT,luzes,ondas,jog,frio,leve,sil,clarao,escala}){
+    function quadro({m,t,C,folha,reg,atlas,atlasK,luzes,ondas,jog,frio,leve,sil,clarao,escala}){
       if(!atlasOk){if(!atlas.complete||!atlas.naturalWidth)return false;gl.bindTexture(gl.TEXTURE_2D,tAtlas);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,atlas);atlasOk=[atlas.naturalWidth,atlas.naturalHeight];}
+      if(!kOk&&atlasK?.complete&&atlasK.naturalWidth){tK=tex();gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,atlasK);kOk=[atlasK.naturalWidth,atlasK.naturalHeight];}
       if(mapa!==m){if(malha){gl.deleteBuffer(malha.b);gl.deleteVertexArray(malha.v);}malha=faz(m);mascara(m);mapa=m;at=null;}
       const a0=clima(m,C,frio);if(!at||leve)at=a0;else{const k=.03;for(const q of ["amb","sol","ceu","raio","rc","so","f","tom","br","borda","noite","nuv","nev","nevC","mol","chu","vento","faisca","vazio"])at[q]=q==="nuv"?[mix(at.nuv[0],a0.nuv[0],k),a0.nuv[1],a0.nuv[2]]:mix(at[q],a0[q],k);at.pts=a0.pts;at.vin=a0.vin;at.cau=a0.cau;at.frio=a0.frio;}
       const c=at,W=cv.width,H=cv.height,MW=m.w*T,MH=m.h*T;cena.tam(W,H);somb.tam(W/2,H/2);refl.tam(W/2,H/2);luz.tam(reg.w/3,reg.h/3);
@@ -254,8 +255,8 @@
       gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.bindFramebuffer(gl.FRAMEBUFFER,luz.f);gl.viewport(0,0,luz.w,luz.h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
       const L=[];for(const [x,y,r,k,f] of luzes){const q=CORL[k]||CORL.w;L.push(x,y,r,0,q[0],q[1],q[2],f);}if(L.length){gl.useProgram(P.luz.p);U(P.luz,{uReg:R4});gl.bindVertexArray(vLuz);gl.bindBuffer(gl.ARRAY_BUFFER,bLuz);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(L),gl.DYNAMIC_DRAW);gl.blendFunc(gl.ONE,gl.ONE);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,L.length/8);}
       /* sombras: a maior vale, sem escurecer duas vezes */
-      const FI={uF0:{i:0},uF1:{i:1},uVento:leve?0:c.vento,uJog:jog,uTT:t,uBorda:c.borda,uBordaD:[c.so[0]>0?-1:1,-.8],uForca:c.f,uMascF:{i:5},uMapaF:[MW,MH]};liga(5,tMasc);
-      const fig=(p,modo)=>{gl.useProgram(p.p);U(p,{...CA,...LU,...FI,uModo:{i:modo}});if(p.u.uFolha)gl.uniform2fv(p.u.uFolha,[...atlasOk,folha.width,folha.height,1,1]);if(p.u.uProjS)gl.uniform4f(p.u.uProjS,c.so[0],c.so[1],0,0);liga(0,tAtlas);liga(1,tFolha);liga(2,luz.t);liga(3,modo===1?tMasc:somb.t);gl.bindVertexArray(vFig);};
+      const FI={uF0:{i:0},uF1:{i:1},uF2:{i:6},uVento:leve?0:c.vento,uJog:jog,uTT:t,uBorda:c.borda,uBordaD:[c.so[0]>0?-1:1,-.8],uForca:c.f,uMascF:{i:5},uMapaF:[MW,MH]};liga(5,tMasc);liga(6,tK||tAtlas);
+      const fig=(p,modo)=>{gl.useProgram(p.p);U(p,{...CA,...LU,...FI,uModo:{i:modo}});if(p.u.uFolha)gl.uniform2fv(p.u.uFolha,[...atlasOk,folha.width,folha.height,1,1,...(kOk||[1,1])]);if(p.u.uProjS)gl.uniform4f(p.u.uProjS,c.so[0],c.so[1],0,0);liga(0,tAtlas);liga(1,tFolha);liga(2,luz.t);liga(3,modo===1?tMasc:somb.t);gl.bindVertexArray(vFig);};
       gl.bindFramebuffer(gl.FRAMEBUFFER,somb.f);gl.viewport(0,0,somb.w,somb.h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.blendEquation(gl.MAX);gl.blendFunc(gl.ONE,gl.ONE);fig(P.fig,1);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,nf);gl.blendEquation(gl.FUNC_ADD);
       /* reflexo na água e nas poças */
       gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.bindFramebuffer(gl.FRAMEBUFFER,refl.f);gl.viewport(0,0,refl.w,refl.h);gl.clear(gl.COLOR_BUFFER_BIT);if(!leve&&(m.sea||c.mol>.05||m._ag)){fig(P.fig,2);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,nf);}

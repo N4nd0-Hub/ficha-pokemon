@@ -33,7 +33,17 @@
     aelora:{c:s("haban-berry coba-berry pretty-wing"),u:s("dragon-fang sharp-beak dragon-gem flying-gem"),r:s("dragon-scale draco-plate sky-plate star-piece dawn-stone shiny-stone"),e:s("comet-shard razor-fang")},
     typhon:{c:s("burn-heal rawst-berry occa-berry"),u:s("charcoal heat-rock fire-gem black-belt"),r:s("fire-stone flame-plate flame-orb hard-stone lava-cookie"),e:s("magmarizer")},
     lethe:{c:s("soft-sand shuca-berry"),u:s("smooth-rock ground-gem psychic-gem twisted-spoon"),r:s("sun-stone rare-bone relic-copper earth-plate mind-plate root-fossil claw-fossil safety-goggles"),e:s("relic-silver relic-gold relic-band")},
-    neoastra:{c:s("cell-battery wacan-berry paralyze-heal"),u:s("magnet electric-gem steel-gem metal-powder"),r:s("thunder-stone zap-plate iron-plate up-grade air-balloon electric-seed light-clay"),e:s("electirizer dubious-disc metal-coat light-ball")}
+    neoastra:{c:s("cell-battery wacan-berry paralyze-heal"),u:s("magnet electric-gem steel-gem metal-powder"),r:s("thunder-stone zap-plate iron-plate up-grade air-balloon electric-seed light-clay"),e:s("electirizer dubious-disc metal-coat light-ball")},
+    hydralis:{c:s("antidote pecha-berry kebia-berry"),u:s("poison-barb black-sludge poison-gem"),r:s("toxic-orb toxic-plate"),e:s("big-nugget")},
+    erebos:{c:s("colbur-berry dusk-ball"),u:s("black-glasses dark-gem"),r:s("dusk-stone dread-plate razor-claw"),e:s("comet-shard")},
+    asphodel:{c:s("kasib-berry dusk-ball"),u:s("spell-tag ghost-gem"),r:s("spooky-plate dusk-stone"),e:s("reaper-cloth relic-silver")},
+    oneiros:{c:s("payapa-berry star-piece"),u:s("twisted-spoon psychic-gem"),r:s("mind-plate dawn-stone odd-incense"),e:s("comet-shard")},
+    drakonthea:{c:s("haban-berry yache-berry"),u:s("dragon-fang dragon-gem"),r:s("draco-plate dragon-scale"),e:s("comet-shard")},
+    charis:{c:s("roseli-berry honey"),u:s("fairy-feather fairy-gem"),r:s("pixie-plate shiny-stone"),e:s("big-nugget")},
+    chalybe:{c:s("babiri-berry iron-ball"),u:s("metal-powder steel-gem"),r:s("iron-plate metal-coat rocky-helmet"),e:s("big-nugget")},
+    agon:{c:s("chople-berry muscle-band"),u:s("black-belt fighting-gem"),r:s("fist-plate focus-sash"),e:s("assault-vest")},
+    pinaculo:{c:s("chilan-berry pretty-wing"),u:s("silk-scarf normal-gem"),r:s("star-piece nugget"),e:s("big-nugget relic-gold")},
+    khrysalis:{c:s("tanga-berry honey"),u:s("silver-powder bug-gem"),r:s("insect-plate sun-stone"),e:s("big-nugget comet-shard")}
   };
   /* o que um selvagem costuma carregar, por tipo */
   const TYPE={Normal:["silk-scarf","normal-gem","chilan-berry"],Fire:["charcoal","fire-gem","rawst-berry"],Water:["mystic-water","water-gem","pearl"],Electric:["magnet","electric-gem","cell-battery"],Grass:["miracle-seed","grass-gem","absorb-bulb"],Ice:["never-melt-ice","ice-gem","snowball"],Fighting:["black-belt","fighting-gem","chople-berry"],Poison:["poison-barb","poison-gem","black-sludge"],Ground:["soft-sand","ground-gem","shuca-berry"],Flying:["sharp-beak","flying-gem","pretty-wing"],Psychic:["twisted-spoon","psychic-gem","payapa-berry"],Bug:["silver-powder","bug-gem","honey"],Rock:["hard-stone","rock-gem","everstone"],Ghost:["spell-tag","ghost-gem","kasib-berry"],Dragon:["dragon-fang","dragon-gem","dragon-scale"],Dark:["black-glasses","dark-gem","colbur-berry"],Steel:["metal-coat","steel-gem","babiri-berry"],Fairy:["fairy-gem","roseli-berry","honey"]};

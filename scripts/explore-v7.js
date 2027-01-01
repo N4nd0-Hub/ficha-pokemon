@@ -157,9 +157,74 @@
         {id:"porto",name:"Porto do Campo de Força",types:["Electric","Water","Flying"],scene:"water",tiles:{water:4,tech:3,sand:2}}
       ]}
   });
-  const ORDER=["sylphora","nerona","altamuralha","frostrine","aelora","typhon","lethe","neoastra"];
+  /* Kyklos: a última região. Sem senha ainda (hash vazio): só o Mestre viaja para lá */
+  const KYK=["hydralis", "erebos", "asphodel", "oneiros", "drakonthea", "charis", "chalybe", "agon", "pinaculo", "khrysalis"];
+  Object.assign(REGIONS,{
+    hydralis:{id:"hydralis",name:"Hydralis",biome:"Brejo de ácido",icon:"lava",lv:[50,55],bst:640,color:"#8fbf3a",pos:[240, 360],secret:true,map:"kyklos",hash:"",
+      gym:{type:"Poison",label:"Ginásio Venenoso",city:"Hydralis"},desc:"O porto de Kyklos. Uma ilha em meia-lua, coberta de brejo verde, com o templo de cúpula que filtra o ácido de tudo.",
+      areas:[
+        {id:"cais",name:"Cais da Hidra",types:["Poison", "Water", "Normal"],scene:"water",tiles:{"water": 5, "sand": 3, "path": 2}},
+        {id:"pantano",name:"Pântano Ácido",types:["Poison", "Bug", "Water"],scene:"forest",tiles:{"water": 4, "grass": 4, "tree": 3, "path": 1}}
+      ]},
+    erebos:{id:"erebos",name:"Erebos",biome:"Mata sem sol",icon:"tree",lv:[55,60],bst:645,color:"#8a3a5c",pos:[56, 250],secret:true,map:"kyklos",hash:"",
+      gym:{type:"Dark",label:"Ginásio Sombrio",city:"Erebos"},desc:"Folhas vermelhas, pedra preta e uma catedral que ninguém lembra de ter construído.",
+      areas:[
+        {id:"mata",name:"Mata Rubra",types:["Dark", "Grass", "Ghost"],scene:"forest",tiles:{"tree": 5, "grass": 3, "water": 2, "path": 1}},
+        {id:"veias",name:"Veias da Noite",types:["Dark", "Fire", "Poison"],scene:"night",dusk:true,tiles:{"rock": 3, "water": 4, "tree": 2, "path": 1}}
+      ]},
+    asphodel:{id:"asphodel",name:"Asphodel",biome:"Campos dos mortos",icon:"snow",lv:[60,65],bst:650,color:"#7ad0bc",pos:[150, 120],secret:true,map:"kyklos",hash:"",
+      gym:{type:"Ghost",label:"Ginásio Fantasma",city:"Asphodel"},desc:"Campos brancos, mausoléus e uma cidade onde metade dos moradores já morreu. Eles são ótimos vizinhos.",
+      areas:[
+        {id:"campos",name:"Campos de Asphodel",types:["Ghost", "Grass", "Fairy"],scene:"night",dusk:true,tiles:{"flower": 5, "grass": 4, "water": 1, "path": 1}},
+        {id:"mausoleus",name:"Mausoléus do Norte",types:["Ghost", "Psychic", "Rock"],scene:"temple",tiles:{"rock": 4, "path": 3, "grass": 3}}
+      ]},
+    oneiros:{id:"oneiros",name:"Oneiros",biome:"Terra dos sonhos",icon:"star",lv:[65,70],bst:655,color:"#e48cc4",pos:[432, 250],secret:true,map:"kyklos",hash:"",
+      gym:{type:"Psychic",label:"Ginásio Psíquico",city:"Oneiros"},desc:"Cristais do tamanho de torres, areia rosa e ilhas que flutuam de sono.",
+      areas:[
+        {id:"dunas",name:"Dunas do Sonho",types:["Psychic", "Ground", "Fairy"],scene:"desert",tiles:{"sand": 6, "rock": 2, "path": 1}},
+        {id:"cristais",name:"Floresta de Cristal",types:["Psychic", "Rock", "Steel"],scene:"cave",dusk:true,tiles:{"rock": 5, "flower": 2, "path": 2}}
+      ]},
+    drakonthea:{id:"drakonthea",name:"Drakonthea",biome:"Picos dos dragões",icon:"rock",lv:[70,75],bst:660,color:"#6c98dc",pos:[330, 300],secret:true,map:"kyklos",hash:"",
+      gym:{type:"Dragon",label:"Ginásio Dracônico",city:"Drakonthea"},desc:"Montanhas nevadas em volta de um templo guardado por presas de verdade.",
+      areas:[
+        {id:"picos",name:"Picos Gêmeos",types:["Dragon", "Ice", "Flying"],scene:"mountain",tiles:{"snow": 4, "rock": 5, "path": 2}},
+        {id:"ossada",name:"Vale da Ossada",types:["Dragon", "Ground", "Ghost"],scene:"mountain",tiles:{"rock": 5, "grass": 3, "path": 2}}
+      ]},
+    charis:{id:"charis",name:"Charis",biome:"Jardins das fadas",icon:"tree",lv:[75,80],bst:665,color:"#f08cb8",pos:[145, 270],secret:true,map:"kyklos",hash:"",
+      gym:{type:"Fairy",label:"Ginásio das Fadas",city:"Charis"},desc:"Árvores com porta no tronco, um lago que escolhe quem reflete e um castelo de trinta torres.",
+      areas:[
+        {id:"lago",name:"Lago das Graças",types:["Fairy", "Water", "Grass"],scene:"water",tiles:{"water": 5, "flower": 4, "grass": 3}},
+        {id:"gigantes",name:"Bosque dos Gigantes",types:["Fairy", "Grass", "Bug"],scene:"forest",tiles:{"tree": 6, "flower": 3, "path": 1}}
+      ]},
+    chalybe:{id:"chalybe",name:"Chalybe",biome:"Campina de aço",icon:"tech",lv:[80,85],bst:670,color:"#8ca4c4",pos:[165, 160],secret:true,map:"kyklos",hash:"",
+      gym:{type:"Steel",label:"Ginásio de Aço",city:"Chalybe"},desc:"Uma campina vazia, com três ancoradouros. A Cidadela Errante pousa em um deles a cada dia.",
+      areas:[
+        {id:"vigia",name:"Colinas do Vigia",types:["Steel", "Flying", "Rock"],scene:"mountain",tiles:{"grass": 4, "rock": 4, "path": 2}},
+        {id:"minas",name:"Minas de Estige",types:["Steel", "Rock", "Ground"],scene:"cave",dusk:true,tiles:{"cave": 6, "rock": 4, "water": 1}}
+      ]},
+    agon:{id:"agon",name:"Agon",biome:"Terra dos duelos",icon:"rock",lv:[85,90],bst:675,color:"#e08a4c",pos:[335, 160],secret:true,map:"kyklos",hash:"",
+      gym:{type:"Fighting",label:"Ginásio de Luta",city:"Agon"},desc:"Cânions, estátuas e um coliseu que nunca fica vazio.",
+      areas:[
+        {id:"arenas",name:"Arenas dos Mil Duelos",types:["Fighting", "Rock", "Normal"],scene:"desert",tiles:{"sand": 5, "rock": 3, "path": 2}},
+        {id:"canion",name:"Cânion do Eco",types:["Fighting", "Ground", "Flying"],scene:"mountain",tiles:{"rock": 5, "sand": 3, "water": 1}}
+      ]},
+    pinaculo:{id:"pinaculo",name:"Pináculo de Arceus",biome:"Montanha sagrada",icon:"star",lv:[90,95],bst:680,color:"#e8c860",pos:[240, 130],secret:true,map:"kyklos",hash:"",
+      gym:{type:"Normal",label:"Ginásio Normal",city:"Pináculo de Arceus"},desc:"Uma montanha de mármore com uma escada só. No topo, um templo de telhas de ouro.",
+      areas:[
+        {id:"jardins",name:"Jardins do Pináculo",types:["Normal", "Fairy", "Grass"],scene:"temple",tiles:{"flower": 4, "grass": 4, "path": 3}},
+        {id:"topo",name:"Topo do Pináculo",types:["Normal", "Dragon", "Psychic"],scene:"sky",tiles:{"cloud": 4, "path": 4, "flower": 2}}
+      ]},
+    khrysalis:{id:"khrysalis",name:"Khrysalis",biome:"Metrópole dos insetos",icon:"tech",lv:[95,100],bst:690,color:"#b8cc4c",pos:[240, 255],secret:true,map:"kyklos",hash:"",
+      gym:{type:"Bug",label:"Ginásio Inseto",city:"Khrysalis"},desc:"A cidade no centro da espiral, entre cerejeiras e arranha-céus. O ginásio de Ryo Sento fica dentro de um casulo dourado.",
+      areas:[
+        {id:"cerejeiras",name:"Alameda das Cerejeiras",types:["Bug", "Grass", "Fairy"],scene:"forest",tiles:{"tree": 4, "flower": 4, "path": 3}},
+        {id:"nectar",name:"Bairro do Néctar",types:["Bug", "Electric", "Poison"],scene:"city",tiles:{"tech": 5, "path": 3, "flower": 2}}
+      ]}
+  });
+  const ORDER=["sylphora","nerona","altamuralha","frostrine","aelora","typhon","lethe","neoastra",...KYK];
   const MAPS={elysius:{name:"Elysius",w:480,h:300,title:"Planeta Elysius",img:"assets/explore/elysius-map.webp?v=20270101x1",alt:"Mapa em pixel art do planeta Elysius: o continente de Helikon a oeste e as montanhas de Dragons Peak a leste"},
-    typhon:{name:"Terras de Typhon",title:"Terras de Typhon",w:480,h:300,img:"assets/explore/typhon-map.webp?v=20270101x1",alt:"Mapa em pixel art das Terras de Typhon"}};
+    typhon:{name:"Terras de Typhon",title:"Terras de Typhon",w:480,h:300,img:"assets/explore/typhon-map.webp?v=20270101x1",alt:"Mapa em pixel art das Terras de Typhon"},
+    kyklos:{name:"Kyklos",title:"Arquipélago de Kyklos",w:480,h:412,img:"assets/explore/kyklos-map.webp?v=0",alt:"Mapa em pixel art do arquipélago de Kyklos"}};
   const mapOf=id=>REGIONS[id]?.map||"elysius";
   const START="altamuralha";
 
@@ -206,7 +271,8 @@
     snow:{label:"Nevasca",ico:"❄️",types:["Ice"],battle:"snow",cost:{snow:1,path:1,grass:1},hazard:4,tip:"Pokémon de Gelo aparecem mais. Neve, trilha e mato custam +1."},
     sand:{label:"Ventos de areia",ico:"🏜️",types:["Ground","Rock","Steel"],battle:"sand",cost:{sand:1},hazard:3,tip:"Terra, Pedra e Aço aparecem mais. Areia custa +1."}
   };
-  const REGION_WX={sylphora:{clear:4,rain:4,fog:2,wind:1},nerona:{clear:4,rain:4,wind:3,fog:1},altamuralha:{clear:4,wind:3,rain:2,fog:1,sand:1},frostrine:{snow:5,fog:2,clear:2,wind:1},aelora:{wind:4,clear:3,fog:2,snow:1},typhon:{clear:5,sand:2,fog:1},lethe:{sand:4,clear:4,wind:2},neoastra:{clear:6,rain:2,fog:1}};
+  const REGION_WX={sylphora:{clear:4,rain:4,fog:2,wind:1},nerona:{clear:4,rain:4,wind:3,fog:1},altamuralha:{clear:4,wind:3,rain:2,fog:1,sand:1},frostrine:{snow:5,fog:2,clear:2,wind:1},aelora:{wind:4,clear:3,fog:2,snow:1},typhon:{clear:5,sand:2,fog:1},lethe:{sand:4,clear:4,wind:2},neoastra:{clear:6,rain:2,fog:1},
+    hydralis:{fog:4,rain:4,clear:2},erebos:{fog:5,rain:3,clear:2},asphodel:{fog:5,clear:3,wind:1},oneiros:{clear:5,fog:3,wind:1},drakonthea:{snow:4,wind:4,clear:3},charis:{clear:6,rain:2,fog:1},chalybe:{wind:4,clear:4,rain:2},agon:{sand:3,clear:6},pinaculo:{clear:6,wind:3},khrysalis:{clear:5,rain:3,fog:1}};
   const TOD={day:{label:"Dia",ico:"🌤️"},dusk:{label:"Entardecer",ico:"🌇",types:["Normal","Fire"]},night:{label:"Noite",ico:"🌙",types:["Ghost","Dark","Psychic"],hazard:3}};
   function timeOfDay(){if(gm.on&&gm.tod)return gm.tod;const h=new Date().getHours();return h>=19||h<6?"night":h>=17?"dusk":"day";}
   function weatherNow(){
@@ -234,7 +300,17 @@
     aelora:{escarpas:"salamence",ninho:"dragonite",cume:"metagross"},
     typhon:{encostas:"magmortar",magma:"coalossal",obsidiana:"houndoom",cratera:"volcarona"},
     lethe:{dunas:"flygon",oasis:"hippowdon",tempestades:"garchomp",ruinas:"runerigus",fundo:"golurk"},
-    neoastra:{avenidas:"magnezone",usina:"electivire",laboratorios:"porygon-z",porto:"lanturn",fundo:"eelektross"}};
+    neoastra:{avenidas:"magnezone",usina:"electivire",laboratorios:"porygon-z",porto:"lanturn",fundo:"eelektross"},
+    hydralis:{cais:"drapion",pantano:"dragalge"},
+    erebos:{mata:"zoroark",veias:"incineroar"},
+    asphodel:{campos:"polteageist",mausoleus:"dusknoir"},
+    oneiros:{dunas:"hatterene",cristais:"reuniclus"},
+    drakonthea:{picos:"dragapult",ossada:"goodra"},
+    charis:{lago:"primarina",gigantes:"grimmsnarl"},
+    chalybe:{vigia:"corviknight",minas:"archaludon"},
+    agon:{arenas:"annihilape",canion:"kommo-o"},
+    pinaculo:{jardins:"blissey",topo:"slaking"},
+    khrysalis:{cerejeiras:"frosmoth",nectar:"vikavolt"}};
   const BOSS_BACK=3*24*60*60*1000;
   const bossKey=(e)=>`${e.region}:${e.area}`;
   function bossRecord(e){const x=X();x.bosses=x.bosses||{};return x.bosses[bossKey(e)]||null;}
@@ -261,7 +337,17 @@
     aelora:["dragon-fang","dragon-scale","sharp-beak","star-piece"],
     typhon:["charcoal","fire-stone","heat-rock","hard-stone"],
     lethe:["soft-sand","smooth-rock","sun-stone","rare-bone"],
-    neoastra:["magnet","thunder-stone","metal-coat","cell-battery"]
+    neoastra:["magnet","thunder-stone","metal-coat","cell-battery"],
+    hydralis:["black-sludge", "toxic-orb", "poison-barb"],
+    erebos:["black-glasses", "dusk-stone", "razor-claw"],
+    asphodel:["spell-tag", "reaper-cloth", "dusk-stone"],
+    oneiros:["twisted-spoon", "odd-incense", "dawn-stone"],
+    drakonthea:["dragon-fang", "dragon-scale", "icy-rock"],
+    charis:["fairy-feather", "shiny-stone", "dawn-stone"],
+    chalybe:["metal-coat", "iron-ball", "rocky-helmet"],
+    agon:["black-belt", "muscle-band", "focus-sash"],
+    pinaculo:["silk-scarf", "big-nugget", "star-piece"],
+    khrysalis:["silver-powder", "sun-stone", "shiny-stone"]
   };
 
   /* ---------- estado (fica na ficha: state.trainer.explore) ---------- */
@@ -305,7 +391,7 @@
   }
   async function tryPassword(text){
     const h=await sha("helikon:"+norm(text));
-    return Object.values(REGIONS).find(r=>r.hash===h)||null;
+    return Object.values(REGIONS).find(r=>r.hash&&r.hash===h)||null;
   }
 
   /* ---------- Acampamento: comer e dormir (cada um 1 vez por hora real) ---------- */
@@ -916,7 +1002,7 @@
     const r=region();
     return `<header class="ex7-head ex9-head">
       <div class="ex9-brand"><span class="ex7-logo">${px("compass",34)}</span>
-        <div class="ex7-title"><b>Exploração</b><small>${mapOf(r.id)==="typhon"?"Terras de Typhon":["sylphora","nerona"].includes(r.id)?"Helikon":"Dragons Peak"} <i>›</i> <b>${esc(r.name)}</b></small></div></div>
+        <div class="ex7-title"><b>Exploração</b><small>${mapOf(r.id)==="typhon"?"Terras de Typhon":mapOf(r.id)==="kyklos"?"Kyklos":["sylphora","nerona"].includes(r.id)?"Helikon":"Dragons Peak"} <i>›</i> <b>${esc(r.name)}</b></small></div></div>
       <div class="ex9-status">${condChip()}${hpBar()}</div>
       <div class="ex9-acts"><button type="button" class="ex7-lookbtn" data-ex="looks" title="Trocar o boneco que anda no mapa" aria-label="Trocar boneco"><img src="${TS().url(myLook())}" alt=""></button>${campBtns()}
         <button type="button" class="ex7-back" data-ex="close" aria-label="Voltar para a Aventura">${px("door",16)} Aventura</button></div>
@@ -968,8 +1054,8 @@
   }
   function mapView(){
     const x=X(),r=region();
-    const typhonOpen=gm.on||["typhon","lethe","neoastra"].some(known);
-    let mp=ui.mapSel||mapOf(x.region);if(mp==="typhon"&&!typhonOpen)mp="elysius";
+    const typhonOpen=gm.on||["typhon","lethe","neoastra"].some(known),kykOpen=gm.on||KYK.some(known);
+    let mp=ui.mapSel||mapOf(x.region);if(mp==="typhon"&&!typhonOpen||mp==="kyklos"&&!kykOpen)mp="elysius";
     const pins=ORDER.filter(id=>mapOf(id)===mp).map(id=>{const g=REGIONS[id];const k=known(id),here=id===x.region;
       return `<div class="ex7-pin${g.pos[1]/MAPS[mp].h>.86?" low":""}${here?" here":""}${k?"":" unknown"}${gm.on?" gm":""}" data-ex="pin" data-v="${id}" role="button" tabindex="0" style="left:${(g.pos[0]/MAPS[mp].w*100).toFixed(2)}%;top:${(g.pos[1]/MAPS[mp].h*100).toFixed(2)}%;--c:${g.color}" title="${k?esc(g.name+" · "+g.biome):"Região desconhecida"}">
         <span class="ex7-pin-name"><span class="ex7-pin-ico">${k?px(g.icon,14):"<b>?</b>"}</span>${k?esc(g.name):"???"}</span>${here?`<span class="ex7-here">${px("pin",16)} você está aqui</span>`:""}</div>`;}).join("");
@@ -993,7 +1079,7 @@
       </aside>
       <section class="ex9-center" aria-label="Mapa de ${MAPS[mp].name}">
         <div class="ex9-mapframe">
-          <div class="ex9-plaque"><span>${I8("compass",18)}</span><b>${MAPS[mp].title||`Mapa de ${MAPS[mp].name}`}</b>${typhonOpen?`<span class="ex10-maptabs" role="tablist">${Object.entries(MAPS).map(([k,m])=>`<button type="button" role="tab" aria-selected="${k===mp}" class="${k===mp?"on":""}" data-ex="mapsel" data-v="${k}">${esc(m.name)}</button>`).join("")}</span>`:""}<button type="button" class="ex9-travel" data-ex="pwd" title="Viajar com a senha do Mestre">${px("key",16)} Viajar</button><button type="button" class="ex9-zoom" data-ex="mapzoom" title="${ui.mapBig?"Diminuir o mapa":"Ampliar o mapa"}">${ui.mapBig?"⤡":"⤢"}</button></div>
+          <div class="ex9-plaque"><span>${I8("compass",18)}</span><b>${MAPS[mp].title||`Mapa de ${MAPS[mp].name}`}</b>${typhonOpen?`<span class="ex10-maptabs" role="tablist">${Object.entries(MAPS).filter(([k])=>k!=="kyklos"||kykOpen).map(([k,m])=>`<button type="button" role="tab" aria-selected="${k===mp}" class="${k===mp?"on":""}" data-ex="mapsel" data-v="${k}">${esc(m.name)}</button>`).join("")}</span>`:""}<button type="button" class="ex9-travel" data-ex="pwd" title="Viajar com a senha do Mestre">${px("key",16)} Viajar</button><button type="button" class="ex9-zoom" data-ex="mapzoom" title="${ui.mapBig?"Diminuir o mapa":"Ampliar o mapa"}">${ui.mapBig?"⤡":"⤢"}</button></div>
           <div class="ex7-mapimg ex10-map-${mp}"><img src="${MAPS[mp].img}" alt="${MAPS[mp].alt}" draggable="false">
             ${mp==="elysius"?`
             <span class="ex7-maplabel big land" style="left:42.5%;top:40%">Helikon</span>
@@ -1003,11 +1089,11 @@
             <span class="ex7-maplabel" style="left:48.8%;top:97%">Grande Concha</span>
             ${["frostrine","aelora"].map(k=>known(k)?"":`<img class="ex9-fogimg f-${k}" src="assets/explore/fog-${k}.webp?v=20270101x1" alt="" draggable="false">`).join("")}
             ${typhonOpen?`<button type="button" class="ex10-goto" style="left:93%;top:90%" data-ex="mapsel" data-v="typhon" title="Ver as Terras de Typhon">Terras de Typhon ➜</button>`:""}`
-            :`${known("typhon")?`<span class="ex7-maplabel" style="left:75%;top:95%">Cidade de Typhon</span>`:""}
+            :mp==="kyklos"?"":`${known("typhon")?`<span class="ex7-maplabel" style="left:75%;top:95%">Cidade de Typhon</span>`:""}
             <span class="ex7-maplabel big land" style="left:47%;top:97%">Terras de Typhon</span>
             <button type="button" class="ex10-goto back" style="left:2%;top:94%" data-ex="mapsel" data-v="elysius" title="Voltar para Elysius">⬅ Dragons Peak</button>
             ${["typhon","lethe","neoastra"].map(k=>known(k)?"":`<img class="ex9-fogimg f-${k}" src="assets/explore/fog-${k}.webp?v=20270101x1" alt="" draggable="false">`).join("")}`}
-            <span data-maplife="${mp}"></span>
+            ${mp==="kyklos"?"":`<span data-maplife="${mp}"></span>`}
             ${pins}${pinCard(mp)}
           </div>
           <p class="ex9-note">${px("key",14)} As regiões novas só abrem com a senha que o Mestre entrega na história.</p>

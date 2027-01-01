@@ -9,7 +9,7 @@
   const G=window.hhWorldGround,A=window.hhWorldAtlas,BD=window.hhWorldBuilder,DEF=window.hhWorldDefs;
   if(!G||!A||!BD||!DEF)return;
   const T=24,V="20261231r1",{canGo,canGoS,TALL_NAME,TALL_K,DIRS}=BD;
-  const atlas=new Image(),npcs=new Image(),npcw=new Image();let loaded=false;
+  const atlas=new Image(),atlasK=new Image(),npcs=new Image(),npcw=new Image();let loaded=false;
   function load(){if(loaded)return;loaded=true;atlas.src="assets/webp/world/atlas.webp?v="+V;npcs.src="assets/webp/world/npcs.webp?v="+V;npcw.src="assets/webp/world/npcs-walk.webp?v="+V;TS()?.loadPoses?.();}
   const NPC=["enfermeira","vendedor","ferreiro","guarda","senhora","menino","moca","minerador","anciao","encapuzado","viuva","caseiro","coveiro","crianca","cavaleira","campista","montanhista","pescador","nadadora","insetos","carateca","medium","dragoes","esquiadora","cientista","punk","motoqueiro","jardineira","corredor","veterano","dancarina","arqueologa","mergulhadora","balancam","balancaf","balancax","gr_ferro","gr_mar","gr_fogo","gr_mata","gr_raio","gr_oraculo","gr_sombra","gr_campeao","cc_apre","cc_rec","cc_juri","ark_evander","ark_damon","ark_callista","ark_irene","ark_orestes","ark_melina","ark_corin","ark_silas","ark_dafne","ark_thalia","ark_nikos","ark_febe","ark_linus","ark_ione","ark_leo","ark_mia","ark_theo","ark_zoe","ark_niko","ark_kira","valeria_fria","valeria"];
   let H={};                                   // ganchos
@@ -32,7 +32,7 @@
   const lc=document.createElement("canvas"),lg=lc.getContext("2d");
 
   /* ---------- mapa atual ---------- */
-  const HOME={altamuralha:"altamuralha",frostrine:"frostrine",sylphora:"sylphora",nerona:"nerona",aelora:"aelora",typhon:"typhon",lethe:"lethe",neoastra:"neoastra"};
+  const HOME={altamuralha:"altamuralha",frostrine:"frostrine",sylphora:"sylphora",nerona:"nerona",aelora:"aelora",typhon:"typhon",lethe:"lethe",neoastra:"neoastra",hydralis:"hydralis",erebos:"erebos",asphodel:"asphodel",oneiros:"oneiros",drakonthea:"drakonthea",charis:"charis",chalybe:"chalybe",agon:"agon",pinaculo:"pinaculo",khrysalis:"khrysalis"};
   const maps={};let m=null,Z=3,vw=480,vh=300,t=0,last=0,raf=0,busy=false,cam={x:0,y:0},buckets=[],parts=[],walkers=[],crows=[],ghost=null,shown=null;
   let D=null;
   const P={x:0,y:0,px:0,py:0,dir:"down",mv:null,run:false,step:0,alert:0,emote:"",et:0,surf:null,act:"",at:0,idle:0,fol:""};
@@ -54,7 +54,9 @@
     if(!now)return null;put(key,G.paint(m,x,y,w,h).buffer,w,h);return chunks.get(key);
   }
   const visible=(pad=0)=>{const o=[];for(let y=Math.floor((cam.y-pad)/CS);y<=Math.floor((cam.y+vh+pad)/CS);y++)for(let x=Math.floor((cam.x-pad)/CS);x<=Math.floor((cam.x+vw+pad)/CS);x++)o.push([x,y]);return o;};
-  async function ready(){const lim=performance.now()+6000;while(performance.now()<lim){const miss=visible().filter(([x,y])=>!chunk(x,y,!worker));if(!miss.length&&atlas.complete&&atlas.naturalWidth)return;await new Promise(r=>setTimeout(r,30));}}
+  /* a folha de Kyklos só é baixada quando o mapa usa peças dela */
+  const usaK=m=>m.usaK??(m.usaK=m.objs.some(o=>A[o.n]?.[1]>=8192)),pedeK=()=>{if(!atlasK.src)atlasK.src="assets/webp/world/atlas-k.webp?v="+V;},folhaDe=a=>a[1]>=8192?[atlasK,a[1]-8192]:[atlas,a[1]];
+  async function ready(){if(usaK(m))pedeK();const lim=performance.now()+6000;while(performance.now()<lim){const miss=visible().filter(([x,y])=>!chunk(x,y,!worker));if(!miss.length&&atlas.complete&&atlas.naturalWidth&&(!usaK(m)||atlasK.complete&&atlasK.naturalWidth))return;await new Promise(r=>setTimeout(r,30));}}
 
   /* ---------- entrar em um mapa ---------- */
   /* esquece um mapa que mudou: na próxima entrada ele é refeito */
@@ -70,7 +72,7 @@
     walkers=[...m.npcs,...(H.people?.(m)||[])].map(walker);
     crows=m.objs.filter(o=>o.crow).map(o=>({x:o.x*T,y:o.y*T,f:0,fly:0,vx:0,vy:0}));
     // luzes fixas
-    m.L=[];for(const o of m.objs){if(!A[o.n])continue;const d=A[o.n][8]||{};const bx=o.x*T,by=(o.y+1)*T;if(d.lamp)m.L.push([bx+d.lamp[0],by+d.lamp[1],62,d.lamp[2]?"b":"w",0,by]);if(d.lit)for(const [x,y] of d.lit)m.L.push([bx+x,by+y,o.n==="castelo"?46:34,/^(fcasa1|capela|castelo)$/.test(o.n)?"b":"w",1,by+5]);if(d.light)m.L.push([bx+A[o.n][6]*12,by-22,58,d.light,0,by]);if(d.fire)m.L.push([bx+d.fire[0],by+d.fire[1],78,"f",0,by]);if(o.n==="vitral")m.L.push([bx+12,by+20,54,"b"]);if(o.n==="flareira")m.L.push([bx+30,by-8,40,"b"]);if(o.n==="janela")m.L.push([bx+12,by+24,46,"d"]);if(o.n==="maquina")m.L.push([bx+24,by-30,40,"g"]);}
+    m.L=[];for(const o of m.objs){if(!A[o.n])continue;const d=A[o.n][8]||{};const bx=o.x*T,by=(o.y+1)*T;if(d.lamp)m.L.push([bx+d.lamp[0],by+d.lamp[1],62,d.lamp[2]?"b":"w",0,by]);if(d.lit)for(const [x,y] of d.lit)m.L.push([bx+x,by+y,o.n==="castelo"?46:34,d.lk||(/^(fcasa1|capela|castelo)$/.test(o.n)?"b":"w"),1,by+5]);if(d.light)m.L.push([bx+A[o.n][6]*12,by-22,58,d.light,0,by]);if(d.fire)m.L.push([bx+d.fire[0],by+d.fire[1],78,"f",0,by]);if(o.n==="vitral")m.L.push([bx+12,by+20,54,"b"]);if(o.n==="flareira")m.L.push([bx+30,by-8,40,"b"]);if(o.n==="janela")m.L.push([bx+12,by+24,46,"d"]);if(o.n==="maquina")m.L.push([bx+24,by-30,40,"g"]);}
     {let n=0;for(let i=0;i<m.mat.length;i++)if(m.mat[i]===18&&++n%7===0)m.L.push([i%m.w*T+12,(i/m.w|0)*T+12,58,"f"]);}
     m.sm=[];for(const o of m.objs){const d=A[o.n][8]||{};if(d.smoke)m.sm.push([o.x*T+d.smoke[0],(o.y+1)*T+d.smoke[1]]);if(o.n==="refugio")m.sm.push([o.x*T+126,(o.y+1)*T-118]);}
     parts=[];ghost=null;m.seenGhost={};
@@ -364,7 +366,7 @@
   function see(){if(!m.sec)return;const s=H.seen?.(m);if(!s)return;let ch=false;for(const [a,b] of [[0,0],[4,0],[-4,0],[0,4],[0,-4]]){const x=P.x+a,y=P.y+b;if(x<0||y<0||x>=m.w||y>=m.h)continue;const k=(y>>3)*m.sw+(x>>3);if(!s[k]){s[k]=1;ch=true;(P.ns=P.ns||[]).push(k);}}if(ch){shareSeen(0,P.ns);P.ns=null;}if(ch)H.onSeen?.(m,m.sec.filter(k=>s[k]).length/Math.max(1,m.sec.length));}
 
   /* ---------- desenho ---------- */
-  const spr=(a,x,y)=>g.drawImage(atlas,a[0],a[1],a[2],a[3],Math.round(x-cam.x),Math.round(y-cam.y),a[2],a[3]);
+  const spr=(a,x,y)=>{const [f,sy]=folhaDe(a);if(f.naturalWidth)g.drawImage(f,a[0],sy,a[2],a[3],Math.round(x-cam.x),Math.round(y-cam.y),a[2],a[3]);};
   const SWAP={bau:["bau1","chest"],ostra1:["ostra0","clam"],parada:["parada1","stop"],covil0:["covil","raid"]},FR=[1,0,2,0],px=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x-cam.x),Math.round(y-cam.y),w,h);};
   function shadow(x,y,r=9){if(capt){if(capt.mede)capt.som.push([x,y,r]);return;}g.globalAlpha=.28;g.fillStyle="#141428";const X=Math.round(x-cam.x),Y=Math.round(y-cam.y);g.fillRect(X-r,Y-2,r*2,4);g.fillRect(X-r+2,Y-3,r*2-4,6);g.globalAlpha=1;}
   function person(id,dir,fr,x,y,npcRow){
@@ -530,7 +532,7 @@
       ondas=ondas.filter(o=>t-o.t<1.9&&o.t<=t).slice(-28);const ON=ondas.map(o=>[o.x,o.y,t-o.t,o.f]);
       if(!L&&C.wk==="rain"&&m.kind==="out"){if(!raio||t>raio+26||raio>t+40)raio=t+9+Math.random()*16;}else raio=null;const rz=raio&&t>raio?t-raio:9,cl=rz<.5?.20*Math.exp(-rz*9)+(rz>.16?.13*Math.exp(-(rz-.16)*8):0):0;
       drawHD.ms=performance.now()-c0;drawHD.n=E.length;
-      ok=hd.quadro({m,t,C,folha:cv,reg:R,atlas,luzes:LZ,ondas:ON,jog:[P.px+12,P.py+20],frio:capt.frio||0,leve:L||hdQ<.56,sil,clarao:cl});
+      ok=hd.quadro({m,t,C,folha:cv,reg:R,atlas,atlasK,luzes:LZ,ondas:ON,jog:[P.px+12,P.py+20],frio:capt.frio||0,leve:L||hdQ<.56,sil,clarao:cl});
     }catch(e){ok=false;if(e.name==="SecurityError"&&!drawHD.sujo){drawHD.sujo=1;cv.width=0;folhaH++;}else{console.warn("vista 3D:",e);hdErro=true;}}
     finally{capt=null;[cam.x,cam.y,vw,vh]=sv;}
     if(ok){hdMostra(true);miniDot();}else if(hdErro)hdMostra(false);return ok;
@@ -698,11 +700,11 @@
   cv.addEventListener("pointerdown",()=>{if(AP)andar(false);});
   function call(html,btn,cb,ms=14000){const q=document.createElement("div");q.innerHTML=`<p>${html}</p>${btn?`<button type="button" data-y>${esc(btn)}</button>`:""}<button type="button" data-n aria-label="Fechar">✕</button>`;q.addEventListener("click",e=>{e.stopPropagation();if(e.target.closest("[data-y]"))cb?.();if(e.target.closest("button"))q.remove();});const box=$(".w8-calls");box.append(q);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>q.remove(),ms);}
 
-  window.hhWorld={el,setup(h){H=h;},get hooks(){return H;},version:V,crop,drop,swing,at:(x,y,o)=>parts.push({x,y,...o}),lights(L){if(m)m.L=[...(m.L0||[]),...L];},has:r=>!!HOME[r]&&!!DEF[HOME[r]],home:HOME,center:{altamuralha:["alta-centro",6,7],frostrine:["frostrine",65,150],sylphora:["syl-centro",6,7],nerona:["ner-centro",6,7],aelora:["ael-centro",6,7],typhon:["typ-centro",6,7],lethe:["let-centro",6,7],neoastra:["neo-centro",6,7]},
+  window.hhWorld={el,setup(h){H=h;},get hooks(){return H;},version:V,crop,drop,swing,at:(x,y,o)=>parts.push({x,y,...o}),lights(L){if(m)m.L=[...(m.L0||[]),...L];},has:r=>!!HOME[r]&&!!DEF[HOME[r]],home:HOME,center:{altamuralha:["alta-centro",6,7],frostrine:["frostrine",65,150],sylphora:["syl-centro",6,7],nerona:["ner-centro",6,7],aelora:["ael-centro",6,7],typhon:["typ-centro",6,7],lethe:["let-centro",6,7],neoastra:["neo-centro",6,7],hydralis:["hyd-centro",6,7],erebos:["ere-centro",6,7],asphodel:["asp-centro",6,7],oneiros:["one-centro",6,7],drakonthea:["dra-centro",6,7],charis:["cha-centro",6,7],chalybe:["cly-centro",6,7],agon:["ago-centro",6,7],pinaculo:["pin-centro",6,7],khrysalis:["kry-centro",6,7]},
     people:()=>walkers,npcRow:id=>NPC.indexOf(id),march,spawn,despawn:leave1,face(d){P.dir=d;go();},get id(){return me();},get talking(){return !dlg.hidden;},
     /* arte do morador e das peças do mapa em forma de imagem, para as telas fora do mapa */
     npcs:()=>NPC,npcArt(id,dir="down"){const i=NPC.indexOf(id);if(i<0||!npcs.naturalWidth)return "";const c=document.createElement("canvas");c.width=32;c.height=48;c.getContext("2d").drawImage(npcs,({down:0,left:4,up:8})[dir]*32,i*48,32,48,0,0,32,48);return c.toDataURL();},
-    art(n){const a=A[n];if(!a||!atlas.naturalWidth)return "";const c=document.createElement("canvas");c.width=a[2];c.height=a[3];c.getContext("2d").drawImage(atlas,a[0],a[1],a[2],a[3],0,0,a[2],a[3]);return c.toDataURL();},
+    art(n){const a=A[n],[f,sy]=a?folhaDe(a):[];if(!a||!f.naturalWidth)return "";const c=document.createElement("canvas");c.width=a[2];c.height=a[3];c.getContext("2d").drawImage(f,a[0],sy,a[2],a[3],0,0,a[2],a[3]);return c.toDataURL();},
     enter,say,map:id=>getMap(id),maps:()=>Object.keys(DEF).filter(k=>!k.startsWith("sitio")),get pos(){return m?{map:m.id,x:P.x,y:P.y,face:P.dir}:null;},get cur(){return m;},get tela(){if(hdAt&&hd){const k=cv.clientWidth/hd.cam.vw,q=hd.proj(P.px+12,P.py+21,hd.altura(m).em(P.px+12,P.py+19),23);return {x:q[0]*k,y:q[1]*k,z:k/q[2]};}const z=cv.clientWidth/vw;return {x:(P.px+12-cam.x)*z,y:(P.py-2-cam.y)*z,z};},get pxy(){return {x:P.px,y:P.py};},get moving(){return !!P.mv;},
     mount(slot){load();slot.replaceWith(el);size();if(m){snap();draw();}go();connect();},focus(){cv.focus({preventScroll:true});},alert(s=.9){P.alert=t+s;draw();},stop(){keys.length=0;path=null;goal=null;P.fol="";},
     connect,vanish(){cast("bye",{});},show(){send(true);},get online(){return !!ch&&ch!=="…";},

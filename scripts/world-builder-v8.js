@@ -8,7 +8,7 @@
   const node=typeof module!=="undefined"&&typeof require==="function";
   const G=root.hhWorldGround||(node?require("./world-ground-v8.js"):null),A=root.hhWorldAtlas||(node?require("./world-atlas-data.js"):null);
   const M=G.MAT;
-  const TALL={tg:1,tr:2,ts:3,tv:4,gv:5,gs:6,mist:7,tk:8,td:9,tn:10,gl:11,tf:12},TALL_NAME=["","tg","tr","ts","tv","gv","gs","mist","tk","td","tn","gl","tf"],TALL_K=["","grass","grass","snow","flower","cave","snow","cave","water","sand","tech","lava","grass"];
+  const TALL={tg:1,tr:2,ts:3,tv:4,gv:5,gs:6,mist:7,tk:8,td:9,tn:10,gl:11,tf:12,to:13,te:14,tb:15},TALL_NAME=["","tg","tr","ts","tv","gv","gs","mist","tk","td","tn","gl","tf","kto","kte","ktb"],TALL_K=["","grass","grass","snow","flower","cave","snow","cave","water","sand","tech","lava","grass","flower","grass","grass"];
   const DIRS={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
   function Builder(id,o){
     const w=o.w,h=o.h,n=w*h,r=G.rng(o.seed||id.split("").reduce((a,c)=>a*31+c.charCodeAt(0)|0,7));
@@ -40,10 +40,11 @@
       lamps(n2,L){for(const [x,y] of L)if(!m.solid[K(x,y)])b.obj(n2,x,y);return b;},
       free(x,y){return ok(x,y)&&!m.solid[K(x,y)]&&!keep[K(x,y)]&&m.mat[K(x,y)]!==M.water&&m.mat[K(x,y)]!==M.lava&&!m.stair[K(x,y)]&&!G.faceAt(m,x,y);},
       obj(name,x,y,ex={}){const a=A[name];if(!a)throw new Error("sprite "+name);const [, , , , , ,fw,fd,d={}]=a;if(d.wall)ex={...ex,dy:a[3]-22};m.objs.push({n:name,x,y,...ex});
-        if(!d.wall&&!d.flat&&!ex.ghost)each(x,y-fd+1,fw,fd,(i,xx)=>{if(d.gap&&xx-x>=d.gap[0]&&xx-x<d.gap[0]+d.gap[1])keep[i]=1;else m.solid[i]=1;});
+        if(d.perf&&!ex.ghost)for(let i=0;i<fw;i++){const p=d.perf[i];if(p>=0)each(x+i,y-p-fd+1,1,fd,j=>m.solid[j]=1);}/* pé recortado: a frente da peça não é reta */
+        else if(!d.wall&&!d.flat&&!ex.ghost)each(x,y-fd+1,fw,fd,(i,xx)=>{if(d.gap&&xx-x>=d.gap[0]&&xx-x<d.gap[0]+d.gap[1])keep[i]=1;else m.solid[i]=1;});
         return b;},
       /* construção com porta: to = [mapa,x,y,direção] ou texto quando trancada */
-      house(name,x,y,to,lane=0,mat="dirt",wd=1){b.obj(name,x,y);const d=A[name][8]||{},dx=x+(d.door||0),dw=d.dw||1;for(let q=0;q<dw;q++){if(Array.isArray(to))m.warps.set(K(dx+q,y),{to:to[0],x:to[1]+(to[4]?q:0),y:to[2],face:to[3]||"up",door:1});else if(to)m.acts.set(K(dx+q,y),{t:"say",say:[].concat(to)});if(ok(dx+q,y+1))keep[K(dx+q,y+1)]=1;}
+      house(name,x,y,to,lane=0,mat="dirt",wd=1){b.obj(name,x,y);const d=A[name][8]||{},dx=x+(d.door||0),dw=d.dw||1;if(d.perf)y-=Math.max(0,d.perf[d.door]);for(let q=0;q<dw;q++){if(Array.isArray(to))m.warps.set(K(dx+q,y),{to:to[0],x:to[1]+(to[4]?q:0),y:to[2],face:to[3]||"up",door:1});else if(to)m.acts.set(K(dx+q,y),{t:"say",say:[].concat(to)});if(ok(dx+q,y+1))keep[K(dx+q,y+1)]=1;}
         if(lane)b.path([[dx+(dw-1)/2+(wd>1?0:0),y+1],[dx+(dw-1)/2,y+lane]],Math.max(wd,dw),mat);return b;},
       warp(x,y,a,c,to,tx,ty,face,ex={}){each(x,y,a,c,(i,xx,yy)=>{m.warps.set(i,{to,x:tx+(ex.slide!=="y"&&!ex.same?xx-x:0),y:ty+(ex.slide==="y"?yy-y:0),face,...ex});keep[i]=1;m.solid[i]=0;});return b;},
       fall(x,y,a,c){m.falls.push([x,y,a,c]);each(x,y,a,c,i=>m.solid[i]=1);return b;},

@@ -87,6 +87,9 @@
     for(const [x,y,rx,ry] of o.ilhas||[])for(let j=Math.floor(y-ry-2);j<=y+ry+2;j++)for(let i=Math.floor(x-rx-2);i<=x+rx+2;i++)if(b.ok(i,j)&&((i-x)/rx)**2+((j-y)/ry)**2+(nz(i,j)-.5)*.6<1)agua[K(i,j)]=0;
     const limpa=new Uint8Array(n);for(const k in o.bocas||{}){const [x,y]=o.bocas[k];b.each(x-2,y-(E.caverna?1:0),5,E.caverna?6:4,i=>{open[i]=1;});b.each(x-3,y-3,7,7,i=>{limpa[i]=1;});b.each(x-1,y+1,3,2,i=>{core[i]=1;});}
     for(let i=0;i<n;i++)if(core[i])open[i]=1;
+    /* construções com lugar marcado: o terreno embaixo delas é aberto e plano */
+    const pe=nm=>{const a=A[nm],p=(a[8]||{}).perf;return [a[6],a[7]+(p?Math.max(...p):0),(a[8]||{}).door,p&&a[8].door!=null?Math.max(0,p[a[8].door]):0];};
+    for(const [nm,x,y,,ln=3] of o.casas||[]){const [fw,fd,dr,dp]=pe(nm);b.each(x-1,y-fd+1,fw+2,fd+2,i=>{open[i]=1;agua[i]=0;});if(dr!=null)b.each(x+dr-(ln>4?1:0),y-dp+1,ln>4?4:2,ln+dp,i=>{core[i]=open[i]=1;});}
     const D=dist(open,w,h),Dc=dist(core,w,h);
     /* ---------- altura ---------- */
     const linhas=(o.terraco||[]).map((y0,k)=>{const L=new Int16Array(w);for(let x=0;x<w;x++)L[x]=Math.round(y0+(A2[((k*53+9)%192)*192+((x*4)%192)]-.5)*(o.onda??7)+(A1[((k*31+5)%192)*192+((x*5)%192)]-.5)*3);return L;}),escadas=[];
@@ -128,10 +131,11 @@
     /* saída de caverna por baixo */
     b.saida=(x,y,to,mat='dirt')=>{b.obj('qsaida',x-1,y,{ghost:1});b.each(x-1,y-2,4,4,i=>{m.lvl[i]=0;m.mat[i]=M[mat];m.solid[i]=0;});b.warp(x,y,2,1,to[0],to[1],to[2],'down',{same:1});return b;};
     b.boca=(nome,to,obj="caverna")=>{const [x,y]=o.bocas[nome];b.obj(obj,x-1,y);b.warp(x,y,1,1,to[0],to[1],to[2],to[3]||"up",{door:1});return b;};
+    for(const [nm,x,y,to] of o.casas||[]){const [fw,fd,,dp]=pe(nm);b.each(x-1,y-fd,fw+2,fd+1,i=>b.keep[i]=1);if((A[nm][8]||{}).door!=null)b.house(nm,x,y,to||"A porta está trancada. Dá para ouvir gente conversando lá dentro.");else b.obj(nm,x,y);if(Array.isArray(to)&&dp>=0)b.keep[K(x+A[nm][8].door,y-dp+1)]=1;}
     Object.assign(b,{D,Dc,core,open,agua,N});conteudo?.(b,N);
     /* ---------- mato alto ---------- */
     {const cand=[];for(let y=3;y<h-3;y++)for(let x=3;x<w-3;x++){const i=K(x,y);if(Dc[i]>=2.4&&D[i]<1.5&&!b.keep[i]&&m.mat[i]!==WA)cand.push([x,y]);}
-      const feitos=[],alvo=o.matos||Math.round(n/720);for(let q=0;q<alvo*30&&feitos.length<alvo&&cand.length;q++){const [x,y]=cand[Math.floor(rr()*cand.length)];if(feitos.some(f=>Math.hypot(f[0]-x,f[1]-y)<8.5))continue;feitos.push([x,y]);b.tall(o.mato||E.mato,x,y,3.4+rr()*2.6,2.2+rr()*1.6);}
+      const feitos=[],alvo=o.matos??Math.round(n/720);for(let q=0;q<alvo*30&&feitos.length<alvo&&cand.length;q++){const [x,y]=cand[Math.floor(rr()*cand.length)];if(feitos.some(f=>Math.hypot(f[0]-x,f[1]-y)<8.5))continue;feitos.push([x,y]);b.tall(o.mato||E.mato,x,y,3.4+rr()*2.6,2.2+rr()*1.6);}
       for(let i=0;i<n;i++)if(D[i]>1.6)m.tall[i]=0;}
     /* ---------- vestir ---------- */
     const S=new Int32Array((w+1)*(h+1));for(let y=0;y<h;y++)for(let x=0;x<w;x++)S[(y+1)*(w+1)+x+1]=S[y*(w+1)+x+1]+S[(y+1)*(w+1)+x]-S[y*(w+1)+x]+(core[K(x,y)]?2:open[K(x,y)]&&!agua[K(x,y)]?1:0);

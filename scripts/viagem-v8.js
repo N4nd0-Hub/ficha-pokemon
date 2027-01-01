@@ -8,7 +8,7 @@
    ============================================================ */
 (function(root){
   "use strict";
-  const CID=["helikon"],LADO={elysius:[446,270],typhon:[10,282]};   // por onde se passa de um mapa ao outro
+  const CID=["helikon"],LADO={elysius:[446,270],typhon:[10,282],kyklos:[262,398]};   // por onde se passa de um mapa ao outro
   /* o que impede de sair daqui: "" = pode */
   function trava(k,m,surf){if(!m)return "Não dá para sair daqui.";if(k==="tp")return "";if(m.fundo)return "Primeiro volte para a superfície.";if(k==="fly")return m.kind==="out"?"":"Fly só funciona a céu aberto.";return surf?"Extreme Speed precisa de chão firme.":"";}
   /* lista de destinos: {id,city,ok} — ok = já pode ir */
@@ -59,7 +59,7 @@
       const box=document.createElement("div");box.className="fv8-cena";box.innerHTML=`<canvas></canvas><p><small>${NOME[k]}</small><b>${esc(m.name)}</b></p>`;(root.document.querySelector(".ex7-win")||document.body).append(box);
       const cv=box.querySelector("canvas"),g=cv.getContext("2d"),r=box.getBoundingClientRect(),Z=r.width<620?2:3,Wd=cv.width=Math.ceil(r.width/Z),Hg=cv.height=Math.ceil(r.height/Z);g.imageSmoothingEnabled=false;
       const pt=x=>R[x]?.pos||[240,150],ma=C.mapOf(de),mb=C.mapOf(m.region),same=de===m.region,B=pt(m.region),A=same?[Math.max(20,B[0]-70),Math.min(280,B[1]+34)]:pt(de),T_=k==="tp"?1150:k==="es"?1500:same?1700:ma===mb?2500:3300;
-      const art={};if(k==="fly")for(const x of new Set([ma,mb]))art[x]={im:await img(MP[x].img),fog:(await Promise.all((x==="elysius"?["frostrine","aelora"]:["typhon","lethe","neoastra"]).filter(z=>!known(z)).map(z=>img(`assets/explore/fog-${z}.webp`)))).filter(Boolean)};
+      const art={};if(k==="fly")for(const x of new Set([ma,mb]))art[x]={im:await img(MP[x].img),fog:(await Promise.all((x==="elysius"?["frostrine","aelora"]:x==="kyklos"?[]:["typhon","lethe","neoastra"]).filter(z=>!known(z)).map(z=>img(`assets/explore/fog-${z}.webp`)))).filter(Boolean)};
       const night=C.cond().tk==="night",cor=R[m.region].color,SC=2.4,rc=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));},nuvem=(x,y,s)=>{rc(x-13*s,y,26*s,5*s,"#ffffff");rc(x-8*s,y-4*s,13*s,5*s,"#ffffff");rc(x+1*s,y-2*s,9*s,4*s,"#ffffff");rc(x-13*s,y+4*s,26*s,1.4*s,"#cfe0f4");};
       const TS=root.hhTrainerSprites;
       const quem=(x,y,rt,t,al=1)=>{const im=W().montaria(q),tr=TS?.canvas(C.myLook(),rt?"right":"left",TS.POSE?.ride??0),s=2,h=im?.height||24,w=im?.width||30;g.globalAlpha=al;if(tr)g.drawImage(tr,Math.round(x-32),Math.round(y-h*s*.62-82),64,96);if(im){const f=1+(k==="fly"?Math.sin(t*20)*.07:0),hh=Math.round(h*s*f);g.save();g.translate(Math.round(x),Math.round(y-hh));if(rt)g.scale(-1,1);g.drawImage(im,Math.round(-w*s/2),0,w*s,hh);g.restore();}else nuvem(x,y-20,2.2);g.globalAlpha=1;};
