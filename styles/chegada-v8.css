@@ -1,0 +1,15 @@
+/* Letreiro de cidade, abertura de região e a cena de Frostrine (scripts/chegada-v8.js) */
+.w8-cheg{position:absolute;inset:0;z-index:4;overflow:hidden;pointer-events:none}.w8-cheg[hidden]{display:none!important}
+.w8-cheg canvas{position:absolute;max-width:none;max-height:none;image-rendering:pixelated}.ch-fx,.ch-nev{left:0;top:0}.w8-cheg canvas[hidden]{display:none}
+.w8-cheg p{position:absolute;left:50%;margin:0;transform:translateX(-50%);width:max-content;max-width:94%;text-align:center;color:#fff}
+.w8-cheg .ch-sub{top:calc(var(--sy) + 10px);padding:0 26px;font:400 17px/1.3 "Silkscreen",monospace!important;color:var(--c1);text-shadow:2px 2px 0 var(--k),-2px 0 0 var(--k),0 -2px 0 var(--k),2px 0 0 var(--k),0 2px 0 var(--k);clip-path:inset(-4px 50%);opacity:0}
+.w8-cheg .ch-sub.on{opacity:1;clip-path:inset(-4px 0);transition:clip-path .35s steps(7)}
+.ch-sub::before,.ch-sub::after{content:"";position:absolute;top:50%;width:9px;height:9px;margin-top:-5px;background:var(--c1);clip-path:polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%)}.ch-sub::before{left:4px}.ch-sub::after{right:4px}.ch-sub:empty::before,.ch-sub:empty::after{display:none}
+.w8-cheg[data-tipo="regiao"] .ch-sub,.w8-cheg[data-tipo="gelo"] .ch-sub{font-size:22px!important}
+/* cena: cobre tudo, inclusive a barra de cima */
+.w8-cheg[data-tipo="gelo"],.w8-cheg[data-tipo="saindo"]{z-index:19;pointer-events:auto;cursor:pointer}
+.w8-cheg .ch-l1{top:calc(var(--sy) + 64px);font:700 24px/1.4 var(--s)!important;color:#dff3ff;text-shadow:2px 2px 0 #0c1a38,-2px 0 0 #0c1a38,0 -2px 0 #0c1a38,2px 0 0 #0c1a38,0 2px 0 #0c1a38}
+.w8-cheg .ch-l2{top:calc(var(--sy) + 108px);font:400 38px/1.25 "Silkscreen",monospace!important;color:#fff;text-shadow:3px 3px 0 #0c1a38,-3px 0 0 #0c1a38,0 -3px 0 #0c1a38,3px 0 0 #0c1a38,0 3px 0 #0c1a38}.ch-l2:not(:empty){animation:chPresos .5s steps(5)}@keyframes chPresos{0%{transform:translateX(-50%) translateY(-14px);opacity:0}40%{transform:translateX(calc(-50% + 5px))}60%{transform:translateX(calc(-50% - 4px))}80%{transform:translateX(calc(-50% + 2px))}}
+.ch-pula{display:none;position:absolute;right:22px;bottom:22px;min-width:84px;min-height:44px;border:0;border-radius:0;background:#1c3868;color:#dff3ff;font:400 14px/1 "Silkscreen",monospace;box-shadow:0 0 0 3px #0c1a38,inset 0 3px 0 #54a0d8,inset 0 -3px 0 #12264c;cursor:pointer}.w8-cheg[data-tipo="gelo"] .ch-pula{display:block}
+.ch-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (max-width:860px){.w8-cheg[data-tipo] .ch-sub{font-size:13px!important}.w8-cheg .ch-l1{font-size:17px!important;top:calc(var(--sy) + 46px)}.w8-cheg .ch-l2{font-size:20px!important;top:calc(var(--sy) + 78px)}}

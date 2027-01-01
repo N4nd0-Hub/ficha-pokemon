@@ -29,7 +29,7 @@
     const fala=()=>"A névoa não deixa ninguém sair de Frostrine.";
     function onMap(m){
       VAL?.sinc();hud();luz();if(m.region!==REG){const f=c.wst().frost;if(f&&preso()&&m.region!=="chale"){setTimeout(()=>{if(aqui()?.region!==REG&&preso())W().enter(...ENTRADA,"up",{now:1}).then(()=>W().say("",["A névoa trouxe você de volta."]));},60);}else if(f?.preso&&m.region!=="chale")f.preso=0;return;}
-      const f=est();if(!f.preso&&!R.livre(f)){f.preso=Date.now();c.save();setTimeout(()=>{sfx("encounter");W().say("",["Atrás de você, a névoa se fecha como uma porta.","Não há Centro Pokémon, nem loja, nem ninguém para pedir ajuda.","O frio já achou você. Junte lenha."]);},900);}
+      const f=est();if(!f.preso&&!R.livre(f)){f.preso=Date.now();c.save();setTimeout(()=>{sfx("encounter");W().say("",["Não há Centro Pokémon, nem loja, nem ninguém para pedir ajuda.","O frio já achou você. Junte lenha."]);},900);}
       if(m.guardas)for(const [x,y,g] of m.guardas)if(f.g[g])for(const q of [0,1]){m.solid[y*m.w+x+q]=0;m.acts.delete(y*m.w+x+q);}else bicho(g,m.guardas.find(q=>q[2]===g)[3]);
       if(R.aceso(f.camp))W().tell("fr",{m:f.camp.map,x:f.camp.x,y:f.camp.y,a:f.camp.ate,b:f.camp.b});
     }
@@ -158,7 +158,7 @@
       if(q.hd){const f=est();q.hd.frio=f.frio>45?(f.frio-45)/55:0;}else if(!q.L){const f=est();if(f.frio>45)E.push({z:2e6,fn(){const k=(f.frio-45)/55,w=g.canvas.width,h=g.canvas.height,n=Math.round(10+k*26);g.globalAlpha=.16+k*.4;for(let i=0;i<w;i+=6){const a=(Math.sin(i*.37)*.5+.5)*n*.7+n*.3;px(q.cam.x+i,q.cam.y,6,a,"#eaf6ff");px(q.cam.x+i,q.cam.y+h-a,6,a,"#eaf6ff");}for(let j=0;j<h;j+=6){const a=(Math.sin(j*.41+2)*.5+.5)*n*.7+n*.3;px(q.cam.x,q.cam.y+j,a,6,"#eaf6ff");px(q.cam.x+w-a,q.cam.y+j,a,6,"#eaf6ff");}g.globalAlpha=1;}});}
     }
     const VAL=window.hhValeriaCria?.({...c,est,cai:(...a)=>cai(...a),R})||null;
-    const self={veta,barra,onMap,tick,use,hint,onStep,ents,ev,cai,peer,menu,ordem,preso,dentro,comeu,fala,nevoa,horda:()=>horda(aqui()),corte:x=>x?.region===REG&&Array.isArray(x.world?.frost?.hip)&&!(gm.on&&gm.life)?R.corte(x.world.frost):0,zera(){c.wst().frost=null;if(c.wst().gin)delete c.wst().gin.nevasca;const r=c.wst().raids||{};for(const k in r)if(/^frost-g/.test(k))delete r[k];est();VAL?.sinc();c.save();hud();},guardas(){const f=est();for(const i of [0,1,2,3])f.g[i]=f.g[i]||Date.now();c.save();if(aqui())onMap(aqui());},_:{gm:()=>gm.on,est,makeHorda,luta,espelho}};
+    const self={veta,barra,onMap,tick,use,hint,onStep,ents,ev,cai,peer,menu,ordem,preso,fechada:()=>!R.livre(est()),dentro,comeu,fala,nevoa,horda:()=>horda(aqui()),corte:x=>x?.region===REG&&Array.isArray(x.world?.frost?.hip)&&!(gm.on&&gm.life)?R.corte(x.world.frost):0,zera(){c.wst().frost=null;if(c.wst().gin)delete c.wst().gin.nevasca;const r=c.wst().raids||{};for(const k in r)if(/^frost-g/.test(k))delete r[k];est();VAL?.sinc();c.save();hud();},guardas(){const f=est();for(const i of [0,1,2,3])f.g[i]=f.g[i]||Date.now();c.save();if(aqui())onMap(aqui());},_:{gm:()=>gm.on,est,makeHorda,luta,espelho}};
     window.hhFrost.api=self;return self;
   };
 })();

@@ -10,6 +10,7 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["novo","Letreiro de chegada","Entrar numa cidade mostra o nome dela em letras próprias. Trocar de região abre uma cena maior, com folhas, bolhas ou areia conforme o lugar."],
       ["certo","Rosto certo nas conversas","Treinadores e moradores apareciam com o rosto do Virgil na caixa de conversa. Agora cada um aparece com o próprio."],
       ["certo","Caixa de texto presa na tela","Avisos de item, placas e perguntas sem rosto ficavam na tela depois de fechados. Agora a caixa some assim que você passa a última fala."],
       ["novo","Conversas de cara nova","A caixa de conversa muda de moldura em cada região: trepadeira em Sylphora, pedra com musgo em Altamuralha, conchas em Nerona. Quem fala aparece com rosto e nome."],
