@@ -8,6 +8,11 @@
 .vl8-a.vl8-revela{animation:vl8-r .9s steps(9,end) both,vl8-b 3.2s .9s steps(4,end) infinite alternate}
 .vl8-a.vl8-treme{animation:vl8-t .42s steps(6,end) 2}
 .vl8-a.vl8-some{animation:vl8-s 1.8s steps(9,end) both}
+.vl8-a.vl8-mini{height:min(56%,420px)}
+/* dentro do gelo: a arte fria e um cristal por cima, em faces retas */
+.vl8-a.vl8-gelo{filter:saturate(.45) brightness(1.02);animation:none}
+.vl8-c{position:absolute;left:50%;bottom:0;height:min(97%,830px);aspect-ratio:.92;transform:translateX(-50%);opacity:.48;background:linear-gradient(104deg,#e8fbff 0 9%,#9edcf6 9% 23%,#5cb4e4 23% 37%,#b8ecff 37% 41%,#4c9cd4 41% 62%,#7cc8ee 62% 78%,#2c6cb0 78% 92%,#1c4c88 92%);clip-path:polygon(50% 0,63% 7%,72% 16%,82% 20%,90% 38%,94% 62%,100% 84%,96% 100%,4% 100%,0 86%,7% 60%,11% 40%,20% 24%,30% 17%,38% 6%)}.vl8-c[hidden]{display:none}
+.vl8-c.vl8-parte{animation:vl8-q 1.5s steps(10,end) both}@keyframes vl8-q{0%,20%{transform:translateX(-50%)}10%,30%{transform:translateX(calc(-50% + 8px))}20%{transform:translateX(calc(-50% - 8px))}45%{opacity:.9;filter:brightness(1.6)}100%{opacity:0;filter:brightness(2.4);transform:translateX(-50%) scale(1.06)}}
 @keyframes vl8-b{to{transform:translateY(-8px)}}@keyframes vl8-r{0%{filter:brightness(0) drop-shadow(0 0 22px #8c54e0);transform:scale(.9)}50%{filter:brightness(4)}100%{filter:drop-shadow(0 0 18px #a070e0);transform:none}}
 @keyframes vl8-t{0%,100%{transform:none}25%{transform:translate(-10px,2px)}50%{transform:translate(9px,-3px)}75%{transform:translate(-6px,3px)}}@keyframes vl8-s{to{opacity:0;transform:translateY(46px)}}
 .vl8-f{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.vl8-f.on{animation:vl8-f 1s steps(8,end) both}@keyframes vl8-f{0%,18%{opacity:1}100%{opacity:0}}
@@ -17,5 +22,5 @@
 .vl8-o{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.vl8-o[hidden]{display:none}
 .vl8-o button{min-height:44px;padding:8px 14px;border:0;border-radius:0;cursor:pointer;font:700 14.5px/1.25 "Inter",system-ui,sans-serif;color:#eef6ff;background:#2f4a86;box-shadow:0 0 0 3px #0a1024,inset 0 3px 0 #6c9cdc,inset 0 -4px 0 #1c2e5c}.vl8-o button:hover{background:#3c5ca0}.vl8-o button:focus-visible{outline:3px solid #ffe07c;outline-offset:3px}
 .vl8-s{position:absolute;right:16px;bottom:14px;width:12px;height:8px;background:linear-gradient(#bfe6ff,#bfe6ff) 0 0/12px 3px no-repeat,linear-gradient(#bfe6ff,#bfe6ff) 50% 3px/8px 3px no-repeat,linear-gradient(#bfe6ff,#bfe6ff) 50% 6px/4px 2px no-repeat;animation:vl8-c .8s steps(2) infinite}.vl8-s[hidden]{display:none}@keyframes vl8-c{50%{transform:translateY(4px)}}
-@media (max-width:640px){.vl8-p{bottom:190px}.vl8-a{height:auto;max-height:100%;width:130%;max-width:none}.vl8-a.vl8-mon{width:78%;height:auto;margin-bottom:8vh}.vl8-d p{font-size:16px}.vl8-d{padding:18px 16px 16px}.vl8-o{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}.vl8-o button{padding:8px;font-size:13.5px}}
-@media (prefers-reduced-motion:reduce){.vl8-a,.vl8-a.vl8-revela,.vl8-a.vl8-treme,.vl8-s,.vl8-f.on{animation:none}.vl8-a.vl8-some{animation:none;opacity:0}}
+@media (max-width:640px){.vl8-p{bottom:190px}.vl8-c{height:min(100%,128vw)}.vl8-a{height:auto;max-height:100%;width:130%;max-width:none}.vl8-a.vl8-mon{width:78%;height:auto;margin-bottom:8vh}.vl8-d p{font-size:16px}.vl8-d{padding:18px 16px 16px}.vl8-o{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}.vl8-o button{padding:8px;font-size:13.5px}}
+@media (prefers-reduced-motion:reduce){.vl8-c.vl8-parte,.vl8-a,.vl8-a.vl8-revela,.vl8-a.vl8-treme,.vl8-s,.vl8-f.on{animation:none}.vl8-a.vl8-some{animation:none;opacity:0}}

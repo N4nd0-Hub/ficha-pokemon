@@ -8,7 +8,7 @@
   "use strict";
   const G=window.hhWorldGround,A=window.hhWorldAtlas,BD=window.hhWorldBuilder,DEF=window.hhWorldDefs;
   if(!G||!A||!BD||!DEF)return;
-  const T=24,V="20261231q1",{canGo,canGoS,TALL_NAME,TALL_K,DIRS}=BD;
+  const T=24,V="20261231r1",{canGo,canGoS,TALL_NAME,TALL_K,DIRS}=BD;
   const atlas=new Image(),npcs=new Image(),npcw=new Image();let loaded=false;
   function load(){if(loaded)return;loaded=true;atlas.src="assets/webp/world/atlas.webp?v="+V;npcs.src="assets/webp/world/npcs.webp?v="+V;npcw.src="assets/webp/world/npcs-walk.webp?v="+V;TS()?.loadPoses?.();}
   const NPC=["enfermeira","vendedor","ferreiro","guarda","senhora","menino","moca","minerador","anciao","encapuzado","viuva","caseiro","coveiro","crianca","cavaleira","campista","montanhista","pescador","nadadora","insetos","carateca","medium","dragoes","esquiadora","cientista","punk","motoqueiro","jardineira","corredor","veterano","dancarina","arqueologa","mergulhadora","balancam","balancaf","balancax","gr_ferro","gr_mar","gr_fogo","gr_mata","gr_raio","gr_oraculo","gr_sombra","gr_campeao","cc_apre","cc_rec","cc_juri","ark_evander","ark_damon","ark_callista","ark_irene","ark_orestes","ark_melina","ark_corin","ark_silas","ark_dafne","ark_thalia","ark_nikos","ark_febe","ark_linus","ark_ione","ark_leo","ark_mia","ark_theo","ark_zoe","ark_niko","ark_kira","valeria_fria","valeria"];
@@ -425,7 +425,7 @@
   /* ---------- luz ---------- */
   const COL={w:[255,196,110],b:[96,196,255],f:[255,150,70],v:[190,130,255],a:[110,235,240],r:[255,140,190],g:[120,255,190],d:[255,244,214],p:[255,232,190]};
   function ambient(C){
-    const d=C.tk,mo=m.mood;if(mo==="sea")return m.biome==="concha"?[178,218,240]:[128,186,232];if(m.kind==="cave")return m.region==="typhon"?[150,96,110]:[92,84,140];if(mo==="castle")return [96,108,172];if(m.kind==="in")return m.biome==="casafria"?[150,158,196]:m.region==="chale"?({day:null,dusk:[255,226,200],night:[164,150,186]})[d]:d==="night"?[214,196,190]:null;
+    const d=C.tk,mo=m.mood;if(mo==="sea")return m.biome==="concha"?[178,218,240]:[128,186,232];if(m.kind==="cave")return m.region==="typhon"?[150,96,110]:[92,84,140];if(mo==="jardim")return [214,222,250];if(mo==="castle")return [96,108,172];if(m.kind==="in")return m.biome==="casafria"?[150,158,196]:m.region==="chale"?({day:null,dusk:[255,226,200],night:[164,150,186]})[d]:d==="night"?[214,196,190]:null;
     if(m.region==="frostrine")return mo==="dark"?({day:[136,150,198],dusk:[112,110,170],night:[66,78,138]})[d]:mo==="haunt"?({day:[164,178,218],dusk:[136,128,186],night:[86,100,166]})[d]:({day:[190,204,236],dusk:[160,150,206],night:[84,98,164]})[d];
     if(m.region==="typhon")return ({day:[255,222,206],dusk:[246,170,146],night:[132,92,132]})[d];
     let c=({day:null,dusk:[255,206,164],night:[92,104,176]})[d];if(!c&&(C.wk==="rain"||C.wk==="fog"))c=[206,212,226];return c;
