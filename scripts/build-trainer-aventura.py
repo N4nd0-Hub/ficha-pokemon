@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Poses da Aventura (agachar, escalar, saltar) e emotes dos treinadores, com os mesmos bonecos de build-trainer-sprites.py.
 O desenho de cada um é separado em peças (perna, braço, corpo, cabelo, cabeça) e cada peça ganha movimento próprio,
-num quadro maior (56 × 60, corpo em 12,10). Saída: assets/chalet/trainer-aventura.png e trainer-emotes.png"""
+num quadro maior (56 × 60, corpo em 12,10). Saída: assets/chalet/trainer-aventura.png, trainer-emotes.png e trainer-corrida.png"""
 import importlib.util, math, os, sys
 from PIL import Image
 sp = importlib.util.spec_from_file_location("tr", os.path.join(os.path.dirname(os.path.abspath(__file__)), "build-trainer-sprites.py")); t = importlib.util.module_from_spec(sp); sp.loader.exec_module(t)
@@ -160,6 +160,11 @@ POSE = {
   'aga1': dict(perna=[(-46, 88, 0), (-52, 104, 0)], braco=[(-4, -60), (4, -52)], lean=.30, bob=4, vel=.1),
   'aga2': dict(perna=[(-20, 84, 6), (-72, 96, 0)], braco=[(22, -30), (-20, -74)], lean=.30, bob=5, vel=-.2),
   'aga3': dict(perna=[(-52, 104, 0), (-46, 88, 0)], braco=[(4, -52), (-4, -60)], lean=.30, bob=4, vel=.1),
+  # arrancada e freada, de lado
+  'parte1': dict(perna=[(-62, 70, 0), (24, 34, 24)], braco=[(58, -28), (-52, -120)], lean=.26, bob=3, vel=-.2),
+  'parte2': dict(perna=[(44, 14, 44), (-84, 82, -6)], braco=[(-66, -150), (64, -30)], lean=.34, bob=0, vel=.8),
+  'freia1': dict(perna=[(-64, 8, -24), (-18, 62, 4)], braco=[(-64, -84), (74, 40)], lean=-.16, bob=2, vel=-1.5),
+  'freia2': dict(perna=[(-50, 16, -14), (-4, 50, 6)], braco=[(-34, -76), (44, 4)], lean=-.07, bob=3, vel=-1.9),
   'pulo1': dict(perna=[(-62, 104, 0), (-48, 100, 0)], braco=[(56, 20), (48, 10)], lean=.2, bob=5, vel=1.0),
   'pulo2': dict(perna=[(22, 12, 50), (-74, 96, 20)], braco=[(-120, -160), (-96, -140)], lean=.08, bob=-7, vel=-1.2),
   'pulo3': dict(perna=[(-46, 52, 6), (-10, 64, 34)], braco=[(-86, -104), (84, 60)], lean=.02, bob=-5, vel=2.0),
@@ -252,15 +257,23 @@ AVENT = [("d", "a", k) for k in range(4)] + [("l", "a", k) for k in range(4)] + 
 def avent(cid, d, q, k):
     if d == "l": return quadro(cid, "l", 0, ("aga%d" if q == "a" else "pulo%d") % (k if q == "a" else k + 1))
     return quadro(cid, d, 0, None, esc(k) if q == "e" else (aga if q == "a" else pul)(k, *([d == "u"])))
+# corrida: 8 quadros por direção (baixo, lado, cima), depois arrancada (baixo, lado ×2, cima) e freada (idem)
+PARTE, FREIA = dict(baixo=4, pernas=[(.6, 4), (.8, 0)], bracos=[B(3, 3, 1, 5), B(3, 2, 4, 7)], rol=.6, vel=.3), dict(baixo=4, pernas=[(2.4, 0), (2.4, 0)], bracos=[B(4.4, 0, 8, 1)] * 2, vel=-1.2, cab=(0, -1))
+COR = [(d, "c", k) for d in "dlu" for k in range(8)] + [("d", "parte", 0), ("l", "parte", 1), ("l", "parte", 2), ("u", "parte", 0), ("d", "freia", 0), ("l", "freia", 1), ("l", "freia", 2), ("u", "freia", 0)]
+def corre(cid, d, q, k):
+    if q == "c": return quadro(cid, d, k)
+    return quadro(cid, "l", 0, q + str(k)) if d == "l" else quadro(cid, d, 0, None, PARTE if q == "parte" else FREIA)
 if __name__ == "__main__":
     EQ = [(n, i) for n in EMOTES for i in range(len(EMOTES[n]))]
     if len(sys.argv) > 2:   # prévia: nomes, modo (av | em), arquivo
-        L = sys.argv[1].split(","); C = AVENT if sys.argv[2] == "av" else EQ; por = 14; lin = -(-len(C) // por); P = Image.new("RGBA", (CW * por, CH * lin * len(L)), (112, 150, 96, 255))
+        L = sys.argv[1].split(","); C = {"av": AVENT, "co": COR}.get(sys.argv[2], EQ); por = 14; lin = -(-len(C) // por); P = Image.new("RGBA", (CW * por, CH * lin * len(L)), (112, 150, 96, 255))
         for r, cid in enumerate(L):
-            for j, q in enumerate(C): P.alpha_composite(avent(cid, *q) if sys.argv[2] == "av" else quadro(cid, "d", 0, None, EMOTES[q[0]][q[1]]), ((j % por) * CW, (r * lin + j // por) * CH))
+            for j, q in enumerate(C): P.alpha_composite(avent(cid, *q) if sys.argv[2] == "av" else corre(cid, *q) if sys.argv[2] == "co" else quadro(cid, "d", 0, None, EMOTES[q[0]][q[1]]), ((j % por) * CW, (r * lin + j // por) * CH))
         P.convert("RGB").resize((P.width * 2, P.height * 2), 0).save(sys.argv[3]); sys.exit()
     a = Image.new("RGBA", (CW * len(AVENT), CH * len(t.ORDER))); e = Image.new("RGBA", (CW * len(EQ), CH * len(t.ORDER)))
+    c = Image.new("RGBA", (CW * len(COR), CH * len(t.ORDER)))
     for r, cid in enumerate(t.ORDER):
+        for j, q in enumerate(COR): c.paste(corre(cid, *q), (j * CW, r * CH))
         for j, q in enumerate(AVENT): a.paste(avent(cid, *q), (j * CW, r * CH))
         for j, (n, i) in enumerate(EQ): e.paste(quadro(cid, "d", 0, None, EMOTES[n][i]), (j * CW, r * CH))
-    a.save("assets/chalet/trainer-aventura.png"); e.save("assets/chalet/trainer-emotes.png"); print({n: len(v) for n, v in EMOTES.items()}, a.size, e.size)
+    a.save("assets/chalet/trainer-aventura.png"); e.save("assets/chalet/trainer-emotes.png"); c.save("assets/chalet/trainer-corrida.png"); print({n: len(v) for n, v in EMOTES.items()}, a.size, e.size)
