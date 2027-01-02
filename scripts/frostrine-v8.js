@@ -49,7 +49,7 @@
     function hud(){
       const m=aqui(),on=dentro()&&m?.region===REG&&c.ui.view==="world";if(!on){ele?.remove();ele=null;sig="";return;}
       const f=est(),h=R.vivas(f),p=Math.round(f.frio),v=R.ritmo(cond),q=[p,h.length,f.lenha,f.pano,v>0?1:0,R.aceso(f.camp)?Math.ceil((f.camp.ate-Date.now())/6e4):0,f.camp?.b].join();if(q===sig&&ele?.isConnected)return;sig=q;
-      if(!ele?.isConnected){ele?.remove();ele=document.createElement("div");ele.className="fr8";ele.addEventListener("click",e=>{if(e.target.closest("button"))menu();});W().el.append(ele);}
+      if(!ele?.isConnected){ele?.remove();ele=document.createElement("div");ele.className="fr8";ele.addEventListener("click",e=>{if(e.target.closest("button"))menu();});(W().lat||W().el).prepend(ele);}
       const ic=n=>{const u=W().art(n);return u?`<img src="${u}" alt="">`:"";};
       ele.innerHTML=`<div class="fr8-t${p>=70?" mal":""}" title="Frio"><i class="fr8-i" aria-hidden="true"></i><span class="fr8-b" role="img" aria-label="Frio ${p}%"><u style="width:${p}%"></u></span><b>${p}%</b></div>${h.length?`<p>Vida máxima −${h.length*10}%<small>${c.fmtTime(Math.max(...h)-Date.now())}</small></p>`:""}<div class="fr8-m"><span title="Lenha">${ic("lenha")}${f.lenha}</span><span title="Pano">${ic("pano")}${f.pano}</span><button type="button">${R.aceso(f.camp)?`Fogo ${Math.ceil((f.camp.ate-Date.now())/6e4)} min`:"Acampar"}</button></div>`;
     }
@@ -93,7 +93,7 @@
       if(m.region!==REG)return;const q=no(m,x,y);if(q)pega(m,q);passos++;mal++;const f=est(),noite=c.cond().tk==="night";
       if(m.espelho?.some(([a,b])=>a===x&&b===y)&&mal>6){mal=0;espelho(m);return "stop";}
       if(fora(m)&&!surf&&!pertoFogo(m,x,y)&&vivos().length&&Math.random()<R.horda(passos,noite)*(tall?1.4:1)){passos=0;horda(m);return "stop";}
-      if(m.id==="frost-castelo"&&mal>70&&Math.random()<.02){mal=0;sfx("error");W().emote("❗");W().call(pick(["Uma porta bateu, em algum lugar.","Passos no andar de cima. O castelo não tem andar de cima.","As velas se apagaram, e voltaram.","Alguém disse o seu nome bem baixinho."]),"",null,5000);}
+      if(m.id==="frost-castelo"&&mal>70&&Math.random()<.02){mal=0;sfx("error");W().emote("❗");W().call(pick(["Uma porta bateu, em algum lugar.","Passos no andar de cima. O castelo não tem andar de cima.","As velas se apagaram, e voltaram.","Alguém disse o seu nome bem baixinho."]),"",null,6500,{tipo:"Castelo"});}
     }
     async function espelho(m){
       W().stop();ui.busy=true;sfx("encounter");await c.cover("tech");const p=W().pos,L=(m.salas||[]).filter(s=>!["entrada","vestibulo","guarda"].includes(s.k)&&Math.abs(s.x+7-p.x)+Math.abs(s.y+8-p.y)>18),K=(x,y)=>y*m.w+x;let at=null;

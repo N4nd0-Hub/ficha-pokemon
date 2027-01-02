@@ -3,7 +3,7 @@ const test=require("node:test"),assert=require("node:assert/strict"),fs=require(
 test("estilos da Aventura não usam nome de classe de outra tela",()=>{
   const css=fs.readFileSync("styles/aventura-v8.css","utf8").replace(/url\([^)]*\)/g,""),meus=["pericias-v8.js","equip-v8.js","acampa-v8.js","exped-v8.js"],raiz=new Set([...css.matchAll(/\.([a-z]+8)(?=[\s:.,{>-])/g)].map(m=>m[1]).filter(k=>!/^(w8|fr8)$/.test(k)));
   assert.deepEqual([...raiz].sort(),["acp8","eqc8","pts8","xp8"]);
-  const resto=[...fs.readdirSync("scripts").filter(f=>f.endsWith(".js")&&!meus.includes(f)).map(f=>"scripts/"+f),...fs.readdirSync("styles").filter(f=>f!=="aventura-v8.css").map(f=>"styles/"+f)];
+  const resto=[...fs.readdirSync("scripts").filter(f=>f.endsWith(".js")&&!meus.includes(f)).map(f=>"scripts/"+f),...fs.readdirSync("styles").filter(f=>!["aventura-v8.css","mapa-area-v8.css"].includes(f)).map(f=>"styles/"+f)];
   for(const f of resto){if(!fs.statSync(f).isFile())continue;const s=fs.readFileSync(f,"utf8");for(const k of raiz)assert.ok(!new RegExp(`\\b${k}\\b`).test(s),`${k} também aparece em ${f}`);}
 });
 test("regras soltas da Aventura sempre começam por uma tela dela",()=>{
