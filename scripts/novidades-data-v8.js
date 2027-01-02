@@ -10,6 +10,7 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["certo","O dado do combate voltou","O d100 de acerto tinha sumido das batalhas depois da última atualização. Está de volta em cada golpe."],
       ["certo","Batalha coberta por uma tela azul","O botão de trocar de Pokémon ocupava a tela inteira, no Abismo e nas outras batalhas. Voltou ao tamanho normal."],
       ["melhor","Corrida e salto novos","Todo treinador e toda roupa ganhou corrida nova, com arrancada, freada com poeira e salto animado. Cabelo e capa balançam junto."],
       ["novo","Missões de campo","A Guarda de Plantão de cada cidade tem três contratos por dia: um Pokémon raro para capturar e dois procurados para prender, cada um num mapa próprio."],
