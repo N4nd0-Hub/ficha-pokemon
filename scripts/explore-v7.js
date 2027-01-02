@@ -408,7 +408,7 @@
   function restOptions(){
     const out=invItems().filter(i=>Number(i.qty||0)>0&&i.rest&&Number(i.rest.pct||0)>0).map(i=>({id:i.id,name:i.name,pct:Number(i.rest.pct||0),hp:i.rest.hp==null?0:Number(i.rest.hp||0),icon:"tent"}));
     out.push({id:"none",name:"Sem equipamento",pct:NO_GEAR.pct,hp:NO_GEAR.hp,icon:"heart"});
-    return out.sort((a,b)=>b.pct-a.pct);
+    const bo=window.hhEquip?.passivo("sono")||0;if(bo)for(const o of out)o.pct=Math.min(100,o.pct+bo);return out.sort((a,b)=>b.pct-a.pct);
   }
   const hasKit=()=>invItems().some(i=>Number(i.qty||0)>0&&/kit de acampamento/i.test(i.name||""));
   const coolLeft=k=>{if(gmCool())return 0;const at=Number(X()[k]||0);return at?Math.max(0,at+COOL-Date.now()):0;};
@@ -422,10 +422,10 @@
     if(FR?.dentro())FR.comeu();log(`Você comeu ${f.i.name}: +${got} Vida.`,"good");sfx("heal");save();hhFichaDepois();
     ui.camp=null;toast(`🍖 ${f.i.name}: +${got} Vida.`);render();
   }
-  function sleep(id){
-    if(FR?.dentro()&&X().exp?.world){toast("Em Frostrine só dá para descansar na barraca, perto do fogo.");ui.camp=null;render();FR.menu();return;}
+  function sleep(id,op){
+    if(!op&&FR?.dentro()&&X().exp?.world){toast("Em Frostrine só dá para descansar na barraca, perto do fogo.");ui.camp=null;render();FR.menu();return;}
     if(coolLeft("restAt")){toast(`Você já descansou nesta hora. Próximo descanso em ${fmtTime(coolLeft("restAt"))}.`);return;}
-    const o=restOptions().find(x=>x.id===id);if(!o)return;
+    const o=op||restOptions().find(x=>x.id===id);if(!o)return;
     const before=hpNow();setHp(before+Math.ceil(maxHp()*o.pct/100));X().restAt=Date.now();
     const got=Math.round(hpNow()-before);
     const e=exp();let extra="";
@@ -499,7 +499,7 @@
   function endExpedition(msg){
     const e=X().exp;
     if(e?.world&&W8()&&FR?.dentro()&&!gm.on)return FR.cai(msg);
-    if(e?.world&&W8()){e.teamHp={};e.boss=null;ui.ev=null;ui.q=[];log(msg||"Você voltou para a cidade.","info");save();render();const c=W8().center[X().region];W8().enter(c[0],c[1],c[2],"up").then(()=>{if(msg)W8().say("",[msg]);});return e;}
+    if(e?.world&&W8()){const ac=ACA?.volta(X().region);if(ac)msg="Você apagou. Quando abriu os olhos, alguém tinha deixado você no seu acampamento.";e.teamHp={};e.boss=null;ui.ev=null;ui.q=[];log(msg||"Você voltou para a cidade.","info");save();render();const c=ac||W8().center[X().region];W8().enter(c[0],c[1],c[2],"up").then(()=>{if(msg)W8().say("",[msg]);});return e;}
     if(e?.group&&window.hhMesa?.joined())window.hhMesa.prpc("hh_exp_leave",{p_exp:e.group.id}).catch(()=>{});
     X().exp=null;save();
     ui.view="map";ui.ev=null;
@@ -697,7 +697,7 @@
     Object.assign(e.teamHp,res.teamHp||{});
     const won=res.outcome==="caught"||res.outcome==="catch"||res.outcome==="leave";
     try{window.hhLife?.onBattle(team(),e.teamHp,won);}catch(err){}
-    if(won)dropOf(foe);if(won&&res.outcome!=="caught")LCTX.fato({k:"vencer",tipos:foe.types||[]});
+    if(won)dropOf(foe);if(won&&res.outcome!=="caught")LCTX.fato({k:"vencer",tipos:foe.types||[],foe});
     if(foe.boss&&won)bossWon(foe,res.outcome==="caught");
     const g=(res.gains||[]).map(x=>`${x.m.name} +${x.n} PPg`).join(", ");
     if(res.outcome==="caught"){save();render();return;}
@@ -776,7 +776,7 @@
     const diff=C.foe.level-C.myLevel;
     const parts=[["Base",30],[`Vida ${pct}%`,lifeMod(pct)],[e?.name||"Poké Ball",bb.bonus],[`Nível (${diff>=0?"+":""}${diff})`,levelMod(diff)],[`Raridade · ${rar.label}`,rar.mod]];
     if(st)parts.push([st.label,st.mod]);if(ui.cap?.C===C&&ui.cap.fruta?.k==="razz")parts.push([ui.cap.fruta.n,ui.cap.fruta.v]);
-    if(crit)parts.push(["Arremesso crítico",10]);if(FD("captura"))parts.push(["Moqueca",10]);
+    if(C.info.surpresa)parts.push(["De surpresa",C.info.surpresa]);if(crit)parts.push(["Arremesso crítico",10]);if(FD("captura"))parts.push(["Moqueca",10]);
     const raw=parts.reduce((s,[,v])=>s+v,0);
     return {auto:false,value:clamp(raw,5,95),raw,parts};
   }
@@ -808,7 +808,7 @@
       async onEnd(p){
         const c=p.cap,name=foe.name;
         if(c?.ok){
-          K.phase="caught";sfx("caught");LCTX.fato({k:"capturar",tipos:foe.types||[]});
+          K.phase="caught";sfx("caught");LCTX.fato({k:"capturar",tipos:foe.types||[],foe});
           log(`◓ ${name} foi capturado com ${p.ballName}!${c.auto?"":` (${c.roll} ≤ ${c.nac})`}`,"good");
           await register(foe,p.rule,C.info,p.ballName);
           const e=exp();if(e)e.caught.push({name,level:foe.level,img:foe.sprite||foe.img});
@@ -1130,7 +1130,7 @@
       <div class="ex7-gmacts">
         <button type="button" class="ex7-btn" data-ex="gm-full">❤ Encher a Vida</button>
         <button type="button" class="ex7-btn" data-ex="gm-reset">⟲ Zerar tempos</button>
-        ${e?.world?`<button type="button" class="ex7-btn primary" data-ex="wmiss">📜 Criar missões</button><button type="button" class="ex7-btn" data-ex="gm-heal">✚ Curar o time</button><button type="button" class="ex7-btn" data-ex="wwake">👑 Acordar o chefe daqui</button><button type="button" class="ex7-btn" data-ex="gm-rob">⚖ Chamar a Balance</button><button type="button" class="ex7-btn" data-ex="gm-raid">★ Acender a raid daqui</button><button type="button" class="ex7-btn" data-ex="gm-life">↻ Zerar treinadores e Pokéstops</button>`:""}
+        ${e?.world?`<button type="button" class="ex7-btn primary" data-ex="wmiss">📜 Criar missões</button><button type="button" class="ex7-btn" data-ex="gm-heal">✚ Curar o time</button><button type="button" class="ex7-btn" data-ex="wwake">👑 Acordar o chefe daqui</button><button type="button" class="ex7-btn" data-ex="gm-rob">⚖ Chamar a Balance</button><button type="button" class="ex7-btn" data-ex="gm-raid">★ Acender a raid daqui</button><button type="button" class="ex7-btn" data-ex="gm-life">↻ Zerar treinadores e Pokéstops</button>${PER?.painel()||""}`:""}
         ${e&&!e.world?`<button type="button" class="ex7-btn" data-ex="gm-reveal">👁 Revelar a área</button><button type="button" class="ex7-btn" data-ex="gm-heal">✚ Curar o time</button><button type="button" class="ex7-btn" data-ex="gm-new">↻ Nova área</button>`:""}
         <button type="button" class="ex7-btn" data-ex="gm-unlock">🗺 Revelar todas as regiões</button>
         <button type="button" class="ex7-btn" data-ex="gm-wx">${cond().w.ico} Trocar o clima</button>
@@ -1407,7 +1407,10 @@
     say(p,o){W8().call(`<b>${esc(o.name)}</b>: ${esc(String(p.s||"").slice(0,70))}`,"",null,7000);}
   };
   /* treinadores, Pokéstops, raids e a Equipe Balance (explore-life-v8.js) */
-  const LCTX={maxHp,ui,X,wst,save,render,renderAll:()=>renderAll(),trainer,team,teamState,teamAvg,region,regions:REGIONS,area,exp,cond,known,mayGo,goTo,goRegion,gm,hpNow,setHp,paintHp,giveItem,takeOne,giftable,rollLoot,itemName,showGot,openCapture,log,toast,sfx,cover,reveal,endExpedition,spotLeft,spotUse,fmtTime,esc,chip,TS,okLook,myLook,myName,body,root,scene:()=>sceneOf({}),blocked:()=>HOOKS.blocked(),fato:e=>{try{MIS?.ev(e);CID?.ev(e);FR?.ev(e);}catch(err){console.error(err);}}};
+  const LCTX={maxHp,ui,X,wst,save,render,renderAll:()=>renderAll(),trainer,team,teamState,teamAvg,region,regions:REGIONS,area,exp,cond,known,mayGo,goTo,goRegion,gm,hpNow,setHp,paintHp,giveItem,takeOne,giftable,rollLoot,itemName,showGot,openCapture,log,toast,sfx,cover,reveal,endExpedition,spotLeft,spotUse,fmtTime,esc,chip,TS,okLook,myLook,myName,body,root,temBola:()=>balls().length>0,scene:()=>sceneOf({}),blocked:()=>HOOKS.blocked(),
+    /* encontro com um Pokémon já escolhido, e encontro raro (rastro) */
+    async encontra(foe,tile="grass"){ui.busy=true;sfx("encounter");await cover(FXK[tile]||"grass");ui.busy=false;foe.terrain=tile;window.hhPorydex?.viu(foe);ui.ev={kind:"poke",foe,round:1,tile};render();await reveal();},raro:(k="grass")=>encounter({k},{nest:true}),
+    fato:e=>{try{MIS?.ev(e);CID?.ev(e);FR?.ev(e);EXPD?.ev(e);}catch(err){console.error(err);}}};
   const LIFE=window.hhExploreLife?.(LCTX)||null,COL=LIFE&&window.hhColiseu?.({...LCTX,fight:LIFE.fight})||null;PEER.duel=(p,o)=>COL?.peer(p,o);
   /* Ginásios (ginasio-v8.js) */
   const GIN=LIFE&&window.hhGinasio?.({...LCTX,fight:LIFE.fight})||null;
@@ -1424,12 +1427,16 @@
   const EVO=window.hhEvoAventura?.(LCTX)||null;
   const VIAG=window.hhViagem?.({...LCTX,known:r=>known(r)&&(!FR?.preso()||r==="frostrine"),knows,maps:MAPS,mapOf,order:ORDER,px,keepPos})||null;PEER.viaj=(p,o)=>VIAG?.peer(p,o);
   PEER.raid=(p,o)=>LIFE?.peer(p,o);PEER.rob=(p,o)=>LIFE?.robbed(p,o);PEER.help=(p,o)=>LIFE?.help(p,o);
+  /* perícias da ficha no mundo (pericias-v8.js), missões de campo (exped-v8.js) e testes no caminho (trilha-v8.js) */
+  const PER=window.hhPericias?.(LCTX)||null,EXPD=PER&&LIFE&&window.hhExped?.({...LCTX,life:LIFE,per:PER})||null,TRI=PER&&LIFE&&window.hhTrilha?.({...LCTX,life:LIFE,per:PER})||null;PEER.pt=(p,o)=>PER?.peer(p,o);
+  /* acampamento no mapa (acampa-v8.js) */
+  const ACA=PER&&window.hhAcampa?.({...LCTX,per:PER,dexOf,dorme:o=>sleep("",o),descansoEm:()=>coolLeft("restAt")})||null;PEER.ac=(p,o)=>ACA?.peer(p,o);
   const HOOKS={
     ghost:()=>!!PT()?.hidden,gm:()=>gm.on||(!!PT()?.isGm()&&!mesaOn()),
     open:()=>ui.view==="world"&&(!root.hidden||!!ui.fighting),fighting:()=>!!ui.fighting,life:()=>Math.round(100*hpNow()/maxHp()),
     surfer:()=>knows("surf"),used:(m,t,x,y)=>LIFE?.used(m,t)??spotLeft(t,m,x,y)>0,mayGo,
     vistaCaiu(){toast("O mapa estava pesado aqui e voltou para a vista 2D.");render();},
-    people:m=>[...(LIFE?.people(m)||[]),...(MIS?.people(m)||[]),...(CID?.people(m)||[])],talk:n=>!!MIS?.talk(n)||!!CID?.talk(n)||!!GIN?.talk(n)||!!CC?.talk(n)||!!COL?.talk(n)||!!LIFE?.talk(n),tick:(dt,m)=>{LIFE?.tick(dt,m);MIS?.tick(dt,m);CID?.tick(dt,m);FR?.tick(dt,m);EVO?.tick(dt);},barra:(m,w)=>!!FR?.barra(m,w),use:(m,x,y,a)=>!!CID?.use(m,x,y,a)||!!FR?.use(m,x,y,a),hint:(m,x,y,a)=>CID?.hint(m,x,y,a)||FR?.hint(m,x,y,a)||LIFE?.hint(a)||COL?.hint(a)||CC?.hint(a)||PORY?.hint(a)||"",ents:(E,q,m)=>{LIFE?.ents(E,q,m);GIN?.ents(E,q,m);MIS?.ents(E,q,m);CID?.ents(E,q,m);FR?.ents(E,q,m);PORY?.ents(E,q,m);},
+    people:m=>EXPD?.campo(m)?[]:[...(LIFE?.people(m)||[]),...(MIS?.people(m)||[]),...(CID?.people(m)||[]),...(EXPD?.people(m)||[])],talk:n=>!!EXPD?.talk(n)||!!MIS?.talk(n)||!!CID?.talk(n)||!!GIN?.talk(n)||!!CC?.talk(n)||!!COL?.talk(n)||!!LIFE?.talk(n),veloz:()=>!!window.hhEquip?.tem("runningshoes"),flat:(q,m)=>EXPD?.flat(q,m),pick:(m,x,y)=>EXPD?.pega(m,x,y)||ACA?.pega(m,x,y)||TRI?.pega(m,x,y)||null,agachou:()=>EXPD?.hud(),tick:(dt,m)=>{EXPD?.tick(dt,m);if(EXPD?.campo(m)){EVO?.tick(dt);return;}LIFE?.tick(dt,m);MIS?.tick(dt,m);CID?.tick(dt,m);FR?.tick(dt,m);EVO?.tick(dt);},barra:(m,w)=>!!FR?.barra(m,w),use:(m,x,y,a)=>!!EXPD?.use(m,x,y,a)||!!CID?.use(m,x,y,a)||!!FR?.use(m,x,y,a)||!!ACA?.use(m,x,y,a)||!!TRI?.use(m,x,y,a),hint:(m,x,y,a)=>EXPD?.hint(m,x,y,a)||ACA?.hint(m,x,y)||TRI?.hint(m,x,y,a)||CID?.hint(m,x,y,a)||FR?.hint(m,x,y,a)||LIFE?.hint(a)||COL?.hint(a)||CC?.hint(a)||PORY?.hint(a)||"",ents:(E,q,m)=>{EXPD?.ents(E,q,m);if(EXPD?.campo(m)){PORY?.ents(E,q,m);return;}TRI?.ents(E,q,m);ACA?.ents(E,q,m);LIFE?.ents(E,q,m);GIN?.ents(E,q,m);MIS?.ents(E,q,m);CID?.ents(E,q,m);FR?.ents(E,q,m);PORY?.ents(E,q,m);},
     lost(o){toast(o?`Você perdeu ${o.name} de vista.`:"");},
     /* perto da água: pescar, surfar e mergulhar */
     water(m,{surf,dive:dv,fish}){
@@ -1456,12 +1463,12 @@
       if(v==="hp"){if(hpNow()<15){toast("Você está cansado demais para dividir Vida.");return;}setHp(hpNow()-10);paintHp();W8().tell("hp",{},o.id);W8().emote("❤️");}
     },[["hi5","Toca aqui!"],["duel","Ver cartão e batalhar"],["follow","Seguir"],["gift","Dar item"],["hp","Dividir 10 de Vida"],["no","Nada"]]);},
     peer(k,p,o){if(k==="trade"){window.hhTrade?.sync();return;}if(ui.view!=="world")return;if(Object.hasOwn(PEER,k)&&typeof PEER[k]==="function")PEER[k](p,o);},
-    blocked:()=>root.hidden||!!ui.wgift||!!window.hhEncFx?.on||ui.view!=="world"||!!ui.ev||!!ui.camp||!!ui.cap||ui.busy||ui.pwd||ui.gm||ui.looks||ui.intro||!!ui.raid||!!ui.col||!!ui.gin||!!CC?.on||!!MIS?.on||!!CID?.on||!!ui.pory||!!ui.viag||document.body.classList.contains("it7-open"),
-    cond,look:()=>myLook(),name:myName,npcName:n=>CID?.name(n)||MIS?.name(n)||GIN?.name(n)||COL?.name(n)||CC?.name(n)||LIFE?.name(n)||NAMES[n.id]||"",known,
+    blocked:()=>root.hidden||!!ui.wgift||!!window.hhEncFx?.on||ui.view!=="world"||!!ui.ev||!!ui.camp||!!ui.cap||ui.busy||ui.pwd||ui.gm||ui.looks||ui.intro||!!ui.raid||!!ui.col||!!ui.gin||!!CC?.on||!!MIS?.on||!!CID?.on||!!PER?.on||!!ui.pory||!!ui.viag||document.body.classList.contains("it7-open"),
+    cond,look:()=>myLook(),name:myName,npcName:n=>EXPD?.name(n)||CID?.name(n)||MIS?.name(n)||GIN?.name(n)||COL?.name(n)||CC?.name(n)||LIFE?.name(n)||NAMES[n.id]||"",known,
     follow(){const p=teamState().find(x=>!x.fainted)?.p;if(!p)return null;const id=dexOf(p);const S="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/",own=pImg(p),alt=/mega|gmax|alola|galar|hisui|paldea/i.test(p.name||"");
       const u=[];if(id&&!alt){if(id<=807)u.push(`${S}versions/generation-vii/icons/${id}.png`);if(id<=905)u.push(`${S}versions/generation-viii/icons/${id}.png`);u.push(`${S}${p.shiny?"shiny/":""}${id}.png`);}if(own)u.push(own);return u.length?{key:`${p.id}|${id}|${own.slice(-40)}`,urls:u,id:alt?0:id,shiny:!!p.shiny,vira:!!window.hhBicho?.virado(p.name,p.speciesName,p.apiData?.speciesName)}:null;},
     regiao:id=>REGIONS[id],presos:()=>!!FR?.fechada(),
-    onMap(m){if(m.region!==X().region)goRegion(m.region);const e=wexp(m);if(m.area)e.log=[{t:`Você entrou em ${m.name}.`,c:"info"}];e.boss=null;keepPos(true);loadBoss(m);W8().follow();paintWorld();LIFE?.onMap(m);PORY?.onMap();MIS?.le();CID?.onMap(m);FR?.onMap(m);},
+    onMap(m){if(m.region!==X().region)goRegion(m.region);const e=wexp(m);if(m.area)e.log=[{t:`Você entrou em ${m.name}.`,c:"info"}];e.boss=null;keepPos(true);loadBoss(m);W8().follow();paintWorld();EXPD?.onMap(m);if(EXPD?.campo(m)){const a=region().areas.find(q=>!/cidade|fundo|naufragio/.test(q.id)&&!q.dive);if(a)exp().area=a.id;return;}ACA?.onMap(m);LIFE?.onMap(m);PORY?.onMap();MIS?.le();CID?.onMap(m);FR?.onMap(m);},
     /* mapa que mudou de tamanho: a névoa recomeça */
     seen:m=>{const w=wst();if(m.lume){const t=m.w+"x"+m.h;w.tam=w.tam||{};if(w.tam[m.id]!==t){w.tam[m.id]=t;w.seen[m.id]={};}}return w.seen[m.id]=w.seen[m.id]||{};},
     onSeen(m,p){paintWorld();const k=`${m.region}:${m.area}`,w=wst();if(p>=.7&&m.boss&&BOSSES[m.region]?.[m.area]&&!w.woke[k]&&!bossAsleep({region:m.region,area:m.area})){w.woke[k]=1;save();sfx("encounter");W8().say("",[`O chão tremeu… O chefe de ${m.name} acordou!`]);}},
@@ -1473,14 +1480,14 @@
     onStep(m,x,y,tall,ice,surf){
       const e=exp();if(!e)return;e.steps++;keepPos();window.hhItensUso?.passo();
       if(window.hhLife?.passoVale(m,x,y)&&++eggN>=6){eggN=0;try{for(const q of window.hhLife?.onStep(team(),1,weatherNow())||[]){if(q.kind==="egg-ready")toast("A creche mandou avisar: apareceu um ovo!");if(q.kind==="hatch"){(ui.q=ui.q||[]).push({kind:"hatch",egg:q.egg});render();return "stop";}}}catch(err){console.error(err);}}
-      EVO?.passo();if(CID?.onStep(m,x,y)==="stop"||FR?.onStep(m,x,y,tall,surf)==="stop"||LIFE?.onStep(m,surf)==="stop")return "stop";
+      EVO?.passo();if(EXPD?.campo(m))return;if(CID?.onStep(m,x,y)==="stop"||FR?.onStep(m,x,y,tall,surf)==="stop"||LIFE?.onStep(m,surf)==="stop")return "stop";
       if(!tall)return;since++;
-      if(++lifeN>=(surf?8:4)){lifeN=0;setHp(hpNow()-(surf?1:costOf(tall)));paintHp();if(hpNow()<1){endExpedition("Você desmaiou de cansaço. Quando acordou, já estava no Centro Pokémon.");return "stop";}}
+      if(++lifeN>=(surf?8:4)*(window.hhEquip?.passivo("cantil")?2:1)){lifeN=0;setHp(hpNow()-(surf?1:costOf(tall)));paintHp();if(hpNow()<1){endExpedition("Você desmaiou de cansaço. Quando acordou, já estava no Centro Pokémon.");return "stop";}}
       const C=cond(),h=(C.w.hazard||0)+(C.t.hazard||0);
       const IU=window.hhItensUso;if(IU?.mel()||since>3&&Math.random()<(IU?IU.chance(surf?.05:.11,IU.efeitos(),team()[0]):surf?.05:.11)){since=0;W8().stop();encounter({k:tall});W8().alert(.9);return "stop";}
       if(!surf&&since>2&&Math.random()<.006+h*.0008){W8().stop();hazard({k:tall});return "stop";}
     },
-    canStep(m,to){if(!m.tall[to.y*m.w+to.x])return true;if(hpNow()>=1)return true;if(!HOOKS.tired||Date.now()-HOOKS.tired>4000){HOOKS.tired=Date.now();toast(`Você está exausto. Descanse antes de entrar no mato (cheia em ${fmtTime(fullIn())}).`);}return false;},
+    canStep(m,to){if(EXPD&&!EXPD.passa(m,to)||ACA&&!ACA.passa(m,to)||TRI&&!TRI.passa(m,to))return false;if(EXPD?.campo(m))return true;if(!m.tall[to.y*m.w+to.x])return true;if(hpNow()>=1)return true;if(!HOOKS.tired||Date.now()-HOOKS.tired>4000){HOOKS.tired=Date.now();toast(`Você está exausto. Descanse antes de entrar no mato (cheia em ${fmtTime(fullIn())}).`);}return false;},
     async act(t,m,x,y){
       if(t==="pory"){PORY?.station();return;}
       if(t==="stop"){LIFE?.stop(m,m.acts.get(y*m.w+x).x,m.acts.get(y*m.w+x).y);return;}
@@ -1502,10 +1509,10 @@
       if(a==="shop"){W8().stop();window.hhItemsUI?.open("shop");}
     },
     locked(id){const r2=REGIONS[id];W8().say("",id==="frostrine"?["O Passo Gelado está fechado.","Só passa quem tem a senha da história."]:id==="aelora"?["O vento lá em cima não deixa ninguém subir.","Só passa quem tem a senha da história."]:["O caminho continua, mas ainda não dá para passar.","Só passa quem tem a senha da história."],()=>{ui.pwd=true;render();});},
-    leave(to){W8().say("",to==="helikon"?["A Rota do Dragão desce até Helikon.","As cidades de lá ainda não dá para percorrer a pé."]:["O caminho sobe até Aelora.","Lá em cima ainda não dá para percorrer a pé."],v=>{if(v==="map"){ui.view="map";render();}},[["map","Abrir o mapa"],["no","Ficar aqui"]]);},
+    leave(to){if(EXPD?.leave(to))return;W8().say("",to==="helikon"?["A Rota do Dragão desce até Helikon.","As cidades de lá ainda não dá para percorrer a pé."]:["O caminho sobe até Aelora.","Lá em cima ainda não dá para percorrer a pé."],v=>{if(v==="map"){ui.view="map";render();}},[["map","Abrir o mapa"],["no","Ficar aqui"]]);},
     pet(){const p=teamState().find(x=>!x.fainted)?.p;if(p)toast(`${p.name} ${pick(["ficou feliz com o carinho.","encostou em você.","está atento a tudo em volta.","quer continuar andando."])}`);},
     onRun(){const b=root.querySelector("[data-ex=wrun]");if(b)b.outerHTML=andaBtn();sfx("select");toast(W8().modoNome());},
-    viajar(){if(VIAG&&!HOOKS.blocked())VIAG.open();},semRoda:()=>toast("Aqui dentro é a pé. As rodas voltam lá fora."),
+    viajar(){if(EXPD?.campo()){toast("No meio da missão não dá. Use Sair.");return;}if(VIAG&&!HOOKS.blocked())VIAG.open();},semRoda:()=>toast("Aqui dentro é a pé. As rodas voltam lá fora."),
     onMini(){},onPeers(L,o,nw){paintWorld();paintGroup();if(o)setTimeout(joinedPeer,300);if(o&&HOOKS.open())W8().call(nw?`<b>${esc(o.name)}</b> está em ${esc(placeName(o))}`:`<b>${esc(o.name)}</b> foi para ${esc(placeName(o))}`,"",null,3800);}
   };
   document.addEventListener("click",()=>{if(ui.view==="world"&&!root.hidden)setTimeout(()=>{if(!HOOKS.blocked()&&!document.activeElement?.matches?.("input,textarea,select,[data-o]"))W8()?.focus();},30);});
@@ -1618,7 +1625,7 @@
     else if(a==="gm-wx"){const x=X();x.wx=x.wx||{};const ks=Object.keys(WEATHER);const cur=weatherNow();x.wx[x.region]={kind:ks[(ks.indexOf(cur)+1)%ks.length],until:Date.now()+2*60*60*1000};save();render();}
     else if(a==="gm-tod"){const o=["","day","dusk","night"];gm.tod=o[(o.indexOf(gm.tod||"")+1)%o.length];gmSave();render();}
     else if(a==="gm-boss"){const e2=exp();if(e2){e2.tiles.forEach(t=>{t.seen=true;if(!t.start)t.done=true;});const x=X();if(x.bosses)delete x.bosses[bossKey(e2)];e2.boss=null;ui.gm=false;checkBoss();render();}}
-    else if(a==="camp"){if(ui.ev&&ui.ev.kind!=="item"&&ui.ev.kind!=="money"&&ui.ev.kind!=="hazard"&&ui.ev.kind!=="spring"){toast("Resolva o encontro antes de acampar.");return;}ui.ev=null;if(v!=="eat"&&FR?.dentro()&&exp()?.world){FR.menu();return;}ui.camp=v;render();}
+    else if(a==="camp"){if(ui.ev&&ui.ev.kind!=="item"&&ui.ev.kind!=="money"&&ui.ev.kind!=="hazard"&&ui.ev.kind!=="spring"){toast("Resolva o encontro antes de acampar.");return;}ui.ev=null;if(v!=="eat"&&FR?.dentro()&&exp()?.world){FR.menu();return;}if(v!=="eat"&&ui.view==="world"&&ACA&&!HOOKS.blocked()&&ACA.menu())return;ui.camp=v;render();}
     else if(a==="camp-close"){ui.camp=null;render();}
     else if(a==="eat")eat(v);
     else if(a==="sleep")sleep(v);

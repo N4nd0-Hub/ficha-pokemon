@@ -90,7 +90,7 @@
     {key:"berry",name:"Berry",icon:"px:it_berry",category:"consumables",price:100,usable:true,desc:"Pequenos efeitos: cura 5 HP ou 1 status leve."},
     {key:"food",name:"Comida Comum",icon:"px:it_food",category:"consumables",price:50,usable:true,desc:"Para o treinador. Evita desgaste em viagens longas.\nNa Exploração: recupera 30% da Vida (1 refeição por hora)."},
     {key:"pokefood",name:"Comida Pokémon Pré-preparada",icon:"px:it_pokefood",category:"consumables",price:200,usable:true,desc:"Recupera 5 HP e melhora a Felicidade em +5."},
-    {key:"runningshoes",name:"Sapatos de Corrida",icon:"px:shoe",category:"trainer",price:5000,desc:"+25 em Testes de Corpo para viagens longas ou correr.\nCusta 5 de Vida/Esforço por uso contínuo."},
+    {key:"runningshoes",name:"Sapatos de Corrida",icon:"px:shoe",category:"trainer",price:5000,desc:"+25 em testes de salto, corrida e fuga. Cada uso custa 5 de Vida.\nNa Aventura, você corre mais rápido."},
     {key:"bicycle",name:"Bicicleta",icon:"px:it_bike",category:"trainer",price:10000,desc:"+50 em Testes de Corpo para viagens longas.\nNão consome Vida/Esforço."},
     {key:"tent",name:"Barraca Simples",icon:"px:tent",category:"camping",price:500,large:true,rest:{pct:50,hp:5},desc:"Protege da chuva e frio leve.\nTreinador recupera +50% da Vida/Esforço ao dormir.\nPokémon recuperam +5 HP extra durante o descanso.\nCapacidade: 1 pessoa e 1 Pokémon pequeno."},
     {key:"tentplus",name:"Barraca Avançada",icon:"px:it_tent2",category:"camping",price:1200,large:true,rest:{pct:100,hp:10},desc:"Melhor proteção contra clima adverso.\nTreinador recupera 100% da Vida/Esforço ao dormir.\nPokémon recuperam +10 HP extra durante o descanso.\nCapacidade: 2 pessoas e 2 Pokémon pequenos."},
@@ -131,6 +131,7 @@
   ];
   const SHOPS=[
     {id:"elysius",name:"Loja Inicial de Elysius",icon:"px:coin",items:ELYSIUS,note:"Cada treinador começa com <b>12.000₽</b> para gastar livremente.",starter:true},
+    {id:"campo",name:"Loja de Campo",icon:"px:compass",items:window.hhEquip?.loja()||[],note:"Equipamento para os testes da Aventura: o que é <b>passivo</b> vale só de ter; o resto é gasto ao usar. A Guarda de Plantão vende as mesmas coisas."},
     {id:"sylphora",name:"PokéMart de Sylphora",icon:"px:mart",items:SYLPHORA,note:"Cura, captura, exploração e Held Items. A cada <b>10 Poké Balls</b> compradas aqui você ganha <b>1 Premier Ball</b>."},
     {id:"altamuralha",name:"Loja de Altamuralha",icon:"px:rock",items:[],catalog:true,note:"A Grande Cidade na montanha, lar do Rochedo Eterno."}
   ];
