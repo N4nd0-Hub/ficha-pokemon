@@ -162,6 +162,10 @@ def _(F): F.add(Lay(VERM).poly([(3, 14), (4, 7), (10, 3), (17, 3), (21, 8), (21,
 @S("ob-batalhar", 26, 24)
 def _(F):
     for s in (0, 1): g = lambda x: 25 - x if s else x; F.add(Lay(PRATA).limb([(g(21), 3), (g(8), 16)], (3, 4))); F.add(Lay(AMAR).limb([(g(5), 13), (g(11), 19)], (3, 3))); F.add(Lay(MADE).limb([(g(7), 17), (g(4), 20)], (3, 3)))
+@S("ob-teste", 26, 24)
+def _(F): F.add(Lay(ROXO).poly([(13, 1), (24, 7), (24, 17), (13, 23), (2, 17), (2, 7)], 2, 2)); F.add(Lay(R_("#e8d4ff", "#c4a0f4", "#a078dc", "#7c54b8", "#34205c")).poly([(13, 5), (20, 16), (6, 16)], 0, 1), False); F.add(Lay(AMAR).ell(13, 12.5, 2.4, 2.4), False)
+@S("ob-achar", 26, 24)
+def _(F): F.add(Lay(MADE).limb([(16, 15), (23, 21)], (3, 4))); F.add(Lay(AMAR).ell(10, 9, 8.5, 8.5)); F.add(Lay(R_("#ffffff", "#c8ecff", "#94ccf0", "#6ca4d0", "#2c4c6c")).ell(10, 9, 5.8, 5.8), False); F.add(Lay(LOUCA).ln([(7, 8), (9, 5)], 0, False), False)
 @S("pergaminho", 32, 32)
 def _(F): F.add(Lay(PAPEL).poly(ret(6, 5, 26, 27), 1, 2)); [F.add(Lay(PAPEL).ln([(10, y), (21 - y % 4, y)], 3, False), False) for y in (11, 14, 17, 20)]; F.add(Lay(PAPEL).poly(ret(3, 2, 29, 7), 1, 2)); F.add(Lay(PAPEL).poly(ret(3, 25, 29, 30), 1, 2)); F.add(Lay(VERM).ell(23, 21, 4.4, 4.4)); F.add(Lay(AMAR).ell(23, 21, 1.6, 1.6), False)
 @S("alvo", 24, 14)

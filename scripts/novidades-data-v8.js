@@ -10,6 +10,12 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["novo","Mapa da área de verdade","O mapinha virou uma miniatura do lugar. Clique nele ou aperte M: zoom, arrastar, lista de lugares, ir andando até um ponto e pôr marcador."],
+      ["certo","Painéis em cima do mapinha","O frio e as missões de campo cobriam o mapinha. Agora cada um tem o seu espaço, no computador e no celular."],
+      ["melhor","Avisos do canto refeitos","Cada assunto tem cor e figura: missão, raid, perigo, prêmio, grupo. Mostram quanto tempo falta, e param com o mouse em cima."],
+      ["novo","Missões com etapas","As missões do quadro podem ter até cinco etapas, com testes de perícia, objetos para achar e entregas para outra pessoa."],
+      ["certo","Sinais em cima das pessoas","Na vista 3D, o sinal de quem tem missão do quadro não aparecia. Voltou."],
+      ["melhor","Criador de missões do Mestre","Modelos prontos, missão surpresa, lugar escolhido direto no mapa, falas e prêmio sugeridos e rascunho guardado."],
       ["regra","Poké Balls com NAC próprio","Na situação certa, toda bola especial passa da Ultra (+30): Net +45, Quick +50, Fast +50, Lure +55, Love +60, Timer até +60. Fora dela, +0."],
       ["certo","Bônus das Poké Balls","Bolas do Inventário de Viagem usavam um número fixo, mesmo fora da condição. Agora todas as telas fazem a mesma conta."],
       ["regra","Bola em Pokémon desmaiado","De Raro para cima, a bola agora soma metade do bônus dela ao NAC. Antes não mudava nada."],

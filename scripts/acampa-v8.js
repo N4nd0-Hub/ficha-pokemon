@@ -71,6 +71,6 @@
     function onMap(m){luz();if(meu())conta();}
     /* onde acordar depois de desmaiar: o acampamento, se for na mesma região */
     const volta=reg=>{const a=meu();if(!a)return null;const m=W().map(a.map);return m?.region===reg?[a.map,a.px,a.py]:null;};
-    return {menu,use,hint,passa,pega,ents,peer,onMap,volta,serve,_:{meu,arma,lugar,roda,dorme,todos}};
+    return {menu,noMapa:m=>serve(m)?todos(m).map(q=>({i:"acamp",n:q.eu?"Seu acampamento":`Acampamento de ${q.nome||"um amigo"}`,x:q.x,y:q.y})):[],use,hint,passa,pega,ents,peer,onMap,volta,serve,_:{meu,arma,lugar,roda,dorme,todos}};
   };
 })();

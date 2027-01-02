@@ -161,7 +161,7 @@
   }
   DEF["frost-castelo"]=()=>{
     const sem=root.hhFrostSemente||1,Z=labirinto(sem),w=NX*CW,h=NY*CH+4,b=Builder("frost-castelo",{name:"Castelo de Frostrine",region:R,area:"castelo",w,h,biome:"castelo",base:"void",kind:"in",mood:"castle",seed:131+sem%997,spawn:[40,h-3],items:10}),m=b.m,r=b.r,say=(x,y,t)=>b.act(x,y,{t:"say",say:[].concat(t)});
-    b.level(0,0,w,h,1,2);m.semfio=1;m.muda=1;m.salas=[];
+    b.level(0,0,w,h,1,2);m.semfio=1;m.semMapa=1;m.muda=1;m.salas=[];
     const abre=(x,y,a,c,mat="slab")=>{b.each(x,y,a,c,i=>{m.lvl[i]=0;});b.fill(x,y,a,c,mat);},vao=(x,y,a,c)=>b.each(x,y,a,c,i=>{m.lvl[i]=0;m.mat[i]=MAT.slab;b.keep[i]=1;});
     for(let i=0;i<NX*NY;i++){const X=(i%NX)*CW,Y=(i/NX|0)*CH;abre(X+1,Y+1,CW-2,CH-2);}
     // passagens: de cima para baixo, 2 casas de largura; de lado, 4 linhas (2 são a parede de cima)
@@ -194,7 +194,7 @@
   };
   /* a sala do trono: só abre depois dos quatro guardiões */
   DEF["frost-trono"]=()=>{
-    const Z=labirinto(root.hhFrostSemente||1),b=Builder("frost-trono",{name:"Sala do Trono",region:R,w:22,h:22,biome:"castelo",base:"void",kind:"in",mood:"castle",seed:137,spawn:[10,19],items:0}),m=b.m;b.level(0,0,22,22,1,2);b.each(1,1,20,20,i=>{m.lvl[i]=0;});b.fill(1,1,20,20,"slab").fill(8,1,6,20,"carpet",1);m.semfio=1;
+    const Z=labirinto(root.hhFrostSemente||1),b=Builder("frost-trono",{name:"Sala do Trono",region:R,w:22,h:22,biome:"castelo",base:"void",kind:"in",mood:"castle",seed:137,spawn:[10,19],items:0}),m=b.m;m.semMapa=1;b.level(0,0,22,22,1,2);b.each(1,1,20,20,i=>{m.lvl[i]=0;});b.fill(1,1,20,20,"slab").fill(8,1,6,20,"carpet",1);m.semfio=1;
     b.obj("frtrono",8,5);
     // atrás do trono: gelo fechado até a Froslass cair
     if(root.hhFrostValeria){b.each(15,0,2,3,i=>{m.lvl[i]=0;m.mat[i]=MAT.carpet;b.keep[i]=1;});b.warp(15,0,2,1,"frost-jardim",20,34,"up",{same:1});b.obj("jbranca1",14,4,{ghost:1}).obj("jazul0",17,4,{ghost:1}).obj("jazul2",14,5,{ghost:1});}
