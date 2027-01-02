@@ -66,8 +66,11 @@
   /* névoa do que falta explorar: nuvem em pontos, com a borda comida */
   const ruido=(x,y)=>{let h=Math.imul(x,374761393)^Math.imul(y,668265263);h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296;};
   const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],macio=(x,y)=>{const a=Math.floor(x),b=Math.floor(y),u=x-a,v=y-b,p=u*u*(3-2*u),q=v*v*(3-2*v);return(ruido(a,b)*(1-p)+ruido(a+1,b)*p)*(1-q)+(ruido(a,b+1)*(1-p)+ruido(a+1,b+1)*p)*q;};
-  function nevoa(m,seen){const q=2,W=m.w*S/q,H=m.h*S/q,c=novo(W,H),g=c.getContext("2d"),im=g.createImageData(W,H),d=im.data,sw=m.sw,sh=Math.ceil(m.h/8),B=8*S/q,v=(x,y)=>x<0||y<0||x>=sw||y>=sh?0:seen[y*sw+x]?1:0;
-    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const fx=x/B-.5,fy=y/B-.5,ix=Math.floor(fx),iy=Math.floor(fy),a=fx-ix,b=fy-iy,s=(v(ix,iy)*(1-a)+v(ix+1,iy)*a)*(1-b)+(v(ix,iy+1)*(1-a)+v(ix+1,iy+1)*a)*b,n=ruido(x>>2,y>>2)*.18+ruido(x,y)*.14;if(s+n>.52)continue;const i=(y*W+x)*4,f=macio(x/26,y/15)*.62+macio(x/11+9,y/7)*.38+(BAY[(y&3)*4+(x&3)]/16-.5)*.1,t=s+n>.34?3:f>.64?2:f>.47?1:0,C=[[26,30,56],[34,39,70],[44,50,86],[74,82,128]][t];d[i]=C[0];d[i+1]=C[1];d[i+2]=C[2];d[i+3]=t===3&&(x+y)%2?150:255;}g.putImageData(im,0,0);return c;}
+  /* ant: a névoa de antes, da mesma área. Só refaz em volta dos pedaços que acabaram de ser vistos: a névoa inteira dava um tranco ao explorar. */
+  function nevoa(m,seen,ant){const q=2,W=m.w*S/q,H=m.h*S/q,sw=m.sw,sh=Math.ceil(m.h/8),B=8*S/q,c=ant||novo(W,H),g=c.getContext("2d");let x0=0,y0=0,x1=W,y1=H;
+    if(ant){const N=Object.keys(seen).filter(k=>seen[k]&&!ant.vi.has(+k)).map(Number);if(!N.length)return c;const X=N.map(k=>k%sw),Y=N.map(k=>Math.floor(k/sw));x0=Math.max(0,(Math.min(...X)-1)*B);y0=Math.max(0,(Math.min(...Y)-1)*B);x1=Math.min(W,(Math.max(...X)+2)*B);y1=Math.min(H,(Math.max(...Y)+2)*B);}
+    c.vi=new Set(Object.keys(seen).filter(k=>seen[k]).map(Number));const w=Math.max(1,x1-x0),im=g.createImageData(w,Math.max(1,y1-y0)),d=im.data,v=(x,y)=>x<0||y<0||x>=sw||y>=sh?0:seen[y*sw+x]?1:0;
+    for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const fx=x/B-.5,fy=y/B-.5,ix=Math.floor(fx),iy=Math.floor(fy),a=fx-ix,b=fy-iy,s=(v(ix,iy)*(1-a)+v(ix+1,iy)*a)*(1-b)+(v(ix,iy+1)*(1-a)+v(ix+1,iy+1)*a)*b,n=ruido(x>>2,y>>2)*.18+ruido(x,y)*.14;if(s+n>.52)continue;const i=((y-y0)*w+x-x0)*4,f=macio(x/26,y/15)*.62+macio(x/11+9,y/7)*.38+(BAY[(y&3)*4+(x&3)]/16-.5)*.1,t=s+n>.34?3:f>.64?2:f>.47?1:0,C=[[26,30,56],[34,39,70],[44,50,86],[74,82,128]][t];d[i]=C[0];d[i+1]=C[1];d[i+2]=C[2];d[i+3]=t===3&&(x+y)%2?150:255;}g.putImageData(im,x0,y0);return c;}
 
   /* ---------- uma vista com zoom e arrasto ---------- */
   function vista(cv,o){
@@ -79,7 +82,7 @@
     function des(){raf=0;if(!viva||!V.m||!mede())return;const k=dpr(),t=performance.now()/1000;if(alvo){const q=lite()?1:.2;z+=(alvo[2]-z)*q;cx+=(alvo[0]-cx)*q;cy+=(alvo[1]-cy)*q;if(Math.abs(alvo[2]-z)<.01&&Math.hypot(alvo[0]-cx,alvo[1]-cy)<.05){[cx,cy,z]=alvo;alvo=null;}}lim();
       g.setTransform(k,0,0,k,0,0);g.imageSmoothingEnabled=false;g.fillStyle="#1e223e";g.fillRect(0,0,W,H);const [X,Y]=tela(0,0),gr=S*8*z;g.fillStyle="#282e50";for(let x=(X%gr+gr)%gr;x<W;x+=gr)for(let y=0;y<H;y+=8)g.fillRect(x|0,y,2,4);for(let y=(Y%gr+gr)%gr;y<H;y+=gr)for(let x=0;x<W;x+=8)g.fillRect(x,y|0,4,2);
       const w=V.m.w*S*z,h=V.m.h*S*z;g.fillStyle="#120c20";g.fillRect(X-5,Y-5,w+10,h+10);g.fillStyle="#c8963c";g.fillRect(X-3,Y-3,w+6,h+6);g.drawImage(V.mi.c,X,Y,w,h);if(V.nev)g.drawImage(V.nev,X,Y,w,h);
-      o.desenha?.({g,tela,z,t,W,H,V});if(alvo||o.vivo?.())pede(alvo?0:lite()?400:60);}
+      o.desenha?.({g,tela,z,t,W,H,V});if(alvo||o.vivo?.())pede(alvo||!lite()?0:400);}
     let tm=0;function pede(ms=0){if(raf||!viva)return;if(ms){clearTimeout(tm);tm=setTimeout(()=>{if(!raf&&viva)raf=requestAnimationFrame(des);},ms);}else raf=requestAnimationFrame(des);}
     const zoom=(n,X=W/2,Y=H/2)=>{const a=mapa(X,Y),lo=Math.min(fit()*.96,1),nz=Math.max(lo,Math.min(6,n));z=nz;alvo=null;cx=a[0]-(X-W/2)/z/S;cy=a[1]-(Y-H/2)/z/S;pede();};
     /* dedo e mouse */
@@ -101,25 +104,31 @@
     const nome=id=>{const q=E.map(id);return q&&(!H().known||H().known(q.region)||q.kind==="in")?q.name:"";};
     let rasM=null,ras=null;const arte=q=>q.casa?{c:rasa(q),ouve:new Set(),pronta:1}:miniatura(q,E);
     function rasa(q){if(rasM===q&&!sujo)return ras;rasM=q;const c=novo(q.w*S,q.h*S),G=c.getContext("2d");for(let y=0;y<q.h;y++)for(let x=0;x<q.w;x++){const k=y*q.w+x;G.fillStyle=q.warps.has(k)?"#ff4a5c":q.tall[k]?"#3f8f42":q.solid[k]&&q.mat[k]!==1?"#54607a":E.MC[q.mat[k]];G.fillRect(x*S,y*S,S,S);}return ras=c;}
-    const neb=q=>{if(!q.area||q.kind==="in"||!q.sec)return null;if(nevM!==q||sujo){nev=nevoa(q,H().seen?.(q)||{});nevM=q;sujo=0;}return nev;};
+    const neb=q=>{if(!q.area||q.kind==="in"||!q.sec)return null;if(nevM!==q||sujo){nev=nevoa(q,H().seen?.(q)||{},nevM===q?nev:null);nevM=q;sujo=0;}return nev;};
     const head=(k,f)=>{if(cab[k])return cab[k];const s=f();return s?cab[k]=cabeca(s):null;},eu=()=>{const l=H().look?.()||"ranger";return head("t:"+l,()=>root.hhTrainerSprites?.canvas(l,"down",0));};
     const npc=n=>n.skin?head("t:"+n.skin,()=>root.hhTrainerSprites?.canvas(n.skin,"down",0)):head("n:"+n.id,()=>{const r=E.npcRow(n.id),f=E.npcs;if(r<0||!f.naturalWidth)return null;const c=novo(32,48);c.getContext("2d").drawImage(f,0,r*48,32,48,0,0,32,48);return c;});
     const marca=()=>{const q=H().marcador?.();return q&&q.map===m().id?q:null;},extra=()=>H().noMapa?.(m())||[];
     function lista(){const q=m(),o=marcas(q,nome).filter(a=>visto(q,Math.round(a.x),Math.round(a.y))||a.c==="lugar"&&!q.area).filter(a=>a.t!=="raid"||H().used?.(q,"raid",a.x,a.y)).filter(a=>a.t!=="boss"||!!H().boss?.(q));
-      const EX=extra().map(a=>({...a}));for(const n of E.gente())if(!n.kid&&visto(q,n.x,n.y)){const e=EX.find(a=>a.x===n.x&&a.y===n.y);if(e){e.cara=n;continue;}o.push({c:"gente",i:"gente",n:H().npcName?.(n)||(n.tr?.name)||({enfermeira:"Enfermeira",vendedor:"Vendedor",guarda:"Guarda"})[n.id]||"Morador",x:n.x,y:n.y,cara:n,nm:!!(H().npcName?.(n)||n.tr)});}
-      for(const a of EX)o.push({c:"missao",i:a.i||"alvo",n:a.n,x:a.x,y:a.y,cara:a.cara});for(const a of E.outros())if(a.map===q.id)o.push({c:"amigo",i:"gente",n:a.name,x:a.x,y:a.y,look:a.look});const k=marca();if(k)o.push({c:"missao",i:"marca",n:"Seu marcador",x:k.x,y:k.y,mk:1});return o;}
+      const EX=extra().map(a=>({...a}));for(const n of E.gente())if(!n.kid&&visto(q,n.x,n.y)){const e=EX.find(a=>a.x===n.x&&a.y===n.y);if(e){e.cara=e.ref=n;continue;}o.push({c:"gente",i:"gente",n:H().npcName?.(n)||(n.tr?.name)||({enfermeira:"Enfermeira",vendedor:"Vendedor",guarda:"Guarda"})[n.id]||"Morador",x:n.x,y:n.y,cara:n,ref:n,nm:!!(H().npcName?.(n)||n.tr)});}
+      for(const a of EX)o.push({c:"missao",i:a.i||"alvo",n:a.n,x:a.x,y:a.y,cara:a.cara});for(const a of E.outros())if(a.map===q.id)o.push({c:"amigo",i:"gente",n:a.name,x:a.x,y:a.y,look:a.look,ref:a});const k=marca();if(k)o.push({c:"missao",i:"marca",n:"Seu marcador",x:k.x,y:k.y,mk:1});return o;}
     const fig=a=>a.cara?npc(a.cara):a.look?head("t:"+a.look,()=>root.hhTrainerSprites?.canvas(a.look,"down",0)):icone(a.i);
 
     /* ---------- mapinha ---------- */
+    /* A lista e a porcentagem mudam pouco: são refeitas duas vezes por segundo. O desenho acompanha cada quadro do jogo.
+       O chão anda em pixels inteiros da tela, e os ícones presos a ele andam junto: sem isso tudo treme. */
+    let tam=[0,0],cache=null,cT=-9,cM=null;new ResizeObserver(e=>{const q=e[0].contentRect;tam=[q.width,q.height];}).observe(cv);
     function pequeno(t){
-      const q=m();if(!q||box.hidden||big)return;const r=cv.getBoundingClientRect();if(!r.width)return;const k=Math.min(2,root.devicePixelRatio||1),W=r.width,Hh=r.height;if(cv.width!==Math.round(W*k)||cv.height!==Math.round(Hh*k)){cv.width=Math.round(W*k);cv.height=Math.round(Hh*k);}
-      const P=E.P,px=P.px/T+.5,py=P.py/T+.5,z=q.w*S<W*.7?Math.min(3,Math.floor(Math.min(W/(q.w*S),Hh/(q.h*S)))||1):1,a=W/2/z/S,b=Hh/2/z/S,cx=q.w<=a*2?q.w/2:Math.max(a,Math.min(q.w-a,px)),cy=q.h<=b*2?q.h/2:Math.max(b,Math.min(q.h-b,py)),X=(x,y)=>[(x-cx)*S*z+W/2,(y-cy)*S*z+Hh/2],[ox,oy]=X(0,0);
-      g.setTransform(k,0,0,k,0,0);g.imageSmoothingEnabled=false;g.fillStyle="#1e223e";g.fillRect(0,0,W,Hh);g.drawImage(arte(q).c,ox,oy,q.w*S*z,q.h*S*z);const n=neb(q);if(n)g.drawImage(n,ox,oy,q.w*S*z,q.h*S*z);
-      const fora=[];for(const o of lista()){if(o.c==="gente"&&!o.nm)continue;const [x,y]=X(o.x+.5,o.y+.5),f=fig(o);if(!f)continue;if(x<7||y<7||x>W-7||y>Hh-7){if(o.c==="missao"||o.c==="amigo")fora.push([x,y,o]);continue;}const w=f.width>11?16:11;g.drawImage(f,Math.round(x-w/2),Math.round(y-w/2),w,w);}
-      for(const [x,y,o] of fora){const dx=x-W/2,dy=y-Hh/2,f=Math.min((W/2-9)/Math.abs(dx||1e-6),(Hh/2-9)/Math.abs(dy||1e-6)),A=W/2+dx*f,B=Hh/2+dy*f;g.fillStyle="#120c20";g.fillRect(A-6,B-6,12,12);g.fillStyle=o.c==="amigo"?"#5cd8ff":o.mk?"#e05048":"#ffd84c";g.fillRect(A-4,B-4,8,8);}
-      const [x,y]=X(px,py),pu=lite()?0:(t*1.2)%1;g.strokeStyle=`rgba(255,240,170,${1-pu})`;g.lineWidth=2;const R=8+pu*9;g.strokeRect(Math.round(x-R),Math.round(y-R),R*2,R*2);const f=eu();g.fillStyle="#120c20";g.fillRect(x-10,y-10,20,20);g.fillStyle="#ffd84c";g.fillRect(x-9,y-9,18,18);if(f)g.drawImage(f,Math.round(x-8),Math.round(y-8),16,16);
+      const q=m(),[W,Hh]=tam;if(!q||!W)return;const k=Math.min(2,root.devicePixelRatio||1);if(cv.width!==Math.round(W*k)||cv.height!==Math.round(Hh*k)){cv.width=Math.round(W*k);cv.height=Math.round(Hh*k);}
+      if(!cache||cM!==q||t<cT||t-cT>.5){cache=lista();cT=t;cM=q;const v=H().seen?.(q)||{},s=q.area&&q.sec?Math.round(100*q.sec.filter(i=>v[i]).length/Math.max(1,q.sec.length)):-1,u=box.querySelector("u"),tx=s>=0?s+"%":"";if(u.textContent!==tx)u.textContent=tx;}
+      const P=E.P,px=P.px/T+.5,py=P.py/T+.5,z=q.w*S<W*.7?Math.min(3,Math.floor(Math.min(W/(q.w*S),Hh/(q.h*S)))||1):1,e=S*z,a=W/2/e,b=Hh/2/e,cx=q.w<=a*2?q.w/2:Math.max(a,Math.min(q.w-a,px)),cy=q.h<=b*2?q.h/2:Math.max(b,Math.min(q.h-b,py)),rd=n=>Math.round(n*k)/k,ox=rd(W/2-cx*e),oy=rd(Hh/2-cy*e),X=(x,y)=>[ox+x*e,oy+y*e];
+      g.setTransform(k,0,0,k,0,0);g.imageSmoothingEnabled=false;g.fillStyle="#1e223e";g.fillRect(0,0,W,Hh);
+      /* só o pedaço que aparece */
+      const u0=Math.max(0,Math.floor(-ox/z)),v0=Math.max(0,Math.floor(-oy/z)),uw=Math.min(q.w*S-u0,Math.ceil(W/z)+2),vh=Math.min(q.h*S-v0,Math.ceil(Hh/z)+2),poe=c=>g.drawImage(c,u0,v0,uw,vh,ox+u0*z,oy+v0*z,uw*z,vh*z);poe(arte(q).c);const n=neb(q);if(n)poe(n);
+      const fora=[];for(const o of cache){if(o.c==="gente"&&!o.nm)continue;const v=o.ref,[x,y]=v&&Number.isFinite(v.px)?X(v.px/T+.5,v.py/T+.5):X(o.x+.5,o.y+.5),f=fig(o);if(!f)continue;if(x<7||y<7||x>W-7||y>Hh-7){if(o.c==="missao"||o.c==="amigo")fora.push([x,y,o]);continue;}const w=f.width>11?16:11;g.drawImage(f,rd(x-w/2),rd(y-w/2),w,w);}
+      for(const [x,y,o] of fora){const dx=x-W/2,dy=y-Hh/2,f=Math.min((W/2-9)/Math.abs(dx||1e-6),(Hh/2-9)/Math.abs(dy||1e-6)),A=rd(W/2+dx*f),B=rd(Hh/2+dy*f);g.fillStyle="#120c20";g.fillRect(A-6,B-6,12,12);g.fillStyle=o.c==="amigo"?"#5cd8ff":o.mk?"#e05048":"#ffd84c";g.fillRect(A-4,B-4,8,8);}
+      /* o jogador sai da câmera sem arredondar: no meio do mapinha ele fica parado de verdade */
+      const x=rd((px-cx)*e+W/2),y=rd((py-cy)*e+Hh/2),pu=lite()?0:(t*.7)%1;g.strokeStyle=`rgba(255,240,170,${(1-pu)*.9})`;g.lineWidth=2;const R=9+pu*9;g.strokeRect(rd(x-R),rd(y-R),rd(R*2),rd(R*2));const f=eu();g.fillStyle="#120c20";g.fillRect(x-10,y-10,20,20);g.fillStyle="#ffd84c";g.fillRect(x-9,y-9,18,18);if(f)g.drawImage(f,x-8,y-8,16,16);
       const D={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[P.dir]||[0,1];g.fillStyle="#120c20";g.fillRect(x+D[0]*12-4,y+D[1]*12-4,8,8);g.fillStyle="#fff8e0";g.fillRect(x+D[0]*12-2,y+D[1]*12-2,4,4);
-      const s=q.area&&q.sec?Math.round(100*q.sec.filter(i=>(H().seen?.(q)||{})[i]).length/Math.max(1,q.sec.length)):-1,u=box.querySelector("u"),tx=s>=0?s+"%":"";if(u.textContent!==tx)u.textContent=tx;
     }
     box.addEventListener("click",e=>{e.stopPropagation();abre();});
 
@@ -152,7 +161,7 @@
     let quer=true;const sem=()=>!!m()?.semMapa;
     function mostra(v){quer=!!v;box.hidden=!v||sem();try{localStorage.setItem("hh-mapinha",v?"1":"0");}catch(e){}if(v)tt=0;}
     try{const s=localStorage.getItem("hh-mapinha");quer=s===null?matchMedia("(min-width:861px)").matches:s==="1";box.hidden=!quer;}catch(e){}
-    return {sujo(){sujo=1;if(big){big._v.nev=neb(m());big._v.pede();}},muda(){sujo=1;if(big)fecha();box.hidden=!quer||sem();},tique(t){if(box.hidden||big)return;if(t-tt<(lite()?.5:.1)&&t>=tt)return;tt=t;pequeno(t);},abre,fecha,tecla,mostra,troca(){if(big)fecha();else if(sem()){E.sfx("error");H().aviso?.("O mapa não mostra nada aqui dentro.");}else abre();},get on(){return !!big;},get mini(){return !box.hidden;}};
+    return {sujo(){sujo=1;if(big){big._v.nev=neb(m());big._v.pede();}},muda(){sujo=1;cache=null;if(big)fecha();box.hidden=!quer||sem();},tique(t){if(box.hidden||big)return;if(lite()&&t-tt<(E.P.mv?.033:.25)&&t>=tt)return;tt=t;pequeno(t);},abre,fecha,tecla,mostra,troca(){if(big)fecha();else if(sem()){E.sfx("error");H().aviso?.("O mapa não mostra nada aqui dentro.");}else abre();},get on(){return !!big;},get mini(){return !box.hidden;}};
   };
 
   /* recorte da miniatura em volta de um lugar, com o alfinete (o criador de missões usa) */

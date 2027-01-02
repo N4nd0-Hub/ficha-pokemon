@@ -10,6 +10,7 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["melhor","Mapinha mais fluido","O mapinha acompanha cada quadro do jogo, sem andar aos trancos. Amigos e moradores também deslizam nele."],
       ["novo","Mapa da área de verdade","O mapinha virou uma miniatura do lugar. Clique nele ou aperte M: zoom, arrastar, lista de lugares, ir andando até um ponto e pôr marcador."],
       ["certo","Painéis em cima do mapinha","O frio e as missões de campo cobriam o mapinha. Agora cada um tem o seu espaço, no computador e no celular."],
       ["melhor","Avisos do canto refeitos","Cada assunto tem cor e figura: missão, raid, perigo, prêmio, grupo. Mostram quanto tempo falta, e param com o mouse em cima."],
