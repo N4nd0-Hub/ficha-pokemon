@@ -258,24 +258,29 @@
   function gest(o,e){const q=GEST[e];if(q&&!o.surf&&!o.aga&&o.act!=="fish"&&!PER.test(o.act)&&!LAY.test(o.act)&&!/^(floor|cross|hug)$/.test(o.act)){o.act=q[0];o.at=t;o.au=t+q[1];}}
   function got(img,lines,cb,itens){stand();P.act="item";P.im=img;P.at=t;P.dir="down";sfx("coin");send(true);if(!itens&&img?.src)itens=[{img:img.src,nome:/([A-ZÀ-Ú][^,.!]*?) ×\d+/.exec(lines[0])?.[1]?.split(" ").slice(-3).join(" ")||"",n:0}].filter(o=>o.nome);say("",lines,v=>{stand();send(true);cb?.(v);},null,{itens});}
   /* quadro, direção e altura do boneco conforme o que ele está fazendo */
-  /* andar e correr: uma passada completa (8 quadros) a cada 2,4 quadrados; na corrida o corpo sobe no impulso */
-  const STRIDE=2.4,VOLTA=9.6,RISE=[-1,0,0,-2];
+  /* andar e correr: uma passada completa (8 quadros) a cada 2,4 quadrados */
+  const STRIDE=2.4,VOLTA=9.6;
   function pose(o,moving,run,ph,sea){
     const Q=TS()?.POSE||{},a=o.act,k=t-(o.at||0);let d=o.dir,f=0,y=0;
+    /* quando começou e quando parou de correr: arrancada e freada */
+    const cor=moving&&run&&!sea;if(cor&&!o.cr){o.cr=1;o.ci=t;o.cf=0;}else if(!cor&&o.cr){o.cr=0;o.cf=!moving&&t-o.ci>.4?t:0;if(o.cf&&!lite()&&!a){const [dx,dy]=DIRS[d];for(let i=0;i<6;i++)parts.push({x:o.px+12+dx*7+rnd(-4,4),y:o.py+22,vx:dx*rnd(14,40)+rnd(-8,8),vy:-rnd(4,14)+dy*6,g:24,l:0,life:.45,c:"#e8dcc0",s:2,a:.7});}}
     if(a==="item")return ["down",Q.up,0];if(a==="fish")return [d,Q.rod,0];if(a==="tool"){const e=o===P?P.tl:o.ph;return [d,k<.15&&!/regador|sementes|mao/.test(e)?Q.up:Q.rod,0];}if(a==="sit"&&!moving)return [d,Q.chair??Q.ride??0,d==="up"?-9:-7];if(a==="lie"&&!moving)return ["down",Q.sleep,-14];if(a==="sleep"&&!moving)return [d==="up"?"down":d,Q.sleep,0];
     if(a==="esc")return ["up",Q.av+12+Math.floor(k*7)%4,0];if(a==="pul"||a==="cai"){const i=a==="cai"?1:k<.07?0:1;return [d,Q.av+(d==="down"?16+i:d==="up"?23+i:19+(i?1+(k>.3?1:0):0)),0];}
     if(o.aga&&!o.surf&&!a)return [d,Q.av+({down:0,left:4,right:4,up:8})[d]+(moving?Math.floor((o.rd||0)/STRIDE*6)%4:0),0];
     if(!moving&&EMT[a])return ["down",Q.em+emq(a,k),0];
     if(!moving){const zz=t%4.2<.13?3:0;
-      if(a==="salto")return [d,Q.up,o===P?0:-Math.sin(Math.min(1,k/.7)*Math.PI)*20];if(a==="merg")return ["down",Q.up,0];
+      if(a==="salto")return [d,Q.av+(d==="down"?17:d==="up"?24:20+(k>.35?1:0)),o===P?0:-Math.sin(Math.min(1,k/.7)*Math.PI)*20];if(a==="merg")return ["down",Q.up,0];
       if(a==="floor"||a==="cross"||a==="hug")return [d,Q[a],0];if(a==="ceu"||a==="cama")return ["down",zz,0];if(a==="reto")return ["down",3,2];if(a==="lado")return ["left",zz,0];if(a==="barriga")return ["up",0,0];if(a==="soneca")return ["down",3,0];
       if(a==="clap")return [d==="up"?"down":d,Q.clap+Math.floor(k*14)%4,0];if(a==="cry")return [d==="up"?"down":d,Q.weep+Math.floor(k*6)%2,0];if(a==="armsx"||a==="point"||a==="think")return [d==="up"&&a!=="point"?"down":d,Q[a],0];
-      if(a==="spin")return [["down","left","up","right"][Math.floor(k*12)%4],0,0];if(a==="jump")return [d,Q.up,-Math.abs(Math.sin(k*5.9))*13];}
+      if(a==="spin")return [["down","left","up","right"][Math.floor(k*12)%4],0,0];if(a==="jump"){const s=Math.abs(Math.sin(k*5.9)),cai=Math.cos(k*5.9)*Math.sin(k*5.9)<0;return [d,Q.av+(d==="left"||d==="right"?s<.3?cai?22:19:cai?21:20:(d==="up"?23:16)+(s<.3?cai?2:0:1)),-s*13];}}
     if(!moving&&a==="wave")return ["down",Q.wave+Math.floor(k*11)%4,0];
     if(!moving&&a==="cheer")return ["down",Q.up,-Math.abs(Math.sin(k*8))*7];
     if(!moving&&a==="dance"){const i=Math.floor(k*5);return [["down","left","up","right"][i%4],i%2?Q.up:Q.wave1,i%2?-3:0];}
     if(sea)return [d,Q.swim+Math.floor(moving?(o.rd||0)*2.5:t*4)%6,lite()?0:Math.sin(t*2.2)*2-3];
-    if(moving&&run){const i=Math.floor((o.rd||0)/STRIDE*8)%8;return [d,Q.run+i,lite()?0:RISE[i%4]];}
+    const ld=d==="left"||d==="right";
+    if(o===P&&P.mv?.hop){const q=P.mv.t/P.mv.dur;return [d,Q.av+(ld?19+(q<.1?0:q<.5?1:q<.86?2:3):(d==="up"?23:16)+(q<.1?0:q<.86?1:2)),0];}
+    if(cor){const k2=t-o.ci;if(k2<.15)return [d,Q.co+(ld?k2<.07?25:26:d==="up"?27:24),0];return [d,Q.co+({down:0,left:8,right:8,up:16})[d]+Math.floor((o.rd||0)/STRIDE*8)%8,0];}
+    if(!moving&&!a&&o.cf&&t-o.cf<.26)return [d,Q.co+(ld?t-o.cf<.13?29:30:d==="up"?31:28),0];
     if(moving)return [d,(Q.walk||0)+Math.floor((o.rd||0)/STRIDE*8)%8,0];return [d,lite()?0:TS()?.still?.(t+(o===P?0:o.x*.7))??0,y];
   }
   /* deitado: o próprio desenho do treinador virado de lado, com a cabeça para onde ele olhava */
@@ -718,7 +723,7 @@
     if(AP){AP.remove();AP=null;if(v!==true){cv.focus({preventScroll:true});return;}}if(v===false)return;epOpen(false);keys.length=0;
     AP=document.createElement("div");AP.className="w8-andar";AP.setAttribute("role","dialog");AP.setAttribute("aria-label","Como andar");const id=H.look?.()||"ranger",at=modo();
     AP.innerHTML=`<header><b>Como andar</b><button type="button" data-n aria-label="Fechar">✕</button></header><div>${MODOS.map(([k,n,q])=>`<button type="button" data-m="${k}" aria-pressed="${k===at}"><canvas width="48" height="60"></canvas><b>${n}</b>${q?`<kbd>${q}</kbd>`:""}</button>`).join("")}</div>${H.viajar?'<footer><button type="button" data-f><i></i><b>Viagem rápida</b><kbd>F</kbd></button></footer>':""}`;
-    const pinta=()=>{const A_=AP;if(!A_)return;const f=Math.floor(performance.now()/90);for(const b of A_.querySelectorAll("[data-m]")){const k=b.dataset.m,q=b.querySelector("canvas").getContext("2d");q.clearRect(0,0,48,60);q.imageSmoothingEnabled=false;if(k==="walk"||k==="run"){const c=TS()?.canvas(id,"left",k==="run"?(TS()?.POSE?.run||0)+f%8:(TS()?.POSE?.walk||0)+f%8);if(c)q.drawImage(c,8,9);}else{const c=TS()?.wheels?.(id,"left",k==="bike"?f%8:8+(f>>1)%8);if(c)q.drawImage(c,0,0);}}if(!lite())setTimeout(pinta,90);};
+    const pinta=()=>{const A_=AP;if(!A_)return;const f=Math.floor(performance.now()/90);for(const b of A_.querySelectorAll("[data-m]")){const k=b.dataset.m,q=b.querySelector("canvas").getContext("2d");q.clearRect(0,0,48,60);q.imageSmoothingEnabled=false;if(k==="walk"||k==="run"){const c=TS()?.canvas(id,"left",k==="run"?(TS()?.POSE?.co||0)+8+f%8:(TS()?.POSE?.walk||0)+f%8);if(c?.width===56)q.drawImage(c,-4,0);else if(c)q.drawImage(c,8,9);}else{const c=TS()?.wheels?.(id,"left",k==="bike"?f%8:8+(f>>1)%8);if(c)q.drawImage(c,0,0);}}if(!lite())setTimeout(pinta,90);};
     AP.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("button");if(!b)return;if(b.dataset.m)modo(b.dataset.m);andar(false);if("f" in b.dataset)H.viajar?.();else cv.focus({preventScroll:true});});
     AP.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();andar(false);cv.focus({preventScroll:true});}});el.append(AP);pinta();AP.querySelector("[aria-pressed=true]")?.focus({preventScroll:true});
   }

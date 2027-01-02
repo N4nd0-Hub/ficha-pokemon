@@ -10,6 +10,7 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["melhor","Corrida e salto novos","Todo treinador e toda roupa ganhou corrida nova, com arrancada, freada com poeira e salto animado. Cabelo e capa balançam junto."],
       ["novo","Missões de campo","A Guarda de Plantão de cada cidade tem três contratos por dia: um Pokémon raro para capturar e dois procurados para prender, cada um num mapa próprio."],
       ["novo","Escalar, saltar e se esconder","Nas missões, escale paredões, salte rios e use o mato alto. Os quadrados amarelos mostram para onde cada vigia olha. C agacha."],
       ["novo","A ficha vale no mundo","Seus atributos e perícias decidem testes: atletismo, furtividade, percepção, persuasão e mais oito. Pokémon do tipo certo ajudam."],

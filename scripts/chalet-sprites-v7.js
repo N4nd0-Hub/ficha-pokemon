@@ -95,9 +95,9 @@
   const sheet=new Image(),poses=new Image(),runs=new Image(),rests=new Image(),flows=new Image();let sheetOk=false,posesOk=false,runsOk=false,restsOk=false,flowOk=false;
   const POSE={run1:4,run2:5,up:6,rod:7,ride:8,swim1:9,swim2:10,sleep:11,wave1:12,wave2:13,run:14,   // run: 14 a 21, ciclo de 8 quadros
     floor:22,cross:23,hug:24,chair:25,clap1:26,clap2:27,cry:28,armsx:29,point:30,think:31,
-    walk:32,idle:40,swim:44,wave:50,clap:54,weep:58,blink:60,av:100,em:200};   // sentar e gestos: trainer-rest.png
+    walk:32,idle:40,swim:44,wave:50,clap:54,weep:58,blink:60,av:100,em:200,co:300};   // sentar e gestos: trainer-rest.png
   function loadPoses(){if(poses.src)return;poses.onload=()=>{posesOk=true;for(const [key,c] of cache){const [id,dir,fr]=key.split("|");if(fr>=4&&fr<14)paintSheet(c,id,dir,Number(fr));}};poses.src="assets/webp/chalet/trainer-poses.webp?v=20270101z1";
-    runs.onload=()=>{runsOk=true;for(const [key,c] of cache){const [id,dir,fr]=key.split("|");if(fr>=14&&fr<22)paintSheet(c,id,dir,Number(fr));}};runs.src="assets/webp/chalet/trainer-run.webp?v=20270101z1";
+    grande("virgil","down",POSE.co);grande("virgil","down",POSE.av);runs.onload=()=>{runsOk=true;for(const [key,c] of cache){const [id,dir,fr]=key.split("|");if(fr>=14&&fr<22)paintSheet(c,id,dir,Number(fr));}};runs.src="assets/webp/chalet/trainer-run.webp?v=20270101z1";
     rests.onload=()=>{restsOk=true;for(const [key,c] of cache){const [id,dir,fr]=key.split("|");if(fr>=22)paintSheet(c,id,dir,Number(fr));}};rests.src="assets/webp/chalet/trainer-rest.webp?v=20270101z1";
     flows.onload=()=>{flowOk=true;for(const key of [...cache.keys()])if(Number(key.split("|")[2])>=32)cache.delete(key);urls.clear();strips.clear();};flows.src="assets/webp/chalet/trainer-flow.webp?v=20270101z1";}
   /* enquanto a folha nova não chega, cada quadro dela cai no mais parecido das antigas */
@@ -134,9 +134,9 @@
     const F=FERR[k],im=F&&ms<F.dur&&ferr(id);if(!im)return false;let f=0;for(let s=F.t[0];f<7&&ms>=s;)s+=F.t[++f];
     const sx=(({down:0,left:8,right:8,up:16})[dir]+f)*72;g.save();g.imageSmoothingEnabled=false;if(dir==="right"){g.translate(x+16,0);g.scale(-1,1);x=-16;}g.drawImage(im,sx,F.l*76,72,76,x-20,y-24,72,76);g.restore();return true;
   }
-  /* quadros grandes de 56 × 60 (corpo em 12,10): 100 em diante = agachar, escalar e saltar; 200 em diante = emotes de corpo inteiro.
+  /* quadros grandes de 56 × 60 (corpo em 12,10): 100 em diante = agachar, escalar e saltar; 200 em diante = emotes de corpo inteiro; 300 em diante = corrida, arrancada e freada.
      null enquanto a folha não chega. Desenho: scripts/build-trainer-aventura.py */
-  const GR={1:["aventura",26],2:["emotes",54]},gIm={},gCache=new Map();
+  const GR={1:["aventura",26],2:["emotes",54],3:["corrida",32]},gIm={},gCache=new Map();
   function grande(id,dir,fr){
     const k=fr/100|0,[n,tot]=GR[k]||[],row=ORDER.indexOf(id);if(!n||row<0||fr%100>=tot)return null;const key=`${id}|${dir==="right"}|${fr}`;let c=gCache.get(key);if(c)return c;
     let i=gIm[k];if(!i){i=gIm[k]=new Image();i.onerror=()=>setTimeout(()=>{delete gIm[k];},2e4);i.src=`assets/webp/chalet/trainer-${n}.webp?v=20270101z1`;}if(!i.complete||!i.naturalWidth)return null;
@@ -144,7 +144,7 @@
   }
   const cache=new Map(),urls=new Map();
   function canvas(id,dir="down",frame=0){
-    if(frame>=100){const q=grande(id,dir,frame);if(q)return q;frame=0;}
+    if(frame>=100){const q=grande(id,dir,frame);if(q)return q;frame=frame>=300&&frame<324?POSE.run+(frame-300)%8:0;}
     const key=`${id}|${dir}|${frame}`;let c=cache.get(key);if(c)return c;
     const ch=ALL.find(x=>x.id===id)||LIST[0];const d=dir==="right"?"left":dir;
     if(sheetOk&&ORDER.includes(ch.id)){c=document.createElement("canvas");c.width=SW;c.height=SH;paintSheet(c,ch.id,dir,frame);cache.set(key,c);return c;}
