@@ -729,8 +729,9 @@
       const q=Math.floor(Number(i.qty||0));if(q<=0)continue;
       const isBall=i.category==="balls"||/^ball:/.test(String(i.icon||""))||/ball|pok[eé]bola/i.test(String(i.name||""));
       if(!isBall||/bolsa|case|estojo/i.test(String(i.name||"")))continue;
+      const oficial=!!(RULES()[i.apiName]||RULES()[slugOf(i.name)]);
       const guess=i.apiName&&RULES()[i.apiName]?i.apiName:RULES()[slugOf(i.name)]?slugOf(i.name):ICON_RULE[i.icon]||"poke-ball";
-      out.push({id:"inv:"+i.id,rule:guess,img:i.apiName||(RULES()[slugOf(i.name)]?slugOf(i.name):guess),name:i.name,qty:q,src:"inv",inv:i,desc:String(i.desc||"")});
+      out.push({id:"inv:"+i.id,rule:guess,img:i.apiName||(RULES()[slugOf(i.name)]?slugOf(i.name):guess),name:i.name,qty:q,src:"inv",inv:i,oficial,desc:String(i.desc||"")});
     }
     return out.sort((a,b)=>(RULES()[a.rule]?.base||0)-(RULES()[b.rule]?.base||0));
   }
@@ -741,17 +742,17 @@
   }
   function ballBonus(e,C){
     if(!e)return {bonus:0,note:""};
-    // bola criada à mão com o bônus escrito na descrição ("+20 NAC")
-    const m=e.desc&&e.desc.match(/([+\-−]\s*\d+)\s*(?:de\s*|no\s*)?NAC/i);
+    // bola criada à mão com o bônus escrito na descrição ("+20 NAC"). As oficiais usam sempre a regra delas
+    const m=!e.oficial&&e.desc&&e.desc.match(/([+\-−]\s*\d+)\s*(?:de\s*|no\s*)?NAC/i);
     if(m)return {bonus:Number(m[1].replace(/[−\s]/g,c=>c==="−"?"-":"")),note:e.desc};
     const o=hhBolas.calc(e.rule,ballCtx(C));
-    return {auto:o.auto,bonus:o.bonus,note:o.text,arremesso:o.arremesso};
+    return {auto:o.auto,bonus:o.bonus,note:o.text,arremesso:o.arremesso,ativa:o.ativa};
   }
   /* a situação do encontro, para a regra de cada bola (bolas-v8.js) */
   function ballCtx(C){
     const f=C.foe,a=area(),d=C.dados||{};
-    return {nome:f.apiName||f.name,types:f.types||[],level:f.level,myLevel:C.myLevel,turn:C.turn||1,agua:!!a?.dive||f.terrain==="water",pesca:!!f.fished,
-      escuro:!!a?.dusk||f.terrain==="cave"||timeOfDay()==="night",safari:!C.inBattle&&!C.info.fainted,repetida:!!window.hhPorydex?.tem(f)||(state.pokemon||[]).some(p=>norm(p.name)===norm(f.name)),
+    return {nome:f.apiName||f.name,types:f.types?.length?f.types:d.types||[],level:f.level,myLevel:C.myLevel,turn:C.turn||1,agua:!!a?.dive||f.terrain==="water",pesca:!!f.fished,
+      escuro:!!a?.dusk||f.terrain==="cave"||!!exp()?.world&&W8()?.cur?.kind==="cave"||timeOfDay()==="night",safari:!C.inBattle&&!C.info.fainted,repetida:!!window.hhPorydex?.tem(f)||(state.pokemon||[]).some(p=>norm(p.name)===norm(f.name)),
       vel:d.vel,peso:d.peso,status:C.info.status,parado:C.info.fainted||/^(slp|frz)$/.test(C.info.status||""),meu:C.meu};
   }
   function throwData(C,ball){
@@ -767,9 +768,9 @@
     if(bb.auto)return {auto:true,value:100,parts:[[e.name,"auto"]]};
     if(C.info.fainted){
       if(C.foe.rarity==="common"||C.foe.rarity==="uncommon")return {auto:true,value:100,parts:[[`Desmaiado · ${rar.label}`,"auto"]]};
-      const f=C.foe.rarity==="rare"?50:20;const v=clamp(f+(crit?10:0),5,95);
-      if(FD("captura"))return {auto:false,value:clamp(v+10,5,95),parts:[[`Desmaiado · ${rar.label}`,f],...(crit?[["Arremesso crítico",10]]:[]),["Moqueca",10]]};
-      return {auto:false,value:v,parts:[[`Desmaiado · ${rar.label}`,f],...(crit?[["Arremesso crítico",10]]:[])]};
+      const f=C.foe.rarity==="rare"?50:20,mb=hhBolas.metade(bb.bonus),bp=mb?[[`${e?.name||"Poké Ball"} (metade)`,mb]]:[];const v=clamp(f+mb+(crit?10:0),5,95);
+      if(FD("captura"))return {auto:false,value:clamp(v+10,5,95),parts:[[`Desmaiado · ${rar.label}`,f],...bp,...(crit?[["Arremesso crítico",10]]:[]),["Moqueca",10]]};
+      return {auto:false,value:v,parts:[[`Desmaiado · ${rar.label}`,f],...bp,...(crit?[["Arremesso crítico",10]]:[])]};
     }
     const pct=Math.round((C.info.pct??1)*100);
     const st=STATUS_CAP[C.info.status];
@@ -1302,10 +1303,10 @@
     let body="";
     if(ph==="aim"||ph==="busy"){
       const dis=ph==="busy"?"disabled":"";
-      body=`<div class="cp8-dock">${hhCatch.seta(-1)}<div class="cp8-balls">${bl.length?bl.map(b=>{const bb=ballBonus(b,C);return `<button type="button" class="cp8-ball${b.id===K.ball?" on":""}" data-ex="pickball" data-v="${esc(b.id)}" ${dis} title="${esc((b.src==="inv"?"Inventário de Viagem · ":"Bolsa · ")+(bb.note||""))}"><img src="${esc(itemSprite(b.img))}" alt="" width="44" height="44"><em>${b.qty}</em><b>${esc(b.name)}</b><small>${bb.auto||(fainted&&/^(un)?common$/.test(C.foe.rarity))?"Certa":fainted?"fixo":`${bb.bonus>=0?"+":""}${bb.bonus}`}</small></button>`;}).join(""):`<p>Sem Poké Balls na Bolsa nem no Inventário de Viagem.</p>`}</div>${hhCatch.seta(1)}
+      body=`<div class="cp8-dock">${hhCatch.seta(-1)}<div class="cp8-balls">${bl.length?bl.map(b=>{const bb=ballBonus(b,C);return `<button type="button" class="cp8-ball${b.id===K.ball?" on":""}${bb.auto||bb.bonus>30?" vale":""}" data-ex="pickball" data-v="${esc(b.id)}" ${dis} title="${esc((b.src==="inv"?"Inventário de Viagem · ":"Bolsa · ")+(bb.note||""))}"><img src="${esc(itemSprite(b.img))}" alt="" width="44" height="44"><em>${b.qty}</em><b>${esc(b.name)}</b><small>${bb.auto||(fainted&&/^(un)?common$/.test(C.foe.rarity))?"Certa":(v=>`${v>=0?"+":""}${v}`)(fainted?hhBolas.metade(bb.bonus):bb.bonus)}</small></button>`;}).join(""):`<p>Sem Poké Balls na Bolsa nem no Inventário de Viagem.</p>`}</div>${hhCatch.seta(1)}
           <div class="cp8-mode"><button type="button" class="${ui.capDice?"":"on"}" data-ex="capmode" data-v="" ${dis}>Minigame</button><button type="button" class="${ui.capDice?"on":""}" data-ex="capmode" data-v="1" ${dis}>Dado</button></div></div>
         ${(L=>L.length?`<div class="cp8-frutas"><span>${K.fruta?`${esc(foe_(C))} comeu ${esc(K.fruta.n)}`:"Dar uma fruta"}</span>${K.fruta?"":L.map(f=>`<button type="button" data-ex="fruta" data-v="${f.s}" ${dis} title="${esc(CATALOG()?.get(f.s)?.description||"")}"><img src="${esc(itemSprite(f.s))}" alt="" width="28" height="28">${esc(f.n)} <em>×${f.q}</em></button>`).join("")}</div>`:"")(K.fruta?[1]:window.hhItensUso?.frutas()||[])}
-        <div class="cp8-ballrule"><span>Arremesso: Corpo ${td.body}${td.st?.throw?` +${td.st.throw} ${td.st.label}`:""}${td.skill?"":" −15 sem a perícia"}${td.calma?` +${td.calma} ${esc(td.fr.n)}`:""}${td.bola?` ${td.bola>0?"+":"−"}${Math.abs(td.bola)} ${esc(be.name)}`:""} · crítico até ${td.crit} (+10 no NAC)</span>${be&&!fainted?`<span><b>${esc(be.name)}</b> ${esc(ballBonus(be,C).note)}</span>`:""}${fainted&&n&&!n.auto?`<em>Desmaiado: o NAC é fixo, só a Master Ball muda.</em>`:n&&n.raw>95?`<em>Soma ${n.raw}, o NAC vai até 95.</em>`:n&&n.raw<5?`<em>Soma ${n.raw}, o NAC mínimo é 5.</em>`:""}</div>
+        <div class="cp8-ballrule"><span>Arremesso: Corpo ${td.body}${td.st?.throw?` +${td.st.throw} ${td.st.label}`:""}${td.skill?"":" −15 sem a perícia"}${td.calma?` +${td.calma} ${esc(td.fr.n)}`:""}${td.bola?` ${td.bola>0?"+":"−"}${Math.abs(td.bola)} ${esc(be.name)}`:""} · crítico até ${td.crit} (+10 no NAC)</span>${be?`<span><b>${esc(be.name)}</b> ${esc(ballBonus(be,C).note)}</span>`:""}${fainted&&n&&!n.auto?`<em>Desmaiado: o NAC é fixo e a bola vale metade.</em>`:n&&n.raw>95?`<em>Soma ${n.raw}, o NAC vai até 95.</em>`:n&&n.raw<5?`<em>Soma ${n.raw}, o NAC mínimo é 5.</em>`:""}</div>
         ${n?`<ul class="cp8-parts">${n.parts.map(([k,v])=>`<li class="${v>0?"pos":v<0?"neg":""}"><span>${esc(k)}</span><b>${typeof v==="number"?(v>=0?"+":"−")+Math.abs(v):"certa"}</b></li>`).join("")}</ul>`:""}
         <div class="ex7-acts">${ui.capDice?`<button type="button" class="ex7-btn primary" data-ex="dice" ${be?dis:"disabled"}>Rolar arremesso</button>`:""}<button type="button" class="ex7-btn ghost" data-ex="capback" ${dis}>${C.inBattle?"← Voltar à batalha":fainted?"Deixar ir":"← Voltar"}</button></div>
         ${C.inBattle?`<small class="ex7-hint">A Poké Ball gasta a ação do turno.</small>`:""}`;
