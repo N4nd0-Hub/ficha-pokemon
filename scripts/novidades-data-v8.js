@@ -10,6 +10,16 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["novo","Missões de campo","A Guarda de Plantão de cada cidade tem três contratos por dia: um Pokémon raro para capturar e dois procurados para prender, cada um num mapa próprio."],
+      ["novo","Escalar, saltar e se esconder","Nas missões, escale paredões, salte rios e use o mato alto. Os quadrados amarelos mostram para onde cada vigia olha. C agacha."],
+      ["novo","A ficha vale no mundo","Seus atributos e perícias decidem testes: atletismo, furtividade, percepção, persuasão e mais oito. Pokémon do tipo certo ajudam."],
+      ["novo","O dado na tela","Cada teste abre o dado no meio da tela: clique para rolar, com os bônus à vista e itens para gastar antes."],
+      ["novo","Loja de Campo","35 equipamentos para os cinco atributos: capas, luvas, ganchos, talismãs. Com a Guarda de Plantão ou no Inventário de Viagem."],
+      ["novo","Seis testes por dia em cada rota","Rastros, tesouros enterrados, Pokémon feridos, armadilhas, inscrições e gente suspeita pelo caminho. Mudam todo dia."],
+      ["novo","Acampamento de verdade","Dormir agora arma a sua barraca no mapa, com fogueira e o time em volta. Se você desmaiar na região, acorda nele."],
+      ["certo","Sapatos de Corrida funcionam","Quem tem corre mais rápido na Aventura e ganha +25 em saltos e fugas. Cada uso em teste custa 5 de Vida."],
+      ["novo","Catorze emotes animados","Gargalhar, tremer de medo, soco no ar, coração, polichinelo, reverência e outros, no painel de Ações (T)."],
+      ["melhor","Botão de interagir novo","Mostra a ação, a perícia e a sua chance antes de tentar. Dá para clicar nele."],
       ["novo","Letreiro de chegada","Entrar numa cidade mostra o nome dela em letras próprias. Trocar de região abre uma cena maior, com folhas, bolhas ou areia conforme o lugar."],
       ["certo","Rosto certo nas conversas","Treinadores e moradores apareciam com o rosto do Virgil na caixa de conversa. Agora cada um aparece com o próprio."],
       ["certo","Caixa de texto presa na tela","Avisos de item, placas e perguntas sem rosto ficavam na tela depois de fechados. Agora a caixa some assim que você passa a última fala."],

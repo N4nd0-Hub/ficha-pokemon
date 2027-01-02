@@ -133,7 +133,9 @@
       const indice=(E,i)=>{let n=E._n;if(!n){n=E._n=[];let a=0;for(const e of E){a+=e.textContent.length;n.push(a-1);}}return n[i];};
       const mostra=n=>{for(let i=0;i<n;i++)S.E[i].classList.add("v");S.k=n;};
       function acaba(D){D.n=D.full.length;dlg.classList.add("done");emoji(S.rosto?humor(D.full):"");if(S.rosto)rosto(0);if(D.opts&&D.i===D.lines.length-1)escolhas(D);}
-      function escolhas(D){if(S.opts)return;S.opts=1;optAt=performance.now();op.classList.toggle("duas",D.opts.length>5);op.innerHTML=D.opts.map(([k,l],i)=>`<button type="button" data-o="${esc(k)}" style="--i:${i}">${esc(l)}</button>`).join("");op.querySelector("button")?.focus({preventScroll:true});pinta();}
+      /* "Escalar · Atletismo 62%" vira a resposta com a perícia e a chance ao lado */
+      const teste=l=>{const z=/^(.+) · (.+) (\d+)%$/.exec(l),u=z&&window.hhPericias?.icone?.(z[2]);return u?`<span>${esc(z[1])}</span><span class="o-c${z[3]<35?" b":z[3]<65?" m":""}"><img src="${u}" alt=""><span>${esc(z[2])}</span><u>${z[3]}%</u></span>`:esc(l);};
+      function escolhas(D){if(S.opts)return;S.opts=1;optAt=performance.now();op.classList.toggle("duas",D.opts.length>5&&!D.opts.some(q=>/ · .+ \d+%$/.test(q[1])));op.innerHTML=D.opts.map(([k,l],i)=>`<button type="button" data-o="${esc(k)}" style="--i:${i}">${teste(l)}</button>`).join("");op.querySelector("button")?.focus({preventScroll:true});pinta();}
       const api={
         get tema(){return nomeT;},falas,
         abre(D,o={}){clearInterval(S?.D?.iv);S={D,quem:o.quem||null,rot:o.rotulo||"",sem:o.semente||0,voz:o.voz||0,opts:0,E:[],k:0};veste(o.tema);tam="";log.hidden=true;dlg.hidden=false;foco.classList.add("on");

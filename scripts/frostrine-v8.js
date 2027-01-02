@@ -41,7 +41,7 @@
     function tick(dt,m){
       if(m.region!==REG||m.id===undefined)return;const f=est();seg+=dt;if(seg<.5)return;const d=seg;seg=0;if(gm.on&&gm.life||W().talking||c.blocked())return hud();
       const p=W().pos;if(!p)return;const C=c.cond(),o={onde:fora(m)?"fora":castelo(m)?"castelo":m.fundo?"castelo":"ruina",noite:C.tk==="night",nevasca:C.wk==="snow",tempestade:m.mood==="storm",fogo:pertoFogo(m,p.x,p.y),brasa:brasa()};cond=o;
-      const antes=f.frio,r=R.passa(f,d,o);if(r){c.setHp(c.hpNow()-Math.ceil(c.maxHp()*.1));c.paintHp();sfx("error");W().emote("🥶");c.save();const n=R.vivas(f).length;W().call(`<b>Hipotermia!</b> Sua Vida máxima caiu ${n*10}% por 30 minutos.${n>=3?" Volte para perto do fogo agora.":""}`,"",null,9000);if(c.hpNow()<1)c.endExpedition("O frio venceu você.");}
+      const antes=f.frio,r=R.passa(f,window.hhEquip?.passivo("vento")&&R.ritmo(o)>0?d*.5:d,o);if(r){c.setHp(c.hpNow()-Math.ceil(c.maxHp()*.1));c.paintHp();sfx("error");W().emote("🥶");c.save();const n=R.vivas(f).length;W().call(`<b>Hipotermia!</b> Sua Vida máxima caiu ${n*10}% por 30 minutos.${n>=3?" Volte para perto do fogo agora.":""}`,"",null,9000);if(c.hpNow()<1)c.endExpedition("O frio venceu você.");}
       else if(antes<70&&f.frio>=70&&Date.now()-aviso>4e4){aviso=Date.now();sfx("error");W().call("<b>Você está congelando.</b> Acenda uma fogueira ou entre em alguma ruína.","",null,7000);}
       if((sal+=d)>12){sal=0;c.save();}hud();
     }
