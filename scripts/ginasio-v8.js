@@ -38,10 +38,13 @@
     volta:["Hoje as flores abriram um pouco mais."],
     vence:["Obrigada por não levantar a mão para ela."],venceI:["Meu pai teria gostado de você. Ele só ria quando perdia.","Volte quando quiser. Faz bem ouvir barulho de gente outra vez."],
     perde:["O gelo guarda tudo. Vai guardar você também."],perdeI:["Meu pai dizia que perder aqui era tradição. Tente de novo."]},
-  /* Pináculo: o fundador da Equipe Balance matou o sumo sacerdote e ficou com o Ginásio. Time provisório, até o Mestre mandar o dele */
-  vellkar:{n:"Aureon Vellkar",t:"Líder do Pináculo de Arceus",ty:"Normal",cena:"night",mapa:"pin-ginasio",ate:95,pre:50000,a:"o",cor:["#2f5fc0","#1c2f6c","#e4b850","#141428"],
-    um:[["porygon-z",92,"Adaptability","Silk Scarf","special","tri-attack,shadow-ball,thunderbolt,nasty-plot"],["staraptor",92,"Reckless","","speedy","brave-bird,double-edge,close-combat,u-turn"],["obstagoon",93,"Guts","Flame Orb","bruiser","facade,knock-off,close-combat,obstruct"],["snorlax",93,"Thick Fat","Leftovers","tank","body-slam,heavy-slam,crunch,curse"],["ursaluna-bloodmoon",94,"Mind's Eye","","special","blood-moon,earth-power,vacuum-wave,calm-mind"],["necrozma-dusk-mane",95,"Prism Armor","Sitrus Berry","bruiser","sunsteel-strike,photon-geyser,earthquake,moonlight"]],
-    imp:[["porygon-z",0,"Adaptability","Life Orb","special","tri-attack,shadow-ball,thunderbolt,nasty-plot"],["staraptor",0,"Reckless","Choice Band","speedy","brave-bird,double-edge,close-combat,u-turn"],["obstagoon",0,"Guts","Flame Orb","bruiser","facade,knock-off,close-combat,obstruct"],["snorlax",1,"Thick Fat","Leftovers","tank","body-slam,heavy-slam,crunch,curse"],["ursaluna-bloodmoon",1,"Mind's Eye","Silk Scarf","special","blood-moon,earth-power,vacuum-wave,calm-mind"],["necrozma-ultra",3,"Neuroforce","Life Orb","special","photon-geyser,dragon-pulse,power-gem,calm-mind"]],
+  /* Pináculo: o fundador da Equipe Balance matou o sumo sacerdote e ficou com o Ginásio. Time do Mestre.
+     O Porygon2 segura a pancada, cresce (e toma os itens X) e passa tudo no Baton Pass; quem entra acaba com a luta.
+     ia 5 = lê a jogada (arena-leitura-v8.js); bolsa = itens que ele gasta, por desafio. */
+  vellkar:{n:"Aureon Vellkar",t:"Líder do Pináculo de Arceus",ty:"Normal",cena:"night",mapa:"pin-ginasio",ate:95,pre:50000,a:"o",cor:["#2f5fc0","#1c2f6c","#e4b850","#141428"],ia:5,
+    bolsa:{um:[["full-restore",3],["max-revive",1],["max-mushrooms",2],["x-attack",2],["x-speed",2],["x-sp-atk",1]],imp:[["full-restore",5],["max-revive",2],["max-mushrooms",3],["x-attack",3],["x-speed",3],["x-sp-atk",2]]},
+    um:[["porygon2",92,"Download","Eviolite","tank","tri-attack,agility,recover,baton-pass"],["snorlax",93,"Thick Fat","Leftovers","tank","body-slam,earthquake,curse,rest"],["slaking",93,"Truant","Life Orb","attacker","giga-impact,earthquake,throat-chop,ice-punch"],["ursaluna",94,"Guts","Flame Orb","bruiser","facade,headlong-rush,fire-punch,swords-dance"],["ursaluna-bloodmoon",94,"Mind's Eye","Life Orb","special","blood-moon,earth-power,vacuum-wave,calm-mind"],["maushold-family-of-four",95,"Technician","Loaded Dice","speedy","population-bomb,tidy-up,bite,encore"]],
+    imp:[["porygon2",0,"Download","Eviolite","tank","tri-attack,agility,recover,baton-pass"],["snorlax",1,"Thick Fat","Leftovers","tank","body-slam,earthquake,curse,rest"],["slaking",1,"Truant","Life Orb","attacker","giga-impact,earthquake,throat-chop,ice-punch"],["ursaluna",1,"Guts","Flame Orb","bruiser","facade,headlong-rush,fire-punch,swords-dance"],["ursaluna-bloodmoon",1,"Mind's Eye","Life Orb","special","blood-moon,earth-power,vacuum-wave,calm-mind"],["maushold-family-of-four",3,"Technician","Loaded Dice","speedy","population-bomb,tidy-up,bite,encore"]],
     oi:["Eu também recebi o convite. Uma medalha, um time e a promessa de um pedido.","Todos sobem esta montanha para se ajoelhar. Eu subi para ver quem está no alto.","Um único ser pesa mais que todos os mundos juntos, e chamam isso de equilíbrio.","Vença, e a coroa é sua. Perca, e o meu pedido vai ser feito com Arceus de joelhos."],
     volta:["De volta ao prato. Ótimo. A balança não gosta de conta pela metade."],
     vence:["Então é você que pesa.","Guarde esta sensação. No alto da montanha ela não vai servir de nada."],venceI:["Duas vezes. Nem ele responderia por isso."],
@@ -70,7 +73,7 @@
       if(!foes){v.st="";v.erro=1;c.render();return;}
       const l=L[v.k],fr=v.k==="nevasca"&&v.modo==="um";mod(null);
       /* Valeria: a primeira vez vale a Vida real do time, como tudo em Frostrine */
-      await c.fight({foe:foes[0],foes,trainer:v.k==="nevasca"?l.n:`Líder ${l.n}`,look:arte(v.k),scene:l.cena,...(fr?{}:{teamHp:{},keep:1}),weather:"",ia:v.modo==="imp"?4:2},"versus",res=>fim(v,foes,res));
+      await c.fight({foe:foes[0],foes,trainer:v.k==="nevasca"?l.n:`Líder ${l.n}`,look:arte(v.k),scene:l.cena,...(fr?{}:{teamHp:{},keep:1}),weather:"",ia:l.ia||(v.modo==="imp"?4:2),...(l.ia?{fundo:v.modo==="imp"?30:6}:{}),...(l.bolsa&&root.hhLeitura?{bolsa:root.hhLeitura.bolsa(l.bolsa[v.modo])}:{})},"versus",res=>fim(v,foes,res));
     }
     function fim(v,foes,res){
       const l=L[v.k],s=st(v.k),I=v.modo==="imp";c.render();
