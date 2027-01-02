@@ -266,7 +266,9 @@
     vias:[["S","s",{w:4,reta:1}],["s","P",{w:4,reta:1}],["P","o",{w:3}],["P","l",{w:3}],["o","no",{c:[[12,36]]}],["l","ne",{c:[[102,36]]}],["o","s",{c:[[30,72]]}],["l","s",{c:[[84,72]]}]],luz:[[56,46,20,.10]],
     faz(b){const r=porta("pinaculo","kPinaculo","pin-topo");b.warp(55,99,3,1,...r,"down",{same:1});for(const [x,y] of [[46,52],[66,52],[46,80],[66,80],[40,46],[72,46]])b.bota("pilarA",x,y);b.chefe(56,76).acha("nest",92,20).acha("chest",18,20).acha("spring",94,54).acha("chest",18,54);b.luzes("lampiao",[[50,90],[62,90],[50,58],[62,58]]);
       b.gente("anciao",50,54,["Daqui se vê o anel inteiro. Repare: a espiral não termina. Ela aponta."]).gente("crianca",60,82,["Subi no colo. Mas subi!"]);}}));
-  ginasio("pin-ginasio","pin-topo","kTemplo","Ginásio Normal",{biome:"palacio",faz(b){for(const y of [9,14,19])for(const x of [7,23])b.obj("pilarA",x,y);b.obj("fonte",3,9).obj("fonte",25,9);b.lamps("candelabro",[[12,4],[19,4]]);for(const [x,y] of [[3,16],[28,16],[3,21],[28,21]])b.obj("vaso",x,y);}});
+  ginasio("pin-ginasio","pin-topo","kTemplo","Ginásio Normal",{biome:"palacio",faz(b){for(const y of [9,14,19])for(const x of [7,23])b.obj("pilarA",x,y);b.obj("fonte",3,9).obj("fonte",25,9);b.lamps("candelabro",[[12,4],[19,4]]);for(const [x,y] of [[3,16],[28,16],[3,21],[28,21]])b.obj("vaso",x,y);
+    /* o trono do sumo sacerdote agora é do fundador da Equipe Balance */
+    b.npc("encapuzado",15,8,["…"],{nm:"Aureon Vellkar",gin:"vellkar",fig:"vellkar",face:"down",look:["down"]});b.obj("fmesa",7,7).act(7,7,{t:"say",say:["O manto branco do sumo sacerdote, dobrado com cuidado. Há um corte no meio dele.","Ao lado, uma Dark Ball vazia e um bilhete: “Ele também teve a chance de responder.”"]}).act(8,7,{t:"say",say:["O manto branco do sumo sacerdote, dobrado com cuidado. Há um corte no meio dele."]});}});
 
   /* ============================================================ 10 · Khrysalis (Bug): a metrópole. Ginásio de Ryo Sento */
   ilha("kry-cerejeiras",()=>({name:"Alameda das Cerejeiras",region:"khrysalis",area:"cerejeiras",estilo:"khrysalis",w:116,h:106,seed:2001,items:14,

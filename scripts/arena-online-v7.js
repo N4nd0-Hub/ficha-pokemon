@@ -501,7 +501,7 @@
   const naSala=gotas({monta:()=>lobby?{id:me.id,name:me.name,team:teamPreview(),...myStatus(),names:B?.names||null,look:meuLook(),ver:window.hhBuild||""}:null,envia:p=>lobby.track(p)});
   const naLuta=gotas({monta:()=>B?.role==="spec"&&battleCh?{id:me.id,name:me.name,role:"spec",cheer:B.cheer||""}:null,envia:p=>battleCh.track(p)});
   /* treinadores com arte própria na abertura */
-  const lookOk=k=>{k=String(k||"").slice(0,24);return window.hhTrainerSprites?.all?.some(q=>q.id===k)?k:"";};
+  const lookOk=k=>{k=String(k||"").slice(0,24);return window.hhTrainerSprites?.all?.some(q=>q.id===k)||window.hhTreinador?.FRENTE.includes(k)?k:"";};
   const meuLook=()=>{try{return lookOk(window.hhExplore?.look?.())||window.hhTrainerSprites?.byName?.(me.name)?.id||"ranger";}catch(e){return "ranger";}};
   /* o boneco de cada lado vem no começo da luta (B.looks). Sem ele: a sala, depois o nome, depois o boneco comum. Vazio só para rival sem boneco */
   function lookDe(s){if(!B)return "";if(B.role!=="spec"&&s===mySide())return meuLook();if(B.looks&&B.looks[s]!=null)return lookOk(B.looks[s]);if(RUN&&s!=="p1")return lookOk(RUN.wild?.look);

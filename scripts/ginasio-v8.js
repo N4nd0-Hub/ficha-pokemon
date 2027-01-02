@@ -37,7 +37,15 @@
     oi:["Você veio de fora. Ele também tinha vindo.","O povo daqui sorria para ele, no começo. Sorria muito.","Eu aprendi. Quem sorri também trai.","Daqui, ninguém sai."],
     volta:["Hoje as flores abriram um pouco mais."],
     vence:["Obrigada por não levantar a mão para ela."],venceI:["Meu pai teria gostado de você. Ele só ria quando perdia.","Volte quando quiser. Faz bem ouvir barulho de gente outra vez."],
-    perde:["O gelo guarda tudo. Vai guardar você também."],perdeI:["Meu pai dizia que perder aqui era tradição. Tente de novo."]}};
+    perde:["O gelo guarda tudo. Vai guardar você também."],perdeI:["Meu pai dizia que perder aqui era tradição. Tente de novo."]},
+  /* Pináculo: o fundador da Equipe Balance matou o sumo sacerdote e ficou com o Ginásio. Time provisório, até o Mestre mandar o dele */
+  vellkar:{n:"Aureon Vellkar",t:"Líder do Pináculo de Arceus",ty:"Normal",cena:"night",mapa:"pin-ginasio",ate:95,pre:50000,a:"o",cor:["#2f5fc0","#1c2f6c","#e4b850","#141428"],
+    um:[["porygon-z",92,"Adaptability","Silk Scarf","special","tri-attack,shadow-ball,thunderbolt,nasty-plot"],["staraptor",92,"Reckless","","speedy","brave-bird,double-edge,close-combat,u-turn"],["obstagoon",93,"Guts","Flame Orb","bruiser","facade,knock-off,close-combat,obstruct"],["snorlax",93,"Thick Fat","Leftovers","tank","body-slam,heavy-slam,crunch,curse"],["ursaluna-bloodmoon",94,"Mind's Eye","","special","blood-moon,earth-power,vacuum-wave,calm-mind"],["necrozma-dusk-mane",95,"Prism Armor","Sitrus Berry","bruiser","sunsteel-strike,photon-geyser,earthquake,moonlight"]],
+    imp:[["porygon-z",0,"Adaptability","Life Orb","special","tri-attack,shadow-ball,thunderbolt,nasty-plot"],["staraptor",0,"Reckless","Choice Band","speedy","brave-bird,double-edge,close-combat,u-turn"],["obstagoon",0,"Guts","Flame Orb","bruiser","facade,knock-off,close-combat,obstruct"],["snorlax",1,"Thick Fat","Leftovers","tank","body-slam,heavy-slam,crunch,curse"],["ursaluna-bloodmoon",1,"Mind's Eye","Silk Scarf","special","blood-moon,earth-power,vacuum-wave,calm-mind"],["necrozma-ultra",3,"Neuroforce","Life Orb","special","photon-geyser,dragon-pulse,power-gem,calm-mind"]],
+    oi:["Eu também recebi o convite. Uma medalha, um time e a promessa de um pedido.","Todos sobem esta montanha para se ajoelhar. Eu subi para ver quem está no alto.","Um único ser pesa mais que todos os mundos juntos, e chamam isso de equilíbrio.","Vença, e a coroa é sua. Perca, e o meu pedido vai ser feito com Arceus de joelhos."],
+    volta:["De volta ao prato. Ótimo. A balança não gosta de conta pela metade."],
+    vence:["Então é você que pesa.","Guarde esta sensação. No alto da montanha ela não vai servir de nada."],venceI:["Duas vezes. Nem ele responderia por isso."],
+    perde:["O prato desce. Sempre desce.","Levante-se. Quero que você esteja de pé quando ele se ajoelhar."],perdeI:["Ainda leve demais."]}};
   /* nível-base do Implacável: fica entre a média e o mais forte da Equipe, de 65 a 100 */
   const base=niv=>{const n=niv.map(Number).filter(v=>v>0);if(!n.length)return 65;const m=n.reduce((a,b)=>a+b,0)/n.length;return Math.max(65,Math.min(100,Math.round((m+Math.max(...n))/2)+1));};
   const time=(k,modo,niv)=>{const b=base(niv);return L[k][modo].map(([sp,lv,ab,it,es,mv])=>({sp,ab,it,es,mv:mv.split(","),lv:modo==="um"?lv:Math.max(65,Math.min(100,b+lv))}));};

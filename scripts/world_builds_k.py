@@ -55,3 +55,11 @@ for i, k in enumerate((("#ffffff", "#c4ecdc", "#a8fff0"), ("#ff6c6c", "#b02c48",
 # ---------- mato alto com a cor da ilha
 TO = P("#ffe4f4", "#f4a8d4", "#d070b0", "#98508c", "#643868", "#341c40"); TE = P("#ff9080", "#dc4450", "#9c2c48", "#682040", "#401834", "#1c0c1c"); TB = P("#e4f47c", "#a8cc48", "#6c9840", "#486c40", "#304c3c", "#162420")
 for i in range(3): reg(f"kto{i}", tuft(i + 71, TO), 1, 1, 2, 27); reg(f"kte{i}", tuft(i + 81, TE), 1, 1, 2, 27); reg(f"ktb{i}", tuft(i + 91, TB), 1, 1, 2, 27)
+
+# ---------- fortalezas da Equipe Balance (arte/balanca.cjs), uma por região
+import subprocess as _sp, tempfile as _tf, shutil as _sh
+_d = _tf.mkdtemp(); _sp.run(["node", os.path.join(os.path.dirname(os.path.abspath(__file__)), "arte-mundo.cjs"), _d], check=True, env={**os.environ, "FOLHA": "k"})
+for _n, _o in json.load(open(_d + "/lista.json")).items():
+    _im = Image.frombytes("RGBA", (_o["w"], _o["h"]), open(f"{_d}/{_n}.rgba", "rb").read()); _bb = _im.getchannel("A").point(lambda v: 255 if v else 0).getbbox()
+    S[_n] = dict(im=_im.crop(_bb), ax=_o["ax"] - _bb[0], ay=_o["ay"] - _bb[1], fw=_o["novo"][0], fd=_o["novo"][1], lk="v", lit=_o["lit"], **_o["ex"])
+_sh.rmtree(_d)

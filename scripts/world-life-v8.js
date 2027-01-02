@@ -29,10 +29,11 @@
     dancarina:{n:"Dançarina",f:1,t:s("Fairy Fire Psychic"),c:[2,2],a:["Dança comigo? Quem errar o passo, perde!","Cinco, seis, sete, oito!"],w:"Pisei no meu próprio pé.",z:"Você tem ritmo!"},
     arqueologa:{n:"Arqueóloga",f:1,t:s("Rock Ghost Ground"),c:[2,3],a:["Não encoste nisso! Tem três mil anos!","Achei um fóssil. Ele ainda sabe lutar."],w:"Virei peça de museu.",z:"Tem alguma coisa enterrada aqui perto."},
     mergulhadora:{n:"Mergulhadora",f:1,t:s("Water"),c:[2,2],a:["Blub! Blub blub!","Aqui embaixo ninguém escuta você pedir ajuda. Brincadeira! Batalha?"],w:"Blub…",z:"Cuidado com a correnteza."}};
-  const BAL={balancam:{n:"Capanga da Balance"},balancaf:{n:"Capanga da Balance",f:1},balancax:{n:"Comandante da Balance",f:1}};
+  /* patentes: Peso (soldado) e Contrapeso (oficial). Os Fiéis, que mandam em cada região, ficam em balanca-regras-v8.js */
+  const BAL={balancam:{n:"Peso da Balance"},balancaf:{n:"Peso da Balance",f:1},balancax:{n:"Contrapeso da Balance",f:1},balancac:{n:"Contrapeso da Balance"}};
   const BT=s("Dark Poison Steel Psychic Ghost");
-  const BSAY={a:["Equipe Balance! Um lado da balança pesa mais: o nosso.","Parado aí! O equilíbrio do mundo custa caro, e hoje é você quem paga.","Passa o dinheiro e ninguém se machuca. É a lei do equilíbrio."],
-    x:["Eu comando a Balance nesta região. E você entrou no meu caminho.","Meus capangas falam demais. Eu prefiro resolver rápido."],w:["A balança… virou contra a gente!","Isso não vai ficar assim! Retirada!","Leva tudo de volta! Leva!"],l:["Está tudo em equilíbrio agora. Obrigado pela contribuição!","Mais leve, né? De nada."]};
+  const BSAY={a:["Guarde a bola no chão e se afaste. Você não vai precisar mais dela.","Você anda com eles como se fossem amigos. A Equipe Balance corrige isso.","Todo treinador acha que manda. Pese direito: quem obedece a quem?"],
+    x:["Esta região já foi pesada. Falta pesar você.","Eu não discuto com treinador. Eu recolho."],w:["A casca… rachou. Ele está olhando para mim.","Recuar. Não deixem nada escrito.","Você não sabe o que acabou de soltar."],l:["Anotado. Mais um que volta para casa a pé.","O prato desce. Está feito."]};
   const NM=s("Caio Davi Enzo Hugo Igor Joca Levi Mauro Nilo Otto Pedro Raul Saulo Téo Vito Bento Ciro Fausto"),NF=s("Alice Bia Clara Dora Elis Flora Gabi Helena Iara Júlia Lia Maya Nina Olga Paula Rita Sofia Tina");
   /* raids: fortes e já evoluídos, de cada região. O número é a dificuldade em estrelas */
   const RAID={sylphora:["exeggutor 3","leafeon 3","scizor 4","tsareena 4","sceptile 4","gardevoir 4","decidueye 5","tangrowth 4","heracross 4"],
@@ -87,17 +88,17 @@
   const AREA_T={};                     // tipos da área, preenchidos por quem usa
   function classFor(types,q,sea,used={}){if(sea)return "mergulhadora";const E=Object.entries(C).filter(([k,c])=>k!=="mergulhadora"&&(k==="nadadora"||k==="pescador"?types.includes("Water"):k==="esquiadora"?types.includes("Ice"):true)).map(([k,c])=>[k,c.t.some(t=>types.includes(t))?(c.hard?1:4):k==="corredor"||k==="campista"||k==="veterano"?1:.25]).map(([k,w])=>[k,w/(1+3*(used[k]||0))]);let r=q*E.reduce((a,e)=>a+e[1],0);for(const [k,w] of E){r-=w;if(r<=0)return k;}return "campista";}
   /* treinadores do dia (mudam à meia-noite) e capangas da hora (mais à noite) */
-  function people(m,{day=0,hour=0,night=false,types=["Normal"]}={}){
+  function people(m,{day=0,hour=0,night=false,types=["Normal"],bp=null}={}){
     const o=[],used={};if(!m.trs)return o;const sea=m.mood==="sea";
     m.trs.forEach((p,i)=>{const h=k=>hash(m.id,i,day,k);if(h("on")<.15)return;const k=classFor(types,h("cls"),sea,used),c=C[k],nm=at(c.f?NF:NM,h("nm"));used[k]=(used[k]||0)+1;
       o.push({id:k,x:p.x,y:p.y,face:p.look[Math.floor(h("f")*p.look.length)],look:p.look,say:[c.z],tr:{key:`${m.id}#${i}`,cls:k,name:`${c.n} ${nm}`,types:c.t.filter(t=>types.includes(t)).length?[...new Set([...c.t.filter(t=>types.includes(t)),c.t[0]])]:c.t,n:c.c[0]+Math.floor(h("n")*(c.c[1]-c.c[0]+1)),hard:c.hard||0,say:at(c.a,h("a")),win:c.w,after:c.z}});});
-    m.bals.forEach((p,i)=>{const h=k=>hash(m.id,"b"+i,day,hour,k);if(h("on")>(night?.7:.12))return;const k=h("cls")<.5?"balancam":"balancaf";
+    m.bals.forEach((p,i)=>{const h=k=>hash(m.id,"b"+i,day,hour,k);if(h("on")>(bp==null?night?.7:.12:night?Math.min(.9,bp*1.4):bp))return;const k=h("cls")<.5?"balancam":"balancaf";
       o.push({id:k,x:p.x,y:p.y,face:p.look[0],look:p.look,say:["…"],tr:grunt(k,h,`${m.id}#b${i}`)});});
     return o;
   }
-  function grunt(k,h,key){const x=k==="balancax";return {key,cls:k,bal:x?2:1,name:BAL[k].n,types:BT,n:x?4:2+(h("n")<.4?1:0),hard:x?3:0,say:at(x?BSAY.x:BSAY.a,h("a")),win:at(BSAY.w,h("w")),after:"…"};}
+  function grunt(k,h,key){const x=k==="balancax"||k==="balancac";return {key,cls:k,bal:x?2:1,name:BAL[k].n,types:BT,n:x?4:2+(h("n")<.4?1:0),hard:x?3:0,say:at(x?BSAY.x:BSAY.a,h("a")),win:at(BSAY.w,h("w")),after:"…"};}
   /* chance por passo de um Pokéassalto nas áreas */
-  const robOdds=tk=>tk==="night"?.0075:tk==="dusk"?.003:.0016;
+  const robOdds=tk=>tk==="night"?.004:tk==="dusk"?.0016:.0008;
   /* raid desta hora: mesma para todos. 70% das janelas de 2 horas têm uma */
   function raidOf(m,now=Date.now(),force=false){if(!m?.den||!RAID[m.region])return null;const slot=Math.floor(now/SLOT);if(!force&&hash(m.id,"raid",slot)>.7)return null;const [sp,st]=at(RAID[m.region],hash(m.id,"sp",slot)).split(" ");return {key:`${m.id}:${slot}`,map:m.id,sp,stars:+st,end:(slot+1)*SLOT};}
   const raidHp=(base,stars,n)=>Math.round(base*MUL[stars]*(1+.95*(Math.max(1,Math.min(4,n))-1)));

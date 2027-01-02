@@ -10,6 +10,11 @@
 (root=>{
   const P=[
     {id:"2026/4.0",quieto:true,data:"27/12/2026",nome:"Pomar e companheiros",itens:[
+      ["novo","Equipe Balance refeita","Acabou a brincadeira. Soldados, oficiais e comandantes mascarados, com arte nova de batalha, falas novas e uma base em cada região."],
+      ["novo","Uma base escondida por região","Vença membros da equipe nas rotas: cada um entrega uma pista. Com três, o marco da base aparece. Atravesse a rota deles e derrote todos para chegar ao comandante."],
+      ["novo","Forjas, jaulas e documentos","Dentro da base dá para parar as forjas de Dark Ball, o que enfraquece o comandante, soltar Pokémon presos e ler o que eles escondem."],
+      ["novo","Dossiê da Equipe Balance","Em Missões, o botão Equipe Balance mostra a influência dela em cada região e as pistas que você já tem. Derrotar o comandante liberta a região."],
+      ["melhor","Emboscadas mais raras","A equipe aparece bem menos no meio do caminho e some de vez das regiões libertadas."],
       ["melhor","Mapinha mais fluido","O mapinha acompanha cada quadro do jogo, sem andar aos trancos. Amigos e moradores também deslizam nele."],
       ["novo","Mapa da área de verdade","O mapinha virou uma miniatura do lugar. Clique nele ou aperte M: zoom, arrastar, lista de lugares, ir andando até um ponto e pôr marcador."],
       ["certo","Painéis em cima do mapinha","O frio e as missões de campo cobriam o mapinha. Agora cada um tem o seu espaço, no computador e no celular."],
