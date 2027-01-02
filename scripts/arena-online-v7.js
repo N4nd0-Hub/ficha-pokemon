@@ -736,10 +736,12 @@
     let ready=false;
     for(const pos of (B.state.horda?["p2","p2b","p2c","p2d"]:B.state.dbl?["p2","p2b"]:["p2"])){
       if(!B.state.sides[pos]||!engine.canAct(B.state,pos))continue;
-      let a=null;try{a=SURV()?.choose(B.state,engine,pos,RUN?.wild?.ia?{...aiRules,nivel:RUN.wild.ia}:aiRules);}catch(e){console.error("arena: oponente",e);}
+      let a=null;const le=RUN?.wild?.ia>=5&&!B.state.dbl&&window.hhLeitura;if(le)try{a=le.escolhe(B.state,engine,pos,aiRules,RUN.wild.bolsa,{max:RUN.wild.fundo||30});}catch(e){console.error("arena: leitura",e);}
+      if(!a)try{a=SURV()?.choose(B.state,engine,pos,RUN?.wild?.ia?{...aiRules,nivel:Math.min(4,RUN.wild.ia)}:aiRules);}catch(e){console.error("arena: oponente",e);}
       if(B.state.dbl&&a?.kind==="switch"){const bench=engine.benchOf(B.state,pos);a=bench.length?{kind:"switch",idx:bench.includes(a.idx)?a.idx:bench[0]}:null;}
       if(B.state.dbl&&a?.kind==="move"&&!a.target){const foes=engine.foesOf(B.state,pos).filter(x=>{const sd=B.state.sides[x];return !sd.team[sd.active]?.fainted;});if(foes.length)a.target=foes[Math.floor(Math.random()*foes.length)];}
       if(a)ready=engine.submit(B.state,pos,a)||ready;
+      if(a?.kind==="item"&&B.state.sides[pos].pending?.kind==="item"){const it=RUN?.wild?.bolsa?.find(q=>q.slug===a.slug);if(it)it.n--;}
       if(!B.state.sides[pos].pending)ready=aiAny(pos)||ready;
     }
     return ready;
@@ -1696,7 +1698,7 @@
     root.querySelectorAll(".ar7-turnban").forEach(q=>q.remove());for(const k in lastHp)delete lastHp[k];
     B.state=engine.newBattle({id:B.id,format:6,damage:RUN.dmg,deep:B.arena==="ocean",horda:!!opt.horda&&foes.length>1,slots:opt.dbl&&alive.length>1&&foes.length>1?2:1,
       p1:{id:me.id,name:me.name,team:alive.map(i=>RUN.team[i]),items:true},
-      p2:{id:"cpu",name:rival,team:foes}});
+      p2:{id:"cpu",name:rival,team:foes,items:!!opt.bolsa}});
     alive.forEach((ri,j)=>{const st=B.state.sides.p1.team[j];st.hp=Math.min(st.maxHp,RUN.hp[ri].hp);for(const k in opt.boost||{})st.persist[k]=(st.persist[k]||0)+1;});
     if(opt.weather&&["rain","sun","snow","sand"].includes(opt.weather)&&!B.state.domain?.blockWeather?.includes(opt.weather))B.state.weather={kind:opt.weather,turns:8};
     B.teams=B.state.teams;B.names={p1:me.name,p2:B.state.sides.p2.name};B.started=true;
