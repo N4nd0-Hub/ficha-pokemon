@@ -27,7 +27,7 @@
       if(on)return {ok:false,r:"falha",dados:[],vale:100};const {p,dif="normal",por="",uso="",corre=0}=o,bonus=[...(o.bonus||[])];W()?.stop();
       const attr=R.acha(c.trainer(),p)?.attribute||R.P[p].a,leve=lite(),box=document.createElement("div");box.className="pts8";box.setAttribute("role","dialog");box.setAttribute("aria-label",`Teste de ${R.P[p].n}`);box.tabIndex=-1;
       (W()?.el?.isConnected&&!c.root.hidden?W().el:document.body).append(box);on=box;
-      const D=window.hhDado?.cria({lite:leve});let q=conta(p,{dif,bonus,corre}),r=null,gasto=0;
+      const D=window.hhDadoTeste?.cria({lite:leve});let q=conta(p,{dif,bonus,corre}),r=null,gasto=0;
       const ouve={};const tecla=e=>{const z=["z","Z"," ","Enter","e","E"].includes(e.key);if(z&&document.activeElement?.closest?.(".pts8 button")&&e.key!=="z"&&e.key!=="Z")return;if(z||["Escape","x","X"].includes(e.key)){e.preventDefault();e.stopPropagation();if(!e.repeat)ouve.f?.();}else if(/^Arrow|^[wasdcm]$/i.test(e.key)){e.preventDefault();e.stopPropagation();if(/^Arrow(Left|Right)/.test(e.key)){const L=[...box.querySelectorAll("button:not(:disabled)")],i=L.indexOf(document.activeElement);L[(i+(e.key==="ArrowRight"?1:-1)+L.length)%L.length]?.focus();}}};
       window.addEventListener("keydown",tecla,true);for(const t of ["pointerdown","pointerup","click"])box.addEventListener(t,e=>e.stopPropagation());
       const sinal=(n,v)=>`<span>${esc(n)}</span><b class="${v<0?"n":""}">${v>0?"+":"−"}${Math.abs(v)}</b>`;

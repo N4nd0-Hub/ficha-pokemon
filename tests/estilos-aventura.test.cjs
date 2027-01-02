@@ -10,3 +10,8 @@ test("regras soltas da Aventura sempre começam por uma tela dela",()=>{
   const css=fs.readFileSync("styles/aventura-v8.css","utf8").replace(/\/\*[\s\S]*?\*\//g,"").replace(/@keyframes[^{]+\{(?:[^{}]*\{[^}]*\})*\s*\}/g,"");
   for(const m of css.matchAll(/(?:^|[}{])\s*([^{}@]+)\{/g))for(const s of m[1].split(/,(?![^(]*\))/))assert.match(s.trim(),/(\.w8|\.pts8|\.eqc8|\.acp8|\.xp8|\.expd|\.ok |\.mal |\.rola |\.fim |html\.hh-lite)/,s.trim());
 });
+test("cada módulo global (window.hh…) nasce num arquivo só: o dado dos testes já apagou o dado do combate",()=>{
+  const M={},pode=new Set(["hhFrostSemente"]);for(const f of fs.readdirSync("scripts").filter(f=>f.endsWith(".js")))for(const m of fs.readFileSync("scripts/"+f,"utf8").matchAll(/\b(?:window|root|globalThis)\.(hh[A-Z]\w*)\s*=(?![=>])/g))(M[m[1]]=M[m[1]]||new Set()).add(f);
+  for(const k in M)if(!pode.has(k))assert.equal(M[k].size,1,`${k}: ${[...M[k]].join(", ")}`);
+});
+test("o dado do combate e o dos testes convivem",()=>{const w={};for(const f of ["dado-acerto-v8.js","dado-v8.js"])new Function("window","document",fs.readFileSync("scripts/"+f,"utf8"))(w,{});assert.equal(typeof w.hhDado.play,"function");assert.equal(typeof w.hhDadoTeste.cria,"function");});

@@ -31,7 +31,7 @@
     if(num!=null&&mz>.86){const s=String(num),e=s.length>2?1:2,w=s.length*6*e-e,f=T[melhor].map(i=>S[i]),X=Math.round((f[0][0]+f[1][0]+f[2][0])/3-w/2),Y=Math.round((f[0][1]+f[1][1]+f[2][1])/3-3.5*e)+1,px=[];[...s].forEach((c,j)=>{const M=N[+c];for(let y=0;y<7;y++)for(let x=0;x<5;x++)if(M[y*5+x]==="1")for(let q=0;q<e*e;q++)px.push([X+(j*6+x)*e+q%e,Y+y*e+(q/e|0)]);});for(const [x,y] of px){bota(x+1,y+1,C[0]);}for(const [x,y] of px)bota(x,y,[255,246,214]);}
     g.putImageData(im,0,0);
   }
-  window.hhDado={W,H,pinta,cria({lite}={}){
+  window.hhDadoTeste={W,H,pinta,cria({lite}={}){
     const L=[];let vivo=1;
     const novo=i=>{
       const cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");let m=mul(eixo([0,1,0],i*.7),POSTO[(i*7)%20]),pal="base",num=null,solto=1,t0=performance.now();
