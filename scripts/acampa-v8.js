@@ -46,7 +46,7 @@
     }
     /* a noite passa: escurece, o fogo baixa, amanhece */
     async function dorme(a){
-      const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],t=TIPO[a.k]||TIPO.none,n=document.createElement("div");n.className="ac8";n.innerHTML="<canvas width='240' height='150'></canvas>";ui.busy=true;W().gesto("soneca");await wait(lite()?100:500);W().el.append(n);sfx("heal");
+      const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],t=TIPO[a.k]||TIPO.none,n=document.createElement("div");n.className="acp8";n.innerHTML="<canvas width='240' height='150'></canvas>";ui.busy=true;W().gesto("soneca");await wait(lite()?100:500);W().el.append(n);sfx("heal");
       const g=n.firstChild.getContext("2d"),E=Array.from({length:70},(_,i)=>[(i*67+13)%240,(i*41+7)%110,i%5]),t0=performance.now(),D=lite()?700:2900;
       await new Promise(ok=>{const q=()=>{const k=Math.min(1,(performance.now()-t0)/D);g.clearRect(0,0,240,150);const C=["#0a0820","#141038","#241a50","#4a2c62","#8c4a64","#e08c5c"],s=Math.max(0,(k-.66)/.34);for(let y=0;y<150;y+=2){const b=y/150*2.2+s*3.4;g.fillStyle=C[Math.max(0,Math.min(5,Math.floor(b)))];g.fillRect(0,y,240,2);const f=b-Math.floor(b),n=Math.min(5,Math.floor(b)+1);g.fillStyle=C[n];for(let x=0;x<240;x+=2)if((BAY[(y/2&3)*4+(x/2&3)]+.5)/16<f)g.fillRect(x,y,2,2);}
         g.fillStyle="#fff";for(const [x,y,z] of E)if(s<.5&&(z||Math.floor(k*20+x)%3))g.fillRect((x+k*22)%240|0,y,z>3?2:1,z>3?2:1);const X=20+k*200,Y=90-Math.sin(k*Math.PI)*66;for(let j=-8;j<=8;j++){const w=Math.round(Math.sqrt(64-j*j));g.fillStyle=s>.3?"#ffd86a":"#f4f0d8";g.fillRect(X-w|0,Y+j|0,w*2,1);}if(s<=.3){g.fillStyle="#d8d0b0";for(const [i,j,r] of [[-3,-2,2],[2,3,2],[3,-4,1]])g.fillRect(X+i|0,Y+j|0,r,r);}
