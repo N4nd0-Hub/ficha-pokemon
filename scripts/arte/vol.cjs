@@ -40,7 +40,7 @@ class Vol{
     /* mapa de sombra: a cena vista pela luz */
     const A=nor(cruz([0,0,1],LUZ)),B=cruz(LUZ,A),sw=1500,sh=1500,SD=this.raster(A,B,LUZ,sw,sh,750,750,(i,f,u,v)=>f.tex(u,v)?1:0,0);
     const Zz=this.z,D=this.raster([Zz,0,0],[0,k*Zz,-Zz],[0,1,k],w,h,this.ox,this.oy,(i,f,u,v)=>{const q=f.tex(u,v);if(!q)return 0;t.m[i]=q[0];t.s[i]=lim(Math.round(q[1]),0,6);let m=f.nf?f.nf(u,v):f.n;if(f.dupla&&dot(m,[0,1,k])<0)m=esc(m,-1);for(let j=0;j<3;j++){N[i*3+j]=m[j];P[i*3+j]=f.O[j]+f.U[j]*u+f.V[j]*v;}},1);
-    const LU=new Set([M.janela_luz,M.azul_gelo,M.ambar,M.brasa]),S2=new Uint8Array(n);
+    const LU=new Set([M.janela_luz,M.azul_gelo,M.ambar,M.brasa,...(this.acesos||[])]),S2=new Uint8Array(n);
     for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!t.m[i])continue;if(LU.has(t.m[i])){S2[i]=t.s[i];continue;}const m=[N[i*3],N[i*3+1],N[i*3+2]],p=[P[i*3],P[i*3+1],P[i*3+2]],l=dot(m,LUZ)+(pont(x,y)-.5)*.07;let e=l>.86?-1:l>.56?0:l>.24?1:l>-.12?2:3;
       if(l>-.05){const a=dot(p,A)+750|0,b=dot(p,B)+750|0,dd=dot(p,LUZ);let c=0;for(const [q,r] of [[0,0],[1,0],[0,1],[-1,0],[0,-1]])if(SD[(b+r)*sw+a+q]>dd+5)c++;if(c>=3)e=Math.max(e+1,2);}S2[i]=lim(t.s[i]+e,0,6);}
     /* contorno: silhueta escura, degrau de profundidade e quina acesa */

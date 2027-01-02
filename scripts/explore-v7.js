@@ -1410,7 +1410,7 @@
   /* treinadores, Pokéstops, raids e a Equipe Balance (explore-life-v8.js) */
   const LCTX={maxHp,ui,X,wst,save,render,renderAll:()=>renderAll(),trainer,team,teamState,teamAvg,region,regions:REGIONS,area,exp,cond,known,mayGo,goTo,goRegion,gm,hpNow,setHp,paintHp,giveItem,takeOne,giftable,rollLoot,itemName,showGot,openCapture,log,toast,sfx,cover,reveal,endExpedition,spotLeft,spotUse,fmtTime,esc,chip,TS,okLook,myLook,myName,body,root,temBola:()=>balls().length>0,scene:()=>sceneOf({}),blocked:()=>HOOKS.blocked(),
     /* encontro com um Pokémon já escolhido, e encontro raro (rastro) */
-    async encontra(foe,tile="grass"){ui.busy=true;sfx("encounter");await cover(FXK[tile]||"grass");ui.busy=false;foe.terrain=tile;window.hhPorydex?.viu(foe);ui.ev={kind:"poke",foe,round:1,tile};render();await reveal();},raro:(k="grass")=>encounter({k},{nest:true}),
+    async encontra(foe,tile="grass"){ui.busy=true;sfx("encounter");await cover(FXK[tile]||"grass");ui.busy=false;foe.terrain=tile;window.hhPorydex?.viu(foe);ui.ev={kind:"poke",foe,round:1,tile};render();await reveal();},raro:(k="grass")=>encounter({k},{nest:true}),bal:()=>BAL,exped:()=>EXPD,
     fato:e=>{try{MIS?.ev(e);CID?.ev(e);FR?.ev(e);EXPD?.ev(e);}catch(err){console.error(err);}}};
   const LIFE=window.hhExploreLife?.(LCTX)||null,COL=LIFE&&window.hhColiseu?.({...LCTX,fight:LIFE.fight})||null;PEER.duel=(p,o)=>COL?.peer(p,o);
   /* Ginásios (ginasio-v8.js) */
@@ -1429,7 +1429,7 @@
   const VIAG=window.hhViagem?.({...LCTX,known:r=>known(r)&&(!FR?.preso()||r==="frostrine"),knows,maps:MAPS,mapOf,order:ORDER,px,keepPos})||null;PEER.viaj=(p,o)=>VIAG?.peer(p,o);
   PEER.raid=(p,o)=>LIFE?.peer(p,o);PEER.rob=(p,o)=>LIFE?.robbed(p,o);PEER.help=(p,o)=>LIFE?.help(p,o);
   /* perícias da ficha no mundo (pericias-v8.js), missões de campo (exped-v8.js) e testes no caminho (trilha-v8.js) */
-  const PER=window.hhPericias?.(LCTX)||null,EXPD=PER&&LIFE&&window.hhExped?.({...LCTX,life:LIFE,per:PER})||null,TRI=PER&&LIFE&&window.hhTrilha?.({...LCTX,life:LIFE,per:PER})||null;PEER.pt=(p,o)=>PER?.peer(p,o);
+  const PER=window.hhPericias?.(LCTX)||null,EXPD=PER&&LIFE&&window.hhExped?.({...LCTX,life:LIFE,per:PER})||null,TRI=PER&&LIFE&&window.hhTrilha?.({...LCTX,life:LIFE,per:PER})||null;PEER.pt=(p,o)=>PER?.peer(p,o);const BAL=EXPD&&window.hhBalanca?.({...LCTX,life:LIFE,per:PER})||null;PEER.bal=(p,o)=>BAL?.peer(p,o);
   /* acampamento no mapa (acampa-v8.js) */
   const ACA=PER&&window.hhAcampa?.({...LCTX,per:PER,dexOf,dorme:o=>sleep("",o),descansoEm:()=>coolLeft("restAt")})||null;PEER.ac=(p,o)=>ACA?.peer(p,o);
   const HOOKS={
@@ -1437,7 +1437,7 @@
     open:()=>ui.view==="world"&&(!root.hidden||!!ui.fighting),fighting:()=>!!ui.fighting,life:()=>Math.round(100*hpNow()/maxHp()),
     surfer:()=>knows("surf"),used:(m,t,x,y)=>LIFE?.used(m,t)??spotLeft(t,m,x,y)>0,mayGo,
     vistaCaiu(){toast("O mapa estava pesado aqui e voltou para a vista 2D.");render();},
-    people:m=>EXPD?.campo(m)?[]:[...(LIFE?.people(m)||[]),...(MIS?.people(m)||[]),...(CID?.people(m)||[]),...(EXPD?.people(m)||[])],talk:n=>!!EXPD?.talk(n)||!!MIS?.talk(n)||!!CID?.talk(n)||!!GIN?.talk(n)||!!CC?.talk(n)||!!COL?.talk(n)||!!LIFE?.talk(n),veloz:()=>!!window.hhEquip?.tem("runningshoes"),flat:(q,m)=>EXPD?.flat(q,m),pick:(m,x,y)=>EXPD?.pega(m,x,y)||ACA?.pega(m,x,y)||TRI?.pega(m,x,y)||null,agachou:()=>EXPD?.hud(),tick:(dt,m)=>{EXPD?.tick(dt,m);if(EXPD?.campo(m)){EVO?.tick(dt);return;}LIFE?.tick(dt,m);MIS?.tick(dt,m);CID?.tick(dt,m);FR?.tick(dt,m);EVO?.tick(dt);},barra:(m,w)=>!!FR?.barra(m,w),use:(m,x,y,a)=>!!EXPD?.use(m,x,y,a)||!EXPD?.campo(m)&&!!MIS?.use(m,x,y)||!!CID?.use(m,x,y,a)||!!FR?.use(m,x,y,a)||!!ACA?.use(m,x,y,a)||!!TRI?.use(m,x,y,a),hint:(m,x,y,a)=>EXPD?.hint(m,x,y,a)||!EXPD?.campo(m)&&MIS?.hint(m,x,y)||ACA?.hint(m,x,y)||TRI?.hint(m,x,y,a)||CID?.hint(m,x,y,a)||FR?.hint(m,x,y,a)||LIFE?.hint(a)||COL?.hint(a)||CC?.hint(a)||PORY?.hint(a)||"",ents:(E,q,m)=>{EXPD?.ents(E,q,m);if(EXPD?.campo(m)){PORY?.ents(E,q,m);return;}TRI?.ents(E,q,m);ACA?.ents(E,q,m);LIFE?.ents(E,q,m);GIN?.ents(E,q,m);MIS?.ents(E,q,m);CID?.ents(E,q,m);FR?.ents(E,q,m);PORY?.ents(E,q,m);},
+    people:m=>EXPD?.campo(m)?[]:[...(LIFE?.people(m)||[]),...(MIS?.people(m)||[]),...(CID?.people(m)||[]),...(EXPD?.people(m)||[])],talk:n=>!!EXPD?.talk(n)||!!MIS?.talk(n)||!!CID?.talk(n)||!!GIN?.talk(n)||!!CC?.talk(n)||!!COL?.talk(n)||!!LIFE?.talk(n),veloz:()=>!!window.hhEquip?.tem("runningshoes"),flat:(q,m)=>EXPD?.flat(q,m),pick:(m,x,y)=>BAL?.pega(m,x,y)||EXPD?.pega(m,x,y)||ACA?.pega(m,x,y)||TRI?.pega(m,x,y)||null,agachou:()=>EXPD?.hud(),tick:(dt,m)=>{EXPD?.tick(dt,m);if(EXPD?.campo(m)){EVO?.tick(dt);return;}LIFE?.tick(dt,m);MIS?.tick(dt,m);CID?.tick(dt,m);FR?.tick(dt,m);EVO?.tick(dt);},barra:(m,w)=>!!FR?.barra(m,w),use:(m,x,y,a)=>!!BAL?.use(m,x,y)||!!EXPD?.use(m,x,y,a)||!EXPD?.campo(m)&&!!MIS?.use(m,x,y)||!!CID?.use(m,x,y,a)||!!FR?.use(m,x,y,a)||!!ACA?.use(m,x,y,a)||!!TRI?.use(m,x,y,a),hint:(m,x,y,a)=>BAL?.hint(m,x,y)||EXPD?.hint(m,x,y,a)||!EXPD?.campo(m)&&MIS?.hint(m,x,y)||ACA?.hint(m,x,y)||TRI?.hint(m,x,y,a)||CID?.hint(m,x,y,a)||FR?.hint(m,x,y,a)||LIFE?.hint(a)||COL?.hint(a)||CC?.hint(a)||PORY?.hint(a)||"",ents:(E,q,m)=>{BAL?.ents(E,q,m);EXPD?.ents(E,q,m);if(EXPD?.campo(m)){PORY?.ents(E,q,m);return;}TRI?.ents(E,q,m);ACA?.ents(E,q,m);LIFE?.ents(E,q,m);GIN?.ents(E,q,m);MIS?.ents(E,q,m);CID?.ents(E,q,m);FR?.ents(E,q,m);PORY?.ents(E,q,m);},
     lost(o){toast(o?`Você perdeu ${o.name} de vista.`:"");},
     /* perto da água: pescar, surfar e mergulhar */
     water(m,{surf,dive:dv,fish}){
@@ -1488,7 +1488,7 @@
       const IU=window.hhItensUso;if(IU?.mel()||since>3&&Math.random()<(IU?IU.chance(surf?.05:.11,IU.efeitos(),team()[0]):surf?.05:.11)){since=0;W8().stop();encounter({k:tall});W8().alert(.9);return "stop";}
       if(!surf&&since>2&&Math.random()<.006+h*.0008){W8().stop();hazard({k:tall});return "stop";}
     },
-    canStep(m,to){if(EXPD&&!EXPD.passa(m,to)||ACA&&!ACA.passa(m,to)||TRI&&!TRI.passa(m,to))return false;if(EXPD?.campo(m))return true;if(!m.tall[to.y*m.w+to.x])return true;if(hpNow()>=1)return true;if(!HOOKS.tired||Date.now()-HOOKS.tired>4000){HOOKS.tired=Date.now();toast(`Você está exausto. Descanse antes de entrar no mato (cheia em ${fmtTime(fullIn())}).`);}return false;},
+    canStep(m,to){if(BAL&&!BAL.passa(m,to)||EXPD&&!EXPD.passa(m,to)||ACA&&!ACA.passa(m,to)||TRI&&!TRI.passa(m,to))return false;if(EXPD?.campo(m))return true;if(!m.tall[to.y*m.w+to.x])return true;if(hpNow()>=1)return true;if(!HOOKS.tired||Date.now()-HOOKS.tired>4000){HOOKS.tired=Date.now();toast(`Você está exausto. Descanse antes de entrar no mato (cheia em ${fmtTime(fullIn())}).`);}return false;},
     async act(t,m,x,y){
       if(t==="pory"){PORY?.station();return;}
       if(t==="stop"){LIFE?.stop(m,m.acts.get(y*m.w+x).x,m.acts.get(y*m.w+x).y);return;}
@@ -1517,7 +1517,7 @@
     onMini(){},aviso:t=>toast(t),
     /* marcador do jogador e pontos que aparecem no mapa da área */
     marcador:()=>wst().marca||null,marca(v){const w=wst();if(v)w.marca=v;else delete w.marca;save();},
-    noMapa:m=>[...(EXPD?.noMapa(m)||[]),...(ACA?.noMapa(m)||[]),...(MIS?.noMapa?.(m)||[])],onPeers(L,o,nw){paintWorld();paintGroup();if(o)setTimeout(joinedPeer,300);if(o&&HOOKS.open())W8().call(nw?`<b>${esc(o.name)}</b> está em ${esc(placeName(o))}`:`<b>${esc(o.name)}</b> foi para ${esc(placeName(o))}`,"",null,3800);}
+    noMapa:m=>[...(BAL?.noMapa(m)||[]),...(EXPD?.campo(m)&&m.bal?[]:EXPD?.noMapa(m)||[]),...(ACA?.noMapa(m)||[]),...(MIS?.noMapa?.(m)||[])],onPeers(L,o,nw){paintWorld();paintGroup();if(o)setTimeout(joinedPeer,300);if(o&&HOOKS.open())W8().call(nw?`<b>${esc(o.name)}</b> está em ${esc(placeName(o))}`:`<b>${esc(o.name)}</b> foi para ${esc(placeName(o))}`,"",null,3800);}
   };
   document.addEventListener("click",()=>{if(ui.view==="world"&&!root.hidden)setTimeout(()=>{if(!HOOKS.blocked()&&!document.activeElement?.matches?.("input,textarea,select,[data-o]"))W8()?.focus();},30);});
   function worldInfo(){

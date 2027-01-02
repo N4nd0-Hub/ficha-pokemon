@@ -81,7 +81,7 @@
         {id:"brasas",de:"vulco",n:"Fogo que obedece",e:3,vence:{n:5,tipo:"Fire"},tx:["Os Pokémon Fire da encosta não me deixam colher carvão.","Cinco vitórias e eles lembram quem manda. Você, pelo jeito."],on:"5 vitórias contra Pokémon selvagens do tipo Fire.",fim:["Carvão para o mês. Tome, sobrou uma pedra bonita."],p:{g:3600,i:[["fire-stone",1]],e:3}},
         {id:"pega",de:"brasa",n:"O chão é lava",e:3,pega:3,tx:["O chão é lava! …Não, ali é lava mesmo, volta!"],on:"Encoste nas crianças que correm pela cidade.",fim:["Ninguém queimou o pé. Recorde!"],p:{g:1200,i:[["rare-candy",1]],e:2}}]},
     neoastra:{n:"Neo Astra",de:"vega",chefe:"Diretora Vega",tipo:["Electric","Steel","Psychic"],
-      g:[["vega","Diretora Vega","cientista",["Reunião às 9h, às 9h02 e às 9h04."]],["orbit","Orbit","motoqueiro",["Meu carro voa. A multa também."]],["nyx","Nyx","punk",["O neon da rua 3 está desafinado."]],["atlas","Atlas","balancax",["Subi os 214 andares. O elevador estava ótimo. Eu é que não quis."]]],
+      g:[["vega","Diretora Vega","cientista",["Reunião às 9h, às 9h02 e às 9h04."]],["orbit","Orbit","motoqueiro",["Meu carro voa. A multa também."]],["nyx","Nyx","punk",["O neon da rua 3 está desafinado."]],["atlas","Atlas","veterano",["Subi os 214 andares. O elevador estava ótimo. Eu é que não quis."]]],
       k:[["bit","Bit","menino"],["pixel","Pixel","ark_zoe"],["tera","Tera","ark_kira"]],
       m:[
         {id:"cracha",de:"vega",n:"Crachá provisório",e:0,fala:["orbit","nyx","atlas"],tx:["Para liberar seu crachá, três moradores precisam confirmar que você existe.","Orbit, Nyx e Atlas. Leve um sorriso para a foto."],on:"Orbit, Nyx e Atlas, pelas avenidas de Neo Astra.",fim:["Confirmado: você existe. A foto ficou borrada."],p:{g:3000,i:[["magnet",1]],e:2}},

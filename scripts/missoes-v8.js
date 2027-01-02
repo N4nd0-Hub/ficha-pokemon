@@ -177,7 +177,7 @@
       if(ui.tela==="edit"){guarda();const q0=R.limpa(d),F=R.falta(q0),cheio=[!!d.npc.id&&!!d.em,!R.etapas(q0).some(o=>R.faltaE(o).length),!!d.t&&!!d.fala,!!(Number(d.pm)||d.pi.some(i=>i.s))];
         m.innerHTML=`<nav>${PAS.map(([t,i],j)=>`<button type="button" data-ms="passo" data-v="${j}" aria-pressed="${ui.p===j}" class="${cheio[j]?"ch":""}">${P(i,1.5)}<span>${t}</span></button>`).join("")}</nav><section class="tn8-in">${passo()}</section><aside>${previa()}</aside>`;
         f.innerHTML=`<p>${faltam(F)}</p><button type="button" data-ms="sair">Voltar</button>${ui.p<3?`<button type="button" data-ms="passo" data-v="${ui.p+1}">Próximo</button>`:""}<button type="button" class="ok" data-ms="publica" ${F.length?"disabled":""}>Pendurar no quadro</button>`;
-      }else if(ui.tela==="modelos"){m.innerHTML=modelos();f.innerHTML=`<button type="button" data-ms="sair">Voltar</button>`;}else{m.innerHTML=lista();f.innerHTML=mestre()?`<button type="button" class="ok" data-ms="nova" ${todas().length>=R.MAX?"disabled":""}>Criar missão</button>`:"";}
+      }else if(ui.tela==="modelos"){m.innerHTML=modelos();f.innerHTML=`<button type="button" data-ms="sair">Voltar</button>`;}else{m.innerHTML=lista();f.innerHTML=(c.bal?.()?`<button type="button" data-ms="bal">Equipe Balance</button>`:"")+(mestre()?`<button type="button" class="ok" data-ms="nova" ${todas().length>=R.MAX?"disabled":""}>Criar missão</button>`:"");}
       f.hidden=!f.innerHTML;m.scrollTop=ui.sobe?0:y;ui.sobe=0;const g=m.querySelector(".gt");if(g)g.scrollTop=ge;
     }
     const poe=(cam,v)=>{const K=cam.split(".");let o=d;for(const k of K.slice(0,-1))o=o[k]=o[k]||{};o[K[K.length-1]]=v;},pega=cam=>cam.split(".").reduce((o,k)=>o?.[k],d);
@@ -202,7 +202,7 @@
     function ensaia(){if(c.ui.view!=="world"||!W()?.pos){toast("Entre no mapa da Aventura para ver a conversa.");return;}const m=R.limpa(d),F=[[m.npc.nome,m.fala||"…"],...R.etapas(m).filter(o=>o.fala).map(o=>[comGente(o)?o.npc?.nome:"",o.fala]),[m.npc.nome,m.fim||"Muito obrigado! Isto é para você."]],g=ui;box.remove();box=null;const go=()=>{const f=F.shift();if(!f){ui=g;abre();return;}W().say(f[0]||"",R.paginas(f[1]),()=>setTimeout(go,60));};go();}
     async function clica(e){
       const b=e.target.closest("[data-ms]");if(!b||b.disabled)return;const a=b.dataset.ms,v=b.dataset.v,k=b.dataset.c,m=todas().find(q=>q.id===v);
-      if(a==="x"){if(ui.tela!=="lista"){volta();return;}return fecha();}if(a==="sair")return volta();
+      if(a==="x"){if(ui.tela!=="lista"){volta();return;}return fecha();}if(a==="sair")return volta();if(a==="bal"){fecha();c.bal().abre();return;}
       if(a==="nova"){ui={tela:"modelos",sobe:1,f:ui.f};return pinta();}if(a==="filtra"){ui.f=v;return pinta();}
       if(a==="modelo")return edita(nova(JSON.parse(JSON.stringify(MO.MOD.find(q=>q[0]===v)?.[3]||[{k:"falar"}]))),false);if(a==="surpresa"){sfx("level");return surpresa();}
       if(a==="retoma"){const r=leR();if(r)edita(r.d,r.velha&&todas().some(q=>q.id===r.d.id));return;}if(a==="joga"){d=null;guarda();return pinta();}if(a==="vai"&&m?.em)return vai(m.em);

@@ -16,7 +16,7 @@
     const bkey=tr=>tr.bal?`${day()}.${hour()}`:String(day()),beaten=n=>st().beat[n.tr.key]===bkey(n.tr);
 
     /* ---------- quem está no mapa ---------- */
-    function people(m){const b=st().beat;for(const k in b)if(!String(b[k]).startsWith(String(day())))delete b[k];return L.people(m,{day:day(),hour:hour(),night:tk()==="night",types:typesOf(m)}).filter(n=>!(n.tr.bal&&beaten(n)));}
+    function people(m){const b=st().beat;for(const k in b)if(!String(b[k]).startsWith(String(day())))delete b[k];return L.people(m,{day:day(),hour:hour(),night:tk()==="night",types:typesOf(m),bp:c.bal?.()?.presenca(m)??null}).filter(n=>!(n.tr.bal&&beaten(n)));}
     async function makeFoes(tr,n=tr.n){
       const S=window.hhArenaSurvival,r=c.region();if(!S?.makeWild)return [];
       const one=async i=>{const level=clamp(c.teamAvg()+R(-3,0)+tr.hard+(i===n-1?1:0),r.lv[0],r.lv[1]+tr.hard);for(let k=0;k<2;k++)try{const f=await S.makeWild({types:tr.types,level,bstCap:r.bst+tr.hard*12,bonus:Math.round((level-r.lv[0])*1.5)+tr.hard*2,prefer:tr.types[0]});if(f)return f;}catch(e){}return null;};
@@ -51,13 +51,13 @@
     const foesOf=tr=>makeFoes(tr,Math.min(tr.n,alive()+1));
     function talk(n){
       if(!n.tr)return false;
-      if(beaten(n)||!alive()){W().say(n.tr.name,[beaten(n)?n.tr.after:n.tr.bal?"Cai fora. Você não tem nada que preste.":"Seu time precisa descansar. Volte depois!"]);return true;}
+      if(beaten(n)||!alive()){W().say(n.tr.name,[beaten(n)?n.tr.after:n.tr.bal?"Seu time já está no chão. Não há o que recolher.":"Seu time precisa descansar. Volte depois!"]);return true;}
       if(n.tmp)return true;n.foes=foesOf(n.tr);n.home=[n.x,n.y];W().say(n.tr.name,[n.tr.say],()=>duel(n));return true;
     }
     async function duel(n,crew=[n]){
       const tr=n.tr;ui.busy=true;const foes=await (n.foes||foesOf(tr));n.foes=null;ui.busy=false;
       if(!foes.length){grace=6;W().say(tr.name,["Deixa para depois. (Sem conexão com a PokéAPI.)"],()=>home(n));return;}
-      await fight({foe:foes[0],foes,trainer:tr.name,art:crew.map(q=>W().npcArt(q.id)).filter(Boolean)},"versus",res=>after(n,crew,foes,res));
+      await fight({foe:foes[0],foes,trainer:tr.name,look:tr.bal?n.id:"",art:crew.map(q=>W().npcArt(q.id)).filter(Boolean)},"versus",res=>after(n,crew,foes,res));
     }
     function home(n){if(n.tmp||!n.home)return;const p=[],[x,y]=n.home;for(let a=n.x,b=n.y;(a!==x||b!==y)&&p.length<8;){if(a!==x)a+=Math.sign(x-a);else b+=Math.sign(y-b);p.push([a,b]);}W().march(n,p,()=>{n.dir=n.hd||n.dir;});}
     function after(n,crew,foes,res){
@@ -66,8 +66,8 @@
         st().beat[tr.key]=bkey(tr);c.fato?.({k:"treinador"});const win=Math.round(lv*20*foes.length*(tr.hard?1.5:1)*(window.hhFood?.has("ouro")?1.5:1)/10)*10*(window.hhItensUso?.dinheiro(1,c.team())||1);money(win);
         lines.push(tr.win,`Você ganhou ${br(win)}${gains(res)?`. ${gains(res)}`:""}.`);
         let got=null;if(Math.random()<(bal||tr.hard?.6:.25)){const l=c.rollLoot(tr.hard?"chest":"wild",tr.types);if(l.slug){c.giveItem(l.slug,l.n);got={...l,name:c.itemName(l.slug)};lines.push(`${tr.name} deixou ${got.name} ×${l.n} com você.`);}}
-        if(bal){const w=st();w.bal=Number(w.bal||0)+1;if(tr.bal===2)w.balX=w.bal;const s=w.stolen;if(s&&(s.money||Object.keys(s.items||{}).length)){if(s.money)money(s.money);for(const k in s.items)c.giveItem(k,s.items[k]);lines.push(`Você recuperou o que a Balance tinha levado: ${lootText(s)}.`);delete w.stolen;}}
-        c.log(`Você venceu ${tr.name}: ${br(win)}.`,"good");refresh();c.render();
+        if(bal&&foes.length)lines.push(`A Dark Ball de ${foes[foes.length-1].name} se parte. Ele olha em volta, como quem acorda, e vai embora livre.`);if(bal){const w=st();w.bal=Number(w.bal||0)+1;if(tr.bal===2)w.balX=w.bal;const s=w.stolen;if(s&&(s.money||Object.keys(s.items||{}).length)){if(s.money)money(s.money);for(const k in s.items)c.giveItem(k,s.items[k]);lines.push(`Você recuperou o que a Balance tinha levado: ${lootText(s)}.`);delete w.stolen;}}
+        c.log(`Você venceu ${tr.name}: ${br(win)}.`,"good");if(bal){const P=c.bal?.()?.pegou(W().cur);if(P?.length)lines.push(...P);}refresh();c.render();
         W().say(tr.name,lines,()=>{if(bal)away(crew);else home(n);});return;
       }
       c.setHp(c.hpNow()-6);let msg;
@@ -93,29 +93,28 @@
       const w=st(),p=W().pos,busy=(x,y)=>W().people().some(n=>n.x===x&&n.y===y)||!!m.acts.get(y*m.w+x),night=tk()==="night";
       const boss=Math.random()<(night?.12:.05)||Number(w.bal||0)-Number(w.balX||0)>=5,A=L.ambush(m,p.x,p.y,boss?3:R(2,3),busy);if(!A.length)return false;
       w.robAt=Date.now();save();robbing=true;helps.clear();ui.busy=true;W().stop();
-      const crew=A.map((a,i)=>{const id=boss&&!i?"balancax":i%2?"balancaf":"balancam",[x,y]=a.path[0];return Object.assign(W().spawn({id,x,y,face:"down",em:"bal",say:["…"],tr:L.grunt(id,k=>k==="n"?1:Math.random(),"rob")}),{way:a.path.slice(1)});});
+      const crew=A.map((a,i)=>{const id=boss&&!i?(a.path[0][0]+a.path[0][1])%2?"balancac":"balancax":i%2?"balancaf":"balancam",[x,y]=a.path[0];return Object.assign(W().spawn({id,x,y,face:"down",em:"bal",say:["…"],tr:L.grunt(id,k=>k==="n"?1:Math.random(),"rob")}),{way:a.path.slice(1)});});
       const lead=crew[0],near=W().near(14),n=Math.max(2,(boss?4:crew.length+1)-Math.min(2,near.length));lead.tr={...lead.tr,n:Math.min(n,alive()+1)};lead.foes=makeFoes(lead.tr);
       W().alert(1.2);sfx("encounter");banner();W().tell("rob",{m:m.id});await wait(900);
       await Promise.all(crew.map(q=>new Promise(r=>W().march(q,q.way,()=>{const v=W().pos;q.dir=Math.abs(v.x-q.x)>Math.abs(v.y-q.y)?(v.x>q.x?"right":"left"):(v.y>q.y?"down":"up");r();},1))));
       crew.forEach(q=>q.em="");W().face(FACE[lead.dir]);ui.busy=false;
-      const ask=clamp(Math.round(cash()*.06/50)*50,0,2000),run=clamp(25+Math.round(c.body()/2),30,80);
-      W().say(lead.tr.name,[lead.tr.say,ask?`São ${br(ask)}. Ou a gente resolve do outro jeito.`:"Sem dinheiro? Então a gente leva outra coisa."],async v=>{
+      const run=clamp(25+Math.round(c.body()/2),30,80);
+      W().say(lead.tr.name,[lead.tr.say,"Ninguém vai ouvir você daqui."],async v=>{
         const end=()=>{robbing=false;};
-        if(v==="pay"){money(-ask);refresh();c.render();W().say(lead.tr.name,[pick(L.BSAY.l)],()=>{grace=5;away(crew);end();});return;}
         if(v==="run"&&Math.random()*100<run){ui.busy=true;sfx("select");await c.cover("tech");crew.forEach(q=>W().despawn(q));ui.busy=false;grace=8;await c.reveal();end();W().say("",["Você escapou pelo meio deles!"]);return;}
         const go=()=>{for(const k of helps)if(lead.tr.n>1)lead.tr.n--;lead.foes=lead.foes.then(f=>f.slice(0,Math.max(1,lead.tr.n)));duel(lead,crew).then(()=>{});end();};
-        if(v==="run")W().say(lead.tr.name,["Aonde você pensa que vai?"],go);else go();
-      },[["fight","Lutar"],...(ask?[["pay",`Entregar ${br(ask)}`]]:[]),["run",`Fugir (${run}%)`]]);
+        if(v==="run")W().say(lead.tr.name,["Fechem o círculo."],go);else go();
+      },[["fight","Lutar"],["run",`Fugir (${run}%)`]]);
       return true;
     }
-    function banner(){const u=W().art("ic_balanca"),d=document.createElement("div");d.className="w8-bal";d.innerHTML=`${u?`<img src="${u}" alt="">`:""}<b>Pokéassalto!</b><span>Equipe Balance</span>`;W().el.append(d);setTimeout(()=>d.remove(),1900);}
+    function banner(){const u=W().art("ic_balanca"),d=document.createElement("div");d.className="w8-bal";d.innerHTML=`${u?`<img src="${u}" alt="">`:""}<b>Emboscada</b><span>Equipe Balance</span>`;W().el.append(d);setTimeout(()=>d.remove(),1900);}
 
     /* ---------- a cada passo e a cada instante ---------- */
     function onStep(m,surf){
       steps++;if(grace>0)grace--;if(surf||!m.area)return;
       if(look(m))return "stop";
       if(!m.bals?.length||steps<25||grace||!free()||!alive())return;const T=tk(),w=st();
-      if(Date.now()-Number(w.robAt||0)<(T==="night"?6:12)*6e4)return;
+      if(c.bal?.()?.livre(m.region)||Date.now()-Number(w.robAt||0)<(T==="night"?15:30)*6e4)return;
       if(Math.random()<L.robOdds(T)){steps=0;rob(m);return "stop";}
     }
     function tick(dt,m){if((chk+=dt)<.18)return;chk=0;if(m.trs&&!W().moving)look(m);}

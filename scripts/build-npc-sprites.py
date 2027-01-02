@@ -33,8 +33,25 @@ def scale(F, x, y, gold, big=0):
     for q in (-w, w + 1): L.dots([(x + q, y + 2)], gold[2]).dots([(x + q - 1, y + 3), (x + q, y + 3), (x + q + 1, y + 3)], gold[0])
     L.dots([(x - 1, y + 6 + big), (x, y + 6 + big), (x + 1, y + 6 + big), (x + 2, y + 6 + big)], gold[2]); F.add(L, False)
 
+CARV = R("#6c6a86", "#45435c", "#302e44", "#222032", "#12101c"); OSSO = R("#fffaea", "#eaddc4", "#c4b4a0", "#948478", "#4c444c"); VINHB = R("#c05868", "#8c3048", "#642238", "#46182a", "#240c18")
 def extras(F, c, d, f, dy, side):
     o = c.get
+    if o("ombro"):   # um ombro só: a balança pende para um lado
+        k = o("ombro")
+        if d != "l": x = 5 if d == "d" else 20; F.add(Lay(k).spans(23 + dy, [(x + 2, x + 6), (x, x + 6), (x, x + 5), (x, x + 4)] if d == "d" else [(x, x + 4), (x, x + 6), (x + 1, x + 6), (x + 2, x + 6)], k))
+    if o("prumo") and d == "d": F.add(Lay(GOLDR).dots([(15, 25 + dy), (16, 25 + dy), (15, 26 + dy), (16, 26 + dy)], GOLDR[2]).dots([(14, 27 + dy), (15, 27 + dy), (16, 27 + dy), (17, 27 + dy), (15, 28 + dy), (16, 28 + dy)], GOLDR[1]).dots([(15, 27 + dy)], GOLDR[0]), False)
+    if o("masc") and d != "u":
+        A, B, olho = o("masc"); g = hx(olho) if isinstance(olho, str) else olho; L = Lay(A)
+        cx, rx = (15.5, 7.6) if not side else (10.6, 4.6)
+        for y in range(10, 24):
+            for x in range(5, 27):
+                q = ((x - cx) / rx) ** 2 + ((y - 16.2) / 6.9) ** 2
+                if q < 1: k = (B if x >= 16 else A) if not side else A; L.p[(x, y + dy)] = k[0 if y < 13 and q < .8 else 1 if q < .55 else 2] if k is not B else k[1 if q < .6 else 2]
+        F.add(L)
+        if not side:
+            F.add(Lay(A).dots([(15, y + dy) for y in range(10, 23)], GOLDR[1]).dots([(16, y + dy) for y in range(10, 23)], GOLDR[2]), False)
+            F.add(Lay(A).dots([(x, 15 + dy) for x in (9, 10)] + [(x, 16 + dy) for x in (10, 11, 12)] + [(22, 15 + dy), (21, 15 + dy)] + [(x, 16 + dy) for x in (19, 20, 21)], hx("#0c0a14")).dots([(10, 16 + dy), (11, 17 + dy), (12, 17 + dy), (21, 16 + dy), (20, 17 + dy), (19, 17 + dy)], g), False)
+        else: F.add(Lay(A).dots([(7, 15 + dy), (8, 15 + dy), (9, 16 + dy), (10, 16 + dy), (11, 16 + dy)], hx("#0c0a14")).dots([(8, 16 + dy), (9, 17 + dy), (10, 17 + dy)], g), False)
     if o("half"):   # uniforme meio preto, meio branco, trocado na calça
         A, B = o("half"); A = set(A[:4]); B = o("half")[1]; src = o("half")[0]
         for (x, y), col in list(F.g.items()):
@@ -183,9 +200,13 @@ def npc(F, d, f, c, dy, bl):
                     T.p.update(lock(h, [(y, (5, 7)) for y in range(12, 22)] + [(22, (6, 8)), (23, (6, 8)), (24, (7, 8)), (25, (7, 8)), (26, (8, 8))], dy).p); T.p.update(lock(h, [(y, (24, 26)) for y in range(12, 22)] + [(22, (23, 25)), (23, (23, 25)), (24, (23, 24)), (25, (23, 24)), (26, (23, 23))], dy).p)
             F.add(T)
         if st == "bald" and not side: F.add(Lay(SKIN[c["skin"]]).dots([(11, 7 + dy), (12, 6 + dy), (13, 6 + dy)], SKIN[c["skin"]][0]), False)
+    if st == "rabo":   # rabo de cavalo alto, solto para o lado
+        if side: F.add(lock(h, [(6, (24, 26)), (7, (24, 28)), (8, (25, 29)), (9, (26, 29)), (10, (26, 30)), (11, (27, 30)), (12, (27, 30)), (13, (27, 30)), (14, (27, 30)), (15, (28, 30)), (16, (28, 30)), (17, (28, 29)), (18, (29, 29))], dy))
+        elif d == "u": F.add(lock(h, [(y, (13, 18)) for y in range(6, 18)] + [(18, (14, 18)), (19, (14, 17)), (20, (15, 17)), (21, (15, 16))], dy))
+        else: F.add(lock(h, [(5, (23, 25)), (6, (24, 27)), (7, (25, 28)), (8, (26, 29)), (9, (26, 29)), (10, (27, 30)), (11, (27, 30)), (12, (27, 30)), (13, (27, 30)), (14, (28, 30)), (15, (28, 30)), (16, (28, 29)), (17, (29, 29))], dy))
     if st == "bun": F.add(Lay(h).ell(15.5 if not side else 22, 3.6 + dy if not side else 6 + dy, 4.2, 3.8, h))
     if st == "hood":
-        k = cloak or robe
+        k = o("capuz") or cloak or robe
         if d == "u": F.add(Lay(k).ell(15.5, 12.5 + dy, 10.6, 10.6, k).streak([(15, 3 + dy), (15, 22 + dy)], k[2]))
         elif side: L = Lay(k).ell(16.5, 12.5 + dy, 10.6, 10.8, k); L.cut(lambda x, y: ((x - 11.5) / 6.6) ** 2 + ((y - 15 - dy) / 7.4) ** 2 < 1); F.add(L); F.add(Lay(k).dots([(x, 9 + dy) for x in range(8, 16)], k[3]), False)
         else: L = Lay(k).ell(15.5, 12.5 + dy, 11, 11, k); L.cut(lambda x, y: ((x - 15.5) / 7.8) ** 2 + ((y - 15.4 - dy) / 7.2) ** 2 < 1); F.add(L); F.add(Lay(k).dots([(x, 9 + dy) for x in range(11, 21)] + [(x, 10 + dy) for x in (9, 10, 21, 22)], k[3]), False)
@@ -252,10 +273,10 @@ NPC = {
     "dancarina": D(skin="tan", eye="#e05c9c", blush=hx("#e88070"), hair=PINKH, st="long", robe=RED_, sleeve=SKIN["tan"], belt=GOLDR, flor=GOLDR),
     "arqueologa": D(skin="tan", eye="#4aa05c", hair=REDH, st="long", shirt=CREAM, sleeve=CREAM, pants=LEATH, lower=LEATH, hat=("wide", LEATH), pack=LEATH, scarf=AQUA),
     "mergulhadora": D(skin="light", eye="#2894b0", hair=NAVY, st="long", shirt=NIGHTR, sleeve=NIGHTR, pants=NIGHTR, lower=NIGHTR, shoe=BLOND, goggles=BLOND, pack=GREY),
-    # ---- Equipe Balance: preto e branco, com a balança dourada
-    "balancam": D(skin="fair", eye="#e0a820", hair=DARKH, shirt=SUITA, sleeve=SUITA, pants=SUITA, lower=SUITA, shoe=BLACK, half=(SUITA, SUITB), hat=("cap", SUITA)),
-    "balancaf": D(skin="tan", eye="#e0a820", hair=GREYH, st="long", shirt=SUITA, sleeve=SUITA, pants=SUITA, lower=SUITA, shoe=BLACK, half=(SUITA, SUITB), band=GOLDR),
-    "balancax": D(skin="light", eye="#ffcc3c", hair=SUITB, st="long", shirt=SUITA, sleeve=SUITA, pants=SUITA, lower=SUITA, shoe=BLACK, half=(SUITA, SUITB), cloak=SUITB, glass="#ffcc3c"),
+    # ---- Equipe Balance: casaco comprido, máscara lisa (metade clara, metade escura) e o prumo de ouro no peito
+    "balancam": D(skin="pale", eye="#e4b850", hair=DARKH, st="hood", robe=CARV, sleeve=CARV, capuz=CARV, shoe=BLACK, belt=GOLDR, masc=(GOLDR, CARV, "#ffe9a0"), prumo=1),
+    "balancaf": D(skin="pale", eye="#e4b850", hair=BROWN, st="rabo", robe=CARV, sleeve=CARV, shoe=BLACK, belt=GOLDR, masc=(OSSO, CARV, "#ffe9a0"), ombro=OSSO, prumo=1),
+    "balancax": D(skin="pale", eye="#b04a58", hair=BLACK, st="hood", robe=CARV, sleeve=CARV, cloak=VINHB, shoe=STEEL, belt=GOLDR, masc=(STEEL, CARV, "#f07080"), ombro=STEEL, prumo=1),
     # ---- Coliseu de Helikon: os oito mestres
     "gr_ferro": D(skin="deep", eye="#e08a3c", hair=DARKH, st="long", shirt=BRZ, sleeve=SKIN["deep"], pants=RED_, lower=SKIN["deep"], split=36, shoe=BRZ, cloak=RED_, belt=GOLDR, hat=("grego", BRZ), tab=RED_),
     "gr_mar": D(skin="tan", eye="#2894b0", hair=TEALR, robe=WHITE, sleeve=WHITE, cloak=AQUA, belt=GOLDR, shoe=LEATH, laurel=GOLDR),
@@ -312,6 +333,19 @@ def render(cid, d, f):
     for (x, y), col in F.g.items():
         if 0 <= x < W and 0 <= y < H: im.putpixel((x, y), tuple(col) + (255,))
     return im
+# ---- os oito chefes da Equipe Balance, um por região (o fundador usa a arte enviada: balanca-mapa.py)
+MUSB = R("#8ca464", "#5c7848", "#3e5838", "#283e2c", "#16241c"); MARB = R("#6c98c0", "#3c6898", "#284a74", "#1c3354", "#101e36"); TERB = R("#b4845c", "#886040", "#64442f", "#452e24", "#281a18"); GELB = R("#f8ffff", "#cfe4f2", "#9cbcd8", "#6884ac", "#3a4a70"); CEUB = R("#d4f0e8", "#94c8c8", "#6098a4", "#3e6a80", "#243e54"); CINB = R("#b0a4a4", "#847678", "#5e5258", "#40363e", "#241e26"); BRAB = R("#fff0a0", "#ffb03c", "#ec6424", "#a83420", "#58181c"); AREB = R("#f4dca8", "#d4b07c", "#a88458", "#785a40", "#44322c"); NEOB = R("#d8fff8", "#64f0e0", "#28b0c0", "#1c6c8c", "#143850"); PRAT = R("#f4f4fc", "#ccd0e0", "#9ca0bc", "#6c7090", "#3c405c")
+NPC.update({
+    "bal_sylphora": D(skin="pale", eye="#c0e070", hair=MUSB, st="long", robe=MUSB, sleeve=CARV, cloak=CARV, shoe=BLACK, belt=GOLDR, hat=("wide", CARV), masc=(OSSO, MUSB, "#d8ff8c"), prumo=1),
+    "bal_nerona": D(skin="pale", eye="#8cd0ff", hair=DARKH, st="long", robe=MARB, sleeve=MARB, cloak=CARV, shoe=BLACK, belt=GOLDR, hat=("cartola", CARV, GOLDR), masc=(STEEL, MARB, "#a8f0ff"), ombro=GOLDR, prumo=1),
+    "bal_altamuralha": D(skin="tan", eye="#ffb050", hair=TERB, st="bald", beard=TERB, bigb=1, robe=TERB, sleeve=SKIN["tan"], apron=CARV, shoe=STEEL, belt=GOLDR, hat=("miner", STEEL), masc=(STEEL, TERB, "#ffc860"), ombro=STEEL),
+    "bal_frostrine": D(skin="pale", eye="#8cc0ff", hair=PRAT, st="long", robe=GELB, sleeve=GELB, cloak=CARV, shoe=BLACK, belt=STEEL, hat=("fur", GELB), masc=(WHITE, GELB, "#4c8cf0"), prumo=1),
+    "bal_aelora": D(skin="pale", eye="#a8ffe8", hair=PRAT, st="hood", capuz=WHITE, robe=CEUB, sleeve=CEUB, shoe=BLACK, belt=GOLDR, masc=(WHITE, CEUB, "#50e0c8"), ombro=GOLDR, prumo=1),
+    "bal_typhon": D(skin="pale", eye="#ff8030", hair=CINB, st="hood", robe=CINB, sleeve=CINB, cloak=CINB, shoe=BLACK, belt=BRAB, masc=(CARV, BRAB, "#fff0a0"), ombro=BRAB),
+    "bal_lethe": D(skin="tan", eye="#ffd060", hair=DARKH, st="hood", robe=AREB, sleeve=AREB, cloak=AREB, shoe=LEATH, belt=GOLDR, masc=(GOLDR, CARV, "#ffffff"), prumo=1),
+    "bal_neoastra": D(skin="pale", eye="#64f0e0", hair=PRAT, st="hood", capuz=WHITE, robe=BLACK, sleeve=WHITE, shoe=BLACK, belt=NEOB, cloak=WHITE, masc=(BLACK, NEOB, "#d8fff8"), prumo=1),
+    "balancac": D(skin="pale", eye="#c8d0e0", hair=BLACK, st="hood", capuz=CARV, robe=STEEL, sleeve=STEEL, cloak=VINHB, shoe=STEEL, belt=LEATH, masc=(STEEL, CARV, "#e8ecf8"), ombro=STEEL, prumo=1),
+})
 if __name__ == "__main__":
     ids = list(NPC); out = Image.new("RGBA", (W * 12, H * len(ids)))
     for r, cid in enumerate(ids):

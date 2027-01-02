@@ -292,15 +292,15 @@ for(const [n,l,nv] of [["janela",1,0],["fjanela",0,1]])vel(n,1,36,(t,x,b)=>{t.cx
 [[M.marinho,M.rocha,M.neve],[M.coral,M.cobre,M.folha],[M.purpura,M.ocre,M.ouro]].forEach(([c,m,k],q)=>vel("quadro"+q,1,30,(t,x,b)=>{t.cx(x-1,b-28,26,24,M.ouro,(i,j)=>i===0||j===0?0:i===25||j===23?5:3);t.cx(x+2,b-25,20,18,c,(i,j)=>j<5?0:j<9?1:2);for(let i=0;i<20;i++){const h=5+Math.abs(10-Math.abs(i-(6+q*4)))*.9;for(let j=0;j<h;j++)t.px(x+2+i,b-8-j,j>h-4&&q===0?k:m,j>h-3?1:i>8?4:2);}},{parede:1}));
 
 module.exports={S,...A,G,guarda,casa,torreR,redondo,icone,medalhao,flamula,estandarte,copa,raiz,pinheiro,pedraN,obj,hera,P,OBJ,predio};
-if(require("fs").existsSync(__dirname+"/arte-frost.cjs"))require("./arte-frost.cjs")(module.exports);require("./arte-jardim.cjs")(module.exports);require("./arte/andar.cjs")(module.exports);
+if(require("fs").existsSync(__dirname+"/arte-frost.cjs"))require("./arte-frost.cjs")(module.exports);require("./arte-jardim.cjs")(module.exports);require("./arte/andar.cjs")(module.exports);require("./arte/balanca.cjs")(module.exports);
 
 /* ============ SAÍDA: cor com luz assada, sombra projetada no chão, recorte ============ */
 function saida(o){const {t}=o,pad=18,w=t.w+pad*2,h=t.h+8,out=Buffer.alloc(w*h*4),L=mapaLuz(t),b=o.ay;
   const som=(x,y,a)=>{x=Math.round(x)+pad;y=Math.round(y);if(x<0||y<0||x>=w||y>=h)return;const k=(y*w+x)*4;if(out[k+3]<a){out[k]=22;out[k+1]=20;out[k+2]=48;out[k+3]=a;}};
   if(o.predio){const [X,W]=o.predio;for(let j=-46;j<=3;j++)for(let i=0;i<20;i++){const lim2=j<-30?(j+46)*1.1:18;if(i<lim2&&(i<lim2-4||pont(i,j+60)>.5))som(X+W+i,b+j,j>0?70:88);}for(let i=0;i<W+14;i++)for(let j=0;j<4;j++)som(X+i,b+j,j<2?120:70);}
   if(o.chao){const [cx,rx,ry]=o.chao;for(let j=-ry;j<=ry;j++)for(let i=-rx;i<=rx*1.25;i++){const d=(i/(i>0?rx*1.25:rx))**2+(j/ry)**2;if(d<.65||d<1&&pont(i+90,j+90)>.5)som(cx+i,b-1+j,84);}}
-  const amb=[1,.985,.955],Q=[1,210/255,125/255],k0=o.lz??.34;
-  for(let y=0;y<t.h;y++)for(let x=0;x<t.w;x++){const i=y*t.w+x,m=t.m[i];if(!m)continue;const c=RGB[m][t.s[i]],e=m===M.janela_luz||m===M.brasa,l=e?0:L[i]*k0,k=(y*w+x+pad)*4;for(let q=0;q<3;q++){const v=c[q]*(amb[q]+l*Q[q])+l*Q[q]*20;out[k+q]=v>255?255:v;}out[k+3]=255;}
+  const amb=[1,.985,.955],Q=o.lc||[1,210/255,125/255],k0=o.lz??.34;
+  for(let y=0;y<t.h;y++)for(let x=0;x<t.w;x++){const i=y*t.w+x,m=t.m[i];if(!m)continue;const c=RGB[m][t.s[i]],e=m===M.janela_luz||m===M.brasa||m===M.estige,l=e?0:L[i]*k0,k=(y*w+x+pad)*4;for(let q=0;q<3;q++){const v=c[q]*(amb[q]+l*Q[q])+l*Q[q]*20;out[k+q]=v>255?255:v;}out[k+3]=255;}
   const lit=t.luzes.slice().sort((a,b)=>b.r*b.k-a.r*a.k).slice(0,o.nl||16).map(l=>[Math.round(l.x-o.ax),Math.round(l.y-b)]);
   return {w,h,ax:Math.round(o.ax+pad),ay:Math.round(b),lit,smoke:t.fumo[0]?[Math.round(t.fumo[0][0]-o.ax),Math.round(t.fumo[0][1]-b)]:null,lamp:o.lamp||null,ex:o.ex||null,novo:o.novo||null,out};}
-if(require.main===module){const fs=require("fs"),d=process.argv[2];fs.mkdirSync(d,{recursive:true});const J={};for(const n in S){const {out,...r}=saida(S[n]);fs.writeFileSync(`${d}/${n}.rgba`,out);J[n]=r;}fs.writeFileSync(d+"/lista.json",JSON.stringify(J));}
+if(require.main===module){const fs=require("fs"),d=process.argv[2];fs.mkdirSync(d,{recursive:true});const J={};/* as fortalezas da Equipe Balance vão para a segunda folha (world_builds_k.py), que só desce quando o mapa usa */const FORTE=n=>/^bal_(?!forja|jaula|marco|grade|pilar|tocha)/.test(n);for(const n in S){if(FORTE(n)!==(process.env.FOLHA==="k"))continue;const {out,...r}=saida(S[n]);fs.writeFileSync(`${d}/${n}.rgba`,out);J[n]=r;}fs.writeFileSync(d+"/lista.json",JSON.stringify(J));}
