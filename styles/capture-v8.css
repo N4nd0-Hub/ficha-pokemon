@@ -57,6 +57,8 @@
 .cp8-ball em{position:absolute;right:5px;top:4px;min-width:21px;padding:1px 5px;border-radius:9px;background:#181a24;color:#fff;font-size:12px;font-weight:800;text-align:center}
 .cp8-ball:hover{background:#4a5478}.cp8-ball:hover img{transform:translateY(-3px) rotate(-10deg)}
 .cp8-ball.on{background:#fffdf3;border-color:#ffcf33;color:#1d1f29;transform:translateY(-3px)}.cp8-ball.on small{color:#1b7f43}
+/* bola que passa da Ultra nesta situação */
+.cp8-ball.vale small{padding:1px 7px;border-radius:8px;background:#2f8a4a;color:#fff}.cp8-ball.vale:not(.on){border-color:#5fc27a}
 .cp8-ball.train{margin-left:auto}.cp8-ball.train small{color:#cfd6ea}.cp8-ball.train.on small{color:#565b6b}
 .cp8-mode{flex:0 0 auto;display:grid;gap:5px;align-content:center}
 .cp8-mode button{min-height:36px;padding:0 14px;border:3px solid #181a24;border-radius:11px;background:#3b4360;color:#fff;font-size:14px;font-weight:700}.cp8-mode button.on{background:#e23b44}

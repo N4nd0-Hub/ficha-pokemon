@@ -8,7 +8,7 @@
       NAC = 30 + Vida + Pokébola + Dif. Nível + Raridade + Status
       (mínimo 5, máximo 95; Master Ball = automática).
       Alvo com 0 HP: Comum/Incomum captura automática; Raro NAC 50;
-      Muito Raro/Lendário NAC 20.
+      Muito Raro/Lendário NAC 20. A bola soma metade do bônus.
    A cena e o minigame ficam em capture-scene-v8.js: a distância entre a
    bola e o Pokémon vira o d100 do arremesso.
    ============================================================ */
@@ -133,9 +133,9 @@
     if(ball.auto)return {auto:true,value:100,raw:100,parts,ball,note:`${ballName(S.ball)}: captura certa.`};
     if(S.hp<=0){
       if(["common","uncommon"].includes(S.rarity))return {auto:true,value:100,raw:100,parts,ball,note:"0 HP + Comum/Incomum: captura automática."};
-      const fixed=S.rarity==="rare"?50:20;
-      const value=clamp(fixed+(crit?10:0),5,95);
-      return {auto:false,value,raw:value,parts:[["0 HP • "+rarity.label,fixed],...(crit?[["Arremesso crítico",10]]:[])],ball,note:`Desmaiado: NAC fixo ${fixed}, a bola não muda.`};
+      const fixed=S.rarity==="rare"?50:20,mb=hhBolas.metade(ball.bonus);
+      const value=clamp(fixed+mb+(crit?10:0),5,95);
+      return {auto:false,value,raw:value,parts:[["0 HP • "+rarity.label,fixed],...(mb?[[ballName(S.ball)+" (metade)",mb]]:[]),...(crit?[["Arremesso crítico",10]]:[])],ball,note:`Desmaiado: NAC ${fixed}, e a bola vale metade.`};
     }
     const raw=parts.reduce((s,[,v])=>s+v,0);
     return {auto:false,raw,value:clamp(raw,5,95),parts,ball,note:raw>95?`Soma ${raw}, vai até 95.`:raw<5?`Soma ${raw}, mínimo 5.`:""};
@@ -223,7 +223,7 @@
         <li><b>Arremesso:</b> d100 ≤ Corpo + dificuldade (+20 se ele estiver dormindo ou paralisado). Crítico ≤ ¼ do Corpo. Precisa da perícia Arremesso de Pokébola.</li>
         <li><b>Captura:</b> d100 ≤ NAC. NAC = 30 + Vida + Poké Ball + Nível + Raridade + Status, entre 5 e 95. Master Ball captura direto.</li>
         <li><b>Nível</b> (o dele menos o do seu): +5 dá −15, +10 dá −30, +15 dá −50, −5 dá +10, −10 dá +20.</li>
-        <li><b>Desmaiado (0 HP):</b> Comum e Incomum são captura automática; Raro usa NAC 50; Muito Raro e Lendário, NAC 20.</li>
+        <li><b>Desmaiado (0 HP):</b> Comum e Incomum são captura automática; Raro usa NAC 50; Muito Raro e Lendário, NAC 20. A bola soma metade do bônus dela.</li>
         <li><b>Status na cena:</b> Sleep, Freeze e desmaiado ficam parados; Paralysis trava no meio do caminho; com 25% de Vida ou menos ele fica mais lento.</li>
         <li><b>Teclado:</b> setas movem a mira; segure Espaço e solte.</li>
       </ul>
@@ -306,7 +306,7 @@
 
     const balls=availableBalls();
     $("cpBalls").innerHTML=(balls.length?balls.map(b=>{const bi=ballInfo(b.slug);
-      return `<button type="button" class="cp8-ball${b.slug===S.ball?" on":""}" role="radio" aria-checked="${b.slug===S.ball}" data-cp-ball="${esc(b.slug)}" title="${esc(b.name+": "+bi.text)}"><img src="${esc(itemSprite(b.slug))}" alt="" width="44" height="44">${S.practice?"":`<em>${b.qty}</em>`}<b>${esc(b.name)}</b><small>${bi.auto?"Certa":signed(Number(bi.bonus||0))}</small></button>`;}).join(""):`<p>Nenhuma Poké Ball na Bolsa.</p>`)
+      return `<button type="button" class="cp8-ball${b.slug===S.ball?" on":""}${bi.auto||bi.bonus>30?" vale":""}" role="radio" aria-checked="${b.slug===S.ball}" data-cp-ball="${esc(b.slug)}" title="${esc(b.name+": "+bi.text)}"><img src="${esc(itemSprite(b.slug))}" alt="" width="44" height="44">${S.practice?"":`<em>${b.qty}</em>`}<b>${esc(b.name)}</b><small>${bi.auto?"Certa":signed(S.hp<=0?hhBolas.metade(bi.bonus):Number(bi.bonus||0))}</small></button>`;}).join(""):`<p>Nenhuma Poké Ball na Bolsa.</p>`)
       +`<button type="button" class="cp8-ball train${S.practice?" on":""}" data-cp-practice aria-pressed="${!!S.practice}" title="Treino: libera todas as Poké Balls e não gasta nenhuma">${ico("dumbbell",36)}<b>Treino</b><small>não gasta</small></button>`;
     hhCatch.bolasVe($("cpBalls"),bolaVista!==S.ball&&!panel.hidden);if(!panel.hidden)bolaVista=S.ball;
     let extra="";
